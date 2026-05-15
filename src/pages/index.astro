@@ -89,6 +89,78 @@ const builtWith = [
     </div>
   </Section>
 
+  <Section eyebrow="Two UIs, one project" title="Use the terminal, the browser, or both.">
+    <p class="lede" style="margin-bottom:2rem">
+      The TUI and the web UI read from the same project files. Pick whichever fits the moment — switch any time, no migration, no second source of truth.
+    </p>
+    <div class="ui-grid">
+      <div class="ui-card">
+        <div class="term-frame">
+          <div class="frame-bar">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            <span class="frame-title">zsh — datatug</span>
+          </div>
+          <pre class="frame-body term-body"><code>$ datatug --tui
+
+┌─ Projects ──┬─ Tables ──────────┐
+│ ▸ demo      │  customers   1024 │
+│   staging   │  orders      8430 │
+│   prod      │  products     312 │
+└─────────────┴───────────────────┘
+SELECT id, email FROM customers
+WHERE created_at &gt; '2026-01-01'
+► 412 rows · 38 ms · cached</code></pre>
+        </div>
+        <div class="ui-card-meta">
+          <div class="ui-card-title">Terminal UI</div>
+          <div class="ui-card-tag">datatug --tui</div>
+          <p class="ui-card-body">Full-screen, keyboard-first. Built for fast exploration without leaving your shell. Best on a developer workstation; works anywhere with a TTY.</p>
+          <a href="/apps/cli" class="btn btn-primary">Launch the TUI →</a>
+        </div>
+      </div>
+
+      <div class="ui-card">
+        <div class="browser-frame">
+          <div class="frame-bar">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            <span class="frame-url">https://datatug.app/demo</span>
+          </div>
+          <div class="frame-body web-body">
+            <div class="web-sidebar">
+              <div class="web-nav-item active">demo</div>
+              <div class="web-nav-item">staging</div>
+              <div class="web-nav-item">prod</div>
+              <div class="web-nav-divider"></div>
+              <div class="web-nav-item">Queries</div>
+              <div class="web-nav-item">Dashboards</div>
+              <div class="web-nav-item">Shared views</div>
+            </div>
+            <div class="web-main">
+              <div class="web-bar">customers / monthly signups</div>
+              <div class="web-chart">
+                <div style="height:30%"></div>
+                <div style="height:55%"></div>
+                <div style="height:42%"></div>
+                <div style="height:78%"></div>
+                <div style="height:64%"></div>
+                <div style="height:90%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ui-card-meta">
+          <div class="ui-card-title">Web UI</div>
+          <div class="ui-card-tag">datatug.app</div>
+          <p class="ui-card-body">Project explorer, dashboards, query editor, and shared views in your browser. The hosted face of your project files — same source, richer rendering.</p>
+          <a href="https://datatug.app" class="btn btn-primary">Open DataTug.app ↗</a>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top:1.5rem; font-size:0.875rem; color:var(--color-fg-muted)">
+      Both UIs read your project files (queries, dashboards, schemas) from the same Git-backed project tree. The CLI, MCP server, and AI skills plugin call the same primitives underneath.
+    </p>
+  </Section>
+
   <Section eyebrow="What it does" title="Capabilities">
     <div class="cap-strip">
       {capabilities.map((c) => <div class="cap">{c}</div>)}
