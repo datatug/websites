@@ -13,7 +13,7 @@ Marketing and documentation website at datatug.io. Parent of one subfeature per 
 | Child | Description |
 |---|---|
 | [home](home/README.md) | Homepage at /. Hero with primary skills-plugin CTA, three persona blocks, secondary CTAs to CLI install and docs. |
-| [agents](agents/README.md) | Flagship /agents page. Positions DataTug as a deterministic tool layer for AI agents. |
+| [ai](ai/README.md) | Flagship /ai page. Positions DataTug as a deterministic tool layer for AI — covering both autonomous AI agents and AI coding assistants. Parent of /ai/skills (the skills-plugin install page). |
 | [platform](platform/README.md) | /platform page. Capability cards: structured querying, transformations, snapshots, comparisons, aggregations, schema introspection. |
 | [apps](apps/README.md) | /apps hub listing every shipped DataTug application surface; parent of CLI, web, iOS, Android sub-pages. |
 | [integrations](integrations/README.md) | /integrations page. MCP server, JSON-RPC/HTTP API, function-calling, AI-coding-agent skills plugins. |

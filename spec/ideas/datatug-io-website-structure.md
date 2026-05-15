@@ -22,7 +22,8 @@ Ship a static Astro site at datatug.io structured around one shared positioning 
 Information architecture (v1):
 
 - `/` — Homepage. Hero: "Safe, deterministic data tooling for AI agents and infrastructure workflows." Primary CTA: "Install the DataTug skills plugin" with one-line snippets for Claude Code, Codex, Cursor. Secondary CTAs: "Install the CLI" and "Browse the docs." Below the fold: three persona blocks (Agent builders / Data engineers / Decision-makers) each with a 2-line proposition and a deep link.
-- `/agents` — The flagship page. Why DataTug exists for agent runtimes; the deterministic-execution principle ("AI decides intent; DataTug executes"); side-by-side comparison vs SQL assistants and AI chat DB tools; install snippets for the skills plugin in each major coding agent; MCP server config example.
+- `/ai` — The flagship page for AI use cases. Why DataTug exists for AI runtimes; the deterministic-execution principle ("AI decides intent; DataTug executes"); side-by-side comparison vs SQL assistants and AI chat DB tools; covers both autonomous AI agents and AI coding assistants. Parent of `/ai/skills`. Reserved as the parent route for future AI-adjacent surfaces (e.g. evals, prompt patterns, agent recipes) without breaking URLs.
+  - `/ai/skills` — Dedicated install/setup landing for the DataTug skills plugin in AI coding agents (Claude Code, Codex, Cursor). Copy-pasteable snippet per agent and a verification step. This is the canonical destination of the homepage primary CTA.
 - `/platform` — Capabilities surface: structured querying, safe transformations, snapshots, cross-DB comparisons, aggregations, schema introspection. Each capability is a card linking to its docs reference.
 - `/apps` — Hub listing every shipped DataTug application with a one-line proposition per surface and links to each sub-page.
   - `/apps/cli` — CLI overview: install, supported platforms, config; sub-pages for the TUI mode and one page per top-level command (`datatug query`, `datatug snapshot`, `datatug diff`, `datatug schema`, `datatug transform`, etc.). Generated from the same source the CLI ships with so the reference cannot drift.
@@ -57,7 +58,8 @@ Two-week build, deployed at `datatug.io` behind Cloudflare Pages. In scope for v
 
 - Astro + Starlight scaffold, MDX content, GitHub Actions CI (build + link check + `specscore lint`).
 - `/` — Homepage with hero, primary skills-plugin CTA (Claude Code snippet), three persona blocks.
-- `/agents` — Flagship positioning page.
+- `/ai` — Flagship positioning page (parent route).
+- `/ai/skills` — Skills-plugin install landing for Claude Code (the canonical target of the homepage primary CTA).
 - `/platform` — Capabilities cards.
 - `/apps` — Hub page listing CLI, web, iOS, Android.
 - `/apps/cli` — CLI overview + the `datatug query` command sub-page (proves the auto-generated reference pattern; remaining commands land in v1.1).
@@ -96,7 +98,7 @@ Embarrassing if shipped a day late.
 
 ## SpecScore Integration
 
-- **New Features this would create:** A parent feature `website` at `spec/features/website/`, with one subfeature per root-level route: `home`, `agents`, `platform`, `apps` (parent of `apps-cli`, `apps-web`, `apps-ios`, `apps-android`), `integrations`, `compare`, `docs`, `pricing`, `blog`, `privacy`, `terms`. Each subfeature owns its page's content, layout, and acceptance criteria.
+- **New Features this would create:** A parent feature `website` at `spec/features/website/`, with one subfeature per root-level route: `home`, `ai` (parent of `skills`), `platform`, `apps` (parent of `cli`, `web`, `ios`, `android`), `integrations`, `compare`, `docs`, `pricing`, `blog`, `privacy`, `terms`. Each subfeature owns its page's content, layout, and acceptance criteria.
 - **Existing Features affected:** None — this is the first feature tree in `datatug-io`.
 - **Dependencies:** Upstream artifact existence — the DataTug skills plugin must be installable before `/` and `/integrations` can ship their primary CTA. The CLI binary must be released before `/apps/cli` can render real `--help` output. iOS/Android app pages ship as stubs until the apps publish.
 
