@@ -23,7 +23,28 @@ const builtWith = [
       <div class="eyebrow">DataTug.io</div>
       <h1>Safe, deterministic data tooling<br />for AI agents and infrastructure workflows.</h1>
       <p class="lede">AI decides intent. DataTug executes deterministically. A tool layer for agents and engineers — not a chatbot, not a dashboard, not free-form SQL.</p>
-      <div class="hero-cta-label">Install the DataTug skills plugin</div>
+      <div class="hero-cta-row">
+        <a href="#install" class="btn btn-primary">Install the skills plugin</a>
+        <a href="/apps/cli" class="btn">Install the CLI</a>
+        <a href="https://datatug.app" class="btn">Open DataTug.app ↗</a>
+        <a href="/docs" class="btn">Browse the docs</a>
+      </div>
+    </div>
+  </section>
+
+  <Section eyebrow="Who it's for" title="Three audiences. One front door.">
+    <div class="grid grid-3">
+      {personas.map((p) => <Card href={p.href} title={p.title}>{p.body}</Card>)}
+    </div>
+  </Section>
+
+  <section class="section" id="install">
+    <div class="container">
+      <div class="eyebrow">For AI agents</div>
+      <h2>Install the DataTug skills plugin into your agent.</h2>
+      <p class="lede" style="margin-bottom:1.5rem">
+        One-line install for the major AI coding agents. Your agent gets DataTug commands as first-class tools — structured, deterministic, safe to call against real data.
+      </p>
       <div class="tabs" data-tabs>
         <div class="tab-bar">
           <div class="tab-list" role="tablist">
@@ -75,19 +96,8 @@ const builtWith = [
           });
         });
       </script>
-      <div class="hero-cta-row">
-        <a href="/apps/cli" class="btn">Install the CLI</a>
-        <a href="https://datatug.app" class="btn">Open DataTug.app ↗</a>
-        <a href="/docs" class="btn">Browse the docs</a>
-      </div>
     </div>
   </section>
-
-  <Section eyebrow="Who it's for" title="Three audiences. One front door.">
-    <div class="grid grid-3">
-      {personas.map((p) => <Card href={p.href} title={p.title}>{p.body}</Card>)}
-    </div>
-  </Section>
 
   <Section eyebrow="Two UIs, one project" title="Use the terminal, the browser, or both.">
     <p class="lede" style="margin-bottom:2rem">
