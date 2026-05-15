@@ -1,0 +1,21 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Section from '../../components/Section.astro';
+import Card from '../../components/Card.astro';
+
+const apps = [
+  { href: '/apps/cli', title: 'CLI', body: 'TUI for humans, one-shot commands for agents and pipelines. The reference surface.' },
+  { href: '/apps/web', title: 'Web (datatug.app)', body: 'Hosted web UI for project exploration, dashboards, and shared views.' },
+  { href: '/apps/ios', title: 'iOS', body: 'Native iOS app — coming soon.' },
+  { href: '/apps/android', title: 'Android', body: 'Native Android app — coming soon.' },
+];
+---
+<MarketingLayout title="Apps" description="Every shipped DataTug application surface.">
+  <PageHeader eyebrow="Apps" title="Every DataTug surface, in one place." lede="One platform, four touchpoints. Pick the one that fits the job." />
+  <Section>
+    <div class="grid grid-2">
+      {apps.map((a) => <Card href={a.href} title={a.title}>{a.body}</Card>)}
+    </div>
+  </Section>
+</MarketingLayout>

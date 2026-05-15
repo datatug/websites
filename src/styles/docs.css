@@ -1,0 +1,6 @@
+/* Starlight customizations for /docs/* */
+:root {
+  --sl-color-accent-low: #1a3a2a;
+  --sl-color-accent: #3ddc91;
+  --sl-color-accent-high: #b6f0d2;
+}

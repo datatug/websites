@@ -1,0 +1,23 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+
+const caps = [
+  { title: 'Structured querying', body: 'Typed, parameterised queries. No raw SQL strings flying around — safer for agents and humans alike.' },
+  { title: 'Safe data transformations', body: 'Compose deterministic transformations as named operations. Dry-run before commit.' },
+  { title: 'Snapshots', body: 'Create, list, and restore snapshots of any project, database, or schema slice.' },
+  { title: 'Cross-database comparisons', body: 'Diff two databases (or two snapshots) at the schema or row level.' },
+  { title: 'Aggregations & analytics', body: 'Built-in aggregation primitives that AI agents can chain without hand-rolled SQL.' },
+  { title: 'Schema introspection', body: 'Inspect schemas, tables, columns, indexes, and relationships through one consistent contract.' },
+];
+---
+<MarketingLayout title="Platform" description="The DataTug platform — a deterministic command surface over your data.">
+  <PageHeader eyebrow="Platform" title="Six primitives. Endless composition." lede="DataTug is built around a small set of primitives that compose into any data-ops workflow you need." />
+  <Section>
+    <div class="grid grid-3">
+      {caps.map((c) => <Card title={c.title}>{c.body}</Card>)}
+    </div>
+  </Section>
+</MarketingLayout>

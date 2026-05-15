@@ -1,0 +1,26 @@
+---
+const nav = [
+  { href: '/ai', label: 'AI' },
+  { href: '/platform', label: 'Platform' },
+  { href: '/apps', label: 'Apps' },
+  { href: '/integrations', label: 'Integrations' },
+  { href: '/compare', label: 'Compare' },
+  { href: '/docs', label: 'Docs' },
+  { href: '/pricing', label: 'Pricing' },
+  { href: '/built-with', label: 'Built With' },
+  { href: '/blog', label: 'Blog' },
+];
+const path = Astro.url.pathname;
+---
+<header class="site-header">
+  <div class="container">
+    <a href="/" class="brand">DataTug<span class="accent">.io</span></a>
+    <nav class="nav">
+      {nav.map((item) => {
+        const active = path === item.href || (item.href !== '/' && path.startsWith(item.href));
+        return <a href={item.href} class={active ? 'active' : ''}>{item.label}</a>;
+      })}
+    </nav>
+    <a href="https://github.com/datatug" class="header-cta">GitHub →</a>
+  </div>
+</header>

@@ -1,0 +1,23 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Section from '../../components/Section.astro';
+import Code from '../../components/Code.astro';
+---
+<MarketingLayout title="Skills Plugin" description="Install the DataTug skills plugin into your AI coding agent.">
+  <PageHeader eyebrow="AI / Skills Plugin" title="Install DataTug as a skills plugin" lede="One-line install for Claude Code, Codex, and Cursor. Your agent gets DataTug commands as first-class tools." />
+  <Section title="Claude Code">
+    <Code>claude plugin install datatug/skills</Code>
+    <p style="font-size:0.875rem; color:var(--color-fg-muted); margin-top:0.75rem">Restart Claude Code; <code>/datatug help</code> in any session lists the available commands.</p>
+  </Section>
+  <Section title="Codex">
+    <Code>codex plugin install datatug/skills   # placeholder — pending</Code>
+  </Section>
+  <Section title="Cursor">
+    <Code>cursor plugin install datatug/skills  # placeholder — pending</Code>
+  </Section>
+  <Section title="Verify">
+    <p style="color:var(--color-fg-muted)">Run a hello-world query through the agent:</p>
+    <Code>"Use DataTug to query the demo project for SELECT 1"</Code>
+  </Section>
+</MarketingLayout>

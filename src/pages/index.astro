@@ -1,0 +1,65 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import Section from '../components/Section.astro';
+import Card from '../components/Card.astro';
+import Code from '../components/Code.astro';
+
+const personas = [
+  { title: 'Agent builders', body: 'Wire DataTug into your AI agent runtime via the skills plugin or MCP server. Deterministic tools, not free-form SQL.', href: '/ai' },
+  { title: 'Data engineers', body: 'Run safe, reproducible data ops from the CLI: snapshots, cross-DB diffs, transformations, schema introspection.', href: '/apps/cli' },
+  { title: 'Decision-makers', body: 'Open source, no proprietary black box. See where DataTug fits and what it deliberately does not do.', href: '/compare' },
+];
+const capabilities = ['Structured querying', 'Safe transformations', 'Snapshot create & restore', 'Cross-database comparisons', 'Aggregations & analytics', 'Schema introspection'];
+const builtWith = [
+  { name: 'inGitDB', tag: 'Versioned database in Git', href: 'https://ingitdb.com/' },
+  { name: 'DALgo', tag: 'Go database abstraction layer', href: 'https://github.com/dal-go/dalgo' },
+  { name: 'SpecScore', tag: 'Spec methodology — used to author this site', href: 'https://specscore.md/' },
+  { name: 'Synchestra', tag: 'Spec-driven dev tooling & AI agents', href: 'https://synchestra.io/' },
+];
+---
+<MarketingLayout title="DataTug">
+  <section class="hero">
+    <div class="container">
+      <div class="eyebrow">DataTug.io</div>
+      <h1>Safe, deterministic data tooling<br />for AI agents and infrastructure workflows.</h1>
+      <p class="lede">AI decides intent. DataTug executes deterministically. A tool layer for agents and engineers — not a chatbot, not a dashboard, not free-form SQL.</p>
+      <div class="hero-cta-label">Install the DataTug skills plugin</div>
+      <Code>claude plugin install datatug/skills</Code>
+      <div class="hero-cta-row">
+        <a href="/ai/skills" class="btn btn-primary">Setup guide →</a>
+        <a href="/apps/cli" class="btn">Install the CLI</a>
+        <a href="/docs" class="btn">Browse the docs</a>
+      </div>
+    </div>
+  </section>
+
+  <Section eyebrow="Who it's for" title="Three audiences. One front door.">
+    <div class="grid grid-3">
+      {personas.map((p) => <Card href={p.href} title={p.title}>{p.body}</Card>)}
+    </div>
+  </Section>
+
+  <Section eyebrow="What it does" title="Capabilities">
+    <div class="cap-strip">
+      {capabilities.map((c) => <div class="cap">{c}</div>)}
+    </div>
+    <p style="margin-top:1rem"><a href="/platform">See the platform →</a></p>
+  </Section>
+
+  <Section eyebrow="Built with" title="Open-source substrate. No black boxes.">
+    <div class="grid grid-4">
+      {builtWith.map((b) => (
+        <a href={b.href} class="card linked">
+          <div class="card-title">{b.name}</div>
+          <div class="card-body">{b.tag}</div>
+        </a>
+      ))}
+    </div>
+    <p style="margin-top:1rem"><a href="/built-with">See all building blocks →</a></p>
+  </Section>
+
+  <Section eyebrow="Compare" title="Not a SQL assistant. Not an AI chat DB tool.">
+    <p class="lede">DataTug is execution-first: structured commands, deterministic results, stable exit codes. AI chooses the intent; DataTug carries it out reliably.</p>
+    <p style="margin-top:1rem"><a href="/compare">See the differentiation →</a></p>
+  </Section>
+</MarketingLayout>

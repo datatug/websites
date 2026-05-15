@@ -1,0 +1,7 @@
+---
+interface Props {
+  lang?: string;
+}
+const { lang = 'bash' } = Astro.props;
+---
+<pre class="code"><code data-lang={lang}><slot /></code></pre>

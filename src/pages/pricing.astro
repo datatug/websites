@@ -1,0 +1,21 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+---
+<MarketingLayout title="Pricing" description="DataTug pricing.">
+  <PageHeader eyebrow="Pricing" title="Free and open source." lede="DataTug is free for personal use today. No paid tier in v1." />
+  <Section>
+    <div class="price-card">
+      <div class="price-figure">$0</div>
+      <div class="price-tag">Open source. MIT-licensed. Use anywhere.</div>
+      <ul class="price-list">
+        <li>✓ Full CLI, TUI, and skills plugin</li>
+        <li>✓ MCP server and JSON-RPC API</li>
+        <li>✓ Self-hosted; your data stays where you put it</li>
+        <li>✓ DataTug.app hosted UI (free for personal use)</li>
+      </ul>
+    </div>
+    <p style="font-size:0.875rem; color:var(--color-fg-muted); max-width:36rem; margin-top:1.5rem">A managed / team tier may follow once enough self-hosters ask for it. Until then, no rug-pull, no surprise paywalls.</p>
+  </Section>
+</MarketingLayout>

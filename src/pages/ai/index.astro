@@ -1,0 +1,31 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Section from '../../components/Section.astro';
+import Card from '../../components/Card.astro';
+---
+<MarketingLayout title="AI" description="DataTug for AI agents and AI coding assistants — deterministic execution under intelligent intent.">
+  <PageHeader
+    eyebrow="AI"
+    title="A tool layer for AI — not a chatbot."
+    lede="AI decides intent; DataTug executes deterministically. Built for autonomous agents and AI coding assistants alike, with stable contracts the model can rely on."
+  />
+  <Section title="Why an AI surface, specifically?">
+    <p class="lede">LLMs are excellent at choosing what should happen. They are unreliable at producing free-form SQL that runs safely against production data. DataTug closes that gap with a structured command layer the model calls instead.</p>
+  </Section>
+  <Section title="Two ways AI uses DataTug">
+    <div class="grid grid-2">
+      <Card href="/ai/skills" title="Skills plugin (AI coding agents)">Install once into Claude Code, Codex, or Cursor and your agent can run DataTug commands as first-class tools.</Card>
+      <Card href="/integrations" title="MCP server / function calling">Wire DataTug into autonomous agent runtimes via MCP, JSON-RPC, or function-calling adapters.</Card>
+    </div>
+  </Section>
+  <Section title="vs SQL assistants and AI chat DB tools">
+    <ul style="color:var(--color-fg-muted); max-width:48rem">
+      <li>No free-form SQL execution. Structured commands with typed parameters.</li>
+      <li>Deterministic: same call, same result. No model temperature in the execution path.</li>
+      <li>Safe by construction: snapshots, dry-runs, and cross-DB diffs as primitives.</li>
+      <li>Observable: machine-parseable output, stable exit codes, explicit errors.</li>
+    </ul>
+    <p style="margin-top:1rem"><a href="/compare">Full comparison →</a></p>
+  </Section>
+</MarketingLayout>

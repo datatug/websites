@@ -1,0 +1,33 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+
+const rows = [
+  { vs: 'Traditional BI', notLike: 'Dashboard-first, visualization-centric, reporting-focused.', like: 'Operations-first. Dashboards are an output of pipelines, not the entire product.' },
+  { vs: 'SQL assistants', notLike: 'Generate free-form SQL strings for the user / agent to execute.', like: 'Deterministic structured commands. No raw SQL flying around.' },
+  { vs: 'ETL platforms', notLike: 'Heavy, GUI-driven, schedule-centric runtimes.', like: 'Lightweight, CLI-first, composable. Designed for AI agents as first-class users.' },
+  { vs: 'AI chat DB tools', notLike: 'Conversational querying with model temperature in the execution path.', like: 'Structured operations. Execution reliability over flexibility.' },
+];
+---
+<MarketingLayout title="Compare" description="How DataTug differs from BI tools, SQL assistants, ETL platforms, and AI chat DB tools.">
+  <PageHeader eyebrow="Compare" title="What DataTug is — and isn't." lede="An honest look at where DataTug sits on the map." />
+  <Section>
+    <div style="overflow-x:auto">
+      <table class="cmp-table">
+        <thead>
+          <tr><th>vs</th><th>Not like</th><th>Like</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <td class="vs">{r.vs}</td>
+              <td class="not">{r.notLike}</td>
+              <td>{r.like}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </Section>
+</MarketingLayout>
