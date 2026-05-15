@@ -1,0 +1,44 @@
+# Feature: Website
+
+> [View in SpecStudio](https://specstudio.synchestra.io/project/features?id=datatug-io@datatug@github.com&path=spec%2Ffeatures%2Fwebsite) — graph, discussions, approvals
+
+**Status:** Draft
+
+## Summary
+
+Marketing and documentation website at datatug.io. Parent of one subfeature per root-level page.
+
+## Contents
+
+| Child | Description |
+|---|---|
+| [home](home/README.md) | Homepage at /. Hero with primary skills-plugin CTA, three persona blocks, secondary CTAs to CLI install and docs. |
+| [agents](agents/README.md) | Flagship /agents page. Positions DataTug as a deterministic tool layer for AI agents. |
+| [platform](platform/README.md) | /platform page. Capability cards: structured querying, transformations, snapshots, comparisons, aggregations, schema introspection. |
+| [apps](apps/README.md) | /apps hub listing every shipped DataTug application surface; parent of CLI, web, iOS, Android sub-pages. |
+| [integrations](integrations/README.md) | /integrations page. MCP server, JSON-RPC/HTTP API, function-calling, AI-coding-agent skills plugins. |
+| [compare](compare/README.md) | /compare page. Differentiation vs traditional BI, SQL assistants, ETL platforms, AI chat DB tools. |
+| [docs](docs/README.md) | /docs section powered by Astro Starlight. Install, quickstart, CLI reference, MCP setup, API reference, examples. |
+| [pricing](pricing/README.md) | /pricing page. Single statement of the current commercial model (free / OSS in v1). |
+| [blog](blog/README.md) | /blog section. One launch post in v1; route reserved for future content cadence. |
+| [privacy](privacy/README.md) | /privacy policy. Required for App Store and Play Store listings. |
+| [terms](terms/README.md) | /terms of service. Required for store listings and any future paid tier. |
+
+## Problem
+
+TODO: What problem does this feature solve?
+
+## Behavior
+
+TODO: How does this feature work?
+
+## Acceptance Criteria
+
+TODO: Define acceptance criteria.
+
+## Outstanding Questions
+
+None at this time.
+
+---
+*This document follows the https://specscore.md/feature-specification*
