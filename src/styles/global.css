@@ -179,6 +179,36 @@ pre.code {
 .tab-panel.active { display: block; }
 .tab-panel pre.code { border-top-left-radius: 0; border-top-right-radius: 0; border-top: 0; }
 
+/* Knowledge base section */
+.kb-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 720px) {
+  .kb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.kb-card {
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elev);
+  border-radius: 0.5rem;
+  padding: 1.25rem 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.kb-icon { font-size: 1.5rem; line-height: 1; }
+.kb-title { font-weight: 600; color: var(--color-fg); font-size: 1.05rem; }
+.kb-body { font-size: 0.9rem; color: var(--color-fg-muted); line-height: 1.6; margin: 0; }
+.kb-body code {
+  background: rgba(61, 220, 145, 0.08);
+  border: 1px solid rgba(61, 220, 145, 0.18);
+  color: var(--color-accent);
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.2rem;
+  font-size: 0.825rem;
+}
+
 /* Two-UIs section */
 .ui-grid {
   display: grid;

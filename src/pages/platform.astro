@@ -5,6 +5,7 @@ import Section from '../components/Section.astro';
 import Card from '../components/Card.astro';
 
 const caps = [
+  { title: 'Semantic knowledge base', body: 'Map tables to entities, columns to fields. Auto-classify by naming patterns. Curate collaboratively at any scope — private, team, department, or whole company. Context surfaces automatically wherever it\'s needed.' },
   { title: 'Structured querying', body: 'Typed, parameterised queries. No raw SQL strings flying around — safer for agents and humans alike.' },
   { title: 'Safe data transformations', body: 'Compose deterministic transformations as named operations. Dry-run before commit.' },
   { title: 'Snapshots', body: 'Create, list, and restore snapshots of any project, database, or schema slice.' },
@@ -13,8 +14,8 @@ const caps = [
   { title: 'Schema introspection', body: 'Inspect schemas, tables, columns, indexes, and relationships through one consistent contract.' },
 ];
 ---
-<MarketingLayout title="Platform" description="The DataTug platform — a deterministic command surface over your data.">
-  <PageHeader eyebrow="Platform" title="Six primitives. Endless composition." lede="DataTug is built around a small set of primitives that compose into any data-ops workflow you need." />
+<MarketingLayout title="Platform" description="The DataTug platform — a deterministic command surface over your data, with a shared semantic knowledge base.">
+  <PageHeader eyebrow="Platform" title="A semantic layer over your data — with deterministic primitives." lede="The knowledge base gives every query, browse, and agent call the right context. The primitives are the same whether a human or an AI calls them." />
   <Section>
     <div class="grid grid-3">
       {caps.map((c) => <Card title={c.title}>{c.body}</Card>)}

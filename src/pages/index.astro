@@ -171,6 +171,35 @@ WHERE created_at &gt; '2026-01-01'
     </p>
   </Section>
 
+  <Section eyebrow="Knowledge base" title="Your databases, with context.">
+    <p class="lede" style="margin-bottom:1.5rem">
+      DataTug builds a living semantic model of your databases. Tables become <strong>entities</strong>, columns become <strong>fields</strong>, naming patterns auto-classify the rest. Every query, every browse, every agent call gets the right context — without burning tokens re-explaining the schema each time.
+    </p>
+    <div class="kb-grid">
+      <div class="kb-card">
+        <div class="kb-icon">🗂️</div>
+        <div class="kb-title">Map tables to entities, columns to fields</div>
+        <p class="kb-body">Tell DataTug once that <code>cust_acc</code> is the Customer entity and <code>email_addr</code> is the email field. The mapping carries across every query, view, and report — humans and agents alike see the same labels.</p>
+      </div>
+      <div class="kb-card">
+        <div class="kb-icon">🪄</div>
+        <div class="kb-title">Auto-classify by naming patterns</div>
+        <p class="kb-body">Common patterns are recognized automatically — <code>email</code>, <code>user_id</code>, <code>created_at</code>, <code>iso_country</code>, FK conventions — and proposed for one-click confirmation. You curate the long tail; the boring 80% classifies itself.</p>
+      </div>
+      <div class="kb-card">
+        <div class="kb-icon">🧠</div>
+        <div class="kb-title">Context, automatically, everywhere</div>
+        <p class="kb-body">Run a query, browse a table, ask the agent — the relevant entity definitions, relationships, and team notes surface automatically. Less context to fetch, far fewer tokens to burn.</p>
+      </div>
+      <div class="kb-card">
+        <div class="kb-icon">👥</div>
+        <div class="kb-title">Build it together. Share at any scope.</div>
+        <p class="kb-body">The knowledge base is collaborative. Keep an entry private, share it with your team, your department, or the whole company. One semantic layer, one source of truth, no duplicate glossaries.</p>
+      </div>
+    </div>
+    <p style="margin-top:1.5rem"><a href="/platform">See the platform →</a></p>
+  </Section>
+
   <Section eyebrow="What it does" title="Capabilities">
     <div class="cap-strip">
       {capabilities.map((c) => <div class="cap">{c}</div>)}
