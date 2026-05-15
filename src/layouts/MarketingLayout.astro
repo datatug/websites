@@ -9,6 +9,7 @@ interface Props {
 }
 const { title, description = 'Explore, share, and automate your data — for analysts, engineers, and AI agents. Curated queries, shared dashboards, structured tools, one shared knowledge base.' } = Astro.props;
 const fullTitle = title === 'DataTug' ? title : `${title} — DataTug`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
 ---
 <!doctype html>
 <html lang="en">
@@ -17,6 +18,7 @@ const fullTitle = title === 'DataTug' ? title : `${title} — DataTug`;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{fullTitle}</title>
   </head>
