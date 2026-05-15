@@ -23,6 +23,7 @@ Marketing and documentation website at datatug.io. Parent of one subfeature per 
 | [blog](blog/README.md) | /blog section. One launch post in v1; route reserved for future content cadence. |
 | [privacy](privacy/README.md) | /privacy policy. Required for App Store and Play Store listings. |
 | [terms](terms/README.md) | /terms of service. Required for store listings and any future paid tier. |
+| [built-with](built-with/README.md) | /built-with page. Promotes upstream open-source building blocks DataTug is built on or co-developed with — inGitDB, DALgo, SpecScore, Synchestra. |
 
 ## Problem
 

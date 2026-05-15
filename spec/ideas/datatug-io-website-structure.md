@@ -21,7 +21,7 @@ Ship a static Astro site at datatug.io structured around one shared positioning 
 
 Information architecture (v1):
 
-- `/` — Homepage. Hero: "Safe, deterministic data tooling for AI agents and infrastructure workflows." Primary CTA: "Install the DataTug skills plugin" with one-line snippets for Claude Code, Codex, Cursor. Secondary CTAs: "Install the CLI" and "Browse the docs." Below the fold: three persona blocks (Agent builders / Data engineers / Decision-makers) each with a 2-line proposition and a deep link.
+- `/` — Homepage. Hero: "Safe, deterministic data tooling for AI agents and infrastructure workflows." Primary CTA: "Install the DataTug skills plugin" with one-line snippets for Claude Code, Codex, Cursor. Secondary CTAs: "Install the CLI" and "Browse the docs." Below the fold: three persona blocks (Agent builders / Data engineers / Decision-makers) each with a 2-line proposition and a deep link, followed by a "Built With" strip linking to `/built-with`.
 - `/ai` — The flagship page for AI use cases. Why DataTug exists for AI runtimes; the deterministic-execution principle ("AI decides intent; DataTug executes"); side-by-side comparison vs SQL assistants and AI chat DB tools; covers both autonomous AI agents and AI coding assistants. Parent of `/ai/skills`. Reserved as the parent route for future AI-adjacent surfaces (e.g. evals, prompt patterns, agent recipes) without breaking URLs.
   - `/ai/skills` — Dedicated install/setup landing for the DataTug skills plugin in AI coding agents (Claude Code, Codex, Cursor). Copy-pasteable snippet per agent and a verification step. This is the canonical destination of the homepage primary CTA.
 - `/platform` — Capabilities surface: structured querying, safe transformations, snapshots, cross-DB comparisons, aggregations, schema introspection. Each capability is a card linking to its docs reference.
@@ -34,6 +34,7 @@ Information architecture (v1):
 - `/compare` — Honest comparisons vs traditional BI, vs SQL assistants, vs ETL platforms, vs AI chat DB tools. Mirrors the differentiation table from the brand brief.
 - `/docs/*` — Embedded docs: install, quickstart, CLI reference, MCP setup, API reference, skills-plugin setup per agent, examples gallery. Markdown-driven via Astro Starlight.
 - `/pricing` — Pricing for any paid tier (or a clear "free / open-source today" statement if no paid tier exists in v1). Anchors expectations early so decision-makers don't bounce.
+- `/built-with` — The upstream open-source building blocks DataTug stands on or co-develops with: inGitDB (versioned database in Git), DALgo (Go database abstraction layer), SpecScore (spec methodology used to author this very site), Synchestra (spec-driven dev tooling). Doubles as credibility signal (no proprietary black box) and as cross-promotion of the broader ecosystem. Surfaced from the homepage via a compact "Built With" strip.
 - `/blog/*` — Optional content surface; reserve the route, ship in v1 with a single launch post.
 - `/privacy` — Privacy policy. Required for App Store / Play Store listings linked from `/apps/ios` and `/apps/android`.
 - `/terms` — Terms of service. Required for the same reason and for any future paid tier.
@@ -69,6 +70,7 @@ Two-week build, deployed at `datatug.io` behind Cloudflare Pages. In scope for v
 - `/compare` — Four-way differentiation table.
 - `/docs` — Install, quickstart, MCP setup, skills-plugin setup for Claude Code.
 - `/pricing` — Single-page statement of the current model (free / OSS in v1).
+- `/built-with` — Cards for inGitDB, DALgo, SpecScore, Synchestra; "Built With" strip on the homepage links here.
 - `/privacy` and `/terms` — Required for App Store/Play Store linking.
 - `/blog` — One launch post.
 
@@ -98,7 +100,7 @@ Embarrassing if shipped a day late.
 
 ## SpecScore Integration
 
-- **New Features this would create:** A parent feature `website` at `spec/features/website/`, with one subfeature per root-level route: `home`, `ai` (parent of `skills`), `platform`, `apps` (parent of `cli`, `web`, `ios`, `android`), `integrations`, `compare`, `docs`, `pricing`, `blog`, `privacy`, `terms`. Each subfeature owns its page's content, layout, and acceptance criteria.
+- **New Features this would create:** A parent feature `website` at `spec/features/website/`, with one subfeature per root-level route: `home`, `ai` (parent of `skills`), `platform`, `apps` (parent of `cli`, `web`, `ios`, `android`), `integrations`, `compare`, `docs`, `pricing`, `built-with`, `blog`, `privacy`, `terms`. Each subfeature owns its page's content, layout, and acceptance criteria.
 - **Existing Features affected:** None — this is the first feature tree in `datatug-io`.
 - **Dependencies:** Upstream artifact existence — the DataTug skills plugin must be installable before `/` and `/integrations` can ship their primary CTA. The CLI binary must be released before `/apps/cli` can render real `--help` output. iOS/Android app pages ship as stubs until the apps publish.
 
