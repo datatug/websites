@@ -25,11 +25,14 @@ const builtWith = [
       <p class="lede">AI decides intent. DataTug executes deterministically. A tool layer for agents and engineers — not a chatbot, not a dashboard, not free-form SQL.</p>
       <div class="hero-cta-label">Install the DataTug skills plugin</div>
       <div class="tabs" data-tabs>
-        <div class="tab-list" role="tablist">
-          <button class="tab active" role="tab" aria-selected="true" data-tab="claude">Claude Code</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="codex">Codex</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="cursor">Cursor</button>
-          <button class="tab" role="tab" aria-selected="false" data-tab="gemini">Gemini CLI</button>
+        <div class="tab-bar">
+          <div class="tab-list" role="tablist">
+            <button class="tab active" role="tab" aria-selected="true" data-tab="claude">Claude Code</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="codex">Codex</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="cursor">Cursor</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="gemini">Gemini CLI</button>
+          </div>
+          <a href="/ai/skills" class="btn btn-primary tab-bar-cta">Setup guide →</a>
         </div>
         <div class="tab-panel active" data-panel="claude">
           <Code>claude plugin install datatug/skills</Code>
@@ -73,7 +76,6 @@ const builtWith = [
         });
       </script>
       <div class="hero-cta-row">
-        <a href="/ai/skills" class="btn btn-primary">Setup guide →</a>
         <a href="/apps/cli" class="btn">Install the CLI</a>
         <a href="https://datatug.app" class="btn">Open DataTug.app ↗</a>
         <a href="/docs" class="btn">Browse the docs</a>
