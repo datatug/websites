@@ -130,6 +130,17 @@ pre.code {
 .price-tag { font-size: 0.875rem; color: var(--color-fg-muted); margin-bottom: 1.5rem; }
 .price-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.875rem; }
 
+/* Hero hint under install tabs */
+.hero-hint {
+  margin: 1rem 0 0.25rem;
+  color: var(--color-fg-muted);
+  font-size: 0.95rem;
+  max-width: 48rem;
+  line-height: 1.6;
+}
+.hero-hint strong { color: var(--color-fg); font-weight: 600; }
+.hero-hint-cta { margin: 0.25rem 0 0; font-size: 0.95rem; }
+
 /* Tabs */
 .tabs { margin-bottom: 0.25rem; }
 .tab-list {
