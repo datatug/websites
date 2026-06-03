@@ -43,7 +43,7 @@ const builtWith = [
       <div class="eyebrow">For AI agents</div>
       <h2>Install the DataTug skills plugin into your agent.</h2>
       <p class="lede" style="margin-bottom:1.5rem">
-        One-line install for the major AI coding agents. Your agent gets DataTug commands as first-class tools — structured, deterministic, safe to call against real data.
+        Add the marketplace once, then install — your agent gets DataTug commands as first-class tools, structured, deterministic, and safe to call against real data. Claude Code today; Codex, Cursor, and Gemini are on the way. The <a href="/apps/cli">DataTug CLI</a> is a prerequisite.
       </p>
       <div class="tabs" data-tabs>
         <div class="tab-bar">
@@ -56,16 +56,17 @@ const builtWith = [
           <a href="/ai/skills" class="btn btn-primary tab-bar-cta">Setup guide →</a>
         </div>
         <div class="tab-panel active" data-panel="claude">
-          <Code>claude plugin install datatug/skills</Code>
+          <Code>/plugin marketplace add sneat-co/ai-marketplace
+/plugin install datatug@sneat-co</Code>
         </div>
         <div class="tab-panel" data-panel="codex" hidden>
-          <Code>codex plugin install datatug/skills   # placeholder — pending</Code>
+          <Code># Codex support — pending</Code>
         </div>
         <div class="tab-panel" data-panel="cursor" hidden>
-          <Code>cursor plugin install datatug/skills  # placeholder — pending</Code>
+          <Code># Cursor support — pending</Code>
         </div>
         <div class="tab-panel" data-panel="gemini" hidden>
-          <Code>gemini plugin install datatug/skills  # placeholder — pending</Code>
+          <Code># Gemini CLI support — pending</Code>
         </div>
       </div>
       <p class="hero-hint">

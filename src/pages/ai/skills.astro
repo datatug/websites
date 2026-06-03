@@ -5,16 +5,20 @@ import Section from '../../components/Section.astro';
 import Code from '../../components/Code.astro';
 ---
 <MarketingLayout title="Skills Plugin" description="Install the DataTug skills plugin into your AI coding agent.">
-  <PageHeader eyebrow="AI / Skills Plugin" title="Install DataTug as a skills plugin" lede="One-line install for Claude Code, Codex, and Cursor. Your agent gets DataTug commands as first-class tools." />
+  <PageHeader eyebrow="AI / Skills Plugin" title="Install DataTug as a skills plugin" lede="Add the marketplace once, then install. Claude Code today; Codex and Cursor are on the way. Your agent gets DataTug commands as first-class tools." />
+  <Section title="Prerequisite">
+    <p style="color:var(--color-fg-muted)">The <a href="/apps/cli">DataTug CLI</a> must be installed and on your <code>PATH</code> first — the plugin's skills wrap the <code>datatug</code> CLI. Verify with <code>datatug --help</code>.</p>
+  </Section>
   <Section title="Claude Code">
-    <Code>claude plugin install datatug/skills</Code>
-    <p style="font-size:0.875rem; color:var(--color-fg-muted); margin-top:0.75rem">Restart Claude Code; <code>/datatug help</code> in any session lists the available commands.</p>
+    <Code>/plugin marketplace add sneat-co/ai-marketplace
+/plugin install datatug@sneat-co</Code>
+    <p style="font-size:0.875rem; color:var(--color-fg-muted); margin-top:0.75rem">Run these inside Claude Code. Then <code>/datatug:install</code> guides CLI setup, and the DataTug skills become available in any session.</p>
   </Section>
   <Section title="Codex">
-    <Code>codex plugin install datatug/skills   # placeholder — pending</Code>
+    <Code># Codex support — pending</Code>
   </Section>
   <Section title="Cursor">
-    <Code>cursor plugin install datatug/skills  # placeholder — pending</Code>
+    <Code># Cursor support — pending</Code>
   </Section>
   <Section title="Verify">
     <p style="color:var(--color-fg-muted)">Run a hello-world query through the agent:</p>

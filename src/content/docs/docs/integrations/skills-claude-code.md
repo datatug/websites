@@ -3,13 +3,20 @@ title: Skills Plugin (Claude Code)
 description: Install the DataTug skills plugin into Claude Code.
 ---
 
+## Prerequisite
+
+The [DataTug CLI](https://github.com/datatug/datatug-cli#installation) must be installed and on your `PATH` first — the plugin's skills wrap the `datatug` CLI. Verify with `datatug --help`.
+
 ## Install
 
-```bash
-claude plugin install datatug/skills
+Inside Claude Code, add the [Sneat AI marketplace](https://github.com/sneat-co/ai-marketplace) and install the `datatug` plugin:
+
+```
+/plugin marketplace add sneat-co/ai-marketplace
+/plugin install datatug@sneat-co
 ```
 
-Restart Claude Code.
+Then `/datatug:install` will guide CLI setup if you haven't installed it yet.
 
 ## Use
 
