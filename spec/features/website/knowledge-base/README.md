@@ -1,6 +1,13 @@
+---
+format: https://specscore.md/feature-specification
+status: Draft
+---
+
 # Feature: Knowledge Base
 
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/knowledge-base?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/knowledge-base?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/knowledge-base?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/knowledge-base?op=request-change) |
 **Status:** Draft
+**Source Ideas:** —
 
 ## Summary
 
@@ -33,7 +40,7 @@ The page is linked from the homepage Knowledge Base section, the global header n
 - [ ] AI section explicitly names the token-cost / correctness payoff so it ties back to the homepage hero CTA "extends your agent's capabilities while cutting token usage".
 - [ ] Page is reachable from `/platform` and links back to `/platform` and `/ai/skills`.
 
-## Outstanding Questions
+## Open Questions
 
 - Do we ship a screenshot of the entity mapping UI in v1, or stay copy-only until the UI design is locked?
 - Is the sharing model literally "private / team / department / company" four-tier, or do we want a custom-group dimension on top?

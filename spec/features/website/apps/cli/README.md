@@ -1,8 +1,14 @@
+---
+format: https://specscore.md/feature-specification
+status: Draft
+---
+
 # Feature: Apps - CLI
 
-> [View in SpecStudio](https://specstudio.synchestra.io/project/features?id=datatug-io@datatug@github.com&path=spec%2Ffeatures%2Fwebsite%2Fapps%2Fcli) — graph, discussions, approvals
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/apps/cli?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/apps/cli?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/apps/cli?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/apps/cli?op=request-change) |
 
 **Status:** Draft
+**Source Ideas:** —
 
 ## Summary
 
@@ -44,7 +50,7 @@ The page shows: install snippets, a copy-pasteable hello-world (`datatug query -
 - [ ] Per-command sub-pages exist for every top-level command shipped by the upstream CLI at the version pinned by the site build.
 - [ ] Per-command reference content is generated from `datatug … --help` (or the equivalent machine-readable source) at build time, not hand-written.
 
-## Outstanding Questions
+## Open Questions
 
 - Which command is the canonical "hello world" example in the CLI section?
 - Is the launch flag for TUI mode `--tui`, a `tui` subcommand, or both? Pin one for the marketing copy.

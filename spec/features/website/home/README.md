@@ -1,8 +1,14 @@
+---
+format: https://specscore.md/feature-specification
+status: Draft
+---
+
 # Feature: Home
 
-> [View in SpecStudio](https://specstudio.synchestra.io/project/features?id=datatug-io@datatug@github.com&path=spec%2Ffeatures%2Fwebsite%2Fhome) — graph, discussions, approvals
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/home?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/home?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/home?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/home?op=request-change) |
 
 **Status:** Draft
+**Source Ideas:** —
 
 ## Summary
 
@@ -31,7 +37,7 @@ Top-to-bottom layout:
 - [ ] Lighthouse mobile score ≥ 90 across Performance, Accessibility, Best Practices, SEO.
 - [ ] No layout shift (CLS < 0.05) at any viewport from 320px to 1920px.
 
-## Outstanding Questions
+## Open Questions
 
 - Where exactly does the Built With strip sit — above or below the comparison teaser? Above is friendlier to skim-readers; below keeps positioning content together.
 - Does the Built With strip use logos only, or logos + one-line captions? Logos-only is cleaner; captions make the cross-promotion intent obvious.

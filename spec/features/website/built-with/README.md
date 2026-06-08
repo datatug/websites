@@ -1,6 +1,13 @@
+---
+format: https://specscore.md/feature-specification
+status: Draft
+---
+
 # Feature: Built With
 
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/built-with?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/built-with?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/built-with?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/built-with?op=request-change) |
 **Status:** Draft
+**Source Ideas:** —
 
 ## Summary
 
@@ -34,7 +41,7 @@ The page also carries a short editorial intro (2–3 sentences) framing why thes
 - [ ] Page is linked from the homepage "Built With" section and from the global footer under "Ecosystem" (or equivalent label).
 - [ ] An editorial intro of 2–3 sentences appears above the card grid explaining the "why".
 
-## Outstanding Questions
+## Open Questions
 
 - Should the page distinguish "we built this" from "we use this" visually, or is one badge per card enough?
 - Does the page list only first-party / single-author ecosystem projects (inGitDB, DALgo, SpecScore, Synchestra), or also major third-party deps (Astro, Starlight, Cloudflare Pages, Go stdlib drivers)?

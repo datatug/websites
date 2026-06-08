@@ -1,8 +1,14 @@
+---
+format: https://specscore.md/feature-specification
+status: Draft
+---
+
 # Feature: Apps - Web
 
-> [View in SpecStudio](https://specstudio.synchestra.io/project/features?id=datatug-io@datatug@github.com&path=spec%2Ffeatures%2Fwebsite%2Fapps%2Fweb) — graph, discussions, approvals
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/apps/web?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/apps/web?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/apps/web?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/apps/web?op=request-change) |
 
 **Status:** Draft
+**Source Ideas:** —
 
 ## Summary
 
@@ -20,7 +26,7 @@ TODO: How does this feature work?
 
 TODO: Define acceptance criteria.
 
-## Outstanding Questions
+## Open Questions
 
 None at this time.
 
