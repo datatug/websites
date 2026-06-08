@@ -1,3 +1,7 @@
+---
+format: https://specscore.md/ideas-index-specification
+---
+
 # Ideas
 
 > [View in SpecStudio](https://specstudio.synchestra.io/project/features?id=datatug-io@datatug@github.com&path=spec%2Fideas) — graph, discussions, approvals
@@ -10,7 +14,7 @@ Pre-spec one-pagers. Each Idea is a lint-clean problem-direction-MVP one-pager t
 |------|--------|------|-------|-------------|
 | [datatug-io-website-structure](datatug-io-website-structure.md) | Approved | 2026-05-15 | alex | — |
 
-## Outstanding Questions
+## Open Questions
 
 None at this time.
 

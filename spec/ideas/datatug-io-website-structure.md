@@ -1,3 +1,8 @@
+---
+format: https://specscore.md/idea-specification
+status: Approved
+---
+
 # Idea: DataTug.io Website Structure
 
 **Status:** Approved
@@ -105,7 +110,7 @@ Embarrassing if shipped a day late.
 - **Existing Features affected:** None — this is the first feature tree in `datatug-io`.
 - **Dependencies:** Upstream artifact existence — the DataTug skills plugin must be installable before `/` and `/integrations` can ship their primary CTA. The CLI binary must be released before `/apps/cli` can render real `--help` output. iOS/Android app pages ship as stubs until the apps publish.
 
-## Outstanding Questions
+## Open Questions
 
 None at this time.
 
