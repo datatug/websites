@@ -1,14 +1,8 @@
 ---
 import MarketingLayout from '../layouts/MarketingLayout.astro';
 import Section from '../components/Section.astro';
-import Card from '../components/Card.astro';
 import Code from '../components/Code.astro';
 
-const personas = [
-  { title: '🤖 Agent builders', body: 'Wire DataTug into your AI agent runtime via the skills plugin or MCP server. Deterministic tools, not free-form SQL.', href: '/ai' },
-  { title: '⚙️ Engineers', body: 'Run safe, reproducible data ops from the CLI or the TUI: snapshots, cross-DB diffs, transformations, schema introspection. Backend, data, SRE — anyone who needs to inspect or move real data.', href: '/apps/cli' },
-  { title: '🧭 Decision-makers', body: 'Open source, no proprietary black box. See where DataTug fits and what it deliberately does not do.', href: '/compare' },
-];
 const capabilities = [
   { icon: '🔎', title: 'Structured querying', body: 'Query any backend with <strong>DTQL</strong> — a portable, human-readable query language serialized as plain YAML. Read it, hand-edit it, diff it in Git, and reload it losslessly. One query runs unchanged on Git, SQLite, PostgreSQL, or Firestore.', href: 'https://dtql.org/', link: 'Learn about DTQL ↗' },
   { icon: '🛡️', title: 'Safe transformations', body: 'Apply deterministic, reviewable transformations instead of free-form mutations. Preview exactly what will change, then commit — repeatable and auditable.' },
@@ -156,12 +150,6 @@ const builtWith = [
       </div>
     </div>
   </section>
-
-  <Section eyebrow="Who it's for" title="Three audiences. One front door.">
-    <div class="grid grid-3">
-      {personas.map((p) => <Card href={p.href} title={p.title}>{p.body}</Card>)}
-    </div>
-  </Section>
 
   <section class="section" id="install">
     <div class="container">
