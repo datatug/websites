@@ -1,6 +1,11 @@
-/* Starlight customizations for /docs/* */
+/* Starlight customizations for /docs/* — match the light marketing theme */
 :root {
-  --sl-color-accent-low: #1a3a2a;
-  --sl-color-accent: #3ddc91;
-  --sl-color-accent-high: #b6f0d2;
+  --sl-color-accent-low: #c9e8df;
+  --sl-color-accent: #0e7c66;
+  --sl-color-accent-high: #0a5e4d;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #c9e8df;
+  --sl-color-accent: #0e7c66;
+  --sl-color-accent-high: #0a5e4d;
 }
