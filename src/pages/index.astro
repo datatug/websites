@@ -10,12 +10,12 @@ const personas = [
   { title: '🧭 Decision-makers', body: 'Open source, no proprietary black box. See where DataTug fits and what it deliberately does not do.', href: '/compare' },
 ];
 const capabilities = [
-  { title: 'Structured querying', open: true, body: 'Query any backend with <strong>DTQL</strong> — a portable, human-readable query language serialized as plain YAML. Read it, hand-edit it, diff it in Git, and reload it losslessly. One query runs unchanged on Git, SQLite, PostgreSQL, or Firestore.', href: 'https://dtql.org/', link: 'Learn about DTQL ↗' },
-  { title: 'Safe transformations', body: 'Apply deterministic, reviewable transformations instead of free-form mutations. Preview exactly what will change, then commit — repeatable and auditable.' },
-  { title: 'Snapshot create & restore', body: 'Capture point-in-time snapshots of tables or whole datasets and restore them on demand — safe checkpoints before any risky operation.' },
-  { title: 'Cross-database comparisons', body: 'Diff data and schema across two databases — staging vs. prod, or one backend vs. another — and see precisely what differs.' },
-  { title: 'Aggregations & analytics', body: 'Group, aggregate, and summarize at the source — counts, sums, distributions, and rollups — without exporting to a separate tool.' },
-  { title: 'Schema introspection', body: 'Inspect tables, columns, types, keys, and relationships across any connected backend — the raw material for the semantic knowledge base.' },
+  { icon: '🔎', title: 'Structured querying', body: 'Query any backend with <strong>DTQL</strong> — a portable, human-readable query language serialized as plain YAML. Read it, hand-edit it, diff it in Git, and reload it losslessly. One query runs unchanged on Git, SQLite, PostgreSQL, or Firestore.', href: 'https://dtql.org/', link: 'Learn about DTQL ↗' },
+  { icon: '🛡️', title: 'Safe transformations', body: 'Apply deterministic, reviewable transformations instead of free-form mutations. Preview exactly what will change, then commit — repeatable and auditable.' },
+  { icon: '📸', title: 'Snapshot create & restore', body: 'Capture point-in-time snapshots of tables or whole datasets and restore them on demand — safe checkpoints before any risky operation.' },
+  { icon: '⚖️', title: 'Cross-database comparisons', body: 'Diff data and schema across two databases — staging vs. prod, or one backend vs. another — and see precisely what differs.' },
+  { icon: '📊', title: 'Aggregations & analytics', body: 'Group, aggregate, and summarize at the source — counts, sums, distributions, and rollups — without exporting to a separate tool.' },
+  { icon: '🔭', title: 'Schema introspection', body: 'Inspect tables, columns, types, keys, and relationships across any connected backend — the raw material for the semantic knowledge base.' },
 ];
 const builtWith = [
   { name: 'inGitDB', tag: 'Versioned database in Git', href: 'https://ingitdb.com/' },
@@ -350,18 +350,40 @@ WHERE created_at &gt; '2026-01-01'
   </Section>
 
   <Section eyebrow="What it does" title="Capabilities">
-    <div class="cap-grid">
-      {capabilities.map((c) => (
-        <details class="cap" open={c.open}>
-          <summary>{c.title}</summary>
-          <div class="cap-detail">
+    <div class="captabs" data-captabs>
+      <div class="captabs-list" role="tablist" aria-label="Capabilities">
+        {capabilities.map((c, i) => (
+          <button class="captab" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-captab={String(i)}><span class="captab-icon">{c.icon}</span>{c.title}</button>
+        ))}
+      </div>
+      <div class="captabs-panels">
+        {capabilities.map((c, i) => (
+          <div class="captab-panel" data-cappanel={String(i)} role="tabpanel" hidden={i !== 0}>
+            <h3><span class="captab-panel-icon">{c.icon}</span>{c.title}</h3>
             <p set:html={c.body} />
             {c.href && <p class="cap-link"><a href={c.href} target="_blank" rel="noopener">{c.link}</a></p>}
           </div>
-        </details>
-      ))}
+        ))}
+      </div>
     </div>
     <p style="margin-top:1.5rem"><a href="/platform">See the platform →</a></p>
+    <script>
+      document.querySelectorAll('[data-captabs]').forEach((root) => {
+        const tabs = root.querySelectorAll('[data-captab]');
+        const panels = root.querySelectorAll('[data-cappanel]');
+        tabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const target = tab.getAttribute('data-captab');
+            tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+            panels.forEach((p) => {
+              const on = p.getAttribute('data-cappanel') === target;
+              if (on) p.removeAttribute('hidden');
+              else p.setAttribute('hidden', '');
+            });
+          });
+        });
+      });
+    </script>
   </Section>
 
   <Section eyebrow="Built with" title="Open-source substrate. No black boxes.">

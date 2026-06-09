@@ -365,35 +365,33 @@ pre.code code { color: inherit; }
 .foundation-base-title { font-weight: 700; color: var(--color-fg); font-size: 0.95rem; }
 .foundation-base-sub { font-size: 0.78rem; color: var(--color-fg-muted); }
 
-/* Capability cards (expandable) */
-.cap-grid { display: grid; gap: 0.85rem; grid-template-columns: 1fr; align-items: start; }
-@media (min-width: 680px) { .cap-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-@media (min-width: 980px) { .cap-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
-.cap {
+/* Capabilities — vertical tabs (list left, panel right) */
+.captabs { display: grid; grid-template-columns: 1fr; gap: 1.25rem; align-items: start; }
+@media (min-width: 760px) { .captabs { grid-template-columns: 16rem 1fr; gap: 2rem; } }
+.captabs-list { display: flex; gap: 0.3rem; overflow-x: auto; padding-bottom: 0.25rem; }
+@media (min-width: 760px) { .captabs-list { flex-direction: column; overflow: visible; padding-bottom: 0; border-left: 2px solid var(--color-border); } }
+.captab {
+  text-align: left; background: transparent; border: 0; cursor: pointer; font-family: inherit;
+  color: var(--color-fg-muted); font-weight: 600; font-size: 0.95rem;
+  padding: 0.65rem 0.85rem; border-radius: 0.5rem; white-space: nowrap;
+  display: flex; align-items: center; gap: 0.55rem;
+  transition: color 0.15s var(--ease), background 0.15s var(--ease);
+}
+@media (min-width: 760px) { .captab { border-radius: 0 0.5rem 0.5rem 0; margin-left: -2px; border-left: 2px solid transparent; white-space: normal; } }
+.captab:hover { color: var(--color-fg); }
+.captab-icon { font-size: 1.05rem; line-height: 1; }
+.captab[aria-selected="true"] { color: var(--color-accent-strong); background: color-mix(in srgb, var(--color-accent) 9%, transparent); }
+@media (min-width: 760px) { .captab[aria-selected="true"] { border-left-color: var(--color-accent); } }
+.captabs-panels {
   border: 1px solid var(--color-border);
   background: var(--color-bg-elev);
-  border-radius: 0.6rem;
+  border-radius: 0.85rem;
   box-shadow: var(--shadow);
-  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+  padding: 1.6rem 1.75rem;
 }
-.cap[open] { border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border)); box-shadow: var(--shadow-lg); }
-.cap > summary {
-  list-style: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.85rem 1rem;
-  font-weight: 700;
-  color: var(--color-fg);
-  font-size: 0.95rem;
-}
-.cap > summary::-webkit-details-marker { display: none; }
-.cap > summary::before { content: "⚓"; color: var(--color-accent); font-size: 0.85rem; }
-.cap > summary::after { content: "+"; margin-left: auto; color: var(--color-fg-muted); font-size: 1.15rem; line-height: 1; font-weight: 400; }
-.cap[open] > summary { color: var(--color-accent-strong); }
-.cap[open] > summary::after { content: "–"; }
-.cap-detail { padding: 0 1rem 1.1rem; }
-.cap-detail p { margin: 0; font-size: 0.9rem; color: var(--color-fg-muted); line-height: 1.65; }
-.cap-detail p strong { color: var(--color-fg); font-weight: 700; }
-.cap-link { margin-top: 0.6rem !important; font-weight: 600; }
+.captab-panel[hidden] { display: none; }
+.captab-panel h3 { font-family: var(--font-display); font-weight: 700; font-size: 1.4rem; margin: 0 0 0.7rem; color: var(--color-fg); display: flex; align-items: center; gap: 0.55rem; }
+.captab-panel-icon { font-size: 1.5rem; line-height: 1; }
+.captab-panel p { margin: 0; font-size: 1rem; color: var(--color-fg-muted); line-height: 1.7; max-width: 44rem; }
+.captab-panel p strong { color: var(--color-fg); font-weight: 700; }
+.cap-link { margin-top: 0.9rem !important; font-weight: 600; }
