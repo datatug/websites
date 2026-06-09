@@ -17,11 +17,17 @@ const path = Astro.url.pathname;
   <div class="container">
     <a href="/" class="brand" aria-label="DataTug home">
       <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <path d="M4 21h24l-2.6 5.2a2 2 0 0 1-1.8 1.1H8.4a2 2 0 0 1-1.8-1.1L4 21Z" fill="#15263c"/>
-        <path d="M8 21V12.5a1 1 0 0 1 1-1h9.5a1 1 0 0 1 .8.4l4.2 5.6c.3.4.5.9.5 1.4V21H8Z" fill="#0e7c66"/>
-        <rect x="12" y="6" width="2" height="6" rx="1" fill="#15263c"/>
-        <path d="M14 6.5h5.5L17.8 9H14V6.5Z" fill="#e2602e"/>
-        <path d="M3 24c2 1.4 4 1.4 6 0s4-1.4 6 0 4 1.4 6 0 4-1.4 6 0" stroke="#1d6fb0" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- mast + pennant -->
+        <rect x="15.2" y="2.5" width="1.6" height="7" rx="0.8" fill="#15263c"/>
+        <path d="M16.8 3h5l-1.7 1.9 1.7 1.9h-5V3Z" fill="#e2602e"/>
+        <!-- cabin as a database cylinder (DB stack) -->
+        <path d="M10 8.4V19.4a6 2.3 0 0 0 12 0V8.4Z" fill="#0e7c66"/>
+        <path d="M10 12.1a6 2.3 0 0 0 12 0M10 15.8a6 2.3 0 0 0 12 0" stroke="#0a5e4d" stroke-width="0.9" fill="none"/>
+        <ellipse cx="16" cy="8.4" rx="6" ry="2.3" fill="#16a883"/>
+        <!-- hull -->
+        <path d="M4 20.5h24l-2.6 5.2a2 2 0 0 1-1.8 1.1H8.4a2 2 0 0 1-1.8-1.1L4 20.5Z" fill="#15263c"/>
+        <!-- waterline / waves -->
+        <path d="M3 24.5c2 1.4 4 1.4 6 0s4-1.4 6 0 4 1.4 6 0 4-1.4 6 0" stroke="#1d6fb0" stroke-width="1.6" stroke-linecap="round"/>
       </svg>
       <span>DataTug<span class="accent">.io</span></span>
     </a>
