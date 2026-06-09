@@ -191,15 +191,15 @@ WHERE created_at &gt; '2026-01-01'
         </div>
       </div>
 
-      <div class="foundation">
+      <div class="foundation" id="install">
         <div class="foundation-grid">
           <div>
             <div class="foundation-eyebrow">The foundation · AI skills plugin</div>
-            <h3 class="foundation-title">One AI-built knowledge base and query library — beneath both UIs.</h3>
+            <h3 class="foundation-title">One AI-built knowledge base and query library.</h3>
             <p class="foundation-body">
-              Point the AI skills plugin (or MCP) at your databases and let your agent do the groundwork: it maps your schema into a semantic <strong>knowledge base</strong> and authors reusable, parameterized <strong>queries</strong>. Both surfaces above read from that same Git-backed foundation — the <strong>CLI</strong> for quick checks and remote access over SSH, the <strong>web app</strong> for rich, shareable UX. Build it once with AI; use it everywhere.
+              Point the plugin (or MCP) at your databases: your agent maps the schema into a semantic <strong>knowledge base</strong> and authors reusable <strong>queries</strong>. The CLI and web app both read from that same Git-backed foundation. Build it once with AI; use it everywhere.
             </p>
-            <a href="/ai" class="surface-link">Explore the AI skills plugin →</a>
+            <a href="/ai/skills" class="surface-link">How the AI plugin works →</a>
           </div>
           <div class="foundation-aside" aria-hidden="true">
             <div class="foundation-feeds">
@@ -216,73 +216,60 @@ WHERE created_at &gt; '2026-01-01'
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="install">
-    <div class="container">
-      <div class="eyebrow">For AI agents</div>
-      <h2>Install the DataTug skills plugin into your agent.</h2>
-      <p class="lede" style="margin-bottom:1.5rem">
-        Add the marketplace once, then install — your agent gets DataTug commands as first-class tools, structured, deterministic, and safe to call against real data. Claude Code today; Codex, Cursor, and Gemini are on the way. The <a href="/apps/cli">DataTug CLI</a> is a prerequisite.
-      </p>
-      <div class="tabs" data-tabs>
-        <div class="tab-bar">
-          <div class="tab-list" role="tablist">
-            <button class="tab active" role="tab" aria-selected="true" data-tab="claude">Claude Code</button>
-            <button class="tab" role="tab" aria-selected="false" data-tab="codex">Codex</button>
-            <button class="tab" role="tab" aria-selected="false" data-tab="cursor">Cursor</button>
-            <button class="tab" role="tab" aria-selected="false" data-tab="gemini">Gemini CLI</button>
-          </div>
-          <a href="/ai/skills" class="btn btn-primary tab-bar-cta">Setup guide →</a>
-        </div>
-        <div class="tab-panel active" data-panel="claude">
-          <Code>/plugin marketplace add sneat-co/ai-marketplace
+        <div class="foundation-install">
+          <p class="foundation-install-lead">Add the marketplace once, then install — your agent gets DataTug's commands as deterministic, safe tools. Claude Code today; Codex, Cursor, and Gemini soon. Requires the <a href="/apps/cli">DataTug CLI</a>.</p>
+          <div class="tabs tabs-term" data-tabs>
+            <div class="tab-bar">
+              <div class="tab-list" role="tablist">
+                <button class="tab active" role="tab" aria-selected="true" data-tab="claude">Claude Code</button>
+                <button class="tab" role="tab" aria-selected="false" data-tab="codex">Codex</button>
+                <button class="tab" role="tab" aria-selected="false" data-tab="cursor">Cursor</button>
+                <button class="tab" role="tab" aria-selected="false" data-tab="gemini">Gemini CLI</button>
+              </div>
+              <a href="/ai/skills" class="tab-bar-link">Setup guide →</a>
+            </div>
+            <div class="tab-panel active" data-panel="claude">
+              <Code>/plugin marketplace add sneat-co/ai-marketplace
 /plugin install datatug@sneat-co</Code>
-        </div>
-        <div class="tab-panel" data-panel="codex" hidden>
-          <Code># Codex support — pending</Code>
-        </div>
-        <div class="tab-panel" data-panel="cursor" hidden>
-          <Code># Cursor support — pending</Code>
-        </div>
-        <div class="tab-panel" data-panel="gemini" hidden>
-          <Code># Gemini CLI support — pending</Code>
-        </div>
-      </div>
-      <p class="hero-hint">
-        Once installed, your agent can <strong>query</strong>, <strong>snapshot</strong>, <strong>diff</strong>, <strong>transform</strong>, and <strong>introspect schemas</strong> across any configured database — through structured tool calls, not free-form SQL. Deterministic. Safe. Reproducible.
-      </p>
-      <p class="hero-hint-cta">
-        <a href="/ai/skills">Learn how the DataTug AI plugin extends your agent's capabilities while cutting token usage →</a>
-      </p>
-      <script>
-        document.querySelectorAll('[data-tabs]').forEach((root) => {
-          const tabs = root.querySelectorAll('[data-tab]');
-          const panels = root.querySelectorAll('[data-panel]');
-          tabs.forEach((tab) => {
-            tab.addEventListener('click', () => {
-              const target = tab.getAttribute('data-tab');
-              tabs.forEach((t) => {
-                const on = t === tab;
-                t.classList.toggle('active', on);
-                t.setAttribute('aria-selected', String(on));
-              });
-              panels.forEach((p) => {
-                const on = p.getAttribute('data-panel') === target;
-                p.classList.toggle('active', on);
-                if (on) p.removeAttribute('hidden');
-                else p.setAttribute('hidden', '');
+            </div>
+            <div class="tab-panel" data-panel="codex" hidden>
+              <Code># Codex support — pending</Code>
+            </div>
+            <div class="tab-panel" data-panel="cursor" hidden>
+              <Code># Cursor support — pending</Code>
+            </div>
+            <div class="tab-panel" data-panel="gemini" hidden>
+              <Code># Gemini CLI support — pending</Code>
+            </div>
+          </div>
+          <script>
+            document.querySelectorAll('[data-tabs]').forEach((root) => {
+              const tabs = root.querySelectorAll('[data-tab]');
+              const panels = root.querySelectorAll('[data-panel]');
+              tabs.forEach((tab) => {
+                tab.addEventListener('click', () => {
+                  const target = tab.getAttribute('data-tab');
+                  tabs.forEach((t) => {
+                    const on = t === tab;
+                    t.classList.toggle('active', on);
+                    t.setAttribute('aria-selected', String(on));
+                  });
+                  panels.forEach((p) => {
+                    const on = p.getAttribute('data-panel') === target;
+                    p.classList.toggle('active', on);
+                    if (on) p.removeAttribute('hidden');
+                    else p.setAttribute('hidden', '');
+                  });
+                });
               });
             });
-          });
-        });
-      </script>
+          </script>
+        </div>
+      </div>
     </div>
   </section>
 
-  <Section eyebrow="Knowledge base" title="Your databases, with context.">
+  <Section eyebrow="Knowledge base" title="🗺️ Your databases, with context.">
     <p class="lede" style="margin-bottom:1.5rem">
       DataTug builds a living semantic model of your databases. Tables become <strong>entities</strong>, columns become <strong>fields</strong>, naming patterns auto-classify the rest. Every query, every browse, every agent call gets the right context — without burning tokens re-explaining the schema each time.
     </p>

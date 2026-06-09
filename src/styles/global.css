@@ -275,6 +275,17 @@ pre.code code { color: inherit; }
 .tab-panel.active { display: block; }
 .tab-panel pre.code { border-top-left-radius: 0; border-top-right-radius: 0; }
 
+/* macOS-window-title style tab bar (install widget) */
+.tabs-term { margin-bottom: 0; }
+.tabs-term .tab-bar { align-items: stretch; gap: 0.5rem; flex-wrap: nowrap; background: #1b2a3a; border: 1px solid var(--color-border-2); border-bottom: 0; border-radius: 0.5rem 0.5rem 0 0; padding: 0 0.5rem 0 0.45rem; }
+.tabs-term .tab-list { gap: 0; align-items: stretch; flex-wrap: nowrap; overflow-x: auto; }
+.tabs-term .tab { margin: 0; padding: 0.6rem 0.9rem; font-size: 0.85rem; color: #9fb0c0; border-bottom: 2px solid transparent; border-radius: 0.4rem 0.4rem 0 0; white-space: nowrap; }
+.tabs-term .tab:hover { color: #e6eef5; }
+.tabs-term .tab.active { color: #fff; background: #102132; border-bottom-color: var(--color-accent-bright); }
+.tabs-term .tab-bar-link { align-self: center; white-space: nowrap; color: var(--color-accent-bright); font-size: 0.85rem; text-decoration: underline; text-underline-offset: 3px; }
+.tabs-term .tab-bar-link:hover { color: #fff; }
+.tabs-term .tab-panel pre.code { border-top: 0; border-radius: 0 0 0.5rem 0.5rem; }
+
 /* Knowledge base section */
 .kb-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
 @media (min-width: 720px) { .kb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -373,6 +384,9 @@ pre.code code { color: inherit; }
 .foundation-base-icon { font-size: 1.4rem; }
 .foundation-base-title { font-weight: 700; color: var(--color-fg); font-size: 0.95rem; }
 .foundation-base-sub { font-size: 0.78rem; color: var(--color-fg-muted); }
+.foundation-install { margin-top: 1.6rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border); }
+.foundation-install-lead { font-size: 0.92rem; color: var(--color-fg-muted); line-height: 1.6; margin: 0 0 1rem; }
+.foundation-install-lead strong { color: var(--color-fg); }
 
 /* Capabilities — vertical tabs (list left, panel right) */
 .captabs { display: grid; grid-template-columns: 1fr; gap: 1.25rem; align-items: start; }
