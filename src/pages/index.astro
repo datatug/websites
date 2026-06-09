@@ -124,29 +124,98 @@ const builtWith = [
     <div class="container">
       <div class="eyebrow">Three surfaces, one engine</div>
       <h2>One tool. Three ways to reach your data.</h2>
-      <p class="lede" style="margin-bottom:2rem">The CLI, the web app, and the AI skills plugin all drive the same primitives over the same Git-backed project and knowledge base. Use whichever fits the moment — no second source of truth.</p>
-      <div class="surfaces">
-        <a href="/ai" class="surface">
-          <div class="surface-icon">🤖</div>
-          <div class="surface-kicker">Surface 01 · Agents</div>
-          <div class="surface-title">AI skills plugin</div>
-          <p class="surface-body">Give your AI agent DataTug's commands as first-class tools through the skills plugin or MCP — structured and safe, not free-form SQL. Fewer tokens, reliable results.</p>
-          <span class="surface-link">Explore the AI plugin →</span>
-        </a>
-        <a href="/apps/cli" class="surface">
-          <div class="surface-icon">⌨️</div>
-          <div class="surface-kicker">Surface 02 · Terminal</div>
-          <div class="surface-title">CLI &amp; TUI</div>
-          <p class="surface-body">Keyboard-first exploration and scriptable, deterministic data ops — query, snapshot, diff, transform, introspect — right in your shell. Stable exit codes for CI.</p>
-          <span class="surface-link">Install the CLI →</span>
-        </a>
-        <a href="https://datatug.app" class="surface">
-          <div class="surface-icon">🧭</div>
-          <div class="surface-kicker">Surface 03 · Browser</div>
-          <div class="surface-title">Web app</div>
-          <p class="surface-body">Project explorer, query editor, dashboards, and shared views at datatug.app — the hosted face of the same project files, with richer rendering.</p>
-          <span class="surface-link">Open DataTug.app ↗</span>
-        </a>
+      <p class="lede" style="margin-bottom:2rem">
+        The terminal, the web app, and the AI skills plugin all drive the same primitives over the same Git-backed project and knowledge base. Pick whichever fits the moment — switch any time, no migration, no second source of truth.
+      </p>
+      <div class="ui-grid">
+        <div class="ui-card">
+          <div class="term-frame">
+            <div class="frame-bar">
+              <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+              <span class="frame-title">zsh — datatug</span>
+            </div>
+            <pre class="frame-body term-body"><code>$ datatug --tui
+
+┌─ Projects ──┬─ Tables ──────────┐
+│ ▸ demo      │  customers   1024 │
+│   staging   │  orders      8430 │
+│   prod      │  products     312 │
+└─────────────┴───────────────────┘
+SELECT id, email FROM customers
+WHERE created_at &gt; '2026-01-01'
+► 412 rows · 38 ms · cached</code></pre>
+          </div>
+          <div class="ui-card-meta">
+            <div class="ui-card-title">Terminal UI</div>
+            <div class="ui-card-tag">datatug --tui</div>
+            <p class="ui-card-body">Full-screen, keyboard-first, scriptable. Quick local checks — and remote access to your data over SSH. Runs anywhere there's a TTY.</p>
+            <a href="/apps/cli" class="btn btn-primary">Launch the TUI →</a>
+          </div>
+        </div>
+
+        <div class="ui-card">
+          <div class="browser-frame">
+            <div class="frame-bar">
+              <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+              <span class="frame-url">https://datatug.app/demo</span>
+            </div>
+            <div class="frame-body web-body">
+              <div class="web-sidebar">
+                <div class="web-nav-item active">demo</div>
+                <div class="web-nav-item">staging</div>
+                <div class="web-nav-item">prod</div>
+                <div class="web-nav-divider"></div>
+                <div class="web-nav-item">Queries</div>
+                <div class="web-nav-item">Dashboards</div>
+                <div class="web-nav-item">Shared views</div>
+              </div>
+              <div class="web-main">
+                <div class="web-bar">customers / monthly signups</div>
+                <div class="web-chart">
+                  <div style="height:30%"></div>
+                  <div style="height:55%"></div>
+                  <div style="height:42%"></div>
+                  <div style="height:78%"></div>
+                  <div style="height:64%"></div>
+                  <div style="height:90%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ui-card-meta">
+            <div class="ui-card-title">Web UI</div>
+            <div class="ui-card-tag">datatug.app</div>
+            <p class="ui-card-body">A rich, shareable UX in the browser: project explorer, dashboards, query editor, and shared views. The hosted face of the same project files — richer rendering, zero setup.</p>
+            <a href="https://datatug.app" class="btn btn-primary">Open DataTug.app ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="foundation">
+        <div class="foundation-grid">
+          <div>
+            <div class="foundation-eyebrow">The foundation · AI skills plugin</div>
+            <h3 class="foundation-title">One AI-built knowledge base and query library — beneath both UIs.</h3>
+            <p class="foundation-body">
+              Point the AI skills plugin (or MCP) at your databases and let your agent do the groundwork: it maps your schema into a semantic <strong>knowledge base</strong> and authors reusable, parameterized <strong>queries</strong>. Both surfaces above read from that same Git-backed foundation — the <strong>CLI</strong> for quick checks and remote access over SSH, the <strong>web app</strong> for rich, shareable UX. Build it once with AI; use it everywhere.
+            </p>
+            <a href="/ai" class="surface-link">Explore the AI skills plugin →</a>
+          </div>
+          <div class="foundation-aside" aria-hidden="true">
+            <div class="foundation-feeds">
+              <span class="foundation-chip">⌨️ CLI</span>
+              <span class="foundation-chip">🧭 Web</span>
+            </div>
+            <div class="foundation-arrows"><span>▲</span><span>▲</span></div>
+            <div class="foundation-base">
+              <span class="foundation-base-icon">🤖</span>
+              <div>
+                <div class="foundation-base-title">AI skills plugin</div>
+                <div class="foundation-base-sub">🧠 knowledge base · 📐 reusable queries</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -212,101 +281,6 @@ const builtWith = [
       </script>
     </div>
   </section>
-
-  <Section eyebrow="Two UIs, one project" title="Use the terminal, the browser, or both.">
-    <p class="lede" style="margin-bottom:2rem">
-      The TUI and the web UI read from the same project files. Pick whichever fits the moment — switch any time, no migration, no second source of truth.
-    </p>
-    <div class="ui-grid">
-      <div class="ui-card">
-        <div class="term-frame">
-          <div class="frame-bar">
-            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
-            <span class="frame-title">zsh — datatug</span>
-          </div>
-          <pre class="frame-body term-body"><code>$ datatug --tui
-
-┌─ Projects ──┬─ Tables ──────────┐
-│ ▸ demo      │  customers   1024 │
-│   staging   │  orders      8430 │
-│   prod      │  products     312 │
-└─────────────┴───────────────────┘
-SELECT id, email FROM customers
-WHERE created_at &gt; '2026-01-01'
-► 412 rows · 38 ms · cached</code></pre>
-        </div>
-        <div class="ui-card-meta">
-          <div class="ui-card-title">Terminal UI</div>
-          <div class="ui-card-tag">datatug --tui</div>
-          <p class="ui-card-body">Full-screen, keyboard-first, scriptable. Quick local checks — and remote access to your data over SSH. Runs anywhere there's a TTY.</p>
-          <a href="/apps/cli" class="btn btn-primary">Launch the TUI →</a>
-        </div>
-      </div>
-
-      <div class="ui-card">
-        <div class="browser-frame">
-          <div class="frame-bar">
-            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
-            <span class="frame-url">https://datatug.app/demo</span>
-          </div>
-          <div class="frame-body web-body">
-            <div class="web-sidebar">
-              <div class="web-nav-item active">demo</div>
-              <div class="web-nav-item">staging</div>
-              <div class="web-nav-item">prod</div>
-              <div class="web-nav-divider"></div>
-              <div class="web-nav-item">Queries</div>
-              <div class="web-nav-item">Dashboards</div>
-              <div class="web-nav-item">Shared views</div>
-            </div>
-            <div class="web-main">
-              <div class="web-bar">customers / monthly signups</div>
-              <div class="web-chart">
-                <div style="height:30%"></div>
-                <div style="height:55%"></div>
-                <div style="height:42%"></div>
-                <div style="height:78%"></div>
-                <div style="height:64%"></div>
-                <div style="height:90%"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="ui-card-meta">
-          <div class="ui-card-title">Web UI</div>
-          <div class="ui-card-tag">datatug.app</div>
-          <p class="ui-card-body">A rich, shareable UX in the browser: project explorer, dashboards, query editor, and shared views. The hosted face of the same project files — richer rendering, zero setup.</p>
-          <a href="https://datatug.app" class="btn btn-primary">Open DataTug.app ↗</a>
-        </div>
-      </div>
-    </div>
-    <div class="foundation">
-      <div class="foundation-grid">
-        <div>
-          <div class="foundation-eyebrow">The foundation · AI skills plugin</div>
-          <h3 class="foundation-title">One AI-built knowledge base and query library — beneath both UIs.</h3>
-          <p class="foundation-body">
-            Point the AI skills plugin (or MCP) at your databases and let your agent do the groundwork: it maps your schema into a semantic <strong>knowledge base</strong> and authors reusable, parameterized <strong>queries</strong>. Both surfaces above read from that same Git-backed foundation — the <strong>CLI</strong> for quick checks and remote access over SSH, the <strong>web app</strong> for rich, shareable UX. Build it once with AI; use it everywhere.
-          </p>
-          <a href="/ai" class="surface-link">Explore the AI skills plugin →</a>
-        </div>
-        <div class="foundation-aside" aria-hidden="true">
-          <div class="foundation-feeds">
-            <span class="foundation-chip">⌨️ CLI</span>
-            <span class="foundation-chip">🧭 Web</span>
-          </div>
-          <div class="foundation-arrows"><span>▲</span><span>▲</span></div>
-          <div class="foundation-base">
-            <span class="foundation-base-icon">🤖</span>
-            <div>
-              <div class="foundation-base-title">AI skills plugin</div>
-              <div class="foundation-base-sub">🧠 knowledge base · 📐 reusable queries</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </Section>
 
   <Section eyebrow="Knowledge base" title="Your databases, with context.">
     <p class="lede" style="margin-bottom:1.5rem">
