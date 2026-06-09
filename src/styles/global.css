@@ -171,6 +171,14 @@ pre.code code { color: inherit; }
 .btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: #fff; box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--color-accent) 70%, transparent); }
 .btn-primary:hover { background: var(--color-accent-strong); border-color: var(--color-accent-strong); color: #fff; }
 
+/* Mini-terminal button */
+.btn-term { gap: 0.4rem; background: #0c1a26; border-color: #0c1a26; color: #dce7f0; font-family: var(--font-mono); font-size: 0.82rem; box-shadow: var(--shadow); }
+.btn-term:hover { background: #14283a; border-color: #14283a; color: #fff; }
+.btn-term::before { content: "$"; color: var(--color-accent-bright); font-weight: 700; }
+.btn-term::after { content: "▌"; margin-left: -0.15rem; color: var(--color-accent-bright); animation: term-blink 1.1s steps(1) infinite; }
+@keyframes term-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .btn-term::after { animation: none; } }
+
 /* Hero */
 .hero { padding: 4.5rem 0 3.5rem; overflow: hidden; }
 .hero-layout { display: grid; grid-template-columns: 1fr; gap: 2.5rem; align-items: center; }
