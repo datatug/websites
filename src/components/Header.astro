@@ -16,18 +16,20 @@ const path = Astro.url.pathname;
 <header class="site-header">
   <div class="container">
     <a href="/" class="brand" aria-label="DataTug home">
-      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <!-- mast + pennant -->
-        <rect x="15.2" y="2.5" width="1.6" height="7" rx="0.8" fill="#15263c"/>
-        <path d="M16.8 3h5l-1.7 1.9 1.7 1.9h-5V3Z" fill="#e2602e"/>
-        <!-- cabin as a database cylinder (DB stack) -->
-        <path d="M10 8.4V19.4a6 2.3 0 0 0 12 0V8.4Z" fill="#0e7c66"/>
-        <path d="M10 12.1a6 2.3 0 0 0 12 0M10 15.8a6 2.3 0 0 0 12 0" stroke="#0a5e4d" stroke-width="0.9" fill="none"/>
-        <ellipse cx="16" cy="8.4" rx="6" ry="2.3" fill="#16a883"/>
-        <!-- hull -->
-        <path d="M4 20.5h24l-2.6 5.2a2 2 0 0 1-1.8 1.1H8.4a2 2 0 0 1-1.8-1.1L4 20.5Z" fill="#15263c"/>
-        <!-- waterline / waves -->
-        <path d="M3 24.5c2 1.4 4 1.4 6 0s4-1.4 6 0 4 1.4 6 0 4-1.4 6 0" stroke="#1d6fb0" stroke-width="1.6" stroke-linecap="round"/>
+      <svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <!-- mast + pennant (upper-left) -->
+        <rect x="8.4" y="9.5" width="1.5" height="9" rx="0.7" fill="#15263c"/>
+        <path d="M8.4 10.2H3.6l1.7 1.7-1.7 1.7h4.8V10.2Z" fill="#e2602e"/>
+        <!-- short, wide database barrel (cabin) — metallic silver -->
+        <path d="M11.2 13V17.4a4.8 1.8 0 0 0 9.6 0V13Z" fill="#aab3bd"/>
+        <path d="M11.2 15.2a4.8 1.8 0 0 0 9.6 0" stroke="#7c8794" stroke-width="0.85" fill="none"/>
+        <ellipse cx="16" cy="13" rx="4.8" ry="1.8" fill="#dde2e7" stroke="#7c8794" stroke-width="0.6"/>
+        <!-- isometric hull: navy body + lighter deck rim -->
+        <path d="M3 18.6A13 3 0 0 0 29 18.6C29 23.4 24 27 16 27S3 23.4 3 18.6Z" fill="#15263c"/>
+        <ellipse cx="16" cy="18.6" rx="13" ry="3" fill="#1d6fb0"/>
+        <ellipse cx="16" cy="18.6" rx="9.4" ry="2" fill="#13354b"/>
+        <!-- waterline -->
+        <path d="M3 24.4c2 1.3 3.8 1.3 5.7 0s3.8-1.3 5.7 0 3.8 1.3 5.7 0 3.8-1.3 5.7 0" stroke="#1d6fb0" stroke-width="1.5" stroke-linecap="round"/>
       </svg>
       <span>DataTug<span class="accent">.io</span></span>
     </a>
