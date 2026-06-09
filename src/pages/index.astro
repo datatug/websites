@@ -12,10 +12,10 @@ const capabilities = [
   { icon: '🔭', title: 'Schema introspection', body: 'Inspect tables, columns, types, keys, and relationships across any connected backend — the raw material for the semantic knowledge base.' },
 ];
 const builtWith = [
-  { name: 'inGitDB', tag: 'Versioned database in Git', href: 'https://ingitdb.com/' },
-  { name: 'DALgo', tag: 'Go abstraction layer — one interface, many databases', href: 'https://dalgo.io/' },
-  { name: 'FileTug', tag: 'Fast CLI file browser/picker — embedded in DataTug', href: 'https://github.com/filetug/filetug' },
-  { name: 'SpecScore', tag: 'Spec methodology — used to author DataTug', href: 'https://specscore.md/' },
+  { icon: '🗄️', name: 'inGitDB', tag: 'Versioned database in Git', href: 'https://ingitdb.com/' },
+  { icon: '🔌', name: 'DALgo', tag: 'Go abstraction layer — one interface, many databases', href: 'https://dalgo.io/' },
+  { icon: '📂', name: 'FileTug', tag: 'Fast CLI file browser/picker — embedded in DataTug', href: 'https://github.com/filetug/filetug' },
+  { icon: '📋', name: 'SpecScore', tag: 'Spec methodology — used to author DataTug', href: 'https://specscore.md/' },
 ];
 ---
 <MarketingLayout title="DataTug">
@@ -378,7 +378,7 @@ WHERE created_at &gt; '2026-01-01'
     <div class="grid grid-4">
       {builtWith.map((b) => (
         <a href={b.href} class="card linked">
-          <div class="card-title">{b.name}</div>
+          <div class="card-title"><span class="bw-icon">{b.icon}</span>{b.name}</div>
           <div class="card-body">{b.tag}</div>
         </a>
       ))}
