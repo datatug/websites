@@ -303,36 +303,51 @@ WHERE created_at &gt; '2026-01-01'
       Everything DataTug does is a structured, deterministic operation — never free-form SQL flung at your data. The same primitives back every surface, so a capability you run in the terminal behaves identically when an AI agent calls it or you click it in the web app. Pick one to see what it covers.
     </p>
     <div class="captabs" data-captabs>
-      <div class="captabs-list" role="tablist" aria-label="Capabilities">
-        {capabilities.map((c, i) => (
-          <button class="captab" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-captab={String(i)}><span class="captab-icon">{c.icon}</span>{c.title}</button>
-        ))}
-      </div>
-      <div class="captabs-panels">
-        {capabilities.map((c, i) => (
-          <div class="captab-panel" data-cappanel={String(i)} role="tabpanel" hidden={i !== 0}>
+      {capabilities.map((c, i) => (
+        <div class="capitem">
+          <button
+            class="captab"
+            type="button"
+            aria-expanded={i === 0 ? 'true' : 'false'}
+            aria-controls={`cappanel-${i}`}
+            data-captab={String(i)}
+          >
+            <span class="captab-icon">{c.icon}</span>
+            <span class="captab-title">{c.title}</span>
+            <span class="captab-chevron" aria-hidden="true"></span>
+          </button>
+          <div class="captab-panel" id={`cappanel-${i}`} data-cappanel={String(i)} hidden={i !== 0}>
             <h3><span class="captab-panel-icon">{c.icon}</span>{c.title}</h3>
             <p set:html={c.body} />
             {c.href && <p class="cap-link"><a href={c.href} target="_blank" rel="noopener">{c.link}</a></p>}
           </div>
-        ))}
-      </div>
+        </div>
+      ))}
     </div>
     <p style="margin-top:1.5rem"><a href="/platform">See the platform →</a></p>
     <script>
       document.querySelectorAll('[data-captabs]').forEach((root) => {
-        const tabs = root.querySelectorAll('[data-captab]');
-        const panels = root.querySelectorAll('[data-cappanel]');
+        const tabs = [...root.querySelectorAll('[data-captab]')];
+        const desktop = window.matchMedia('(min-width: 760px)');
+        const setOpen = (tab, open) => {
+          tab.setAttribute('aria-expanded', String(open));
+          const panel = root.querySelector('[data-cappanel="' + tab.getAttribute('data-captab') + '"]');
+          if (open) panel.removeAttribute('hidden');
+          else panel.setAttribute('hidden', '');
+        };
         tabs.forEach((tab) => {
           tab.addEventListener('click', () => {
-            const target = tab.getAttribute('data-captab');
-            tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
-            panels.forEach((p) => {
-              const on = p.getAttribute('data-cappanel') === target;
-              if (on) p.removeAttribute('hidden');
-              else p.setAttribute('hidden', '');
-            });
+            const open = tab.getAttribute('aria-expanded') === 'true';
+            // Desktop: tabs — exactly one open. Mobile: accordion — toggle independently.
+            if (desktop.matches) tabs.forEach((t) => setOpen(t, t === tab));
+            else setOpen(tab, !open);
           });
+        });
+        // When growing to desktop, collapse to a single open tab.
+        desktop.addEventListener('change', (e) => {
+          if (!e.matches) return;
+          const open = tabs.find((t) => t.getAttribute('aria-expanded') === 'true') || tabs[0];
+          tabs.forEach((t) => setOpen(t, t === open));
         });
       });
     </script>
