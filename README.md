@@ -4,6 +4,19 @@ The marketing and documentation site at [datatug.io](https://datatug.io), plus t
 
 > **No authentication.** This is a landing-only static site (Astro → Cloudflare). It has no login, no Firebase Auth, and no user accounts — nothing here is gated. The authenticated DataTug app lives separately at [datatug.app](https://datatug.app); `datatug.io` only links across to it (the `/apps/web` handoff). Accordingly, `datatug.io` is intentionally **not** in any Firebase project's Authorized domains.
 
+<!-- dev-approach:v1 -->
+## Our approach to development
+
+We build with our own tooling:
+
+- **[SpecScore](https://specscore.md)** — specify requirements as `SpecScore.md` artifacts
+- **[SpecStudio](https://specscore.studio)** — author & manage specs across their lifecycle
+- **[inGitDB](https://ingitdb.com)** — store structured data in Git where applicable
+- **[DALgo](https://dalgo.io)** — data access layer for Go
+- **[cover100.dev](https://cover100.dev)** — drive toward 100% test coverage
+- **[DataTug](https://datatug.io)** — query & explore data
+<!-- /dev-approach -->
+
 ## Quick start
 
 ```bash
