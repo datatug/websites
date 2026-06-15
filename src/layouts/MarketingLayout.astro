@@ -10,6 +10,7 @@ interface Props {
 const { title, description = 'Explore, share, and automate your data — for analysts, engineers, and AI agents. Curated queries, shared dashboards, structured tools, one shared knowledge base.' } = Astro.props;
 const fullTitle = title === 'DataTug' ? title : `${title} — DataTug`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
+const isLocalhost = Astro.url.hostname === 'localhost' || Astro.url.hostname === '127.0.0.1';
 ---
 <!doctype html>
 <html lang="en">
@@ -28,6 +29,17 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#f5f2ea" />
     <title>{fullTitle}</title>
+    {!isLocalhost && (
+      <>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-SNF2R7PDY7"></script>
+        <script>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-SNF2R7PDY7');
+        </script>
+      </>
+    )}
   </head>
   <body>
     <Header />
