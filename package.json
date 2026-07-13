@@ -14,9 +14,9 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.4",
-    "@astrojs/starlight": "^0.39.2",
-    "astro": "^6.3.3",
-    "typescript": "^5.6.3"
+    "@astrojs/check": "^0.9.9",
+    "@astrojs/starlight": "^0.39.3",
+    "astro": "^6.4.8",
+    "typescript": "^5.9.3"
   }
 }
