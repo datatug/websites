@@ -1,0 +1,147 @@
+---
+title: Semantic Layer
+description: Entities and typed fields that mean the same thing everywhere they appear, distinct from the tables and columns storing them.
+---
+
+import Planned from '../../../../components/Planned.astro';
+
+## What it is
+
+A physical schema only tells you what storage looks like — a table called `Customer`, a
+column called `CustomerId`. The semantic layer is a separate, explicit model of
+**entities** (`Customer`, `Invoice`, `Country`) and **typed fields** (`Customer.ID`,
+`Customer.Email`) that mean the same business concept everywhere they appear, however
+many tables, sources or naming conventions store them. An entity field's mapping to a
+physical column can be **declared** (an explicit, authoritative pointer) or **inferred**
+(a name-pattern match tried only when nothing is declared) — the semantic layer always
+says which one produced an answer, never blends the two silently.
+
+## In project files
+
+An entity is a JSON file under `entities/`. Here is the demo project's `Customer` entity
+in full — one typed key field and one plain field, both currently found only through
+name patterns:
+
+```json title="entities/Customer/Customer.entity.json"
+{
+  "id": "Customer",
+  "fields": [
+    {
+      "id": "ID",
+      "type": "integer",
+      "isKeyField": true,
+      "namePatterns": [
+        { "type": "exact", "value": "CustomerId" },
+        { "type": "exact", "value": "customer_id" }
+      ]
+    },
+    {
+      "id": "Email",
+      "type": "string"
+    }
+  ],
+  "tables": [{ "name": "Customer" }]
+}
+```
+
+A field can instead **declare** an explicit mapping — `EntityField.Mappings`, a list of
+`{source, collection, column}` triples — which always wins over a name pattern when
+present:
+
+```json title="illustrative — not yet used by any entity in this demo project"
+{
+  "id": "ID",
+  "type": "integer",
+  "mappings": [
+    { "source": "chinook", "collection": "Customer", "column": "CustomerId" }
+  ]
+}
+```
+
+The same semantic tag also travels on a query's parameters and result columns, so a
+value flowing through the library carries its meaning with it:
+
+```json title="queries/customers/customer-invoices.query.json (parameter excerpt)"
+{
+  "id": "CustomerId",
+  "type": "integer",
+  "isRequired": true,
+  "meta": { "entity": "Customer", "field": "ID" }
+}
+```
+
+The `Country` entity shows a third shape — fields defined by an external schema
+(`extends`) plus fields local to this project:
+
+```json title="entities/Country/Country.entity.json"
+{
+  "id": "Country",
+  "extends": {
+    "def": "https://raw.githubusercontent.com/datatug/datatug-meta-iso/main/geo/country/country.json"
+  },
+  "fields": [
+    {
+      "id": "Name",
+      "type": "string",
+      "isKeyField": true,
+      "namePatterns": [{ "type": "exact", "value": "Country" }]
+    },
+    { "id": "Currency", "type": "string" }
+  ]
+}
+```
+
+## Declared vs inferred
+
+Resolution always tries declared `Mappings` first; only when a field has none does it
+fall back to `NamePatterns`, and the result is labelled `inferred` everywhere it is
+shown — a grid marker, an applicability chain, an API response. Today, every field in
+this demo project (`Customer.ID`, `Invoice.ID`, `Country.Name`) is matched through a
+name pattern, not a declared mapping — the `mappings` array above is illustrative of the
+model, not a file that exists yet. That is an honest, recorded gap: the Phase 1 plan
+calls for the demo project's core fields to carry declared mappings; as of this writing
+none do, so every resolution in this project is `inferred`.
+
+## Shipped today vs Planned
+
+**Shipped:**
+
+- The `Entity`/`EntityField` model — typed fields, key fields, `NamePatterns`,
+  `Mappings` — in `datatug-core/pkg/datatug/entities.go`, with full validation.
+- `semantic.Resolve`, a pure, unit-tested function in `datatug-core/pkg/semantic` that
+  turns a project's entities plus a list of scanned columns into
+  `{column, entity, field, provenance}` results — declared mappings first, name patterns
+  second, ties broken deterministically.
+- Basic scalar types on `EntityField.Type` (`string`, `integer`, `money`, `date`,
+  `GUID`, `UUID`, and others) via `datatug-core`'s `KnownTypes`.
+
+**Planned:**
+
+- The results grid marking mapped columns with a header adornment and tooltip
+  (`Customer.ID · declared`).<Planned />
+- The server endpoint (`GET /datatug/semantic/columns`) that exposes `Resolve` to the
+  web UI — today it is a library function with no HTTP surface.<Planned />
+- Richer semantic field types beyond a bare scalar — money formatting, email, and
+  similar validated shapes that stay inspectable, never a silent coercion.<Planned />
+- An `Employee` entity in the demo project — the tables exist, the entity wrapper does
+  not; this is a recorded gap, not a silent claim of completeness.<Planned />
+
+## Worked example: customer 5
+
+Customer 5 is selected on the `Customer` table, in the `chinook` source, `Customer`
+collection, column `CustomerId`. Feeding that column through `semantic.Resolve` today —
+using only this demo project's actual entity files, which declare no mappings — produces:
+
+```text
+Column:     CustomerId
+Entity:     Customer
+Field:      ID
+Provenance: inferred
+Rule:       namePattern:exact:CustomerId
+```
+
+Once the plan's declared-mapping gap above is closed, the same column resolves the same
+`Customer.ID` field but with `Provenance: declared` and no name-pattern rule to cite —
+the value doesn't change, only the confidence behind it does. Showing that difference in
+the grid, and serving it from an endpoint instead of a library call, is the Planned work
+this page marks above.

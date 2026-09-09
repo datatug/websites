@@ -1,0 +1,164 @@
+---
+title: Knowledge Library
+description: Parameterized queries with semantic parameters that know when they apply — the explore, capture, share, reuse loop.
+---
+
+import Planned from '../../../../components/Planned.astro';
+
+## What it is
+
+Most tools help you ask an arbitrary question; the knowledge library is DataTug's bet
+that an organization should instead **accumulate and resurface its proven answers**. A
+query in the library is not just SQL or an HTTP request — its parameters can carry a
+[semantic](/docs/concepts/semantic-layer) tag (`requires Customer.ID`), which is what
+lets the library say a query is "useful right now" given the value on screen, and show
+*why* (`selected column → maps to entity field → query requires`), rather than making
+the user remember which query needs which parameter. Queries live as ordinary files in
+`queries/`, organized into folders; a query's declared type — `SQL`, `HTTP`, or `DTQL` —
+also decides how much of the access-policy model actually applies to it when it runs.
+
+## In project files
+
+A SQL query ships as a `<id>.query.json` metadata file beside a `<id>.query.sql` text
+file. Its parameter carries the semantic tag that makes it applicable:
+
+```json title="queries/customers/customer-invoices.query.json"
+{
+  "id": "customer-invoices",
+  "title": "Customer invoices",
+  "type": "SQL",
+  "parameters": [
+    {
+      "id": "CustomerId",
+      "type": "integer",
+      "isRequired": true,
+      "meta": { "entity": "Customer", "field": "ID" }
+    }
+  ],
+  "recordsets": [
+    {
+      "columns": [
+        { "name": "InvoiceId", "type": "integer", "meta": { "entity": "Invoice", "field": "ID" } },
+        { "name": "Total", "type": "number", "meta": { "entity": "Invoice", "field": "Total" } }
+      ]
+    }
+  ]
+}
+```
+
+An `HTTP` query follows the same `<id>.query.json` + `<id>.query.http` sidecar pattern —
+the `.http` file holds only the templated URL:
+
+```json title="queries/reference/country-facts.query.json"
+{
+  "id": "country-facts",
+  "title": "Country facts (currency by country name)",
+  "type": "HTTP",
+  "parameters": [
+    { "id": "name", "type": "string", "isRequired": true, "meta": { "entity": "Country", "field": "Name" } }
+  ]
+}
+```
+
+```text title="queries/reference/country-facts.query.http"
+https://countriesnow.space/api/v0.1/countries/currency/q?country={name}
+```
+
+Folders are the collection unit — `queries/customers/`, `queries/invoices/`,
+`queries/reference/` — reachable and browsable straight off the filesystem.
+
+## Applicability with resolution chains
+
+Given a set of values on hand (a selection, an active
+[Investigation Context](/docs/concepts/investigation-context)), the library can split its
+queries into applicable and not-yet-applicable, each with the chain that explains it:
+
+```text
+customer-invoices               applicable
+  CustomerId → Customer.ID (inferred) → parameter CustomerId
+
+customer-purchases-by-genre     applicable
+  CustomerId → Customer.ID (inferred) → parameter CustomerId
+
+invoice-lines                   not yet applicable — needs Invoice.ID
+```
+
+That split and its chains come from `semantic.Applicable`, a pure, unit-tested function
+in `datatug-core/pkg/semantic` — it is real code today, but nothing yet calls it from a
+server endpoint or shows its result on a screen. The `(inferred)` above, rather than
+`(declared)`, reflects this demo project's actual current entity files — see
+[Semantic Layer](/docs/concepts/semantic-layer#declared-vs-inferred) for that gap.
+
+## DTQL vs native SQL — the access-policy difference
+
+`QueryDef.Type` accepts `SQL`, `HTTP`, `StructuredSQL` and `DTQL`. The distinction that
+matters most is not syntax, it's **enforcement**: DALgo can rewrite a structured query
+(DTQL, or any query built by the server itself, like a related-record lookup) to apply
+row and column policies — hide a column, filter rows to what a principal is allowed to
+see. It cannot rewrite opaque SQL text it does not parse. A native-SQL query therefore
+runs read-only, under source-level allow/deny only, and the result says so plainly
+rather than pretending row/column rules applied. The demo project's policy file shows
+what that means concretely — the `support` principal may query `Customer`, but only rows
+where `Country == 'Canada'`, and `Email` is simply absent from its column allow-list:
+
+```yaml title="policies/customers.yaml (support principal, excerpt)"
+support:
+  - path: /Customer
+    rules:
+      - id: customers-support
+        effect: allow
+        operations: [query]
+        where:
+          op: "=="
+          left: { field: Country }
+          right: { value: Canada }
+        fields:
+          - CustomerId
+          - FirstName
+          # ...(Email is not in this list)
+```
+
+Run `customer-invoices` (a `SQL`-type query) as `support` and, once execution exists,
+row and column policies still won't touch it — the result is only allowed or refused at
+the source level, and labelled "row/column policies not applied to native SQL". A `DTQL`
+query with the same shape would instead come back missing `Email` and filtered to
+Canadian rows, silently for a Brazilian customer's request (zero rows, not an error).
+This demo project does not yet ship a `.dtql` file to show that side concretely — every
+query here is `SQL` or `HTTP` today.
+
+## Shipped today vs Planned
+
+**Shipped:**
+
+- The `QueryDef`/parameter model, including the semantic `Meta` tag, and folders as the
+  collection unit — real, Git-native files, usable from the CLI.
+- `DTQL` as a valid `QueryDef.Type` value in `datatug-core`.
+- `semantic.Applicable`, a pure, unit-tested function producing applicable /
+  not-yet-applicable splits with resolution chains.
+- This demo project's three parameterized SQL/HTTP queries and its `admin`/`support`
+  policy set.
+
+**Planned:**
+
+- The applicability endpoint and panel (`POST /datatug/queries/applicable`) — today
+  `Applicable` is a library call with no HTTP surface or screen.<Planned />
+- Parameter auto-binding in the query page UI, labelled `from selection` /
+  `from context`.<Planned />
+- A `.dtql` query file in this demo project, and DTQL execution through DALgo in
+  `datatug serve`.<Planned />
+- Capture from exploration — saving the query or lookup just run as a library asset,
+  landing as an ordinary Git diff.<Planned />
+- Investigation playbooks — human-guided, branching paths a user still drives step by
+  step; explicitly not a workflow engine with unattended or scheduled execution.<Planned />
+- Knowledge promotion (personal → team → project → organization) and public knowledge
+  packs, imported explicitly, never merged silently into private knowledge.<Planned />
+
+## Worked example: customer 5
+
+`Customer.ID = 5` is on hand. Feeding this project's three queries through
+`semantic.Applicable` today returns `customer-invoices` and
+`customer-purchases-by-genre` as applicable (both require only `Customer.ID`), and
+`invoice-lines` as not yet applicable, missing `Invoice.ID` — exactly the split shown
+above. What's missing is everything that turns that split into something a person sees:
+the endpoint, the panel, and the auto-filled parameter on the query page it would open
+to.

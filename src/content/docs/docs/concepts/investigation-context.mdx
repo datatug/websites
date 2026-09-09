@@ -1,0 +1,85 @@
+---
+title: Investigation Context
+description: Portable investigation state that follows the user and binds compatible query parameters automatically — and is never a hidden filter.
+---
+
+import Planned from '../../../../components/Planned.astro';
+
+<Planned block>
+— the Investigation Context has no runtime yet. Everything below describes what the
+Phase 1 plan specifies, not what you can click through today.
+</Planned>
+
+## What it is
+
+An investigation is rarely one query: pick a customer, check their invoices, check their
+support notes, run a purchases-by-genre query — all about the same customer. Without a
+carried context, every screen makes you re-enter `Customer.ID = 5` by hand, and there is
+no way to see, at a glance, what everything on screen is currently scoped to. The
+Investigation Context is a small, ordered set of active [semantic](/docs/concepts/semantic-layer)
+values — `entity.field = value`, where it came from, and whether it is currently enabled
+— that follows the user across screens and pre-fills matching query parameters. The one
+rule that defines it: **it must never become a hidden filter**. Every binding it applies
+is shown on the query page before the query runs and in the results header after — a
+value the context contributed is always visible and always removable, never a silent
+constraint the user has to guess is there.
+
+## In project files
+
+There is nothing to show here yet, and that gap is itself worth stating plainly: the
+Investigation Context is *session* state, not (in Phase 1) something saved to the
+project. The closest thing that exists in `datatug-core` today is `Variables` — a flat,
+untyped bag with no semantic tag, no origin and no enabled flag:
+
+```go title="datatug-core/pkg/datatug/variables.go"
+type VarInfo struct {
+	Type  string `json:"type"`
+	Value string `json:"value,omitempty"`
+}
+
+type Variables struct {
+	Vars map[string]VarInfo `json:"vars,omitempty"`
+}
+```
+
+That shape predates this Feature and is not what will back it — a context value needs to
+carry a semantic field (`Customer.ID`, not just an untyped name), where it was set from
+(a cell selection vs. the context itself), and whether it is currently enabled without
+being removed. None of that exists in code yet.
+
+## Shipped today vs Planned
+
+**Shipped:** nothing. The web UI's "Variables" page is an empty shell with no methods
+behind it, and a search of `datatug-cli`'s history for "basket" — the internal name this
+Feature keeps, with only the user-facing label changed to "Investigation Context" —
+returns no commits.
+
+**Planned, all of it:**
+
+- The context basket itself: add a value from a cell selection, remove it, disable it
+  temporarily without losing it — visible, collapsed by default, on every project
+  screen.<Planned />
+- Automatic parameter binding: a query parameter whose semantic tag matches an active
+  context value pre-fills when the query page opens, labelled `from context` — distinct
+  from a value bound `from selection`.<Planned />
+- The no-hidden-filters guarantee itself: every binding shown on the query page before
+  the run, and the results header listing exactly the bindings that were applied.<Planned />
+- Auto-narrowing the applicable-queries list by an active environment and, later, a time
+  window (Phase 2).<Planned />
+- Conflict handling: two related queries that would receive different values for the
+  same semantic field surface a conflict instead of one silently overwriting the other
+  (Phase 2).<Planned />
+- Saved, shareable investigations — a trail of queries, selections and pivots, carrying
+  project/screen/selection state in its link and never a credential (Phase 3).<Planned />
+
+## Worked example: customer 5
+
+The user selects `Customer.ID = 5` on the `Customer` table and clicks *Add to context*.
+It appears in the context list with its origin (`from selection`). They open the saved
+query *Customer purchases by genre* — not from that selection, from the queries list —
+and its `Customer.ID` parameter is pre-filled and labelled `from context`, shown as a
+chip rather than silently applied. They disable the chip: the parameter empties and the
+run button asks for a value again, because disabling never deletes the context entry,
+it only stops it from binding. Every step of that sequence — the chip, its label, the
+disable action, the empty parameter it leaves behind — is Planned work; none of it runs
+today.
