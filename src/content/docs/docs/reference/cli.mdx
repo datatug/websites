@@ -86,6 +86,14 @@ datatug query run [--flags]
 `<id>.query.dtql` file) — not a project's `<id>.query.json`/`<id>.query.sql` sidecar
 pair, and not raw SQL text; passing either of those fails with `invalid DTQL-YAML`.
 
+The `--db` flag's own description above only lists `sqlite://`, `ingitdb://`,
+`postgres://` (that's what `--help` still prints), but `http://`/`https://` is also
+fully dispatched — an HTTP/HTTPS `--db` URL points at a local project directory whose
+`.query.http` files carry the real remote endpoints. See
+[HTTP Reference Sources](/docs/concepts/http-sources) for the descriptor shape,
+live-vs-snapshot fallback and fail-closed pushdown, with the demo's two sources
+(CountriesNow, Frankfurter) as runnable examples.
+
 ### Whole-collection read (`--from`)
 
 ```bash

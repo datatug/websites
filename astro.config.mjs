@@ -45,7 +45,10 @@ export default defineConfig({
         },
         {
           label: 'Concepts',
-          items: [{ label: 'Access policies', slug: 'docs/concepts/access-policies' }],
+          items: [
+            { label: 'Access policies', slug: 'docs/concepts/access-policies' },
+            { label: 'HTTP Reference Sources', slug: 'docs/concepts/http-sources' },
+          ],
         },
         {
           label: 'Reference',
