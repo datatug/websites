@@ -4,11 +4,13 @@ import PageHeader from '../components/PageHeader.astro';
 import Section from '../components/Section.astro';
 import Card from '../components/Card.astro';
 import Code from '../components/Code.astro';
+import Planned from '../components/Planned.astro';
 ---
 <MarketingLayout title="Integrations" description="Wire DataTug into MCP, JSON-RPC, function-calling, and AI coding agents.">
   <PageHeader eyebrow="Integrations" title="Every way to call DataTug." lede="One execution layer; many entry points. Pick the one that fits your runtime." />
 
   <Section title="MCP server">
+    <Planned block />
     <p class="lede">Run DataTug as an MCP server and any MCP-aware agent (Claude Desktop, Cursor, custom runtimes) can call its tools.</p>
     <Code>{`{
   "mcpServers": {
@@ -18,6 +20,7 @@ import Code from '../components/Code.astro';
   </Section>
 
   <Section title="JSON-RPC / HTTP API">
+    <Planned block />
     <p class="lede">Embed in any custom agent runtime via JSON-RPC over HTTP.</p>
     <Code>datatug serve --rpc --addr :7842</Code>
   </Section>

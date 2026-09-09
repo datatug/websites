@@ -3,6 +3,7 @@ import MarketingLayout from '../layouts/MarketingLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Section from '../components/Section.astro';
 import Card from '../components/Card.astro';
+import Planned from '../components/Planned.astro';
 
 const sharingScopes = [
   { title: 'Private', body: 'Just you. Try a mapping out, refine it, decide later whether to publish to your team.' },
@@ -73,7 +74,7 @@ const sharingScopes = [
 
   <Section eyebrow="Where it lives" title="One layer. Every surface.">
     <p class="lede">
-      The TUI shows it in the schema tree. The web UI surfaces it in the query editor and dashboards. The CLI returns it as part of <code>datatug schema</code> output. The MCP server and skills plugin pre-load it for the agent. One source, every surface.
+      The TUI shows it in the schema tree. The web UI surfaces it in the query editor and dashboards. The CLI returns it as part of <code>datatug schema</code><Planned /> output. The MCP server<Planned /> and skills plugin pre-load it for the agent. One source, every surface.
     </p>
     <p style="margin-top:1.5rem"><a href="/platform">Back to platform →</a></p>
   </Section>

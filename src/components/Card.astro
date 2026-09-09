@@ -1,13 +1,16 @@
 ---
+import Planned from './Planned.astro';
+
 interface Props {
   href?: string;
   title: string;
+  planned?: boolean;
 }
-const { href, title } = Astro.props;
+const { href, title, planned = false } = Astro.props;
 const Tag = href ? 'a' : 'div';
 const cls = href ? 'card linked' : 'card';
 ---
 <Tag href={href} class={cls}>
-  <div class="card-title">{title}</div>
+  <div class="card-title">{title}{planned && <Planned />}</div>
   <div class="card-body"><slot /></div>
 </Tag>
