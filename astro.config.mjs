@@ -52,7 +52,10 @@ export default defineConfig({
         },
         {
           label: 'Reference',
-          items: [{ label: 'CLI', slug: 'docs/reference/cli' }],
+          items: [
+            { label: 'CLI', slug: 'docs/reference/cli' },
+            { label: 'Agent API', slug: 'docs/reference/agent-api' },
+          ],
         },
       ],
       customCss: ['./src/styles/docs.css'],
