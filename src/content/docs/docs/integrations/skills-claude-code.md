@@ -24,7 +24,9 @@ In any session:
 
 ```
 /datatug help
-/datatug query --project demo --sql "SELECT 1"
+/datatug query run --db sqlite://chinook.sqlite --from Customer \
+  --policies-dir datatug-demo-projects/demo-project-1/policies \
+  --as boss --role admin --format json
 ```
 
 The plugin exposes the full DataTug command surface as first-class tools the agent can call directly.
