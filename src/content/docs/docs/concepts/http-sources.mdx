@@ -22,7 +22,7 @@ whenever a `--db` URL starts with `http://` or `https://` (merged
 
 Every command and error message on this page was actually run against
 [`datatug-demo-projects/demo-project-1`](https://github.com/datatug/datatug-demo-projects)
-on `datatug-cli` main (build `2dd8afe`).
+on `datatug-cli` main (build `9cef1e2`, after [PR #204](https://github.com/datatug/datatug-cli/pull/204) landed).
 
 ## What an HTTP reference source is
 
@@ -70,6 +70,13 @@ snapshot when the live call fails for a *connectivity* reason (DNS, timeout, con
 refused) — never when it fails with a 4xx (`ErrUpstreamClient`), because a "not found"
 from a reachable server is real data, not something stale should paper over.
 
+`query run` reports `Source` itself: one line on stderr (`source: live <collection>
+(<time>)` or `source: snapshot fixtures/http/<collection>.json (captured <date>)`), plus
+a `$provenance` field on every row of `--format json`/`jsonl` output — wired in
+[PR #204](https://github.com/datatug/datatug-cli/pull/204), which also fixed `--db
+--help`'s scheme list (see [Shipped today vs Planned](#shipped-today-vs-planned) below
+for both).
+
 The demo project ships one fixture per HTTP query, under
 [`fixtures/http/`](https://github.com/datatug/datatug-demo-projects/tree/main/demo-project-1/fixtures/http)
 — `country-facts.json` (`name=Canada`) and `currency-rate.json` (`to=CAD`) — so the demo
@@ -83,26 +90,25 @@ here. This was verified two ways:
 ```bash
 datatug query run --db http://demo-project-1 -f country-facts.dtql.yaml \
   --var name=Canada --no-policies --format json
-# [{"$key":"Canada","name":"Canada","currency":"CAD"}]
+# source: live country-facts (2026-09-09T12:48:56Z)
+# [{"$key":"Canada","name":"Canada","currency":"CAD","$provenance":{"source":"live","collection":"country-facts","fetchedAt":"2026-09-09T12:48:56Z"}}]
 ```
 
 **Snapshot fallback**, verified by pointing a copy of `country-facts.query.http` at an
 unreachable host and re-running the exact same query — it still succeeds, served from
-the checked-in fixture:
+the checked-in fixture, and the stderr line and `$provenance` field both say so:
 
 ```
 $ echo 'https://countriesnow.invalid.example.test/api/...' > country-facts.query.http
 $ datatug query run --db http://demo-project-1 -f country-facts.dtql.yaml --var name=Canada --no-policies --format json
-[{"$key":"Canada","name":"Canada","currency":"CAD"}]
+source: snapshot fixtures/http/country-facts.json (captured 2026-09-09)
+[{"$key":"Canada","name":"Canada","currency":"CAD","$provenance":{"source":"snapshot","collection":"country-facts","fetchedAt":"2026-09-09T00:00:00Z"}}]
 ```
 
-<Planned targetRelease="TBD">
-`query run` doesn't print `Source` (`live` vs `snapshot`) anywhere today. `pkg/httpsource.ExecuteQuery`
-already returns it — see its `Result.Provenance` — but no CLI command calls that function
-yet; `query run` goes through the plain `dal.DB` path in `pkg/dbcopy/url.go`, which
-discards it. Until this is wired up, a `query run` result never tells you which one you
-got.
-</Planned>
+(`fetchedAt` for a snapshot is the fixture's own recorded-at date, not "now" — see
+`pkg/httpsource`'s `fixtureRecordedAt`: the demo's fixture files don't carry a real
+capture timestamp as file metadata, so this is an honestly-labeled placeholder rather
+than a fabricated live-looking one.)
 
 ## Fail-closed pushdown, in plain words
 
@@ -244,16 +250,18 @@ the general `-f`/`--var` shape.
   demo answers with the network disabled.
 - Access policies (row conditions, field allow-lists) apply to an HTTP source exactly as
   they do to SQLite or inGitDB (verified above).
+- `query run` reporting whether a result was `live` or `snapshot` — a `source: live|snapshot
+  ...` line on stderr plus a `$provenance` field on every row of `--format json`/`jsonl`
+  output (verified above; landed in
+  [PR #204](https://github.com/datatug/datatug-cli/pull/204)).
+- `datatug query run --help`'s own `--db` flag description, which now lists every scheme
+  the dispatcher accepts, `http://`/`https://` included, generated from the dispatcher's
+  own scheme list so it can't drift out of sync again (same PR).
 
 **Planned:**
 
-- `query run` reporting whether a result was `live` or `snapshot` — the data exists
-  (`Provenance`), nothing in the CLI prints it yet.<Planned />
 - `datatug db copy --from http://...` is schema-only today, same as every other source —
   row data isn't copied for any scheme yet, HTTP included.<Planned />
-- `datatug query run --help`'s own `--db` flag description still only lists `sqlite://`,
-  `ingitdb://`, `postgres://` — the dispatch works (verified throughout this page), the
-  help text just hasn't caught up.<Planned />
 - `dal.DB.Get`/`Exists` (by-key lookup) for an HTTP collection, which only works when
   `KeyField` coincides with a declared `Param` — no `datatug` command calls `Get` on an
   HTTP source today, only `query run`'s `ExecuteQueryToRecordsReader` path.<Planned />
