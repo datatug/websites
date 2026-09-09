@@ -214,7 +214,10 @@ type ExecutionRequest = {
 ```
 
 Unauthorized queries and targets never appear in a `Candidate` list at all — they
-are omitted, not shown-and-denied. Candidates always sort by `queryId`. A missing
+are omitted, not shown-and-denied. Candidates always sort by `queryId`. A `queryId` is the saved query's folder-qualified id
+(`customers/customer-invoices`), the same id `get_query` and `run_query` accept; a bare
+id is accepted on input only when it resolves to exactly one query across folders,
+otherwise `INVALID_REQUEST` names the candidates, and a missing query is `NOT_FOUND`. A missing
 parameter still gets a chain explanation (`"no selected or context fact for
 Customer.ID"`, say), so the UI can explain *why* a query needs input, not just that
 it does.
