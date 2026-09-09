@@ -45,6 +45,11 @@ ruleSets:
         - id: admin-full-access
           effect: allow
           operations: [readwrite]
+    - opaqueQuery: true
+      rules:
+        - id: admin-native-sql
+          effect: allow
+          operations: [query]
   support:
     - path: /Customer
       rules:
@@ -95,11 +100,13 @@ Top level (`github.com/dal-go/dalgo/access.Document`):
 builds the principal `query run` authorizes against; a rule set applies when its binding
 matches that principal.
 
-Each entry under a rule set is a **scope**:
+Each entry under a rule set is a **scope**, and selects exactly one of two resource
+kinds — a document with both `path` and `opaqueQuery` on the same scope is rejected:
 
 | Field | Meaning |
 |---|---|
-| `path` | A structural path this scope covers, e.g. `/Customer` (a collection at the root) or `/**` (everything). Nested `scopes` append their path to the parent. |
+| `path` | **Structured** resource: a path this scope covers, e.g. `/Customer` (a collection at the root) or `/**` (everything). Nested `scopes` append their path to the parent. Every read `query run` executes through `--from` or a DTQL `-f`/`--query` document is structured — DALgo parses it, so row conditions and field allow-lists apply. |
+| `opaqueQuery` | **Opaque** resource (`true`/`false`): raw, unparsed query text — a native `SQL`-type saved query (see [Native SQL](#native-sql-the-opaquequery-resource) below). Must be a top-level entry in the rule set (cannot nest under a `path` scope). |
 | `rules` | The rules that apply within this scope. |
 
 Each **rule**:
@@ -130,20 +137,62 @@ field allow-list (if any), and the principal it matched — exactly what the dem
 `support` example above shows. This is the "limitations" record — never silent, always
 attributable to a named rule.
 
-## The native-SQL limitation
+## Native SQL: the `opaqueQuery` resource
 
 The [Phase 1 core-investigation-loop spec](https://github.com/datatug/datatug/blob/main/spec/features/core-investigation-loop/README.md)
 (hub repo, `datatug/datatug`) records a deliberate limitation: DALgo cannot rewrite SQL
-text it doesn't parse, so once a `SQL`-type project query (stored as
-`<id>.query.sql` + `<id>.query.json`) is executed as opaque text, only source-level
-policy (allow/deny the whole source) applies — row and column rules do not, and the
-result is expected to say so plainly.
+text it doesn't parse, so a project's `SQL`-type saved queries (stored as
+`<id>.query.sql` + `<id>.query.json`, e.g. the demo's `customers/customer-purchases-by-genre`)
+run as opaque text — only **source-level** policy (allow the whole native-SQL resource,
+or don't) applies, never row conditions or field allow-lists, and the result says so
+plainly. This is why `opaqueQuery` is a separate resource kind from every `path` scope
+above: a policy that grants `admin` `path: /**` says nothing about whether `admin` may
+run native SQL at all — that needs its own, explicit `opaqueQuery: true` scope, as the
+demo's policy above now has.
 
-As of this build, that path isn't reachable through `datatug query run` at all: `-f`
-only accepts a DTQL document (see the [CLI reference](/docs/reference/cli#datatug-query-run)),
-and passing a `.query.sql`/`.query.json` file fails with `invalid DTQL-YAML` rather than
-running unrestricted. Every query `query run` can actually execute today — `--from` or a
-DTQL `-f` document — gets full row and column enforcement, the same as the demo's
-`support` example. The opaque-SQL execution path (and its limitation label) belongs to
-the web UI/agent's query-library runner, which the Implementation Matrix in the hub
-Feature above still lists as Planned.
+`datatug query run --project <dir> --query <id>` runs a project's saved library query
+(`SQL`, `DTQL`, or `HTTP`) by ID against an environment's database, through this exact
+policy path — see [the CLI reference](/docs/reference/cli#running-a-saved-query-by-id)
+for its flags. The same `secureread.Executor` also backs `datatug serve`'s
+`exec/run_query` and `exec/execute_commands` endpoints, so this is one enforcement
+point, not three.
+
+### A verified run
+
+Built from `datatug-cli` main (`CGO_ENABLED=0 go build .`) against a copy of
+`demo-project-1` with its `local` environment's `chinook-local` catalog pointed at a
+real SQLite file. `admin` (bound to the policy's `opaqueQuery: true` scope above):
+
+```bash
+$ datatug query run --project demo-project-1 --query customers/customer-purchases-by-genre \
+  --env local --as boss --role admin --var CustomerId=5
+row/column policies not applied to native SQL
+$key  GenreName           TotalSpent          TracksPurchased
+      Rock                14.85               15
+      Metal               5.9399999999999995  6
+      TV Shows            3.98                2
+      Pop                 3.96                4
+      Alternative & Punk  3.96                4
+      Latin               2.9699999999999998  3
+      Jazz                2.9699999999999998  3
+      Drama               1.99                1
+```
+
+`support` (no `opaqueQuery` grant — still denied, unchanged from before this policy was
+fixed):
+
+```bash
+$ datatug query run --project demo-project-1 --query customers/customer-purchases-by-genre \
+  --env local --as agent --role support --var CustomerId=5
+Dalgo access denied: policy="demo-project-1" source="demo-project-1/policies/customers.yaml"
+operation=query resource=opaque-query:SELECT
+    g.Name AS GenreName, ...
+: no matching allow rule.
+```
+(exit 5 — `exitCodeAccessDenied`, the same code every other policy refusal uses,
+structured or opaque; SQL text trimmed above for length, not edited for content.)
+
+The `row/column policies not applied to native SQL` line on the admin run is the
+limitation this section opened with, reported plainly rather than left implicit — the
+same "limitations" record [above](#what-query-run-reports) describes for structured
+reads, extended to native SQL's one coarser-grained rule.

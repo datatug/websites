@@ -98,9 +98,11 @@ environment-file mismatch fixed first.
 
 ## `datatug query run`
 
-Runs one DTQL query against a database URL through the same DALgo access-policy path a
-secured application would use — see [Access policies](/docs/concepts/access-policies)
-for the policy file format.
+Runs a query — either ad hoc against a database URL (`--db` + `-f`/`--from`), or a
+project's saved library query by ID (`--project` + `--query`) — through the same DALgo
+access-policy path a secured application would use. See
+[Access policies](/docs/concepts/access-policies) for the policy file format, including
+the separate `opaqueQuery` resource kind a saved `SQL`-type query needs a grant for.
 
 ```
 datatug query run [--flags]
@@ -109,7 +111,8 @@ datatug query run [--flags]
 | Flag | Description |
 |---|---|
 | `--as` | Principal user ID; also sets `$currentUser` |
-| `--db` | Database URL (`sqlite://`, `ingitdb://`, `postgres://`, `http://`, `https://`) |
+| `--db` | Database URL (`sqlite://`, `ingitdb://`, `postgres://`, `http://`, `https://`) — alternative to `--project` |
+| `--env` | Environment ID the saved query runs against (default: the project's only environment); `--project`/`--query` only |
 | `-f, --file` | DTQL query document (YAML or JSON); `-` reads stdin |
 | `--format` | Output format: `grid`, `json`, `jsonl`, `yaml`, `csv` (default `grid`) |
 | `--from` | Select every row and field of this root collection (alternative to `-f`) |
@@ -117,6 +120,8 @@ datatug query run [--flags]
 | `--no-policies` | Run without any access policy |
 | `--policies-dir` | Policies directory (default `$DATATUG_POLICIES_DIR` or `~/.datatug/policies`) |
 | `--policy` | Additional policy document, applied after the directory (repeatable) |
+| `--project` | Project directory or registered project ID — alternative to `--db`; runs a saved `--query` by ID |
+| `--query` | Saved query ID to run, e.g. `customers/customer-invoices` (requires `--project`) |
 | `-q, --quiet` | Do not report applied policy limitations on stderr |
 | `--role` | Principal role (repeatable) |
 | `--var` | Policy or query variable `name=value` (repeatable); values are YAML scalars or `[lists]` |
@@ -172,6 +177,21 @@ datatug query run --db ingitdb://demo-project-1/data/ingitdb \
 (`--no-policies` here because the demo's policy set only declares a rule for
 `/Customer` — an unmatched path is `default: deny`, so a restricted principal would get
 zero rows rather than an error.)
+
+### Running a saved query by ID
+
+`--project <dir-or-registered-id> --query <id>` runs one of a project's saved library
+queries (`SQL`, `DTQL`, or `HTTP` — whatever `<id>.query.json`'s `type` says) by ID,
+instead of a `--db` URL and `-f`/`--from`. A `SQL`-type query is opaque text DALgo
+cannot rewrite, so it needs its own `opaqueQuery: true` policy grant, separate from any
+`path` scope — see [Access policies: Native SQL](/docs/concepts/access-policies#native-sql-the-opaquequery-resource)
+for why, and a verified admin-vs-support run of the demo's
+`customers/customer-purchases-by-genre` query.
+
+```bash
+datatug query run --project demo-project-1 --query customers/customer-invoices \
+  --env local --as boss --role admin --var CustomerId=5
+```
 
 ## `datatug validate`
 
