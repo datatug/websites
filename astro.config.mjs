@@ -22,6 +22,18 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Concepts',
+          items: [
+            { label: 'Semantic Layer', slug: 'docs/concepts/semantic-layer' },
+            { label: 'Related Data', slug: 'docs/concepts/related-data' },
+            {
+              label: 'Investigation Context',
+              slug: 'docs/concepts/investigation-context',
+            },
+            { label: 'Knowledge Library', slug: 'docs/concepts/knowledge-library' },
+          ],
+        },
+        {
           label: 'Integrations',
           items: [
             { label: 'MCP Server', slug: 'docs/integrations/mcp' },

@@ -1,0 +1,96 @@
+---
+title: Related Data
+description: A selected value becomes a navigation point to related records, across sources, beyond a single table's own schema.
+---
+
+import Planned from '../../../../components/Planned.astro';
+
+## What it is
+
+A record rarely stands alone: a customer has invoices, an invoice has line items, a
+customer might have support notes in a source that has no foreign key to the database
+at all. Related-data navigation turns a selected [semantic](/docs/concepts/semantic-layer)
+value into a list of *other* places that value is reachable — through a scanned foreign
+key, in either direction, within the same source; or through the same entity field
+mapped in a different source entirely. It only says **where** to look; fetching the
+actual rows always happens on the server, through the same access-policy path as every
+other read — the browser never builds that query itself.
+
+## In project files
+
+Chinook's `Invoice` table carries a `CustomerId` column with no primary-key marker of
+its own — the standard foreign key back to `Customer.CustomerId`:
+
+```json title="dbmodels/chinook/main/tables/Invoice/main.Invoice.columns.json (excerpt)"
+{ "name": "InvoiceId", "pkPosition": 1, "dbType": "INTEGER" },
+{ "name": "CustomerId", "dbType": "INTEGER" }
+```
+
+DataTug scans that constraint live (it is not stored as a project file) and can walk it
+in either direction: from `Customer` outward to every table with a foreign key pointing
+back at it (`Invoice`), or from `Invoice` inward to the table its own foreign key
+targets (`Customer`).
+
+A relationship can also cross a source boundary with no foreign key at all, through a
+shared semantic field. The demo project's inGitDB `support-notes` collection tags its
+own `CustomerId` column with the same entity field `Customer.ID` carries everywhere
+else:
+
+```json title="recordsets/support-notes.recordset.json (column excerpt)"
+{
+  "name": "CustomerId",
+  "type": "integer",
+  "required": true,
+  "meta": { "entity": "Customer", "field": "ID" }
+}
+```
+
+## Shipped today vs Planned
+
+**Shipped:**
+
+- The foreign-key graph, scanned bidirectionally for SQL sources.
+- `semantic.RelatedLookups`, a pure, unit-tested function in `datatug-core/pkg/semantic`
+  that turns a selected semantic value into a list of `{source, collection, column,
+  kind, via}` lookups — `foreignKey` and `referencedBy` within the selected value's own
+  source, `sameField` across sources.
+- `entities/Customer/Customer.entity.json`'s `Customer.ID` field now declares a second
+  `mappings` entry naming `support-notes`/`support-notes`/`CustomerId` back — the same
+  cross-source path the recordset excerpt above tags from its own side. `RelatedLookups`
+  walks the entity's own `Mappings`, not a target collection's `meta` tag, so it is this
+  entry, not the recordset's tag, that makes the `sameField` lookup to `support-notes`
+  real over this project's actual files today.
+
+**Still not wired in this demo project:** `Country.Name` (`entities/Country/Country.entity.json`)
+declares one mapping, into `chinook.Customer.Country` — the `Country`-tagged HTTP queries
+(`country-facts`, `currency-rate`) are not a mapping target of any entity field, so
+`RelatedLookups`'s cross-source `sameField` step still finds nothing for them. Closing
+that gap means adding a `mappings` entry on `Country.Name` naming those HTTP
+sources/collections, the same way `Customer.ID` now names `support-notes`.
+
+**Planned:**
+
+- Populating the declared `Mappings` that close the `Country` → HTTP-query gap above.<Planned />
+- The server endpoints (`GET /datatug/semantic/related`,
+  `GET /datatug/semantic/related/rows`) that execute a lookup as a real, policy-checked
+  query — today `RelatedLookups` only says where to look.<Planned />
+- The context panel that shows a selected value's meaning, related records and
+  applicable queries together.<Planned />
+- Automatic relationship discovery beyond declared foreign keys or semantic mappings
+  (e.g. sampling value overlap) — an experiment that, if it ships, must always be
+  labelled `discovered` and never merged into the declared graph.<Planned />
+
+## Worked example: customer 5
+
+`CustomerId = 5` is selected on the `Customer` table (source `chinook`). Today, over this
+project's actual files, `RelatedLookups` finds two paths: `Invoice` in the same source,
+kind `referencedBy`, via the foreign key back to `Customer`; and `support-notes`, kind
+`sameField`, via `Customer.ID`'s own declared mapping into that different source
+entirely. The HTTP `Country` queries (`country-facts`, `currency-rate`) still don't
+surface — `Country.Name` has no mapping naming either of them, only `chinook`. This is
+the loop the Feature spec's acceptance criteria illustrate with example counts (an
+`Invoices` lookup and a `Support notes` lookup, each with a row count or "count
+unavailable") — the two `RelatedLookups` finds today are real, but neither carries a row
+count yet: that number only exists once a lookup is executed as a real query, which is
+still Planned. Reaching that panel, and having it fetch real rows through the server, is
+the Planned work above.
