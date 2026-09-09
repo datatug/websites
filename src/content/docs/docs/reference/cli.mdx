@@ -109,7 +109,7 @@ datatug query run [--flags]
 | Flag | Description |
 |---|---|
 | `--as` | Principal user ID; also sets `$currentUser` |
-| `--db` | Database URL (`sqlite://`, `ingitdb://`, `postgres://`) |
+| `--db` | Database URL (`sqlite://`, `ingitdb://`, `postgres://`, `http://`, `https://`) |
 | `-f, --file` | DTQL query document (YAML or JSON); `-` reads stdin |
 | `--format` | Output format: `grid`, `json`, `jsonl`, `yaml`, `csv` (default `grid`) |
 | `--from` | Select every row and field of this root collection (alternative to `-f`) |
@@ -125,13 +125,14 @@ datatug query run [--flags]
 `<id>.query.dtql` file) — not a project's `<id>.query.json`/`<id>.query.sql` sidecar
 pair, and not raw SQL text; passing either of those fails with `invalid DTQL-YAML`.
 
-The `--db` flag's own description above only lists `sqlite://`, `ingitdb://`,
-`postgres://` (that's what `--help` still prints), but `http://`/`https://` is also
-fully dispatched — an HTTP/HTTPS `--db` URL points at a local project directory whose
-`.query.http` files carry the real remote endpoints. See
-[HTTP Reference Sources](/docs/concepts/http-sources) for the descriptor shape,
-live-vs-snapshot fallback and fail-closed pushdown, with the demo's two sources
-(CountriesNow, Frankfurter) as runnable examples.
+An HTTP/HTTPS `--db` URL points at a local project directory whose `.query.http` files
+carry the real remote endpoints — not a literal remote endpoint itself, the same
+convention `ingitdb://` uses. After an HTTP-source query, `query run` also prints a
+`source: live|snapshot ...` line to stderr and adds a `$provenance` field to
+`--format json`/`jsonl` output, saying whether the result came from the live endpoint
+or a recorded fixture. See [HTTP Reference Sources](/docs/concepts/http-sources) for
+the descriptor shape, live-vs-snapshot fallback and fail-closed pushdown, with the
+demo's two sources (CountriesNow, Frankfurter) as runnable examples.
 
 ### Whole-collection read (`--from`)
 
@@ -279,8 +280,14 @@ datatug scan -D sqlite3 --path ./chinook.sqlite --db chinook --dbmodel chinook \
 
 ## `datatug demo`
 
-Downloads the Chinook SQLite database into `~/datatug/dbs/` and clones a demo project
-into `~/datatug/demo-project/`.
+Clones/refreshes [`datatug-demo-projects`](https://github.com/datatug/datatug-demo-projects)
+into `~/datatug/github.com/datatug/datatug-demo-projects/`, downloads and verifies the
+Chinook SQLite fixture(s) `demo-project-1` needs into `~/datatug/dbs/`, registers the
+project in `~/.datatug.yaml`, then serves it — equivalent to `datatug serve --project
+<dir> --as admin --role admin`. Verification uses `modernc.org/sqlite`, a pure-Go
+driver, so this works under `CGO_ENABLED=0` (what `.goreleaser.yaml` actually ships —
+Homebrew and the GitHub Release binaries) exactly as it does under a plain local `go
+build .`.
 
 ```
 datatug demo [--flags]
@@ -288,35 +295,31 @@ datatug demo [--flags]
 
 | Flag | Description |
 |---|---|
-| `--reset-db` | Re-downloads the demo DB file from the internet |
-| `--reset-project` | Recreates the demo project |
+| `--reset-db` | Re-downloads the demo SQLite fixture file(s) from the internet |
+| `--reset-project` | Re-clones the demo project from scratch |
 
-**Currently fails on `datatug-cli` main** — Phase 0 repair in progress, and where it
-fails now depends on how the binary was built:
+Run for real (`CGO_ENABLED=0 go build .`, matching the shipped binaries), it prints,
+then keeps running exactly like `serve` does:
 
-- **`CGO_ENABLED=0`** (what `.goreleaser.yaml` actually ships — Homebrew and the GitHub
-  Release binaries) fails right after downloading the DB, during its own verification
-  step: that step counts rows through `mattn/go-sqlite3` (cgo-only), which is a
-  build-tag stub without cgo:
-  ```
-  Failed to verify downloaded demo db: failed 11 out of 11 workers, 1st error: failed to
-  retrieve how many records in [Customer]: Binary was compiled with 'CGO_ENABLED=0',
-  go-sqlite3 requires cgo to work. This is a stub.
-  ```
-  (`datatug query run --db sqlite://…`, above, hits a different, pure-Go driver and is
-  unaffected.)
-- **A plain local `go build .`** (cgo enabled by default on macOS/Linux) gets past
-  verification, clones a project (from `github.com/datatug/datatug-demo-project`, the
-  older singular-named repo — not this site's `datatug-demo-projects`), then errors:
-  ```
-  Failed to create or update demo project: failed to update demo project: failed to load
-  demo project: no store configured for id=: context of type context.backgroundCtx have
-  no `storage.Store` value.
-  ```
+```
+Cloning/updating demo project repo from https://github.com/datatug/datatug-demo-projects.git ...
+Downloading SQLite version of Chinook database...
+DataTug demo project is ready at ~/datatug/github.com/datatug/datatug-demo-projects/demo-project-1
+serve: 1 access policy document(s) loaded; serving as principal &{ID:admin Roles:[admin] Groups:[]}
+DataTug agent API: http://localhost:8989/datatug
+DataTug web UI for this agent: https://datatug.app/store/http-localhost:8989
+...
+Serving on: http://localhost:8989
+```
 
-Either way, the DB download itself succeeds first, landing at
-`~/datatug/dbs/chinook-local.sqlite`. Use [Quickstart](/docs/quickstart)'s `datatug
-serve --project` path instead until this is fixed.
+```bash
+curl http://localhost:8989/datatug/ping   # -> pong
+```
+
+Re-running `datatug demo` without either flag is idempotent: it fast-forwards the git
+clone and only re-downloads/re-verifies SQLite files that are already present and
+already valid, skipping the rest. See [Quickstart](/docs/quickstart#1-datatug-demo--the-fastest-path)
+for the full walkthrough, including the manual `datatug serve --project` alternative.
 
 ## Other commands
 
