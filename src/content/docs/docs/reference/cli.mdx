@@ -149,12 +149,10 @@ datatug validate --dir ./datatug-demo-projects   # repo root, lists demo-project
 ```
 
 `Project.Validate()` checks `access`, `title`, `environments`, `entities`, `dbModels`,
-`boards`, `dbDrivers` and `actions` — it does **not** currently validate `queries`, so a
-query file with a plaintext password in its `targets` is not rejected by this command.
-(The upstream `datatug-core` library gained that check — `QueryDefTarget.Validate()`
-rejecting a stored password or an embedded `user:pass@` URL — but `datatug-cli` no
-longer builds against that module; it carries its own vendored copy under
-`pkg/datatug-core`, which predates the check. See the PR body for the exact commits.)
+`boards`, `dbDrivers` and `actions`. As of this release it does **not** validate
+`queries`, so a query file with a plaintext password in its `targets` is not rejected
+by this command; the query-target check lives in the `datatug-core` library and reaches
+the CLI once the CLI builds against that module again.
 
 ## `datatug entity`
 
