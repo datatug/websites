@@ -13,27 +13,42 @@ git clone https://github.com/datatug/datatug-demo-projects
 ## 1. `datatug demo` — skip it for now
 
 `datatug demo` (installs a demo DB and project into `~/datatug/`) currently fails on
-`datatug-cli` main after downloading the database and cloning a project: *"Phase 0
-repair in progress"* — see the [CLI reference](/docs/reference/cli#datatug-demo) for the
-exact error. Use the demo project you just cloned instead.
+`datatug-cli` main — *"Phase 0 repair in progress"*. Exactly where it fails depends on
+how the binary was built (a Homebrew/released binary fails earlier than one you build
+yourself with a plain `go build`) — see the [CLI
+reference](/docs/reference/cli#datatug-demo) for both exact errors. Either way it
+downloads the DB first; use the demo project you just cloned instead.
 
 ## 2. Start the agent
 
+`demo-project-1` ships an access policy (`policies/customers.yaml`, see step 3), so
+`serve` now refuses to start without a principal:
+
 ```bash
-datatug serve --project ./datatug-demo-projects/demo-project-1 --port 8989
+datatug serve --project ./datatug-demo-projects/demo-project-1 --port 8989 \
+  --as boss --role admin
 ```
 
-`serve` starts without any config file. Confirm it's up in another terminal:
+`serve` starts without any config file. It prints, then keeps running:
+
+```
+serve: 1 access policy document(s) loaded; serving as principal &{ID:boss Roles:[admin] Groups:[]}
+DataTug agent API: http://localhost:8989/datatug
+DataTug web UI for this agent: https://datatug.app/store/http-localhost:8989
+```
+
+Confirm it's up in another terminal:
 
 ```bash
 curl http://localhost:8989/datatug/ping   # -> pong
 ```
 
-The web UI (`datatug.app`) can, in principle, point at a running agent at
-`/store/localhost:8989/project/demo-project-1` — but as of this build the web client's
-requests to a local agent are missing the server's `/datatug` path prefix, so that click
-path is broken end to end (tracked in the `datatug/datatug` hub's current-state audit).
-The reliable path today is the CLI itself, below.
+The web UI (`datatug.app`) can, in principle, point at a running agent at the
+`DataTug web UI for this agent` link printed above (`/store/http-<host>:<port>` — the
+CLI changed this URL's shape recently to carry the scheme explicitly). Whether the web
+client's own requests to a local agent still 404 on a missing `/datatug` path prefix is
+tracked in the `datatug/datatug` hub's current-state audit and wasn't re-tested from
+this repo. The reliable path today is the CLI itself, below.
 
 ## 3. Run a policy-secured query
 
