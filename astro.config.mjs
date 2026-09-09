@@ -32,6 +32,10 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Concepts',
+          items: [{ label: 'Access policies', slug: 'docs/concepts/access-policies' }],
+        },
+        {
           label: 'Reference',
           items: [{ label: 'CLI', slug: 'docs/reference/cli' }],
         },
