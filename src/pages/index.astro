@@ -2,14 +2,15 @@
 import MarketingLayout from '../layouts/MarketingLayout.astro';
 import Section from '../components/Section.astro';
 import Code from '../components/Code.astro';
+import Planned from '../components/Planned.astro';
 
 const capabilities = [
   { icon: '🔎', title: 'Structured querying', body: 'Query any backend with <strong>DTQL</strong> — a portable, human-readable query language serialized as plain YAML. Read it, hand-edit it, diff it in Git, and reload it losslessly. One query runs unchanged on Git, SQLite, PostgreSQL, or Firestore.', href: 'https://dtql.org/', link: 'Learn about DTQL ↗' },
-  { icon: '🛡️', title: 'Safe transformations', body: 'Apply deterministic, reviewable transformations instead of free-form mutations. Preview exactly what will change, then commit — repeatable and auditable.' },
-  { icon: '📸', title: 'Snapshot create & restore', body: 'Capture point-in-time snapshots of tables or whole datasets and restore them on demand — safe checkpoints before any risky operation.' },
-  { icon: '⚖️', title: 'Cross-database comparisons', body: 'Diff data and schema across two databases — staging vs. prod, or one backend vs. another — and see precisely what differs.' },
+  { icon: '🛡️', title: 'Safe transformations', body: 'Apply deterministic, reviewable transformations instead of free-form mutations. Preview exactly what will change, then commit — repeatable and auditable.', planned: true },
+  { icon: '📸', title: 'Snapshot create & restore', body: 'Capture point-in-time snapshots of tables or whole datasets and restore them on demand — safe checkpoints before any risky operation.', planned: true },
+  { icon: '⚖️', title: 'Cross-database comparisons', body: 'Diff data and schema across two databases — staging vs. prod, or one backend vs. another — and see precisely what differs.', planned: true },
   { icon: '📊', title: 'Aggregations & analytics', body: 'Group, aggregate, and summarize at the source — counts, sums, distributions, and rollups — without exporting to a separate tool.' },
-  { icon: '🔭', title: 'Schema introspection', body: 'Inspect tables, columns, types, keys, and relationships across any connected backend — the raw material for the semantic knowledge base.' },
+  { icon: '🔭', title: 'Schema introspection', body: 'Inspect tables, columns, types, keys, and relationships across any connected backend — the raw material for the semantic knowledge base.', planned: true },
 ];
 const builtWith = [
   { icon: '🗄️', name: 'inGitDB', tag: 'Versioned database in Git', href: 'https://ingitdb.com/' },
@@ -25,7 +26,7 @@ const builtWith = [
         <div>
           <span class="pill reveal d1"><span class="dot"></span> Open source · navigate your data</span>
           <h1 class="reveal d2">Navigate your data —<br />in the terminal, the browser, and <em>for AI agents</em>.</h1>
-          <p class="lede reveal d3">DataTug is a universal data tool. Point it at any database — Postgres, MySQL, SQLite, Firestore, <a href="https://openvaultdb.com/" target="_blank" rel="noopener">OpenVaultDB</a>, and more — and explore, share, and automate with structured commands. Curated queries and dashboards in the web UI, a keyboard-first terminal, and the same tools for AI agents through MCP and the skills plugin — all over one shared knowledge base.</p>
+          <p class="lede reveal d3">DataTug is a universal data tool. Point it at any database — Postgres, MySQL, SQLite, Firestore, <a href="https://openvaultdb.com/" target="_blank" rel="noopener">OpenVaultDB</a>, and more — and explore, share, and automate with structured commands. Curated queries and dashboards in the web UI, a keyboard-first terminal, and the same tools for AI agents through MCP<Planned /> and the skills plugin — all over one shared knowledge base.</p>
           <div class="hero-cta-row reveal d4">
             <a href="#install" class="btn btn-primary">Install AI skills</a>
             <a href="/apps/cli" class="btn btn-term">Install the CLI</a>
@@ -197,7 +198,7 @@ WHERE created_at &gt; '2026-01-01'
             <div class="foundation-eyebrow">The foundation · AI skills plugin</div>
             <h3 class="foundation-title">One AI-built knowledge base and query library.</h3>
             <p class="foundation-body">
-              Point the plugin (or MCP) at your databases: your agent maps the schema into a semantic <strong>knowledge base</strong> and authors reusable <strong>queries</strong>. The CLI and web app both read from that same Git-backed foundation. Build it once with AI; use it everywhere.
+              Point the plugin (or MCP<Planned />) at your databases: your agent maps the schema into a semantic <strong>knowledge base</strong> and authors reusable <strong>queries</strong>. The CLI and web app both read from that same Git-backed foundation. Build it once with AI; use it everywhere.
             </p>
             <a href="/ai/skills" class="surface-link">How the AI plugin works →</a>
           </div>
@@ -314,10 +315,11 @@ WHERE created_at &gt; '2026-01-01'
           >
             <span class="captab-icon">{c.icon}</span>
             <span class="captab-title">{c.title}</span>
+            {c.planned && <Planned />}
             <span class="captab-chevron" aria-hidden="true"></span>
           </button>
           <div class="captab-panel" id={`cappanel-${i}`} data-cappanel={String(i)} hidden={i !== 0}>
-            <h3><span class="captab-panel-icon">{c.icon}</span>{c.title}</h3>
+            <h3><span class="captab-panel-icon">{c.icon}</span>{c.title}{c.planned && <Planned />}</h3>
             <p set:html={c.body} />
             {c.href && <p class="cap-link"><a href={c.href} target="_blank" rel="noopener">{c.link}</a></p>}
           </div>

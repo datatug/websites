@@ -3,6 +3,7 @@ import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import Section from '../../components/Section.astro';
 import Card from '../../components/Card.astro';
+import Planned from '../../components/Planned.astro';
 ---
 <MarketingLayout title="AI" description="DataTug for AI agents and AI coding assistants — deterministic execution under intelligent intent.">
   <PageHeader
@@ -16,14 +17,14 @@ import Card from '../../components/Card.astro';
   <Section title="Two ways AI uses DataTug">
     <div class="grid grid-2">
       <Card href="/ai/skills" title="Skills plugin (AI coding agents)">Install once into Claude Code, Codex, or Cursor and your agent can run DataTug commands as first-class tools.</Card>
-      <Card href="/integrations" title="MCP server / function calling">Wire DataTug into autonomous agent runtimes via MCP, JSON-RPC, or function-calling adapters.</Card>
+      <Card href="/integrations" title="MCP server / function calling" planned>Wire DataTug into autonomous agent runtimes via MCP, JSON-RPC, or function-calling adapters.</Card>
     </div>
   </Section>
   <Section title="vs SQL assistants and AI chat DB tools">
     <ul style="color:var(--color-fg-muted); max-width:48rem">
       <li>No free-form SQL execution. Structured commands with typed parameters.</li>
       <li>Deterministic: same call, same result. No model temperature in the execution path.</li>
-      <li>Safe by construction: snapshots, dry-runs, and cross-DB diffs as primitives.</li>
+      <li>Safe by construction: snapshots, dry-runs, and cross-DB diffs as primitives.<Planned /></li>
       <li>Observable: machine-parseable output, stable exit codes, explicit errors.</li>
     </ul>
     <p style="margin-top:1rem"><a href="/compare">Full comparison →</a></p>
