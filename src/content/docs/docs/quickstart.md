@@ -3,37 +3,90 @@ title: Quickstart
 description: Run your first DataTug query, with real access-policy enforcement, against the demo project.
 ---
 
-After [installing](/docs/install), clone the demo project — it's a separate repo, and
-this walkthrough uses its `demo-project-1`:
+After [installing](/docs/install), the fastest way to see DataTug work is `datatug
+demo` — one command that installs and serves a real, policy-secured demo project. If
+you'd rather wire up your own project directory by hand, skip to [the manual
+path](#2-manual-path-clone--serve---project) below; either way, section 3 below runs
+the same policy-secured queries against what you end up with.
+
+## 1. `datatug demo` — the fastest path
 
 ```bash
-git clone https://github.com/datatug/datatug-demo-projects
+datatug demo
 ```
 
-## 1. `datatug demo` — skip it for now
+This clones/refreshes
+[`datatug-demo-projects`](https://github.com/datatug/datatug-demo-projects) into
+`~/datatug/`, downloads and verifies the Chinook SQLite fixture(s) it needs, registers
+`demo-project-1`, then serves it — equivalent to `datatug serve --project <dir> --as
+admin --role admin`. Run for real, it prints, then keeps running:
 
-`datatug demo` (installs a demo DB and project into `~/datatug/`) currently fails on
-`datatug-cli` main after downloading the database and cloning a project: *"Phase 0
-repair in progress"* — see the [CLI reference](/docs/reference/cli#datatug-demo) for the
-exact error. Use the demo project you just cloned instead.
-
-## 2. Start the agent
-
-```bash
-datatug serve --project ./datatug-demo-projects/demo-project-1 --port 8989
+```
+Cloning/updating demo project repo from https://github.com/datatug/datatug-demo-projects.git ...
+Downloading SQLite version of Chinook database...
+DataTug demo project is ready at ~/datatug/github.com/datatug/datatug-demo-projects/demo-project-1
+serve: 1 access policy document(s) loaded; serving as principal &{ID:admin Roles:[admin] Groups:[]}
+DataTug agent API: http://localhost:8989/datatug
+DataTug web UI for this agent: https://datatug.app/store/http-localhost:8989
+...
+Serving on: http://localhost:8989
 ```
 
-`serve` starts without any config file. Confirm it's up in another terminal:
+(The `...` stands in for ~30 route-registration log lines — every `/datatug/*` route
+`serve` mounts; see [`datatug serve`](/docs/reference/cli#datatug-serve) for what they
+cover.)
+
+Confirm it's up in another terminal:
 
 ```bash
 curl http://localhost:8989/datatug/ping   # -> pong
 ```
 
-The web UI (`datatug.app`) can, in principle, point at a running agent at
-`/store/localhost:8989/project/demo-project-1` — but as of this build the web client's
-requests to a local agent are missing the server's `/datatug` path prefix, so that click
-path is broken end to end (tracked in the `datatug/datatug` hub's current-state audit).
-The reliable path today is the CLI itself, below.
+Re-running `datatug demo` later just fast-forwards the clone and re-verifies the
+SQLite file(s) already on disk — pass `--reset-db`/`--reset-project` to force a fresh
+download/clone instead. With this path, the SQLite fixture you'll query in step 3 is
+already at `~/datatug/dbs/chinook-local.sqlite`, and the project at
+`~/datatug/github.com/datatug/datatug-demo-projects/demo-project-1` — no separate
+clone or download needed. Stop it with `Ctrl+C` before trying the manual path below on
+the same port.
+
+## 2. Manual path: clone + `serve --project`
+
+Prefer to point `serve` at a project directory you control? Clone the demo project
+yourself:
+
+```bash
+git clone https://github.com/datatug/datatug-demo-projects
+```
+
+`demo-project-1` ships an access policy (`policies/customers.yaml`, see step 3), so
+`serve` refuses to start without a principal:
+
+```bash
+datatug serve --project ./datatug-demo-projects/demo-project-1 --port 8989 \
+  --as boss --role admin
+```
+
+`serve` starts without any config file. It prints, then keeps running:
+
+```
+serve: 1 access policy document(s) loaded; serving as principal &{ID:boss Roles:[admin] Groups:[]}
+DataTug agent API: http://localhost:8989/datatug
+DataTug web UI for this agent: https://datatug.app/store/http-localhost:8989
+```
+
+Confirm it's up in another terminal:
+
+```bash
+curl http://localhost:8989/datatug/ping   # -> pong
+```
+
+The web UI (`datatug.app`) can, in principle, point at a running agent at the
+`DataTug web UI for this agent` link printed above (`/store/http-<host>:<port>` — the
+CLI changed this URL's shape recently to carry the scheme explicitly). Whether the web
+client's own requests to a local agent still 404 on a missing `/datatug` path prefix is
+tracked in the `datatug/datatug` hub's current-state audit and wasn't re-tested from
+this repo. The reliable path today is the CLI itself, below.
 
 ## 3. Run a policy-secured query
 
@@ -41,8 +94,9 @@ The demo ships an access policy (`demo-project-1/policies/customers.yaml`) with 
 roles: `admin` (unrestricted) and `support` (Canada-only rows, `Email` column hidden).
 See [Access policies](/docs/concepts/access-policies) for the file format.
 
-You'll need a Chinook SQLite file — `datatug demo`'s failed run above still downloads
-one to `~/datatug/dbs/chinook-local.sqlite` before it errors, or fetch it yourself:
+You'll need a Chinook SQLite file. If you ran `datatug demo` above, it's already at
+`~/datatug/dbs/chinook-local.sqlite` — use that path below. Following the manual path
+instead, fetch one yourself:
 
 ```bash
 curl -fsSL -o chinook.sqlite \
@@ -82,4 +136,8 @@ error.)
 
 That's the loop: one CLI, three ways to read the same kind of question — a SQL table
 with row/column policy enforcement, and a Git-native collection alongside it — through
-the same `query run` command.
+the same `query run` command. The demo project ships a fourth: two live public HTTP
+APIs (country facts, currency rates) wired in as DALgo collections the exact same
+way — see [HTTP Reference Sources](/docs/concepts/http-sources) for a runnable
+walkthrough, including the live-vs-snapshot fallback that keeps them answering with the
+network disabled.
