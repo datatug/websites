@@ -19,8 +19,8 @@ says which one produced an answer, never blends the two silently.
 ## In project files
 
 An entity is a JSON file under `entities/`. Here is the demo project's `Customer` entity
-in full — one typed key field and one plain field, both currently found only through
-name patterns:
+in full — one typed key field and one plain field, both now carrying declared mappings
+alongside (or instead of) a name pattern:
 
 ```json title="entities/Customer/Customer.entity.json"
 {
@@ -33,30 +33,31 @@ name patterns:
       "namePatterns": [
         { "type": "exact", "value": "CustomerId" },
         { "type": "exact", "value": "customer_id" }
+      ],
+      "mappings": [
+        { "source": "chinook", "collection": "Customer", "column": "CustomerId" },
+        { "source": "support-notes", "collection": "support-notes", "column": "CustomerId" }
       ]
     },
     {
       "id": "Email",
-      "type": "string"
+      "type": "string",
+      "mappings": [
+        { "source": "chinook", "collection": "Customer", "column": "Email" }
+      ]
     }
   ],
   "tables": [{ "name": "Customer" }]
 }
 ```
 
-A field can instead **declare** an explicit mapping — `EntityField.Mappings`, a list of
-`{source, collection, column}` triples — which always wins over a name pattern when
-present:
-
-```json title="illustrative — not yet used by any entity in this demo project"
-{
-  "id": "ID",
-  "type": "integer",
-  "mappings": [
-    { "source": "chinook", "collection": "Customer", "column": "CustomerId" }
-  ]
-}
-```
+A field **declares** an explicit mapping through `EntityField.Mappings`, a list of
+`{source, collection, column}` triples, which always wins over a name pattern when
+present — and a field can carry more than one: `Customer.ID` above declares two, one into
+`chinook`'s `Customer` table and a second into the `support-notes` inGitDB collection, the
+same physical key reachable from two unrelated sources. `Customer.Email` declares one, into
+`chinook.Customer.Email`, and has no name pattern at all — a mapping does not require a
+pattern as a fallback.
 
 The same semantic tag also travels on a query's parameters and result columns, so a
 value flowing through the library carries its meaning with it:
@@ -84,23 +85,30 @@ The `Country` entity shows a third shape — fields defined by an external schem
       "id": "Name",
       "type": "string",
       "isKeyField": true,
-      "namePatterns": [{ "type": "exact", "value": "Country" }]
+      "namePatterns": [{ "type": "exact", "value": "Country" }],
+      "mappings": [
+        { "source": "chinook", "collection": "Customer", "column": "Country" }
+      ]
     },
     { "id": "Currency", "type": "string" }
   ]
 }
 ```
 
+`Country.Currency` has neither a mapping nor a name pattern — it stays unresolved by
+either path, same as any field this project's entities don't tag at all.
+
 ## Declared vs inferred
 
 Resolution always tries declared `Mappings` first; only when a field has none does it
 fall back to `NamePatterns`, and the result is labelled `inferred` everywhere it is
-shown — a grid marker, an applicability chain, an API response. Today, every field in
-this demo project (`Customer.ID`, `Invoice.ID`, `Country.Name`) is matched through a
-name pattern, not a declared mapping — the `mappings` array above is illustrative of the
-model, not a file that exists yet. That is an honest, recorded gap: the Phase 1 plan
-calls for the demo project's core fields to carry declared mappings; as of this writing
-none do, so every resolution in this project is `inferred`.
+shown — a grid marker, an applicability chain, an API response. `Customer.ID`,
+`Customer.Email`, `Invoice.ID` and `Country.Name` — the fields shown above — now carry
+declared mappings and resolve `declared`; `Customer.ID`'s two mappings and `Invoice.ID`'s
+one still keep their name patterns too, as the fallback for a source that maps the same
+field without declaring it. Two fields shown above, `Invoice.Total` and
+`Country.Currency`, carry neither a mapping nor a pattern — `Resolve` simply omits them,
+same as any untagged column, `declared` or `inferred`.
 
 ## Shipped today vs Planned
 
@@ -130,18 +138,19 @@ none do, so every resolution in this project is `inferred`.
 
 Customer 5 is selected on the `Customer` table, in the `chinook` source, `Customer`
 collection, column `CustomerId`. Feeding that column through `semantic.Resolve` today —
-using only this demo project's actual entity files, which declare no mappings — produces:
+using this demo project's actual entity files — produces:
 
 ```text
 Column:     CustomerId
 Entity:     Customer
 Field:      ID
-Provenance: inferred
-Rule:       namePattern:exact:CustomerId
+Provenance: declared
+Rule:       (none — a declared mapping doesn't cite a name-pattern rule)
 ```
 
-Once the plan's declared-mapping gap above is closed, the same column resolves the same
-`Customer.ID` field but with `Provenance: declared` and no name-pattern rule to cite —
-the value doesn't change, only the confidence behind it does. Showing that difference in
-the grid, and serving it from an endpoint instead of a library call, is the Planned work
-this page marks above.
+That is real output from `TestDemoProject1_ResolveChinookCustomerColumns` in
+`datatug-demo-projects/tests`, run against this project's own files, not a hypothetical.
+Before the mapping existed this same column resolved the same `Customer.ID` field but
+`inferred`, via `namePattern:exact:CustomerId` — the value never changed, only the
+confidence behind it did. Showing that difference in the grid, and serving it from an
+endpoint instead of a library call, is the Planned work this page marks above.

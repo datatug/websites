@@ -54,20 +54,23 @@ else:
   that turns a selected semantic value into a list of `{source, collection, column,
   kind, via}` lookups — `foreignKey` and `referencedBy` within the selected value's own
   source, `sameField` across sources.
+- `entities/Customer/Customer.entity.json`'s `Customer.ID` field now declares a second
+  `mappings` entry naming `support-notes`/`support-notes`/`CustomerId` back — the same
+  cross-source path the recordset excerpt above tags from its own side. `RelatedLookups`
+  walks the entity's own `Mappings`, not a target collection's `meta` tag, so it is this
+  entry, not the recordset's tag, that makes the `sameField` lookup to `support-notes`
+  real over this project's actual files today.
 
-**Not yet wired in this demo project:** `RelatedLookups`'s cross-source `sameField`
-lookups walk the *entity's own* declared `Mappings`, not a target collection's `meta`
-tag. The `support-notes` excerpt above tags itself as `Customer.ID` — but
-`entities/Customer/Customer.entity.json` does not yet add a matching `mappings` entry
-naming `support-notes` back, so `RelatedLookups` cannot find that path from this
-project's files today. The same gap applies to the `Country`-tagged HTTP queries
-(`country-facts`, `currency-rate`). Only the same-source, foreign-key-derived lookups
-(`Customer` ↔ `Invoice`) are backed by the shipped resolver over this project's actual
-files right now.
+**Still not wired in this demo project:** `Country.Name` (`entities/Country/Country.entity.json`)
+declares one mapping, into `chinook.Customer.Country` — the `Country`-tagged HTTP queries
+(`country-facts`, `currency-rate`) are not a mapping target of any entity field, so
+`RelatedLookups`'s cross-source `sameField` step still finds nothing for them. Closing
+that gap means adding a `mappings` entry on `Country.Name` naming those HTTP
+sources/collections, the same way `Customer.ID` now names `support-notes`.
 
 **Planned:**
 
-- Populating the declared `Mappings` that close the gap above.<Planned />
+- Populating the declared `Mappings` that close the `Country` → HTTP-query gap above.<Planned />
 - The server endpoints (`GET /datatug/semantic/related`,
   `GET /datatug/semantic/related/rows`) that execute a lookup as a real, policy-checked
   query — today `RelatedLookups` only says where to look.<Planned />
@@ -80,11 +83,14 @@ files right now.
 ## Worked example: customer 5
 
 `CustomerId = 5` is selected on the `Customer` table (source `chinook`). Today, over this
-project's actual files, `RelatedLookups` finds one path: `Invoice` in the same source,
-kind `referencedBy`, via the foreign key back to `Customer`. Once the `Mappings` gap
-above is closed, the same selection would also surface `support-notes` (kind
-`sameField`, a different source entirely) and the HTTP `Country` queries — this is the
-loop the Feature spec's acceptance criteria illustrate with example counts (an
+project's actual files, `RelatedLookups` finds two paths: `Invoice` in the same source,
+kind `referencedBy`, via the foreign key back to `Customer`; and `support-notes`, kind
+`sameField`, via `Customer.ID`'s own declared mapping into that different source
+entirely. The HTTP `Country` queries (`country-facts`, `currency-rate`) still don't
+surface — `Country.Name` has no mapping naming either of them, only `chinook`. This is
+the loop the Feature spec's acceptance criteria illustrate with example counts (an
 `Invoices` lookup and a `Support notes` lookup, each with a row count or "count
-unavailable"), not numbers this demo project's files can confirm on their own. Reaching
-that panel, and having it fetch real rows through the server, is the Planned work above.
+unavailable") — the two `RelatedLookups` finds today are real, but neither carries a row
+count yet: that number only exists once a lookup is executed as a real query, which is
+still Planned. Reaching that panel, and having it fetch real rows through the server, is
+the Planned work above.

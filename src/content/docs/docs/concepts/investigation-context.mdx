@@ -6,8 +6,11 @@ description: Portable investigation state that follows the user and binds compat
 import Planned from '../../../../components/Planned.astro';
 
 <Planned block>
-— the Investigation Context has no runtime yet. Everything below describes what the
-Phase 1 plan specifies, not what you can click through today.
+— the Investigation Context has no page yet. Its service and standalone components
+(`InvestigationContextService`, `ContextPanelComponent`, `InvestigationContextBarComponent`,
+`LimitationHeaderComponent`) exist and are tested on `datatug-apps` main, deliberately
+wired into no route — see below. Most of what this page describes is real, tested code
+today; none of it is reachable by clicking through the shipped web UI yet.
 </Planned>
 
 ## What it is
@@ -26,10 +29,10 @@ constraint the user has to guess is there.
 
 ## In project files
 
-There is nothing to show here yet, and that gap is itself worth stating plainly: the
-Investigation Context is *session* state, not (in Phase 1) something saved to the
-project. The closest thing that exists in `datatug-core` today is `Variables` — a flat,
-untyped bag with no semantic tag, no origin and no enabled flag:
+There is still nothing to show here in *project files*, and that stays true even now
+that real code backs the Context: it is deliberately *session* state, not (in Phase 1)
+something saved to the project. The closest thing that exists in `datatug-core` today is
+`Variables` — a flat, untyped bag with no semantic tag, no origin and no enabled flag:
 
 ```go title="datatug-core/pkg/datatug/variables.go"
 type VarInfo struct {
@@ -42,28 +45,67 @@ type Variables struct {
 }
 ```
 
-That shape predates this Feature and is not what will back it — a context value needs to
-carry a semantic field (`Customer.ID`, not just an untyped name), where it was set from
-(a cell selection vs. the context itself), and whether it is currently enabled without
-being removed. None of that exists in code yet.
+That shape predates this Feature and is not what backs it. The real shape lives in
+`datatug-apps`, not `datatug-core` — `InvestigationContextService`'s `ContextItem`
+carries exactly what `Variables` doesn't: a semantic field (`entityField: {entity,
+field}`, not just an untyped name), an origin (`source`, e.g. `"grid"`), and an
+independent `enabled` flag, kept in the browser's `sessionStorage` under
+`datatug.investigationContext.v1` — nothing round-trips to a project file, by design:
+
+```ts title="datatug-apps: libs/datatug/semantic/src/lib/services/investigation-context.service.ts (excerpt)"
+export interface ContextItemInput {
+  readonly entityField: EntityFieldRef; // { entity: string; field: string }
+  readonly value: SemanticValue;
+  readonly label: string;
+  readonly source: string; // e.g. "grid"
+}
+
+export interface ContextItem extends ContextItemInput {
+  readonly id: string;
+  readonly enabled: boolean;
+  readonly addedAt: string;
+}
+```
 
 ## Shipped today vs Planned
 
-**Shipped:** nothing. The web UI's "Variables" page is an empty shell with no methods
-behind it, and a search of `datatug-cli`'s history for "basket" — the internal name this
-Feature keeps, with only the user-facing label changed to "Investigation Context" —
-returns no commits.
+**Shipped, as a library — on `datatug-apps` main (`libs/datatug/semantic`), unwired to
+any page:**
 
-**Planned, all of it:**
+- `InvestigationContextService`: `addValue`/`removeValue`/`setEnabled`/`clear`, exactly
+  the basket described above — add a value, remove it, or disable it temporarily without
+  losing it — plus `bindingsFor(parameters)`, which reports the *candidate* binding for
+  each semantic-tagged parameter without ever applying it (REQ:no-hidden-filters). Unit
+  tested, including the disable-without-remove sequence the worked example below
+  walks through.
+- Four standalone, Ionic components that render it: `ContextPanelComponent`,
+  `InvestigationContextBarComponent`, `LimitationHeaderComponent`,
+  `SemanticMarkerComponent` — each built and unit tested (the API-backed ones against
+  `MockSemanticApi`), placed on no route.
+- `SemanticApiService`, a typed HTTP client for the `/datatug/semantic/*`,
+  `/datatug/queries/applicable` and `/datatug/exec/run_query` endpoints this Context
+  depends on — those endpoints don't exist on the server yet, so it has nothing live to
+  call.
 
-- The context basket itself: add a value from a cell selection, remove it, disable it
-  temporarily without losing it — visible, collapsed by default, on every project
-  screen.<Planned />
-- Automatic parameter binding: a query parameter whose semantic tag matches an active
-  context value pre-fills when the query page opens, labelled `from context` — distinct
-  from a value bound `from selection`.<Planned />
-- The no-hidden-filters guarantee itself: every binding shown on the query page before
-  the run, and the results header listing exactly the bindings that were applied.<Planned />
+**Not yet wired into any page** — the library's own `INTEGRATION.md` names the exact
+injection points a later task will use (a header renderer in the results grid, the
+grid's cell popover, the project-shell toolbar, the query/table page results), and is
+explicit that none of them has been wired yet.
+
+**Planned:**
+
+- Placing the four components above on their pages: the context bar visible, collapsed
+  by default, on every project screen; the panel on a cell click; the semantic marker in
+  grid headers; the limitation header over results.<Planned />
+- Parameter auto-binding on an actual query page: showing `bindingsFor`'s result as a
+  `from context` chip (distinct from `from selection`), only included in a run once
+  shown.<Planned />
+- The no-hidden-filters guarantee end to end: the results header rendering
+  `RunQueryResponse.bindingsApplied` — modelled in the library's types today, with no
+  renderer yet.<Planned />
+- The server endpoints themselves (`/datatug/semantic/*`, `/datatug/queries/applicable`,
+  `/datatug/exec/run_query`) that would give `SemanticApiService` something real to
+  call.<Planned />
 - Auto-narrowing the applicable-queries list by an active environment and, later, a time
   window (Phase 2).<Planned />
 - Conflict handling: two related queries that would receive different values for the
@@ -80,6 +122,16 @@ query *Customer purchases by genre* — not from that selection, from the querie
 and its `Customer.ID` parameter is pre-filled and labelled `from context`, shown as a
 chip rather than silently applied. They disable the chip: the parameter empties and the
 run button asks for a value again, because disabling never deletes the context entry,
-it only stops it from binding. Every step of that sequence — the chip, its label, the
-disable action, the empty parameter it leaves behind — is Planned work; none of it runs
-today.
+it only stops it from binding.
+
+This exact sequence is what `InvestigationContextService`'s own tests prove today,
+directly, with no page in between: `addValue({ entityField: { entity: 'Customer', field:
+'ID' }, value: 5, label: 'Customer.ID = 5', source: 'grid' })` adds an enabled item;
+`bindingsFor([{ id: 'customerId', meta: { entity: 'Customer', field: 'ID' } }])` reports
+it as a candidate binding; `setEnabled(item.id, false)` empties that binding without
+removing the item, exactly the "disable never deletes" behaviour above (see
+`investigation-context.service.spec.ts`, "disabling the chip empties the binding"). What
+is still Planned is everything that turns those method calls into something a user
+clicks through: the *Add to context* affordance itself, the chip and its `from
+selection`/`from context` labels rendered on a real query page, and the context list
+visible on screen — none of that is wired into a route yet.
