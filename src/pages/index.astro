@@ -329,11 +329,12 @@ WHERE created_at &gt; '2026-01-01'
     <p style="margin-top:1.5rem"><a href="/platform">See the platform →</a></p>
     <script>
       document.querySelectorAll('[data-captabs]').forEach((root) => {
-        const tabs = [...root.querySelectorAll('[data-captab]')];
+        const tabs = [...root.querySelectorAll<HTMLElement>('[data-captab]')];
         const desktop = window.matchMedia('(min-width: 760px)');
-        const setOpen = (tab, open) => {
+        const setOpen = (tab: HTMLElement, open: boolean) => {
           tab.setAttribute('aria-expanded', String(open));
-          const panel = root.querySelector('[data-cappanel="' + tab.getAttribute('data-captab') + '"]');
+          const panel = root.querySelector<HTMLElement>('[data-cappanel="' + tab.getAttribute('data-captab') + '"]');
+          if (!panel) return;
           if (open) panel.removeAttribute('hidden');
           else panel.setAttribute('hidden', '');
         };
