@@ -3,6 +3,7 @@ import MarketingLayout from '../layouts/MarketingLayout.astro';
 import Section from '../components/Section.astro';
 import Code from '../components/Code.astro';
 import Planned from '../components/Planned.astro';
+import CliInstall from '../components/CliInstall.astro';
 
 const capabilities = [
   { icon: '🔎', title: 'Structured querying', body: 'Query any backend with <strong>DTQL</strong> — a portable, human-readable query language serialized as plain YAML. Read it, hand-edit it, diff it in Git, and reload it losslessly. One query runs unchanged on Git, SQLite, PostgreSQL, or Firestore.', href: 'https://dtql.org/', link: 'Learn about DTQL ↗' },
@@ -111,6 +112,8 @@ const builtWith = [
       </div>
     </div>
   </section>
+
+  <CliInstall compact />
 
   <style>
     .dt-boat { transform-box: fill-box; transform-origin: center; animation: dt-bob 4.5s ease-in-out infinite; }

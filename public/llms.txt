@@ -1,0 +1,18 @@
+# DataTug
+
+DataTug is an open-source, CLI-first data exploration platform. The official CLI installation resources are listed below.
+
+## CLI installation
+
+- Human-readable install page: https://datatug.io/install/
+- Official AI-agent instructions: https://datatug.io/agent-instructions/install/
+- macOS/Linux installer: https://datatug.io/install/get-cli
+- Windows PowerShell installer: https://datatug.io/install/get-cli.ps1
+- Official releases and checksums: https://github.com/datatug/datatug-cli/releases
+
+The direct installers do not require Go. They select a published release asset and require its SHA-256 checksum to match before replacing the `datatug` executable.
+
+## Discovery
+
+- Sitemap: https://datatug.io/sitemap.xml
+- Robots: https://datatug.io/robots.txt

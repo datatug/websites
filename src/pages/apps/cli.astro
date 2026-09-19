@@ -5,23 +5,11 @@ import Section from '../../components/Section.astro';
 import Card from '../../components/Card.astro';
 import Code from '../../components/Code.astro';
 import Planned from '../../components/Planned.astro';
+import CliInstall from '../../components/CliInstall.astro';
 ---
 <MarketingLayout title="CLI" description="The DataTug command-line application — TUI for humans, CLI for pipelines and AI agents.">
   <PageHeader eyebrow="Apps / CLI" title="One binary. Two modes." lede="datatug ships as a single binary with a full-screen TUI for humans and a one-shot CLI for shell pipelines and AI agents." />
-  <Section title="Install">
-    <div class="grid grid-2">
-      <div>
-        <div class="hero-cta-label">Homebrew (macOS / Linux)</div>
-        <Code>{`brew tap datatug/tap
-brew install datatug`}</Code>
-      </div>
-      <div>
-        <div class="hero-cta-label">From source (Go)</div>
-        <Code>go install github.com/datatug/datatug-cli@latest</Code>
-      </div>
-    </div>
-    <p style="margin-top:0.75rem; font-size:0.875rem">Source: <a href="https://github.com/datatug/datatug-cli">github.com/datatug/datatug-cli</a></p>
-  </Section>
+  <CliInstall />
 
   <Section title="Mode 1 — TUI (interactive)">
     <p class="lede">Full-screen text UI for humans. Project picker, schema tree, query editor, results pane, history. Best for ad-hoc exploration on a developer workstation.</p>
