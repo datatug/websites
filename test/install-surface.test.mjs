@@ -12,7 +12,7 @@ test('homepage and install page expose the canonical agent and installer paths',
   const component = read('src', 'components', 'CliInstall.astro');
   const installPage = read('src', 'pages', 'install.astro');
 
-  assert.match(home, /<CliInstall compact/);
+  assert.match(home, /href="\/install\/"/);
   assert.match(installPage, /<CliInstall \/>/);
   assert.match(component, /https:\/\/datatug\.io\/agent-instructions\/install\//);
   assert.match(component, /https:\/\/datatug\.io\/install\/get-cli/);

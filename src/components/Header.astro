@@ -1,44 +1,20 @@
 ---
 const nav = [
-  { href: '/ai', label: 'AI' },
-  { href: '/platform', label: 'Platform' },
-  { href: '/knowledge-base', label: 'Knowledge Base' },
-  { href: '/apps', label: 'Apps' },
+  { href: '/platform', label: 'Product' },
+  { href: '/knowledge-base', label: 'Explore' },
   { href: '/integrations', label: 'Integrations' },
-  { href: '/compare', label: 'Compare' },
-  { href: '/docs', label: 'Docs' },
+  { href: '/apps', label: 'Use cases' },
   { href: '/pricing', label: 'Pricing' },
-  { href: '/built-with', label: 'Built With' },
-  { href: '/blog', label: 'Blog' },
+  { href: '/docs', label: 'Docs' },
+  { href: '/blog', label: 'Community' },
 ];
 const path = Astro.url.pathname;
 ---
 <header class="site-header">
   <div class="container">
-    <a href="/" class="brand" aria-label="DataTug home">
-      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <!-- mast + pennant at the stern (rear, left) -->
-        <rect x="5.6" y="12.2" width="1.3" height="6" rx="0.6" fill="#15263c"/>
-        <path d="M5.6 12.7H1.8l1.6 1.5-1.6 1.5h3.8V12.7Z" fill="#e2602e"/>
-        <!-- database barrel = the cabin — squat, seated low, partly behind the hull -->
-        <path d="M13.9 11.6V17.2a4.1 1.6 0 0 0 8.2 0V11.6Z" fill="#8a96a3" stroke="#15263c" stroke-width="1" stroke-linejoin="round"/>
-        <path d="M13.9 13.4a4.1 1.6 0 0 0 8.2 0M13.9 15.1a4.1 1.6 0 0 0 8.2 0" stroke="#15263c" stroke-width="0.85" fill="none"/>
-        <ellipse cx="18" cy="11.6" rx="4.1" ry="1.6" fill="#c3ccd4" stroke="#15263c" stroke-width="1"/>
-        <!-- hull: low stern (left), high bow (right) — drawn over the barrel base -->
-        <path d="M3.8 18.1c-.2.1-.2 1.2 0 2.5.2 1.5 1.6 3 5 3.45 4.2.6 9.2.6 13-.0 3.4-.5 5.9-2 7.3-5.1.65-1.4.45-3-.5-4-.6-.6-1.4-.6-2-.2-2.1 1.4-12.8 2.9-23 3.3Z" fill="#15263c"/>
-        <!-- blue sheer stripe along the deck rail -->
-        <path d="M27 15.4C24.8 16.7 14 18 4.4 18.4" stroke="#1d6fb0" stroke-width="1.3" stroke-linecap="round"/>
-        <!-- waterline -->
-        <path d="M2.6 24.6c2 1.3 3.8 1.3 5.8 0s3.8-1.3 5.8 0 3.8 1.3 5.8 0 3.8-1.3 5.8 0" stroke="#1d6fb0" stroke-width="1.5" stroke-linecap="round"/>
-      </svg>
-      <span>DataTug<span class="accent">.io</span></span>
-    </a>
-    <nav class="nav">
-      {nav.map((item) => {
-        const active = path === item.href || (item.href !== '/' && path.startsWith(item.href));
-        return <a href={item.href} class={active ? 'active' : ''}>{item.label}</a>;
-      })}
-    </nav>
-    <a href="https://github.com/datatug" class="header-cta">GitHub →</a>
+    <a href="/" class="brand" aria-label="DataTug home"><img src="/datatug-logo.png" alt="" /><span><strong>DataTug</strong><small>Pull more from your data</small></span></a>
+    <nav class="nav" aria-label="Main navigation">{nav.map((item) => <a href={item.href} class={path === item.href || path.startsWith(item.href + '/') ? 'active' : ''}>{item.label}</a>)}</nav>
+    <div class="header-actions"><a class="header-search" href="/docs" aria-label="Browse documentation">⌕</a><a class="header-signin" href="https://datatug.app">Sign in</a><a class="header-cta" href="https://datatug.app">Get started <span aria-hidden="true">→</span></a></div>
+    <details class="mobile-nav"><summary aria-label="Open menu">☰</summary><nav aria-label="Mobile navigation">{nav.map((item) => <a href={item.href}>{item.label}</a>)}<a href="https://datatug.app">Sign in / Get started →</a></nav></details>
   </div>
 </header>

@@ -12,35 +12,38 @@ status: Draft
 
 ## Summary
 
-Homepage at `/`. Hero with primary skills-plugin CTA, three persona blocks, secondary CTAs to CLI install and docs, and a "Built With" section that surfaces the open-source building blocks DataTug stands on.
+The public homepage at `/` introduces DataTug with the concise promise "Any data. Your questions. Real answers." It visually explains connected data sources, query results, AI assistance, relationships, and the visual query builder. The primary action opens the DataTug app; docs and local installation remain available.
 
 ## Problem
 
-The homepage must convert three distinct audiences (agent builders, data engineers, decision-makers) without diluting any of them, and must establish credibility quickly — both by naming the activation path (skills plugin) and by showing the substrate (open-source building blocks, no proprietary black box).
+Visitors need to understand what DataTug helps them do before reading about its underlying tools. The homepage should show the product's exploration workflow and direct visitors to a real next step.
 
 ## Behavior
 
 Top-to-bottom layout:
 
-1. **Hero** — One-line proposition ("Safe, deterministic data tooling for AI agents and infrastructure workflows"), primary CTA "Install the DataTug skills plugin" with Claude Code snippet, secondary CTAs "Install the CLI" and "Browse the docs."
-2. **Persona blocks** (3 cards) — Agent builders / Data engineers / Decision-makers, each with a 2-line proposition and a deep link.
-3. **Capability strip** — 4–6 short capability mentions linking to `/platform`.
-4. **Built With** — Compact strip of logos for the upstream building blocks (inGitDB, DALgo, SpecScore, Synchestra) with one-line captions and a "See all →" link to `/built-with`. Establishes credibility and cross-promotes the upstream ecosystem.
-5. **Comparison teaser** — 1–2 sentence positioning vs SQL assistants / AI chat DB tools, link to `/compare`.
-6. **Footer CTAs** — GitHub, docs, datatug.app.
+1. **Hero** — Three-line promise, brief explanation, six benefits, "Try DataTug free" and "See how it works" actions beside an illustrative product workspace.
+2. **Data ecosystem strip** — Recognizable provider logos as a visual overview, without implying a verified connector matrix.
+3. **Explore and join** — Relationship diagram, explanation, and five benefit points.
+4. **Capabilities** — Connect, Explore, Query, Analyse, AI Chat, and Share.
+5. **Visual query builder** — Illustrative workspace with data explorer, join builder, results, and context bag.
+6. **Compact proof strip** — Product facts and a short value statement.
+7. **Coastal closing section** — Tugboat artwork, app and documentation actions, local installation link, and a visual "Find public DataTug projects" search box. Public project search is not wired until that feature exists.
+
+Product views on the homepage are illustrations. They do not promise that every shown interaction is currently available.
 
 ## Acceptance Criteria
 
-- [ ] Hero, persona blocks, capability strip, Built With section, comparison teaser, and footer all render in this order on first paint.
-- [ ] Primary CTA copy-paste snippet works end-to-end on Claude Code at the version pinned by the site build.
-- [ ] Built With strip shows at least the four initial building blocks (inGitDB, DALgo, SpecScore, Synchestra) with logos and a link to `/built-with`.
-- [ ] Lighthouse mobile score ≥ 90 across Performance, Accessibility, Best Practices, SEO.
-- [ ] No layout shift (CLS < 0.05) at any viewport from 320px to 1920px.
+- [ ] The homepage renders the new hero copy and each section above in order.
+- [ ] Hero and builder illustrations, relationship diagram, provider logos, and coastal artwork are present at desktop and mobile widths.
+- [ ] Primary, documentation, platform, and local-install links reach real destinations.
+- [ ] The public project search box is visibly marked as coming soon and does not submit.
+- [ ] The page fits viewports from 320px through desktop without horizontal page overflow or overlapping text.
 
 ## Open Questions
 
-- Where exactly does the Built With strip sit — above or below the comparison teaser? Above is friendlier to skim-readers; below keeps positioning content together.
-- Does the Built With strip use logos only, or logos + one-line captions? Logos-only is cleaner; captions make the cross-promotion intent obvious.
+- What public-project index and search API should power the search box when that feature is built?
 
 ---
+
 *This document follows the https://specscore.md/feature-specification*
