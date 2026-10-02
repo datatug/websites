@@ -76,7 +76,7 @@ A wide strip of open sea seen side-on, for use as a slim page divider. Paint it 
 
 ### icons.png
 
-Used for: capability row, shown only with `?icons=painted` until the founder decides (sliced 3x2 into icon-connect, -explore, -query, -analyse, -ai-chat, -share).
+Used for: capability row (sliced 3x2 into icon-connect, -explore, -query, -analyse, -ai-chat, -share).
 
 ```text
 A sheet of exactly six small spot illustrations arranged in a strict grid of 3 columns by 2 rows. Each illustration is centred in its own cell, all six are a similar visual size, with wide pure white (#FFFFFF) margins between them; none touch or overlap and nothing crosses a cell boundary. Paint it in exactly the style of the attached reference image: loose gouache and watercolour brushwork with visible dry-brush strokes, cobalt and navy blues, white foam, tiny vermilion-red accents, bright white paper, no outlines, no text, no logo, no border, no frame. Top row, left to right: (1) two stacked shipping containers, cobalt blue and vermilion, on a small piece of quay with a mooring bollard; (2) a brass spyglass lying across a partly unrolled nautical chart; (3) a string of four maritime signal flags on a short curved rope. Bottom row, left to right: (4) a brass sextant; (5) a small white lighthouse with a soft pale-yellow beam sweeping to the right; (6) a corked glass bottle with a rolled paper message inside, floating on a small blue wave. Pure white background, no numbers, no labels, no captions, no grid lines. Landscape 3:2.

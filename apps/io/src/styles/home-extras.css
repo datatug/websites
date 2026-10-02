@@ -77,11 +77,9 @@
 .ask-foot small { color: #5b79a3; font-size: 12px; line-height: 1.4; }
 .ask-foot .home-button { flex: none; }
 
-/* ---- capability icons: line by default, painted with ?icons=painted ---- */
-.feature-spot { display: none; width: 96px; margin: 0 auto 4px; }
-[data-icons='painted'] .feature-icon { display: none; }
-[data-icons='painted'] .feature-spot { display: block; }
-[data-icons='painted'] .feature-section { padding-top: 30px; }
+/* ---- capability icons: painted spot illustrations ---- */
+.home-v2 .feature-section { padding-top: 30px; }
+.feature-spot { width: 96px; margin: 0 auto 4px; }
 
 /* ---- Incidentius ---- */
 .incident-section { background: linear-gradient(135deg, #f2f9ff, #fff 65%); border-top: 1px solid #e7f0fb; padding: 40px 0 44px; }
