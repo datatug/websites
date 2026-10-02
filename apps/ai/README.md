@@ -1,0 +1,271 @@
+# datatug.ai
+
+AI, data and meaning: the AI front door of the DataTug platform. A static
+[Astro](https://astro.build) site in English and Russian, served by Cloudflare
+Workers static assets (`datatug-ai`), built on `@datatug/site-kit`.
+
+**Not live yet.** Deploying is a manual GitHub Actions run that refuses to publish the
+live build before someone confirms, claim by claim, that the demo it describes works;
+the worker has no public address until the domain is attached; and every response says
+`noindex` until the launch flag is set. See [Launch](#launch) and [Deploy](#deploy).
+
+## Run it
+
+```bash
+pnpm install                        # once, from the repo root
+pnpm --filter datatug-ai dev        # http://localhost:4331 (dev server)
+pnpm --filter datatug-ai check      # astro check (types and diagnostics)
+pnpm --filter datatug-ai build      # static output in apps/ai/dist
+pnpm --filter datatug-ai serve:edge # serve dist the way production does (wrangler dev, :4331)
+pnpm --filter datatug-ai test       # unit tests (dictionaries, plurals, modes, built output)
+pnpm --filter datatug-ai test:e2e   # Playwright: builds, serves with wrangler dev, tests
+pnpm --filter datatug-ai expect-build live noindex   # fails unless dist/ is that configuration
+```
+
+The unit tests that inspect `dist/` read the build mode from the **build output**
+(`<meta name="datatug:demo">`, the robots meta tag, `_headers`), never from the
+environment, so they check what was built. CI builds each configuration and states
+which one it expects (`expect-build`).
+
+## Build flags
+
+All optional; copy `.env.example` to `.env` for local values.
+
+| variable | default | effect |
+| -------- | ------- | ------ |
+| `PUBLIC_DEMO_LIVE` | **on** | **On (default):** the page describes the world in which the demo at DataTug.app is live (see [The two modes](#the-two-modes)): "Ask DataTug" hands off to it, and the demo and what it delivers are Available everywhere. **`false`:** the fallback while DataTug.app has no `/demo` route: every call to action opens the labelled prototype on the page (`#trace`) and every label and sentence says the live demo is in development. This is the app's own default (`resolveDemoLive(env, true)`); a host that uses the kit's composer and sets nothing gets the honest fallback. |
+| `PUBLIC_DATATUG_APP_URL` | `https://datatug.app` | where the hand-off goes (`http://localhost:4200` for a local web UI) |
+| `PUBLIC_SITE_INDEXABLE` | off | **Off:** `X-Robots-Tag: noindex` on every response and a robots meta tag. Set `true` in the launch build. |
+| `PREVIEW_ROUTES` | off | `1` also builds the component example `/kit/ask-io/` (the composer themed with datatug.io's tokens). Never in production; CI builds it once to run the test that guards the reuse. |
+| `GITHUB_TOKEN` | none | build only: avoids GitHub API rate limits when reading the star count and CLI version |
+
+### The hand-off (live mode)
+
+```
+${PUBLIC_DATATUG_APP_URL}/demo?scenario=<id>&q=<encoded question>&lang=<locale>
+```
+
+The contract with the `/demo` route (also written in `packages/site-kit/src/ask.ts`,
+which is where `buildDemoUrl`, `askTarget` and `scenarioOf` live):
+
+| parameter | |
+| --------- | - |
+| `q` | the question: always present, never empty (an empty question is refused on the page) |
+| `lang` | the page's locale, `en` or `ru` |
+| `scenario` | **with JavaScript:** the curated id (`countries-music-per-capita`, `jazz-artists`, `customer-artist-path`) or `custom` for an edited question. **Without JavaScript it is absent:** a plain form cannot know that the text was edited, so it submits only `q` and `lang`. |
+
+So the receiving side must **infer the scenario from `q`** when `scenario` is absent:
+the curated scenario whose question (in `lang`) equals `q` exactly after trimming,
+otherwise custom. `scenarioOf` is that rule and the route can share it; a hand-off with
+`scenario=custom` and the text of a curated question is not an error. One function
+(`askTarget`) serves the server markup, the browser script and the tests.
+
+For whoever builds `/demo`: the question arrives in a URL (so it reaches logs and
+history), and a custom question means a GET would start a model run. The route needs
+rate limits and should not execute a custom question without a click.
+
+The composer reads top to bottom: the label and the three scenarios as **tabs** (a native
+radio group: arrow keys move and select, editing the question by hand deselects them
+without moving focus), the question, the button. Without JavaScript the tabs are not
+shown (a static page cannot render another question per link), the question stays
+editable and the form submits.
+
+## Structure
+
+| path | what |
+| ---- | ---- |
+| `locales.mjs` | the locale list: the single place it is declared |
+| `src/i18n/locales/*.ts` | **all** page copy, one dictionary per locale. `en.ts` defines the `Dict` type every locale must satisfy |
+| `src/i18n/grid-locale*.ts` | AG Grid's own text per locale (AG Grid ships no Russian, so `grid-locale-ru.ts` is ours) |
+| `src/data/structure.ts` | language-neutral page skeleton: items, order, and which registry feature (status) each carries |
+| `src/mock/*` | the data boundary: what is real, what is prototype. See `src/mock/README.md` |
+| `src/components/sections/*` | one component per page section, in the order `HomePage.astro` lists them |
+| `src/components/Flow.astro`, `Views.astro` | the hero's chain/graph and its three views of the answer (carousel on phones) |
+| `src/scripts/*` | island runtime (trace, AG Grid and chart, meaning inspector, carousel) |
+| `src/styles/art.css`, `public/img/` | section artwork; how it was made is in `image-prompts.md` |
+| `src/previews/ask-io.astro` | reuse proof: the kit's composer themed with datatug.io tokens (`/kit/ask-io/`, built only with `PREVIEW_ROUTES=1`, noindex) |
+| `src/lib/format.ts`, `src/lib/demo.ts` | `fmt` with ICU-style plurals (shared with the kit); the build switches |
+| `astro.config.mjs` | also writes the edge rules into `dist/`: `_headers`, `_redirects`, per-locale `404.html` |
+| `scripts/` | `make-og.mjs` (social cards), `make-images.mjs` (artwork), `screenshots.mjs` (visual QA), `post-deploy-smoke.mjs`, `expect-build.mjs` (CI: is `dist/` the configuration we think it is) |
+| `src/scripts/art.ts` | releases the below-the-fold paintings when they near the viewport |
+
+### Adding a language
+
+1. `locales.mjs`: add the code. Routes, hreflang, the sitemap, the language
+   switcher, the `/xx/404.html` page and the tests follow from it.
+2. `packages/site-kit/src/i18n.ts`: add it to `LANG_CATALOG`; and in
+   `packages/site-kit/src/strings.ts` add the kit dictionary (chrome, statuses,
+   feature names, the composer, country names).
+3. `src/i18n/locales/<code>.ts`: the page dictionary (type `Dict`; it registers itself by file name, see
+   `src/i18n/index.ts`. A locale without a dictionary fails the build; it never
+   falls back to English silently.
+4. `src/i18n/grid-locale-<code>.ts`, listed in `src/i18n/grid-locale.ts`
+   (re-export AG Grid's `AG_GRID_LOCALE_*` when it has one).
+5. `pnpm --filter datatug-ai og` to render the social card, and commit it.
+
+6. Plurals: every count next to a noun carries its own forms in the dictionary
+   (`{n, plural, one {...} few {...} many {...} other {...}}`, chosen with
+   `Intl.PluralRules`). A language needs the forms `Intl.PluralRules` reports for it
+   (English: one, other; Russian: one, few, many, other); a test fails when one is missing.
+
+No component changes. The unit tests fail until every key, list length and
+placeholder matches English, and until no English prose is left on the built page.
+
+### Honest statuses
+
+Every capability claim is rendered through `<StatusPill feature="..." demoLive={...}>`,
+which reads the typed registry in `packages/site-kit/src/features.ts`; the Status section
+is generated from the same list, and a test compares every pill on the page with it.
+`demoLive` is required (a type error without it): see the next section.
+datatug.io does not use the kit yet, so today this guarantees consistency within
+datatug.ai only.
+
+### The two modes
+
+One switch, `PUBLIC_DEMO_LIVE`, drives the registry statuses, the copy and the links,
+so the page cannot contradict itself. The registry gives three features a status that
+depends on the switch (`whenDemoLive`): the anonymous web demo, cross-source joins in
+the browser, and the inspectable investigation trace, which are **Available** when the
+live demo is on and **In development** when it is off. Nothing else moves.
+
+| | live (default) | fallback (`PUBLIC_DEMO_LIVE=false`) |
+| - | - | - |
+| the demo and what it delivers | Available everywhere (pills, status list, Start section, closing section) | In development everywhere |
+| "Ask DataTug" | hands off to DataTug.app `/demo` | opens the labelled prototype on the page |
+| hero lede, meta description | "Answers across sources, with their evidence, work today." | "Answers across sources work today in the CLI. The evidence trail, shared meaning and memory are what we are building next." |
+| the trace section | "Real and planned steps": real steps happened; steps that depend on features ahead keep their Planned tags | "Prototype" |
+
+Whatever the demo does, these stay Planned or In development in **both** modes:
+MeaningGraph integration and the learning loop, Jev decisions, the MCP server, the
+UIBubbles runtime, the OVDB Directory API, Incidentius, the planned safety controls,
+managed AI in the web app, sign-in to keep an investigation and cloning the demo
+project. The live copy never claims them. Tests (`modes.test.mjs`, the dist tests and
+the e2e suite, in both modes) fail if the registry and the copy tell different
+stories, or if a "no sign-up" sentence appears where the registry says the demo is
+not available.
+
+The social card (`public/og/*.png`) is one image for both modes, so it claims nothing
+that depends on the live demo.
+
+### What is real on the page
+
+- **Real:** the result grid and chart, the "what the real run did" panel and every
+  number in the hero come from one recorded run of the demo
+  (`packages/site-kit/src/demo/hero-demo-run.json`: the verbatim output of
+  `scripts/run-hero-demo.sh --json` in datatug/datatug-demo-projects, with its commit
+  and tool versions). The CLI executed one saved DTQL query joining Chinook invoices,
+  a country-alias table and a World Bank population snapshot. No model was called.
+  The **run time** in the hero is the measured median of seven timed runs of that
+  query, recorded in the same file (`timing`) and rendered from it; counts next to a
+  noun take their grammatical form from the number (see Plurals).
+- **Prototype:** the step-by-step investigation. Each step is marked "In the real
+  run" or "Target behaviour", with the status of the feature it depends on. The
+  step that shows the two sources spelling countries differently says what it is:
+  a difference in the data the run read; the run itself compared nothing and the
+  alias table bridges it.
+- **Concept or illustrative:** the Geo.Country meaning node, the learning card, the
+  Jev ranking, the Bubbles chat, the terminal and web windows. Each is labelled.
+
+### Plurals
+
+`fmt(template, vars, locale)` (`src/lib/format.ts`, from the kit) fills `{name}`
+placeholders and chooses plural forms: `'{n, plural, one {country} other {countries}}'`.
+Where a sentence can be written without a counted noun ("Steps: 7. In the real run: 4.")
+it is, and where the noun carries the count, the dictionary carries its forms. The
+recorded numbers are never typed into a dictionary (a test scans for them). Tests cover
+0 to 1100 against an independent implementation of the Russian rule, and the exact
+phrases the recorded run produces ("24 страны", "24 названия стран", "21 совпадает").
+
+### Fonts, handwriting and images
+
+**Fonts: one web font.** Manrope ExtraBold (800), self-hosted from Fontsource
+(SIL OFL 1.1), in two files split by `unicode-range`: latin (13.6 kB, every page) and
+cyrillic (7.6 kB, only where Cyrillic text appears). It sets the headlines, the wordmark
+and the numbers. `font-display: swap` shows text at once in a metric-matched fallback
+(Arial Bold scaled to Manrope's measurements, per script; `fallback-metrics.mjs` in the
+kit derives the numbers), so the swap moves nothing. Everything else (body, buttons,
+chips, the grid, cards) is the visitor's system UI font (`system-ui, -apple-system,
+"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`) and code is the system
+monospace. Font bytes a visitor downloads: `/` 203 kB to 13 kB, `/ru/` 305 kB to 21 kB.
+datatug.io keeps its own Verdana-based stack for now and can adopt the kit's headline
+font later.
+
+**Handwritten notes are not a font.** The phrases ("Ask in plain words", "when we know", ...)
+are drawn as inline SVG outlines at **build time** by `packages/site-kit/src/handwriting.ts`:
+it reads Caveat (SIL OFL 1.1; the font file is a build-time input and is never copied
+into `dist/`), lays the dictionary string out with the font's own kerning and ligatures
+and emits the glyph outlines as one path. It runs on every render, so a changed
+dictionary string always gets its new drawing and nothing can go stale. The OFL allows
+using what the font produces; the outlines are artwork, not font software. Each drawing
+is `role="img"` with the phrase as its accessible name. The arrow is a separate,
+decorative element.
+
+**Images.** Every painting except the hero is **decorative**: it illustrates the adjacent
+text and adds no information, so it has `alt=""` and is hidden from assistive technology
+(`SectionArt`, the CSS-background sections, the closing scene). The hero painting is the
+one image with a text alternative (a concise sentence in each language, in the
+dictionary as `hero.artAlt`), because it is the page's key visual. The social card's alt
+text is `og.alt`. Below-the-fold CSS backgrounds (about 145 kB) are released by
+`src/scripts/art.ts` a screen or two before they scroll in; without JavaScript they load
+at once. Provenance and licensing of the artwork are in
+[`image-prompts.md`](image-prompts.md#provenance-and-licensing): the paintings are
+AI-generated originals styled after the project's own illustration, with the tool, model,
+date and the prompts recorded.
+
+## Launch
+
+Honesty is a process guarantee here: the live build says the demo works, so nobody may
+publish it until it does. To launch, in this order:
+
+1. **Verify the demo.** Open DataTug.app `/demo` with no account and check each claim the
+   live page makes (the deploy workflow lists them and asks you to confirm them):
+   1. the three curated questions run (`countries-music-per-capita`, `jazz-artists`,
+      `customer-artist-path`), in English and in Russian;
+   2. an edited question (`scenario=custom`, and also no `scenario`: the receiver infers
+      it from `q`) is received and shown, and does not crash;
+   3. the answer is computed across Chinook and World Bank data **in the browser**;
+   4. it is shown as a result grid **and** a chart;
+   5. the investigation trace of the run is shown, step by step;
+   6. none of this asks for sign-in.
+
+   Not claimed, and still labelled Planned: sign-in to keep an investigation, cloning
+   the demo project, managed AI in the web app (and everything listed under
+   [The two modes](#the-two-modes)). If you want the page to claim more, change the
+   registry and the copy together (`whenDemoLive`) and add the claim to this list and to
+   the workflow.
+2. **Attach the domain.** In Cloudflare, attach `datatug.ai` to the `datatug-ai` worker
+   as a custom domain (the worker deliberately has no `workers.dev` address and no
+   route in `wrangler.jsonc`).
+3. **Run the workflow** (`Deploy datatug.ai`) with `demo_mode = live`, the confirmation
+   ticked and `indexable` ticked. It runs the guard, then check, build, `expect-build`
+   and the tests, then deploys.
+4. **Smoke test** the public site: `pnpm --filter datatug-ai smoke https://datatug.ai`
+   (pass `--indexable`; the script also checks the `datatug:demo` mode of the build).
+5. **Then** add the `push` trigger to `deploy-ai.yml` (as in `deploy-io.yml`) and the
+   smoke command to the deploy job: `smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.ai --indexable`.
+
+To publish earlier, run the workflow with `demo_mode = fallback`: the page then says
+the live demo is in development everywhere.
+
+## Deploy
+
+Deploys go through GitHub Actions, the same way as the rest of the fleet
+(`sneat-co/cicd` reusable `cf-deploy` workflow, org secret `CLOUDFLARE_API_TOKEN`):
+`.github/workflows/deploy-ai.yml`, **manual only** (`workflow_dispatch`), with three jobs:
+`guard` (refuses the live build without the confirmation), `verify` (type check, the
+build with the flags being deployed, `expect-build`, unit tests) and `deploy`, which
+needs both. The reusable workflow is pinned by commit SHA (`sneat-co/cicd` has no tags),
+every job declares least-privilege `permissions`, and `.github/workflows/build.yml` runs
+`actionlint` over all workflows.
+
+`pnpm --filter datatug-ai deploy:cf` deploys from a machine with Cloudflare
+credentials; prefer the workflow.
+
+**Wrangler.** `wrangler` is `^4.145.0` (locked to 4.145.0), the newest release that
+passes the workspace's 24-hour release-age gate; its `miniflare` (5.20260930.0-alpha)
+passes it too, so `pnpm-workspace.yaml` carries **no** `minimumReleaseAgeExclude`.
+Every recent wrangler 4.x depends on a 5.x alpha miniflare; there is no older stable
+line worth pinning to for that. `wrangler deploy --dry-run` was run for both apps.
+
+**datatug.io.** Its Cloudflare Workers Builds Git integration must be disconnected
+**before the pull request that adds `deploy-io.yml` is merged** (see the repository README).

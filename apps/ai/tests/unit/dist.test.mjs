@@ -1,0 +1,227 @@
+/**
+ * Checks on the built site (dist/). `pnpm build` first; in CI the build always
+ * runs before the tests, so a missing dist/ is a failure there and a skip locally.
+ *
+ * The build mode (live demo or fallback, indexable or not) is read from the
+ * BUILD OUTPUT, never from the environment: the tests check what was built, and
+ * a test that read the variable could pass on a build made with another value.
+ * CI builds each configuration and states which one it expects (scripts/expect-build.mjs).
+ */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
+import { DEMO_FEATURE_IDS, statusOf } from '@datatug/site-kit/features';
+
+const dist = fileURLToPath(new URL('../../dist/', import.meta.url));
+const built = existsSync(join(dist, 'index.html'));
+if (!built && process.env.CI) throw new Error('dist/ is missing: build the site before running the tests');
+const opts = { skip: built ? false : 'dist/ not built (run `pnpm build`)' };
+const page = (l) => readFileSync(join(dist, l === DEFAULT_LOCALE ? '' : l, 'index.html'), 'utf8');
+const demoMode = (html) => html.match(/<meta name="datatug:demo" content="(live|fallback)"/)?.[1];
+const modes = built ? new Set(LOCALES.map((l) => demoMode(page(l)))) : new Set();
+if (built && (modes.size !== 1 || modes.has(undefined))) throw new Error(`the built pages disagree about the demo mode: ${[...modes]}`);
+const live = modes.has('live');
+const indexable = built && !/<meta name="robots" content="noindex/.test(page('en'));
+
+/** Text a visitor can see or a screen reader can announce: text nodes plus label-like attributes; code samples excluded. */
+function visibleText(html) {
+  const body = html
+    .replace(/<script[\s\S]*?<\/script>/g, ' ')
+    .replace(/<style[\s\S]*?<\/style>/g, ' ')
+    .replace(/<(pre|code|kbd)\b[\s\S]*?<\/\1>/g, ' ')
+    .replace(/<[^>]*class="[^"]*\b(dt-mono|term|flow__node|mnode)\b[^"]*"[^>]*>[\s\S]*?<\/[a-z0-9]+>/g, ' ');
+  const attrs = [...body.matchAll(/\s(?:aria-label|alt|title|placeholder)="([^"]*)"/g)].map((m) => m[1]);
+  const texts = body.replace(/<[^>]+>/g, '\n').split('\n');
+  return [...texts, ...attrs].map((t) => t.replace(/&[a-z#0-9]+;/g, ' ').trim()).filter(Boolean);
+}
+
+test('no unfilled {placeholder} reaches any page, in any locale', opts, () => {
+  for (const l of LOCALES) {
+    const hits = visibleText(page(l)).filter((t) => /\{[a-zA-Z]\w*\}/.test(t));
+    assert.deepEqual(hits, [], `${l}: unfilled placeholders`);
+  }
+});
+
+test('the Russian page carries no English prose (labels, aria text, alt text and OG copy included)', opts, () => {
+  const html = page('ru');
+  const english = /\b(the|and|with|your|from|this|that|are|is|of|to|for|by|not|you)\b/i;
+  const hits = visibleText(html).filter((t) => !/[А-Яа-яЁё]/.test(t) && english.test(t));
+  assert.deepEqual(hits, [], 'English text on /ru/');
+  for (const prop of ['og:title', 'og:description', 'og:image:alt', 'description']) {
+    const m = html.match(new RegExp(`<meta[^>]+(?:property|name)="${prop}"[^>]+content="([^"]*)"`));
+    if (prop !== 'og:image:alt') assert.ok(m, `missing ${prop}`);
+    if (m) assert.match(m[1], /[А-Яа-яЁё]/, `${prop} is not Russian: ${m[1]}`);
+  }
+  // Country names are localized wherever they are labels (the result table, the charts). They stay as Chinook
+  // spells them only where the page is quoting the source value itself (the meaning graph, the alias table).
+  const labels = [html.match(/data-result-fallback[\s\S]*?<\/table>/)?.[0], html.match(/class="view__bars"[\s\S]*?<\/ol>/)?.[0], html.match(/data-result-chart[\s\S]*?<\/ol>/)?.[0]];
+  for (const part of labels) {
+    assert.ok(part, 'label region not found');
+    assert.match(part, /Ирландия/);
+    assert.doesNotMatch(part, /Ireland|Czech Republic|Finland|Canada/);
+  }
+});
+
+test('each locale declares its language and the full hreflang cluster', opts, () => {
+  for (const l of LOCALES) {
+    const html = page(l);
+    assert.match(html, new RegExp(`<html[^>]+lang="${l}"`));
+    for (const other of LOCALES) assert.match(html, new RegExp(`hreflang="${other}"`), `${l} page lacks hreflang ${other}`);
+    assert.match(html, /hreflang="x-default"/);
+  }
+});
+
+test('the call to action matches the build mode (read from the output)', opts, () => {
+  for (const l of LOCALES) {
+    const html = page(l);
+    const handoff = /\/demo\?scenario=countries-music-per-capita&(amp;)?q=/.test(html);
+    if (live) {
+      assert.ok(handoff, `${l}: live build must hand off to the demo`);
+      assert.match(html, new RegExp(`lang=${l}`));
+    } else {
+      assert.ok(!handoff, `${l}: a preview build must not link to a /demo route that does not exist`);
+      assert.match(html, /href="#trace"[^>]*data-ask-cta/);
+    }
+  }
+  if (!live) assert.match(page('en'), /live demo in DataTug\.app is in development/);
+});
+
+test('without JavaScript the page is complete: steps with their status, a static table and chart, a real submit control', opts, () => {
+  const html = page('en');
+  assert.equal((html.match(/<details[^>]*class="[^"]*\bstep\b/g) ?? []).length, 7);
+  assert.equal((html.match(/data-happened="true"/g) ?? []).length, 4);
+  assert.equal((html.match(/data-happened="false"/g) ?? []).length, 3);
+  const table = html.match(/data-result-fallback[\s\S]*?<\/table>/)?.[0] ?? '';
+  assert.equal((table.match(/<tr/g) ?? []).length, 25, 'static table: a header and all 24 countries');
+  assert.match(html, /data-ask-cta/);
+  if (live) assert.match(html, /<button type="submit" class="dt-ask__cta"/);
+});
+
+test('edge headers: security headers, immutable hashed assets, and noindex until launch', opts, () => {
+  const h = readFileSync(join(dist, '_headers'), 'utf8');
+  for (const name of ['X-Content-Type-Options: nosniff', 'X-Frame-Options: DENY', 'Referrer-Policy:', 'Strict-Transport-Security:', 'Content-Security-Policy:', "frame-ancestors 'none'"]) assert.ok(h.includes(name), name);
+  assert.match(h, /\/_astro\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/);
+  // the header, the meta tag on every locale and robots.txt all agree: either all say noindex or none does
+  assert.equal(h.includes('X-Robots-Tag: noindex'), !indexable, 'header vs meta');
+  for (const l of LOCALES) assert.equal(/<meta name="robots" content="noindex/.test(page(l)), !indexable, `${l} meta`);
+  // robots.txt never blocks crawling: a crawler that cannot fetch the page cannot see its noindex
+  assert.doesNotMatch(readFileSync(join(dist, 'robots.txt'), 'utf8'), /^Disallow:\s*\/\s*$/m, 'robots.txt');
+});
+
+test('edge rules: /en/ folds into the root, and every locale folder has its own 404 page', opts, () => {
+  assert.equal(readFileSync(join(dist, '_redirects'), 'utf8'), `/${DEFAULT_LOCALE} / 301\n/${DEFAULT_LOCALE}/ / 301\n`);
+  assert.match(readFileSync(join(dist, '404.html'), 'utf8'), new RegExp(`<html[^>]+lang="${DEFAULT_LOCALE}"`));
+  for (const l of LOCALES.filter((x) => x !== DEFAULT_LOCALE)) {
+    const html = readFileSync(join(dist, l, '404.html'), 'utf8');
+    assert.match(html, new RegExp(`<html[^>]+lang="${l}"`));
+    assert.match(html, /noindex/);
+  }
+});
+
+test('production output has no example pages and no photoreal artwork; every referenced image exists', opts, () => {
+  // /kit/ask-io/ is the reuse proof for the composer: PREVIEW_ROUTES builds only (CI builds one to test it)
+  if (process.env.PREVIEW_ROUTES !== '1') assert.ok(!existsSync(join(dist, 'kit')), '/kit/ must not be built for production');
+  assert.ok(!existsSync(join(dist, 'directions')), 'the design prototypes are gone');
+  const imgs = readdirSync(join(dist, 'img'));
+  assert.deepEqual(imgs.filter((f) => !f.startsWith('p-')), [], 'only painted artwork ships');
+  const css = readdirSync(join(dist, '_astro')).filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(dist, '_astro', f), 'utf8')).join('\n');
+  for (const m of css.matchAll(/url\(["']?(\/img\/[^"')]+)/g)) assert.ok(existsSync(join(dist, m[1])), `missing ${m[1]}`);
+  const sitemap = readFileSync(join(dist, 'sitemap-0.xml'), 'utf8');
+  assert.doesNotMatch(sitemap, /\/kit\/|\/directions\//);
+});
+
+test('only the AG Grid modules in use are registered, in one lazily loaded chunk that stays within its budget', opts, () => {
+  const src = readFileSync(fileURLToPath(new URL('../../src/scripts/grid.ts', import.meta.url)), 'utf8');
+  assert.doesNotMatch(src.replace(/\/\*[\s\S]*?\*\//g, ''), /AllCommunityModule/, 'register the modules the page uses, not the whole library');
+  const dir = join(dist, '_astro');
+  const grid = readdirSync(dir).filter((f) => /^grid\..*\.js$/.test(f));
+  assert.equal(grid.length, 1, 'the grid is one lazily loaded chunk');
+  const kb = statSync(join(dir, grid[0])).size / 1024;
+  assert.ok(kb < 900, `grid chunk is ${kb.toFixed(0)} kB uncompressed; the budget is 900 kB`);
+  // The grid must not be in the page's eager scripts.
+  assert.doesNotMatch(page('en'), new RegExp(grid[0].replace(/\./g, '\\.')));
+});
+
+/** [feature, status] of every pill on the page, and the feature's group in the status list. */
+function pillsAndLedger(html) {
+  const pills = [...html.matchAll(/<span class="dt-status dt-status--([\w-]+)"[^>]*data-status="([\w-]+)"[^>]*data-feature="([\w-]+)"/g)].map((m) => [m[3], m[2]]);
+  const ledger = {};
+  for (const g of html.matchAll(/data-status-group="([\w-]+)"[\s\S]*?<\/ul>/g)) for (const li of g[0].matchAll(/<li data-feature="([\w-]+)"/g)) ledger[li[1]] = g[1];
+  return { pills, ledger };
+}
+
+test('the page tells ONE story about the demo: every pill, the status list and the registry agree, in this build mode', opts, () => {
+  for (const l of LOCALES) {
+    const { pills, ledger } = pillsAndLedger(page(l));
+    assert.ok(pills.length > 25, `${l}: ${pills.length} pills`);
+    for (const [feature, status] of pills) assert.equal(ledger[feature], status, `${l}: the pill for ${feature} says ${status}, the status list files it under ${ledger[feature]}`);
+    // and both agree with the registry for THIS mode
+    for (const id of DEMO_FEATURE_IDS) assert.equal(ledger[id], statusOf(id, live), `${l}: ${id}`);
+    for (const [feature, status] of pills) assert.equal(status, statusOf(feature, live), `${l}: ${feature}`);
+    assert.equal(ledger['anonymous-web-demo'] === 'available', live, `${l}: the demo is available iff the build is live`);
+  }
+});
+
+test('live build: nothing about the demo is labelled "in development", "planned" or "preview", and the status list does not file it under "do not plan on it yet"', opts, () => {
+  if (!live) return;
+  for (const l of LOCALES) {
+    const html = page(l);
+    const { pills, ledger } = pillsAndLedger(html);
+    for (const id of ['anonymous-web-demo', 'browser-cross-source', 'investigation-trace']) {
+      assert.equal(ledger[id], 'available', `${l}: ${id} in the status list`);
+      for (const [feature, status] of pills) if (feature === id) assert.equal(status, 'available', `${l}: a pill for ${id}`);
+    }
+    // the Start section: the "Ask" step carries no development / planned pill, and its text does not hedge
+    const start = html.match(/<section id="start"[\s\S]*?<\/section>/)[0];
+    const ask = start.match(/<li><strong>[^<]*<\/strong><span>[^<]*<\/span><span class="dt-status[^>]*data-feature="anonymous-web-demo"[\s\S]*?<\/li>/)?.[0];
+    assert.ok(ask, `${l}: the Ask step of the journey`);
+    assert.doesNotMatch(ask, /development|planned|preview|разработк|в планах|превью|soon|скоро/i, `${l}: ${ask}`);
+    // the composer hands off, and says nothing about the demo being unfinished
+    assert.doesNotMatch(html.match(/<div class="dt-ask[\s\S]*?<\/form>/)[0], /development|разработк/i);
+  }
+});
+
+test('fallback build: the demo is "in development" everywhere it appears, and nothing promises it without a qualifier', opts, () => {
+  if (live) return;
+  for (const l of LOCALES) {
+    const html = page(l);
+    const { ledger } = pillsAndLedger(html);
+    for (const id of DEMO_FEATURE_IDS) assert.equal(ledger[id], 'in-development', `${l}: ${id}`);
+    const start = html.match(/<section id="start"[\s\S]*?<\/section>/)[0];
+    assert.match(start, /in development|в разработке/i, `${l}: the Start section says the demo is in development`);
+    assert.doesNotMatch(html.match(/<div class="dt-ask[\s\S]*?<\/form>/)[0], /Opens the live demo|Открывает живое демо/);
+  }
+});
+
+test('the hero lede and the meta description follow the mode (the CLI qualifier only in the fallback)', opts, () => {
+  for (const l of LOCALES) {
+    const html = page(l);
+    const lede = html.match(/class="dt-lede hero__lede">([^<]*)</)?.[1] ?? '';
+    const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
+    for (const text of [lede, desc]) {
+      if (live) assert.doesNotMatch(text, /in the CLI|работают в CLI/, `${l} live: ${text}`);
+      else assert.match(text, /in the CLI|в CLI/, `${l} fallback: ${text}`);
+    }
+  }
+});
+
+test('the recorded run time is rendered from the fixture, in the page language', opts, () => {
+  const t = JSON.parse(readFileSync(fileURLToPath(new URL('../../../../packages/site-kit/src/demo/hero-demo-run.json', import.meta.url)), 'utf8')).timing.medianSeconds;
+  const shown = (locale) => new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(t);
+  assert.ok(page('en').includes(`<b>${shown('en')} s</b>`), 'en run time');
+  assert.ok(page('ru').includes(`<b>${shown('ru')} с</b>`), 'ru run time');
+  assert.doesNotMatch(page('en'), /~\s?1 s/);
+});
+
+test('Russian number agreement on the built page: "24 страны", never "24 стран" or "24 названий" after the run counts', opts, () => {
+  const ru = page('ru');
+  assert.match(ru, /<b>24<\/b><span>страны<\/span>/);
+  assert.match(ru, /<dt>названия стран в таблице псевдонимов<\/dt><dd>24<\/dd>/);
+  assert.match(ru, /<dt>совпадает с названием по ISO<\/dt><dd>21<\/dd>/);
+  assert.match(ru, /<dt>сопоставлены вручную<\/dt><dd>3<\/dd>/);
+  assert.doesNotMatch(ru, /(?<!из )24 стран|24 названий|21 совпадают/); // "из 24 стран" (genitive) is correct
+  assert.match(page('en'), /<dt>equal the ISO name<\/dt><dd>21<\/dd>/);
+});

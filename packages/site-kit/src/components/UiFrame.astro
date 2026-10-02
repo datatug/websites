@@ -1,0 +1,56 @@
+---
+/**
+ * A window around a product surface. The title bar says what the surface is and,
+ * where it is not the real product, says so ("Prepared demo data", a Concept or
+ * Planned pill via the `meta` slot).
+ */
+interface Props {
+  title: string;
+  /** Short honesty note shown in the bar, e.g. "Prepared demo data". */
+  badge?: string;
+  id?: string;
+  class?: string;
+}
+const { title, badge, id, class: cls } = Astro.props;
+---
+
+<div class:list={['dt-frame', cls]} id={id} role="group" aria-label={title}>
+  <div class="dt-frame__bar">
+    <span class="dt-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="dt-frame__title">{title}</span>
+    <span class="dt-frame__meta">
+      <slot name="meta" />
+      {badge && <span class="dt-frame__badge">{badge}</span>}
+    </span>
+  </div>
+  <div class="dt-frame__body"><slot /></div>
+</div>
+
+<style is:global>
+  .dt-frame {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    min-width: 0;
+  }
+  .dt-frame__bar {
+    display: flex; align-items: center; gap: 0.6rem 0.75rem; flex-wrap: wrap;
+    padding: 0.65rem 1rem;
+    background: var(--color-bg-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .dt-frame__dots { display: inline-flex; gap: 5px; }
+  .dt-frame__dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--color-border-strong); }
+  .dt-frame__title { font: 700 0.84rem/1.3 var(--font-sans); color: var(--color-text); }
+  .dt-frame__meta { margin-left: auto; display: inline-flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  .dt-frame__badge {
+    font: 700 0.72rem/1.3 var(--font-sans);
+    color: var(--color-text-muted);
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-pill);
+    border: 1px dashed var(--color-border-strong);
+  }
+  .dt-frame__body { min-width: 0; }
+</style>

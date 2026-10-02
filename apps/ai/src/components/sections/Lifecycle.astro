@@ -1,0 +1,66 @@
+---
+/** "Knowledge should not reset": five stages on one route line; incident is a state that can strike from Develop onwards. */
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import SectionArt from '../SectionArt.astro';
+import { dict } from '../../i18n';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const l = dict(locale).lifecycle;
+// Incident can occur from Develop onwards (0-based stage index).
+const INCIDENT_FROM = 2;
+---
+
+<Section id={l.id}>
+  <div class="s-top">
+    <SectionHead id={l.id} title={l.title} accent={l.accent} lede={l.lede} />
+    <SectionArt name="p-locks" />
+  </div>
+
+  <ol class="sdlc" aria-label={l.stagesLabel}>
+    {
+      l.stages.map((s, i) => (
+        <li class:list={['stage', i >= INCIDENT_FROM && 'stage--inc']}>
+          <h3>{s.name}</h3>
+          <p>{s.text}</p>
+          {i >= INCIDENT_FROM && <span class="stage__inc"><i aria-hidden="true"></i>{l.incidentMark}</span>}
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="sdlc__lower">
+    <div class="sdlc__incident">
+      <h3 class="dt-h3">{l.incidentTitle}</h3>
+      <p>{l.incidentText}</p>
+      <p class="sdlc__back">{l.incidentFlow}</p>
+    </div>
+    <p class="sdlc__saying">{l.saying}</p>
+  </div>
+</Section>
+
+<style is:global>
+  .sdlc { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; grid-template-columns: minmax(0, 1fr); position: relative; }
+  .sdlc::before { content: ''; position: absolute; inset-inline-start: 0.55rem; top: 0.6rem; bottom: 2rem; width: 3px; border-radius: 3px; background: linear-gradient(180deg, #0865e9, #19c4ee 55%, #f2542d); }
+  .stage { position: relative; padding: 0 0 1.6rem 2.4rem; padding-inline: 2.4rem 0; display: flex; flex-direction: column; gap: 0.4rem; }
+  .stage::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.2rem; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--color-bg); border: 3px solid var(--color-accent); }
+  .stage--inc::before { border-color: var(--color-flag); }
+  @media (min-width: 960px) {
+    .sdlc { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem; }
+    .sdlc::before { inset-inline: 0 0; top: 0.5rem; bottom: auto; width: auto; height: 3px; background: linear-gradient(90deg, #0865e9, #19c4ee 45%, #f2542d); }
+    .stage { padding: 2.2rem 0 0; padding-inline: 0; }
+    .stage::before { top: -0.05rem; }
+  }
+  .stage h3 { font: 800 1.45rem/1.15 var(--font-display); letter-spacing: -0.04em; margin: 0; }
+  .stage p { margin: 0; flex: 1; font-size: 0.94rem; color: var(--color-text-muted); }
+  .stage__inc { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 0.4rem; font: 700 0.78rem/1.3 var(--font-sans); color: var(--color-flag-text); }
+  .stage__inc i { width: 0.7rem; height: 0.7rem; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 1.8px solid var(--color-flag); background: var(--color-flag-soft); }
+  .sdlc__lower { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); margin-top: clamp(1.5rem, 3vw, 2.5rem); align-items: center; }
+  @media (min-width: 960px) { .sdlc__lower { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 3.5rem; } .sdlc__incident { order: 2; } }
+  .sdlc__incident { padding: 1.4rem 1.6rem; border: 1.5px dashed var(--color-flag); border-radius: var(--radius); background: color-mix(in srgb, var(--color-flag) 5%, var(--color-bg)); }
+  .sdlc__incident h3 { margin: 0 0 0.5rem; }
+  .sdlc__incident p { margin: 0 0 0.5rem; color: var(--color-text-muted); font-size: 0.97rem; }
+  .sdlc__incident .sdlc__back { margin-bottom: 0; color: var(--color-text); font-weight: 600; }
+  .sdlc__saying { margin: 0; font: 800 clamp(1.5rem, 1.1rem + 1.6vw, 2.4rem)/1.15 var(--font-display); letter-spacing: -0.045em; text-wrap: balance; }
+</style>

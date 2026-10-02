@@ -1,0 +1,373 @@
+/**
+ * Kit-level copy: only what is genuinely shared by both sites (chrome, status
+ * labels, feature names, provenance classes, ecosystem jobs). Page copy lives in
+ * each app's own dictionaries. Locales fall back to English key-by-key, so a
+ * new language can ship chrome first and translate the rest later.
+ */
+import type { FeatureId, Status } from './features';
+import type { ProvenanceId, ProvenanceTier } from './provenance';
+import type { EcosystemId } from './ecosystem';
+import type { ScenarioId } from './ask';
+
+export interface KitStrings {
+  chrome: {
+    skipToContent: string;
+    primaryNav: string;
+    menuOpen: string;
+    menuClose: string;
+    themeToDark: string;
+    themeToLight: string;
+    language: string;
+    doors: { io: string; ai: string; app: string; docs: string };
+  };
+  github: { star: string; stars: string; dismiss: string };
+  footer: {
+    tagline: string;
+    product: string;
+    ecosystem: string;
+    resources: string;
+    legal: string;
+    install: string;
+    docs: string;
+    github: string;
+    privacy: string;
+    terms: string;
+    note: string;
+    languages: string;
+  };
+  status: Record<Status | 'concept', string>;
+  statusTitle: string;
+  features: Record<FeatureId, string>;
+  provenance: Record<ProvenanceId, { name: string; blurb: string }>;
+  tiers: Record<ProvenanceTier, { name: string; blurb: string }>;
+  ecosystem: Record<EcosystemId, { job: string; blurb: string }>;
+  /** The reusable "Ask DataTug" composer (components/AskComposer.astro). */
+  ask: {
+    label: string;
+    placeholder: string;
+    suggestions: string;
+    empty: string;
+    /** PUBLIC_DEMO_LIVE=true: the call to action hands off to DataTug.app. */
+    live: { cta: string; note: string; bar: string };
+    /** Default: the live demo does not exist yet; the call to action opens the on-page prototype. */
+    preview: { cta: string; note: string; bar: string };
+    scenarios: Record<ScenarioId, { label: string; q: string; shows: string }>;
+    answer: {
+      label: string;
+      title: string;
+      unit: string;
+      realBadge: string;
+      preparedBadge: string;
+      /** {rank} is the USA's rank per person. */
+      insight: string;
+      jazzTitle: string;
+      jazzUnit: string;
+      pathTitle: string;
+      pathLinks: string[];
+    };
+  };
+  /** Display names for the demo's countries, keyed by ISO 3166-1 alpha-3. English shows them as Chinook stores them. */
+  countries: Record<string, string>;
+}
+
+export const en: KitStrings = {
+  chrome: {
+    skipToContent: 'Skip to content',
+    primaryNav: 'Primary',
+    menuOpen: 'Open menu',
+    menuClose: 'Close menu',
+    themeToDark: 'Switch to dark theme',
+    themeToLight: 'Switch to light theme',
+    language: 'Change language',
+    doors: { io: 'Platform', ai: 'AI', app: 'App', docs: 'Docs' },
+  },
+  github: { star: 'Star on GitHub', stars: 'stars', dismiss: 'Dismiss' },
+  footer: {
+    tagline: 'Complex data. Calm interface.',
+    product: 'DataTug',
+    ecosystem: 'Ecosystem',
+    resources: 'Resources',
+    legal: 'Legal',
+    install: 'Install the CLI',
+    docs: 'Documentation',
+    github: 'GitHub',
+    privacy: 'Privacy',
+    terms: 'Terms',
+    note: 'Open source, built with care.',
+    languages: 'Languages',
+  },
+  status: {
+    available: 'Available',
+    preview: 'Preview',
+    'in-development': 'In development',
+    planned: 'Planned',
+    exploring: 'Exploring',
+    concept: 'Concept',
+  },
+  statusTitle: 'Status',
+  features: {
+    'cli-chat': 'Chat in the CLI and TUI',
+    'browser-chat-byok': 'Browser chat with your own API key',
+    'cli-managed-ai': 'Managed AI in the CLI',
+    'session-handoff': 'Terminal-to-web session hand-off',
+    'embed-elements': '<datatug-grid> and <datatug-chart> embeds',
+    'skills-plugin': 'Skills plugin for coding agents',
+    'mcp-server': 'MCP server',
+    'dtql-joins': 'Cross-source DTQL joins in the CLI',
+    'browser-cross-source': 'Cross-source DTQL joins in the browser',
+    'investigation-trace': 'Inspectable investigation trace',
+    'jev-decisions': 'Decisions by Jev, a decision model by TypeSafe AI',
+    'data-observations': 'Observations grounded in your data',
+    'web-managed-ai': 'Managed AI in the web app',
+    'meaninggraph-integration': 'MeaningGraph integration',
+    'meaning-learning-loop': 'MeaningGraph learning loop',
+    'ovdb-directory': 'OVDB Directory API',
+    'project-data-ingitdb': 'Project data in inGitDB',
+    'uibubbles-runtime': 'UIBubbles runtime',
+    'incidentius-integration': 'Incidentius integration',
+    'local-execution': 'Local execution',
+    'access-policies': 'Access policies',
+    'readonly-connections': 'Read-only connections',
+    'approval-gates': 'Approve an investigation step',
+    'meaning-masking': 'Meaning-driven masking on the server',
+    'model-data-controls': 'Control over what reaches a model',
+    'audit-trail': 'Audit trail merged with provenance',
+    'anonymous-web-demo': 'Anonymous web demo',
+    'clone-demo': 'Clone the demo project',
+  },
+  provenance: {
+    schema: { name: 'Known from schema', blurb: 'Declared by the database itself: types, keys, constraints.' },
+    declared: { name: 'Declared', blurb: 'Written down by a person or an API description.' },
+    confirmed: { name: 'Human confirmed', blurb: 'Someone on the team checked it and said yes.' },
+    verified: { name: 'Verified', blurb: 'Checked deterministically against the actual data.' },
+    observed: { name: 'Observed', blurb: 'Seen repeatedly in queries and navigation.' },
+    inferred: { name: 'Inferred from data', blurb: 'Patterns in the values point to it.' },
+    ai: { name: 'AI suggested', blurb: 'A model proposed it. It still needs checking.' },
+    hypothesis: { name: 'Hypothesis', blurb: 'A guess worth testing, never reused silently.' },
+  },
+  tiers: {
+    authoritative: { name: 'Authoritative', blurb: 'Reused without asking.' },
+    corroborated: { name: 'Corroborated', blurb: 'Reused, with the evidence in view.' },
+    suggested: { name: 'Suggested', blurb: 'Shown, never trusted silently.' },
+  },
+  ecosystem: {
+    datatug: { job: 'Investigate and learn', blurb: 'The workspace where you and AI work through connected data.' },
+    meaninggraph: { job: 'Understand', blurb: 'What fields, values and relationships mean, with the evidence for each.' },
+    ovdb: { job: 'Access and share', blurb: 'One way to reach and publish data across very different sources.' },
+    ingitdb: { job: 'Persist and version data', blurb: 'Reference data and snapshots as readable files in Git.' },
+    uibubbles: { job: 'Interact and extend', blurb: 'Grids, charts and inspectors that appear right inside an answer.' },
+    incidentius: { job: 'Keep what incidents teach', blurb: 'Incident context and response, so the learning outlives the incident.' },
+  },
+  ask: {
+    label: 'Ask about the Chinook music store',
+    placeholder: 'Ask a question about this data',
+    suggestions: 'Or start with one of these',
+    empty: 'Type a question first.',
+    live: {
+      cta: 'Ask DataTug',
+      note: 'Opens the live demo in DataTug.app with your question already asked. No account needed.',
+      bar: 'Live demo, no account',
+    },
+    preview: {
+      cta: 'See how DataTug answers',
+      note: 'The live demo in DataTug.app is in development. For now this opens a prototype of the investigation, here on the page.',
+      bar: 'Live demo in development',
+    },
+    scenarios: {
+      'countries-music-per-capita': {
+        label: 'Sales per capita',
+        q: 'Which countries buy the most music relative to their population?',
+        shows: 'Joins Chinook sales with World Bank population through a table of country names.',
+      },
+      'jazz-artists': {
+        label: 'Jazz listeners',
+        q: 'Which artists are most popular with customers who buy jazz?',
+        shows: 'Picks the relevant tables and join paths, and asks you when it is unsure.',
+      },
+      'customer-artist-path': {
+        label: 'How things connect',
+        q: 'How is a customer connected to an artist in this data?',
+        shows: 'Explains the path Customer, Invoice, InvoiceLine, Track, Album, Artist, and what each link means.',
+      },
+    },
+    answer: {
+      label: 'A preview of the answer',
+      title: 'Sales per million people',
+      unit: 'USD per million people',
+      realBadge: 'Real demo run',
+      preparedBadge: 'Prepared illustration',
+      insight: 'The USA buys the most in total, yet ranks number {rank} per person.',
+      jazzTitle: 'Artists most popular with jazz buyers',
+      jazzUnit: 'customers',
+      pathTitle: 'From a customer to an artist',
+      pathLinks: ['places', 'contains', 'is for', 'belongs to', 'is by'],
+    },
+  },
+  countries: {},
+};
+
+export const ru: KitStrings = {
+  chrome: {
+    skipToContent: 'Перейти к содержимому',
+    primaryNav: 'Основная навигация',
+    menuOpen: 'Открыть меню',
+    menuClose: 'Закрыть меню',
+    themeToDark: 'Включить тёмную тему',
+    themeToLight: 'Включить светлую тему',
+    language: 'Сменить язык',
+    doors: { io: 'Платформа', ai: 'ИИ', app: 'Приложение', docs: 'Документация' },
+  },
+  github: { star: 'Поставить звезду на GitHub', stars: 'звёзд', dismiss: 'Скрыть' },
+  footer: {
+    tagline: 'Сложные данные. Спокойный интерфейс.',
+    product: 'DataTug',
+    ecosystem: 'Экосистема',
+    resources: 'Ресурсы',
+    legal: 'Правовая информация',
+    install: 'Установить CLI',
+    docs: 'Документация',
+    github: 'GitHub',
+    privacy: 'Конфиденциальность',
+    terms: 'Условия',
+    note: 'Открытый код, сделано с заботой.',
+    languages: 'Языки',
+  },
+  status: {
+    available: 'Доступно',
+    preview: 'Превью',
+    'in-development': 'В разработке',
+    planned: 'В планах',
+    exploring: 'Исследуем',
+    concept: 'Концепт',
+  },
+  statusTitle: 'Статус',
+  features: {
+    'cli-chat': 'Чат в CLI и TUI',
+    'browser-chat-byok': 'Чат в браузере с вашим API-ключом',
+    'cli-managed-ai': 'Управляемый ИИ в CLI',
+    'session-handoff': 'Передача сессии между терминалом и вебом',
+    'embed-elements': 'Встраиваемые <datatug-grid> и <datatug-chart>',
+    'skills-plugin': 'Плагин навыков для ИИ-агентов-разработчиков',
+    'mcp-server': 'MCP-сервер',
+    'dtql-joins': 'Соединения DTQL между источниками в CLI',
+    'browser-cross-source': 'Соединения DTQL между источниками в браузере',
+    'investigation-trace': 'Прозрачный ход исследования',
+    'jev-decisions': 'Решения Jev, модели принятия решений от TypeSafe AI',
+    'data-observations': 'Наблюдения, опирающиеся на ваши данные',
+    'web-managed-ai': 'Управляемый ИИ в веб-приложении',
+    'meaninggraph-integration': 'Интеграция с MeaningGraph',
+    'meaning-learning-loop': 'Цикл обучения MeaningGraph',
+    'ovdb-directory': 'OVDB Directory API',
+    'project-data-ingitdb': 'Данные проекта в inGitDB',
+    'uibubbles-runtime': 'Среда выполнения UIBubbles',
+    'incidentius-integration': 'Интеграция с Incidentius',
+    'local-execution': 'Локальное выполнение',
+    'access-policies': 'Политики доступа',
+    'readonly-connections': 'Подключения только для чтения',
+    'approval-gates': 'Подтверждение шага исследования',
+    'meaning-masking': 'Маскирование на сервере по смыслу данных',
+    'model-data-controls': 'Контроль над тем, что уходит в модель',
+    'audit-trail': 'Журнал аудита, объединённый с происхождением знаний',
+    'anonymous-web-demo': 'Анонимное веб-демо',
+    'clone-demo': 'Клонирование демо-проекта',
+  },
+  provenance: {
+    schema: { name: 'Известно из схемы', blurb: 'Заложено в самой базе: типы, ключи, ограничения.' },
+    declared: { name: 'Заявлено', blurb: 'Записано человеком или описанием API.' },
+    confirmed: { name: 'Подтверждено человеком', blurb: 'Кто-то из команды проверил и согласился.' },
+    verified: { name: 'Проверено', blurb: 'Детерминированно сверено с реальными данными.' },
+    observed: { name: 'Наблюдалось', blurb: 'Многократно встречалось в запросах и навигации.' },
+    inferred: { name: 'Выведено из данных', blurb: 'На это указывают закономерности в значениях.' },
+    ai: { name: 'Предложено ИИ', blurb: 'Это предложила модель. Нужна проверка.' },
+    hypothesis: { name: 'Гипотеза', blurb: 'Догадка, которую стоит проверить. Молча не применяется.' },
+  },
+  tiers: {
+    authoritative: { name: 'Достоверное', blurb: 'Применяется без вопросов.' },
+    corroborated: { name: 'Подкреплённое', blurb: 'Применяется, доказательства на виду.' },
+    suggested: { name: 'Предположительное', blurb: 'Показывается, но молча не принимается.' },
+  },
+  ecosystem: {
+    datatug: { job: 'Исследовать и учиться', blurb: 'Среда, где вы и ИИ разбираетесь в связанных данных.' },
+    meaninggraph: { job: 'Понимать', blurb: 'Что означают поля, значения и связи, и чем это подтверждено.' },
+    ovdb: { job: 'Получать доступ и делиться', blurb: 'Единый способ добраться до очень разных источников и опубликовать данные.' },
+    ingitdb: { job: 'Хранить данные и их историю', blurb: 'Справочники и снимки данных в виде читаемых файлов в Git.' },
+    uibubbles: { job: 'Взаимодействовать и расширять', blurb: 'Таблицы, графики и инспекторы прямо внутри ответа.' },
+    incidentius: { job: 'Сохранять уроки инцидентов', blurb: 'Контекст инцидента и реакция на него, чтобы знания пережили сам инцидент.' },
+  },
+  ask: {
+    label: 'Спросите о музыкальном магазине Chinook',
+    placeholder: 'Задайте вопрос об этих данных',
+    suggestions: 'Или начните с одного из этих',
+    empty: 'Сначала введите вопрос.',
+    live: {
+      cta: 'Спросить DataTug',
+      note: 'Открывает живое демо в DataTug.app: вопрос уже задан. Аккаунт не нужен.',
+      bar: 'Живое демо, без аккаунта',
+    },
+    preview: {
+      cta: 'Посмотреть, как отвечает DataTug',
+      note: 'Живое демо в DataTug.app ещё в разработке. Пока здесь, на странице, открывается прототип исследования.',
+      bar: 'Живое демо в разработке',
+    },
+    scenarios: {
+      'countries-music-per-capita': {
+        label: 'Продажи на душу населения',
+        q: 'Какие страны покупают больше всего музыки в расчёте на душу населения?',
+        shows: 'Соединяет продажи Chinook с данными Всемирного банка о населении через таблицу названий стран.',
+      },
+      'jazz-artists': {
+        label: 'Любители джаза',
+        q: 'Каких исполнителей чаще всего слушают клиенты, покупающие джаз?',
+        shows: 'Выбирает нужные таблицы и пути соединения и спрашивает вас, когда не уверен.',
+      },
+      'customer-artist-path': {
+        label: 'Как всё связано',
+        q: 'Как в этих данных связаны клиент и исполнитель?',
+        shows: 'Объясняет путь Customer, Invoice, InvoiceLine, Track, Album, Artist и смысл каждой связи.',
+      },
+    },
+    answer: {
+      label: 'Как выглядит ответ',
+      title: 'Продажи на миллион жителей',
+      unit: 'USD на миллион жителей',
+      realBadge: 'Реальный запуск демо',
+      preparedBadge: 'Подготовленная иллюстрация',
+      insight: 'США покупают больше всех в сумме, но в расчёте на человека занимают {rank}-е место.',
+      jazzTitle: 'Исполнители, популярные у покупателей джаза',
+      jazzUnit: 'клиентов',
+      pathTitle: 'От клиента к исполнителю',
+      pathLinks: ['оформляет', 'содержит', 'относится к', 'входит в', 'принадлежит'],
+    },
+  },
+  countries: {
+    IRL: 'Ирландия', CZE: 'Чехия', FIN: 'Финляндия', CAN: 'Канада', PRT: 'Португалия', NOR: 'Норвегия',
+    DNK: 'Дания', HUN: 'Венгрия', AUT: 'Австрия', SWE: 'Швеция', BEL: 'Бельгия', FRA: 'Франция',
+    CHL: 'Чили', NLD: 'Нидерланды', DEU: 'Германия', GBR: 'Великобритания', USA: 'США', AUS: 'Австралия',
+    POL: 'Польша', BRA: 'Бразилия', ARG: 'Аргентина', ESP: 'Испания', ITA: 'Италия', IND: 'Индия',
+  },
+};
+
+const DICTS: Record<string, KitStrings> = { en, ru };
+
+type Deep<T> = { [K in keyof T]?: T[K] extends object ? Deep<T[K]> : T[K] };
+
+function merge<T extends object>(base: T, over: Deep<T> | undefined): T {
+  if (!over) return base;
+  const out = { ...base } as Record<string, unknown>;
+  for (const [k, v] of Object.entries(over)) {
+    const b = (base as Record<string, unknown>)[k];
+    out[k] = v && typeof v === 'object' && b && typeof b === 'object' ? merge(b as object, v as object) : (v ?? b);
+  }
+  return out as T;
+}
+
+/** Strings for a locale, falling back to English key-by-key. */
+export function kitStrings(locale: string | undefined): KitStrings {
+  const l = (locale ?? 'en').split('-')[0];
+  return l === 'en' ? en : merge(en, DICTS[l] as Deep<KitStrings> | undefined);
+}
+
+/** Display name of a demo country in a locale: the localized name when the kit has one, else the name as Chinook stores it. */
+export function countryName(locale: string | undefined, row: { iso3: string; country: string }): string {
+  return kitStrings(locale).countries[row.iso3] ?? row.country;
+}

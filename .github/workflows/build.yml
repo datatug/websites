@@ -1,0 +1,99 @@
+name: Build
+
+# Checks for both sites and the shared kit. Runs on pull requests and on main
+# (so a merge is verified once more before a deploy workflow picks it up).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Lets the build read the star count and CLI version without hitting the anonymous rate limit.
+  GITHUB_TOKEN: ${{ github.token }}
+
+jobs:
+  workflows:
+    name: workflows (actionlint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      # A pinned release, verified against its published checksum: no third-party action, no `curl | bash`.
+      - name: Install actionlint 1.7.12
+        run: |
+          set -euo pipefail
+          curl -fsSL -o actionlint.tgz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tgz" | sha256sum -c -
+          tar -xzf actionlint.tgz actionlint
+      - run: ./actionlint -color
+
+  build:
+    name: check · build · unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with: { node-version: "24" }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @datatug/site-kit check
+      - run: pnpm --filter datatug-io check
+      - run: pnpm --filter datatug-ai check
+      - run: pnpm --filter datatug-io build
+      - run: pnpm --filter datatug-ai build
+      # unit tests of the kit, datatug.io and datatug.ai (the ai tests read the build above)
+      - run: pnpm test
+
+  e2e:
+    name: e2e (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the two modes of the page, as built before launch (not indexable)
+          - { name: "live demo", mode: live, live: "true", index: noindex, indexable: "false" }
+          - { name: "fallback", mode: fallback, live: "false", index: noindex, indexable: "false" }
+          # the configuration the launch builds: live demo, indexable
+          - { name: "launch (live, indexable)", mode: live, live: "true", index: indexable, indexable: "true" }
+          # the component examples, which production builds leave out (PREVIEW_ROUTES): the composer's reuse proof
+          - { name: "component examples", mode: fallback, live: "false", index: noindex, indexable: "false", preview: "1", grep: "reusable" }
+    env:
+      PUBLIC_DEMO_LIVE: ${{ matrix.live }}
+      PUBLIC_SITE_INDEXABLE: ${{ matrix.indexable }}
+      PREVIEW_ROUTES: ${{ matrix.preview }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with: { node-version: "24" }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter datatug-ai exec playwright install --with-deps chromium
+      # Build this configuration, prove it IS this configuration (read from the output), and run the unit
+      # tests that inspect the build: they read the mode from the output, never from the environment.
+      - run: pnpm --filter datatug-ai build
+      - run: pnpm --filter datatug-ai expect-build ${{ matrix.mode }} ${{ matrix.index }}
+      - run: pnpm --filter datatug-ai test
+      # Playwright builds the same configuration again and serves it with wrangler dev (Workers Assets, headers, redirects), not the dev server.
+      - name: Playwright
+        env:
+          E2E_GREP: ${{ matrix.grep }}
+        run: pnpm --filter datatug-ai test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: playwright-${{ strategy.job-index }}
+          path: apps/ai/test-results
+          retention-days: 7

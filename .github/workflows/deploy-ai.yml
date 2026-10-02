@@ -1,0 +1,119 @@
+name: Deploy datatug.ai (Cloudflare)
+
+# Deploys the datatug.ai worker (apps/ai/wrangler.jsonc) through the fleet's
+# reusable cf-deploy workflow (sneat-co/cicd), after the site has been checked,
+# built and tested.
+#
+# MANUAL ONLY: merging to main does not deploy this site.
+#
+# The site is designed for a working live demo: with demo_mode = live the page
+# describes a world in which DataTug.app /demo works, and says so with
+# "Available" labels and unqualified sentences (anonymous run, the cross-source
+# answer in the browser, the grid and chart, the investigation trace). Publishing
+# that before it is true would mislead every visitor, so this workflow REFUSES to
+# deploy the live build unless whoever runs it confirms, claim by claim (the
+# list is printed by the guard job and written to its summary), that each one
+# holds. A status check cannot do it: DataTug.app is a single-page app and
+# answers 200 for any path. The honest alternative is demo_mode = fallback: the
+# on-page prototype, and "the live demo is in development" everywhere.
+#
+# The worker has no workers.dev address and no route: a deploy is not publicly
+# reachable until the datatug.ai domain is attached to it in Cloudflare. The build
+# also sends X-Robots-Tag: noindex unless `indexable` is ticked.
+on:
+  workflow_dispatch:
+    inputs:
+      demo_mode:
+        description: 'live = the page describes a working demo and "Ask DataTug" hands off to DataTug.app /demo. fallback = on-page prototype, "live demo in development" everywhere.'
+        type: choice
+        options: [live, fallback]
+        default: live
+        required: true
+      demo_route_confirmed:
+        description: 'live only. I opened DataTug.app /demo without an account and confirm: (1) the 3 curated questions run (countries-music-per-capita, jazz-artists, customer-artist-path; en and ru); (2) an edited question (scenario=custom) is received and shown, without crashing; (3) the answer is computed across Chinook and World Bank data in the browser; (4) it shows as a result grid and a chart; (5) the investigation trace of the run is shown, step by step; (6) none of it asks for sign-in. Sign-in to keep, cloning the demo project, managed AI in the web app: NOT claimed.'
+        type: boolean
+        default: false
+        required: true
+      indexable:
+        description: 'Launch build: allow search engines to index the site (drops X-Robots-Tag: noindex).'
+        type: boolean
+        default: false
+        required: true
+
+# Nothing by default: each job asks for exactly what it needs.
+permissions: {}
+
+concurrency:
+  group: deploy-datatug-ai
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: live demo confirmed
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Refuse to publish claims nobody has confirmed
+        env:
+          DEMO_MODE: ${{ inputs.demo_mode }}
+          CONFIRMED: ${{ inputs.demo_route_confirmed }}
+        run: |
+          set -eu
+          if [ "$DEMO_MODE" = "live" ]; then
+            {
+              echo "### Claims the live build makes (all confirmed by whoever ran this workflow)"
+              echo "1. The three curated questions run in DataTug.app /demo with no account: countries-music-per-capita, jazz-artists, customer-artist-path, in en and ru."
+              echo "2. An edited question (scenario=custom, or no scenario: the receiver infers it from q) is received and shown, and does not crash."
+              echo "3. The answer is computed across Chinook and World Bank data in the browser."
+              echo "4. It is shown as a result grid and a chart."
+              echo "5. The investigation trace of the run is shown, step by step."
+              echo "6. None of this asks the visitor to sign in."
+              echo
+              echo "Still labelled Planned or In development, whatever the demo does: sign-in to keep an investigation, cloning the demo project, managed AI in the web app, MeaningGraph, the learning loop, Jev, MCP, UIBubbles."
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "$CONFIRMED" != "true" ]; then
+              echo "::error::demo_mode is 'live' but demo_route_confirmed is not ticked. Either verify the six claims listed in the workflow summary and tick it, or deploy with demo_mode = fallback."
+              exit 1
+            fi
+          fi
+          echo "Deploying datatug.ai with demo_mode=$DEMO_MODE"
+
+  verify:
+    name: check · build · test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with: { node-version: "24" }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @datatug/site-kit check
+      - run: pnpm --filter datatug-ai check
+      # The build being deployed (the same flags the deploy job passes), inspected as built.
+      - run: pnpm --filter datatug-ai build
+        env:
+          PUBLIC_DEMO_LIVE: ${{ inputs.demo_mode == 'live' }}
+          PUBLIC_SITE_INDEXABLE: ${{ inputs.indexable }}
+      - run: pnpm --filter datatug-ai expect-build ${{ inputs.demo_mode }} ${{ inputs.indexable && 'indexable' || 'noindex' }}
+      - run: pnpm --filter datatug-ai test
+
+  deploy:
+    needs: [guard, verify]
+    permissions:
+      contents: read
+    # Pinned by commit: sneat-co/cicd has no tags (see deploy-io.yml).
+    uses: sneat-co/cicd/.github/workflows/cf-deploy.yml@81b1c28fabd5d6cbf0976ef074261e7300b1c1c8 # main, 2026-09-18
+    with:
+      working-directory: apps/ai
+      build-command: PUBLIC_DEMO_LIVE=${{ inputs.demo_mode == 'live' }} PUBLIC_SITE_INDEXABLE=${{ inputs.indexable }} pnpm build
+      node-version: "24"
+      cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '01c8a86fc1064f063eb5dd9d101d7001' }}
+      # Once the domain is attached, add (README, "Launch"):
+      # smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.ai
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

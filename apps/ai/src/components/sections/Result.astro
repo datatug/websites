@@ -1,0 +1,198 @@
+---
+/**
+ * The result island: an AG Grid and a bar chart that are two views of the real
+ * demo result, and a prototype follow-up whose observations are computed from
+ * the rows. Without JavaScript the table and the chart are static but complete.
+ */
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import UiFrame from '@datatug/site-kit/components/UiFrame.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import Note from '@datatug/site-kit/components/Note.astro';
+import { countryName } from '@datatug/site-kit/strings';
+import { COUNTRY_ROWS, POPULATION_YEAR, perMillion, byPerMillion, rankOf } from '@datatug/site-kit/demo';
+import { dict } from '../../i18n';
+import { observations } from '../../mock/observations';
+import { fmt } from '../../lib/format';
+import { DEMO_LIVE } from '../../lib/demo';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale);
+const r = t.result;
+const nf0 = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ranked = byPerMillion();
+const TOP = 10;
+const top = ranked.slice(0, TOP);
+const maxV = perMillion(top[0]);
+const columns = { ...r.columns, population: fmt(r.columns.population, { year: POPULATION_YEAR }) };
+const nameOf = (iso3: string) => countryName(locale, COUNTRY_ROWS.find((x) => x.iso3 === iso3)!);
+const obs = observations(COUNTRY_ROWS);
+const rank = rankOf('USA');
+const mode = DEMO_LIVE ? 'live' : 'preview';
+const payload = {
+  locale,
+  columns,
+  chart: r.chart,
+  rowCount: r.rowCount,
+  top: TOP,
+  rows: COUNTRY_ROWS.map((x) => ({ iso3: x.iso3, country: countryName(locale, x), sales: x.sales, population: x.population })),
+};
+---
+
+<Section id={r.id} band class="result">
+  <SectionHead id={r.id} title={r.title} accent={r.accent} lede={r.lede}>
+    <StatusPill feature="dtql-joins" demoLive={DEMO_LIVE} named locale={locale} />
+    <StatusPill feature="browser-cross-source" demoLive={DEMO_LIVE} named locale={locale} />
+  </SectionHead>
+
+  <div class="result__stage">
+    <Note arrow="down-right" class="result__note">{r.note}</Note>
+    <UiFrame title={r.frameTitle} badge={r.badge} class="result__frame">
+      <div class="result__body" data-result>
+        <script type="application/json" data-result-data set:html={JSON.stringify(payload)} />
+        <div class="result__grid-col">
+          <div class="result__toolbar">
+            <span class="result__count" data-result-count aria-live="polite">{fmt(r.rowCount, { n: COUNTRY_ROWS.length, total: COUNTRY_ROWS.length }, locale)}</span>
+            <span class="result__hint dt-js-only">{fmt(r.hint, { rank }, locale)}</span>
+          </div>
+          <a class="dt-skip-island" href="#result-after-grid">{r.skipGrid}</a>
+          <div class="result__grid-wrap">
+            <div class="result__grid dt-grid" data-result-grid role="region" aria-label={r.gridLabel}></div>
+            <div class="result__fallback" data-result-fallback>
+              <table>
+                <caption class="dt-sr-only">{r.gridLabel}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{columns.country}</th>
+                    <th scope="col" class="num">{columns.sales}</th>
+                    <th scope="col" class="num">{columns.population}</th>
+                    <th scope="col" class="num">{columns.perMillion}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ranked.map((row) => <tr><th scope="row">{countryName(locale, row)}</th><td class="num">{nf2.format(row.sales)}</td><td class="num">{nf0.format(row.population)}</td><td class="num">{nf2.format(perMillion(row))}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+            <p class="result__loading dt-js-only" data-result-loading>{r.loading}</p>
+          </div>
+          <span id="result-after-grid" class="dt-sr-only" tabindex="-1">{r.afterGrid}</span>
+        </div>
+
+        <div class="result__chart-col">
+          <h3 class="result__chart-title">{r.chart.title}</h3>
+          <p class="result__axis">{r.chart.axis}</p>
+          <ol class="rchart" data-result-chart aria-label={r.chart.title}>
+            {top.map((row) => (
+              <li>
+                <span class="rbar"><span class="rbar__name">{countryName(locale, row)}</span><span class="rbar__track"><span class="rbar__fill" style={`width:${(perMillion(row) / maxV) * 100}%`}></span></span><span class="rbar__val">{nf1.format(perMillion(row))}</span></span>
+              </li>
+            ))}
+          </ol>
+          <p class="result__chart-note" data-result-chart-note>{fmt(r.chart.showing, { n: TOP, total: COUNTRY_ROWS.length }, locale)}</p>
+        </div>
+      </div>
+      <p class="result__source dt-small">{fmt(r.source, { year: POPULATION_YEAR })}</p>
+    </UiFrame>
+  </div>
+
+  <div class="obs" data-obs id="result-follow">
+    <p class="obs__label">{r.follow.label} <span class="obs__badge">{r.follow.badge}</span></p>
+    <p class="obs__q">{r.follow.question}</p>
+    <div class="obs__a">
+      <p class="obs__intro">{r.follow.intro}</p>
+      <ul>
+        {
+          obs.map((o) => {
+            const names = Object.fromEntries(Object.entries(o.names).map(([key, iso3]) => [key, nameOf(iso3)]));
+            const text = fmt(r.follow.items[o.id], {
+              ...names,
+              sales: nf2.format(o.vars.sales ?? 0), pm: nf2.format(o.vars.pm ?? 0), a: nf2.format(o.vars.a ?? 0), b: nf2.format(o.vars.b ?? 0),
+              rank: o.vars.rank ?? 0, total: o.vars.total ?? 0, n: o.vars.n ?? 0, limit: o.vars.limit ?? 0, pop: nf1.format(o.vars.pop ?? 0),
+            }, locale);
+            return (
+              <li>
+                {/* A plain block without JavaScript (it does nothing there); the script makes it a toggle button. */}
+                <div class="obs__item" data-obs-id={o.id} data-obs-rows={o.rows.join(',')}>
+                  <span class="obs__text">{text}</span>
+                  <span class="obs__rows">{fmt(r.follow.rows, { n: o.rows.length })}</span>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <p class="obs__foot"><span class="dt-js-only">{r.follow.hint}</span> <StatusPill feature="data-observations" demoLive={DEMO_LIVE} named locale={locale} /></p>
+    </div>
+  </div>
+  <p class="dt-small result__embed">{r.embedNote[mode]}</p>
+</Section>
+
+<style is:global>
+  .result__stage { position: relative; }
+  .result__note { display: none; }
+  @media (min-width: 1100px) { .result__note { display: block; position: absolute; z-index: 2; right: 3%; top: -3.6rem; } }
+  .result__frame { position: relative; }
+  .result__frame::before { content: ''; position: absolute; z-index: -1; inset: 8% -3% -6% 20%; border-radius: 50%; background: var(--dt-grad); filter: blur(70px); opacity: 0.22; pointer-events: none; }
+  .result__stage { isolation: isolate; }
+  .result__body { display: grid; gap: 0; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1100px) { .result__body { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .result__chart-col { border-left: 1px solid var(--color-border); border-top: 0 !important; } }
+  .result__grid-col { min-width: 0; position: relative; }
+  .result__toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1rem; padding: 0.8rem 1rem; border-bottom: 1px solid var(--color-border); font-size: 0.85rem; color: var(--color-text-muted); }
+  .result__count { font-weight: 700; color: var(--color-text); font-variant-numeric: tabular-nums; }
+  .result__grid-col .dt-skip-island:focus { position: absolute; z-index: 3; left: 0.6rem; top: 3.2rem; }
+  /* Without JavaScript the wrap is as tall as the static table. With it, the height is fixed up front so the grid cannot shift the page. */
+  .result__grid-wrap { position: relative; }
+  html.js .result__grid-wrap { height: 480px; overflow: hidden; }
+  .result__grid { position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s var(--ease); }
+  html:not(.js) .result__grid { display: none; }
+  .result__grid-wrap[data-ready='true'] .result__grid { opacity: 1; }
+  .result__fallback { max-width: 100%; overflow-x: auto; }
+  .result__fallback table { width: 100%; font-size: 0.9rem; }
+  .result__fallback th, .result__fallback td { padding: 0.55rem 1rem; text-align: left; border-bottom: 1px solid var(--dt-grid-border); font-weight: 400; }
+  .result__fallback thead th { background: var(--dt-grid-header-bg); font-weight: 700; color: var(--color-text-muted); font-size: 0.8rem; }
+  .result__fallback .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .result__grid-wrap[data-ready='true'] .result__fallback, .result__grid-wrap[data-ready='true'] .result__loading, .result__grid-wrap[data-failed='true'] .result__loading { display: none; }
+  html.js .result__grid-wrap[data-failed='true'] { height: auto; }
+  .result__loading { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 1.2rem 0 0.8rem; text-align: center; font-size: 0.82rem; color: var(--color-text-muted); background: linear-gradient(180deg, transparent, var(--dt-grid-bg) 55%); }
+
+  .result__chart-col { padding: 1rem 1.25rem 1.25rem; border-top: 1px solid var(--color-border); min-width: 0; }
+  .result__chart-title { font: 800 1rem/1.3 var(--font-display); letter-spacing: -0.02em; margin: 0; }
+  .result__axis { margin: 0.1rem 0 0.9rem; font-size: 0.8rem; color: var(--color-text-muted); }
+  .rchart { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+  .rchart li { margin: 0; }
+  .rbar { display: grid; grid-template-columns: minmax(5.5rem, 8rem) minmax(0, 1fr) 3.2rem; align-items: center; gap: 0.7rem; width: 100%; min-height: 2.1rem; padding: 0.3rem 0.5rem; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--color-text); font: 500 0.85rem/1.2 var(--font-sans); text-align: left; transition: background 0.15s var(--ease), border-color 0.15s var(--ease); }
+  button.rbar { cursor: pointer; }
+  button.rbar:hover, .rbar[data-linked='true'] { background: var(--color-soft); }
+  .rbar[aria-pressed='true'] { background: var(--color-accent-soft); border-color: color-mix(in srgb, var(--color-accent) 50%, transparent); }
+  .rbar__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rbar__track { height: 0.8rem; background: color-mix(in srgb, var(--color-text) 7%, transparent); border-radius: 4px; overflow: hidden; }
+  .rbar__fill { display: block; height: 100%; background: linear-gradient(90deg, var(--color-accent), var(--color-accent-bright)); border-radius: 4px; transition: width 0.45s var(--ease); }
+  .rbar__val { font-variant-numeric: tabular-nums; text-align: right; color: var(--color-text-muted); font-size: 0.8rem; }
+  .result__chart-note { margin: 0.9rem 0 0; font-size: 0.78rem; color: var(--color-text-muted); }
+  .result__source { margin: 0; padding: 0.8rem 1rem; border-top: 1px solid var(--color-border); }
+  .result__embed { margin: 1.25rem 0 0; max-width: 50rem; }
+  .dt-grid .dt-row-linked { background: var(--dt-grid-row-selected) !important; }
+
+  .obs { margin-top: clamp(2.5rem, 5vw, 4rem); display: grid; gap: 0.75rem; max-width: 54rem; }
+  .obs__label { margin: 0; display: flex; align-items: center; gap: 0.6rem; font: 700 0.84rem/1.2 var(--font-sans); color: var(--color-text-muted); }
+  .obs__badge { padding: 0.18rem 0.6rem; border-radius: 999px; border: 1px dashed var(--color-border-strong); font: 700 0.72rem/1.3 var(--font-sans); }
+  .obs__q { margin: 0; justify-self: end; padding: 0.7rem 1.1rem; border-radius: 18px 18px 4px 18px; background: var(--color-accent); color: var(--color-accent-text); font-weight: 600; max-width: 100%; }
+  .obs__a { padding: 1.1rem 1.2rem 1rem; border: 1px solid var(--color-border); border-radius: 18px 18px 18px 4px; background: var(--color-surface); box-shadow: var(--shadow-sm); }
+  .obs__intro { margin: 0 0 0.7rem; color: var(--color-text-muted); font-size: 0.95rem; }
+  .obs__a ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+  .obs__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.8rem; align-items: baseline; width: 100%; text-align: left; padding: 0.7rem 0.8rem; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--color-text); font: 500 1rem/1.45 var(--font-sans); cursor: pointer; transition: background 0.15s var(--ease), border-color 0.15s var(--ease); }
+  html:not(.js) .obs__item { cursor: default; }
+  html.js .obs__item:hover, html.js .obs__item:focus-visible { background: var(--color-soft); }
+  .obs__item[aria-pressed='true'] { background: var(--color-accent-soft); border-color: color-mix(in srgb, var(--color-accent) 50%, transparent); }
+  .obs__rows { font: 600 0.78rem/1.3 var(--font-mono); color: var(--color-text-muted); white-space: nowrap; }
+  @media (max-width: 560px) { .obs__item { grid-template-columns: minmax(0, 1fr); } .rbar { grid-template-columns: minmax(4.5rem, 6.5rem) minmax(0, 1fr) 3rem; gap: 0.5rem; } }
+  .obs__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--color-text-muted); }
+</style>
+
+<script>
+  import '../../scripts/result';
+</script>

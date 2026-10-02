@@ -1,0 +1,24 @@
+---
+import Page from '../layouts/Page.astro';
+import { dict } from '../i18n';
+import { i18n } from '../i18n/config';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale).meta;
+---
+
+<Page locale={locale} title={t.notFoundTitle} description={t.notFoundText} siteDescription={t.notFoundText} noindex localeIndependent>
+  <section class="dt-section nf">
+    <div class="dt-narrow">
+      <h1 class="dt-h2">{t.notFoundHeading}</h1>
+      <p class="dt-lede">{t.notFoundText}</p>
+      <p><a class="dt-btn dt-btn--primary" href={i18n.localeHref(locale, '/')}>{t.notFoundCta}</a></p>
+    </div>
+  </section>
+</Page>
+
+<style is:global>
+  .nf { min-height: 60vh; }
+  .nf .dt-lede { margin: 1.25rem 0 2rem; }
+</style>

@@ -1,0 +1,9 @@
+---
+/** The DataTug tug: the same mark datatug.io uses (apps/io/public/datatug-logo.png, cropped, on a transparent ground). */
+import mark from '../assets/datatug-mark.webp';
+interface Props { size?: number }
+const { size = 36 } = Astro.props;
+const width = Math.round((size * mark.width) / mark.height);
+---
+
+<img class="dt-logo" src={mark.src} width={width} height={size} alt="" decoding="async" />

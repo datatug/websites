@@ -1,0 +1,37 @@
+---
+/** "Control comes first": every safety claim with its own status. What holds today is set apart from what is ahead. */
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { statusOf } from '@datatug/site-kit/features';
+import { kitStrings } from '@datatug/site-kit/strings';
+import SectionArt from '../SectionArt.astro';
+import { dict } from '../../i18n';
+import { SAFETY } from '../../data/structure';
+import { DEMO_LIVE } from '../../lib/demo';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const s = dict(locale).safety;
+const k = kitStrings(locale);
+---
+
+<Section id={s.id}>
+  <div class="s-top">
+    <SectionHead id={s.id} title={s.title} accent={s.accent} lede={s.lede} />
+    <SectionArt name="p-pilot" />
+  </div>
+  <ul class="safe" aria-label={s.listLabel}>
+    {SAFETY.map((f) => <li class:list={[statusOf(f, DEMO_LIVE) === 'available' && 'is-now']}><h3>{k.features[f]}</h3><p>{s.items[f as keyof typeof s.items]}</p><StatusPill feature={f} demoLive={DEMO_LIVE} locale={locale} /></li>)}
+  </ul>
+</Section>
+
+<style is:global>
+  .safe { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+  .safe li { display: grid; gap: 0.4rem 2rem; grid-template-columns: minmax(0, 1fr); padding: 1.15rem 1.4rem; border-radius: var(--radius); border: 1px dashed var(--color-border-strong); align-items: start; justify-items: start; }
+  .safe li.is-now { border: 1px solid var(--color-border); background: var(--color-surface); box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
+  .safe li.is-now::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px; background: var(--color-ok); }
+  @media (min-width: 860px) { .safe li { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr) 9.5rem; align-items: baseline; } .safe .dt-status { justify-self: end; } }
+  .safe h3 { font: 800 1.08rem/1.35 var(--font-display); letter-spacing: -0.02em; margin: 0; }
+  .safe p { margin: 0; color: var(--color-text-muted); font-size: 0.95rem; }
+</style>

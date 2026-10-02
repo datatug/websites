@@ -1,0 +1,63 @@
+---
+/**
+ * Honest status marker. Pass `feature` to read the status from the shared
+ * registry (preferred: both sites then agree by construction) or `status` for a
+ * one-off label such as "Concept". Always text, never colour alone; the dot
+ * shape also differs per status.
+ *
+ * With `feature`, `demoLive` is required: the status of a few features depends
+ * on whether the live demo exists (see features.ts), and a pill that guessed
+ * would contradict the rest of the page. The type makes forgetting it an error.
+ */
+import { statusOf, type FeatureId, type Status } from '../features';
+import { kitStrings } from '../strings';
+
+type Props = (
+  | { feature: FeatureId; demoLive: boolean; status?: undefined }
+  | { feature?: undefined; demoLive?: undefined; status: Status | 'concept' }
+) & {
+  /** Also print the feature's name before the status. */
+  named?: boolean;
+  locale?: string;
+  label?: string;
+};
+const { feature, demoLive, status, named = false, locale, label } = Astro.props;
+const s = kitStrings(locale ?? Astro.currentLocale);
+const resolved: Status | 'concept' = feature ? statusOf(feature, demoLive) : status;
+const text = label ?? s.status[resolved];
+---
+
+<span class:list={['dt-status', `dt-status--${resolved}`]} data-status={resolved} data-feature={feature}>
+  {named && feature && <span class="dt-status__name">{s.features[feature]}</span>}
+  <span class="dt-status__chip"><i class="dt-status__dot" aria-hidden="true"></i><span class="dt-status__text">{text}</span></span>
+</span>
+
+<style is:global>
+  .dt-status { display: inline-flex; align-items: center; gap: 0.5rem; vertical-align: middle; }
+  .dt-status__name { font-weight: 600; }
+  .dt-status__chip { flex: none; }
+  .dt-status__chip {
+    --st: var(--color-text-faint);
+    display: inline-flex; align-items: center; gap: 0.38rem;
+    padding: 0.16rem 0.62rem 0.16rem 0.5rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid color-mix(in srgb, var(--st) 50%, var(--color-border));
+    background: color-mix(in srgb, var(--st) 7%, var(--color-surface));
+    color: var(--color-text);
+    font: 700 0.72rem/1.35 var(--font-sans);
+    white-space: nowrap;
+  }
+  .dt-status__dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; border: 1.5px solid var(--st); background: transparent; flex: none; }
+  .dt-status--available .dt-status__chip { --st: var(--color-ok); }
+  .dt-status--available .dt-status__dot { background: var(--st); }
+  .dt-status--preview .dt-status__chip { --st: var(--color-sea); }
+  .dt-status--preview .dt-status__dot { background: linear-gradient(90deg, var(--st) 50%, transparent 50%); }
+  .dt-status--in-development .dt-status__chip { --st: var(--dt-prov-observed); }
+  .dt-status--in-development .dt-status__dot { background: radial-gradient(circle, var(--st) 38%, transparent 42%); }
+  .dt-status--planned .dt-status__chip { --st: var(--color-text-faint); }
+  .dt-status--planned .dt-status__dot { border-style: dashed; }
+  .dt-status--exploring .dt-status__chip { --st: var(--dt-prov-hypothesis); border-style: dashed; }
+  .dt-status--exploring .dt-status__dot { border-style: dotted; }
+  .dt-status--concept .dt-status__chip { --st: var(--color-flag); border-style: dashed; }
+  .dt-status--concept .dt-status__dot { border-radius: 2px; transform: rotate(45deg); }
+</style>

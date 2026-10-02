@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { en } from '../../src/i18n/locales/en.ts';
+import { ru } from '../../src/i18n/locales/ru.ts';
+import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
+import { DIFFERS, CHANNELS, MODELS, HOMES, SAFETY, JOURNEY } from '../../src/data/structure.ts';
+import { fmt, placeholdersOf } from '../../src/lib/format.ts';
+import { TARGET_TRACE, REAL_RUN, SOURCES_JOINED } from '../../src/mock/investigation.ts';
+import { MEANING_NODES, MEANING_EVIDENCE } from '../../src/mock/meaning.ts';
+import { observations } from '../../src/mock/observations.ts';
+import { FEATURES } from '@datatug/site-kit/features';
+import { COUNTRY_ROWS, HERO_RUN } from '@datatug/site-kit/demo';
+
+const DICTS = { en, ru };
+
+/** Flatten to "path -> value" for leaves; arrays index by position. */
+function leaves(node, path = '', out = new Map()) {
+  if (typeof node === 'string' || typeof node === 'number') out.set(path, node);
+  else if (Array.isArray(node)) node.forEach((v, i) => leaves(v, `${path}[${i}]`, out));
+  else if (node && typeof node === 'object') for (const [k, v] of Object.entries(node)) leaves(v, path ? `${path}.${k}` : k, out);
+  return out;
+}
+const placeholders = (s) => placeholdersOf(String(s)).join(',');
+
+test('there is a dictionary for every configured locale, and English is the default', () => {
+  assert.deepEqual(Object.keys(DICTS).sort(), [...LOCALES].sort());
+  assert.equal(DEFAULT_LOCALE, 'en');
+});
+
+test('every locale has exactly the same keys, list lengths and placeholders as English', () => {
+  const a = leaves(en);
+  const b = leaves(ru);
+  assert.deepEqual([...b.keys()].sort(), [...a.keys()].sort());
+  for (const [k, v] of a) {
+    if (typeof v !== 'string') continue;
+    assert.equal(placeholders(b.get(k)), placeholders(v), `placeholder mismatch at ${k}`);
+    assert.ok(String(b.get(k)).trim().length > 0, `empty ru string at ${k}`);
+  }
+});
+
+test('Russian copy is Russian: every prose string contains Cyrillic', () => {
+  // Identifiers, product names and code are the same in every language.
+  const neutral = (k, v) => /(^|\.)id$/.test(k) || /^[\w.\-→ ·/,"'()<>:{}~$]+$/.test(v) && v.split(' ').length <= 3;
+  let checked = 0;
+  for (const [k, v] of leaves(ru)) {
+    if (typeof v !== 'string' || neutral(k, v)) continue;
+    assert.match(v, /[А-Яа-яЁё]/, `ru string at ${k} is not Russian: ${v}`);
+    checked++;
+  }
+  assert.ok(checked > 250, `only ${checked} prose strings checked`);
+});
+
+test('Russian wording: one word for "investigation", and the agreed product phrases', () => {
+  const all = [...leaves(ru).values()].filter((v) => typeof v === 'string').join('\n');
+  assert.doesNotMatch(all, /расследовани/i, 'use «исследование», not «расследование»');
+  assert.match(all, /Jev, модель принятия решений от TypeSafe AI|Jev — модель принятия решений от TypeSafe AI|Jev, модел[ьи] принятия решений (от|компании) TypeSafe AI/);
+});
+
+test('Jev is always introduced as a decision model by TypeSafe AI', () => {
+  for (const [k, v] of leaves(en)) {
+    if (typeof v !== 'string' || !/\bJev\b/.test(v)) continue;
+    assert.match(v, /Jev, a decision model by TypeSafe AI/, `en ${k}: ${v}`);
+  }
+  for (const [k, v] of leaves(ru)) {
+    if (typeof v !== 'string' || !/\bJev\b/.test(v)) continue;
+    assert.match(v, /TypeSafe AI/, `ru ${k}: ${v}`);
+  }
+});
+
+test('honesty: the copy claims what is true today', () => {
+  for (const d of [en, ru]) {
+    const s = JSON.stringify(d);
+    assert.doesNotMatch(s, /datatug --tui/, 'the terminal UI starts with `datatug`');
+    assert.doesNotMatch(s, /~\s?4\s?(s|с)\b/, 'the measured run takes about a second');
+  }
+  assert.match(en.interfaces.models.managed.text, /prompts, the schema and the query text go to the cloud\. Row values do not\./);
+  assert.match(en.safety.items['access-policies'], /With no policy set, access is unrestricted/);
+  // whichever mode is built, the lede says what is next; only the fallback narrows the claim to the CLI
+  for (const lede of [en.hero.lede.live, en.hero.lede.preview]) assert.match(lede, /shared meaning and memory are what we are building next\./i);
+  assert.match(en.hero.lede.preview, /work today in the CLI\. The evidence trail, shared meaning and memory are what we are building next\./);
+  assert.match(ru.hero.lede.preview, /уже сегодня работают в CLI/);
+  assert.doesNotMatch(en.hero.lede.live, /\bCLI\b/, 'the live lede keeps the approved wording, with no "in the CLI" qualifier');
+  // the shared social card and the fallback meta text do not claim that the evidence trail works
+  assert.doesNotMatch([en.og.sub, ru.og.sub, en.meta.description.preview, en.meta.siteDescription.preview, ru.meta.siteDescription.preview].join(' '), /with their evidence|evidence behind|доказательствами за|вместе с доказательствами/i);
+  assert.match(en.start.preview.lede, /in development/);
+  assert.doesNotMatch(en.start.preview.ask.text, /^Run a question/);
+});
+
+test('page skeleton ids are all named in the dictionaries (locales cannot reorder or drop items)', () => {
+  for (const d of [en, ru]) {
+    for (const x of DIFFERS) assert.ok(d.investigate.differs[x.id], x.id);
+    for (const x of CHANNELS) assert.ok(d.interfaces.channels[x.id], x.id);
+    for (const x of MODELS) assert.ok(d.interfaces.models[x.id], x.id);
+    for (const x of HOMES) assert.ok(d.data.homes[x.id], x.id);
+    for (const x of JOURNEY) assert.ok(d.start.journey[x.id], x.id);
+    for (const f of SAFETY) assert.ok(d.safety.items[f], f);
+    for (const s of TARGET_TRACE) assert.ok(d.trace.steps[s.id].title && d.trace.steps[s.id].summary, s.id);
+    for (const n of MEANING_NODES) assert.ok(d.meaning.nodes[n].kind, n);
+    for (const list of Object.values(MEANING_EVIDENCE)) for (const e of list) assert.ok(d.meaning.evidence[e.key], e.key);
+    for (const f of TARGET_TRACE.flatMap((s) => s.facts)) {
+      assert.ok(d.trace.facts[f.k], `fact ${f.k}`);
+      if (f.v.startsWith('@')) assert.ok(d.trace.mechanisms[f.v.slice(1)] ?? d.trace.sources[f.v.slice(1)], `value ${f.v}`);
+    }
+  }
+});
+
+test('every feature referenced by the page skeleton exists in the shared status registry', () => {
+  const ids = [...DIFFERS.map((d) => d.feature), ...CHANNELS.flatMap((c) => c.features), ...MODELS.flatMap((m) => m.features), ...HOMES.map((h) => h.feature), ...SAFETY, ...JOURNEY.map((j) => j.feature), ...TARGET_TRACE.map((t) => t.feature).filter(Boolean)];
+  for (const id of ids) assert.ok(id in FEATURES, `unknown feature ${id}`);
+});
+
+test('the trace separates what happened from target behaviour, and nothing invented is marked as real', () => {
+  const real = TARGET_TRACE.filter((s) => s.happened);
+  const target = TARGET_TRACE.filter((s) => !s.happened);
+  assert.deepEqual(real.map((s) => s.id), ['mismatch', 'mapping', 'join', 'metric']);
+  assert.deepEqual(target.map((s) => s.id), ['understand', 'country', 'sources']);
+  for (const s of target) {
+    assert.ok(s.feature, `${s.id}: target behaviour must name the feature whose status applies`);
+    assert.notEqual(FEATURES[s.feature].status, 'available', `${s.id}: target behaviour cannot be an available feature`);
+  }
+  for (const s of real) assert.ok(!s.provenance.includes('ai'), `${s.id}: the real run called no model`);
+  assert.equal(SOURCES_JOINED, 3);
+  assert.equal(REAL_RUN.command, 'datatug query run sales/chinook-sales-per-capita');
+  assert.equal(HERO_RUN.counts.aiTokens, 0);
+});
+
+test('fmt fills placeholders and leaves unknown ones visible', () => {
+  assert.equal(fmt('{n} of {total}', { n: 1, total: 24 }), '1 of 24');
+  assert.equal(fmt('a {x}', {}), 'a {x}');
+});
+
+test('the follow-up observations are computed from the recorded rows, not typed by hand', () => {
+  const [usa, leaders, small] = observations(COUNTRY_ROWS);
+  assert.deepEqual(usa.rows, ['USA']);
+  assert.equal(usa.vars.sales, 523.06);
+  assert.equal(usa.vars.pm.toFixed(2), '1.53');
+  assert.equal(usa.vars.rank, 17);
+  assert.deepEqual(leaders.rows, ['IRL', 'CZE']);
+  assert.equal(leaders.vars.a.toFixed(2), '8.32');
+  assert.equal(leaders.vars.b.toFixed(2), '8.29');
+  assert.equal(small.rows.length, 10);
+  assert.equal(small.vars.n, 9, 'nine of the top ten have fewer than 11 million people; Canada is the exception');
+  for (const d of [en, ru]) for (const o of [usa, leaders, small]) assert.ok(d.result.follow.items[o.id], o.id);
+});

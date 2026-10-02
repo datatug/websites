@@ -1,0 +1,211 @@
+/*
+ * DataTug design tokens.
+ *
+ * Contract: the `@sneat/astro` --color-* vocabulary (so its SeoHead/LangSwitcher
+ * and any other fleet component theme for free) plus DataTug extras under --dt-*
+ * (gradient, grid, graph node, provenance classes, terminal, code).
+ *
+ * Palette: taken from the live datatug.io home page (apps/io/src/styles/home.css):
+ * royal blue #0865e9 on a white and cool-white canvas, navy #102047 ink, #f2f8ff
+ * soft surfaces, #d8e7fa lines, with the tug flag's coral held in reserve for
+ * "needs a look". datatug.io can adopt the kit with no change of identity.
+ *
+ * Themes. Light is the DEFAULT on :root, whatever the OS prefers. The navy
+ * palette is ONE block that serves two purposes: the dark theme
+ * ([data-theme="dark"], set only when the visitor chose it) and the immersive
+ * navy sections of the light theme (.dt-immersive), so the two can never drift.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --color-bg: #ffffff;
+  --color-bg-2: #f2f8ff;
+  --color-bg-3: #e3effd;
+  --color-surface: #ffffff;
+  --color-soft: #eef5ff;
+  --color-border: #d8e7fa;
+  --color-border-strong: #b4cdf0;
+
+  /* ink */
+  --color-text: #102047;
+  --color-text-muted: #47597c;
+  --color-text-faint: #5d6f93;
+
+  /* accent: datatug.io royal blue */
+  --color-accent: #0865e9;
+  --color-accent-strong: #084dbd;
+  --color-accent-soft: #e2eeff;
+  --color-accent-text: #ffffff;
+  --color-accent-bright: #1a9dff; /* fills and chart marks only, never text */
+  --color-danger: #c2361a;
+  --color-flag: #f2542d;
+  --color-flag-text: #b83a17;
+  --color-flag-soft: #ffe9e2;
+  --color-sea: #0a7ea8;
+  --color-sea-soft: #dff4fb;
+  --color-ok: #007a4d;
+  --color-ok-soft: #dff5ea;
+
+  /* the signature gradient: royal blue to azure to cyan */
+  --dt-grad-0: #0865e9;
+  --dt-grad-1: #1a9dff;
+  --dt-grad-2: #19c4ee;
+  /* the same gradient for large TEXT on white: the lighter stops are darkened to keep 3:1 (WCAG 1.4.3) */
+  --dt-grad-t1: #0d8cf0;
+  --dt-grad-t2: #0b93d6;
+  --dt-grad: linear-gradient(96deg, var(--dt-grad-0) 0%, var(--dt-grad-1) 55%, var(--dt-grad-2) 100%);
+  --dt-warm: linear-gradient(90deg, #f2542d, #ffb04d);
+  --dt-glass: rgba(255, 255, 255, 0.8);
+  --dt-glass-line: #ffffff;
+
+  /* the Ask composer is the inverse of the page: navy here, white in the navy palette */
+  --dt-ask-bg: linear-gradient(150deg, #0b2f86 0%, #06164a 100%);
+  --dt-ask-ink: #ffffff;
+  --dt-ask-dim: #b9cbee;
+  --dt-ask-rule: rgba(140, 180, 255, 0.32);
+  --dt-ask-chip: rgba(255, 255, 255, 0.07);
+  --dt-ask-go: #1668f2; /* white text on it passes 4.5:1 */
+  --dt-ask-go-ink: #ffffff;
+  --dt-ask-error: #ffb4a0;
+  --dt-ask-glow: 0 34px 70px -30px rgba(8, 60, 190, 0.7), 0 0 0 5px rgba(8, 101, 233, 0.09);
+
+  /* type */
+  /* One web font (Manrope 800, headlines only, see fonts.css); everything else is the system's own. */
+  --font-display: 'Manrope', 'Manrope Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-body: var(--font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* geometry */
+  --radius: 18px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
+  --shadow: 0 30px 70px -32px rgba(16, 60, 140, 0.4), 0 2px 6px rgba(16, 60, 140, 0.06);
+  --shadow-sm: 0 12px 28px -16px rgba(16, 60, 140, 0.32), 0 1px 3px rgba(16, 60, 140, 0.06);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --maxw: 1320px;
+  --gutter: clamp(20px, 3.6vw, 52px);
+  --container: min(var(--maxw), calc(100vw - 2 * var(--gutter)));
+  --container-narrow: min(760px, calc(100vw - 2 * var(--gutter)));
+  --header-h: 4.5rem;
+
+  /* data grid (consumed by the AG Grid theme in ./grid/theme.ts) */
+  --dt-grid-bg: #ffffff;
+  --dt-grid-fg: var(--color-text);
+  --dt-grid-muted: var(--color-text-muted);
+  --dt-grid-header-bg: #f2f8ff;
+  --dt-grid-border: #dfeaf9;
+  --dt-grid-row-hover: #f2f8ff;
+  --dt-grid-row-selected: #dcebff;
+  --dt-grid-accent: var(--color-accent);
+
+  /* graph nodes */
+  --dt-node-bg: #ffffff;
+  --dt-node-border: #c3d8f5;
+  --dt-node-active: var(--color-accent);
+  --dt-edge: #8fb1e6;
+
+  /* provenance classes: colour AND shape (see provenance.ts) */
+  --dt-prov-schema: #21427f;
+  --dt-prov-declared: #0865e9;
+  --dt-prov-confirmed: #007a4d;
+  --dt-prov-verified: #0a7ea8;
+  --dt-prov-observed: #8a5a00;
+  --dt-prov-inferred: #7a5a14;
+  --dt-prov-ai: #b83a17;
+  --dt-prov-hypothesis: #5d6f93;
+
+  /* terminal: a deliberately dark window in both themes */
+  --dt-term-bg: #06143c;
+  --dt-term-bar: #0b1f55;
+  --dt-term-fg: #e3ecff;
+  --dt-term-dim: #93a9d6;
+  --dt-term-green: #52e0ad;
+  --dt-term-amber: #ffc46b;
+  --dt-term-border: #21407f;
+
+  /* code */
+  --dt-code-bg: #f2f8ff;
+  --dt-code-fg: #102047;
+  --dt-code-key: #0865e9;
+  --dt-code-str: #007a4d;
+  --dt-code-com: #5d6f93;
+}
+
+:root[data-theme='dark'],
+.dt-immersive {
+  color-scheme: dark;
+  --color-bg: #041238;
+  --color-bg-2: #071a4a;
+  --color-bg-3: #0b2360;
+  --color-surface: #0a1e55;
+  --color-soft: #0d2562;
+  --color-border: #1e3a7a;
+  --color-border-strong: #31549e;
+  --color-text: #eef4ff;
+  --color-text-muted: #b0c2e4;
+  --color-text-faint: #93a8d2;
+  --color-accent: #6aa6ff;
+  --color-accent-strong: #9cc4ff;
+  --color-accent-soft: #112f78;
+  --color-accent-text: #04102b;
+  --color-accent-bright: #45b4ff;
+  --color-danger: #ff9a80;
+  --color-flag: #ff7a59;
+  --color-flag-text: #ff9a80;
+  --color-flag-soft: #3d1d24;
+  --color-sea: #4fdcff;
+  --color-sea-soft: #0b3158;
+  --color-ok: #46e0a8;
+  --color-ok-soft: #0b3a44;
+  --dt-grad-0: #6aa6ff;
+  --dt-grad-1: #4fdcff;
+  --dt-grad-2: #b6f3ff;
+  --dt-grad-t1: #4fdcff;
+  --dt-grad-t2: #b6f3ff;
+  --dt-glass: rgba(11, 30, 85, 0.66);
+  --dt-glass-line: rgba(140, 180, 255, 0.22);
+  --dt-ask-bg: #ffffff;
+  --dt-ask-ink: #102047;
+  --dt-ask-dim: #47597c;
+  --dt-ask-rule: #cfdff5;
+  --dt-ask-chip: #f2f8ff;
+  --dt-ask-go: #0865e9;
+  --dt-ask-go-ink: #ffffff;
+  --dt-ask-error: #b83a17;
+  --dt-ask-glow: 0 0 0 1px rgba(120, 170, 255, 0.5), 0 0 60px -8px rgba(61, 134, 255, 0.8), 0 30px 60px -30px #000;
+  --shadow: 0 34px 80px -30px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(120, 170, 255, 0.07);
+  --shadow-sm: 0 14px 30px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(120, 170, 255, 0.06);
+  --dt-grid-bg: #081a4c;
+  --dt-grid-header-bg: #0c2360;
+  --dt-grid-border: #1c3672;
+  --dt-grid-row-hover: #0d2562;
+  --dt-grid-row-selected: #123a8f;
+  --dt-node-bg: rgba(10, 30, 82, 0.82);
+  --dt-node-border: rgba(120, 170, 255, 0.4);
+  --dt-edge: #4a6fb5;
+  --dt-prov-schema: #a9c4f5;
+  --dt-prov-declared: #6aa6ff;
+  --dt-prov-confirmed: #46e0a8;
+  --dt-prov-verified: #4fdcff;
+  --dt-prov-observed: #f0c05a;
+  --dt-prov-inferred: #dcb06a;
+  --dt-prov-ai: #ff9a80;
+  --dt-prov-hypothesis: #a3b6dc;
+  --dt-term-bg: #020b28;
+  --dt-term-bar: #071a4a;
+  --dt-term-border: #1c3672;
+  --dt-code-bg: #06164a;
+  --dt-code-fg: #e3ecff;
+  --dt-code-key: #8fbcff;
+  --dt-code-str: #62e6b6;
+  --dt-code-com: #93a8d2;
+}
+
+/* In the dark theme the immersive sections go one step deeper, so the page keeps its rhythm. */
+:root[data-theme='dark'] .dt-immersive {
+  --color-bg: #020b28;
+  --color-bg-2: #041238;
+}

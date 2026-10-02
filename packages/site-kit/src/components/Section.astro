@@ -1,0 +1,20 @@
+---
+/**
+ * A page section. Give it an id and a heading id of `${id}-title` (SectionHead
+ * does) for a labelled landmark. `immersive` makes it a deep-navy stage in both
+ * themes (it re-declares the navy tokens, so every component inside follows);
+ * `band` gives a light section a soft blue wash. The `art` slot is for
+ * full-bleed background artwork behind the container.
+ */
+interface Props { id: string; band?: boolean; immersive?: boolean; class?: string }
+const { id, band = false, immersive = false, class: cls } = Astro.props;
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class:list={['dt-section', band && 'dt-section--band', immersive && 'dt-immersive', cls]}>
+  <slot name="art" />
+  <div class="dt-container dt-section__inner"><slot /></div>
+</section>
+
+<style is:global>
+  .dt-section__inner { position: relative; z-index: 1; }
+</style>

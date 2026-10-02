@@ -1,0 +1,112 @@
+---
+/** "It learns while you work": a concept card you can confirm, the four-step loop as a ring, and how a repeated question gets cheaper. */
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import UiFrame from '@datatug/site-kit/components/UiFrame.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import ProvenanceBadge from '@datatug/site-kit/components/ProvenanceBadge.astro';
+import SectionArt from '../SectionArt.astro';
+import { dict } from '../../i18n';
+import { LEARN } from '../../mock/concepts';
+import { fmt } from '../../lib/format';
+import { DEMO_LIVE } from '../../lib/demo';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const l = dict(locale).learn;
+---
+
+<Section id={l.id} class="learn">
+  <div class="s-top">
+    <SectionHead id={l.id} title={l.title} accent={l.accent} lede={l.lede}>
+      <StatusPill feature="meaning-learning-loop" demoLive={DEMO_LIVE} named locale={locale} />
+    </SectionHead>
+    <SectionArt name="p-logbook" />
+  </div>
+
+  <div class="learn__grid">
+    <UiFrame title={l.frameTitle} badge={l.badge} class="learn__card">
+      <div class="learn__body" data-learn data-state="observed">
+        <p class="learn__rel dt-mono">{LEARN.relation}</p>
+        <div class="learn__state" aria-live="polite">
+          <span data-when="observed"><ProvenanceBadge id="observed" locale={locale} /></span>
+          <span data-when="confirmed"><ProvenanceBadge id="confirmed" locale={locale} /></span>
+        </div>
+        <ul class="learn__evidence">
+          {l.evidence.map((e, i) => <li data-when={i === 2 ? 'observed' : undefined}>{fmt(e, { n: LEARN.checked })}</li>)}
+        </ul>
+        <p class="learn__confirmed" data-when="confirmed">{l.confirmedLine}</p>
+        <div class="learn__actions dt-js-only">
+          <button type="button" class="dt-btn dt-btn--primary" data-learn-confirm data-when="observed">{l.confirm}</button>
+          <button type="button" class="dt-btn" data-learn-reset data-when="confirmed">{l.reset}</button>
+        </div>
+      </div>
+    </UiFrame>
+
+    <div class="learn__loop">
+      <h3 class="dt-h3">{l.cycleTitle}</h3>
+      <ol class="loop">
+        {l.cycle.map((c, i) => <li style={`--i:${i}`}><strong>{c.name}</strong><span>{c.text}</span></li>)}
+      </ol>
+    </div>
+  </div>
+
+  <div class="compound">
+    <div class="compound__head">
+      <h3 class="dt-h2 compound__title">{l.compoundTitle}</h3>
+      <p class="dt-lede">{l.compoundLede}</p>
+    </div>
+    <ol class="compound__steps">
+      {l.compound.map((c, i) => <li style={`--h:${[100, 55, 8][i]}%`}><i aria-hidden="true"></i><strong>{c.when}</strong><span>{c.text}</span><em>{c.cost}</em></li>)}
+    </ol>
+  </div>
+  <p class="dt-small learn__status">{l.status}</p>
+</Section>
+
+<style is:global>
+  .learn__grid { display: grid; gap: clamp(2rem, 4vw, 4rem); grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 960px) { .learn__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .learn__body { padding: clamp(1.1rem, 2.4vw, 1.75rem); }
+  .learn__rel { margin: 0; font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; }
+  .learn__state { margin: 0.9rem 0 1rem; min-height: 1.4rem; }
+  [data-learn][data-state='observed'] [data-when='confirmed'], [data-learn][data-state='confirmed'] [data-when='observed'] { display: none; }
+  .learn__evidence { margin: 0 0 1.1rem; padding: 0; list-style: none; display: grid; gap: 0.45rem; font-size: 0.95rem; color: var(--color-text-muted); }
+  .learn__evidence li { padding-left: 1.1rem; position: relative; }
+  .learn__evidence li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--color-accent-bright); }
+  .learn__confirmed { margin: 0 0 1.1rem; padding: 0.75rem 0.9rem; border-radius: var(--radius-sm); background: var(--color-ok-soft); font-size: 0.93rem; border: 1px solid color-mix(in srgb, var(--color-ok) 40%, transparent); }
+  /* the loop: four stops on a ring that closes on itself */
+  .loop { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; position: relative; }
+  .loop li { position: relative; display: grid; gap: 0.2rem; padding: 1rem 1.1rem 1rem 3.1rem; border-radius: var(--radius); border: 1px solid var(--color-border); background: var(--color-bg-2); font-size: 0.92rem; color: var(--color-text-muted); }
+  .loop li::before { content: ''; position: absolute; left: 1rem; top: 1.05rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: conic-gradient(var(--color-accent) calc((var(--i) + 1) * 25%), var(--color-border) 0); -webkit-mask: radial-gradient(circle, transparent 42%, #000 44%); mask: radial-gradient(circle, transparent 42%, #000 44%); }
+  .loop li strong { color: var(--color-text); font: 800 1.05rem/1.3 var(--font-display); letter-spacing: -0.02em; }
+  .loop li:last-child { border-color: color-mix(in srgb, var(--color-accent) 50%, transparent); background: var(--color-accent-soft); }
+  @media (max-width: 520px) { .loop { grid-template-columns: 1fr; } }
+
+  .compound { display: grid; gap: clamp(1.5rem, 3vw, 3rem); grid-template-columns: 1fr; align-items: end; margin-top: clamp(3rem, 6vw, 5.5rem); }
+  @media (min-width: 1000px) { .compound { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); } }
+  .compound__title { font-size: clamp(1.8rem, 1.2rem + 2.2vw, 2.9rem); }
+  .compound .dt-lede { margin: 1rem 0 0; }
+  .compound__steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: end; }
+  .compound__steps li { display: grid; gap: 0.25rem; align-content: end; font-size: 0.9rem; color: var(--color-text-muted); }
+  .compound__steps i { display: block; height: calc(9rem * var(--h) / 100 + 0.5rem); border-radius: 10px 10px 4px 4px; background: var(--dt-grad); opacity: 0.9; margin-bottom: 0.5rem; }
+  .compound__steps li:last-child i { background: var(--color-ok); }
+  .compound__steps strong { color: var(--color-text); font: 800 1.05rem/1.3 var(--font-display); letter-spacing: -0.02em; }
+  .compound__steps em { font-style: normal; font: 700 0.78rem/1.3 var(--font-sans); color: var(--color-text); }
+  @media (max-width: 640px) { .compound__steps { grid-template-columns: 1fr; } .compound__steps i { height: 0.6rem; width: var(--h); min-width: 0.6rem; border-radius: 4px; } }
+  .learn__status { margin: 2rem 0 0; max-width: 46rem; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-learn]');
+  if (root) {
+    const set = (s: 'observed' | 'confirmed') => (root.dataset.state = s);
+    root.querySelector('[data-learn-confirm]')?.addEventListener('click', () => {
+      set('confirmed');
+      root.querySelector<HTMLElement>('[data-learn-reset]')?.focus();
+    });
+    root.querySelector('[data-learn-reset]')?.addEventListener('click', () => {
+      set('observed');
+      root.querySelector<HTMLElement>('[data-learn-confirm]')?.focus();
+    });
+  }
+</script>

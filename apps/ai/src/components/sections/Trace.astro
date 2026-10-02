@@ -1,0 +1,206 @@
+---
+/**
+ * The investigation, in two honest halves (review blocker B2):
+ *   1. what the real run did (CLI, one saved DTQL query, recorded figures);
+ *   2. a labelled prototype of the investigation DataTug.app will show, where
+ *      every step says, without expanding, whether it happened in the real run
+ *      or is target behaviour with a status.
+ * Steps are native <details>, so they open without JavaScript.
+ */
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import UiFrame from '@datatug/site-kit/components/UiFrame.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import ProvenanceBadge from '@datatug/site-kit/components/ProvenanceBadge.astro';
+import { PROVENANCE } from '@datatug/site-kit/provenance';
+import { dict } from '../../i18n';
+import { HERO_RUN } from '@datatug/site-kit/demo';
+import { REAL_RUN, TARGET_TRACE } from '../../mock/investigation';
+import { fmt } from '../../lib/format';
+import { DEMO_LIVE } from '../../lib/demo';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale);
+const tr = t.trace;
+const real = tr.real;
+const tg = tr.target;
+const happened = TARGET_TRACE.filter((s) => s.happened).length;
+const OPEN_BY_DEFAULT = 'mismatch';
+const m = DEMO_LIVE ? 'live' : 'preview';
+// Counts from the recorded run for the step texts that quote them (their wording agrees with the numbers).
+const counts = { total: HERO_RUN.counts.aliases, exact: HERO_RUN.counts.aliasesExact, manual: HERO_RUN.counts.aliasesManual };
+const resolve = (v: string) =>
+  v.startsWith('@') ? ((tr.mechanisms as Record<string, string>)[v.slice(1)] ?? v) : v.startsWith('~') ? ((tr.sources as Record<string, string>)[v.slice(1)] ?? v) : v;
+const nf = new Intl.NumberFormat(locale);
+// fmt leaves unknown placeholders in place, so the repository can be rendered as a link.
+const repro = fmt(real.reproduce, { commit: REAL_RUN.commit, version: REAL_RUN.cliVersion }, locale).split('{repo}');
+---
+
+<Section id={tr.id} class="trace">
+  <SectionHead id={tr.id} title={tr.title} accent={tr.accent} lede={tr.lede[m]} />
+  <p class="trace__asked" data-trace-asked data-template={tr.asked} role="status" hidden></p>
+
+  <div class="trace__grid">
+    <div class="trace__real">
+      <header class="trace__sub">
+        <h3 class="dt-h3">{real.title}</h3>
+        <span class="trace__real-badge">{real.badge}</span>
+      </header>
+      <p class="trace__intro">{real.intro}</p>
+      <div class="run" role="group" aria-label={real.title}>
+        <p class="run__label">{real.commandLabel}</p>
+        <pre class="run__cmd"><code><span class="run__ps">$</span> {REAL_RUN.command}</code></pre>
+        <p class="run__label">{real.logLabel}</p>
+        <pre class="run__log"><code>{REAL_RUN.log.join('\n')}</code></pre>
+      </div>
+      <dl class="run__facts">
+        {REAL_RUN.facts.map((f) => <div><dt>{fmt((real.facts as Record<string, string>)[f.k], { n: f.v }, locale)}</dt><dd>{nf.format(f.v)}</dd></div>)}
+      </dl>
+      <p class="trace__pill"><StatusPill feature={REAL_RUN.feature} demoLive={DEMO_LIVE} named locale={locale} /></p>
+      <p class="dt-small trace__repro">
+        {repro[0]}<a href={REAL_RUN.repositoryUrl} rel="noopener">{REAL_RUN.repository}</a>{repro[1]}
+      </p>
+    </div>
+
+    <div class="trace__target">
+      <header class="trace__sub">
+        <h3 class="dt-h3">{tg.title[m]}</h3>
+        <StatusPill feature="investigation-trace" demoLive={DEMO_LIVE} locale={locale} />
+      </header>
+      <p class="trace__intro">{tg.intro[m]}</p>
+      <UiFrame title={tg.frameTitle} badge={tg.badge[m]} class="trace__frame" id="trace-frame">
+        <div class="trace__body" data-trace>
+          <div class="trace__q"><span class="trace__q-mark" aria-hidden="true"></span><p>{tg.question}</p></div>
+          <div class="trace__toolbar">
+            <p>{fmt(tg.summary, { n: TARGET_TRACE.length, real: happened, target: TARGET_TRACE.length - happened }, locale)}</p>
+            <button type="button" class="trace__all dt-js-only" data-trace-all data-expand={tg.expandAll} data-collapse={tg.collapseAll} aria-pressed="false">{tg.expandAll}</button>
+          </div>
+
+          <ol class="trace__steps">
+            {
+              TARGET_TRACE.map((s) => {
+                const st = tr.steps[s.id];
+                return (
+                  <li>
+                    <details class="step" data-step={s.id} data-state={s.state} data-happened={String(s.happened)} open={s.id === OPEN_BY_DEFAULT}>
+                      <summary class="step__head">
+                        <span class="step__mark" aria-hidden="true">{s.state === 'attention' ? '!' : s.happened ? '✓' : ''}</span>
+                        <span class="step__main">
+                          <span class="step__title">{st.title}</span>
+                          <span class="step__summary">{fmt(st.summary, counts, locale)}</span>
+                          <span class="step__tags">
+                            <span class:list={['step__tag', s.happened ? 'is-real' : 'is-target']}>{s.happened ? tg.realTag : tg.targetTag}</span>
+                            {s.feature && <StatusPill feature={s.feature} demoLive={DEMO_LIVE} named locale={locale} />}
+                          </span>
+                        </span>
+                        <svg class="step__chev" width="12" height="8" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                      </summary>
+                      <div class="step__panel">
+                        <dl class="step__facts">
+                          {s.facts.map((f) => <><dt>{(tr.facts as Record<string, string>)[f.k]}</dt><dd class:list={[f.mono && 'dt-mono']}>{resolve(f.v)}</dd></>)}
+                        </dl>
+                        {s.snippet && (
+                          <figure class="step__code">
+                            <figcaption>{(st as { snippetLabel?: string }).snippetLabel}</figcaption>
+                            <pre tabindex="0"><code>{s.snippet}</code></pre>
+                          </figure>
+                        )}
+                        <div class="step__meta">
+                          {s.happened && <span class="step__model">{tg.noModel}</span>}
+                          {s.state === 'attention' && <span class="step__attn">{tg.stateAttention}</span>}
+                          <span class="step__provlist">{s.provenance.map((p) => <ProvenanceBadge id={p} locale={locale} />)}</span>
+                          {s.link && <a class="step__link" href={`#${s.link}`}>{s.link === 'meaning' ? tg.openMeaning : tg.openResult}</a>}
+                        </div>
+                      </div>
+                    </details>
+                  </li>
+                );
+              })
+            }
+          </ol>
+
+          <div class="trace__foot">
+            <p class="trace__legend-title">{tg.legendLabel}</p>
+            <ul class="trace__legend">{PROVENANCE.map((p) => <li><ProvenanceBadge id={p.id} locale={locale} /></li>)}</ul>
+            <p class="dt-small trace__note">{tg.note[m]}</p>
+          </div>
+        </div>
+      </UiFrame>
+    </div>
+  </div>
+</Section>
+
+<style is:global>
+  .trace__asked { margin: -1rem 0 2rem; padding: 0.9rem 1.1rem; border-radius: var(--radius-sm); background: var(--color-accent-soft); border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent); max-width: 60rem; }
+  .trace__grid { display: grid; gap: clamp(2rem, 4vw, 3.5rem); grid-template-columns: minmax(0, 1fr); align-items: start; }
+  @media (min-width: 1080px) { .trace__grid { grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); } .trace__real { position: sticky; top: calc(var(--header-h) + 1.5rem); } }
+  .trace__sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
+  .trace__intro { margin: 0.6rem 0 1.2rem; color: var(--color-text-muted); max-width: 40rem; }
+  .trace__real-badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--color-ok-soft); color: var(--color-ok); font: 700 0.72rem/1.3 var(--font-sans); }
+  .trace__real-badge::before { content: ''; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor; }
+  .run { border-radius: var(--radius); background: var(--dt-term-bg); border: 1px solid var(--dt-term-border); color: var(--dt-term-fg); padding: 1rem 1.15rem 1.1rem; box-shadow: var(--shadow); }
+  .run__label { margin: 0 0 0.3rem; font: 600 0.72rem/1.2 var(--font-sans); color: var(--dt-term-dim); }
+  .run pre { margin: 0 0 0.9rem; font-size: 0.82rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .run pre:last-child { margin-bottom: 0; }
+  .run__ps { color: var(--dt-term-green); }
+  .run__log { color: var(--dt-term-dim); }
+  .run__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.5rem; margin: 1.5rem 0 0; }
+  @media (min-width: 560px) and (max-width: 1079px) { .run__facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .run__facts div { display: flex; flex-direction: column-reverse; gap: 0.15rem; }
+  .run__facts dd { margin: 0; font: 800 clamp(1.7rem, 1.2rem + 1.4vw, 2.3rem)/1 var(--font-display); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+  .run__facts dt { font-size: 0.84rem; line-height: 1.35; color: var(--color-text-muted); }
+  .trace__pill { margin: 1.5rem 0 0; }
+  .trace__repro { margin: 0.8rem 0 0; }
+
+  .trace__body { padding: clamp(1rem, 2.4vw, 1.6rem); }
+  .trace__q { display: flex; gap: 0.8rem; align-items: baseline; padding: 0 0 1.1rem; border-bottom: 1px solid var(--color-border); }
+  .trace__q-mark { flex: none; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--dt-grad); transform: translateY(-0.1rem); }
+  .trace__q p { margin: 0; font: 800 clamp(1.1rem, 1rem + 0.6vw, 1.4rem)/1.3 var(--font-display); letter-spacing: -0.03em; }
+  .trace__toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; flex-wrap: wrap; margin: 0.9rem 0 0.4rem; }
+  .trace__toolbar p { margin: 0; font-size: 0.88rem; color: var(--color-text-muted); }
+  .trace__all { border: 0; background: transparent; color: var(--color-accent); font: 700 0.86rem/1 var(--font-sans); cursor: pointer; padding: 0.55rem 0.2rem; text-decoration: underline; text-underline-offset: 0.22em; }
+  .trace__steps { list-style: none; margin: 0; padding: 0; position: relative; }
+  .trace__steps > li { position: relative; border-bottom: 1px solid var(--color-border); }
+  .trace__steps > li:last-child { border-bottom: 0; }
+  /* the rail: one line through every step, the way a tow line runs */
+  .trace__steps > li::before { content: ''; position: absolute; left: 0.98rem; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent) 55%, transparent), color-mix(in srgb, var(--color-accent-bright) 55%, transparent)); opacity: 0.45; }
+  .trace__steps > li:first-child::before { top: 1.6rem; }
+  .trace__steps > li:last-child::before { bottom: auto; height: 1.6rem; }
+  .step__head { position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: start; gap: 0.3rem 0.8rem; padding: 1rem 0.25rem 1rem 0; cursor: pointer; list-style: none; }
+  .step__head::-webkit-details-marker { display: none; }
+  .step__head:hover .step__title { color: var(--color-accent-strong); }
+  .step__mark { position: relative; z-index: 1; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; margin: 0.05rem 0 0 0.2rem; border-radius: 50%; background: var(--color-ok-soft); color: var(--color-ok); font: 800 0.8rem/1 var(--font-sans); border: 1.5px solid var(--color-ok); }
+  .step[data-happened='false'] .step__mark { background: var(--color-surface); border: 1.5px dashed var(--color-text-faint); }
+  .step[data-state='attention'] .step__mark { background: var(--color-flag-soft); color: var(--color-flag-text); border: 1.5px solid var(--color-flag); }
+  .step__main { display: grid; gap: 0.3rem; min-width: 0; }
+  .step__title { font: 700 1.04rem/1.35 var(--font-sans); transition: color 0.15s var(--ease); }
+  .step__summary { color: var(--color-text-muted); font-size: 0.94rem; line-height: 1.5; max-width: 44rem; }
+  .step__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; margin-top: 0.2rem; font-size: 0.84rem; }
+  .step__tag { padding: 0.18rem 0.6rem; border-radius: 999px; font: 700 0.72rem/1.35 var(--font-sans); white-space: nowrap; }
+  .step__tag.is-real { background: var(--color-ok-soft); color: var(--color-ok); }
+  .step__tag.is-target { border: 1px dashed var(--color-text-faint); color: var(--color-text-muted); }
+  .step__chev { margin-top: 0.55rem; color: var(--color-accent); transition: transform 0.25s var(--ease); }
+  .step[open] .step__chev { transform: rotate(180deg); }
+  .step__panel { padding: 0 0 1.2rem 2.8rem; }
+  .step__facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.4rem 1.25rem; margin: 0 0 0.9rem; padding: 0.9rem 1rem; background: var(--color-bg-2); border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.9rem; }
+  .step__facts dt { color: var(--color-text-muted); }
+  .step__facts dd { margin: 0; overflow-wrap: anywhere; }
+  .step__code { margin: 0 0 0.9rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); overflow: hidden; background: var(--dt-code-bg); }
+  .step__code figcaption { padding: 0.35rem 0.8rem; font: 600 0.74rem/1.3 var(--font-sans); color: var(--dt-code-com); border-bottom: 1px solid var(--color-border); }
+  .step__code pre { margin: 0; padding: 0.8rem 1rem; overflow-x: auto; font-size: 0.78rem; line-height: 1.6; color: var(--dt-code-fg); }
+  .step__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+  .step__model { font: 700 0.74rem/1.3 var(--font-sans); padding: 0.15rem 0.55rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); color: var(--color-text-muted); }
+  .step__attn { font: 700 0.76rem/1.3 var(--font-sans); color: var(--color-flag-text); }
+  .step__provlist { display: inline-flex; gap: 0.9rem; flex-wrap: wrap; }
+  .step__link { font: 700 0.86rem/1.3 var(--font-sans); }
+  @media (max-width: 560px) { .step__panel { padding-left: 0.4rem; } .step__facts { grid-template-columns: 1fr; gap: 0.1rem; } .step__facts dd { margin-bottom: 0.4rem; } }
+  .trace__foot { margin-top: 1.2rem; padding-top: 1.1rem; border-top: 1px solid var(--color-border); }
+  .trace__legend-title { margin: 0 0 0.6rem; font: 700 0.8rem/1.2 var(--font-sans); color: var(--color-text-muted); }
+  .trace__legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem 1.25rem; margin: 0 0 1rem; padding: 0; }
+  .trace__note { margin: 0; max-width: 46rem; }
+</style>
+
+<script>
+  import '../../scripts/trace';
+</script>

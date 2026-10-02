@@ -1,0 +1,61 @@
+---
+/**
+ * The home page, one component per section. The story: ask, see how the answer
+ * is assembled, work with the result; then the ideas behind it (meaning,
+ * learning, the lightest mechanism, provenance); then the product (how you
+ * investigate, where knowledge lives, the interfaces, Bubbles); then the bigger
+ * picture (lifecycle, incidents), control, the ecosystem, honest fit and status.
+ */
+import Page from '../layouts/Page.astro';
+import { dict } from '../i18n';
+import { DEMO_LIVE } from '../lib/demo';
+import Hero from './sections/Hero.astro';
+import Trace from './sections/Trace.astro';
+import Result from './sections/Result.astro';
+import Meaning from './sections/Meaning.astro';
+import Learn from './sections/Learn.astro';
+import Decide from './sections/Decide.astro';
+import Provenance from './sections/Provenance.astro';
+import Investigate from './sections/Investigate.astro';
+import Data from './sections/Data.astro';
+import Interfaces from './sections/Interfaces.astro';
+import Bubbles from './sections/Bubbles.astro';
+import Lifecycle from './sections/Lifecycle.astro';
+import Incidentius from './sections/Incidentius.astro';
+import Safety from './sections/Safety.astro';
+import Ecosystem from './sections/Ecosystem.astro';
+import Fit from './sections/Fit.astro';
+import Status from './sections/Status.astro';
+import Start from './sections/Start.astro';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale);
+const mode = DEMO_LIVE ? 'live' : 'preview';
+---
+
+<Page locale={locale} title={t.meta.title} description={t.meta.description[mode]} siteDescription={t.meta.siteDescription[mode]} bar>
+  <Fragment slot="head">
+    {/* The hero painting is a CSS background, so the browser cannot discover it early: preload the one this viewport uses. */}
+    <link rel="preload" as="image" href="/img/p-hero-dawn-1280.avif" type="image/avif" media="(max-width: 899px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/img/p-hero-dawn-1920.avif" type="image/avif" media="(min-width: 900px)" fetchpriority="high" />
+  </Fragment>
+  <Hero locale={locale} />
+  <Trace locale={locale} />
+  <Result locale={locale} />
+  <Meaning locale={locale} />
+  <Learn locale={locale} />
+  <Decide locale={locale} />
+  <Provenance locale={locale} />
+  <Investigate locale={locale} />
+  <Data locale={locale} />
+  <Interfaces locale={locale} />
+  <Bubbles locale={locale} />
+  <Lifecycle locale={locale} />
+  <Incidentius locale={locale} />
+  <Safety locale={locale} />
+  <Ecosystem locale={locale} />
+  <Fit locale={locale} />
+  <Status locale={locale} />
+  <Start locale={locale} />
+</Page>

@@ -1,0 +1,78 @@
+---
+import '../styles/art.css';
+import SiteLayout from '@datatug/site-kit/layouts/SiteLayout.astro';
+import { kitStrings } from '@datatug/site-kit/strings';
+import { DEFAULT_SCENARIO, askTarget } from '@datatug/site-kit/ask';
+import type { SiteMeta } from '@sneat/astro/config';
+import { i18n } from '../i18n/config';
+import { dict } from '../i18n';
+import { APP_URL, DEMO_LIVE, DEMO_MODE, INDEXABLE, PREVIEW_HREF } from '../lib/demo';
+import { repoFacts } from '../lib/repo';
+
+interface Props {
+  locale: string;
+  title: string;
+  description: string;
+  siteDescription: string;
+  noindex?: boolean;
+  /** No hreflang cluster (404 pages, single-language pages). */
+  localeIndependent?: boolean;
+  /** Show the persistent call-to-action bar (home only). */
+  bar?: boolean;
+}
+const { locale, title, description, siteDescription, noindex = false, localeIndependent = false, bar = false } = Astro.props;
+const ask = kitStrings(locale).ask;
+const mode = DEMO_LIVE ? ask.live : ask.preview;
+const facts = await repoFacts();
+const meta: SiteMeta = {
+  name: 'DataTug',
+  url: 'https://datatug.ai',
+  description: siteDescription,
+  gaMeasurementId: null,
+  favicon: '/favicon.svg',
+};
+const cta = askTarget({ live: DEMO_LIVE, appUrl: APP_URL, scenario: DEFAULT_SCENARIO, question: ask.scenarios[DEFAULT_SCENARIO].q, locale, previewHref: PREVIEW_HREF });
+const jsonld = [
+  {
+    '@type': 'SoftwareApplication',
+    name: 'DataTug',
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Web, macOS, Linux, Windows',
+    url: 'https://datatug.ai',
+    description: siteDescription,
+    license: 'https://www.apache.org/licenses/LICENSE-2.0',
+    offers: { '@type': 'Offer', price: '0' },
+  },
+];
+---
+
+<SiteLayout
+  site="ai"
+  i18n={i18n}
+  meta={meta}
+  locale={locale}
+  title={title}
+  description={description}
+  siteDescription={siteDescription}
+  appUrl={APP_URL}
+  stars={facts.stars}
+  noindex={noindex || !INDEXABLE}
+  localeIndependent={localeIndependent}
+  ogImage={`/og/${locale}.png`}
+  jsonld={jsonld}
+  bar={bar && cta.href ? { href: cta.href, label: mode.cta, hint: mode.bar } : undefined}
+>
+  <Fragment slot="head">
+    {/* Which build this is, for the tests and the post-deploy smoke: they read the mode from the output, not the environment. */}
+    <meta name="datatug:demo" content={DEMO_MODE} />
+    <meta property="og:image:alt" content={dict(locale).og.alt} />
+    <meta name="twitter:image:alt" content={dict(locale).og.alt} />
+    <slot name="head" />
+  </Fragment>
+  <slot />
+  <Fragment slot="scripts"><slot name="scripts" /></Fragment>
+</SiteLayout>
+
+<script>
+  import '../scripts/art';
+</script>

@@ -1,0 +1,122 @@
+---
+/** "One intelligence, many interfaces": a terminal and a browser window overlapping on a navy stage, sharing one session. */
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import UiFrame from '@datatug/site-kit/components/UiFrame.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import Note from '@datatug/site-kit/components/Note.astro';
+import { kitStrings, countryName } from '@datatug/site-kit/strings';
+import { DEFAULT_SCENARIO } from '@datatug/site-kit/ask';
+import { byPerMillion, perMillion } from '@datatug/site-kit/demo';
+import { dict } from '../../i18n';
+import { CHANNELS, MODELS } from '../../data/structure';
+import { SESSION } from '../../mock/concepts';
+import { DEMO_LIVE } from '../../lib/demo';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const n = dict(locale).interfaces;
+const question = kitStrings(locale).ask.scenarios[DEFAULT_SCENARIO].q;
+const top = byPerMillion().slice(0, 3);
+const max = perMillion(top[0]);
+---
+
+<Section id={n.id} immersive class="ifc">
+  <picture slot="art" class="ifc__art">
+    <source type="image/avif" srcset="/img/p-signals-800.avif 800w, /img/p-signals-1280.avif 1280w, /img/p-signals-1920.avif 1920w" sizes="(min-width: 1000px) 62vw, 100vw" />
+    <source type="image/webp" srcset="/img/p-signals-800.webp 800w, /img/p-signals-1280.webp 1280w, /img/p-signals-1920.webp 1920w" sizes="(min-width: 1000px) 62vw, 100vw" />
+    <img src="/img/p-signals-800.webp" alt="" aria-hidden="true" width="1672" height="941" loading="lazy" decoding="async" />
+  </picture>
+  <SectionHead id={n.id} title={n.title} accent={n.accent} lede={n.lede}>
+    <StatusPill feature="session-handoff" demoLive={DEMO_LIVE} named locale={locale} />
+  </SectionHead>
+
+  <div class="hand">
+    <UiFrame title={n.termTitle} badge={n.illustrative} class="hand__term">
+      <div class="term">
+        <p><span class="term__ps">$</span> {SESSION.prompt}</p>
+        <p class="term__session"><span class="term__dim">{n.term.session}</span> {SESSION.name} <span class="term__ok">● {n.term.synced}</span></p>
+        <p><span class="term__ps">›</span> {question}</p>
+        <p class="term__dim"><span class="term__ok">✓</span> {n.term.done}</p>
+        <p class="term__key"><kbd>{n.term.open.slice(0, 1)}</kbd>{n.term.open.slice(1)}</p>
+      </div>
+    </UiFrame>
+    <UiFrame title={n.webTitle} badge={n.illustrative} class="hand__web">
+      <div class="web">
+        <p class="web__chip"><span class="web__dot"></span>{n.web.session}: <span class="dt-mono">{SESSION.name}</span></p>
+        <p class="web__resumed">{n.web.resumed}</p>
+        <ul class="web__rows">{top.map((r) => <li><span>{countryName(locale, r)}</span><i style={`--w:${(perMillion(r) / max) * 100}%`}></i></li>)}</ul>
+        <p class="dt-small web__back">{n.web.back}</p>
+      </div>
+    </UiFrame>
+    <Note arrow="up-left" class="hand__note">{n.note}</Note>
+  </div>
+
+  <h3 class="dt-h3 chan__title">{n.channelsTitle}</h3>
+  <ul class="chan">
+    {CHANNELS.map((c) => <li class="dt-glass"><h4>{n.channels[c.id].name}</h4><p>{n.channels[c.id].text}</p><span class="chan__pills">{c.features.map((f) => <StatusPill feature={f} demoLive={DEMO_LIVE} named locale={locale} />)}</span></li>)}
+  </ul>
+
+  <div class="models">
+    <div>
+      <h3 class="dt-h2 models__title">{n.modelsTitle}</h3>
+      <p class="dt-lede">{n.modelsText}</p>
+    </div>
+    <ul>
+      {MODELS.map((m) => <li class="dt-glass"><h4>{n.models[m.id].name}</h4><p>{n.models[m.id].text}</p><span class="chan__pills">{m.features.map((f) => <StatusPill feature={f} demoLive={DEMO_LIVE} named locale={locale} />)}</span></li>)}
+    </ul>
+  </div>
+</Section>
+
+<style is:global>
+  .ifc { overflow: clip; }
+  /* the signals painting: top right, dissolving into the navy of the section */
+  .ifc__art { position: absolute; top: 0; right: 0; width: min(100%, 62rem); pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%), linear-gradient(180deg, #000 60%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 45%), linear-gradient(180deg, #000 60%, transparent 100%); mask-composite: intersect; opacity: 0.9; }
+  .ifc__art img { display: block; width: 100%; height: auto; }
+  @media (max-width: 999px) { .ifc { padding-top: 52vw; } .ifc__art { width: 100%; -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent 90%); mask-image: linear-gradient(180deg, #000 35%, transparent 90%); -webkit-mask-composite: source-over; mask-composite: add; } .ifc__art img { width: 135%; max-width: none; margin-inline-start: -35%; } }
+  .hand { position: relative; display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); margin-bottom: clamp(3rem, 6vw, 5.5rem); }
+  .hand__note { display: none; color: var(--color-sea); }
+  @media (min-width: 1000px) {
+    .hand { grid-template-columns: repeat(12, minmax(0, 1fr)); padding-block: 1rem 4rem; perspective: 2000px; }
+    .hand__term { grid-column: 1 / 8; grid-row: 1; transform: rotateY(9deg) rotateX(3deg) rotateZ(-1.5deg); transform-origin: left center; box-shadow: 0 50px 90px -30px #000, 0 0 80px -20px #3d86ff; }
+    .hand__web { grid-column: 6 / 13; grid-row: 1; margin-top: 6.5rem; z-index: 1; transform: rotateY(-8deg) rotateX(3deg) rotateZ(1.2deg); transform-origin: right center; box-shadow: 0 50px 90px -30px #000, 0 0 80px -20px #4fdcff; }
+    .hand__note { display: block; position: absolute; left: 30%; bottom: 0; }
+    .hand__term .term { padding-inline-end: 36%; min-height: 19rem; }
+  }
+  @media (min-width: 1000px) and (prefers-reduced-motion: reduce) { .hand__term, .hand__web { transform: none; } }
+  .hand__term { background: var(--dt-term-bg); border-color: var(--dt-term-border); }
+  .hand__term .dt-frame__bar { background: var(--dt-term-bar); border-color: var(--dt-term-border); }
+  .hand__term .dt-frame__title { color: var(--dt-term-fg); }
+  .hand__term .dt-frame__badge { color: var(--dt-term-dim); border-color: var(--dt-term-border); }
+  .term { padding: 1.3rem 1.3rem 1.6rem; font: 400 0.9rem/1.75 var(--font-mono); color: var(--dt-term-fg); min-height: 15rem; }
+  .term p { margin: 0; overflow-wrap: anywhere; }
+  .term__ps, .term__ok { color: var(--dt-term-green); }
+  .term__dim { color: var(--dt-term-dim); }
+  .term .term__session { margin: 0.6rem 0; padding: 0.35rem 0.7rem; border: 1px solid var(--dt-term-border); border-radius: 6px; }
+  .term .term__key { margin-top: 0.9rem; color: var(--dt-term-dim); }
+  .term kbd { display: inline-block; margin-inline-end: 0.5rem; padding: 0 0.4rem; border: 1px solid var(--dt-term-border); border-radius: 4px; color: var(--dt-term-amber); font-size: 0.85em; }
+  .web { padding: 1.3rem; display: grid; gap: 0.85rem; }
+  .web__chip { margin: 0; display: inline-flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-self: start; padding: 0.3rem 0.75rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); font: 600 0.82rem/1.3 var(--font-sans); }
+  .web__dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color-ok); box-shadow: 0 0 8px var(--color-ok); }
+  .web__resumed { margin: 0; font: 800 1.3rem/1.25 var(--font-display); letter-spacing: -0.03em; }
+  .web__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+  .web__rows li { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 0.75rem; align-items: center; font-size: 0.88rem; }
+  .web__rows i { display: block; height: 0.75rem; width: var(--w); border-radius: 4px; background: var(--dt-grad); }
+  .web__back { margin: 0; }
+
+  .chan__title { margin-bottom: 1.1rem; }
+  .chan { list-style: none; margin: 0 0 clamp(3rem, 6vw, 5rem); padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 700px) { .chan { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .chan { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .chan li, .models li { padding: 1.25rem 1.35rem; display: flex; flex-direction: column; gap: 0.4rem; border-radius: var(--radius); box-shadow: none; }
+  .chan h4, .models h4 { font: 800 1.12rem/1.3 var(--font-display); letter-spacing: -0.02em; margin: 0; }
+  .chan p, .models li p { margin: 0; color: var(--color-text-muted); font-size: 0.94rem; flex: 1; }
+  .chan__pills { display: grid; gap: 0.35rem; margin-top: 0.5rem; }
+  .chan__pills .dt-status { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.3rem 0.75rem; font-size: 0.86rem; padding-top: 0.45rem; border-top: 1px solid var(--color-border); }
+  .models { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  @media (min-width: 960px) { .models { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr); gap: 3.5rem; } }
+  .models__title { font-size: clamp(1.8rem, 1.2rem + 2.2vw, 2.9rem); }
+  .models .dt-lede { margin: 1rem 0 0; }
+  .models ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 700px) { .models ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

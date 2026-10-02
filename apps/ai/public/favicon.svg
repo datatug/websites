@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>.i{fill:#0e1d30}.a{fill:#0a7560;stroke:#0a7560}@media (prefers-color-scheme:dark){.i{fill:#e4ebf4}.a{fill:#3dd1a5;stroke:#3dd1a5}}</style>
+  <ellipse class="a" cx="14.5" cy="6.4" rx="3.6" ry="1.5" stroke="none"/>
+  <path class="i" d="M10.9 6.4v6.2c0 .83 1.61 1.5 3.6 1.5s3.6-.67 3.6-1.5V6.4c0 .83-1.61 1.5-3.6 1.5s-3.6-.67-3.6-1.5z"/>
+  <path class="i" opacity=".72" d="M7 14.5h14.2l1.6 3.1H7z"/>
+  <path class="i" d="M3.5 19h25l-3.6 7H7.1z"/>
+  <path class="a" fill="none" stroke-width="1.6" stroke-linecap="round" d="M2 29.2c2.1-1.7 4.1-1.7 6.2 0s4.1 1.7 6.2 0 4.1-1.7 6.2 0 4.1 1.7 6.2 0"/>
+</svg>

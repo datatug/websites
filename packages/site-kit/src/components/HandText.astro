@@ -1,0 +1,26 @@
+---
+/**
+ * A handwritten phrase drawn as an inline SVG of outlines made at build time
+ * (see ../handwriting.ts): no font file is shipped. It sizes itself in `em`, so
+ * it scales with the font-size of its parent exactly as the text it replaces
+ * would, and it paints in `currentColor`. The phrase is the SVG's accessible
+ * name (role="img"), so nothing is lost for assistive technology.
+ */
+import { handDrawing } from '../handwriting';
+
+interface Props {
+  text: string;
+  /** The line-height the text had (a CSS multiple); the drawing keeps the same box and baseline. */
+  lineHeight?: number;
+  class?: string;
+}
+const { text, lineHeight = 1.02, class: cls } = Astro.props;
+const h = handDrawing(text, lineHeight);
+const box = (n: number) => `${Math.round(n * 1000) / 1000}em`;
+---
+
+<svg class:list={['dt-hand', cls]} role="img" aria-label={text} width={box(h.width)} height={box(h.height)} viewBox={`0 0 ${Math.round(h.width * 1000)} ${Math.round(h.height * 1000)}`} fill="currentColor" focusable="false"><path d={h.d}></path></svg>
+
+<style is:global>
+  .dt-hand { display: block; max-width: none; overflow: visible; }
+</style>
