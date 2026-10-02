@@ -6,8 +6,9 @@ import Footer from '../components/Footer.astro';
 interface Props {
   title: string;
   description?: string;
+  noindex?: boolean;
 }
-const { title, description = 'Explore, share, and automate your data — for analysts, engineers, and AI agents. Curated queries, shared dashboards, structured tools, one shared knowledge base.' } = Astro.props;
+const { title, description = 'Explore, share, and automate your data — for analysts, engineers, and AI agents. Curated queries, shared dashboards, structured tools, one shared knowledge base.', noindex = false } = Astro.props;
 const fullTitle = title === 'DataTug' ? title : `${title} — DataTug`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
 const isLocalhost = Astro.url.hostname === 'localhost' || Astro.url.hostname === '127.0.0.1';
@@ -19,6 +20,7 @@ const isLocalhost = Astro.url.hostname === 'localhost' || Astro.url.hostname ===
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:title" content={fullTitle} />

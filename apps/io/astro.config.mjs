@@ -1,6 +1,24 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+
+// Design-direction previews under /directions/ are noindex. Starlight adds
+// @astrojs/sitemap itself and exposes no filter, so strip those URLs from the
+// generated sitemap files once the build has written them.
+/** @type {import('astro').AstroIntegration} */
+const hideDirectionsFromSitemap = {
+  name: 'hide-directions-from-sitemap',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      for (const file of (await readdir(dir)).filter((f) => /^sitemap-\d+\.xml$/.test(f))) {
+        const url = new URL(file, dir);
+        const xml = await readFile(url, 'utf8');
+        await writeFile(url, xml.replace(/<url><loc>[^<]*\/directions\/[^<]*<\/loc>.*?<\/url>/g, ''));
+      }
+    },
+  },
+};
 
 // https://astro.build/config
 export default defineConfig({
@@ -62,5 +80,6 @@ export default defineConfig({
       // Starlight serves content from src/content/docs/. We nest under
       // /docs/ so the plain Astro marketing pages own the rest of the site.
     }),
+    hideDirectionsFromSitemap,
   ],
 });

@@ -1,0 +1,125 @@
+/* Painted-illustration directions for the home page (IO-A, IO-B, IO-C) and the
+   Ask DataTug placement. Everything is scoped under .opt-* or its own block, so
+   the production home page (no .opt-* class) renders exactly as before. */
+
+/* ---- shared: decorative painted art ---- */
+/* Sources are painted on white paper; multiply lets the paper vanish on the
+   site's light backgrounds without shipping an alpha channel. A dark theme
+   would need cut-out (alpha) versions of every piece: see image-prompts.md. */
+.illo { display: block; pointer-events: none; user-select: none; mix-blend-mode: multiply; }
+.illo img { display: block; width: 100%; height: auto; }
+.illo.is-cut { mix-blend-mode: normal; }
+
+/* ---- shared: Ask DataTug placement ---- */
+.ask-section { background: #fff; padding: 46px 0 44px; border-bottom: 1px solid #eef3fa; }
+.ask-grid { display: grid; grid-template-columns: minmax(300px, .36fr) minmax(0, .64fr); gap: 38px; align-items: center; }
+.ask-copy { position: relative; }
+.ask-copy h2 { font-size: clamp(24px, 2.1vw, 36px); letter-spacing: -.05em; margin: 0 0 12px; }
+.ask-copy p { color: #3c5888; font-size: 15px; line-height: 1.6; margin: 0; max-width: 420px; }
+.ask-scribble { display: block; width: fit-content; margin: 18px 12px 0 auto; }
+.ask-composer { border: 1px solid #b7d1ff; border-radius: 12px; background: #fff; box-shadow: 0 0 0 5px #e9f3ff, 0 16px 34px #315c9b1f; padding: 22px 24px 18px; }
+.ask-label { margin: 0 0 8px; color: #345685; font-size: 12px; font-weight: 700; }
+.ask-question { margin: 0 0 16px; font-size: clamp(19px, 1.75vw, 26px); line-height: 1.25; letter-spacing: -.025em; font-weight: 700; color: var(--home-navy); max-width: 26em; }
+.ask-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ask-chips span { border: 1px solid #c5dbfb; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; color: #0d397e; }
+.ask-chips .on { border-color: #0d63e9; background: #edf5ff; }
+.ask-foot { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 18px; padding-top: 14px; border-top: 1px solid #e2ecf9; }
+.ask-foot small { color: #5b79a3; font-size: 12px; line-height: 1.4; }
+.ask-foot .home-button { flex: none; cursor: default; }
+
+/* ---- IO-A "Waterline" ---- */
+.opt-a .home-hero { position: relative; padding-bottom: 152px; }
+.opt-a .waterline { position: absolute; left: 0; right: 0; bottom: 0; height: 112px; overflow: hidden; }
+.opt-a .waterline img { height: 100%; object-fit: cover; object-position: center top; }
+.opt-a .hero-visual { z-index: 1; }
+.opt-a .tow-tug { position: absolute; right: calc(100% + 64px); top: calc(100% + 8px); width: 210px; }
+.opt-a .tow-line { position: absolute; right: calc(100% - 2px); top: calc(100% - 3px); width: 80px; height: 96px; overflow: visible; }
+.opt-a .tow-line path { fill: none; stroke: #1d3569; stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.opt-a .tow-cleat { position: absolute; left: -5px; bottom: -5px; width: 10px; height: 10px; border-radius: 50%; background: #1d3569; box-shadow: 0 0 0 3px #fff; }
+.opt-a .waterline-lighthouse { position: absolute; right: max(2.25rem, 5vw); bottom: 50px; width: 96px; }
+
+/* ---- IO-B "Spot illustrations" ---- */
+.opt-b .home-hero { padding-top: 104px; }
+.opt-b .hero-copy { position: relative; }
+.opt-b .spot-buoy { position: absolute; left: min(74%, 350px); top: -84px; width: 84px; }
+.opt-b .spot-containers { position: absolute; left: 26px; top: -98px; width: 230px; }
+.opt-b .app-window { position: relative; }
+.opt-b .feature-section { padding-top: 30px; }
+.opt-b .feature-spot { width: 96px; margin: 0 auto 4px; }
+.opt-b .ask-copy p { max-width: 300px; }
+.opt-b .spot-lighthouse { position: absolute; right: 0; bottom: -34px; width: 120px; }
+.opt-b .ask-scribble { margin: 18px auto 0 0; }
+
+/* ---- IO-C "Horizon" ---- */
+.opt-c .home-hero { position: relative; background: #fff; padding: 76px 0 150px; }
+.opt-c .horizon-wash { position: absolute; right: 0; bottom: 0; height: 100%; aspect-ratio: 3 / 2; max-width: 86%; mix-blend-mode: normal; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }
+.opt-c .horizon-wash img { height: 100%; object-fit: cover; object-position: right bottom; }
+.opt-c .hero-grid { position: relative; z-index: 1; }
+.opt-c .hero-visual { padding-right: 4%; }
+.opt-c .hero-scribble { right: calc(4% + 7px); }
+.opt-c .app-window { box-shadow: 0 36px 58px -28px #1b4f9a80, 0 10px 26px #315c9b24; }
+.opt-c .horizon-tug { position: absolute; z-index: 2; right: 13%; bottom: 34px; width: 150px; }
+@media (prefers-reduced-motion: no-preference) {
+  /* One moment only: the tug steams in to its mooring as the page loads. */
+  .opt-c .horizon-tug { animation: tug-arrive 7s cubic-bezier(.16, .7, .2, 1) both; }
+  .opt-c .horizon-tug img { animation: tug-bob 5.5s ease-in-out 7s infinite; }
+}
+@keyframes tug-arrive { from { transform: translateX(150px); opacity: 0; } 12% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes tug-bob { 0%, 100% { transform: none; } 50% { transform: translateY(2px) rotate(-.6deg); } }
+
+/* ---- preview switcher ---- */
+.direction-switcher { position: fixed; right: 14px; bottom: 14px; z-index: 60; display: flex; gap: 6px; font: 600 12px/1 system-ui, sans-serif; }
+.direction-switcher > div { display: flex; padding: 4px; border-radius: 999px; background: #102047; box-shadow: 0 8px 22px #10204755; }
+.direction-switcher a, .direction-switcher span { padding: 7px 11px; border-radius: 999px; color: #c9dbf7; text-decoration: none; white-space: nowrap; }
+.direction-switcher a:hover { color: #fff; }
+.direction-switcher a:focus-visible { outline: 2px solid #7db4ff; outline-offset: 1px; }
+.direction-switcher a[aria-current] { background: #fff; color: #102047; }
+.direction-switcher span { color: #fff; }
+
+@media (max-width: 1180px) {
+  .ask-grid { grid-template-columns: minmax(290px, .36fr) minmax(0, .64fr); gap: 25px; }
+  .opt-a .tow-tug { width: 180px; right: calc(100% + 54px); }
+  .opt-a .tow-line { width: 68px; height: 84px; }
+  .opt-b .spot-buoy { left: min(76%, 290px); width: 72px; top: -76px; }
+}
+@media (max-width: 880px) {
+  .ask-grid { grid-template-columns: 1fr; }
+  .ask-scribble { display: none; }
+  .opt-a .home-hero { padding-bottom: 150px; }
+  .opt-a .tow-tug { right: auto; left: 10px; top: calc(100% + 6px); width: 150px; }
+  .opt-a .tow-line { right: auto; left: 142px; width: 64px; height: 70px; }
+  .opt-a .tow-cleat { left: 201px; }
+  .opt-a .waterline { height: 96px; }
+  .opt-a .waterline-lighthouse { width: 72px; bottom: 46px; right: 1.5rem; }
+  .opt-b .home-hero { padding-top: 52px; }
+  .opt-b .spot-buoy { left: auto; right: 4%; top: -10px; width: 84px; }
+  .opt-b .spot-containers { top: -96px; left: auto; right: 150px; }
+  .opt-b .hero-visual { margin-top: 104px; }
+  .opt-b .spot-lighthouse { right: 4%; bottom: -14px; width: 96px; }
+  .opt-c .home-hero { padding-top: 52px; }
+  .opt-c .horizon-wash { height: auto; width: 100%; max-width: none; -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%); mask-image: linear-gradient(180deg, transparent, #000 30%); }
+  .opt-c .hero-visual { padding-right: 0; }
+}
+@media (max-width: 600px) {
+  .ask-section { padding: 30px 0 32px; }
+  .ask-composer { padding: 16px 16px 14px; }
+  .ask-foot { flex-direction: column; align-items: stretch; }
+  .opt-a .home-hero { padding-bottom: 118px; }
+  .opt-a .hero-visual { overflow: visible; }
+  .opt-a .tow-tug { left: 0; top: calc(100% + 4px); width: 110px; }
+  .opt-a .tow-line { left: 102px; width: 44px; height: 50px; }
+  .opt-a .tow-cleat { left: 141px; width: 8px; height: 8px; bottom: -4px; }
+  .opt-a .waterline { height: 70px; }
+  .opt-a .waterline-lighthouse { width: 56px; bottom: 34px; right: 1rem; }
+  .opt-b .home-hero { padding-top: 46px; }
+  .opt-b .spot-buoy { right: 3%; top: -36px; width: 50px; }
+  .opt-b .spot-containers { display: none; }
+  .opt-b .hero-visual { margin-top: 25px; }
+  .opt-b .feature-spot { width: 72px; }
+  .opt-b .ask-copy p { max-width: 68%; }
+  .opt-b .spot-lighthouse { right: 0; bottom: -10px; width: 88px; }
+  .opt-c .home-hero { padding-top: 32px; padding-bottom: 104px; }
+  .opt-c .horizon-tug { right: 9%; bottom: 22px; width: 110px; }
+  .direction-switcher { right: 8px; bottom: 8px; font-size: 11px; }
+  .direction-switcher a, .direction-switcher span { padding: 6px 8px; }
+}

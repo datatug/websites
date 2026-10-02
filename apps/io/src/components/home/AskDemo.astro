@@ -1,0 +1,25 @@
+---
+// Static stand-in that shows where the AI live demo sits on the datatug.io home.
+// The real composer is the shared site-kit component built for datatug.ai; this
+// file only reserves its place and shows it in datatug.io's light look.
+import Illo from './Illo.astro';
+interface Props { lighthouse?: boolean }
+const { lighthouse = false } = Astro.props;
+const chips = ['Sales per capita', 'Jazz listeners', 'How things connect'];
+---
+<section class="ask-section" id="ask">
+  <div class="home-wrap ask-grid">
+    <div class="ask-copy">
+      <h2>Ask it in plain words.</h2>
+      <p>Type a question about the Chinook music store. DataTug plans the query, runs it across sources and shows the evidence behind the answer.</p>
+      <span class="scribble ask-scribble" aria-hidden="true">Pick one, or type your own ↝</span>
+      {lighthouse && <Illo name="lighthouse" class="spot-lighthouse" w={120} h={120} widths={[96, 120, 192, 240]} sizes="120px" />}
+    </div>
+    <div class="ask-composer">
+      <p class="ask-label">Ask about the Chinook music store</p>
+      <p class="ask-question">Which countries buy the most music relative to their population?</p>
+      <div class="ask-chips">{chips.map((chip, i) => <span class={i === 0 ? 'on' : ''}>{chip}</span>)}</div>
+      <div class="ask-foot"><small>Placement preview. The live composer shared with datatug.ai goes here.</small><span class="home-button primary">Ask DataTug <span aria-hidden="true">→</span></span></div>
+    </div>
+  </div>
+</section>

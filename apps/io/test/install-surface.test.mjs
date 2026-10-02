@@ -8,7 +8,9 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (...parts) => readFileSync(join(root, ...parts), 'utf8');
 
 test('homepage and install page expose the canonical agent and installer paths', () => {
-  const home = read('src', 'pages', 'index.astro');
+  // The home page markup lives in a component shared with the /directions/ previews.
+  assert.match(read('src', 'pages', 'index.astro'), /<HomePage \/>/);
+  const home = read('src', 'components', 'home', 'HomePage.astro');
   const component = read('src', 'components', 'CliInstall.astro');
   const installPage = read('src', 'pages', 'install.astro');
 

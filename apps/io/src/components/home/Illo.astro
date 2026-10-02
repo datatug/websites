@@ -1,0 +1,23 @@
+---
+// A decorative painted illustration: empty alt, hidden from assistive tech,
+// intrinsic width/height reserved so nothing shifts, AVIF with WebP fallback.
+// Files are produced by scripts/optimise-illustrations.mjs into public/illustrations/.
+interface Props {
+  name: string;
+  w: number;
+  h: number;
+  class?: string;
+  /** Pixel widths that exist on disk. Defaults to 1x and 2x of `w`. */
+  widths?: number[];
+  sizes?: string;
+  /** Above the fold: decode eagerly. Everything else is lazy. */
+  eager?: boolean;
+}
+const { name, w, h, class: className, widths = [w, w * 2], sizes = w + 'px', eager = false } = Astro.props;
+const srcset = (ext: string) => widths.map((x) => `/illustrations/${name}-${x}.${ext} ${x}w`).join(', ');
+---
+<picture class:list={['illo', className]} aria-hidden="true">
+  <source type="image/avif" srcset={srcset('avif')} sizes={sizes} />
+  <source type="image/webp" srcset={srcset('webp')} sizes={sizes} />
+  <img src={`/illustrations/${name}-${widths[0]}.webp`} alt="" width={w} height={h} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+</picture>
