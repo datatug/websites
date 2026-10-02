@@ -50,6 +50,11 @@ export const FEATURES = {
   'embed-elements': f('available', 'interfaces'),
   'skills-plugin': f('available', 'interfaces'),
   'mcp-server': f('planned', 'interfaces'),
+  // AI help where you build: no code at origin/main of datatug-apps (the query builder has no AI; its join list is
+  // foreign-key based and unfinished) or datatug-cli. Specs only (review of 2026-10-02): datatug-cli
+  // spec/features/serve-brokered-query-builder (Approved), datatug/ai-plugin spec/features/query-builder.
+  'query-builder-ai': f('planned', 'interfaces'),
+  'schema-discovery-ai': f('planned', 'interfaces'),
   // ai + investigation
   'dtql-joins': f('available', 'ai'),
   'browser-cross-source': f('in-development', 'ai', 'available'),

@@ -250,6 +250,22 @@ test('honest statuses for what the page prototypes (without the live demo)', asy
   assert.equal(FEATURES['meaninggraph-integration'].status, 'planned');
 });
 
+test('the three ways to use DataTug with AI: statuses checked against the code (review of 2026-10-02)', async () => {
+  const { FEATURES, statusOf } = await import('../src/features.ts');
+  // inside your own agent: the CLI and its skills plugin ship; the MCP server and the MCP app (UIBubbles) have no code yet
+  assert.equal(FEATURES['skills-plugin'].status, 'available');
+  assert.equal(FEATURES['mcp-server'].status, 'planned');
+  assert.equal(FEATURES['uibubbles-runtime'].status, 'planned');
+  // DataTug AI chat: `datatug chat`, the browser chat and the terminal-to-web session
+  for (const id of ['cli-chat', 'browser-chat-byok', 'session-handoff']) assert.equal(FEATURES[id].status, 'available', id);
+  // AI help where you build: the query builder and schema discovery have no AI assistant in the code, so they stay planned in both modes
+  for (const id of ['query-builder-ai', 'schema-discovery-ai']) {
+    assert.equal(FEATURES[id].status, 'planned', id);
+    assert.equal(statusOf(id, true), 'planned', id);
+    assert.equal('whenDemoLive' in FEATURES[id], false, id);
+  }
+});
+
 test('the live demo is ONE switch: it moves the demo and what it delivers, and nothing else', async () => {
   const { FEATURE_IDS, DEMO_FEATURE_IDS, statusOf, featuresWithStatus, STATUSES } = await import('../src/features.ts');
   // what the demo delivers is Available when it is live (founder ruling); the three that depend on it:
