@@ -29,7 +29,7 @@ const target = askTarget({ live: DEMO_LIVE, appUrl: APP_URL, scenario: DEFAULT_S
 ---
 
 <section id={s.id} aria-labelledby={`${s.id}-title`} class="start">
-  <div class="start__art" aria-hidden="true"></div>
+  <div class="start__art" data-art aria-hidden="true"></div>
   <div class="dt-container start__inner" data-bar-hide>
     <div class="start__lead">
       <h2 class="dt-h2" id={`${s.id}-title`}>{s.title} <span class="dt-grad-text">{s.accent}</span></h2>

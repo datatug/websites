@@ -117,9 +117,19 @@ if (root) {
   }
 
   // The follow-up observations link to the rows they rest on.
-  const obs = [...document.querySelectorAll<HTMLButtonElement>('[data-obs-rows]')];
+  const obs = [...document.querySelectorAll<HTMLElement>('[data-obs-rows]')];
   const rowsOf = (b: HTMLElement) => (b.dataset.obsRows ?? '').split(',').filter(Boolean);
   obs.forEach((b) => {
+    // server-rendered as inert blocks; here they become toggle buttons
+    b.setAttribute('role', 'button');
+    b.tabIndex = 0;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        b.click();
+      }
+    });
     b.addEventListener('mouseenter', () => setLinked(rowsOf(b)));
     b.addEventListener('focus', () => setLinked(rowsOf(b)));
     b.addEventListener('mouseleave', () => setLinked([]));

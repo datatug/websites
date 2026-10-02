@@ -13,7 +13,7 @@ const link = ECOSYSTEM.find((e) => e.id === 'incidentius')!;
 ---
 
 <Section id={x.id} immersive class="inc-s">
-  <div slot="art" class="inc__art" aria-hidden="true"></div>
+  <div slot="art" class="inc__art" data-art aria-hidden="true"></div>
   <div class="inc">
     <div class="inc__lead">
       <h2 class="dt-h2 inc__title" id={`${x.id}-title`}>{x.title} <span class="inc__accent">{x.accent}</span></h2>

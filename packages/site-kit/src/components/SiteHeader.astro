@@ -96,6 +96,10 @@ const multi = !!i18n && i18n.langs.length > 1;
   .dt-mobile-menu a { padding: 0.8rem 0.4rem; color: var(--color-text); text-decoration: none; font: 600 1rem/1 var(--font-sans); border-bottom: 1px solid var(--color-border); }
   .dt-mobile-menu a[aria-current='page'] { color: var(--color-accent); }
   .dt-header .lang { --lang-fg: var(--color-text); }
+  /* Without JavaScript the language menu's trigger would be a button that does nothing: show the languages as plain links instead. */
+  html:not(.js) .dt-header .lang-trigger { display: none; }
+  html:not(.js) .dt-header .lang .lang-menu { position: static; display: flex; gap: 0.25rem; min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none; opacity: 1; visibility: visible; transform: none; }
+  html:not(.js) .dt-header .lang .lang-item { padding: 0.4rem 0.7rem; border: 1px solid var(--color-border); font-size: 0.85rem; }
   @media (min-width: 900px) {
     .dt-doors { display: flex; }
     .dt-menu-btn, .dt-mobile-menu { display: none !important; }

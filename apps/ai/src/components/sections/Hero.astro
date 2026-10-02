@@ -10,6 +10,7 @@
  */
 import AskComposer from '@datatug/site-kit/components/AskComposer.astro';
 import Note from '@datatug/site-kit/components/Note.astro';
+import HandText from '@datatug/site-kit/components/HandText.astro';
 import { HERO_RUN, RUN_SECONDS } from '@datatug/site-kit/demo';
 import { dict } from '../../i18n';
 import { APP_URL, DEMO_LIVE, PREVIEW_HREF } from '../../lib/demo';
@@ -47,9 +48,9 @@ const stats = [
       </div>
       <div class="hero__ask" data-bar-hide>
         {/* The phrase and its arrow are separate, so the phrase can shift on narrow screens while the arrow keeps its aim. */}
-        <p class="dt-note hero__note" aria-hidden="true">
-          <span class="hero__note-text">{h.noteAsk}</span>
-          <svg class="hero__note-arrow" width="44" height="32" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M40 3C26 5 14 13 7 28M7 28l9-4M7 28L4 18"></path></svg>
+        <p class="dt-note hero__note">
+          <span class="hero__note-text"><HandText text={h.noteAsk} /></span>
+          <svg class="hero__note-arrow" width="44" height="32" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M40 3C26 5 14 13 7 28M7 28l9-4M7 28L4 18"></path></svg>
         </p>
         <AskComposer appUrl={APP_URL} live={DEMO_LIVE} previewHref={PREVIEW_HREF} locale={locale} answer={false} />
       </div>
@@ -120,18 +121,16 @@ const stats = [
     .hero__ask { max-width: var(--hero-ask-w); margin-top: 5.8rem; }
     .hero__lede { max-width: min(34rem, var(--hero-ask-w)); }
     /*
-     * "Ask in plain words". The arrow is pinned to the composer: its tip lands on the top edge just left of
-     * the top-right corner, at every width. The phrase sits above the arrow's tail: centred on it when there
-     * is room (its right half then reaches past the composer, into the gap kept clear of the ship), and
-     * shifted left on narrower screens.
+     * "Ask in plain words". The arrow is pinned to the composer: its tip lands on the top edge above the label
+     * (the tabs occupy the top right of the box, so the tip stays well clear of them), at every width and in every
+     * language. The phrase is centred on the arrow's tail, in the clear space between the lede and the composer.
      */
     .hero__note { display: block; position: absolute; inset: auto 0 100% 0; height: 0; transform: none; }
-    .hero__note-arrow { position: absolute; right: 0.5rem; bottom: 0.15rem; }
-    .hero__note-text { position: absolute; right: 0.9rem; bottom: 2.1rem; transform: translateX(var(--note-shift, 12%)) rotate(-4deg); transform-origin: center bottom; }
+    .hero__note-arrow { position: absolute; left: 5.5rem; bottom: 0.15rem; }
+    .hero__note-text { position: absolute; left: calc(5.5rem + 36px); bottom: 2.1rem; transform: translateX(-50%) rotate(-4deg); transform-origin: center bottom; }
   }
   @media (min-width: 1280px) {
     .hero { --hero-gap: 9.5rem; }
-    .hero__note-text { --note-shift: 50%; }
   }
   :root[data-theme='dark'] .hero__note { color: var(--color-sea); }
 

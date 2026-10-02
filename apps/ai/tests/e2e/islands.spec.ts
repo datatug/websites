@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { failOnConsoleErrors, openGrid, overflowX } from './helpers';
+import { LIVE, failOnConsoleErrors, openGrid, overflowX } from './helpers';
 
 test('trace: every step shows whether it happened in the real run or is target behaviour, without expanding', async ({ page }) => {
   await page.goto('/');
@@ -15,7 +15,7 @@ test('trace: every step shows whether it happened in the real run or is target b
   }
   await expect(page.locator('#trace .trace__real')).toContainText('412');
   await expect(page.locator('#trace .trace__real')).toContainText('datatug query run sales/chinook-sales-per-capita');
-  await expect(page.locator('#trace .trace__target [data-status]').first()).toHaveAttribute('data-status', 'in-development');
+  await expect(page.locator('#trace .trace__target [data-status]').first()).toHaveAttribute('data-status', LIVE ? 'available' : 'in-development');
 });
 
 test('trace: expand all, collapse all, and a single step by keyboard', async ({ page }) => {

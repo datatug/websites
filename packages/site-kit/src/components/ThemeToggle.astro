@@ -32,6 +32,8 @@ const s = kitStrings(Astro.props.locale ?? Astro.currentLocale).chrome;
     transition: background 0.18s var(--ease), color 0.18s var(--ease), border-color 0.18s var(--ease);
   }
   .dt-theme-toggle:hover { background: var(--color-soft); color: var(--color-text); border-color: var(--color-border-strong); }
+  /* without JavaScript the toggle can do nothing, so it is not shown (html.js is set by ThemeScript) */
+  html:not(.js) .dt-theme-toggle { display: none; }
   .dt-theme-toggle .sun { display: none; }
   :root[data-theme='dark'] .dt-theme-toggle .sun { display: block; }
   :root[data-theme='dark'] .dt-theme-toggle .moon { display: none; }

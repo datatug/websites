@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { failOnConsoleErrors, openGrid } from './helpers';
+import { LIVE, failOnConsoleErrors, openGrid } from './helpers';
 
 test('theme: light on a first visit even when the OS prefers dark; the toggle switches and the choice persists', async ({ browser }) => {
   const ctx = await browser.newContext({ colorScheme: 'dark' });
@@ -49,7 +49,7 @@ test('status labels agree with the registry everywhere on the page', async ({ pa
   const pills = await page.locator('[data-feature][data-status]').evaluateAll((els) => els.map((e) => [(e as HTMLElement).dataset.feature!, (e as HTMLElement).dataset.status!]));
   expect(pills.length).toBeGreaterThan(25);
   for (const [feature, status] of pills) expect(status, feature).toBe(ledger[feature]);
-  expect(ledger['investigation-trace']).toBe('in-development');
+  expect(ledger['investigation-trace']).toBe(LIVE ? 'available' : 'in-development');
   expect(ledger['jev-decisions']).toBe('planned');
   expect(ledger['meaninggraph-integration']).toBe('planned');
 });
@@ -96,10 +96,56 @@ test.describe('edge (the built site behind Workers Assets, via wrangler dev)', (
     expect(violations).toEqual([]);
   });
 
-  test('prototypes are not part of a production build', async ({ request }) => {
-    for (const p of ['/directions/h2/', '/img/hero-dawn-1920.webp']) expect((await request.get(p)).status(), p).toBe(404);
+  test('example pages and photoreal artwork are not part of a production build', async ({ request }) => {
+    test.skip(process.env.PREVIEW_ROUTES === '1', 'this run builds the example pages on purpose');
+    for (const p of ['/kit/ask-io/', '/directions/h2/', '/img/hero-dawn-1920.webp']) expect((await request.get(p)).status(), p).toBe(404);
     for (const p of ['/sitemap-index.xml', '/robots.txt', '/favicon.svg', '/og/en.png', '/og/ru.png', '/img/p-hero-dawn-1920.avif']) expect((await request.get(p)).status(), p).toBe(200);
   });
+});
+
+test('without JavaScript there are no dead controls: nothing visible is a button that does nothing', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  for (const path of ['/', '/ru/']) {
+    await page.goto(path);
+    const dead = await page.evaluate(() => {
+      const visible = (e: Element) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+      return [...document.querySelectorAll('button, [role="button"], [aria-pressed], input[type="radio"]')]
+        // a submit button works (it submits the form); everything else needs a script
+        .filter((e) => !(e instanceof HTMLButtonElement && e.type === 'submit') && visible(e))
+        .map((e) => `${e.tagName.toLowerCase()}.${(e as HTMLElement).className}`);
+    });
+    expect(dead, `${path}: visible controls that need JavaScript`).toEqual([]);
+    // the language switcher is plain links, and the theme toggle is gone
+    await expect(page.locator('.dt-header .lang-menu a')).toHaveCount(2);
+    for (const a of await page.locator('.dt-header .lang-menu a').all()) await expect(a).toBeVisible();
+    await expect(page.locator('[data-theme-toggle]').first()).toBeHidden();
+  }
+  await ctx.close();
+});
+
+test('the demo is described consistently: one status for the demo and what it delivers, everywhere, in this build mode', async ({ page }) => {
+  await page.goto('/');
+  const status = async (feature: string) => await page.locator(`[data-feature="${feature}"][data-status]`).evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.status));
+  const listed = (feature: string) => page.locator(`#status [data-status-group] li[data-feature="${feature}"]`).evaluate((li) => (li.closest('[data-status-group]') as HTMLElement).dataset.statusGroup);
+  const expected = LIVE ? 'available' : 'in-development';
+  for (const f of ['anonymous-web-demo', 'browser-cross-source', 'investigation-trace']) {
+    expect(await listed(f), `${f} in the status list`).toBe(expected);
+    for (const s of await status(f)) expect(s, `a pill for ${f}`).toBe(expected);
+  }
+  // the Start section's journey: the Ask step carries the demo's status, and its text agrees with it
+  const ask = page.locator('#start li').filter({ has: page.locator('[data-feature="anonymous-web-demo"]') });
+  await expect(ask.locator('[data-status]')).toHaveAttribute('data-status', expected);
+  if (LIVE) await expect(ask).not.toContainText(/development|planned|soon|preview/i);
+  else await expect(ask).toContainText(/Soon/);
+  // what stays ahead stays ahead in both modes
+  for (const f of ['meaninggraph-integration', 'jev-decisions', 'uibubbles-runtime']) expect(await listed(f)).toBe('planned');
+  expect(await listed('meaning-learning-loop')).toBe('exploring');
+  expect(await listed('clone-demo')).toBe('planned');
+  // the lede: the CLI qualifier only in the fallback
+  const lede = await page.locator('.hero__lede').innerText();
+  if (LIVE) expect(lede).toContain('Answers across sources, with their evidence, work today.');
+  else expect(lede).toContain('Answers across sources work today in the CLI.');
 });
 
 test('the persistent bar appears after the hero, can be dismissed and stays dismissed', async ({ page }) => {

@@ -1,17 +1,20 @@
 ---
 /**
  * The handwritten note: datatug.io's friendly annotation device. It points at a
- * product visual with a hand-drawn arrow. Decorative support only: the same fact
- * must also be stated in ordinary text nearby, and the note is hidden from
- * assistive tech unless `speak` is set.
+ * product visual with a hand-drawn arrow. The phrase is drawn as an SVG of
+ * outlines at build time (HandText), so no handwriting font ships; it keeps its
+ * text as the SVG's accessible name. The arrow is decoration.
  */
+import HandText from './HandText.astro';
+
 interface Props {
   /** Arrow direction relative to the text. */
   arrow?: 'down-right' | 'down-left' | 'up-left' | 'up-right' | 'none';
   class?: string;
-  speak?: boolean;
 }
-const { arrow = 'down-right', class: cls, speak = false } = Astro.props;
+const { arrow = 'down-right', class: cls } = Astro.props;
+// the note's text is the slot's plain text (notes are short phrases from the dictionaries)
+const text = (await Astro.slots.render('default')).replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
 const PATHS: Record<string, string> = {
   'down-right': 'M3 3c14 2 26 10 33 25M36 28l-9-4M36 28l3-10',
   'down-left': 'M40 3C26 5 14 13 7 28M7 28l9-4M7 28L4 18',
@@ -21,10 +24,10 @@ const PATHS: Record<string, string> = {
 const before = arrow.startsWith('up');
 ---
 
-<p class:list={['dt-note', `dt-note--${arrow}`, cls]} aria-hidden={speak ? undefined : 'true'}>
-  {before && arrow !== 'none' && <svg width="44" height="32" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={PATHS[arrow]}></path></svg>}
-  <span><slot /></span>
-  {!before && arrow !== 'none' && <svg width="44" height="32" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={PATHS[arrow]}></path></svg>}
+<p class:list={['dt-note', `dt-note--${arrow}`, cls]}>
+  {before && arrow !== 'none' && <svg width="44" height="32" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={PATHS[arrow]}></path></svg>}
+  <span><HandText text={text} /></span>
+  {!before && arrow !== 'none' && <svg width="44" height="32" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={PATHS[arrow]}></path></svg>}
 </p>
 
 <style is:global>

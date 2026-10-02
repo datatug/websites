@@ -22,7 +22,7 @@ const k = kitStrings(locale);
   <ul class="eco">
     {
       ECOSYSTEM.map((p) => (
-        <li class:list={['eco__item', `eco__item--${p.id}`, p.id === 'datatug' && 'dt-immersive']}>
+        <li class:list={['eco__item', `eco__item--${p.id}`, p.id === 'datatug' && 'dt-immersive']} data-art={p.id === 'datatug' ? '' : undefined}>
           {p.id === 'datatug' && <LogoMark size={64} />}
           <p class="eco__job">{k.ecosystem[p.id].job}</p>
           <h3>{p.name}</h3>

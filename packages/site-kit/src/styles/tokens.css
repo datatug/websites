@@ -69,11 +69,11 @@
   --dt-ask-glow: 0 34px 70px -30px rgba(8, 60, 190, 0.7), 0 0 0 5px rgba(8, 101, 233, 0.09);
 
   /* type */
-  --font-display: 'Manrope Variable', 'Manrope', Verdana, Geneva, system-ui, sans-serif;
-  --font-sans: 'Onest Variable', 'Onest', Verdana, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* One web font (Manrope 800, headlines only, see fonts.css); everything else is the system's own. */
+  --font-display: 'Manrope', 'Manrope Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-body: var(--font-sans);
-  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-hand: 'Caveat Variable', 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
   /* geometry */
   --radius: 18px;

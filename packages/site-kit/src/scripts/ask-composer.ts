@@ -1,7 +1,8 @@
 /**
  * "Ask DataTug" composer runtime: progressive enhancement over the server
- * markup. Chips fill the question and switch the answer preview; editing the
- * text away from a curated question switches the scenario to "custom"; Enter
+ * markup. The scenario tabs (a native radio group) fill the question and switch
+ * the answer preview; editing the text away from a curated question switches the
+ * scenario to "custom" and deselects every tab, without moving focus; Enter
  * submits (Shift+Enter inserts a newline); an empty question is refused with a
  * message rather than sent.
  *
@@ -22,7 +23,11 @@ function setup(root: HTMLElement) {
   const cta = root.querySelector<HTMLElement>('[data-ask-cta]')!;
   const error = root.querySelector<HTMLElement>('[data-ask-error]')!;
   const answer = root.querySelector<HTMLElement>('[data-ask-answer]');
-  const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-scenario]')];
+  const chips = [...root.querySelectorAll<HTMLInputElement>('input[data-scenario]')];
+  // The radios are server-rendered without a name (so a no-JavaScript submit never carries them); naming the group
+  // here gives the native behaviour: one tab stop, arrow keys move and select.
+  const group = `ask-${Math.random().toString(36).slice(2, 8)}`;
+  chips.forEach((c) => (c.name = group));
   const panels = answer ? [...answer.querySelectorAll<HTMLElement>('[data-panel]')] : [];
   const questions = Object.fromEntries(chips.map((c) => [c.dataset.scenario!, c.dataset.q ?? '']));
 
@@ -33,7 +38,8 @@ function setup(root: HTMLElement) {
     root.dataset.scenario = scenario;
     const t = target();
     if (live) cta.dataset.href = t.href ?? '';
-    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.scenario === scenario)));
+    // a custom question matches no tab: all are deselected (the checked state follows the scenario, never the other way round)
+    chips.forEach((c) => (c.checked = c.dataset.scenario === scenario));
     const active = chips.find((c) => c.dataset.scenario === scenario);
     if (active && answer) {
       answer.dataset.active = scenario;
@@ -77,7 +83,8 @@ function setup(root: HTMLElement) {
   };
 
   chips.forEach((chip) =>
-    chip.addEventListener('click', () => {
+    chip.addEventListener('change', () => {
+      if (!chip.checked) return;
       scenario = chip.dataset.scenario!;
       input.value = chip.dataset.q ?? '';
       grow();

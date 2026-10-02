@@ -2,7 +2,9 @@
 /**
  * "Give AI meaning, not just schema": an immersive navy section over the painted
  * night harbour. The inspector follows one real value across the three sources;
- * the Geo.Country node is a concept and says so.
+ * the Geo.Country node is a concept and says so. The nodes are <div>s, not <button>s:
+ * without JavaScript they do nothing, so they must not look or announce themselves as
+ * controls; scripts/meaning.ts makes them buttons (role, focus, aria-pressed).
  */
 import Section from '@datatug/site-kit/components/Section.astro';
 import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
@@ -39,7 +41,7 @@ const ev = (c: CountryMeaning, n: MeaningNodeId) => {
 ---
 
 <Section id={m.id} immersive class="meaning">
-  <div slot="art" class="meaning__art" aria-hidden="true"></div>
+  <div slot="art" class="meaning__art" data-art aria-hidden="true"></div>
   <SectionHead id={m.id} title={m.title} accent={m.accent} lede={m.lede}>
     <StatusPill feature="meaninggraph-integration" demoLive={DEMO_LIVE} named locale={locale} />
   </SectionHead>
@@ -66,12 +68,12 @@ const ev = (c: CountryMeaning, n: MeaningNodeId) => {
               {([['source'], ['meaning'], ['alias', 'iso'], ['worldbank']] as MeaningNodeId[][]).map((col) => (
                 <div class:list={['mg__col', col.length > 1 && 'mg__col--codes']}>
                   {col.map((n) => (
-                    <button type="button" class:list={['mg__node', n === 'meaning' && 'mg__node--meaning']} data-node={n} aria-pressed={n === DEFAULT_NODE ? 'true' : 'false'}>
+                    <div class:list={['mg__node', n === 'meaning' && 'mg__node--meaning']} data-node={n} data-default={n === DEFAULT_NODE ? 'true' : undefined}>
                       <span class="mg__kind">{m.nodes[n].kind}{CONCEPT_NODES.includes(n) && <em>{m.conceptTag}</em>}</span>
                       <span class="mg__val">{valueOf(c, n)}</span>
                       <span class="mg__sub">{subOf(c, n)}</span>
                       <span class="mg__prov">{provenanceOf(n, c).map((p) => <ProvenanceBadge id={p} named={false} locale={locale} size={13} />)}</span>
-                    </button>
+                    </div>
                   ))}
                 </div>
               ))}
@@ -115,7 +117,10 @@ const ev = (c: CountryMeaning, n: MeaningNodeId) => {
   .mg__edges { display: none; }
   .mg__node { display: grid; gap: 0.2rem; width: 100%; text-align: left; padding: 0.8rem 1rem 0.7rem; background: var(--dt-node-bg); color: var(--color-text); border: 1px solid var(--dt-node-border); border-radius: 14px; cursor: pointer; font: inherit; box-shadow: 0 0 30px -12px var(--color-accent); transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease); }
   html:not(.js) .mg__node { cursor: default; }
-  .mg__node:hover { border-color: var(--color-accent); }
+  html.js .mg__node { cursor: pointer; }
+  html.js .mg__node:hover { border-color: var(--color-accent); }
+  /* the selected node: aria-pressed with JavaScript; the default node shows as selected without it */
+  html:not(.js) .mg__node[data-default='true'],
   .mg__node[aria-pressed='true'] { border-color: var(--color-sea); box-shadow: 0 0 0 1px var(--color-sea), 0 0 40px -8px var(--color-sea); }
   .mg__node--meaning { background: linear-gradient(140deg, rgba(8, 101, 233, 0.75), rgba(10, 30, 82, 0.9)); border-style: dashed; }
   .mg__kind { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; align-items: center; font: 600 0.72rem/1.3 var(--font-sans); color: var(--color-text-muted); }
@@ -129,7 +134,7 @@ const ev = (c: CountryMeaning, n: MeaningNodeId) => {
     .mg__edges { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 0; }
   }
   .mg__edge { fill: none; stroke: var(--dt-edge); stroke-width: 1.5; stroke-dasharray: 4 5; transition: stroke 0.2s var(--ease); }
-  .mg__edge[data-active='true'] { stroke: var(--color-sea); stroke-width: 2; filter: drop-shadow(0 0 5px var(--color-sea)); animation: mg-dash 1.4s linear infinite; }
+  .mg__edge[data-active='true'] { stroke: var(--color-sea); stroke-width: 2; filter: drop-shadow(0 0 5px var(--color-sea)); animation: mg-dash 1.4s linear 3; }
   @keyframes mg-dash { to { stroke-dashoffset: -18; } }
   .mg__edge-label { font: 600 11px var(--font-sans); fill: var(--color-text-muted); paint-order: stroke; stroke: var(--color-surface); stroke-width: 5px; stroke-linejoin: round; text-anchor: middle; }
   .mg__evidence { margin-top: 1.75rem; padding: 1rem 1.15rem; background: color-mix(in srgb, var(--color-bg) 60%, transparent); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }

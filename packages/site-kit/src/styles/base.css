@@ -113,7 +113,9 @@ html:not(.js) .dt-js-only { display: none !important; }
 .dt-glass { background: var(--dt-glass); border: 1px solid var(--dt-glass-line); border-radius: 22px; backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); box-shadow: var(--shadow); }
 
 /* the handwritten note: a friendly pointer at a product visual (decorative copy only; never the sole carrier of a fact) */
-.dt-note { color: var(--color-accent); font: 600 1.55rem/1.02 var(--font-hand); transform: rotate(-6deg); white-space: nowrap; pointer-events: none; margin: 0; }
+/* the note's text is an inline SVG sized in em (HandText), so the font-size below only sets its scale */
+.dt-note { color: var(--color-accent); font-size: 1.55rem; line-height: 1.02; transform: rotate(-6deg); white-space: nowrap; pointer-events: none; margin: 0; }
+.dt-note > span { display: block; }
 .dt-note svg { display: block; overflow: visible; }
 
 /* inline code */

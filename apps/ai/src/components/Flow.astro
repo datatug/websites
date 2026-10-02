@@ -9,8 +9,8 @@
  *                 answer, which leads into the cards carousel under it;
  *   from 1100px   a glowing graph whose lines run on into the three cards
  *                 beside it (the answer stop is then the cards themselves).
- * Lines flow continuously; under prefers-reduced-motion and without JavaScript
- * it is simply the finished diagram. Lives on a navy (.dt-immersive) ground.
+ * The lines flow for a few cycles (under five seconds, WCAG 2.2.2) and then rest
+ * as the finished diagram; under prefers-reduced-motion they do not move at all. Lives on a navy (.dt-immersive) ground.
  */
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import { COUNTRY_ROWS, perMillion } from '@datatug/site-kit/demo';
@@ -33,7 +33,7 @@ const paths = ['M180 165 L 216 165', 'M384 150 C 405 150, 400 66, 426 66', 'M384
   <svg class="flow__lines" viewBox="0 0 600 330" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <defs><linearGradient id="flow-lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="668" y2="0"><stop offset="0" stop-color="#4d93ff"></stop><stop offset="0.6" stop-color="#4fdcff"></stop><stop offset="1" stop-color="#ffb04d"></stop></linearGradient></defs>
     {paths.map((d, i) => <path id={`flow-p${i}`} d={d}></path>)}
-    {paths.slice(1).map((_, i) => <circle r="4" class="flow__pulse"><animateMotion dur="2.2s" begin={`${i * 0.4}s`} repeatCount="indefinite"><mpath href={`#flow-p${i + 1}`}></mpath></animateMotion></circle>)}
+    {paths.slice(1).map((_, i) => <circle r="4" class="flow__pulse" opacity="0"><set attributeName="opacity" to="1" begin={`${i * 0.25}s`} dur="4s"></set><animateMotion dur="2s" begin={`${i * 0.25}s`} repeatCount="2"><mpath href={`#flow-p${i + 1}`}></mpath></animateMotion></circle>)}
   </svg>
   <ol class="flow__nodes">
     <li class="flow__node flow__node--src"><small>Chinook · {MEANING_PATH.sourceField}</small><b>"{c.country}"</b></li>
@@ -70,7 +70,7 @@ const paths = ['M180 165 L 216 165', 'M384 150 C 405 150, 400 66, 426 66', 'M384
   @media (min-width: 1100px) {
     .flow { height: 330px; }
     .flow__lines { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-    .flow__lines path { fill: none; stroke: url(#flow-lg); stroke-width: 2; stroke-dasharray: 3 5; filter: drop-shadow(0 0 6px #4fdcff); animation: flow-dash 1.4s linear infinite; }
+    .flow__lines path { fill: none; stroke: url(#flow-lg); stroke-width: 2; stroke-dasharray: 3 5; filter: drop-shadow(0 0 6px #4fdcff); animation: flow-dash 1.4s linear 3; }
     .flow__pulse { fill: #fff; filter: drop-shadow(0 0 8px #4fdcff); }
     .flow__nodes { display: block; position: static; }
     .flow__nodes::before { display: none; }

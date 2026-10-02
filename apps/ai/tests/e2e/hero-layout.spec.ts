@@ -20,17 +20,23 @@ for (const path of ['/', '/ru/']) {
       }
       expect(intersects(ask, vessels), 'the composer covers the vessels').toBe(false);
       expect(intersects(lede, vessels), 'the lede covers the vessels').toBe(false);
-      // the arrow is pinned: its tip (bottom-left of its box) lands on the composer's top edge, just left of the top-right corner
-      const right = ask.x + ask.width;
+      // the arrow is pinned: its tip (bottom-left of its box) lands on the composer's top edge, above the label
+      // (the scenario tabs occupy the top right of the box, so the tip must stay clear of them)
       expect(Math.abs(arrow.y + arrow.height - ask.y), 'arrow tip meets the top edge').toBeLessThanOrEqual(6);
-      expect(right - arrow.x, 'arrow tip is left of the corner').toBeGreaterThan(20);
-      expect(right - arrow.x, 'arrow tip is near the corner').toBeLessThan(70);
-      // the phrase sits above the arrow, and the arrow's tail is under the phrase (under its middle when there is room)
+      const tip = arrow.x - ask.x;
+      expect(tip, 'arrow tip is inside the box, past the corner').toBeGreaterThan(60);
+      expect(tip, 'arrow tip is above the label').toBeLessThan(140);
+      const tabs = await box(page, '#ask [data-ask-tabs]');
+      const tabsOnTopLine = tabs.y - ask.y < 8;
+      if (tabsOnTopLine) expect(arrow.x + 6, 'the arrow points into the tabs').toBeLessThan(tabs.x);
+      expect(intersects(arrow, tabs), 'the arrow collides with the tab row').toBe(false);
+      // the phrase sits above the arrow, centred on the arrow's tail
       expect(phrase.y + phrase.height).toBeLessThanOrEqual(arrow.y + 10);
       const tail = arrow.x + arrow.width - 4;
       expect(tail).toBeGreaterThan(phrase.x);
       expect(tail).toBeLessThan(phrase.x + phrase.width + 2);
-      if (width >= 1280) expect(Math.abs(phrase.x + phrase.width / 2 - tail), 'arrow leaves from the middle of the phrase').toBeLessThanOrEqual(14);
+      expect(Math.abs(phrase.x + phrase.width / 2 - tail), 'arrow leaves from the middle of the phrase').toBeLessThanOrEqual(14);
+      expect(phrase.x, 'the phrase stays on screen').toBeGreaterThanOrEqual(0);
       await ctx.close();
     });
   }

@@ -7,8 +7,8 @@
 import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
-import displayLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
-import displayCyrillic from '@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2?url';
+import displayLatin from '@fontsource/manrope/files/manrope-latin-800-normal.woff2?url';
+import displayCyrillic from '@fontsource/manrope/files/manrope-cyrillic-800-normal.woff2?url';
 import type { I18n } from '../i18n';
 import type { SiteMeta } from '@sneat/astro/config';
 import SeoHead from '@sneat/astro/components/SeoHead.astro';
@@ -44,8 +44,10 @@ const { site, i18n, meta, locale, title, description, siteDescription, appUrl = 
 const lang = i18n.langByCode(locale);
 const k = kitStrings(locale);
 const homeHref = i18n.localeHref(locale, '/');
-// Preload the display face the first screen is set in, so the headline does not reflow when it arrives.
-const displayFont = /^(ru|uk|bg|sr|be|kk)$/.test(locale) ? displayCyrillic : displayLatin;
+// Preload the display file(s) the first screen is set in, so the headline does not reflow when they arrive: the
+// Latin file for every page (the wordmark is Latin), and the Cyrillic file too where the language needs it.
+const cyrillic = /^(ru|uk|bg|sr|be|kk)$/.test(locale);
+const displayFonts = cyrillic ? [displayLatin, displayCyrillic] : [displayLatin];
 ---
 
 <!doctype html>
@@ -54,7 +56,7 @@ const displayFont = /^(ru|uk|bg|sr|be|kk)$/.test(locale) ? displayCyrillic : dis
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <ThemeScript themeColors={THEME_COLORS} />
-    <link rel="preload" as="font" type="font/woff2" href={displayFont} crossorigin />
+    {displayFonts.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
     <SeoHead i18n={i18n} site={{ ...meta, themeColor: THEME_COLORS.light }} locale={locale} title={title} description={description} siteDescription={siteDescription} noindex={noindex} localeIndependent={localeIndependent} ogImage={ogImage} jsonld={jsonld} />
     <slot name="head" />
   </head>
