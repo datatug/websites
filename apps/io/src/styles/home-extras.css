@@ -15,26 +15,25 @@
 /* --tow-w / --tow-h: the tow line's box. --tow-gap: space between the window
    corner and the tug's stern end. --tow-slack: how far the tug sits back at the
    start of the entrance. All unitless px so the keyframes can do the maths. */
-.home-v2 .home-hero { position: relative; padding-bottom: 152px; }
+.home-v2 .home-hero { position: relative; --wave: max(112px, 7.8vw); padding-bottom: calc(var(--wave) + 40px); }
 .home-v2 .window-wrap { position: relative; --tow-w: 80; --tow-h: 96; --tow-gap: 64; --tow-slack: 30; --tug-w: 210; }
 .home-v2 .tow-tug { position: absolute; right: calc(100% + var(--tow-gap) * 1px); top: calc(100% + 8px); width: calc(var(--tug-w) * 1px); }
 .home-v2 .tow-line { position: absolute; right: calc(100% - 2px); top: calc(100% - 3px); width: calc(var(--tow-w) * 1px); height: calc(var(--tow-h) * 1px); overflow: visible; transform-origin: 100% 0; }
 .home-v2 .tow-line path { fill: none; stroke: #1d3569; stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .home-v2 .tow-cleat { position: absolute; left: -5px; bottom: -5px; width: 10px; height: 10px; border-radius: 50%; background: #1d3569; box-shadow: 0 0 0 3px #fff; }
-.home-v2 .waterline { position: absolute; left: 0; right: 0; bottom: 0; height: 112px; overflow: hidden; }
+.home-v2 .waterline { position: absolute; left: 0; right: 0; bottom: 0; height: var(--wave); overflow: hidden; }
 .home-v2 .waterline img { height: 100%; object-fit: cover; object-position: center top; }
-.home-v2 .waterline-lighthouse { position: absolute; right: max(2.25rem, 5vw); bottom: 50px; width: 96px; }
+/* Wide screens scale the painting up: show the deeper water, not just the pale crests. */
+@media (min-width: 1700px) { .home-v2 .waterline { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%); mask-image: linear-gradient(to bottom, transparent, #000 32%); } .home-v2 .waterline img { object-position: center 32%; } .home-v2 .waterline-lighthouse { bottom: calc(var(--wave) * .6); } }
+.home-v2 .waterline-lighthouse { position: absolute; right: max(5vw, calc((100% - 1510px) / 2 + 2.25rem)); bottom: calc(var(--wave) * .45); width: 96px; }
 .home-v2 .illustration-note { margin: 8px 4px 0; text-align: right; font-size: 11px; line-height: 1.2; color: #4f6d96; }
 /* Out of flow in the hero, so the window alone sets the row height and the tug's
    place under its corner never depends on the caption. */
 .home-v2 .hero-visual .illustration-note { position: absolute; left: 18px; top: 100%; }
-/* Two columns: if the copy is taller than the window, the window grows to match,
-   so the tug under its corner always clears the copy. */
+/* Two columns: the window keeps its natural height. When the copy is taller than the window the
+   window sits at the bottom of the row, so the tug under its corner always clears the copy. */
 @media (min-width: 881px) {
-  .home-v2 .hero-visual { align-self: stretch; display: flex; }
-  .home-v2 .window-wrap { flex: 1; display: flex; min-width: 0; }
-  .home-v2 .app-window { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .home-v2 .app-content { flex: 1; }
+  .home-v2 .hero-visual { align-self: end; }
 }
 
 /* One moment, on load: the tug takes up the slack and the line comes taut.
@@ -66,7 +65,7 @@
 /* The composer is the kit's (@datatug/site-kit AskComposer): the inverse of the page, navy on
    this light section, as on datatug.ai. Only its --ask-* variables are set here. */
 html:not(.js) .dt-js-only { display: none !important; }
-.ask-composer { min-width: 0; --ask-bg: var(--home-navy); --ask-ink: #fff; --ask-dim: #b9cbee; --ask-rule: rgba(216, 231, 250, .3); --ask-chip: rgba(255, 255, 255, .09); --ask-go: #0d63e9; --ask-glow: 0 0 0 5px #e9f3ff, 0 16px 34px #315c9b33; --ask-radius: 12px; }
+.ask-composer { min-width: 0; --ask-bg: var(--home-navy); --ask-ink: #fff; --ask-dim: #b9cbee; --ask-rule: rgba(216, 231, 250, .3); --ask-chip: rgba(255, 255, 255, .09); --ask-go: #0d63e9; --ask-glow: 0 0 0 5px #e9f3ff, 0 16px 34px #315c9b33; --ask-radius: 12px; --font-sans: var(--font-body); }
 
 /* ---- capability icons: painted spot illustrations ---- */
 .home-v2 .feature-section { padding-top: 30px; }

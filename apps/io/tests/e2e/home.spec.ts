@@ -42,6 +42,12 @@ test('hero: the tug sits under the window and the lighthouse stays inside the pa
     expect(tug.x, `tug stays on screen at ${width}px`).toBeGreaterThanOrEqual(0);
     expect(house.x + house.width, `lighthouse stays on screen at ${width}px`).toBeLessThanOrEqual(width + 1);
     expect(house.x, `lighthouse stays on screen at ${width}px`).toBeGreaterThanOrEqual(0);
+    if (width > 880) {
+      const wrap = (await page.locator('.home-hero .home-wrap').boundingBox())!;
+      expect(house.x + house.width, `lighthouse stays inside the content column at ${width}px`).toBeLessThanOrEqual(wrap.x + wrap.width + 1);
+      // the window keeps its natural height (main's is 530 to 540px at these widths), however tall the copy is
+      expect(win.height, `window height at ${width}px`).toBeLessThan(560);
+    }
     await ctx.close();
   }
 });
@@ -67,10 +73,37 @@ test('Ask section: the shared composer, a title line with the scenario tabs, the
     await expect(cta).toHaveText(/^\s*Ask DataTug\s*$/);
     await expect(page.locator(composer)).not.toContainText('in development');
   } else {
-    await expect(cta).toHaveAttribute('href', 'https://datatug.ai/#trace');
+    // the fallback links to a page of this site that is built (datatug.ai has no address yet), never to another host
+    await expect(cta).toHaveAttribute('href', '/ai/');
     await expect(page.locator(composer)).toContainText('in development');
+    expect((await page.request.get('/ai/')).status()).toBe(200);
   }
   check();
+});
+
+test('Ask section type: the label, tabs and button keep the kit\'s sizes and weights, and the title row stays compact', async ({ browser }) => {
+  // Regression: a host without --font-sans used to drop the kit's whole `font` shorthand (browser-default 16px/400, a
+  // label wrapping to three lines at 1024px).
+  for (const width of [768, 1024, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    const px = (sel: string) => page.locator(`${composer} ${sel}`).first().evaluate((e) => { const c = getComputedStyle(e); return { size: parseFloat(c.fontSize), weight: Number(c.fontWeight), family: c.fontFamily }; });
+    const label = await px('.dt-ask__label');
+    const tab = await px('.dt-ask__tabtext');
+    const cta = await px('.dt-ask__cta');
+    expect(label, `label at ${width}px`).toMatchObject({ size: 12.8, weight: 600 });
+    expect(tab, `tab at ${width}px`).toMatchObject({ size: 12.48, weight: 600 });
+    expect(cta, `button at ${width}px`).toMatchObject({ size: 14.72, weight: 700 });
+    for (const f of [label, tab, cta]) expect(f.family, 'the host\'s body font reaches the composer').toContain('Verdana');
+    const labelBox = (await page.locator(`${composer} .dt-ask__label`).boundingBox())!;
+    const lines = Math.round((labelBox.height - 0.75 * 16 - 0.6 * 16) / (12.8 * 1.25)); // minus the label's padding, over its line height
+    const row = (await page.locator(`${composer} .dt-ask__top`).boundingBox())!;
+    // one line (about 41px) or, where the tabs take the width, two (about 57px): never three
+    expect(lines, `label lines at ${width}px`).toBeLessThanOrEqual(2);
+    expect(row.height, `title row at ${width}px`).toBeLessThanOrEqual(width === 1024 ? 60 : 45);
+    await ctx.close();
+  }
 });
 
 for (const s of SCENARIOS) {
