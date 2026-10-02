@@ -1,0 +1,69 @@
+---
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import { dict } from '../../i18n';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const l = dict(locale).lifecycle;
+// Incident can occur from Develop onwards (0-based stage index).
+const INCIDENT_FROM = 2;
+---
+
+<Section id={l.id}>
+  <SectionHead id={l.id} title={l.title} lede={l.lede} />
+
+  <div class="sdlc">
+    <ol class="sdlc__stages" aria-label={l.stagesLabel}>
+      {
+        l.stages.map((s, i) => (
+          <li class:list={['stage', i >= INCIDENT_FROM && 'stage--inc']}>
+            <h3>{s.name}</h3>
+            <p>{s.text}</p>
+            {i >= INCIDENT_FROM && <span class="stage__inc"><i aria-hidden="true"></i>{l.incidentMark}</span>}
+          </li>
+        ))
+      }
+    </ol>
+    <div class="sdlc__flow" aria-hidden="true"><span>→</span></div>
+
+    <div class="sdlc__incident">
+      <h3 class="dt-h3">{l.incidentTitle}</h3>
+      <p>{l.incidentText}</p>
+      <p class="sdlc__back">{l.incidentFlow}</p>
+    </div>
+  </div>
+  <p class="sdlc__saying">{l.saying}</p>
+</Section>
+
+<style is:global>
+  .sdlc { display: grid; gap: 0; }
+  .sdlc__stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; grid-template-columns: 1fr; counter-reset: none; }
+  @media (min-width: 960px) { .sdlc__stages { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .stage { position: relative; padding: 1.2rem 1.2rem 1.4rem; background: var(--color-surface); border: 1px solid var(--color-border); border-left-width: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+  .stage:first-child { border-left-width: 1px; border-radius: var(--radius) 0 0 var(--radius); }
+  .stage:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+  @media (max-width: 959px) {
+    .stage { border-left-width: 1px; border-top-width: 0; }
+    .stage:first-child { border-top-width: 1px; border-radius: var(--radius) var(--radius) 0 0; }
+    .stage:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+  }
+  .stage::after { content: ''; position: absolute; z-index: 1; right: -0.55rem; top: 1.55rem; width: 1rem; height: 1rem; background: var(--color-surface); border-top: 1px solid var(--color-border-strong); border-right: 1px solid var(--color-border-strong); transform: rotate(45deg); }
+  .stage:last-child::after { display: none; }
+  @media (max-width: 959px) { .stage::after { display: none; } }
+  .stage h3 { font: 600 1.35rem/1.15 var(--font-display); letter-spacing: -0.01em; margin: 0; }
+  .stage p { margin: 0; flex: 1; font-size: 0.93rem; color: var(--color-text-muted); }
+  .stage__inc { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 0.5rem; font: 600 0.78rem/1.3 var(--font-sans); color: var(--color-flag-text); }
+  .stage__inc i { width: 0.7rem; height: 0.7rem; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 1.8px solid var(--color-flag); background: var(--color-flag-soft); }
+  .stage--inc { box-shadow: inset 0 -3px 0 var(--color-flag); }
+  .sdlc__incident {
+    margin-top: 1.5rem; padding: 1.3rem 1.5rem; border: 1.5px dashed var(--color-flag); border-radius: var(--radius);
+    background: color-mix(in srgb, var(--color-flag) 5%, var(--color-bg));
+  }
+  @media (min-width: 960px) { .sdlc__incident { margin-left: 40%; margin-top: 1.1rem; } }
+  .sdlc__incident h3 { margin: 0 0 0.5rem; color: var(--color-text); }
+  .sdlc__incident p { margin: 0 0 0.5rem; max-width: 40rem; color: var(--color-text-muted); font-size: 0.97rem; }
+  .sdlc__back { margin-bottom: 0 !important; color: var(--color-text) !important; font-weight: 500; }
+  .sdlc__flow { display: none; }
+  .sdlc__saying { margin: clamp(2rem, 4vw, 3rem) 0 0; font: 450 clamp(1.3rem, 1.1rem + 1vw, 1.9rem)/1.3 var(--font-display); letter-spacing: -0.012em; max-width: 30em; }
+</style>

@@ -1,0 +1,38 @@
+---
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { kitStrings } from '@datatug/site-kit/strings';
+import { dict } from '../../i18n';
+import { SAFETY } from '../../data/structure';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const s = dict(locale).safety;
+const k = kitStrings(locale);
+---
+
+<Section id={s.id}>
+  <SectionHead id={s.id} title={s.title} lede={s.lede} />
+  <ul class="safe" aria-label={s.listLabel}>
+    {
+      SAFETY.map((f) => (
+        <li>
+          <h3>{k.features[f]}</h3>
+          <p>{s.items[f as keyof typeof s.items]}</p>
+          <StatusPill feature={f} locale={locale} />
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style is:global>
+  .safe { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-border-strong); }
+  .safe li { display: grid; gap: 0.4rem 2rem; grid-template-columns: 1fr; padding: 1.15rem 0; border-bottom: 1px solid var(--color-border); align-items: start; }
+  @media (min-width: 860px) { .safe li { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr) 9.5rem; align-items: baseline; } .safe .dt-status { justify-self: end; } }
+  .safe h3 { font: 650 1.02rem/1.35 var(--font-sans); margin: 0; }
+  .safe p { margin: 0; color: var(--color-text-muted); font-size: 0.95rem; }
+  .safe .dt-status { justify-self: start; }
+  @media (min-width: 860px) { .safe .dt-status { justify-self: end; } }
+</style>

@@ -1,0 +1,175 @@
+---
+import { dict } from '../../i18n';
+import { SCENARIO_IDS, DEFAULT_SCENARIO, CUSTOM_SCENARIO } from '../../mock/scenarios';
+import { buildDemoUrl, resolveAppUrl } from '../../lib/handoff';
+import { fmt } from '../../lib/format';
+import { repoFacts } from '../../lib/repo';
+import HeroPreview from './HeroPreview.astro';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale);
+const h = t.hero;
+const appUrl = resolveAppUrl(import.meta.env.PUBLIC_DATATUG_APP_URL);
+const facts = await repoFacts();
+const initial = h.composer; // alias for brevity
+const defaultQ = t.scenarios[DEFAULT_SCENARIO].q;
+const defaultHref = buildDemoUrl(appUrl, DEFAULT_SCENARIO, defaultQ);
+const licence = facts.license ?? h.proof.licenceFallback;
+---
+
+<section class="hero" id="ask" aria-labelledby="hero-title" data-bar-hide>
+  <div class="hero__chart" aria-hidden="true"></div>
+  <div class="dt-container hero__inner">
+    <div class="hero__grid">
+    <div class="hero__main">
+    <ul class="hero__proof" aria-label={`${h.proof.openSource}, ${licence}`}>
+      <li><span class="hero__chip"><i class="hero__dot hero__dot--oss"></i>{h.proof.openSource} · {licence}</span></li>
+      {facts.version && <li><span class="hero__chip hero__chip--mono">{fmt(h.proof.version, { v: facts.version })}</span></li>}
+      <li><span class="hero__chip"><i class="hero__dot hero__dot--live"></i>{h.proof.live}</span></li>
+    </ul>
+
+    <h1 class="dt-display hero__title" id="hero-title">{h.title}</h1>
+    <p class="dt-lede hero__lede">{h.lede}</p>
+
+    <form
+      class="composer"
+      data-composer
+      data-app-url={appUrl}
+      data-custom-id={CUSTOM_SCENARIO}
+      data-default-scenario={DEFAULT_SCENARIO}
+      method="get"
+      action={`${appUrl}/demo`}
+    >
+      <input type="hidden" name="scenario" value={DEFAULT_SCENARIO} data-composer-scenario />
+      <label class="composer__label" for="ask-input">{initial.label}</label>
+      <textarea
+        id="ask-input"
+        name="q"
+        class="composer__input"
+        rows="1"
+        maxlength="400"
+        placeholder={initial.placeholder}
+        data-composer-input
+      >{defaultQ}</textarea>
+
+      <div class="composer__bar">
+        <div class="composer__chips" role="group" aria-label={initial.suggestions}>
+          {
+            SCENARIO_IDS.map((id) => (
+              <button
+                type="button"
+                class="chip"
+                data-scenario={id}
+                data-q={t.scenarios[id].q}
+                data-shows={t.scenarios[id].shows}
+                aria-pressed={id === DEFAULT_SCENARIO ? 'true' : 'false'}
+              >
+                {t.scenarios[id].label}
+              </button>
+            ))
+          }
+        </div>
+        <a class="dt-btn dt-btn--primary composer__cta" href={defaultHref} data-composer-cta>{initial.cta}</a>
+      </div>
+
+      <p class="composer__shows" aria-live="polite"><strong>{initial.shows}.</strong> <span data-composer-shows>{t.scenarios[DEFAULT_SCENARIO].shows}</span></p>
+      <p class="composer__note">{initial.note}</p>
+    </form>
+    </div>
+    <div class="hero__side"><HeroPreview locale={locale} /></div>
+    </div>
+
+    <ol class="pipe" aria-label={h.pipeline.label}>
+      {
+        h.pipeline.steps.map((s, i) => (
+          <li class="pipe__step" style={`--i:${i}`}>
+            <span class="pipe__node" aria-hidden="true"></span>
+            <strong>{s.title}</strong>
+            <span>{s.text}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style is:global>
+  .hero { position: relative; padding-block: clamp(2.5rem, 2rem + 4vw, 5.5rem) clamp(3rem, 2rem + 5vw, 6rem); overflow: clip; }
+  .hero__chart {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(var(--dt-graticule) 1px, transparent 1px), linear-gradient(90deg, var(--dt-graticule) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 75% 85% at 22% 25%, #000 0%, transparent 72%);
+    mask-image: radial-gradient(ellipse 75% 85% at 22% 25%, #000 0%, transparent 72%);
+  }
+  .hero__inner { position: relative; }
+  .hero__grid { display: grid; gap: clamp(2rem, 4vw, 3rem); grid-template-columns: minmax(0, 1fr); align-items: end; }
+  @media (min-width: 1120px) { .hero__grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 3.5rem; } }
+  .hero__main { min-width: 0; }
+  .hero__side { min-width: 0; }
+  .hero__proof { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 0 0 clamp(1.25rem, 3vw, 2rem); padding: 0; }
+  .hero__chip { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.28rem 0.75rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--color-surface) 70%, transparent); font: 550 0.8rem/1.3 var(--font-sans); color: var(--color-text-muted); }
+  .hero__chip--mono { font-family: var(--font-mono); font-size: 0.76rem; }
+  .hero__dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color-accent); }
+  .hero__dot--live { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent); }
+  .hero__dot--oss { border-radius: 2px; transform: rotate(45deg); }
+  .hero__title { max-width: 14em; margin: 0; font-size: clamp(2.5rem, 1.4rem + 3.6vw, 4.4rem); }
+  .hero__lede { margin: 1.4rem 0 0; max-width: 36em; }
+
+  .composer {
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+    max-width: 62rem;
+    padding: clamp(1rem, 2.4vw, 1.6rem);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+  .composer:focus-within { border-color: var(--color-accent); box-shadow: var(--shadow), 0 0 0 3px color-mix(in srgb, var(--color-accent) 22%, transparent); }
+  .composer__label { display: block; font: 600 0.82rem/1.2 var(--font-sans); color: var(--color-text-muted); margin-bottom: 0.6rem; }
+  .composer__input {
+    display: block; width: 100%; resize: none; border: 0; outline: 0; padding: 0; margin: 0;
+    background: transparent; color: var(--color-text);
+    font: 450 clamp(1.2rem, 1rem + 1vw, 1.6rem)/1.3 var(--font-display);
+    letter-spacing: -0.012em;
+    min-height: 2.7em;
+  }
+  .composer__input::placeholder { color: var(--color-text-faint); }
+  .composer__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem 1.25rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-border); }
+  .composer__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip {
+    padding: 0.5rem 0.95rem; min-height: 2.5rem;
+    border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill);
+    background: transparent; color: var(--color-text);
+    font: 550 0.88rem/1 var(--font-sans); cursor: pointer;
+    transition: background 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease);
+  }
+  .chip:hover { background: var(--color-soft); border-color: var(--color-text-faint); }
+  .chip[aria-pressed='true'] { background: var(--color-accent-soft); border-color: var(--color-accent); color: var(--color-text); }
+  .composer__cta { min-width: 12rem; margin-left: auto; }
+  .composer__shows { margin: 0.9rem 0 0; font-size: 0.9rem; color: var(--color-text-muted); min-height: 1.5em; }
+  .composer__shows[data-empty='true'] { visibility: hidden; }
+  .composer__note { margin: 0.35rem 0 0; font-size: 0.82rem; color: var(--color-text-faint); }
+  @media (max-width: 640px) { .composer__cta { width: 100%; } .composer__bar { flex-direction: column; align-items: stretch; } }
+
+  /* the one orchestrated moment: the pipeline lights up once, left to right */
+  .pipe { list-style: none; margin: clamp(2.5rem, 5vw, 4.25rem) 0 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: 1fr; position: relative; }
+  .pipe__step { position: relative; display: grid; gap: 0.15rem; padding-left: 2rem; font-size: 0.9rem; line-height: 1.45; color: var(--color-text-muted); }
+  .pipe__step strong { color: var(--color-text); font-weight: 650; font-size: 0.95rem; }
+  .pipe__node { position: absolute; left: 0; top: 0.28rem; width: 0.95rem; height: 0.95rem; border-radius: 50%; border: 1.5px solid var(--color-border-strong); background: var(--color-bg); animation: pipe-node 0.5s var(--ease) both; animation-delay: calc(0.5s + var(--i) * 0.38s); }
+  .pipe__step::before { content: ''; position: absolute; left: 0.45rem; top: 1.35rem; bottom: -1.5rem; width: 1.5px; background: var(--color-border-strong); }
+  .pipe__step:last-child::before { display: none; }
+  @keyframes pipe-node { from { background: var(--color-bg); border-color: var(--color-border-strong); } to { background: var(--color-accent); border-color: var(--color-accent); } }
+  @media (min-width: 900px) {
+    .pipe { grid-template-columns: repeat(5, 1fr); gap: 1.5rem; }
+    .pipe__step { padding: 1.9rem 0 0; }
+    .pipe__node { left: 0; top: 0; }
+    .pipe__step::before { left: 1.2rem; right: -1.5rem; top: 0.45rem; bottom: auto; width: auto; height: 1.5px; }
+  }
+</style>
+
+<script>
+  import '../../scripts/composer';
+</script>

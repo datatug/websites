@@ -1,0 +1,104 @@
+---
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import UiFrame from '@datatug/site-kit/components/UiFrame.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import ProvenanceBadge from '@datatug/site-kit/components/ProvenanceBadge.astro';
+import { ECOSYSTEM } from '@datatug/site-kit/ecosystem';
+import { dict } from '../../i18n';
+import { COUNTRY_ROWS, perMillion } from '../../mock/results';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const b = dict(locale).bubbles;
+const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const top = [...COUNTRY_ROWS].sort((x, y) => perMillion(y) - perMillion(x)).slice(0, 4);
+const max = perMillion(top[0]);
+const link = ECOSYSTEM.find((e) => e.id === 'uibubbles')!;
+const kinds = ['grid', 'chart', 'inspector'] as const;
+---
+
+<Section id={b.id} band>
+  <SectionHead id={b.id} title={b.title} lede={b.lede}>
+    <StatusPill feature="uibubbles-runtime" named locale={locale} />
+    <StatusPill status="concept" locale={locale} />
+  </SectionHead>
+
+  <UiFrame title={b.frameTitle} badge={b.badge} class="bub">
+    <div class="bub__body" data-bubbles>
+      <div class="bub__chat" aria-live="polite">
+        <div class="bub__turn" data-bubble="grid">
+          <p class="bub__msg bub__msg--user">{b.user1}</p>
+          <p class="bub__msg">{b.ai1}</p>
+          <div class="bub__pop bub__grid" role="img" aria-label={b.bubbleNames.grid}>
+            <table>
+              <thead><tr>{b.gridHead.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+              <tbody>{top.map((r) => <tr><td>{r.country}</td><td class="num">{nf.format(perMillion(r))}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </div>
+        <div class="bub__turn" data-bubble="chart">
+          <p class="bub__msg bub__msg--user">{b.user2}</p>
+          <p class="bub__msg">{b.ai2}</p>
+          <div class="bub__pop bub__chart" role="img" aria-label={b.bubbleNames.chart}>
+            {top.map((r) => <span style={`--w:${(perMillion(r) / max) * 100}%`}><b>{r.country}</b><i></i></span>)}
+          </div>
+        </div>
+        <div class="bub__turn" data-bubble="inspector" hidden>
+          <p class="bub__msg bub__msg--user">{b.user3}</p>
+          <p class="bub__msg">{b.ai3}</p>
+          <div class="bub__pop bub__insp" role="img" aria-label={b.bubbleNames.inspector}>
+            <p class="dt-mono">{b.inspectorTitle}</p>
+            <ul>
+              <li><ProvenanceBadge id="confirmed" named={false} locale={locale} />{b.inspectorLines[0]}</li>
+              <li><ProvenanceBadge id="verified" named={false} locale={locale} />{b.inspectorLines[1]}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="bub__pops" role="group" aria-label={b.pop}>
+        <span class="bub__pops-label">{b.pop}</span>
+        {kinds.map((k) => <button type="button" class="chip" data-pop={k} aria-pressed={k === 'inspector' ? 'false' : 'true'}>{b.bubbleNames[k]}</button>)}
+      </div>
+    </div>
+  </UiFrame>
+  <p class="dt-small bub__note">{b.note} <a href={link.href} rel="noopener">{b.link} ↗</a></p>
+</Section>
+
+<style is:global>
+  .bub__body { padding: clamp(1rem, 2.4vw, 1.75rem); display: grid; gap: 1.25rem; }
+  .bub__chat { display: grid; gap: 1.4rem; min-height: 15rem; align-content: start; }
+  .bub__turn { display: grid; gap: 0.6rem; justify-items: start; animation: bub-in 0.4s var(--ease) both; }
+  .bub__turn[hidden] { display: none; }
+  @keyframes bub-in { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
+  .bub__msg { margin: 0; max-width: 34rem; padding: 0.6rem 0.95rem; border-radius: 16px 16px 16px 4px; background: var(--color-soft); font-size: 0.95rem; }
+  .bub__msg--user { justify-self: end; background: var(--color-accent-soft); border-radius: 16px 16px 4px 16px; }
+  .bub__pop { width: min(100%, 26rem); border: 1px solid var(--color-border-strong); border-radius: 18px; background: var(--color-surface); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .bub__grid table { width: 100%; font-size: 0.88rem; }
+  .bub__grid th, .bub__grid td { padding: 0.5rem 0.9rem; text-align: left; border-bottom: 1px solid var(--color-border); }
+  .bub__grid th { background: var(--dt-grid-header-bg); font-weight: 600; font-size: 0.76rem; color: var(--color-text-muted); }
+  .bub__grid tr:last-child td { border-bottom: 0; }
+  .bub__grid .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bub__chart { padding: 0.8rem 0.9rem; display: grid; gap: 0.45rem; }
+  .bub__chart span { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; gap: 0.6rem; font-size: 0.82rem; }
+  .bub__chart i { display: block; height: 0.7rem; width: var(--w); border-radius: 3px; background: var(--color-accent-bright); }
+  .bub__insp { padding: 0.9rem 1rem; }
+  .bub__insp p { margin: 0 0 0.6rem; font-weight: 600; color: var(--color-accent-strong); }
+  .bub__insp ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; font-size: 0.86rem; }
+  .bub__insp li { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; align-items: baseline; }
+  .bub__pops { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding-top: 1rem; border-top: 1px solid var(--color-border); }
+  .bub__pops-label { font: 600 0.82rem/1 var(--font-sans); color: var(--color-text-muted); margin-right: 0.3rem; }
+  .bub__note { margin: 1.25rem 0 0; max-width: 46rem; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-bubbles]');
+  root?.querySelectorAll<HTMLButtonElement>('[data-pop]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(on));
+      const turn = root.querySelector<HTMLElement>(`[data-bubble="${btn.dataset.pop}"]`);
+      if (turn) turn.hidden = !on;
+    }),
+  );
+</script>

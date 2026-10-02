@@ -1,0 +1,63 @@
+---
+import SiteLayout from '@datatug/site-kit/layouts/SiteLayout.astro';
+import type { SiteMeta } from '@sneat/astro/config';
+import { i18n } from '../i18n/config';
+import { dict } from '../i18n';
+import { resolveAppUrl, buildDemoUrl } from '../lib/handoff';
+import { repoFacts } from '../lib/repo';
+import { DEFAULT_SCENARIO } from '../mock/scenarios';
+
+interface Props {
+  locale: string;
+  title: string;
+  description: string;
+  siteDescription: string;
+  noindex?: boolean;
+  /** Show the persistent "Ask DataTug" bar (home only). */
+  bar?: boolean;
+}
+const { locale, title, description, siteDescription, noindex = false, bar = false } = Astro.props;
+const t = dict(locale);
+const appUrl = resolveAppUrl(import.meta.env.PUBLIC_DATATUG_APP_URL);
+const facts = await repoFacts();
+const meta: SiteMeta = {
+  name: 'DataTug',
+  url: 'https://datatug.ai',
+  description: siteDescription,
+  gaMeasurementId: null,
+  favicon: '/favicon.svg',
+  themeColor: '#f3f3ed',
+};
+const demo = buildDemoUrl(appUrl, DEFAULT_SCENARIO, t.scenarios[DEFAULT_SCENARIO].q);
+const jsonld = [
+  {
+    '@type': 'SoftwareApplication',
+    name: 'DataTug',
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Web, macOS, Linux, Windows',
+    url: 'https://datatug.ai',
+    description: siteDescription,
+    license: 'https://www.apache.org/licenses/LICENSE-2.0',
+    offers: { '@type': 'Offer', price: '0' },
+  },
+];
+---
+
+<SiteLayout
+  site="ai"
+  i18n={i18n}
+  meta={meta}
+  locale={locale}
+  title={title}
+  description={description}
+  siteDescription={siteDescription}
+  appUrl={appUrl}
+  stars={facts.stars}
+  noindex={noindex}
+  ogImage={`/og/${locale}.png`}
+  jsonld={jsonld}
+  bar={bar ? { href: demo, label: t.hero.composer.cta, hint: t.hero.proof.live } : undefined}
+>
+  <slot />
+  <Fragment slot="scripts"><slot name="scripts" /></Fragment>
+</SiteLayout>

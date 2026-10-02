@@ -1,0 +1,144 @@
+---
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import UiFrame from '@datatug/site-kit/components/UiFrame.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import ProvenanceBadge from '@datatug/site-kit/components/ProvenanceBadge.astro';
+import { dict } from '../../i18n';
+import { MEANING_COUNTRIES, MEANING_NODES, MEANING_PATH, MEANING_EVIDENCE, aliasEvidence, provenanceOf, type MeaningNodeId, type CountryMeaning } from '../../mock/meaning';
+import { fmt } from '../../lib/format';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale);
+const m = t.meaning;
+const nf1 = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const DEFAULT_NODE = 'meaning' as MeaningNodeId;
+const edges: [MeaningNodeId, MeaningNodeId, string][] = [
+  ['source', 'meaning', m.edges.means],
+  ['meaning', 'alias', m.edges.resolvesVia],
+  ['meaning', 'iso', m.edges.hasCodes],
+  ['alias', 'worldbank', m.edges.joinsOn],
+];
+const mpop = (c: CountryMeaning) => nf1.format(c.population / 1e6);
+const valueOf = (c: CountryMeaning, n: MeaningNodeId) =>
+  ({ source: `"${c.chinook}"`, meaning: MEANING_PATH.meaning, alias: `"${c.chinook}" → "${c.isoName}"`, iso: `${c.iso2} · ${c.iso3}`, worldbank: `"${c.isoName}"` })[n];
+const subOf = (c: CountryMeaning, n: MeaningNodeId) =>
+  n === 'worldbank' ? `${m.nodes.worldbank.sub} · ${fmt(m.populationLine, { pop: mpop(c) })}` : n === 'source' ? MEANING_PATH.sourceField : m.nodes[n].sub;
+const ev = (c: CountryMeaning, n: MeaningNodeId) => {
+  const vars = { name: c.chinook, iso2: c.iso2, iso3: c.iso3, iso: c.isoName, pop: mpop(c) };
+  const lines = (n === 'alias' ? aliasEvidence(c) : MEANING_EVIDENCE[n]).map((e) => ({ prov: e.prov, text: fmt((m.evidence as Record<string, string>)[e.key], vars) }));
+  return lines;
+};
+---
+
+<Section id={m.id}>
+  <SectionHead id={m.id} title={m.title} lede={m.lede}>
+    <StatusPill feature="meaninggraph-integration" named locale={locale} />
+  </SectionHead>
+
+  <ul class="points">
+    {m.points.map((p) => <li><h3 class="dt-h3">{p.title}</h3><p>{p.text}</p></li>)}
+  </ul>
+
+  <UiFrame title={m.frameTitle} badge={m.badge} class="mg">
+    <div class="mg__body" data-meaning>
+      <div class="mg__pick">
+        <label for="mg-country">{m.pickLabel}</label>
+        <select id="mg-country" data-meaning-select>
+          {MEANING_COUNTRIES.map((c) => <option value={c.iso3}>{c.chinook}</option>)}
+        </select>
+        <span class="mg__help">{m.pickHelp}</span>
+      </div>
+
+      {
+        MEANING_COUNTRIES.map((c, i) => (
+          <div class="mg__panel" data-panel={c.iso3} hidden={i !== 0} role="group" aria-label={`${m.graphLabel}: ${c.chinook}`}>
+            <div class="mg__graph" data-graph data-edges={JSON.stringify(edges)}>
+              <svg class="mg__edges" aria-hidden="true" focusable="false"></svg>
+              {([['source'], ['meaning'], ['alias', 'iso'], ['worldbank']] as MeaningNodeId[][]).map((col) => (
+                <div class:list={['mg__col', col.length > 1 && 'mg__col--codes']}>
+                  {col.map((n) => (
+                    <button type="button" class:list={['mg__node', n === 'meaning' && 'mg__node--meaning']} data-node={n} aria-pressed={n === DEFAULT_NODE ? 'true' : 'false'}>
+                      <span class="mg__kind">{m.nodes[n].kind}</span>
+                      <span class="mg__val">{valueOf(c, n)}</span>
+                      <span class="mg__sub">{subOf(c, n)}</span>
+                      <span class="mg__prov">{provenanceOf(n, c).map((p) => <ProvenanceBadge id={p} named={false} locale={locale} size={13} />)}</span>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+
+            <div class="mg__evidence" aria-live="polite">
+              <h3 class="mg__ev-title">{m.evidenceTitle}</h3>
+              {MEANING_NODES.map((n) => (
+                <div class="mg__ev" data-ev={n} hidden={n !== DEFAULT_NODE}>
+                  <p class="mg__ev-node"><strong>{m.nodes[n].kind}:</strong> <span class="dt-mono">{valueOf(c, n)}</span></p>
+                  <ul>
+                    {ev(c, n).map((l) => <li><ProvenanceBadge id={l.prov} locale={locale} /><span>{l.text}</span></li>)}
+                  </ul>
+                </div>
+              ))}
+              <p class="mg__hint dt-small">{m.nodeHint}</p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </UiFrame>
+  <p class="dt-small mg__status">{m.status}</p>
+</Section>
+
+<style is:global>
+  .points { list-style: none; margin: 0 0 clamp(2rem, 4vw, 3rem); padding: 0; display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+  @media (min-width: 800px) { .points { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
+  .points li { border-top: 1px solid var(--color-border-strong); padding-top: 1rem; }
+  .points p { margin: 0.5rem 0 0; color: var(--color-text-muted); font-size: 0.98rem; }
+
+  .mg__body { padding: clamp(1rem, 2.4vw, 1.75rem); }
+  .mg__pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-bottom: 1.5rem; }
+  .mg__pick label { font: 600 0.88rem/1.2 var(--font-sans); }
+  .mg__pick select { min-height: 2.5rem; padding: 0.35rem 2rem 0.35rem 0.8rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); font: 500 0.95rem/1.2 var(--font-mono); }
+  .mg__help { color: var(--color-text-faint); font-size: 0.82rem; }
+
+  .mg__graph { position: relative; display: grid; grid-template-columns: 1fr; gap: 1.6rem; }
+  .mg__col { display: grid; gap: 1rem; align-content: center; position: relative; z-index: 1; }
+  .mg__edges { display: none; }
+  .mg__node {
+    display: grid; gap: 0.2rem; width: 100%; text-align: left; padding: 0.8rem 1rem 0.7rem;
+    background: var(--dt-node-bg); color: var(--color-text);
+    border: 1px solid var(--dt-node-border); border-radius: 12px; cursor: pointer; font: inherit;
+    transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease), transform 0.16s var(--ease);
+  }
+  .mg__node:hover { border-color: var(--color-text-faint); }
+  .mg__node[aria-pressed='true'] { border-color: var(--dt-node-active); box-shadow: 0 0 0 1px var(--dt-node-active), var(--shadow-sm); }
+  .mg__kind { font: 600 0.72rem/1.3 var(--font-sans); color: var(--color-text-muted); }
+  .mg__val { font: 500 1.05rem/1.3 var(--font-mono); overflow-wrap: anywhere; }
+  .mg__node--meaning .mg__val { color: var(--color-accent-strong); font-weight: 600; }
+  .mg__sub { font-size: 0.78rem; line-height: 1.35; color: var(--color-text-muted); overflow-wrap: anywhere; }
+  .mg__prov { display: inline-flex; gap: 0.3rem; margin-top: 0.3rem; }
+  @media (max-width: 899px) {
+    .mg__col + .mg__col::before { content: ''; display: block; width: 1.5px; height: 1.2rem; margin: -1.4rem auto 0.2rem 1.4rem; background: var(--dt-edge); }
+  }
+  @media (min-width: 900px) {
+    .mg__graph { grid-template-columns: 1.1fr 1fr 0.95fr 1.05fr; gap: 5.4rem; align-items: center; }
+    .mg__edges { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 0; }
+  }
+  .mg__edge { fill: none; stroke: var(--dt-edge); stroke-width: 1.5; transition: stroke 0.2s var(--ease); }
+  .mg__edge[data-active='true'] { stroke: var(--color-accent); stroke-width: 2; }
+  .mg__edge-label { font: 600 11px var(--font-sans); fill: var(--color-text-muted); paint-order: stroke; stroke: var(--color-surface); stroke-width: 5px; stroke-linejoin: round; text-anchor: middle; }
+
+  .mg__evidence { margin-top: 1.75rem; padding: 1rem 1.15rem 1rem; background: var(--color-soft); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+  .mg__ev-title { font: 650 0.8rem/1.2 var(--font-sans); margin: 0 0 0.7rem; color: var(--color-text-muted); }
+  .mg__ev-node { margin: 0 0 0.6rem; font-size: 0.92rem; }
+  .mg__ev ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+  .mg__ev li { display: grid; grid-template-columns: minmax(8.5rem, 11rem) minmax(0, 1fr); gap: 0.2rem 1rem; align-items: baseline; font-size: 0.92rem; }
+  @media (max-width: 640px) { .mg__ev li { grid-template-columns: 1fr; } }
+  .mg__hint { margin: 0.8rem 0 0; }
+  .mg__status { margin: 1.25rem 0 0; max-width: 46rem; }
+</style>
+
+<script>
+  import '../../scripts/meaning';
+</script>
