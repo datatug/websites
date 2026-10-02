@@ -117,8 +117,8 @@ Every capability claim is rendered through `<StatusPill feature="..." demoLive={
 which reads the typed registry in `packages/site-kit/src/features.ts`; the Status section
 is generated from the same list, and a test compares every pill on the page with it.
 `demoLive` is required (a type error without it): see the next section.
-datatug.io does not use the kit yet, so today this guarantees consistency within
-datatug.ai only.
+datatug.io uses only the kit's Ask composer (not the registry or the pills), so today this
+guarantees consistency within datatug.ai only.
 
 ### The two modes
 

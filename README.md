@@ -13,7 +13,7 @@ pnpm install       # once
 pnpm dev:io        # or: pnpm --filter datatug-io dev
 pnpm dev:ai        # or: pnpm --filter datatug-ai dev
 pnpm build         # builds both apps
-pnpm test          # unit tests of io, ai and the kit; add `pnpm --filter datatug-ai test:e2e` for the browser tests
+pnpm test          # unit tests of io, ai and the kit; add `pnpm --filter datatug-ai test:e2e` / `pnpm --filter datatug-io test:e2e` for the browser tests
 ```
 
 See [apps/ai/README.md](apps/ai/README.md) and [packages/site-kit/README.md](packages/site-kit/README.md).
@@ -39,7 +39,10 @@ own Git integration.
 `.github/workflows/build.yml` checks, builds and tests both sites and the kit on every
 pull request and on `main`: type checks, builds, unit tests, `actionlint` over the
 workflows, and the browser tests against the built datatug.ai in four configurations
-(live demo, fallback, the indexable launch build, and the component examples). Both
+(live demo, fallback, the indexable launch build, and the component examples). The browser tests of
+datatug.io (`apps/io/tests/e2e`: hero, the Ask section's hand-off, Incidentius, the sources strip,
+no horizontal overflow at five widths in light and dark, axe) run against its built output in
+the live and fallback demo modes. Both
 deploy workflows run check, build and test first and deploy only if they pass; datatug.io
 then runs a post-deploy smoke test (the page, the docs, the installer script byte for
 byte, a real 404). All third-party actions and the reusable deploy workflow are pinned by
