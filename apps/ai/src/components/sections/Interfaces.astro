@@ -11,6 +11,7 @@ import { byPerMillion, perMillion } from '@datatug/site-kit/demo';
 import { dict } from '../../i18n';
 import { CHANNELS, MODELS } from '../../data/structure';
 import { SESSION } from '../../mock/concepts';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -24,10 +25,10 @@ const max = perMillion(top[0]);
   <picture slot="art" class="ifc__art">
     <source type="image/avif" srcset="/img/p-signals-800.avif 800w, /img/p-signals-1280.avif 1280w, /img/p-signals-1920.avif 1920w" sizes="(min-width: 1000px) 62vw, 100vw" />
     <source type="image/webp" srcset="/img/p-signals-800.webp 800w, /img/p-signals-1280.webp 1280w, /img/p-signals-1920.webp 1920w" sizes="(min-width: 1000px) 62vw, 100vw" />
-    <img src="/img/p-signals-800.webp" alt={n.artAlt} width="1672" height="941" loading="lazy" decoding="async" />
+    <img src="/img/p-signals-800.webp" alt="" aria-hidden="true" width="1672" height="941" loading="lazy" decoding="async" />
   </picture>
   <SectionHead id={n.id} title={n.title} accent={n.accent} lede={n.lede}>
-    <StatusPill feature="session-handoff" named locale={locale} />
+    <StatusPill feature="session-handoff" demoLive={DEMO_LIVE} named locale={locale} />
   </SectionHead>
 
   <div class="hand">
@@ -53,7 +54,7 @@ const max = perMillion(top[0]);
 
   <h3 class="dt-h3 chan__title">{n.channelsTitle}</h3>
   <ul class="chan">
-    {CHANNELS.map((c) => <li class="dt-glass"><h4>{n.channels[c.id].name}</h4><p>{n.channels[c.id].text}</p><span class="chan__pills">{c.features.map((f) => <StatusPill feature={f} named locale={locale} />)}</span></li>)}
+    {CHANNELS.map((c) => <li class="dt-glass"><h4>{n.channels[c.id].name}</h4><p>{n.channels[c.id].text}</p><span class="chan__pills">{c.features.map((f) => <StatusPill feature={f} demoLive={DEMO_LIVE} named locale={locale} />)}</span></li>)}
   </ul>
 
   <div class="models">
@@ -62,7 +63,7 @@ const max = perMillion(top[0]);
       <p class="dt-lede">{n.modelsText}</p>
     </div>
     <ul>
-      {MODELS.map((m) => <li class="dt-glass"><h4>{n.models[m.id].name}</h4><p>{n.models[m.id].text}</p><span class="chan__pills">{m.features.map((f) => <StatusPill feature={f} named locale={locale} />)}</span></li>)}
+      {MODELS.map((m) => <li class="dt-glass"><h4>{n.models[m.id].name}</h4><p>{n.models[m.id].text}</p><span class="chan__pills">{m.features.map((f) => <StatusPill feature={f} demoLive={DEMO_LIVE} named locale={locale} />)}</span></li>)}
     </ul>
   </div>
 </Section>

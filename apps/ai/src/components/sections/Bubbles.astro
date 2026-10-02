@@ -11,6 +11,7 @@ import { COUNTRY_ROWS, byPerMillion, perMillion } from '@datatug/site-kit/demo';
 import { dict } from '../../i18n';
 import { BUBBLE_COUNTRY } from '../../mock/concepts';
 import { fmt } from '../../lib/format';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -26,7 +27,7 @@ const vars = { name: countryName(locale, BUBBLE_COUNTRY), iso3: BUBBLE_COUNTRY.i
 <Section id={b.id} band class="bub-s">
   <div class="bub__layout">
     <SectionHead id={b.id} title={b.title} accent={b.accent} lede={b.lede}>
-      <StatusPill feature="uibubbles-runtime" named locale={locale} />
+      <StatusPill feature="uibubbles-runtime" demoLive={DEMO_LIVE} named locale={locale} />
     </SectionHead>
 
     <div>

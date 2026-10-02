@@ -12,7 +12,7 @@
  *                 Without JavaScript and under reduced motion they simply rest.
  */
 import { kitStrings, countryName } from '@datatug/site-kit/strings';
-import { byPerMillion, perMillion, rankOf } from '@datatug/site-kit/demo';
+import { HERO_RUN, byPerMillion, perMillion, rankOf } from '@datatug/site-kit/demo';
 import { dict } from '../i18n';
 import { TARGET_TRACE } from '../mock/investigation';
 import { fmt } from '../lib/format';
@@ -29,7 +29,8 @@ const ranked = byPerMillion();
 const top = ranked.slice(0, 5);
 const maxV = perMillion(top[0]);
 const usa = ranked.find((r) => r.iso3 === 'USA')!;
-const steps = (Object.keys(v.steps) as (keyof typeof v.steps)[]).map((id) => ({ id, text: v.steps[id], happened: TARGET_TRACE.find((s) => s.id === id)!.happened }));
+const mapped = { n: HERO_RUN.counts.aliases, total: HERO_RUN.counts.aliases };
+const steps = (Object.keys(v.steps) as (keyof typeof v.steps)[]).map((id) => ({ id, text: fmt(v.steps[id], mapped, locale), happened: TARGET_TRACE.find((s) => s.id === id)!.happened }));
 const cols = t.result.columns;
 const cards = ['chart', 'grid', 'trace'] as const;
 const arrow = 'M3 9h12M10 4l5 5-5 5';

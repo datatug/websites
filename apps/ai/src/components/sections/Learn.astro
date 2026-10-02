@@ -9,6 +9,7 @@ import SectionArt from '../SectionArt.astro';
 import { dict } from '../../i18n';
 import { LEARN } from '../../mock/concepts';
 import { fmt } from '../../lib/format';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -18,9 +19,9 @@ const l = dict(locale).learn;
 <Section id={l.id} class="learn">
   <div class="s-top">
     <SectionHead id={l.id} title={l.title} accent={l.accent} lede={l.lede}>
-      <StatusPill feature="meaning-learning-loop" named locale={locale} />
+      <StatusPill feature="meaning-learning-loop" demoLive={DEMO_LIVE} named locale={locale} />
     </SectionHead>
-    <SectionArt name="p-logbook" alt={l.artAlt} />
+    <SectionArt name="p-logbook" />
   </div>
 
   <div class="learn__grid">

@@ -65,9 +65,16 @@ test('ask: hand-off URL has the exact shape, encodes the question and carries th
   assert.equal(buildDemoUrl('https://datatug.app', 'custom', 'x'), 'https://datatug.app/demo?scenario=custom&q=x');
   assert.equal(resolveAppUrl(undefined), 'https://datatug.app');
   assert.equal(resolveAppUrl('  http://localhost:4200/ '), 'http://localhost:4200');
-  // the live demo is the default; only an explicit "false" or "0" selects the fallback
-  for (const on of [undefined, '', true, 'true', '1', 'yes']) assert.equal(resolveDemoLive(on), true, `"${on}" must leave the live demo on`);
+  // an explicit "false" or "0" is the fallback, an explicit anything else the live demo, and a host that sets
+  // nothing gets the HONEST fallback unless it says otherwise (datatug.ai says so: it is designed for the demo)
+  for (const on of [true, 'true', '1', 'yes']) assert.equal(resolveDemoLive(on), true, `"${on}" selects the live demo`);
   for (const off of ['false', '0', false]) assert.equal(resolveDemoLive(off), false);
+  for (const unset of [undefined, '', '  ']) {
+    assert.equal(resolveDemoLive(unset), false, `unset (${JSON.stringify(unset)}) must not advertise a demo`);
+    assert.equal(resolveDemoLive(unset, true), true);
+    assert.equal(resolveDemoLive(unset, false), false);
+  }
+  assert.equal(resolveDemoLive('false', true), false, 'an explicit off beats the host default');
   for (const on of [true, 'true', '1']) assert.equal(resolveFlag(on), true);
   for (const off of [undefined, '', 'false', '0', 'yes', false]) assert.equal(resolveFlag(off), false, `"${off}" must not turn an opt-in flag on`);
 });
@@ -119,6 +126,19 @@ test('demo fixture: the recorded run is internally consistent (nothing typed by 
   assert.ok(Math.abs(perMillion(ranked[0]) - 8.318) < 0.001);
 });
 
+test('demo fixture: the run time on the page is the recorded measurement, not typed into a dictionary', async () => {
+  const { HERO_RUN, RUN_SECONDS } = await import('../src/demo/hero-demo.ts');
+  const t = HERO_RUN.timing;
+  assert.ok(t.runsSeconds.length >= 5, 'a median needs several runs');
+  const sorted = [...t.runsSeconds].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  assert.ok(Math.abs(median - t.medianSeconds) < 0.0005, 'medianSeconds is the median of runsSeconds');
+  assert.equal(RUN_SECONDS, t.medianSeconds);
+  assert.ok(RUN_SECONDS > 0 && RUN_SECONDS < 5);
+  assert.match(t.measuredOn, /^\d{4}-\d{2}-\d{2}$/);
+});
+
 test('strings: every country in the fixture has a Russian name, and English keeps the source spelling', async () => {
   const { COUNTRY_ROWS } = await import('../src/demo/hero-demo.ts');
   const { countryName } = await import('../src/strings.ts');
@@ -139,11 +159,36 @@ test('the composer imports nothing site-specific (it must stay reusable on datat
   }
 });
 
-test('honest statuses for what the page prototypes', async () => {
-  const { FEATURES } = await import('../src/features.ts');
-  assert.equal(FEATURES['investigation-trace'].status, 'in-development');
-  assert.equal(FEATURES['anonymous-web-demo'].status, 'in-development');
-  assert.equal(FEATURES['browser-cross-source'].status, 'in-development');
+test('honest statuses for what the page prototypes (without the live demo)', async () => {
+  const { FEATURES, statusOf } = await import('../src/features.ts');
+  assert.equal(statusOf('investigation-trace', false), 'in-development');
+  assert.equal(statusOf('anonymous-web-demo', false), 'in-development');
+  assert.equal(statusOf('browser-cross-source', false), 'in-development');
   assert.equal(FEATURES['jev-decisions'].status, 'planned');
   assert.equal(FEATURES['meaninggraph-integration'].status, 'planned');
+});
+
+test('the live demo is ONE switch: it moves the demo and what it delivers, and nothing else', async () => {
+  const { FEATURE_IDS, DEMO_FEATURE_IDS, statusOf, featuresWithStatus, STATUSES } = await import('../src/features.ts');
+  // what the demo delivers is Available when it is live (founder ruling); the three that depend on it:
+  assert.deepEqual([...DEMO_FEATURE_IDS].sort(), ['anonymous-web-demo', 'browser-cross-source', 'investigation-trace']);
+  for (const id of DEMO_FEATURE_IDS) {
+    assert.equal(statusOf(id, true), 'available', `${id} live`);
+    assert.equal(statusOf(id, false), 'in-development', `${id} fallback`);
+  }
+  // everything else is the same in both builds, so a planned feature cannot be turned into "available" by the demo
+  for (const id of FEATURE_IDS.filter((x) => !DEMO_FEATURE_IDS.includes(x))) assert.equal(statusOf(id, true), statusOf(id, false), id);
+  // what stays ahead in BOTH modes
+  for (const id of ['meaninggraph-integration', 'meaning-learning-loop', 'jev-decisions', 'mcp-server', 'uibubbles-runtime', 'ovdb-directory', 'incidentius-integration', 'clone-demo', 'readonly-connections', 'approval-gates', 'meaning-masking', 'model-data-controls', 'audit-trail']) {
+    for (const live of [true, false]) assert.ok(['planned', 'exploring'].includes(statusOf(id, live)), `${id} (live=${live}) must stay ahead`);
+  }
+  assert.equal(statusOf('web-managed-ai', true), 'in-development');
+  assert.equal(statusOf('data-observations', true), 'in-development');
+  // the grouped view the status list renders is built from the same function: every feature is in exactly one group
+  for (const live of [true, false]) {
+    const groups = STATUSES.flatMap((s) => featuresWithStatus(s, live));
+    assert.deepEqual([...groups].sort(), [...FEATURE_IDS].sort());
+  }
+  assert.ok(!featuresWithStatus('in-development', true).includes('anonymous-web-demo'), 'live: the demo is not under "do not plan on it yet"');
+  assert.ok(featuresWithStatus('in-development', false).includes('anonymous-web-demo'));
 });

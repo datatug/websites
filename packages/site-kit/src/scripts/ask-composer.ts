@@ -19,7 +19,6 @@ function setup(root: HTMLElement) {
   const locale = root.dataset.locale;
   const form = root.querySelector<HTMLFormElement>('[data-ask-form]')!;
   const input = root.querySelector<HTMLTextAreaElement>('[data-ask-input]')!;
-  const hidden = root.querySelector<HTMLInputElement>('[data-ask-scenario]');
   const cta = root.querySelector<HTMLElement>('[data-ask-cta]')!;
   const error = root.querySelector<HTMLElement>('[data-ask-error]')!;
   const answer = root.querySelector<HTMLElement>('[data-ask-answer]');
@@ -31,7 +30,6 @@ function setup(root: HTMLElement) {
   const target = () => askTarget({ live, appUrl, scenario, question: input.value, locale, previewHref });
 
   const sync = () => {
-    if (hidden) hidden.value = scenario;
     root.dataset.scenario = scenario;
     const t = target();
     if (live) cta.dataset.href = t.href ?? '';

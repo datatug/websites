@@ -4,21 +4,26 @@
  * registry (preferred: both sites then agree by construction) or `status` for a
  * one-off label such as "Concept". Always text, never colour alone; the dot
  * shape also differs per status.
+ *
+ * With `feature`, `demoLive` is required: the status of a few features depends
+ * on whether the live demo exists (see features.ts), and a pill that guessed
+ * would contradict the rest of the page. The type makes forgetting it an error.
  */
-import { FEATURES, type FeatureId, type Status } from '../features';
+import { statusOf, type FeatureId, type Status } from '../features';
 import { kitStrings } from '../strings';
 
-interface Props {
-  feature?: FeatureId;
-  status?: Status | 'concept';
+type Props = (
+  | { feature: FeatureId; demoLive: boolean; status?: undefined }
+  | { feature?: undefined; demoLive?: undefined; status: Status | 'concept' }
+) & {
   /** Also print the feature's name before the status. */
   named?: boolean;
   locale?: string;
   label?: string;
-}
-const { feature, status, named = false, locale, label } = Astro.props;
+};
+const { feature, demoLive, status, named = false, locale, label } = Astro.props;
 const s = kitStrings(locale ?? Astro.currentLocale);
-const resolved: Status | 'concept' = feature ? FEATURES[feature].status : (status ?? 'planned');
+const resolved: Status | 'concept' = feature ? statusOf(feature, demoLive) : status;
 const text = label ?? s.status[resolved];
 ---
 

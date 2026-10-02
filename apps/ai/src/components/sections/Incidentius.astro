@@ -4,6 +4,7 @@ import Section from '@datatug/site-kit/components/Section.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import { ECOSYSTEM } from '@datatug/site-kit/ecosystem';
 import { dict } from '../../i18n';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -12,12 +13,12 @@ const link = ECOSYSTEM.find((e) => e.id === 'incidentius')!;
 ---
 
 <Section id={x.id} immersive class="inc-s">
-  <div slot="art" class="inc__art" role="img" aria-label={x.artAlt}></div>
+  <div slot="art" class="inc__art" aria-hidden="true"></div>
   <div class="inc">
     <div class="inc__lead">
       <h2 class="dt-h2 inc__title" id={`${x.id}-title`}>{x.title} <span class="inc__accent">{x.accent}</span></h2>
       <blockquote class="inc__quote"><p>{x.quote}</p></blockquote>
-      <p class="inc__pill"><StatusPill feature="incidentius-integration" named locale={locale} /></p>
+      <p class="inc__pill"><StatusPill feature="incidentius-integration" demoLive={DEMO_LIVE} named locale={locale} /></p>
     </div>
     <div class="inc__side dt-glass">
       <ul class="inc__roles">

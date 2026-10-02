@@ -2,26 +2,25 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { createSitemapConfig } from '@sneat/astro/scripts/sitemap.mjs';
 
-import { copyFileSync, cpSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { copyFileSync, writeFileSync } from 'node:fs';
 
 import { LOCALES, DEFAULT_LOCALE } from './locales.mjs';
 
 const SITE = 'https://datatug.ai';
 
 /**
- * The hero prototypes (/directions/*) and their photoreal artwork are a design
- * record, not part of the site: they are built only when PREVIEW_ROUTES=1.
- * A production build has neither the routes nor the images.
+ * Component examples that are not part of the site (today: /kit/ask-io/, the
+ * proof that the kit's composer can be themed with datatug.io's tokens) are built
+ * only when PREVIEW_ROUTES=1. A production build has no such route; CI builds with
+ * the flag once, to run the test that guards the reuse.
  */
 const PREVIEWS = process.env.PREVIEW_ROUTES === '1';
 const previews = {
   name: 'datatug-previews',
   hooks: {
     'astro:config:setup': ({ injectRoute }) => {
-      for (const d of ['a', 'b', 'c', 'h1', 'h2', 'h3']) injectRoute({ pattern: `/directions/${d}`, entrypoint: `./src/previews/${d}.astro` });
+      injectRoute({ pattern: '/kit/ask-io', entrypoint: './src/previews/ask-io.astro' });
     },
-    'astro:build:done': ({ dir }) => cpSync(new URL('./preview/img/', import.meta.url), fileURLToPath(new URL('./img/', dir)), { recursive: true }),
   },
 };
 
@@ -90,7 +89,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   // Astro i18n routing gives components Astro.currentLocale for free.
   i18n: { defaultLocale: DEFAULT_LOCALE, locales: LOCALES, routing: { prefixDefaultLocale: false } },
-  // /kit/* are the component examples: noindex, and kept out of the sitemap (as are the previews).
-  integrations: [...(PREVIEWS ? [previews] : []), headers, sitemap(createSitemapConfig({ site: SITE, locales: LOCALES, defaultLocale: DEFAULT_LOCALE, exclude: ['/directions/', '/kit/'] }))],
+  // /kit/* are the component examples (PREVIEW_ROUTES only): noindex, and kept out of the sitemap.
+  integrations: [...(PREVIEWS ? [previews] : []), headers, sitemap(createSitemapConfig({ site: SITE, locales: LOCALES, defaultLocale: DEFAULT_LOCALE, exclude: ['/kit/'] }))],
   vite: { ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
 });

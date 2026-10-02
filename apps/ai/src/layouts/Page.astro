@@ -6,7 +6,7 @@ import { DEFAULT_SCENARIO, askTarget } from '@datatug/site-kit/ask';
 import type { SiteMeta } from '@sneat/astro/config';
 import { i18n } from '../i18n/config';
 import { dict } from '../i18n';
-import { APP_URL, DEMO_LIVE, INDEXABLE, PREVIEW_HREF } from '../lib/demo';
+import { APP_URL, DEMO_LIVE, DEMO_MODE, INDEXABLE, PREVIEW_HREF } from '../lib/demo';
 import { repoFacts } from '../lib/repo';
 
 interface Props {
@@ -63,6 +63,8 @@ const jsonld = [
   bar={bar && cta.href ? { href: cta.href, label: mode.cta, hint: mode.bar } : undefined}
 >
   <Fragment slot="head">
+    {/* Which build this is, for the tests and the post-deploy smoke: they read the mode from the output, not the environment. */}
+    <meta name="datatug:demo" content={DEMO_MODE} />
     <meta property="og:image:alt" content={dict(locale).og.alt} />
     <meta name="twitter:image:alt" content={dict(locale).og.alt} />
     <slot name="head" />

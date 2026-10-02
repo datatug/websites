@@ -3,11 +3,12 @@
 import Section from '@datatug/site-kit/components/Section.astro';
 import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
-import { FEATURES } from '@datatug/site-kit/features';
+import { statusOf } from '@datatug/site-kit/features';
 import { kitStrings } from '@datatug/site-kit/strings';
 import SectionArt from '../SectionArt.astro';
 import { dict } from '../../i18n';
 import { SAFETY } from '../../data/structure';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -18,10 +19,10 @@ const k = kitStrings(locale);
 <Section id={s.id}>
   <div class="s-top">
     <SectionHead id={s.id} title={s.title} accent={s.accent} lede={s.lede} />
-    <SectionArt name="p-pilot" alt={s.artAlt} />
+    <SectionArt name="p-pilot" />
   </div>
   <ul class="safe" aria-label={s.listLabel}>
-    {SAFETY.map((f) => <li class:list={[FEATURES[f].status === 'available' && 'is-now']}><h3>{k.features[f]}</h3><p>{s.items[f as keyof typeof s.items]}</p><StatusPill feature={f} locale={locale} /></li>)}
+    {SAFETY.map((f) => <li class:list={[statusOf(f, DEMO_LIVE) === 'available' && 'is-now']}><h3>{k.features[f]}</h3><p>{s.items[f as keyof typeof s.items]}</p><StatusPill feature={f} demoLive={DEMO_LIVE} locale={locale} /></li>)}
   </ul>
 </Section>
 

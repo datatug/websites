@@ -8,6 +8,7 @@
  */
 import Page from '../layouts/Page.astro';
 import { dict } from '../i18n';
+import { DEMO_LIVE } from '../lib/demo';
 import Hero from './sections/Hero.astro';
 import Trace from './sections/Trace.astro';
 import Result from './sections/Result.astro';
@@ -30,9 +31,10 @@ import Start from './sections/Start.astro';
 interface Props { locale: string }
 const { locale } = Astro.props;
 const t = dict(locale);
+const mode = DEMO_LIVE ? 'live' : 'preview';
 ---
 
-<Page locale={locale} title={t.meta.title} description={t.meta.description} siteDescription={t.meta.siteDescription} bar>
+<Page locale={locale} title={t.meta.title} description={t.meta.description[mode]} siteDescription={t.meta.siteDescription[mode]} bar>
   <Fragment slot="head">
     {/* The hero painting is a CSS background, so the browser cannot discover it early: preload the one this viewport uses. */}
     <link rel="preload" as="image" href="/img/p-hero-dawn-1280.avif" type="image/avif" media="(max-width: 899px)" fetchpriority="high" />

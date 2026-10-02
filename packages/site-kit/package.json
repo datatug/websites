@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./features": "./src/features.ts",
+    "./format": "./src/format.ts",
     "./provenance": "./src/provenance.ts",
     "./ecosystem": "./src/ecosystem.ts",
     "./strings": "./src/strings.ts",

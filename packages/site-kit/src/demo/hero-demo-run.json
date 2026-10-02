@@ -1,5 +1,5 @@
 {
- "about": "Verbatim output of the real DataTug.ai hero demo run. Do not edit by hand: re-run the command and replace the file.",
+ "about": "Verbatim output of the real DataTug.ai hero demo run, plus `timing`, measured separately by timing the same query seven times. Do not edit by hand: re-run the command, re-measure and replace the file.",
  "source": {
   "repository": "https://github.com/datatug/datatug-demo-projects",
   "commit": "0e5b98f86f37f00a3c3be5bbbb515d15620c63c6",
@@ -12,6 +12,13 @@
   },
   "chinookRevision": "6334395117e2478a2712e083be614721341c26c9",
   "geoVendoredFrom": "ingitdb/geo-ingitdb@a874fb0a95183f536cb574a5ccb45e362274eb6d"
+ },
+ "timing": {
+  "what": "Wall-clock time of the saved query: `datatug query run --project demo-project-1 --query sales/chinook-sales-per-capita --env local --format json`, after the data is in place (it excludes starting OVDB, which the CLI does not use)",
+  "measuredOn": "2026-10-02",
+  "machine": "Apple silicon Mac (arm64), macOS 26, warm disk cache",
+  "runsSeconds": [0.369, 0.305, 0.322, 0.362, 0.307, 0.347, 0.346],
+  "medianSeconds": 0.346
  },
  "log": [
   "query download: 412 rows chinook",

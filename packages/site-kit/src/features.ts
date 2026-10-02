@@ -9,6 +9,15 @@
  * Each status was checked against origin/main of the product repositories
  * (review of 2026-10-02). Change one only with the same kind of evidence.
  *
+ * One thing depends on the build: whether the live demo at DataTug.app exists
+ * (PUBLIC_DEMO_LIVE, see ask.ts). A feature that the demo itself delivers has a
+ * `whenDemoLive` status. Every reader of the registry takes `demoLive` and gets
+ * ONE answer for the whole page, so the page cannot say "Available" in one place
+ * and "In development" in another about the same thing. The base `status` is what
+ * is true without the demo (the honest fallback); `whenDemoLive` is what becomes
+ * true once whoever launches has verified the claims listed in apps/ai/README.md
+ * (and in the deploy workflow's confirmation).
+ *
  * Statuses (honesty contract):
  *   available       shipped; you can use it today
  *   preview         works end to end in places, not yet general
@@ -23,11 +32,14 @@ export const STATUSES: readonly Status[] = ['available', 'preview', 'in-developm
 export type FeatureArea = 'interfaces' | 'ai' | 'meaning' | 'data' | 'extend' | 'incidents' | 'safety' | 'demo';
 
 export interface FeatureRecord {
+  /** Without the live demo (the fallback build). */
   status: Status;
   area: FeatureArea;
+  /** Once the live demo is up and its claims are confirmed (PUBLIC_DEMO_LIVE). Absent: the demo changes nothing. */
+  whenDemoLive?: Status;
 }
 
-const f = (status: Status, area: FeatureArea): FeatureRecord => ({ status, area });
+const f = (status: Status, area: FeatureArea, whenDemoLive?: Status): FeatureRecord => (whenDemoLive ? { status, area, whenDemoLive } : { status, area });
 
 export const FEATURES = {
   // interfaces
@@ -40,8 +52,8 @@ export const FEATURES = {
   'mcp-server': f('planned', 'interfaces'),
   // ai + investigation
   'dtql-joins': f('available', 'ai'),
-  'browser-cross-source': f('in-development', 'ai'),
-  'investigation-trace': f('in-development', 'ai'),
+  'browser-cross-source': f('in-development', 'ai', 'available'),
+  'investigation-trace': f('in-development', 'ai', 'available'),
   'jev-decisions': f('planned', 'ai'),
   'data-observations': f('in-development', 'ai'),
   'web-managed-ai': f('in-development', 'ai'),
@@ -64,7 +76,7 @@ export const FEATURES = {
   'model-data-controls': f('planned', 'safety'),
   'audit-trail': f('planned', 'safety'),
   // demo
-  'anonymous-web-demo': f('in-development', 'demo'),
+  'anonymous-web-demo': f('in-development', 'demo', 'available'),
   'clone-demo': f('planned', 'demo'),
 } as const satisfies Record<string, FeatureRecord>;
 
@@ -72,11 +84,18 @@ export type FeatureId = keyof typeof FEATURES;
 
 export const FEATURE_IDS = Object.keys(FEATURES) as FeatureId[];
 
-export const statusOf = (id: FeatureId): Status => FEATURES[id].status;
+/** Features whose status depends on the live demo. */
+export const DEMO_FEATURE_IDS = FEATURE_IDS.filter((id) => 'whenDemoLive' in FEATURES[id]);
+
+/** The status of a feature in a build with (`demoLive`) or without the live demo. */
+export const statusOf = (id: FeatureId, demoLive: boolean): Status => {
+  const rec: FeatureRecord = FEATURES[id];
+  return demoLive && rec.whenDemoLive ? rec.whenDemoLive : rec.status;
+};
 
 /** Ids of every feature in a given status, in registry order. */
-export const featuresWithStatus = (status: Status): FeatureId[] =>
-  FEATURE_IDS.filter((id) => FEATURES[id].status === status);
+export const featuresWithStatus = (status: Status, demoLive: boolean): FeatureId[] =>
+  FEATURE_IDS.filter((id) => statusOf(id, demoLive) === status);
 
 /** Ids of every feature in an area, in registry order. */
 export const featuresInArea = (area: FeatureArea): FeatureId[] =>

@@ -17,6 +17,7 @@ import { COUNTRY_ROWS, perMillion } from '@datatug/site-kit/demo';
 import { dict } from '../i18n';
 import { MEANING_PATH } from '../mock/meaning';
 import { fmt } from '../lib/format';
+import { DEMO_LIVE } from '../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -36,7 +37,7 @@ const paths = ['M180 165 L 216 165', 'M384 150 C 405 150, 400 66, 426 66', 'M384
   </svg>
   <ol class="flow__nodes">
     <li class="flow__node flow__node--src"><small>Chinook · {MEANING_PATH.sourceField}</small><b>"{c.country}"</b></li>
-    <li class="flow__node flow__node--meaning"><small>{m.nodes.meaning.kind}</small><b>{MEANING_PATH.meaning}</b><StatusPill feature="meaninggraph-integration" locale={locale} /></li>
+    <li class="flow__node flow__node--meaning"><small>{m.nodes.meaning.kind}</small><b>{MEANING_PATH.meaning}</b><StatusPill feature="meaninggraph-integration" demoLive={DEMO_LIVE} locale={locale} /></li>
     <li class="flow__node flow__node--iso"><small>{m.nodes.iso.kind}</small><b>{c.iso2} · {c.iso3}</b></li>
     <li class="flow__node flow__node--wb"><small>{m.nodes.worldbank.kind}</small><b>{fmt(m.populationLine, { pop: nf2.format(c.population / 1e6) })}</b></li>
     <li class="flow__node flow__node--answer"><small>{t.hero.answerStop.kind}</small><b>{fmt(t.hero.answerStop.value, { value: nf1.format(perMillion(c)) })}</b></li>

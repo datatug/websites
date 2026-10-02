@@ -4,7 +4,7 @@ import { en } from '../../src/i18n/locales/en.ts';
 import { ru } from '../../src/i18n/locales/ru.ts';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
 import { DIFFERS, CHANNELS, MODELS, HOMES, SAFETY, JOURNEY } from '../../src/data/structure.ts';
-import { fmt } from '../../src/lib/format.ts';
+import { fmt, placeholdersOf } from '../../src/lib/format.ts';
 import { TARGET_TRACE, REAL_RUN, SOURCES_JOINED } from '../../src/mock/investigation.ts';
 import { MEANING_NODES, MEANING_EVIDENCE } from '../../src/mock/meaning.ts';
 import { observations } from '../../src/mock/observations.ts';
@@ -20,7 +20,7 @@ function leaves(node, path = '', out = new Map()) {
   else if (node && typeof node === 'object') for (const [k, v] of Object.entries(node)) leaves(v, path ? `${path}.${k}` : k, out);
   return out;
 }
-const placeholders = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+const placeholders = (s) => placeholdersOf(String(s)).join(',');
 
 test('there is a dictionary for every configured locale, and English is the default', () => {
   assert.deepEqual(Object.keys(DICTS).sort(), [...LOCALES].sort());
@@ -75,7 +75,13 @@ test('honesty: the copy claims what is true today', () => {
   }
   assert.match(en.interfaces.models.managed.text, /prompts, the schema and the query text go to the cloud\. Row values do not\./);
   assert.match(en.safety.items['access-policies'], /With no policy set, access is unrestricted/);
-  assert.match(en.hero.lede, /building next/);
+  // whichever mode is built, the lede says what is next; only the fallback narrows the claim to the CLI
+  for (const lede of [en.hero.lede.live, en.hero.lede.preview]) assert.match(lede, /shared meaning and memory are what we are building next\./i);
+  assert.match(en.hero.lede.preview, /work today in the CLI\. The evidence trail, shared meaning and memory are what we are building next\./);
+  assert.match(ru.hero.lede.preview, /уже сегодня работают в CLI/);
+  assert.doesNotMatch(en.hero.lede.live, /\bCLI\b/, 'the live lede keeps the approved wording, with no "in the CLI" qualifier');
+  // the shared social card and the fallback meta text do not claim that the evidence trail works
+  assert.doesNotMatch([en.og.sub, ru.og.sub, en.meta.description.preview, en.meta.siteDescription.preview, ru.meta.siteDescription.preview].join(' '), /with their evidence|evidence behind|доказательствами за|вместе с доказательствами/i);
   assert.match(en.start.preview.lede, /in development/);
   assert.doesNotMatch(en.start.preview.ask.text, /^Run a question/);
 });

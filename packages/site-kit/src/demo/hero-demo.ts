@@ -5,7 +5,7 @@
  * `scripts/run-hero-demo.sh --json` in datatug/datatug-demo-projects (commit,
  * tool versions and date are recorded inside it), joined with the alias and ISO
  * records the query read. Nothing here is typed by hand: to refresh, re-run the
- * script and replace the JSON.
+ * script and replace the JSON (`timing` is measured separately: see its `what`).
  *
  * What the run is: the DataTug CLI executes ONE saved DTQL query that joins
  * Chinook invoices to a country-alias table to a World Bank population snapshot.
@@ -37,7 +37,11 @@ export const HERO_RUN = {
   source: run.source,
   log: run.log as readonly string[],
   counts: run.counts,
+  timing: run.timing,
 } as const;
+
+/** The query's measured wall-clock time (the median of the recorded runs), in seconds. */
+export const RUN_SECONDS: number = run.timing.medianSeconds;
 
 export const COUNTRY_ROWS: readonly CountryRow[] = run.rows.map((r) => ({
   country: r.country,

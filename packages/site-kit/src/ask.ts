@@ -5,11 +5,24 @@
  *
  * Two modes, chosen at build time by PUBLIC_DEMO_LIVE:
  *
- *   live     (default) the call to action navigates to
+ *   live     the call to action navigates to
  *            ${appUrl}/demo?scenario=<id>&q=<encoded question>&lang=<locale>
  *   preview  (PUBLIC_DEMO_LIVE=false) the fallback while the /demo route does not
  *            exist: the call to action says so and opens a clearly labelled prototype of the investigation
  *            on the page itself (`previewHref`, an in-page anchor).
+ *
+ * THE HAND-OFF CONTRACT with the /demo route on DataTug.app:
+ *
+ *   q         the question, always present and non-empty
+ *   lang      the page's locale (en, ru)
+ *   scenario  present when JavaScript sent the visitor (the composer knows whether the
+ *             text is a curated question or edited); `custom` for an edited question.
+ *             ABSENT when the browser submitted the plain GET form (no JavaScript): a form
+ *             cannot know that the text was edited. The receiving side must then infer
+ *             the scenario itself: the curated scenario whose question (in `lang`) equals
+ *             `q` exactly after trimming, otherwise custom. `scenarioOf` below is that
+ *             rule; the demo route can share it. A hand-off with `scenario=custom` and
+ *             the text of a curated question is not an error.
  */
 export const SCENARIO_IDS = ['countries-music-per-capita', 'jazz-artists', 'customer-artist-path'] as const;
 export type ScenarioId = (typeof SCENARIO_IDS)[number];
@@ -35,13 +48,16 @@ export function resolveAppUrl(env: string | undefined): string {
 }
 
 /**
- * PUBLIC_DEMO_LIVE. The live hand-off is the DEFAULT (the sites are designed for a
- * working demo); only an explicit "false" or "0" selects the fallback, which opens
- * the on-page prototype and says the live demo is in development. A build with the
- * default must not be published before DataTug.app serves /demo: the datatug.ai
- * deploy workflow refuses to run without that confirmation.
+ * PUBLIC_DEMO_LIVE. An explicit "false" or "0" is the fallback (the on-page
+ * prototype, "the live demo is in development" everywhere); any other value is
+ * the live demo. When the variable is unset or blank the host's `whenUnset`
+ * decides, and it defaults to the HONEST fallback: a host that forgets the
+ * variable must not advertise a demo it has not checked. datatug.ai is designed
+ * for a working demo and passes `true`; its deploy workflow refuses to publish
+ * that build until someone confirms the claims it makes (apps/ai/README.md).
  */
-export function resolveDemoLive(env: string | boolean | undefined): boolean {
+export function resolveDemoLive(env: string | boolean | undefined, whenUnset = false): boolean {
+  if (env === undefined || (typeof env === 'string' && !env.trim())) return whenUnset;
   return !(env === false || env === 'false' || env === '0');
 }
 

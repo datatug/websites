@@ -5,6 +5,7 @@ import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import { dict } from '../../i18n';
 import { DIFFERS } from '../../data/structure';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -35,7 +36,7 @@ const v = dict(locale).investigate;
     <div>
       <h3 class="dt-h3 differs__title">{v.differsTitle}</h3>
       <ul class="differs">
-        {DIFFERS.map((d) => <li class="dt-glass"><h4>{v.differs[d.id].title}</h4><p>{v.differs[d.id].text}</p><StatusPill feature={d.feature} locale={locale} /></li>)}
+        {DIFFERS.map((d) => <li class="dt-glass"><h4>{v.differs[d.id].title}</h4><p>{v.differs[d.id].text}</p><StatusPill feature={d.feature} demoLive={DEMO_LIVE} locale={locale} /></li>)}
       </ul>
     </div>
   </div>

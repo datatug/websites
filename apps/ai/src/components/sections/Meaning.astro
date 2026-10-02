@@ -9,10 +9,11 @@ import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
 import UiFrame from '@datatug/site-kit/components/UiFrame.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import ProvenanceBadge from '@datatug/site-kit/components/ProvenanceBadge.astro';
-import { POPULATION_YEAR } from '@datatug/site-kit/demo';
+import { HERO_RUN, POPULATION_YEAR } from '@datatug/site-kit/demo';
 import { dict } from '../../i18n';
 import { MEANING_COUNTRIES, MEANING_NODES, MEANING_PATH, MEANING_EVIDENCE, CONCEPT_NODES, aliasEvidence, provenanceOf, type MeaningNodeId, type CountryMeaning } from '../../mock/meaning';
 import { fmt } from '../../lib/format';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -31,15 +32,16 @@ const valueOf = (c: CountryMeaning, n: MeaningNodeId) =>
   ({ source: `"${c.country}"`, meaning: MEANING_PATH.meaning, alias: `"${c.country}" → ${c.key}`, iso: `${c.iso2} · ${c.iso3}`, worldbank: c.key })[n];
 const subOf = (c: CountryMeaning, n: MeaningNodeId) => (n === 'worldbank' ? `${m.nodes.worldbank.sub} · ${fmt(m.populationLine, { pop: mpop(c) })}` : m.nodes[n].sub);
 const ev = (c: CountryMeaning, n: MeaningNodeId) => {
-  const vars = { name: c.country, key: c.key, iso2: c.iso2, iso3: c.iso3, iso: c.isoName, pop: mpop(c), year: POPULATION_YEAR };
-  return (n === 'alias' ? aliasEvidence(c) : MEANING_EVIDENCE[n]).map((e) => ({ prov: e.prov, text: fmt((m.evidence as Record<string, string>)[e.key], vars) }));
+  const counts = { total: HERO_RUN.counts.aliases, exact: HERO_RUN.counts.aliasesExact, manual: HERO_RUN.counts.aliasesManual };
+  const vars = { name: c.country, key: c.key, iso2: c.iso2, iso3: c.iso3, iso: c.isoName, pop: mpop(c), year: POPULATION_YEAR, ...counts };
+  return (n === 'alias' ? aliasEvidence(c) : MEANING_EVIDENCE[n]).map((e) => ({ prov: e.prov, text: fmt((m.evidence as Record<string, string>)[e.key], vars, locale) }));
 };
 ---
 
 <Section id={m.id} immersive class="meaning">
   <div slot="art" class="meaning__art" aria-hidden="true"></div>
   <SectionHead id={m.id} title={m.title} accent={m.accent} lede={m.lede}>
-    <StatusPill feature="meaninggraph-integration" named locale={locale} />
+    <StatusPill feature="meaninggraph-integration" demoLive={DEMO_LIVE} named locale={locale} />
   </SectionHead>
 
   <ul class="meaning__points">

@@ -6,6 +6,7 @@ import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import { STATUSES, featuresWithStatus } from '@datatug/site-kit/features';
 import { kitStrings } from '@datatug/site-kit/strings';
 import { dict } from '../../i18n';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -23,7 +24,7 @@ const k = kitStrings(locale);
             <StatusPill status={st} locale={locale} />
             <p>{s.legend[st]}</p>
           </div>
-          <ul>{featuresWithStatus(st).map((f) => <li data-feature={f}>{k.features[f]}</li>)}</ul>
+          <ul>{featuresWithStatus(st, DEMO_LIVE).map((f) => <li data-feature={f}>{k.features[f]}</li>)}</ul>
         </div>
       ))
     }

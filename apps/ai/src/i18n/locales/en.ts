@@ -13,9 +13,15 @@
 export const en = {
   meta: {
     title: 'DataTug.ai: Your data has meaning. Let AI understand it.',
-    description:
-      'DataTug is an open-source workspace where you and AI investigate connected data. Answers across sources, with their evidence, work today. Shared meaning and memory are being built in the open.',
-    siteDescription: 'DataTug.ai: investigate connected data with AI, and see the evidence behind every answer.',
+    // The build has two modes (PUBLIC_DEMO_LIVE): what the page may claim depends on whether the live demo exists.
+    description: {
+      live: 'DataTug is an open-source workspace where you and AI investigate connected data. Answers across sources, with their evidence, work today. Shared meaning and memory are being built in the open.',
+      preview: 'DataTug is an open-source workspace where you and AI investigate connected data. Answers across sources work today in the CLI. The evidence trail, shared meaning and memory are being built in the open.',
+    },
+    siteDescription: {
+      live: 'DataTug.ai: investigate connected data with AI, with the evidence behind the answer.',
+      preview: 'DataTug.ai: investigate connected data with AI. Answers across sources work today in the CLI.',
+    },
     notFoundTitle: 'Page not found | DataTug.ai',
     notFoundHeading: 'This page is not here.',
     notFoundText: 'The link may be old, or the page may have moved. Everything starts on the home page.',
@@ -24,20 +30,31 @@ export const en = {
 
   og: {
     lines: ['Your data has meaning.', 'Let AI understand it.'],
-    sub: 'Investigate connected data with AI, and see the evidence behind every answer.',
+    // One static image serves both build modes, so it claims nothing that depends on the live demo.
+    sub: 'Investigate connected data with AI, in the open. Shared meaning and memory are what we build next.',
     alt: 'DataTug.ai: a tugboat guiding a container ship, with the headline "Your data has meaning. Let AI understand it."',
   },
 
   hero: {
     title: 'Your data has meaning.',
     accent: 'Let AI understand it.',
-    lede: 'DataTug is an open-source workspace where you and AI investigate connected data. Answers across sources, with their evidence, work today. Shared meaning and memory are what we are building next.',
+    lede: {
+      live: 'DataTug is an open-source workspace where you and AI investigate connected data. Answers across sources, with their evidence, work today. Shared meaning and memory are what we are building next.',
+      preview: 'DataTug is an open-source workspace where you and AI investigate connected data. Answers across sources work today in the CLI. The evidence trail, shared meaning and memory are what we are building next.',
+    },
     proof: { openSource: 'Open source', licenceFallback: 'Apache-2.0', version: 'CLI {v}' },
     noteAsk: 'Ask in plain words',
-    artAlt: 'Painted illustration: the DataTug tugboat tows a large container ship past a lighthouse.',
+    // The hero painting is the one image with a text alternative; every other painting is decorative (alt="").
+    artAlt: 'The DataTug tugboat towing a container ship.',
     statsLabel: 'The real demo run in numbers',
-    stats: { countries: 'countries', sources: 'sources joined', tokens: 'AI tokens', time: 'run time' },
-    timeValue: '~1 s',
+    // Each label sits next to its number, so it carries its own plural forms.
+    stats: {
+      countries: '{n, plural, one {country} other {countries}}',
+      sources: '{n, plural, one {source joined} other {sources joined}}',
+      tokens: '{n, plural, one {AI token} other {AI tokens}}',
+      time: 'run time',
+    },
+    timeValue: '{s} s',
     statsCaption: 'From the real demo run: one saved query, no model.',
     flowLabel: 'One value, followed across three sources, into the answer',
     answerStop: { kind: 'Answer', value: '{value} per million' },
@@ -53,7 +70,7 @@ export const en = {
         understand: 'Works out what the question needs',
         country: 'BillingCountry means a country',
         sources: 'Finds population data elsewhere',
-        mapping: '24 of 24 country names mapped',
+        mapping: '{total, plural, one {{n} of {total} country name mapped} other {{n} of {total} country names mapped}}',
         join: 'Three sources joined, metric computed',
       },
       real: 'Real run',
@@ -64,32 +81,40 @@ export const en = {
     id: 'trace',
     title: 'How DataTug assembles an answer.',
     accent: 'Open any step.',
-    lede: 'Not a chain of thought: a record of actions, decisions and evidence. First, exactly what the real run did. Then the investigation DataTug is being built to show.',
-    asked: 'You asked: "{q}". This prototype shows the investigation for the prepared question below. Your own questions will run in the live demo.',
+    lede: {
+      live: 'Not a chain of thought: a record of actions, decisions and evidence. First, exactly what the real run did. Then the investigation as DataTug shows it, with the steps that still depend on features ahead marked.',
+      preview: 'Not a chain of thought: a record of actions, decisions and evidence. First, exactly what the real run did. Then the investigation DataTug is being built to show.',
+    },
+    // Shown only in the fallback build, when a visitor asks something other than the prepared question.
+    asked: 'You asked: "{q}". This prototype shows the investigation for the prepared question below. It does not run your question.',
     real: {
       title: 'What the real run did',
       badge: 'Real demo run',
       intro: 'The DataTug CLI executed one saved DTQL query. It joins three sources and calls no model.',
+      // Labels beside the recorded counts: each agrees with its number.
       facts: {
-        invoices: 'Chinook invoices read',
-        aliases: 'country names in the alias table',
-        exact: 'equal to the ISO name',
-        manual: 'matched by hand',
-        population: 'World Bank population records in the snapshot',
-        rows: 'result rows, one per country',
-        tokens: 'AI tokens',
+        invoices: '{n, plural, one {Chinook invoice read} other {Chinook invoices read}}',
+        aliases: '{n, plural, one {country name in the alias table} other {country names in the alias table}}',
+        exact: '{n, plural, one {equals the ISO name} other {equal the ISO name}}',
+        manual: '{n, plural, one {matched by hand} other {matched by hand}}',
+        population: '{n, plural, one {World Bank population record in the snapshot} other {World Bank population records in the snapshot}}',
+        rows: '{n, plural, one {result row, one per country} other {result rows, one per country}}',
+        tokens: '{n, plural, one {AI token} other {AI tokens}}',
       },
       commandLabel: 'Command',
       logLabel: 'What it printed',
       reproduce: 'Reproduce it: {repo}, commit {commit}, DataTug CLI {version}.',
     },
     target: {
-      title: 'What the product will show',
-      badge: 'Prototype',
-      intro: 'The same question as an investigation in DataTug.app. Every step is marked: it either happened in the real run, or it is behaviour we are building, with its status.',
+      title: { live: 'What the investigation shows', preview: 'What the product will show' },
+      badge: { live: 'Real and planned steps', preview: 'Prototype' },
+      intro: {
+        live: 'The same question as an investigation in DataTug.app. Every step is marked: it either happened in the real run, or it depends on a feature still ahead, shown with its status.',
+        preview: 'The same question as an investigation in DataTug.app. Every step is marked: it either happened in the real run, or it is behaviour we are building, with its status.',
+      },
       frameTitle: 'Investigation: music sales relative to population',
       question: 'Which countries buy the most music relative to their population?',
-      summary: '{n} steps: {real} happened in the real run, {target} are target behaviour.',
+      summary: 'Steps: {n}. In the real run: {real}. Target behaviour: {target}.',
       realTag: 'In the real run',
       targetTag: 'Target behaviour',
       expandAll: 'Expand all',
@@ -99,7 +124,10 @@ export const en = {
       noModel: 'No model',
       stateAttention: 'Needs reconciling',
       legendLabel: 'Where knowledge comes from',
-      note: 'The trace view is a prototype of how DataTug.app will present an investigation. It is not yet in the product.',
+      note: {
+        live: 'Steps marked "In the real run" happened. Steps marked "Target behaviour" depend on features that are still ahead, and each carries its status.',
+        preview: 'The trace view is a prototype of how DataTug.app will present an investigation. It is not yet in the product.',
+      },
     },
     facts: {
       table: 'Table',
@@ -128,7 +156,7 @@ export const en = {
       jev: 'Proposed by Jev, a decision model by TypeSafe AI, then checked against the schema',
       meaninggraph: 'Looked up in MeaningGraph',
       directory: 'Found through OVDB Directory',
-      compare: 'Compared the values of the two sources',
+      compare: 'A difference in the data the run read. The run itself compared nothing: the alias table bridges the names',
       reference: 'Looked up in reference data kept as files in the project',
       dtql: 'One deterministic DTQL query',
       arithmetic: 'Arithmetic inside the query, no model',
@@ -152,7 +180,7 @@ export const en = {
       },
       mapping: {
         title: 'A table of country names bridges them.',
-        summary: 'All 24 Chinook names map to an ISO country: 21 equal the ISO name, 3 were matched by hand.',
+        summary: '{total, plural, =1 {The Chinook name maps} other {All {total} Chinook names map}} to an ISO country. Equal to the ISO name: {exact}. Matched by hand: {manual}.',
       },
       join: {
         title: 'Joins the three sources.',
@@ -184,7 +212,7 @@ export const en = {
       title: 'Sales per million people',
       empty: 'No rows match the filter.',
       axis: 'USD per million people',
-      showing: 'Showing the top {n} of {total} rows in the current order',
+      showing: '{total, plural, one {Showing the top {n} of {total} row in the current order} other {Showing the top {n} of {total} rows in the current order}}',
       selectRow: 'Select {name} in the grid',
     },
     follow: {
@@ -197,7 +225,7 @@ export const en = {
       items: {
         usa: 'The USA has the largest total (${sales}) but ranks number {rank} of {total} per person: {pm} per million.',
         leaders: '{first} and {second} lead per person at {a} and {b}, almost tied.',
-        small: '{n} of the top ten have fewer than {limit} million people. {exception} is the exception, with {pop} million.',
+        small: '{n, plural, one {{n} of the top ten has} other {{n} of the top ten have}} fewer than {limit} million people. {exception} is the exception, with {pop} million.',
       },
     },
     gridLabel: 'Sales and population by country',
@@ -206,8 +234,11 @@ export const en = {
     loading: 'Loading the interactive grid…',
     hint: 'Try sorting by Sales: the USA buys the most, yet ranks number {rank} per person.',
     source: 'From the real demo run: Chinook sales joined to World Bank population (SP.POP.TOTL, {year}). A recorded result, not a live query.',
-    rowCount: '{n} of {total} countries',
-    embedNote: 'The grid uses the DataTug AG Grid theme from the site kit. The CLI runs this cross-source query today; running the same query in the browser is in development.',
+    rowCount: '{total, plural, one {{n} of {total} country} other {{n} of {total} countries}}',
+    embedNote: {
+      live: 'The grid uses the DataTug AG Grid theme from the site kit. The demo runs this cross-source query in the browser, and the CLI runs it too.',
+      preview: 'The grid uses the DataTug AG Grid theme from the site kit. The CLI runs this cross-source query today; running the same query in the browser is in development.',
+    },
   },
 
   meaning: {
@@ -239,10 +270,10 @@ export const en = {
     edges: { means: 'means', resolvesVia: 'via', hasCodes: 'codes', joinsOn: 'joins on' },
     evidence: {
       storedAsText: 'Stored as text in Chinook: the value is the name "{name}", not a code.',
-      distinct: 'Chinook has 24 distinct billing countries, and every one has an alias row.',
+      distinct: 'Distinct billing countries in Chinook: {total}. Each has an alias row.',
       conceptMeaning: 'In MeaningGraph this field would be declared as Geo.Country. No such record exists yet: this node is a concept.',
-      aliasExact: 'The alias "{name}" equals the ISO country name and maps to the key {key}. 21 of the 24 aliases do.',
-      aliasManual: 'The alias "{name}" was matched by hand to "{iso}" (key {key}), because the names differ. 3 of the 24 aliases needed this.',
+      aliasExact: 'The alias "{name}" equals the ISO country name and maps to the key {key}. Aliases like this: {exact} of {total}.',
+      aliasManual: 'The alias "{name}" was matched by hand to "{iso}" (key {key}), because the names differ. Aliases that needed this: {manual} of {total}.',
       isoStandard: 'Codes {iso2} and {iso3}, from the ISO 3166 record with the key {key}.',
       seriesDeclared: 'World Bank series SP.POP.TOTL, total population, {year}.',
       joinedOnKey: 'Joined on the country key {key}, which gives a population of {pop} million.',
@@ -253,7 +284,6 @@ export const en = {
 
   learn: {
     id: 'learn',
-    artAlt: 'Painted illustration: a ship\'s logbook open beside a sea chart with a route being marked on it, under a small warm lamp.',
     title: 'It learns while you work,',
     accent: 'and checks before it believes.',
     lede: 'Queries, joins and the way you navigate leave evidence. The idea: DataTug turns repeated evidence into knowledge you can confirm, then reuses it without asking a model again.',
@@ -261,7 +291,7 @@ export const en = {
     badge: 'Concept',
     evidence: [
       'Used as a country in every saved query that touches it',
-      'Values checked against the reference list: {n} of {n} match',
+      'Values checked against the reference list. Matches: {n} of {n}',
       'Not yet confirmed by anyone',
     ],
     confirm: 'Confirm for the team',
@@ -340,7 +370,6 @@ export const en = {
     title: "Don't make AI guess",
     accent: 'what it can look up.',
     lede: 'Chinook says "USA", the population data says "us", and ISO calls the same country USA and "United States". That is a fact to look up, not something for a model to work out again on every question. So keep it as a table: stored once, versioned, reviewed like code.',
-    artAlt: 'Painted illustration: a stack of shipping containers on a quay, a few of them joined by fine blue lines, with the DataTug tugboat nearby.',
     mapTitle: 'Reference data: country_aliases',
     mapBadge: 'Real demo data',
     mapColumns: ['alias', 'country', 'how it was matched'],
@@ -366,7 +395,6 @@ export const en = {
 
   interfaces: {
     id: 'interfaces',
-    artAlt: 'Painted illustration: the DataTug tugboat at night, flying signal flags and exchanging light signals with a lighthouse and another boat.',
     title: 'One intelligence,',
     accent: 'many interfaces.',
     lede: 'The session belongs to DataTug, not to the interface. Start in the terminal, open the grid in the browser, and come back with the same context. Or the other way round.',
@@ -418,14 +446,13 @@ export const en = {
     pop: 'Pop a Bubble',
     bubbleNames: { grid: 'Grid', chart: 'Chart', inspector: 'Inspector' },
     gridHead: ['Country', 'Per million'],
-    inspectorLines: ['Mapped from "{name}" through project reference data', 'Checked: {n} of {n} names resolve'],
+    inspectorLines: ['Mapped from "{name}" through project reference data', 'Names checked: {n}. Resolved: {n}.'],
     note: 'This is a hand-built concept of the experience. The Bubble runtime is planned.',
     link: 'About UIBubbles',
   },
 
   lifecycle: {
     id: 'lifecycle',
-    artAlt: 'Painted illustration: the DataTug tugboat in a staircase of canal locks, the water stepping down from one chamber to the next.',
     title: 'Knowledge should not reset',
     accent: 'at every stage of development.',
     lede: 'What one stage learns about the data should be there for the next. The aim of DataTug and MeaningGraph is to carry it from first idea to day-to-day support.',
@@ -449,7 +476,6 @@ export const en = {
     title: 'Pressure reveals truth.',
     accent: 'Keep it.',
     quote: 'Incidents are high-pressure moments when important truths about systems and data surface. Preserve those truths instead of losing them when the incident ends.',
-    artAlt: 'Painted illustration: the DataTug tugboat climbs a wave at night, its searchlight cutting through the rain.',
     roles: [
       { name: 'DataTug', text: 'Helps you investigate while it is happening.' },
       { name: 'MeaningGraph', text: 'Preserves what was established: meanings, relationships and diagnostic knowledge.' },
@@ -461,7 +487,6 @@ export const en = {
 
   safety: {
     id: 'safety',
-    artAlt: 'Painted illustration: the DataTug tugboat pilots a large ship into harbour between a red and a green buoy; a mooring rope is coiled on the quay.',
     title: 'Control',
     accent: 'comes first.',
     lede: 'Pointing AI at production data should be safe by design. This is exactly what holds today and what is still ahead, claim by claim.',
@@ -479,7 +504,6 @@ export const en = {
 
   ecosystem: {
     id: 'ecosystem',
-    artAlt: 'Painted illustration: five different working boats travelling together, the DataTug tugboat in front.',
     title: 'How the pieces',
     accent: 'fit.',
     lede: 'You met them one at a time above. Each has one job, and none of them is required to start.',
@@ -500,10 +524,14 @@ export const en = {
       'You like tools you can inspect, script and run yourself.',
       'You would rather shape meaning and provenance with us than wait for them.',
     ],
+    // The second reason to wait depends on the build mode (PUBLIC_DEMO_LIVE).
+    notDemo: {
+      live: 'You need to keep and share an investigation in the app today. Keeping an investigation and cloning the demo project are planned.',
+      preview: 'You need a step-by-step evidence trace in the app today. It is in development; this page shows the prototype.',
+    },
     notTitle: 'Not the best fit yet',
     not: [
       'You need AI that already knows what your fields mean. MeaningGraph integration is planned.',
-      'You need a step-by-step evidence trace in the app today. It is in development; this page shows the prototype.',
       'You need a dashboard builder for many teams. DataTug investigates; it is not a BI suite.',
       'You need managed AI in the browser today. It is in development; bring your own key, or use the CLI.',
       'You want one-click MCP for every agent. The MCP server is planned; the skills plugin and the CLI are available.',
@@ -530,21 +558,21 @@ export const en = {
     id: 'start',
     title: 'See it first.',
     accent: 'Install when you are convinced.',
+    // What the live copy may say is exactly what whoever launches confirms (apps/ai/README.md, deploy-ai.yml).
     live: {
-      lede: 'The demo needs no account and no install. When you want to keep an investigation, you can sign in and make it yours.',
+      lede: 'The demo needs no account and no install. Ask a question, see the answer as a grid and a chart, and open the steps behind it.',
       ask: { name: 'Ask', text: 'Run a question in the live demo, with no sign-up.' },
     },
     preview: {
       lede: 'The live demo is in development. Today you can walk through the prototype on this page, or install the CLI and run the real query yourself.',
       ask: { name: 'Ask', text: 'Soon: run a question in the live demo, with no sign-up. Today: the prototype on this page.' },
     },
-    artAlt: 'Painted illustration: the DataTug tugboat on blue waves, a lighthouse on the far headland.',
     install: 'Install the CLI',
     docs: 'Read the docs',
     journeyTitle: 'What happens next',
     journey: {
-      inspect: { name: 'Inspect', text: 'Open any step, grid or chart, and ask a follow-up.' },
-      keep: { name: 'Keep it', text: 'Sign in to keep the investigation, then clone the demo project and connect your own data.' },
+      inspect: { name: 'Inspect', text: 'Open any step of the investigation and see the result as a grid and a chart.' },
+      keep: { name: 'Keep it', text: 'Keeping an investigation, cloning the demo project and connecting your own data are planned.' },
     },
     openSource: 'DataTug is open source under {licence}.',
   },

@@ -14,6 +14,7 @@ import { COUNTRY_ROWS, POPULATION_YEAR, perMillion, byPerMillion, rankOf } from 
 import { dict } from '../../i18n';
 import { observations } from '../../mock/observations';
 import { fmt } from '../../lib/format';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -30,6 +31,7 @@ const columns = { ...r.columns, population: fmt(r.columns.population, { year: PO
 const nameOf = (iso3: string) => countryName(locale, COUNTRY_ROWS.find((x) => x.iso3 === iso3)!);
 const obs = observations(COUNTRY_ROWS);
 const rank = rankOf('USA');
+const mode = DEMO_LIVE ? 'live' : 'preview';
 const payload = {
   locale,
   columns,
@@ -42,8 +44,8 @@ const payload = {
 
 <Section id={r.id} band class="result">
   <SectionHead id={r.id} title={r.title} accent={r.accent} lede={r.lede}>
-    <StatusPill feature="dtql-joins" named locale={locale} />
-    <StatusPill feature="browser-cross-source" named locale={locale} />
+    <StatusPill feature="dtql-joins" demoLive={DEMO_LIVE} named locale={locale} />
+    <StatusPill feature="browser-cross-source" demoLive={DEMO_LIVE} named locale={locale} />
   </SectionHead>
 
   <div class="result__stage">
@@ -53,8 +55,8 @@ const payload = {
         <script type="application/json" data-result-data set:html={JSON.stringify(payload)} />
         <div class="result__grid-col">
           <div class="result__toolbar">
-            <span class="result__count" data-result-count aria-live="polite">{fmt(r.rowCount, { n: COUNTRY_ROWS.length, total: COUNTRY_ROWS.length })}</span>
-            <span class="result__hint dt-js-only">{fmt(r.hint, { rank })}</span>
+            <span class="result__count" data-result-count aria-live="polite">{fmt(r.rowCount, { n: COUNTRY_ROWS.length, total: COUNTRY_ROWS.length }, locale)}</span>
+            <span class="result__hint dt-js-only">{fmt(r.hint, { rank }, locale)}</span>
           </div>
           <a class="dt-skip-island" href="#result-after-grid">{r.skipGrid}</a>
           <div class="result__grid-wrap">
@@ -90,7 +92,7 @@ const payload = {
               </li>
             ))}
           </ol>
-          <p class="result__chart-note" data-result-chart-note>{fmt(r.chart.showing, { n: TOP, total: COUNTRY_ROWS.length })}</p>
+          <p class="result__chart-note" data-result-chart-note>{fmt(r.chart.showing, { n: TOP, total: COUNTRY_ROWS.length }, locale)}</p>
         </div>
       </div>
       <p class="result__source dt-small">{fmt(r.source, { year: POPULATION_YEAR })}</p>
@@ -110,7 +112,7 @@ const payload = {
               ...names,
               sales: nf2.format(o.vars.sales ?? 0), pm: nf2.format(o.vars.pm ?? 0), a: nf2.format(o.vars.a ?? 0), b: nf2.format(o.vars.b ?? 0),
               rank: o.vars.rank ?? 0, total: o.vars.total ?? 0, n: o.vars.n ?? 0, limit: o.vars.limit ?? 0, pop: nf1.format(o.vars.pop ?? 0),
-            });
+            }, locale);
             return (
               <li>
                 <button type="button" class="obs__item" data-obs-id={o.id} data-obs-rows={o.rows.join(',')} aria-pressed="false">
@@ -122,10 +124,10 @@ const payload = {
           })
         }
       </ul>
-      <p class="obs__foot"><span class="dt-js-only">{r.follow.hint}</span> <StatusPill feature="data-observations" named locale={locale} /></p>
+      <p class="obs__foot"><span class="dt-js-only">{r.follow.hint}</span> <StatusPill feature="data-observations" demoLive={DEMO_LIVE} named locale={locale} /></p>
     </div>
   </div>
-  <p class="dt-small result__embed">{r.embedNote}</p>
+  <p class="dt-small result__embed">{r.embedNote[mode]}</p>
 </Section>
 
 <style is:global>

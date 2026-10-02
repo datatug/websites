@@ -3,10 +3,13 @@
 import Section from '@datatug/site-kit/components/Section.astro';
 import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
 import { dict } from '../../i18n';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
 const f = dict(locale).fit;
+// The second reason to wait depends on the build mode: it is about the demo, which is either live or in development.
+const notYet = [f.not[0], DEMO_LIVE ? f.notDemo.live : f.notDemo.preview, ...f.not.slice(1)];
 ---
 
 <Section id={f.id}>
@@ -18,7 +21,7 @@ const f = dict(locale).fit;
     </div>
     <div class="fit__col fit__col--not">
       <h3 class="dt-h3">{f.notTitle}</h3>
-      <ul>{f.not.map((x) => <li>{x}</li>)}</ul>
+      <ul>{notYet.map((x) => <li>{x}</li>)}</ul>
     </div>
   </div>
 </Section>

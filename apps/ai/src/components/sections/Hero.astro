@@ -10,7 +10,7 @@
  */
 import AskComposer from '@datatug/site-kit/components/AskComposer.astro';
 import Note from '@datatug/site-kit/components/Note.astro';
-import { HERO_RUN } from '@datatug/site-kit/demo';
+import { HERO_RUN, RUN_SECONDS } from '@datatug/site-kit/demo';
 import { dict } from '../../i18n';
 import { APP_URL, DEMO_LIVE, PREVIEW_HREF } from '../../lib/demo';
 import { SOURCES_JOINED } from '../../mock/investigation';
@@ -26,11 +26,13 @@ const h = t.hero;
 const facts = await repoFacts();
 const licence = facts.license ?? h.proof.licenceFallback;
 const C = HERO_RUN.counts;
+const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+// Each number is followed by its label in the form that agrees with it; the time is the measured one from the recorded run.
 const stats = [
-  { n: String(C.resultRows), l: h.stats.countries },
-  { n: String(SOURCES_JOINED), l: h.stats.sources },
-  { n: String(C.aiTokens), l: h.stats.tokens },
-  { n: h.timeValue, l: h.stats.time },
+  { n: nf.format(C.resultRows), l: fmt(h.stats.countries, { n: C.resultRows }, locale) },
+  { n: nf.format(SOURCES_JOINED), l: fmt(h.stats.sources, { n: SOURCES_JOINED }, locale) },
+  { n: nf.format(C.aiTokens), l: fmt(h.stats.tokens, { n: C.aiTokens }, locale) },
+  { n: fmt(h.timeValue, { s: nf.format(RUN_SECONDS) }, locale), l: h.stats.time },
 ];
 ---
 
@@ -38,7 +40,7 @@ const stats = [
   <div class="hero__top">
     <div class="hero__inner dt-container">
       <h1 class="dt-display hero__title" id="hero-title">{h.title}<br /><span class="dt-grad-text">{h.accent}</span></h1>
-      <p class="dt-lede hero__lede">{h.lede}</p>
+      <p class="dt-lede hero__lede">{DEMO_LIVE ? h.lede.live : h.lede.preview}</p>
       <div class="hero__scene" role="img" aria-label={h.artAlt}>
         {/* Marks where the two vessels are in the painting, so layout tests can prove nothing covers them. */}
         <span class="hero__art-frame" aria-hidden="true"><span class="hero__subject" data-hero-subject></span></span>

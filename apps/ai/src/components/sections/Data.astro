@@ -11,6 +11,7 @@ import { dict } from '../../i18n';
 import { HOMES } from '../../data/structure';
 import { ALIAS_FILE, ALIAS_SAMPLE } from '../../mock/concepts';
 import { fmt } from '../../lib/format';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -22,7 +23,7 @@ const ks = kitStrings(locale);
 <Section id={d.id} band class="data-s">
   <div class="data__top">
     <SectionHead id={d.id} title={d.title} accent={d.accent} lede={d.lede} />
-    <div class="data__art" role="img" aria-label={d.artAlt}></div>
+    <div class="data__art" aria-hidden="true"></div>
   </div>
 
   <div class="data">
@@ -53,7 +54,7 @@ const ks = kitStrings(locale);
         const e = ECOSYSTEM.find((x) => x.id === h.eco)!;
         return (
           <article class="home dt-card">
-            <header><h4>{e.name}</h4><StatusPill feature={h.feature} named locale={locale} /></header>
+            <header><h4>{e.name}</h4><StatusPill feature={h.feature} demoLive={DEMO_LIVE} named locale={locale} /></header>
             <p class="home__job">{ks.ecosystem[h.eco].job}</p>
             <p>{d.homes[h.id].text}</p>
             <a href={e.href} rel="noopener" aria-label={fmt(t.ecosystem.visit, { name: e.name })}>{e.name}<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l6-6M5 4h5v5"></path></svg></a>

@@ -29,7 +29,7 @@ const target = askTarget({ live: DEMO_LIVE, appUrl: APP_URL, scenario: DEFAULT_S
 ---
 
 <section id={s.id} aria-labelledby={`${s.id}-title`} class="start">
-  <div class="start__art" role="img" aria-label={s.artAlt}></div>
+  <div class="start__art" aria-hidden="true"></div>
   <div class="dt-container start__inner" data-bar-hide>
     <div class="start__lead">
       <h2 class="dt-h2" id={`${s.id}-title`}>{s.title} <span class="dt-grad-text">{s.accent}</span></h2>
@@ -48,8 +48,8 @@ const target = askTarget({ live: DEMO_LIVE, appUrl: APP_URL, scenario: DEFAULT_S
     <div class="start__journey dt-glass">
       <h3 class="dt-h3">{s.journeyTitle}</h3>
       <ol>
-        <li><strong>{mode.ask.name}</strong><span>{mode.ask.text}</span><StatusPill feature="anonymous-web-demo" locale={locale} /></li>
-        {JOURNEY.map((j) => <li><strong>{s.journey[j.id].name}</strong><span>{s.journey[j.id].text}</span><StatusPill feature={j.feature} locale={locale} /></li>)}
+        <li><strong>{mode.ask.name}</strong><span>{mode.ask.text}</span><StatusPill feature="anonymous-web-demo" demoLive={DEMO_LIVE} locale={locale} /></li>
+        {JOURNEY.map((j) => <li><strong>{s.journey[j.id].name}</strong><span>{s.journey[j.id].text}</span><StatusPill feature={j.feature} demoLive={DEMO_LIVE} locale={locale} /></li>)}
       </ol>
     </div>
   </div>

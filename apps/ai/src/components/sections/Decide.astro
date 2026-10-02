@@ -12,6 +12,7 @@ import { kitStrings } from '@datatug/site-kit/strings';
 import { DEFAULT_SCENARIO } from '@datatug/site-kit/ask';
 import { dict } from '../../i18n';
 import { JEV_CANDIDATES } from '../../mock/concepts';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -21,7 +22,7 @@ const question = kitStrings(locale).ask.scenarios[DEFAULT_SCENARIO].q;
 
 <Section id={d.id} band class="decide">
   <SectionHead id={d.id} title={d.title} accent={d.accent} lede={d.lede}>
-    <StatusPill feature="jev-decisions" named locale={locale} />
+    <StatusPill feature="jev-decisions" demoLive={DEMO_LIVE} named locale={locale} />
   </SectionHead>
   <div class="decide__grid">
     <ol class="ladder">

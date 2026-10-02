@@ -14,8 +14,10 @@ import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import ProvenanceBadge from '@datatug/site-kit/components/ProvenanceBadge.astro';
 import { PROVENANCE } from '@datatug/site-kit/provenance';
 import { dict } from '../../i18n';
+import { HERO_RUN } from '@datatug/site-kit/demo';
 import { REAL_RUN, TARGET_TRACE } from '../../mock/investigation';
 import { fmt } from '../../lib/format';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -25,15 +27,18 @@ const real = tr.real;
 const tg = tr.target;
 const happened = TARGET_TRACE.filter((s) => s.happened).length;
 const OPEN_BY_DEFAULT = 'mismatch';
+const m = DEMO_LIVE ? 'live' : 'preview';
+// Counts from the recorded run for the step texts that quote them (their wording agrees with the numbers).
+const counts = { total: HERO_RUN.counts.aliases, exact: HERO_RUN.counts.aliasesExact, manual: HERO_RUN.counts.aliasesManual };
 const resolve = (v: string) =>
   v.startsWith('@') ? ((tr.mechanisms as Record<string, string>)[v.slice(1)] ?? v) : v.startsWith('~') ? ((tr.sources as Record<string, string>)[v.slice(1)] ?? v) : v;
 const nf = new Intl.NumberFormat(locale);
 // fmt leaves unknown placeholders in place, so the repository can be rendered as a link.
-const repro = fmt(real.reproduce, { commit: REAL_RUN.commit, version: REAL_RUN.cliVersion }).split('{repo}');
+const repro = fmt(real.reproduce, { commit: REAL_RUN.commit, version: REAL_RUN.cliVersion }, locale).split('{repo}');
 ---
 
 <Section id={tr.id} class="trace">
-  <SectionHead id={tr.id} title={tr.title} accent={tr.accent} lede={tr.lede} />
+  <SectionHead id={tr.id} title={tr.title} accent={tr.accent} lede={tr.lede[m]} />
   <p class="trace__asked" data-trace-asked data-template={tr.asked} role="status" hidden></p>
 
   <div class="trace__grid">
@@ -50,9 +55,9 @@ const repro = fmt(real.reproduce, { commit: REAL_RUN.commit, version: REAL_RUN.c
         <pre class="run__log"><code>{REAL_RUN.log.join('\n')}</code></pre>
       </div>
       <dl class="run__facts">
-        {REAL_RUN.facts.map((f) => <div><dt>{(real.facts as Record<string, string>)[f.k]}</dt><dd>{nf.format(f.v)}</dd></div>)}
+        {REAL_RUN.facts.map((f) => <div><dt>{fmt((real.facts as Record<string, string>)[f.k], { n: f.v }, locale)}</dt><dd>{nf.format(f.v)}</dd></div>)}
       </dl>
-      <p class="trace__pill"><StatusPill feature={REAL_RUN.feature} named locale={locale} /></p>
+      <p class="trace__pill"><StatusPill feature={REAL_RUN.feature} demoLive={DEMO_LIVE} named locale={locale} /></p>
       <p class="dt-small trace__repro">
         {repro[0]}<a href={REAL_RUN.repositoryUrl} rel="noopener">{REAL_RUN.repository}</a>{repro[1]}
       </p>
@@ -60,15 +65,15 @@ const repro = fmt(real.reproduce, { commit: REAL_RUN.commit, version: REAL_RUN.c
 
     <div class="trace__target">
       <header class="trace__sub">
-        <h3 class="dt-h3">{tg.title}</h3>
-        <StatusPill feature="investigation-trace" locale={locale} />
+        <h3 class="dt-h3">{tg.title[m]}</h3>
+        <StatusPill feature="investigation-trace" demoLive={DEMO_LIVE} locale={locale} />
       </header>
-      <p class="trace__intro">{tg.intro}</p>
-      <UiFrame title={tg.frameTitle} badge={tg.badge} class="trace__frame" id="trace-frame">
+      <p class="trace__intro">{tg.intro[m]}</p>
+      <UiFrame title={tg.frameTitle} badge={tg.badge[m]} class="trace__frame" id="trace-frame">
         <div class="trace__body" data-trace>
           <div class="trace__q"><span class="trace__q-mark" aria-hidden="true"></span><p>{tg.question}</p></div>
           <div class="trace__toolbar">
-            <p>{fmt(tg.summary, { n: TARGET_TRACE.length, real: happened, target: TARGET_TRACE.length - happened })}</p>
+            <p>{fmt(tg.summary, { n: TARGET_TRACE.length, real: happened, target: TARGET_TRACE.length - happened }, locale)}</p>
             <button type="button" class="trace__all dt-js-only" data-trace-all data-expand={tg.expandAll} data-collapse={tg.collapseAll} aria-pressed="false">{tg.expandAll}</button>
           </div>
 
@@ -83,10 +88,10 @@ const repro = fmt(real.reproduce, { commit: REAL_RUN.commit, version: REAL_RUN.c
                         <span class="step__mark" aria-hidden="true">{s.state === 'attention' ? '!' : s.happened ? '✓' : ''}</span>
                         <span class="step__main">
                           <span class="step__title">{st.title}</span>
-                          <span class="step__summary">{st.summary}</span>
+                          <span class="step__summary">{fmt(st.summary, counts, locale)}</span>
                           <span class="step__tags">
                             <span class:list={['step__tag', s.happened ? 'is-real' : 'is-target']}>{s.happened ? tg.realTag : tg.targetTag}</span>
-                            {s.feature && <StatusPill feature={s.feature} named locale={locale} />}
+                            {s.feature && <StatusPill feature={s.feature} demoLive={DEMO_LIVE} named locale={locale} />}
                           </span>
                         </span>
                         <svg class="step__chev" width="12" height="8" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
@@ -118,7 +123,7 @@ const repro = fmt(real.reproduce, { commit: REAL_RUN.commit, version: REAL_RUN.c
           <div class="trace__foot">
             <p class="trace__legend-title">{tg.legendLabel}</p>
             <ul class="trace__legend">{PROVENANCE.map((p) => <li><ProvenanceBadge id={p.id} locale={locale} /></li>)}</ul>
-            <p class="dt-small trace__note">{tg.note}</p>
+            <p class="dt-small trace__note">{tg.note[m]}</p>
           </div>
         </div>
       </UiFrame>

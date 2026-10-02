@@ -58,13 +58,13 @@ if (root) {
     const extra = shown.slice(TOP).filter((r) => selected.has(r.iso3));
     const bars = [...top, ...extra];
     const max = Math.max(...bars.map((r) => r.perMillion), 0.0001);
-    countEl.textContent = fmt(payload.rowCount, { n: shown.length, total: rows.length });
+    countEl.textContent = fmt(payload.rowCount, { n: shown.length, total: rows.length }, payload.locale);
     chartEl.replaceChildren();
     if (!bars.length) {
       noteEl.textContent = payload.chart.empty;
       return;
     }
-    noteEl.textContent = fmt(payload.chart.showing, { n: top.length, total: shown.length });
+    noteEl.textContent = fmt(payload.chart.showing, { n: top.length, total: shown.length }, payload.locale);
     for (const r of bars) {
       const li = document.createElement('li');
       const b = document.createElement('button');
