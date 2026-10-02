@@ -15,13 +15,13 @@
     "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:e2e": "playwright test",
     "og": "node scripts/make-og.mjs",
+    "expect-build": "node scripts/expect-build.mjs",
     "smoke": "node scripts/post-deploy-smoke.mjs",
     "deploy:cf": "astro build && wrangler deploy",
     "screenshots": "node scripts/screenshots.mjs",
     "serve:edge": "wrangler dev --port 4331"
   },
   "dependencies": {
-    "@ag-grid-community/locale": "36.2.0",
     "@astrojs/sitemap": "^3.7.4",
     "@datatug/site-kit": "workspace:*",
     "@sneat/astro": "^0.3.1",
@@ -29,11 +29,12 @@
     "astro": "^7.3.2"
   },
   "devDependencies": {
+    "@ag-grid-community/locale": "36.2.0",
     "@astrojs/check": "^0.9.10",
     "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.63.0",
     "sharp": "^0.35.3",
     "typescript": "^5.9.3",
-    "wrangler": "^4.146.0"
+    "wrangler": "^4.145.0"
   }
 }

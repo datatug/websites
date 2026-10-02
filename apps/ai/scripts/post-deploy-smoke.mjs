@@ -18,6 +18,8 @@ await s.expectHreflangCluster('/', ['en', 'ru']);
 await s.expectContains('/', 'Your data has meaning.');
 await s.expectContains('/ru/', 'У ваших данных есть смысл.');
 await s.expectContains('/', live ? '/demo?scenario=countries-music-per-capita&amp;q=' : 'The live demo in DataTug.app is in development');
+// the page names the mode it was built in: the deployed site must be the build that was meant
+for (const p of ['/', '/ru/']) await s.expectContains(p, `<meta name="datatug:demo" content="${live ? 'live' : 'fallback'}">`);
 await s.expectRedirect('/en/', '/');
 await s.expectStatus('/definitely-not-a-page/', 404);
 await s.expectStatus('/ru/definitely-not-a-page/', 404);

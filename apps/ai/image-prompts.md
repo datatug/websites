@@ -5,6 +5,34 @@ One style on purpose (founder, 2026-10-02: "we go with painted for now. It would
 easier to support and maintain consistent"). The files are in `public/img/` as AVIF
 and WebP at 800, 1280 and 1920 px wide; `src/styles/art.css` maps them to sections.
 
+## Provenance and licensing
+
+Every painting in `public/img/` except `p-tug-coast` is an **AI-generated original**:
+
+| | |
+| - | - |
+| tool | the Codex CLI's built-in image tool (`image_gen`), `codex-cli 0.156.0` |
+| model | `gpt-5.5` |
+| date | 2026-10-02 (the redesign session; the files were committed that day) |
+| input | the text prompts below, **plus one reference image**: the project's own illustration `apps/io/public/tugboat-coast.png`, attached so the new pictures follow its style and the tug's design |
+| output | styled after the project's own illustration; no third-party artwork, photograph, logo, text or real person was supplied or asked for |
+
+`p-tug-coast` is **not generated here**: it is the existing datatug.io painting
+(`apps/io/public/tugboat-coast.png`) resized by `make-images.mjs`; its provenance is
+whatever the datatug.io repository records for that file.
+
+What this does and does not settle: the prompts and the reference are the reproducible
+record of how each image was made. The output was generated under the terms of the
+service that produced it, and AI-generated images may not attract copyright protection
+in every jurisdiction, so the pictures are published with the site on the project's
+behalf but are not a claim that anyone holds exclusive rights in them. Before the
+pictures are redistributed outside this repository (a stock library, a partner's
+brand pack), a maintainer should confirm the generating service's current terms.
+Do not add an image whose source or tool is not recorded in this file.
+
+How the images are described to assistive technology (the alt policy) is in the
+README, "Images".
+
 ## Style guide (keep every future image inside this)
 
 - **Reference:** `apps/io/public/tugboat-coast.png`, the datatug.io hero painting. Always
@@ -133,16 +161,16 @@ Used for: "One intelligence, many interfaces" (the tug, a lighthouse and another
 
 A photoreal pair was generated for the hero while the art direction was being chosen
 (same tool and model, no reference image). The founder chose painted, so these are
-**not on the site**: the two rendered files live in `apps/ai/preview/img/` and are built
-only with `PREVIEW_ROUTES=1`, for the `/directions/*` design prototypes. The other four
-prompts were written but never rendered. Kept here so the decision can be revisited
-without starting over.
+**not on the site**, and the rendered files and the design prototypes that used them
+were removed from the repository (they are in the history: commit `1b0b039`). The other
+four prompts were written but never rendered. The prompts are kept here so the decision
+can be revisited without starting over.
 
-### `hero-dawn` (rendered, preview only)
+### `hero-dawn` (rendered once, then removed)
 
 > Use case: landing page hero backdrop for a data product called DataTug. Wide cinematic landscape photograph, 16:9, about 1920x1080, crop-safe at 3:2. Scene: a small, sturdy harbour tugboat guiding an enormous container ship through soft dawn mist toward harbour. Both vessels sit in the RIGHT third of the frame, the tug clearly in front and much smaller, leaving a fine luminous wake; the container ship looms behind it, stacked with containers in muted teal, navy and a few warm amber and coral ones. Calm glassy sea. Composition: the LEFT two thirds are generous, very light, uncluttered negative space - pale luminous sky and mist in white, ice blue and faint aqua, fading almost to pure white at the far left, top left and along the bottom edge, for headline text. A thin warm amber and coral dawn glow sits low on the horizon behind the ship. Palette: pale ice blue, luminous teal, soft cyan, deep navy hulls, small warm amber highlights. Premium editorial maritime photography, natural atmospheric light, realistic water, steel and mist textures, quiet optimism. No text, lettering, numbers, logos, UI, charts, borders or watermarks; containers and hulls have no readable markings.
 
-### `hero-bluehour` (rendered, preview only)
+### `hero-bluehour` (rendered once, then removed)
 
 > Use case: dark-theme landing page hero backdrop for a data product called DataTug. Wide cinematic landscape photograph, 16:9, about 1920x1080, crop-safe at 3:2. Scene: blue hour just before dawn; a small, sturdy harbour tugboat with warm amber deck lights and a bright searchlight guides an enormous container ship through thin mist toward harbour. Both vessels sit in the RIGHT third of the frame, the tug clearly in front and much smaller, its wake glowing faint teal; the container ship looms behind it, stacked with containers in dark teal, navy and a few amber and coral ones, a few small navigation lights. Calm dark glassy sea with soft reflections. Composition: the LEFT two thirds are generous, uncluttered, very dark deep-navy negative space (#071a2b) - dark sky and water fading to near-black navy at the far left, top left and along the bottom edge, for headline text. A thin band of teal, cyan and faint amber first light sits low on the horizon behind the ship. Palette: deep navy, luminous teal, cyan, electric blue, small warm amber and coral lights. Premium cinematic maritime photography, realistic water, steel and mist, quiet and powerful. No text, lettering, numbers, logos, UI, charts, borders or watermarks; containers and hulls have no readable markings.
 

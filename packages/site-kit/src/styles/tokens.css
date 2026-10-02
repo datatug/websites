@@ -52,6 +52,9 @@
   --dt-grad-0: #0865e9;
   --dt-grad-1: #1a9dff;
   --dt-grad-2: #19c4ee;
+  /* the same gradient for large TEXT on white: the lighter stops are darkened to keep 3:1 (WCAG 1.4.3) */
+  --dt-grad-t1: #0d8cf0;
+  --dt-grad-t2: #0b93d6;
   --dt-grad: linear-gradient(96deg, var(--dt-grad-0) 0%, var(--dt-grad-1) 55%, var(--dt-grad-2) 100%);
   --dt-warm: linear-gradient(90deg, #f2542d, #ffb04d);
   --dt-glass: rgba(255, 255, 255, 0.8);
@@ -160,6 +163,8 @@
   --dt-grad-0: #6aa6ff;
   --dt-grad-1: #4fdcff;
   --dt-grad-2: #b6f3ff;
+  --dt-grad-t1: #4fdcff;
+  --dt-grad-t2: #b6f3ff;
   --dt-glass: rgba(11, 30, 85, 0.66);
   --dt-glass-line: rgba(140, 180, 255, 0.22);
   --dt-ask-bg: #ffffff;

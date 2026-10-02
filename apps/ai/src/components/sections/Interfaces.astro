@@ -73,7 +73,7 @@ const max = perMillion(top[0]);
   /* the signals painting: top right, dissolving into the navy of the section */
   .ifc__art { position: absolute; top: 0; right: 0; width: min(100%, 62rem); pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%), linear-gradient(180deg, #000 60%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 45%), linear-gradient(180deg, #000 60%, transparent 100%); mask-composite: intersect; opacity: 0.9; }
   .ifc__art img { display: block; width: 100%; height: auto; }
-  @media (max-width: 999px) { .ifc { padding-top: 46vw; } .ifc__art { width: 100%; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); -webkit-mask-composite: source-over; mask-composite: add; } .ifc__art img { width: 135%; max-width: none; margin-inline-start: -35%; } }
+  @media (max-width: 999px) { .ifc { padding-top: 52vw; } .ifc__art { width: 100%; -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent 90%); mask-image: linear-gradient(180deg, #000 35%, transparent 90%); -webkit-mask-composite: source-over; mask-composite: add; } .ifc__art img { width: 135%; max-width: none; margin-inline-start: -35%; } }
   .hand { position: relative; display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); margin-bottom: clamp(3rem, 6vw, 5.5rem); }
   .hand__note { display: none; color: var(--color-sea); }
   @media (min-width: 1000px) {

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { LIVE, failOnConsoleErrors, openGrid } from './helpers';
+import { INDEXABLE, LIVE, failOnConsoleErrors, openGrid } from './helpers';
 
 test('theme: light on a first visit even when the OS prefers dark; the toggle switches and the choice persists', async ({ browser }) => {
   const ctx = await browser.newContext({ colorScheme: 'dark' });
@@ -80,7 +80,10 @@ test.describe('edge (the built site behind Workers Assets, via wrangler dev)', (
     expect(h['x-frame-options']).toBe('DENY');
     expect(h['content-security-policy']).toContain("frame-ancestors 'none'");
     expect(h['strict-transport-security']).toContain('max-age=');
-    expect(h['x-robots-tag']).toBe('noindex');
+    // noindex until the launch build; the launch configuration (PUBLIC_SITE_INDEXABLE=true) has no noindex anywhere
+    if (INDEXABLE) expect(h['x-robots-tag']).toBeUndefined();
+    else expect(h['x-robots-tag']).toBe('noindex');
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(INDEXABLE ? 0 : 1);
     const asset = await page.evaluate(() => performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname).find((p) => p.startsWith('/_astro/')));
     expect(asset, 'a content-hashed asset').toBeTruthy();
     const a = await request.get(asset!);

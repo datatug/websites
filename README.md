@@ -25,14 +25,25 @@ the fleet's reusable workflow (`sneat-co/cicd/.github/workflows/cf-deploy.yml`) 
 org secret `CLOUDFLARE_API_TOKEN`. No deploy runs from a laptop or from Cloudflare's
 own Git integration.
 
+> **Before the pull request that adds `deploy-io.yml` is merged, disconnect the Cloudflare
+> Workers Builds Git integration of `datatug-io`** (Cloudflare dashboard: Workers & Pages,
+> `datatug-io`, Settings, Builds, Disconnect). Left connected, every push to `main` is built
+> and deployed twice, by two systems with different environments, and whichever finishes
+> last wins. The merger does this step; the workflow cannot.
+
 | site | workflow | when |
 | ---- | -------- | ---- |
 | datatug.io (`apps/io`, worker `datatug-io`) | `.github/workflows/deploy-io.yml` | every push to `main` that touches `apps/io`, `packages/site-kit` or the lockfile; or manually |
 | datatug.ai (`apps/ai`, worker `datatug-ai`) | `.github/workflows/deploy-ai.yml` | **manually only**, until launch (see [apps/ai/README.md](apps/ai/README.md#deploy)) |
 
-`.github/workflows/build.yml` checks, builds and tests both sites on every pull
-request and on `main`, including the browser tests against the built datatug.ai in
-both demo modes.
+`.github/workflows/build.yml` checks, builds and tests both sites and the kit on every
+pull request and on `main`: type checks, builds, unit tests, `actionlint` over the
+workflows, and the browser tests against the built datatug.ai in four configurations
+(live demo, fallback, the indexable launch build, and the component examples). Both
+deploy workflows run check, build and test first and deploy only if they pass; datatug.io
+then runs a post-deploy smoke test (the page, the docs, the installer script byte for
+byte, a real 404). All third-party actions and the reusable deploy workflow are pinned by
+commit SHA, and every job declares least-privilege `permissions`.
 
 `datatug.io` is documented below (everything under "Quick start" and later now
 lives in `apps/io`; commands run with `pnpm --filter datatug-io <script>`).

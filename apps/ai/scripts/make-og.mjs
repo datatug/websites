@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Generates the social cards (public/og/<locale>.png): the painted hero, the
-// headline and the real top five, in the site's own fonts.
+// headline and the real top five, in the site's own headline font (Manrope 800;
+// the rest is the system font, as on the site).
 //
 // Every word comes from the dictionaries (`og` in src/i18n/locales/*.ts, plus the
 // kit strings for the chart) and every number from the recorded demo run, so the
@@ -22,7 +23,8 @@ const out = join(root, 'public', 'og');
 mkdirSync(out, { recursive: true });
 
 const kit = createRequire(join(root, '..', '..', 'packages', 'site-kit', 'package.json'));
-const fontCss = (pkg) => pathToFileURL(kit.resolve(`${pkg}/index.css`)).href;
+const manropeDir = dirname(kit.resolve('@fontsource/manrope/package.json'));
+const fontCss = (file) => pathToFileURL(join(manropeDir, file)).href;
 const dataUri = (file, type) => `data:${type};base64,${readFileSync(file).toString('base64')}`;
 const art = dataUri(join(root, 'public', 'img', 'p-hero-dawn-1920.webp'), 'image/webp');
 const mark = dataUri(join(root, '..', '..', 'packages', 'site-kit', 'src', 'assets', 'datatug-mark.webp'), 'image/webp');
@@ -36,20 +38,20 @@ const html = async (locale) => {
   const k = kitStrings(locale);
   const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8">
-<link rel="stylesheet" href="${fontCss('@fontsource-variable/manrope')}"><link rel="stylesheet" href="${fontCss('@fontsource-variable/onest')}">
+<link rel="stylesheet" href="${fontCss('latin-800.css')}"><link rel="stylesheet" href="${fontCss('cyrillic-800.css')}">
 <style>
   * { box-sizing: border-box; margin: 0; }
-  body { width: 1200px; height: 630px; overflow: hidden; background: #fff; color: #102047; font-family: 'Onest Variable', sans-serif; position: relative; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: #fff; color: #102047; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; position: relative; }
   .art { position: absolute; right: -40px; top: -20px; width: 1010px; height: 568px; background: url(${art}) center / cover; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%), linear-gradient(180deg, #000 80%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 40%), linear-gradient(180deg, #000 80%, transparent 100%); mask-composite: intersect; }
-  .brand { position: absolute; left: 64px; top: 52px; display: flex; align-items: center; gap: 14px; font: 800 32px/1 'Manrope Variable'; letter-spacing: -0.04em; }
+  .brand { position: absolute; left: 64px; top: 52px; display: flex; align-items: center; gap: 14px; font: 800 32px/1 'Manrope'; letter-spacing: -0.04em; }
   .brand img { height: 46px; }
   .brand b { color: #0865e9; }
   .col { position: absolute; left: 64px; top: 138px; bottom: 36px; width: 690px; display: flex; flex-direction: column; }
-  h1 { font: 800 64px/1.06 'Manrope Variable'; letter-spacing: -0.06em; white-space: nowrap; }
+  h1 { font: 800 64px/1.06 'Manrope'; letter-spacing: -0.06em; white-space: nowrap; }
   h1 span { display: block; background: linear-gradient(96deg, #0865e9, #1a9dff 55%, #19c4ee); -webkit-background-clip: text; color: transparent; padding-bottom: 6px; }
-  p.sub { margin-top: 18px; width: 540px; font-size: 22px; line-height: 1.35; color: #47597c; }
+  p.sub { margin-top: 18px; width: 640px; font-size: 22px; line-height: 1.35; color: #47597c; }
   .card { margin-top: auto; width: 470px; padding: 18px 24px 16px; border-radius: 20px; background: linear-gradient(150deg, #0b2f86, #06164a); color: #fff; box-shadow: 0 30px 60px -30px rgba(8, 60, 190, 0.8); }
-  .card h2 { font: 800 19px/1.2 'Manrope Variable'; letter-spacing: -0.02em; margin-bottom: 10px; }
+  .card h2 { font: 800 19px/1.2 'Manrope'; letter-spacing: -0.02em; margin-bottom: 10px; }
   .row { display: grid; grid-template-columns: 150px 1fr 44px; align-items: center; gap: 12px; font-size: 16px; margin-top: 5px; }
   .row i { display: block; height: 12px; border-radius: 4px; background: linear-gradient(90deg, #4d93ff, #4fdcff); }
   .row b { text-align: right; font-weight: 700; }

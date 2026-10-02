@@ -5,6 +5,9 @@ export const APP_URL = (process.env.PUBLIC_DATATUG_APP_URL || 'https://datatug.a
 /** The live hand-off is the default build; PUBLIC_DEMO_LIVE=false is the fallback. */
 export const LIVE = !['false', '0'].includes(process.env.PUBLIC_DEMO_LIVE ?? '');
 
+/** The launch configuration: indexable (no noindex header, no robots meta). Off before launch. */
+export const INDEXABLE = ['true', '1'].includes(process.env.PUBLIC_SITE_INDEXABLE ?? '');
+
 export const SCENARIOS = [
   { id: 'countries-music-per-capita', q: 'Which countries buy the most music relative to their population?', label: 'Sales per capita' },
   { id: 'jazz-artists', q: 'Which artists are most popular with customers who buy jazz?', label: 'Jazz listeners' },

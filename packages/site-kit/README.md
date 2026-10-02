@@ -11,9 +11,16 @@ adopt the kit without a change of identity.
   that serves both the dark theme (`[data-theme="dark"]`, only ever a visitor's
   choice) and the immersive navy sections of the light theme (`.dt-immersive`), so
   the two cannot drift. A unit test enforces both rules.
-- **Type** `styles/fonts.css`: self-hosted variable fonts with Latin and Cyrillic:
-  Manrope (display, weight 800, tight tracking), Onest (text), JetBrains Mono (data),
-  Caveat (handwritten notes).
+- **Type** `styles/fonts.css`: ONE web font, Manrope ExtraBold (800), self-hosted in two
+  files split by `unicode-range` (latin 13.6 kB, cyrillic 7.6 kB, loaded only where
+  Cyrillic appears) with a metric-matched fallback so the swap moves nothing. Body text and
+  UI use the system UI stack (`--font-sans`), code the system monospace (`--font-mono`).
+  datatug.io currently uses its own Verdana-based stack and can adopt the kit's headline
+  font later. **Handwritten notes ship no font:** `handwriting.ts` draws a phrase as SVG
+  outlines at build time from Caveat (SIL OFL 1.1, a build-time input only) and
+  `HandText.astro` / `Note.astro` render it with the phrase as the accessible name. The
+  kit therefore needs `fontkit` and `@fontsource/caveat` at build time (they are
+  dependencies; nothing from them is shipped).
 - **Theme** `ThemeScript.astro` (in `<head>`, no flash; also sets `html.js` so
   JavaScript-only controls can hide without it) and `ThemeToggle.astro` (persists in
   `localStorage["dt-theme"]`).
@@ -22,13 +29,19 @@ adopt the kit without a change of identity.
   `UiFrame` (a product window), `StatusPill`, `ProvenanceBadge`, `Note` (the
   handwritten pointer), `GithubStar`, `StickyBar`, `LogoMark`.
 - **Ask DataTug** `components/AskComposer.astro` with `ask.ts`: the question
-  composer (chips, call to action, optional answer preview) and the single function
-  that decides where it goes (`askTarget`). See below.
+  composer (scenario tabs, call to action, optional answer preview) and the single
+  function that decides where it goes (`askTarget`). See below.
+- **Messages** `format.ts`: `fmt(template, vars, locale)` fills `{name}` placeholders and
+  chooses plural forms with `Intl.PluralRules` (`'{n, plural, one {...} few {...} other {...}}'`).
+  Dictionary strings that put a count next to a noun carry their own forms.
 - **The recorded demo run** `demo/`: the verbatim output of the hero demo script,
   typed (`COUNTRY_ROWS`, `HERO_RUN`, `perMillion`, `rankOf`). Every real number on
   the sites comes from here.
 - **One source of truth for status** `features.ts`: the typed registry behind every
-  `StatusPill`. Change a claim here, once.
+  `StatusPill`. Change a claim here, once. A few features carry a `whenDemoLive` status
+  (what they are once the live demo exists); `statusOf(id, demoLive)` and
+  `featuresWithStatus(status, demoLive)` give one answer for a whole page, and
+  `<StatusPill feature=... demoLive={...}>` requires the flag.
 - **Provenance classes** `provenance.ts`: eight classes, each with a colour and a shape.
 - **AG Grid theme** `grid/theme.ts`: `createDatatugGridTheme()` (AG Grid v36 Theming
   API; every colour is a CSS variable, so it follows the theme with no JavaScript).
@@ -63,16 +76,38 @@ answer beside the question on wide hosts, `stack` under it), `answer` (set `fals
 when the host shows the answer elsewhere, as datatug.ai's hero does).
 
 Themable variables: `--ask-bg`, `--ask-ink`, `--ask-dim`, `--ask-rule`, `--ask-chip`,
-`--ask-go`, `--ask-go-ink`, `--ask-glow`, `--ask-error` (the composer);
+`--ask-go`, `--ask-go-ink`, `--ask-glow`, `--ask-error` (the composer; `--ask-chip` is the selected tab's fill);
 `--ask-surface`, `--ask-line`, `--ask-text`, `--ask-muted`, `--ask-accent`,
 `--ask-bar`, `--ask-warm`, `--ask-ok`, `--ask-shadow` (the answer card);
 `--ask-radius`, `--ask-font-display`.
 
-What datatug.io needs to use it: add `@datatug/site-kit` to `apps/io`
-dependencies, set `--ask-*` from its `--home-*` palette (as the example does), and
-make sure `html` gets the `js` class early (one inline line) so the chips, which need
-JavaScript, are hidden without it. Strings exist in English and Russian; datatug.io is
-English only, so nothing to translate. Suggested placement: directly under the
-datatug.io hero, before the feature sections, with `layout="split"`.
+**A host embedding the composer must:**
 
-Tests: `pnpm --filter @datatug/site-kit test`.
+1. **Set `PUBLIC_DEMO_LIVE` explicitly.** `resolveDemoLive(env)` returns the honest
+   *fallback* (the prototype link, "the live demo is in development") when the variable is
+   unset or blank, and so does the component when `live` is omitted. Only datatug.ai opts
+   in to "live by default" (`resolveDemoLive(env, true)`), because its deploy workflow
+   makes someone confirm the demo first. A host that has not verified the demo must not
+   advertise it.
+2. **Copy the `.dt-js-only` rule** (the scenario tabs need JavaScript and are hidden
+   without it) and set the `js` class on `<html>` early (one inline line):
+   `html:not(.js) .dt-js-only { display: none !important; }`. A host that loads the kit's
+   `base.css` and `ThemeScript` already has both; `apps/ai/src/previews/ask-io.astro` shows
+   the minimal version.
+3. **Set `vite.ssr.noExternal: ['@datatug/site-kit', '@sneat/astro']`** in `astro.config.mjs`
+   (the kit is consumed as source, so Vite must bundle it).
+4. Add `@datatug/site-kit` to its dependencies and set `--ask-*` from its palette (as the
+   example does). Strings exist in English and Russian; datatug.io is English only, so
+   nothing to translate. Suggested placement: directly under the datatug.io hero, before
+   the feature sections, with `layout="split"`.
+
+Behaviour: the label and the three scenarios share the title line (the scenarios are a
+native radio group presented as tabs: one tab stop, arrow keys move and select, a visible
+focus ring); selecting a tab replaces the question, editing the question by hand
+deselects every tab without moving focus and the scenario becomes `custom`; the label and
+tabs stack (the label above a full-width tab row) when the copy is long or the box is
+narrow. Without JavaScript the tabs are hidden and the form submits `q` and `lang` only
+(the hand-off contract is documented in `ask.ts`).
+
+Checks and tests: `pnpm --filter @datatug/site-kit check` (astro check; CI runs it) and
+`pnpm --filter @datatug/site-kit test`.

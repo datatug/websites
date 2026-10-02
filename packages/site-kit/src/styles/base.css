@@ -63,7 +63,7 @@ html:not(.js) .dt-js-only { display: none !important; }
   line-height: 1.25;
   letter-spacing: -0.03em;
 }
-.dt-grad-text { background: var(--dt-grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.06em; }
+.dt-grad-text { background: linear-gradient(96deg, var(--dt-grad-0) 0%, var(--dt-grad-t1) 55%, var(--dt-grad-t2) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.06em; }
 .dt-lede { font-size: clamp(1.08rem, 1rem + 0.45vw, 1.3rem); line-height: 1.55; color: var(--color-text-muted); max-width: 38em; }
 .dt-small { font-size: 0.875rem; line-height: 1.5; color: var(--color-text-muted); }
 .dt-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }

@@ -353,7 +353,7 @@ type Deep<T> = { [K in keyof T]?: T[K] extends object ? Deep<T[K]> : T[K] };
 
 function merge<T extends object>(base: T, over: Deep<T> | undefined): T {
   if (!over) return base;
-  const out: Record<string, unknown> = { ...base };
+  const out = { ...base } as Record<string, unknown>;
   for (const [k, v] of Object.entries(over)) {
     const b = (base as Record<string, unknown>)[k];
     out[k] = v && typeof v === 'object' && b && typeof b === 'object' ? merge(b as object, v as object) : (v ?? b);

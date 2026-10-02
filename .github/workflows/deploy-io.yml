@@ -4,6 +4,14 @@ name: Deploy datatug.io (Cloudflare)
 # through the fleet's reusable cf-deploy workflow (sneat-co/cicd), the same way
 # datatug.app deploys, so every deploy is visible and auditable in GitHub Actions.
 #
+# Order of events on a push to main: verify (check, build, test) -> deploy ->
+# post-deploy smoke (the page, the docs, the installer script, a real 404; any
+# mismatch fails the job). A broken build never reaches Cloudflare.
+#
+# THE CLOUDFLARE WORKERS BUILDS GIT INTEGRATION OF datatug-io MUST BE DISCONNECTED
+# BEFORE THIS WORKFLOW IS MERGED (README, "Deploy"). Otherwise every push is built
+# and deployed twice, by two systems, and the one that finishes last wins.
+#
 # Auth is org level: the CLOUDFLARE_API_TOKEN secret. The account id is an
 # identifier, not a secret; a CLOUDFLARE_ACCOUNT_ID variable wins when one is
 # defined, otherwise the literal below is used.
@@ -17,20 +25,44 @@ on:
       - pnpm-lock.yaml
       - .github/workflows/deploy-io.yml
 
-permissions:
-  contents: read
+# Nothing by default: each job asks for exactly what it needs.
+permissions: {}
 
 concurrency:
   group: deploy-datatug-io
   cancel-in-progress: false
 
 jobs:
+  verify:
+    name: check · build · test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with: { node-version: "24" }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter datatug-io check
+      - run: pnpm --filter datatug-io build
+      - run: pnpm --filter datatug-io test
+
   deploy:
-    uses: sneat-co/cicd/.github/workflows/cf-deploy.yml@main
+    needs: verify
+    permissions:
+      contents: read
+    # Pinned by commit: sneat-co/cicd has no tags, and a floating ref would let a change there ship to our domain unreviewed.
+    # Update it deliberately (Renovate or by hand) after reading the change. The workflow runs `cloudflare/wrangler-action@v4`
+    # and `sneat-co/cicd/actions/setup-pnpm-node@main` internally, which this repository cannot pin.
+    uses: sneat-co/cicd/.github/workflows/cf-deploy.yml@81b1c28fabd5d6cbf0976ef074261e7300b1c1c8 # main, 2026-09-18
     with:
       working-directory: apps/io
       build-command: pnpm build
       node-version: "24"
       cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '01c8a86fc1064f063eb5dd9d101d7001' }}
+      smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.io
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
