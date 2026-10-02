@@ -182,11 +182,11 @@ const maxJ = Math.max(...JAZZ_ROWS.map((r) => r.customers));
      full-width row of three equal tabs); on one line, label left and tabs right, when the copy is short and the box wide. */
   .dt-ask__top { container: dt-ask-top / inline-size; margin: 0 -1.3rem; padding: 0 1.3rem; border-bottom: 1px solid var(--_rule); }
   .dt-ask__row { display: flex; flex-direction: column; }
-  .dt-ask__label { padding-block: 0.75rem 0.6rem; font: 600 0.8rem/1.25 var(--font-sans, inherit); color: var(--_dim); }
+  .dt-ask__label { padding-block: 0.75rem 0.6rem; font: 600 0.8rem/1.25 var(--font-sans, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); color: var(--_dim); }
   .dt-ask__tabs { display: flex; align-items: stretch; margin-inline: -1.3rem; border-top: 1px solid var(--_rule); }
   .dt-ask__tab { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: stretch; justify-content: center; text-align: center; cursor: pointer; border-inline-start: 1px solid var(--_rule); }
   .dt-ask__tab:first-child { border-inline-start: 0; }
-  .dt-ask__tabtext { display: flex; align-items: center; justify-content: center; width: 100%; padding: 0.6rem 0.4rem; font: 600 0.78rem/1.2 var(--font-sans, inherit); color: var(--_dim); overflow-wrap: anywhere; box-shadow: inset 0 -2px 0 transparent; transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease; }
+  .dt-ask__tabtext { display: flex; align-items: center; justify-content: center; width: 100%; padding: 0.6rem 0.4rem; font: 600 0.78rem/1.2 var(--font-sans, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); color: var(--_dim); overflow-wrap: anywhere; box-shadow: inset 0 -2px 0 transparent; transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease; }
   .dt-ask__tab:hover .dt-ask__tabtext { color: var(--_ink); }
   /* the native radio sits over its label (so a click lands on it) and is invisible; the tab shows its state */
   .dt-ask__radio { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -203,7 +203,7 @@ const maxJ = Math.max(...JAZZ_ROWS.map((r) => r.customers));
   }
   .dt-ask__input {
     display: block; width: 100%; margin: 0.95rem 0 0; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden; background: transparent; color: var(--_ink);
-    font: 700 clamp(1.18rem, 0.95rem + 0.85vw, 1.55rem)/1.25 var(--_display); letter-spacing: -0.03em; overflow-wrap: anywhere;
+    font-weight: 700; font-size: clamp(1.18rem, 0.95rem + 0.85vw, 1.55rem); line-height: 1.25; font-family: var(--_display); letter-spacing: -0.03em; overflow-wrap: anywhere;
     /* The whole question is always readable: the field wraps and grows with its content (CSS where
        supported, a script on input otherwise). Two lines are reserved up front so nothing shifts on load. */
     min-height: 2.5em; field-sizing: content;
@@ -211,10 +211,10 @@ const maxJ = Math.max(...JAZZ_ROWS.map((r) => r.customers));
   /* a visible focus indicator (WCAG 2.4.7, 1.4.11): the field has no border of its own, so it gets an outline in the ink colour */
   .dt-ask__input:focus-visible { outline: 2px solid var(--_ink); outline-offset: 6px; border-radius: 4px; }
   .dt-ask__input::placeholder { color: var(--_dim); opacity: 0.85; }
-  .dt-ask__error { margin: 0.7rem 0 0; font: 600 0.86rem/1.4 var(--font-sans, inherit); color: var(--_err); }
+  .dt-ask__error { margin: 0.7rem 0 0; font: 600 0.86rem/1.4 var(--font-sans, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); color: var(--_err); }
   .dt-ask__foot { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--_rule); }
   .dt-ask__note { margin: 0; font-size: 0.78rem; line-height: 1.4; color: var(--_dim); }
-  .dt-ask__cta { flex: none; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.6rem; padding: 0 1.05rem; border: 0; border-radius: 10px; background: var(--_go); color: var(--_go-ink); font: 700 0.92rem/1 var(--font-sans, inherit); text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .dt-ask__cta { flex: none; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.6rem; padding: 0 1.05rem; border: 0; border-radius: 10px; background: var(--_go); color: var(--_go-ink); font: 700 0.92rem/1 var(--font-sans, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); text-decoration: none; cursor: pointer; white-space: nowrap; }
   .dt-ask__cta:hover { color: var(--_go-ink); filter: brightness(1.08); }
   .dt-ask__foot { flex-wrap: wrap; }
   .dt-ask__note { flex: 1 1 14rem; }
@@ -225,8 +225,8 @@ const maxJ = Math.max(...JAZZ_ROWS.map((r) => r.customers));
   .dt-ask__answer { padding: 1.3rem 1.45rem 1.35rem; }
   .dt-ask__panel[hidden] { display: none; }
   .dt-ask__panel header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.75rem; }
-  .dt-ask__panel h3 { margin: 0; font: 800 1rem/1.3 var(--_display); letter-spacing: -0.02em; }
-  .dt-ask__badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--_muted) 60%, transparent); color: var(--_muted); font: 700 0.72rem/1.3 var(--font-sans, inherit); white-space: nowrap; }
+  .dt-ask__panel h3 { margin: 0; font-weight: 800; font-size: 1rem; line-height: 1.3; font-family: var(--_display); letter-spacing: -0.02em; }
+  .dt-ask__badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--_muted) 60%, transparent); color: var(--_muted); font: 700 0.72rem/1.3 var(--font-sans, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); white-space: nowrap; }
   .dt-ask__badge--real { border: 0; background: color-mix(in srgb, var(--_ok) 14%, transparent); color: var(--_ok); }
   .dt-ask__badge--real::before { content: ''; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor; }
   .dt-ask__unit { margin: 0.2rem 0 0.9rem; font-size: 0.78rem; color: var(--_muted); }
@@ -234,10 +234,10 @@ const maxJ = Math.max(...JAZZ_ROWS.map((r) => r.customers));
   .dt-ask__bars li { display: grid; grid-template-columns: minmax(5.5rem, 7.4rem) minmax(0, 1fr) 2.1rem; align-items: center; gap: 0.65rem; font-size: 0.86rem; }
   .dt-ask__bars li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dt-ask__bars i { display: block; height: 0.72rem; width: var(--w); border-radius: 4px; background: var(--_bar); transform-origin: left; animation: dt-ask-grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.35s + var(--i) * 0.09s); }
-  .dt-ask__bars b { text-align: right; font: 700 0.86rem/1 var(--font-sans, inherit); font-variant-numeric: tabular-nums; }
+  .dt-ask__bars b { text-align: right; font: 700 0.86rem/1 var(--font-sans, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif); font-variant-numeric: tabular-nums; }
   .dt-ask__usa { margin-top: 0.3rem; padding-top: 0.7rem; border-top: 1px dashed var(--_line); }
   .dt-ask__usa i { background: var(--_warm); }
-  .dt-ask__insight { margin: 1rem 0 0; font: 800 1.05rem/1.35 var(--_display); letter-spacing: -0.025em; }
+  .dt-ask__insight { margin: 1rem 0 0; font-weight: 800; font-size: 1.05rem; line-height: 1.35; font-family: var(--_display); letter-spacing: -0.025em; }
   @keyframes dt-ask-grow { from { transform: scaleX(0); } }
   .dt-ask__path { list-style: none; margin: 1rem 0 0; padding: 0 0 0 0.3rem; display: grid; }
   .dt-ask__path li { display: grid; gap: 0.2rem; }

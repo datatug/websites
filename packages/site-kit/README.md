@@ -2,7 +2,8 @@
 
 The shared design system of the DataTug sites. Private workspace package, consumed
 as source (no build step). datatug.ai is built on it; datatug.io keeps its own
-styles for now, and the kit's palette and type are taken from datatug.io so it can
+styles for now and uses the kit's Ask composer in its "Ask it in plain words" section
+(`apps/io/src/components/home/AskDemo.astro`), and the kit's palette and type are taken from datatug.io so it can
 adopt the kit without a change of identity.
 
 - **Tokens** `styles/tokens.css`: the `@sneat/astro` `--color-*` contract plus
@@ -46,7 +47,7 @@ adopt the kit without a change of identity.
 - **AG Grid theme** `grid/theme.ts`: `createDatatugGridTheme()` (AG Grid v36 Theming
   API; every colour is a CSS variable, so it follows the theme with no JavaScript).
 
-## Reusing the composer (for datatug.io's "AI live demo" section)
+## Reusing the composer (datatug.io's "Ask it in plain words" section does)
 
 ```astro
 ---

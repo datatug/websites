@@ -1,0 +1,280 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { APP_URL, LIVE, SCENARIOS, captureHandoff, demoUrl, failOnConsoleErrors, overflowX, scrollThrough } from './helpers';
+
+const composer = '#ask [data-ask]';
+/** The scenario tab (a radio presented as a tab). */
+const tab = (page: Page, id: string) => page.locator(`${composer} input[data-scenario="${id}"]`);
+
+test('hero: the headline, the product window, the tug that tows it and the lighthouse', async ({ page }) => {
+  const check = failOnConsoleErrors(page);
+  await page.goto('/');
+  // the headline is kept as on the live site; only "from any source" in the intro became "across your sources"
+  await expect(page.locator('h1')).toHaveText(/Any data\.\s*Your questions\.\s*Real answers\./);
+  await expect(page.locator('.hero-intro')).toContainText('explore, connect and analyse data across your sources');
+  await expect(page.locator('.hero-intro')).not.toContainText('from any source');
+  await expect(page.locator('.benefits li')).toHaveText(['Connect to anything', 'Join data in seconds', 'Visualise and explore', 'AI-powered insights', 'Open and extensible', 'Cloud or self-host']);
+  await expect(page.getByRole('link', { name: /Try DataTug free/ })).toHaveAttribute('href', 'https://datatug.app');
+  await expect(page.locator('.hero-fine')).toContainText('No credit card required');
+  // the painted pieces are decorative (alt="", hidden from assistive technology) and actually load
+  await scrollThrough(page);
+  for (const sel of ['.tow-tug', '.waterline', '.waterline-lighthouse']) {
+    const art = page.locator(`.home-hero ${sel}`);
+    await expect(art, sel).toHaveAttribute('aria-hidden', 'true');
+    await expect(art.locator('img'), sel).toHaveAttribute('alt', '');
+    await expect.poll(() => art.locator('img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), sel).toBe(true);
+  }
+  await expect(page.locator('.app-window')).toHaveAttribute('role', 'img');
+  await expect(page.locator('.tow-line')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('.hero-visual .illustration-note')).toHaveText('Product illustration');
+  check();
+});
+
+test('hero: the tug sits under the window and the lighthouse stays inside the page, at every layout', async ({ browser }) => {
+  for (const width of [390, 768, 1024, 1280, 1440, 1920]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    const win = (await page.locator('.app-window').boundingBox())!;
+    const tug = (await page.locator('.home-hero .tow-tug').boundingBox())!;
+    const house = (await page.locator('.home-hero .waterline-lighthouse').boundingBox())!;
+    expect(tug.y, `tug is below the window at ${width}px`).toBeGreaterThan(win.y + win.height - 4);
+    expect(tug.x, `tug stays on screen at ${width}px`).toBeGreaterThanOrEqual(0);
+    expect(house.x + house.width, `lighthouse stays on screen at ${width}px`).toBeLessThanOrEqual(width + 1);
+    expect(house.x, `lighthouse stays on screen at ${width}px`).toBeGreaterThanOrEqual(0);
+    if (width > 880) {
+      const wrap = (await page.locator('.home-hero .home-wrap').boundingBox())!;
+      expect(house.x + house.width, `lighthouse stays inside the content column at ${width}px`).toBeLessThanOrEqual(wrap.x + wrap.width + 1);
+      // the window keeps its natural height (main's is 530 to 540px at these widths), however tall the copy is
+      expect(win.height, `window height at ${width}px`).toBeLessThan(560);
+    }
+    await ctx.close();
+  }
+});
+
+test('Ask section: the shared composer, a title line with the scenario tabs, the question, then the button', async ({ page }) => {
+  const check = failOnConsoleErrors(page);
+  await page.goto('/');
+  await expect(page.locator('#ask-title')).toHaveText('Ask it in plain words.');
+  await expect(page.locator(composer)).toHaveCount(1);
+  // the label and the three scenarios share the title line, above the question; the button is below it
+  const tabs = (await page.locator(`${composer} [data-ask-tabs]`).boundingBox())!;
+  const label = (await page.locator(`${composer} .dt-ask__label`).boundingBox())!;
+  const question = (await page.locator(`${composer} [data-ask-input]`).boundingBox())!;
+  const cta = page.locator(`${composer} [data-ask-cta]`);
+  const button = (await cta.boundingBox())!;
+  expect(tabs.y + tabs.height).toBeLessThanOrEqual(question.y + 1);
+  expect(label.y + label.height).toBeLessThanOrEqual(question.y + 1);
+  expect(question.y + question.height).toBeLessThanOrEqual(button.y + 1);
+  await expect(page.getByRole('radio')).toHaveCount(3);
+  await expect(page.locator(`${composer} .dt-ask__tab`)).toHaveText(SCENARIOS.map((s) => new RegExp(s.label)));
+  await expect(page.locator(`${composer} [data-ask-input]`)).toHaveValue(SCENARIOS[0].q);
+  if (LIVE) {
+    await expect(cta).toHaveText(/^\s*Ask DataTug\s*$/);
+    await expect(page.locator(composer)).not.toContainText('in development');
+  } else {
+    // the fallback links to a page of this site that is built (datatug.ai has no address yet), never to another host
+    await expect(cta).toHaveAttribute('href', '/ai/');
+    await expect(page.locator(composer)).toContainText('in development');
+    expect((await page.request.get('/ai/')).status()).toBe(200);
+  }
+  check();
+});
+
+test('Ask section type: the label, tabs and button keep the kit\'s sizes and weights, and the title row stays compact', async ({ browser }) => {
+  // Regression: a host without --font-sans used to drop the kit's whole `font` shorthand (browser-default 16px/400, a
+  // label wrapping to three lines at 1024px).
+  for (const width of [768, 1024, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    const px = (sel: string) => page.locator(`${composer} ${sel}`).first().evaluate((e) => { const c = getComputedStyle(e); return { size: parseFloat(c.fontSize), weight: Number(c.fontWeight), family: c.fontFamily }; });
+    const label = await px('.dt-ask__label');
+    const tab = await px('.dt-ask__tabtext');
+    const cta = await px('.dt-ask__cta');
+    expect(label, `label at ${width}px`).toMatchObject({ size: 12.8, weight: 600 });
+    expect(tab, `tab at ${width}px`).toMatchObject({ size: 12.48, weight: 600 });
+    expect(cta, `button at ${width}px`).toMatchObject({ size: 14.72, weight: 700 });
+    for (const f of [label, tab, cta]) expect(f.family, 'the host\'s body font reaches the composer').toContain('Verdana');
+    const labelBox = (await page.locator(`${composer} .dt-ask__label`).boundingBox())!;
+    const lines = Math.round((labelBox.height - 0.75 * 16 - 0.6 * 16) / (12.8 * 1.25)); // minus the label's padding, over its line height
+    const row = (await page.locator(`${composer} .dt-ask__top`).boundingBox())!;
+    // one line (about 41px) or, where the tabs take the width, two (about 57px): never three
+    expect(lines, `label lines at ${width}px`).toBeLessThanOrEqual(2);
+    expect(row.height, `title row at ${width}px`).toBeLessThanOrEqual(width === 1024 ? 60 : 45);
+    await ctx.close();
+  }
+});
+
+for (const s of SCENARIOS) {
+  test(`Ask section hand-off, tab "${s.label}": the demo on datatug.app with the scenario, the question and the language`, async ({ page }) => {
+    test.skip(!LIVE, 'the fallback build hands nothing off');
+    await page.goto('/');
+    await tab(page, s.id).click();
+    await expect(page.locator(`${composer} [data-ask-input]`)).toHaveValue(s.q);
+    await expect(tab(page, s.id)).toBeChecked();
+    expect(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click())).toBe(demoUrl(s.id, s.q));
+  });
+}
+
+test('Ask section hand-off: an edited question goes as scenario=custom with the edited text', async ({ page }) => {
+  test.skip(!LIVE, 'the fallback build hands nothing off');
+  await page.goto('/');
+  const input = page.locator(`${composer} [data-ask-input]`);
+  await input.fill('Which genre sells best in Canada & Brazil?');
+  for (const s of SCENARIOS) await expect(tab(page, s.id)).not.toBeChecked();
+  const url = new URL(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click()));
+  expect(url.origin + url.pathname).toBe(`${APP_URL}/demo`);
+  expect(url.searchParams.get('scenario')).toBe('custom');
+  expect(url.searchParams.get('q')).toBe('Which genre sells best in Canada & Brazil?');
+  expect(url.searchParams.get('lang')).toBe('en');
+  // keyboard: Enter in the question asks it
+  await page.goto('/');
+  await page.locator(`${composer} [data-ask-input]`).fill('How many tracks are there?');
+  expect(await captureHandoff(page, () => page.keyboard.press('Enter'))).toBe(demoUrl('custom', 'How many tracks are there?'));
+});
+
+test('Ask section: an empty question is refused with a message, not sent', async ({ page }) => {
+  test.skip(!LIVE, 'the fallback build hands nothing off');
+  await page.goto('/');
+  const input = page.locator(`${composer} [data-ask-input]`);
+  const error = page.locator(`${composer} [data-ask-error]`);
+  await input.fill('   ');
+  let left = false;
+  page.on('request', (r) => {
+    if (r.url().startsWith(`${APP_URL}/demo`)) left = true;
+  });
+  await page.locator(`${composer} [data-ask-cta]`).click();
+  await expect(error).toBeVisible();
+  await expect(input).toBeFocused();
+  expect(left).toBe(false);
+});
+
+test('Ask section without JavaScript: the form still hands off q and lang (the scenario is inferred by the receiver)', async ({ browser }) => {
+  test.skip(!LIVE, 'the fallback build hands nothing off');
+  // a viewport tall enough that nothing scrolls: without JavaScript the smooth scroll that follows typing never settles for Playwright's stability check
+  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 2600 } });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await expect(page.locator(`${composer} [data-ask-input]`)).toHaveValue(SCENARIOS[0].q);
+  await expect(page.locator(`${composer} [data-ask-tabs]`)).toBeHidden();
+  const form = page.locator(`${composer} form`);
+  await expect(form).toHaveAttribute('action', `${APP_URL}/demo`);
+  await expect(form).toHaveAttribute('method', 'get');
+  await expect(form.locator('[name="scenario"]')).toHaveCount(0);
+  await page.locator(`${composer} [data-ask-input]`).fill('Which genre sells best in Canada?');
+  const url = new URL(await captureHandoff(page, () => form.locator('button[type="submit"]').click()));
+  expect([...url.searchParams.keys()].sort()).toEqual(['lang', 'q']);
+  expect(url.searchParams.get('q')).toBe('Which genre sells best in Canada?');
+  expect(url.searchParams.get('lang')).toBe('en');
+  await ctx.close();
+});
+
+test('Ask section: the tabs are one radio group; arrow keys move and select; editing the question deselects them', async ({ page }) => {
+  await page.goto('/');
+  const input = page.locator(`${composer} [data-ask-input]`);
+  await expect(page.locator(`${composer} [role="radiogroup"]`)).toHaveAccessibleName(/./);
+  await tab(page, SCENARIOS[0].id).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tab(page, SCENARIOS[1].id)).toBeChecked();
+  await expect(input).toHaveValue(SCENARIOS[1].q);
+  await input.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' (edited)');
+  for (const s of SCENARIOS) await expect(tab(page, s.id)).not.toBeChecked();
+  await expect(input).toBeFocused();
+});
+
+test('Incidentius section: what it is for, its real status and the link', async ({ page }) => {
+  await page.goto('/');
+  const section = page.locator('.incident-section');
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('Incidents surface the truth. Preserve it.');
+  await expect(section).toContainText('Incidentius keeps the incident, its evidence and the resolution');
+  await expect(section.getByRole('link', { name: /Visit Incidentius\.com/ })).toHaveAttribute('href', 'https://incidentius.com');
+  const rows = section.locator('.incident-status li');
+  await expect(rows).toHaveText([/Incidentius landing page\s*Live/, /Incident workspace\s*In development/, /DataTug integration\s*Planned/]);
+  // the painted logbook is decorative
+  await expect(section.locator('picture.illo')).toHaveAttribute('aria-hidden', 'true');
+});
+
+test('sources strip: two groups, what works today and what is not supported yet', async ({ page }) => {
+  await page.goto('/');
+  const strip = page.locator('.sources-strip');
+  await expect(strip.locator('.strip-label')).toHaveText(['Works today', 'Not supported yet']);
+  const items = await strip.locator('.integrations-inner > *').evaluateAll((els) => els.map((e) => ({ label: e.classList.contains('strip-label'), notYet: e.classList.contains('not-yet'), text: [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() })));
+  const split = items.findIndex((n) => n.label && n.notYet);
+  expect(items.slice(1, split).map((n) => n.text)).toEqual(['SQLite', 'SQL Server', 'Firestore', 'inGitDB', 'HTTP / REST APIs']);
+  expect(items.slice(split + 1).map((n) => n.text)).toEqual(['PostgreSQL', 'MySQL', 'BigQuery', 'Snowflake', 'Databricks', 'Airtable', 'Google Sheets']);
+  expect(items.slice(split + 1).every((n) => n.notYet)).toBe(true);
+  expect(items.slice(1, split).some((n) => n.notYet)).toBe(false);
+  // the proof strip counts what the first group lists
+  await expect(page.locator('.proof-strip')).toContainText('5Source types the CLI reads today');
+});
+
+test('the painted capability icons: six, decorative, loaded', async ({ page }) => {
+  await page.goto('/');
+  await scrollThrough(page);
+  const icons = page.locator('#capabilities .feature-spot');
+  await expect(icons).toHaveCount(6);
+  await expect(page.locator('#capabilities h3')).toHaveText(['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share']);
+  for (let i = 0; i < 6; i++) {
+    await expect(icons.nth(i)).toHaveAttribute('aria-hidden', 'true');
+    await expect.poll(() => icons.nth(i).locator('img').evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  }
+});
+
+// datatug.io's pages have one palette: there is no dark theme, so "dark" is the visitor's OS preference and the page
+// must be exactly as sound under it (no overflow, nothing unreadable).
+for (const scheme of ['light', 'dark'] as const) {
+  for (const width of [360, 390, 768, 1280, 1440]) {
+    test(`no horizontal overflow at ${width}px (${scheme})`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme });
+      const page = await ctx.newPage();
+      const check = failOnConsoleErrors(page);
+      await page.goto('/');
+      await scrollThrough(page);
+      expect(await overflowX(page), 'the page scrolls sideways').toBeLessThanOrEqual(0);
+      // nothing in the sections this page adds sticks out of the viewport either
+      for (const sel of ['.home-hero .hero-copy', '.ask-section .home-wrap', '.incident-section .home-wrap', '.sources-strip .home-wrap', '#capabilities']) {
+        const box = (await page.locator(sel).first().boundingBox())!;
+        expect(box.x, `${sel} left edge`).toBeGreaterThanOrEqual(-1);
+        expect(box.x + box.width, `${sel} right edge`).toBeLessThanOrEqual(width + 1);
+      }
+      const clipped = await page.locator(`${composer} [data-ask-input]`).evaluate((t: HTMLTextAreaElement) => t.scrollHeight - t.clientHeight);
+      expect(clipped, 'the question must wrap, never be cut off').toBeLessThanOrEqual(1);
+      check();
+      await ctx.close();
+    });
+  }
+
+  for (const width of [1280, 390]) {
+    test(`axe: no serious or critical violations (${scheme}, ${width}px)`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: 'reduce' });
+      const page = await ctx.newPage();
+      await page.goto('/');
+      await scrollThrough(page);
+      // The product windows and the schema diagram are pictures of an interface (role="img" with a text alternative), drawn
+      // with deliberately faint secondary text: they are the one thing axe is told to skip. All real text is checked.
+      const results = await new AxeBuilder({ page }).exclude('[role="img"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+      expect(bad.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+      await ctx.close();
+    });
+  }
+}
+
+test('production surface: no review pages, a real 404, the sitemap and the installer intact', async ({ request }) => {
+  expect((await request.get('/directions/current/')).status()).toBe(404);
+  expect((await request.get('/kit/ask-io/')).status()).toBe(404);
+  const home = await (await request.get('/')).text();
+  expect(home).not.toMatch(/name="robots"/);
+  expect(home).not.toContain('preview-switcher');
+  const sitemap = await request.get('/sitemap-0.xml');
+  expect(sitemap.status()).toBe(200);
+  const xml = await sitemap.text();
+  expect(xml).toContain('<loc>https://datatug.io/</loc>');
+  expect(xml).not.toContain('/directions/');
+  const installer = await request.get('/install/get-cli');
+  expect(installer.status()).toBe(200);
+  expect(await installer.text()).toMatch(/^#!\/bin\/sh/);
+});

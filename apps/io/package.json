@@ -12,16 +12,20 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test test/*.test.mjs",
+    "test:e2e": "playwright test",
     "smoke": "node scripts/post-deploy-smoke.mjs",
     "astro": "astro"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
     "@astrojs/starlight": "^0.42.0",
+    "@datatug/site-kit": "workspace:*",
     "astro": "^7.3.2",
     "typescript": "^5.9.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "^1.63.0",
     "wrangler": "^4.145.0"
   }
 }

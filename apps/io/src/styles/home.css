@@ -146,7 +146,7 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 .local-install { display: inline-block; margin-top: 8px; font-size: 11px; color: #315b91; }
 .project-search { width: min(100%,390px); margin: 28px auto 0; text-align: left; padding: 12px; border-radius: 10px; background: #ffffffd9; box-shadow: 0 7px 23px #2f75b51f; border: 1px solid #d9e9fa; }
 .project-search label { display: flex; align-items: center; justify-content: space-between; gap: 7px; font-size: 13px; font-weight: 700; margin-bottom: 7px; }
-.project-search label span { flex: none; color: #5b79a3; font-size: 10px; font-weight: 500; background: #e9f4ff; border-radius: 12px; padding: 3px 7px; }
+.project-search label span { flex: none; color: #4f6d96; font-size: 10px; font-weight: 500; background: #e9f4ff; border-radius: 12px; padding: 3px 7px; }
 .project-search > div { display: flex; }
 .project-search input[type=search] { border: 1px solid #b9d5f7; border-radius: 5px 0 0 5px; padding: 9px; min-width: 0; flex: 1; font: inherit; font-size: 13px; }
 .project-search button { border: 0; border-radius: 0 5px 5px 0; background: #0d63e9; color: white; padding: 9px 13px; font: inherit; font-size: 12px; cursor: pointer; }

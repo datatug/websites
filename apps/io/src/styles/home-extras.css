@@ -1,0 +1,151 @@
+/* Home page additions on top of home.css: the waterline hero with its tow tug,
+   the Ask DataTug composer, the Incidentius section and the status-honest strips.
+   Everything is scoped under .home-v2 (or its own block) so the frozen "Before"
+   page, which shares home.css, renders exactly as it did. */
+
+/* ---- decorative painted art ---- */
+/* Sources are painted on white paper; multiply lets the paper vanish on the
+   site's light backgrounds without shipping an alpha channel. A dark theme
+   would need cut-out (alpha) versions of every piece: see image-prompts.md. */
+.illo { display: block; pointer-events: none; user-select: none; mix-blend-mode: multiply; }
+.illo img { display: block; width: 100%; height: auto; }
+.illo.is-cut { mix-blend-mode: normal; }
+
+/* ---- waterline hero ---- */
+/* --tow-w / --tow-h: the tow line's box. --tow-gap: space between the window
+   corner and the tug's stern end. --tow-slack: how far the tug sits back at the
+   start of the entrance. All unitless px so the keyframes can do the maths. */
+.home-v2 .home-hero { position: relative; --wave: max(112px, 7.8vw); padding-bottom: calc(var(--wave) + 40px); }
+.home-v2 .window-wrap { position: relative; --tow-w: 80; --tow-h: 96; --tow-gap: 64; --tow-slack: 30; --tug-w: 210; }
+.home-v2 .tow-tug { position: absolute; right: calc(100% + var(--tow-gap) * 1px); top: calc(100% + 8px); width: calc(var(--tug-w) * 1px); }
+.home-v2 .tow-line { position: absolute; right: calc(100% - 2px); top: calc(100% - 3px); width: calc(var(--tow-w) * 1px); height: calc(var(--tow-h) * 1px); overflow: visible; transform-origin: 100% 0; }
+.home-v2 .tow-line path { fill: none; stroke: #1d3569; stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.home-v2 .tow-cleat { position: absolute; left: -5px; bottom: -5px; width: 10px; height: 10px; border-radius: 50%; background: #1d3569; box-shadow: 0 0 0 3px #fff; }
+.home-v2 .waterline { position: absolute; left: 0; right: 0; bottom: 0; height: var(--wave); overflow: hidden; }
+.home-v2 .waterline img { height: 100%; object-fit: cover; object-position: center top; }
+/* Wide screens scale the painting up: show the deeper water, not just the pale crests. */
+@media (min-width: 1700px) { .home-v2 .waterline { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%); mask-image: linear-gradient(to bottom, transparent, #000 32%); } .home-v2 .waterline img { object-position: center 32%; } .home-v2 .waterline-lighthouse { bottom: calc(var(--wave) * .6); } }
+.home-v2 .waterline-lighthouse { position: absolute; right: max(5vw, calc((100% - 1510px) / 2 + 2.25rem)); bottom: calc(var(--wave) * .45); width: 96px; }
+.home-v2 .illustration-note { margin: 8px 4px 0; text-align: right; font-size: 11px; line-height: 1.2; color: #4f6d96; }
+/* Out of flow in the hero, so the window alone sets the row height and the tug's
+   place under its corner never depends on the caption. */
+.home-v2 .hero-visual .illustration-note { position: absolute; left: 18px; top: 100%; }
+/* Two columns: the window keeps its natural height. When the copy is taller than the window the
+   window sits at the bottom of the row, so the tug under its corner always clears the copy. */
+@media (min-width: 881px) {
+  .home-v2 .hero-visual { align-self: end; }
+}
+
+/* One moment, on load: the tug takes up the slack and the line comes taut.
+   The end state is the static layout, so no-JS and reduced motion lose nothing. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-v2 .tow-tug { animation: tow-tug 1.5s cubic-bezier(.22, .8, .24, 1) .25s both; }
+  .home-v2 .tow-line { animation: tow-line 1.5s cubic-bezier(.22, .8, .24, 1) .25s both; }
+}
+@keyframes tow-tug { from { transform: translateX(calc(var(--tow-slack) * 1px)); } to { transform: none; } }
+@keyframes tow-line { from { transform: scale(calc((var(--tow-w) - var(--tow-slack)) / var(--tow-w)), 1.08); } to { transform: none; } }
+
+/* ---- sources strip: what works today, what does not yet ---- */
+.sources-strip .integrations-inner { justify-content: flex-start; gap: 12px 26px; flex-wrap: wrap; overflow: visible; }
+.sources-strip .strip-label { font-size: 11px; font-weight: 700; color: #0b6b47; background: #e6f6ee; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+.sources-strip .strip-label.not-yet { color: #51678a; background: #eef3fa; margin-left: 14px; }
+.sources-strip span.not-yet { color: #586e90; }
+.sources-strip span.not-yet img { filter: grayscale(1); opacity: .55; }
+.integration-icon.tone-green { background: #208764; }
+.integration-icon.tone-orange { background: #e4772c; }
+.integration-icon.tone-navy { background: #102047; }
+.integration-icon.tone-blue { background: #176cd8; }
+
+/* ---- Ask DataTug ---- */
+.ask-section { background: #fff; padding: 46px 0 44px; border-bottom: 1px solid #eef3fa; }
+.ask-grid { display: grid; grid-template-columns: minmax(300px, .36fr) minmax(0, .64fr); gap: 38px; align-items: center; }
+.ask-copy h2 { font-size: clamp(24px, 2.1vw, 36px); letter-spacing: -.05em; margin: 0 0 12px; }
+.ask-copy p { color: #3c5888; font-size: 15px; line-height: 1.6; margin: 0; max-width: 420px; }
+.ask-scribble { display: block; width: fit-content; margin: 18px 12px 0 auto; }
+/* The composer is the kit's (@datatug/site-kit AskComposer): the inverse of the page, navy on
+   this light section, as on datatug.ai. Only its --ask-* variables are set here. */
+html:not(.js) .dt-js-only { display: none !important; }
+.ask-composer { min-width: 0; --ask-bg: var(--home-navy); --ask-ink: #fff; --ask-dim: #b9cbee; --ask-rule: rgba(216, 231, 250, .3); --ask-chip: rgba(255, 255, 255, .09); --ask-go: #0d63e9; --ask-glow: 0 0 0 5px #e9f3ff, 0 16px 34px #315c9b33; --ask-radius: 12px; --font-sans: var(--font-body); }
+
+/* ---- capability icons: painted spot illustrations ---- */
+.home-v2 .feature-section { padding-top: 30px; }
+.feature-spot { width: 96px; margin: 0 auto 4px; }
+
+/* ---- Incidentius ---- */
+.incident-section { background: linear-gradient(135deg, #f2f9ff, #fff 65%); border-top: 1px solid #e7f0fb; padding: 40px 0 44px; }
+.incident-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr) minmax(250px, .42fr); gap: 34px; align-items: center; }
+.incident-illo { width: 240px; }
+.incident-copy h2 { font-size: clamp(24px, 2.1vw, 36px); letter-spacing: -.05em; margin: 0 0 12px; }
+.incident-copy p { color: #3c5888; font-size: 15px; line-height: 1.6; margin: 0 0 20px; max-width: 62ch; }
+.incident-status { background: #fff; border: 1px solid #d8e7fa; border-radius: 9px; padding: 18px 20px; box-shadow: 0 8px 16px #17457510; }
+.incident-status h3 { font-size: 15px; margin: 0 0 8px; }
+.incident-status ul { list-style: none; margin: 0; padding: 0; }
+.incident-status li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid #edf2f9; font-size: 13px; }
+.incident-status b { flex: none; font-size: 11px; font-weight: 700; color: #51678a; background: #eef3fa; border-radius: 999px; padding: 3px 9px; }
+.incident-status b.live { color: #0b6b47; background: #e6f6ee; }
+
+/* ---- proof strip ---- */
+.home-v2 .proof-strip strong { white-space: nowrap; }
+
+/* ---- review switcher (PREVIEW_ROUTES=1 builds only) ---- */
+.preview-switcher { position: fixed; right: 14px; bottom: 14px; z-index: 60; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; font: 600 12px/1 system-ui, sans-serif; }
+.preview-switcher > div { display: flex; padding: 4px; border-radius: 999px; background: #102047; box-shadow: 0 8px 22px #10204755; }
+.preview-switcher a { padding: 7px 11px; border-radius: 999px; color: #c9dbf7; text-decoration: none; white-space: nowrap; }
+.preview-switcher a:hover { color: #fff; }
+.preview-switcher a:focus-visible { outline: 2px solid #7db4ff; outline-offset: 1px; }
+.preview-switcher a[aria-current] { background: #fff; color: #102047; }
+
+@media (max-width: 1180px) {
+  .ask-grid { grid-template-columns: minmax(290px, .36fr) minmax(0, .64fr); gap: 25px; }
+  .home-v2 .window-wrap { --tow-w: 66; --tow-h: 84; --tow-gap: 52; --tow-slack: 24; --tug-w: 180; }
+  .incident-grid { grid-template-columns: 180px minmax(0, 1fr) minmax(230px, .5fr); gap: 24px; }
+  .incident-illo { width: 180px; }
+}
+@media (max-width: 880px) {
+  /* Single column: the tug moves under the window's right corner and the
+     lighthouse crosses to the left, so the line still runs stern to corner. */
+  .home-v2 .home-hero { padding-bottom: 150px; }
+  .home-v2 .window-wrap { --tow-w: 52; --tow-h: 78; --tow-gap: 38; --tow-slack: 20; --tug-w: 160; }
+  .home-v2 .tow-tug { right: calc(var(--tow-gap) * 1px); }
+  .home-v2 .tow-line { right: -2px; }
+  .home-v2 .tow-cleat { left: auto; right: -5px; }
+  .home-v2 .waterline { height: 96px; }
+  .home-v2 .waterline-lighthouse { right: auto; left: 1.5rem; width: 76px; bottom: 44px; }
+  .home-v2 .hero-visual .illustration-note { left: 0; }
+  .ask-grid { grid-template-columns: 1fr; }
+  .ask-scribble { display: none; }
+  .sources-strip .strip-label.not-yet { margin-left: 0; }
+  .incident-grid { grid-template-columns: 150px minmax(0, 1fr); }
+  .incident-illo { width: 150px; align-self: start; }
+  .incident-status { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  /* home.css scales the 680px window down on phones. Here the wrapper is scaled
+     instead, so the tug, line and cleat stay locked to the window's corner; their
+     sizes are written at the unscaled size (x 1 / .49). */
+  .home-v2 .home-hero { padding-bottom: 112px; }
+  .home-v2 .hero-visual { overflow: visible; }
+  .home-v2 .app-window { width: auto; transform: none; margin-bottom: 0; }
+  .home-v2 .window-wrap { width: 680px; transform: scale(.49); transform-origin: top left; margin-bottom: -260px; --tow-w: 82; --tow-h: 112; --tow-gap: 56; --tow-slack: 34; --tug-w: 232; }
+  .home-v2 .tow-tug { top: calc(100% + 10px); }
+  .home-v2 .tow-cleat { width: 18px; height: 18px; right: -9px; bottom: -9px; box-shadow: 0 0 0 5px #fff; }
+  .home-v2 .waterline { height: 70px; }
+  .home-v2 .waterline-lighthouse { width: 56px; bottom: 32px; left: 1rem; }
+  .home-v2 .illustration-note { font-size: 10px; }
+  .home-v2 .hero-visual .illustration-note { margin-top: 2px; }
+  .sources-strip .integrations-inner { gap: 10px 16px; }
+  .ask-section { padding: 30px 0 32px; }
+  .feature-spot { width: 72px; }
+  .incident-section { padding: 30px 0 32px; }
+  .incident-grid { grid-template-columns: 1fr; gap: 16px; }
+  .incident-illo { width: 150px; }
+  .preview-switcher { right: 8px; bottom: 8px; font-size: 11px; }
+  .preview-switcher a { padding: 6px 8px; }
+}
+@media (max-width: 360px) {
+  .home-v2 .app-window { transform: none; margin-bottom: 0; }
+  .home-v2 .window-wrap { transform: scale(.42); margin-bottom: -303px; }
+}
+
+/* the illustration scrolls sideways on phones: reachable by keyboard */
+.builder-window:focus-visible { outline: 2px solid #0d63e9; outline-offset: 2px; }
