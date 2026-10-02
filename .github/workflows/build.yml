@@ -1,0 +1,33 @@
+name: Build
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "24" }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter datatug-io build
+      - run: pnpm --filter datatug-ai check
+      - run: pnpm --filter datatug-ai build
+      - run: pnpm test
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "24" }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter datatug-ai exec playwright install --with-deps chromium
+      - run: pnpm --filter datatug-ai test:e2e
