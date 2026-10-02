@@ -1,13 +1,30 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = Number(process.env.E2E_PORT ?? 4331);
-const APP_URL = process.env.PUBLIC_DATATUG_APP_URL || 'https://datatug.app';
+/**
+ * End-to-end tests run against the BUILT site served the way production serves
+ * it (`wrangler dev`: Workers Assets with dist/_headers and dist/_redirects), not
+ * the dev server: redirects, 404 pages and headers are part of what is tested.
+ *
+ * The site has two build modes (PUBLIC_DEMO_LIVE). The suite reads the same
+ * variable and asserts the behaviour of whichever mode was built; CI runs both.
+ *
+ *   pnpm test:e2e                           live hand-off mode (the default)
+ *   PUBLIC_DEMO_LIVE=false pnpm test:e2e    the fallback: on-page prototype
+ *   PUBLIC_SITE_INDEXABLE=true pnpm test:e2e   the launch configuration (no noindex anywhere)
+ *   PREVIEW_ROUTES=1 E2E_GREP=reusable pnpm test:e2e   the component examples (production builds omit them)
+ *   E2E_BASE_URL=http://localhost:4331 pnpm test:e2e   use a server you started
+ */
+const PORT = Number(process.env.E2E_PORT ?? 4341);
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // CI runs a subset against the component-examples build (PREVIEW_ROUTES=1): E2E_GREP=reusable
+  grep: process.env.E2E_GREP ? new RegExp(process.env.E2E_GREP) : undefined,
   timeout: 45_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
   use: {
     baseURL: process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`,
@@ -15,14 +32,19 @@ export default defineConfig({
     colorScheme: 'light',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  // Reuses a dev server you already started on the port (same env), otherwise starts one.
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `pnpm exec astro dev --port ${PORT}`,
+        command: `pnpm exec astro build && pnpm exec wrangler dev --port ${PORT} --ip 127.0.0.1`,
         url: `http://localhost:${PORT}/`,
-        reuseExistingServer: true,
-        timeout: 90_000,
-        env: { PUBLIC_DATATUG_APP_URL: APP_URL },
+        reuseExistingServer: false,
+        timeout: 180_000,
+        env: {
+          PUBLIC_DATATUG_APP_URL: process.env.PUBLIC_DATATUG_APP_URL ?? '',
+          PUBLIC_DEMO_LIVE: process.env.PUBLIC_DEMO_LIVE ?? '',
+          PUBLIC_SITE_INDEXABLE: process.env.PUBLIC_SITE_INDEXABLE ?? '',
+          PREVIEW_ROUTES: process.env.PREVIEW_ROUTES ?? '',
+          WRANGLER_SEND_METRICS: 'false',
+        },
       },
 });

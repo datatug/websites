@@ -1,10 +1,12 @@
 ---
+/** "How the pieces fit": a bento of the six projects, DataTug as the large tile. */
 import Section from '@datatug/site-kit/components/Section.astro';
 import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import LogoMark from '@datatug/site-kit/components/LogoMark.astro';
 import { ECOSYSTEM } from '@datatug/site-kit/ecosystem';
 import { kitStrings } from '@datatug/site-kit/strings';
+import SectionArt from '../SectionArt.astro';
 import { dict } from '../../i18n';
-import { fmt } from '../../lib/format';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -13,19 +15,19 @@ const k = kitStrings(locale);
 ---
 
 <Section id={e.id} band>
-  <SectionHead id={e.id} title={e.title} lede={e.lede} />
+  <div class="s-top">
+    <SectionHead id={e.id} title={e.title} accent={e.accent} lede={e.lede} />
+    <SectionArt name="p-fleet" />
+  </div>
   <ul class="eco">
     {
       ECOSYSTEM.map((p) => (
-        <li class:list={['eco__item', p.id === 'datatug' && 'eco__item--hub']}>
+        <li class:list={['eco__item', `eco__item--${p.id}`, p.id === 'datatug' && 'dt-immersive']} data-art={p.id === 'datatug' ? '' : undefined}>
+          {p.id === 'datatug' && <LogoMark size={64} />}
           <p class="eco__job">{k.ecosystem[p.id].job}</p>
           <h3>{p.name}</h3>
-          <p>{k.ecosystem[p.id].blurb}</p>
-          {p.id === 'datatug' ? (
-            <span class="eco__here">{e.youAreHere}</span>
-          ) : (
-            <a href={p.href} rel="noopener" aria-label={fmt(e.visit, { name: p.name })}>{p.name} ↗</a>
-          )}
+          <p class="eco__blurb">{k.ecosystem[p.id].blurb}</p>
+          {p.id === 'datatug' ? <span class="eco__here">{e.youAreHere}</span> : <a href={p.href} rel="noopener">{p.href.replace('https://', '')}<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l6-6M5 4h5v5"></path></svg></a>}
         </li>
       ))
     }
@@ -33,15 +35,20 @@ const k = kitStrings(locale);
 </Section>
 
 <style is:global>
-  .eco { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; grid-template-columns: 1fr; background: var(--color-border); border: 1px solid var(--color-border); border-radius: var(--radius); overflow: hidden; }
-  @media (min-width: 720px) { .eco { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1040px) { .eco { grid-template-columns: repeat(3, 1fr); } }
-  .eco__item { background: var(--color-surface); padding: 1.5rem 1.6rem 1.4rem; display: flex; flex-direction: column; gap: 0.35rem; }
-  .eco__item--hub { background: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface)); }
-  .eco__job { margin: 0; font: 600 0.82rem/1.3 var(--font-sans); color: var(--color-accent-strong); }
-  .eco__item h3 { font: 600 1.7rem/1.15 var(--font-display); letter-spacing: -0.015em; margin: 0; }
+  .eco { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 720px) { .eco { grid-template-columns: repeat(2, minmax(0, 1fr)); } .eco__item--datatug { grid-column: span 2; } }
+  @media (min-width: 1040px) { .eco { grid-template-columns: repeat(4, minmax(0, 1fr)); } .eco__item--datatug { grid-column: span 2; grid-row: span 2; } .eco__item--incidentius { grid-column: 1 / -1; } }
+  .eco__item { position: relative; overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 22px; padding: 1.5rem 1.6rem 1.4rem; display: flex; flex-direction: column; gap: 0.35rem; box-shadow: var(--shadow-sm); }
+  .eco__item--datatug { justify-content: flex-end; min-height: 17rem; border-color: #2a54b0; color: var(--color-text); background: linear-gradient(0deg, rgba(4, 18, 56, 0.94) 22%, rgba(4, 18, 56, 0.2) 70%), var(--art-night) 70% 40% / cover no-repeat; }
+  .eco__item--datatug .dt-logo, .eco__item--datatug > img { position: absolute; top: 1.4rem; inset-inline-start: 1.5rem; }
+  .eco__job { margin: 0; font: 700 0.84rem/1.3 var(--font-sans); color: var(--color-accent); }
+  .eco__item--datatug .eco__job { color: var(--color-sea); }
+  .eco__item h3 { font: 800 1.7rem/1.15 var(--font-display); letter-spacing: -0.045em; margin: 0; }
+  .eco__item--datatug h3 { font-size: clamp(2.2rem, 1.6rem + 2vw, 3.2rem); }
   .eco__item p { margin: 0; }
-  .eco__item p:not(.eco__job) { color: var(--color-text-muted); font-size: 0.95rem; flex: 1; }
-  .eco__item a, .eco__here { margin-top: 0.7rem; font: 600 0.9rem/1.3 var(--font-sans); }
+  .eco__blurb { color: var(--color-text-muted); font-size: 0.95rem; flex: 1; max-width: 30rem; }
+  .eco__item--datatug .eco__blurb { flex: none; }
+  .eco__item a, .eco__here { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.7rem; font: 700 0.9rem/1.3 var(--font-sans); text-decoration: none; }
+  .eco__item a:hover { text-decoration: underline; }
   .eco__here { color: var(--color-text-muted); }
 </style>

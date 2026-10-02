@@ -1,8 +1,10 @@
 /**
  * Build-time repository facts for proof-of-life chips and the star count.
- * Unauthenticated GitHub API, short timeout, and a graceful null on any failure
- * (offline builds, rate limits): callers render without the number rather than
- * with a made-up one.
+ * GitHub API with a short timeout and a graceful null on any failure (offline
+ * builds, rate limits): callers render without the number rather than with a
+ * made-up one. Set GITHUB_TOKEN in CI so the build is not rate limited. There is
+ * deliberately no visitor-side refresh: an anonymous API call from every page
+ * view is rate limited within minutes and only logs errors.
  */
 export interface RepoFacts {
   stars: number | null;

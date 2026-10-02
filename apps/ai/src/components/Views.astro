@@ -1,0 +1,149 @@
+---
+/**
+ * "One answer, three views of it": the chart with its insight, the result grid
+ * and the investigation, each with the next step it invites (an open road, not
+ * a dead end). Real figures from the recorded demo run.
+ *
+ *   below 1100px  a swipeable carousel: CSS scroll-snap (works without
+ *                 JavaScript), a peek of the next card, position dots that are
+ *                 real buttons, arrow keys, no autoplay. Chart first.
+ *   from 1100px   three floating, tilted cards; hovering or focusing a card
+ *                 brings it forward, and no essential text is ever covered.
+ *                 Without JavaScript and under reduced motion they simply rest.
+ */
+import { kitStrings, countryName } from '@datatug/site-kit/strings';
+import { HERO_RUN, byPerMillion, perMillion, rankOf } from '@datatug/site-kit/demo';
+import { dict } from '../i18n';
+import { TARGET_TRACE } from '../mock/investigation';
+import { fmt } from '../lib/format';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale);
+const v = t.hero.views;
+const k = kitStrings(locale);
+const nf0 = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ranked = byPerMillion();
+const top = ranked.slice(0, 5);
+const maxV = perMillion(top[0]);
+const usa = ranked.find((r) => r.iso3 === 'USA')!;
+const mapped = { n: HERO_RUN.counts.aliases, total: HERO_RUN.counts.aliases };
+const steps = (Object.keys(v.steps) as (keyof typeof v.steps)[]).map((id) => ({ id, text: fmt(v.steps[id], mapped, locale), happened: TARGET_TRACE.find((s) => s.id === id)!.happened }));
+const cols = t.result.columns;
+const cards = ['chart', 'grid', 'trace'] as const;
+const arrow = 'M3 9h12M10 4l5 5-5 5';
+---
+
+<div class="views" data-views>
+  <div class="views__track" role="region" aria-roledescription="carousel" aria-label={v.label} tabindex="0" data-views-track>
+    <div class="view view--chart" id="view-chart" role="group" aria-roledescription="slide" aria-label={v.chart.name} data-view="chart">
+      <header class="view__head"><h2>{k.ask.answer.title}</h2><span class="view__real">{k.ask.answer.realBadge}</span></header>
+      <ol class="view__bars">
+        {top.map((r, i) => <li style={`--w:${(perMillion(r) / maxV) * 100}%;--i:${i}`}><span>{countryName(locale, r)}</span><i></i><b>{nf1.format(perMillion(r))}</b></li>)}
+        <li class="is-usa" style={`--w:${(perMillion(usa) / maxV) * 100}%;--i:6`}><span>{countryName(locale, usa)}</span><i></i><b>{nf1.format(perMillion(usa))}</b></li>
+      </ol>
+      <p class="view__insight">{fmt(k.ask.answer.insight, { rank: rankOf('USA') })}</p>
+      <a class="view__next" href="#result-follow">{v.chart.next}<svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d={arrow}></path></svg></a>
+    </div>
+
+    <div class="view view--grid" id="view-grid" role="group" aria-roledescription="slide" aria-label={v.grid.name} data-view="grid">
+      <div class="view__bar"><i></i><i></i><i></i><h2>{v.grid.title}</h2></div>
+      <table>
+        <thead><tr><th scope="col">{cols.country}</th><th scope="col">{cols.sales}</th><th scope="col" class="view__opt">{fmt(cols.population, { year: usa.populationYear })}</th><th scope="col">{k.ask.answer.unit}</th></tr></thead>
+        <tbody>{top.slice(0, 4).map((r, i) => <tr class:list={[i === 0 && 'is-sel']}><th scope="row">{countryName(locale, r)}</th><td>{nf2.format(r.sales)}</td><td class="view__opt">{nf0.format(r.population)}</td><td><b>{nf2.format(perMillion(r))}</b></td></tr>)}</tbody>
+      </table>
+      <a class="view__next" href="#result">{v.grid.next}<svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d={arrow}></path></svg></a>
+    </div>
+
+    <div class="view view--trace" id="view-trace" role="group" aria-roledescription="slide" aria-label={v.trace.name} data-view="trace">
+      <div class="view__bar"><i></i><i></i><i></i><h2>{v.trace.title}</h2></div>
+      <ol class="view__steps">
+        {steps.map((s) => <li><em class:list={[!s.happened && 'is-target']} aria-hidden="true"></em><span>{s.text}</span><small class:list={[!s.happened && 'is-target']}>{s.happened ? v.real : k.status.planned}</small></li>)}
+      </ol>
+      <a class="view__next" href="#trace">{v.trace.next}<svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d={arrow}></path></svg></a>
+    </div>
+  </div>
+
+  <div class="views__dots dt-js-only" role="group" aria-label={v.label}>
+    {cards.map((c, i) => <button type="button" class="views__dot" data-views-dot={c} aria-label={fmt(v.show, { name: v[c].name })} aria-current={i === 0 ? 'true' : undefined}></button>)}
+  </div>
+  <p class="views__hint">{v.hint}</p>
+</div>
+
+<style is:global>
+  .views { position: relative; min-width: 0; }
+  /* The cards are light surfaces on the navy band in BOTH themes: the band does not invert, and light cards keep the contrast. */
+  .view { --v-bg: #ffffff; --v-ink: #102047; --v-muted: #47597c; --v-line: #d8e7fa; --v-accent: #0865e9; --v-ok: #006b44; --v-ok-soft: #dff5ea; --v-head: #f2f8ff;
+    position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--v-bg); color: var(--v-ink); border: 1px solid var(--v-line); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 40px 80px -30px rgba(0, 8, 40, 0.8), 0 2px 8px rgba(0, 8, 40, 0.25); }
+  .view h2 { margin: 0; font: 800 0.92rem/1.25 var(--font-display); letter-spacing: -0.02em; }
+  .view__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.6rem; padding: 1rem 1.1rem 0; }
+  .view__real { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.18rem 0.55rem; border-radius: 999px; background: var(--v-ok-soft); color: var(--v-ok); font: 700 0.68rem/1.3 var(--font-sans); white-space: nowrap; }
+  .view__real::before { content: ''; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor; }
+  .view__bar { display: flex; align-items: center; gap: 6px; padding: 0.6rem 0.9rem; background: var(--v-head); border-bottom: 1px solid var(--v-line); }
+  .view__bar i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--v-line); }
+  .view__bar h2 { margin-inline-start: 0.4rem; font: 700 0.8rem/1.2 var(--font-sans); letter-spacing: 0; }
+  .view__bars { list-style: none; margin: 0.8rem 0 0; padding: 0 1.1rem; display: grid; gap: 0.5rem; }
+  .view__bars li { display: grid; grid-template-columns: minmax(5rem, 6.4rem) minmax(0, 1fr) 1.9rem; align-items: center; gap: 0.55rem; font-size: 0.82rem; }
+  .view__bars li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .view__bars i { display: block; height: 0.7rem; width: var(--w); border-radius: 4px; background: linear-gradient(90deg, #0865e9, #1a9dff); transform-origin: left; animation: view-grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.3s + var(--i) * 0.08s); }
+  .view__bars b { text-align: end; font: 700 0.84rem/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+  .view__bars .is-usa { margin-top: 0.2rem; padding-top: 0.6rem; border-top: 1px dashed var(--v-line); }
+  .view__bars .is-usa i { background: var(--dt-warm); }
+  @keyframes view-grow { from { transform: scaleX(0); } }
+  .view__insight { margin: 0.85rem 0 0; padding: 0 1.1rem; font: 800 0.98rem/1.35 var(--font-display); letter-spacing: -0.02em; }
+  .view table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .view th, .view td { padding: 0.58rem 0.9rem; text-align: end; border-bottom: 1px solid var(--v-line); font-weight: 400; font-variant-numeric: tabular-nums; }
+  .view thead th { font: 700 0.7rem/1.25 var(--font-sans); color: var(--v-muted); vertical-align: bottom; }
+  .view th:first-child { text-align: start; }
+  .view tr.is-sel > * { background: color-mix(in srgb, var(--v-accent) 9%, transparent); }
+  .view__steps { list-style: none; margin: 0; padding: 0.4rem 0.9rem 0.2rem; }
+  .view__steps li { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr) auto; gap: 0.55rem; align-items: center; padding: 0.42rem 0; font-size: 0.8rem; line-height: 1.3; border-bottom: 1px solid color-mix(in srgb, var(--v-line) 60%, transparent); }
+  .view__steps li:last-child { border-bottom: 0; }
+  .view__steps em { width: 1rem; height: 1rem; border-radius: 50%; background: var(--v-ok); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zm-1.1 8.6L4.6 8.1l1-1 1.3 1.3 3.5-3.5 1 1z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zm-1.1 8.6L4.6 8.1l1-1 1.3 1.3 3.5-3.5 1 1z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .view__steps em.is-target { background: transparent; -webkit-mask: none; mask: none; border: 1.5px dashed var(--v-muted); }
+  .view__steps small { font: 700 0.64rem/1 var(--font-sans); padding: 0.22rem 0.45rem; border-radius: 999px; background: var(--v-ok-soft); color: var(--v-ok); white-space: nowrap; }
+  .view__steps small.is-target { background: transparent; border: 1px dashed var(--v-muted); color: var(--v-muted); }
+  .view__next { display: inline-flex; align-items: center; gap: 0.4rem; margin: auto 0 0; padding: 0.85rem 1.1rem 0.95rem; color: var(--v-accent); font: 700 0.84rem/1.2 var(--font-sans); text-decoration: none; }
+  .view__next:hover { color: var(--v-accent); text-decoration: underline; }
+  .view__next svg { transition: transform 0.2s var(--ease); }
+  .view__next:hover svg { transform: translateX(3px); }
+
+  /* carousel (below 1100px) */
+  .views__track { display: flex; gap: 0.9rem; margin-inline: calc(-1 * var(--gutter)); padding: 0.3rem var(--gutter) 1.6rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .views__track::-webkit-scrollbar { display: none; }
+  .views__track:focus-visible { outline-offset: -3px; }
+  .view { flex: 0 0 min(84%, 23rem); scroll-snap-align: start; box-shadow: 0 22px 44px -26px rgba(0, 8, 40, 0.85); }
+  .views__dots { display: flex; justify-content: center; gap: 0.2rem; margin-top: -0.6rem; }
+  .views__dot { position: relative; width: 2.75rem; height: 2rem; border: 0; background: transparent; cursor: pointer; }
+  .views__dot::before { content: ''; position: absolute; inset: 50% auto auto 50%; width: 0.55rem; height: 0.55rem; margin: -0.275rem 0 0 -0.275rem; border-radius: 999px; background: color-mix(in srgb, var(--color-text) 35%, transparent); transition: width 0.2s var(--ease), margin 0.2s var(--ease), background 0.2s var(--ease); }
+  .views__dot[aria-current='true']::before { width: 1.5rem; margin-inline-start: -0.75rem; background: var(--color-sea); }
+  .views__hint { margin: 0.3rem 0 0; text-align: center; font-size: 0.8rem; color: var(--color-text-muted); }
+  html.js .views__hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* three floating cards (from 1100px): laid out as a grid so no card can cover another's text; the focused one comes forward */
+  @media (min-width: 1100px) {
+    .views__track { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 0 1.1rem; align-items: start; margin: 0; padding: 0; overflow: visible; transform: perspective(1900px) rotateY(-13deg) rotateX(7deg) rotateZ(1.6deg); transform-style: preserve-3d; transform-origin: 40% 50%; }
+    .views__dots, .views__hint { display: none; }
+    .view { box-shadow: 0 40px 80px -30px rgba(0, 8, 40, 0.8), 0 2px 8px rgba(0, 8, 40, 0.25); transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.7s ease, box-shadow 0.3s var(--ease); }
+    .view--grid { grid-column: 1 / -1; grid-row: 1; z-index: 0; margin-inline: 2.2rem -1.4rem; padding-bottom: 1.5rem; transform: translateZ(0); }
+    .view--trace { grid-column: 1; grid-row: 2; z-index: 1; margin: -1.5rem 0 0 -1.2rem; transform: translateZ(60px); transition-delay: 0.12s; }
+    .view--chart { grid-column: 2; grid-row: 2; z-index: 2; margin: 0.6rem -2.6rem 0 0; transform: translateZ(110px); transition-delay: 0.24s; }
+    .view:hover, .view:focus-within { transform: translateZ(190px) translateY(-6px); z-index: 3; box-shadow: 0 50px 90px -30px rgba(0, 8, 40, 0.9), 0 0 0 1px var(--color-sea); transition-duration: 0.4s; transition-delay: 0s; }
+    .views.is-settling .view { opacity: 0; }
+    .views.is-settling .view--grid { transform: translate3d(-60px, 30px, -80px); }
+    .views.is-settling .view--trace { transform: translate3d(-90px, 40px, 0); }
+    .views.is-settling .view--chart { transform: translate3d(-120px, 50px, 40px); }
+    /* Calm: flat cards. It is the end state for reduced motion, and `?calm=1` shows it on request. */
+    :root[data-calm] .views__track { transform: none; }
+  }
+  @media (min-width: 1100px) and (prefers-reduced-motion: reduce) { .views__track { transform: none; } }
+  @media (max-width: 420px) { .view__opt { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .view__bars i { animation: none; } }
+</style>
+
+<script>
+  import '../scripts/views';
+</script>

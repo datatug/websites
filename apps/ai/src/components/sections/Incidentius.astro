@@ -1,8 +1,10 @@
 ---
+/** "Pressure reveals truth. Keep it.": the storm painting, full bleed, with the three roles on glass. */
 import Section from '@datatug/site-kit/components/Section.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import { ECOSYSTEM } from '@datatug/site-kit/ecosystem';
 import { dict } from '../../i18n';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -10,34 +12,42 @@ const x = dict(locale).incidentius;
 const link = ECOSYSTEM.find((e) => e.id === 'incidentius')!;
 ---
 
-<Section id={x.id} band>
+<Section id={x.id} immersive class="inc-s">
+  <div slot="art" class="inc__art" data-art aria-hidden="true"></div>
   <div class="inc">
     <div class="inc__lead">
-      <h2 class="dt-h2" id={`${x.id}-title`}>{x.title}</h2>
+      <h2 class="dt-h2 inc__title" id={`${x.id}-title`}>{x.title} <span class="inc__accent">{x.accent}</span></h2>
       <blockquote class="inc__quote"><p>{x.quote}</p></blockquote>
-      <p class="inc__pill"><StatusPill feature="incidentius-integration" named locale={locale} /></p>
+      <p class="inc__pill"><StatusPill feature="incidentius-integration" demoLive={DEMO_LIVE} named locale={locale} /></p>
     </div>
-    <div class="inc__side">
+    <div class="inc__side dt-glass">
       <ul class="inc__roles">
         {x.roles.map((r) => <li><h3>{r.name}</h3><p>{r.text}</p></li>)}
       </ul>
       <p class="inc__reuse">{x.reuse}</p>
-      <a class="dt-btn" href={link.href} rel="noopener">{x.cta} ↗</a>
+      <a class="dt-btn" href={link.href} rel="noopener">{x.cta}<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l6-6M5 4h5v5"></path></svg></a>
     </div>
   </div>
 </Section>
 
 <style is:global>
-  .inc { display: grid; gap: 2.5rem; grid-template-columns: 1fr; }
-  @media (min-width: 1000px) { .inc { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4.5rem; align-items: start; } }
-  .inc__quote { margin: 1.75rem 0 0; padding: 0 0 0 1.4rem; border-left: 3px solid var(--color-flag); }
-  .inc__quote p { margin: 0; font: 450 clamp(1.2rem, 1.05rem + 0.8vw, 1.65rem)/1.4 var(--font-display); letter-spacing: -0.01em; max-width: 30em; }
+  .inc-s { overflow: clip; background: #030c26; }
+  .inc__art { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(3, 12, 38, 0.92) 0%, rgba(3, 12, 38, 0.55) 40%, rgba(3, 12, 38, 0) 70%), linear-gradient(0deg, #030c26 0%, rgba(3, 12, 38, 0.75) 30%, rgba(3, 12, 38, 0) 55%, rgba(3, 12, 38, 0) 88%, #030c26 100%), var(--art-storm) right top / cover no-repeat; }
+  @media (max-width: 999px) { .inc-s { padding-top: 56vw; } .inc__art { background: linear-gradient(0deg, #030c26 0%, #030c26 calc(100% - 62vw), rgba(3, 12, 38, 0) calc(100% - 30vw)), var(--art-storm) 78% top / auto 62vw no-repeat #030c26; } }
+  .inc { display: grid; gap: 2.5rem; grid-template-columns: minmax(0, 1fr); }
+  .inc__lead { max-width: 46rem; }
+  @media (min-width: 1000px) { .inc { gap: 3.5rem; } .inc__lead { max-width: 52%; padding-block: 2rem 4rem; } }
+  .inc__title { font-size: clamp(2.4rem, 1.4rem + 4vw, 4.6rem); }
+  .inc__accent { background: var(--dt-warm); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .inc__quote { margin: 1.75rem 0 0; padding: 0 0 0 1.4rem; padding-inline: 1.4rem 0; border-inline-start: 3px solid var(--color-flag); }
+  .inc__quote p { margin: 0; font: 500 clamp(1.1rem, 1rem + 0.6vw, 1.4rem)/1.5 var(--font-sans); max-width: 30em; }
   .inc__pill { margin: 1.5rem 0 0; }
-  .inc__roles { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: 0; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); overflow: hidden; }
-  .inc__roles li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1rem; padding: 1rem 1.25rem; border-top: 1px solid var(--color-border); }
-  .inc__roles li:first-child { border-top: 0; }
-  @media (max-width: 560px) { .inc__roles li { grid-template-columns: 1fr; gap: 0.2rem; } }
-  .inc__roles h3 { font: 650 1rem/1.4 var(--font-sans); margin: 0; }
+  .inc__pill .dt-status { flex-wrap: wrap; }
+  .inc__side { padding: 1.5rem 1.6rem 1.6rem; }
+  .inc__roles { list-style: none; margin: 0 0 1.2rem; padding: 0; display: grid; gap: 1rem 2.5rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 800px) { .inc__roles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .inc__roles li { display: grid; gap: 0.25rem; align-content: start; }
+  .inc__roles h3 { font: 800 1.02rem/1.4 var(--font-display); letter-spacing: -0.02em; margin: 0; }
   .inc__roles p { margin: 0; color: var(--color-text-muted); font-size: 0.95rem; }
-  .inc__reuse { color: var(--color-text-muted); margin: 0 0 1.5rem; }
+  .inc__reuse { color: var(--color-text-muted); margin: 0 0 1.3rem; font-size: 0.95rem; max-width: 52rem; }
 </style>

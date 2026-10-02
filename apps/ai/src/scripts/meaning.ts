@@ -46,12 +46,24 @@ if (root) {
     draw(panel);
   };
 
+  // The nodes are server-rendered as plain blocks (inert without JavaScript); here they become buttons.
   panels.forEach((panel) =>
-    panel.querySelectorAll<HTMLElement>('.mg__node').forEach((n) => n.addEventListener('click', () => selectNode(panel, n.dataset.node!))),
+    panel.querySelectorAll<HTMLElement>('.mg__node').forEach((n) => {
+      n.setAttribute('role', 'button');
+      n.tabIndex = 0;
+      n.setAttribute('aria-pressed', String(n.dataset.default === 'true'));
+      n.addEventListener('click', () => selectNode(panel, n.dataset.node!));
+      n.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectNode(panel, n.dataset.node!);
+        }
+      });
+    }),
   );
 
   select.addEventListener('change', () => {
-    const keep = current().querySelector<HTMLElement>('.mg__node[aria-pressed="true"]')?.dataset.node ?? 'meaning';
+    const keep = current().querySelector<HTMLElement>('.mg__node[aria-pressed="true"]')?.dataset.node ?? 'alias';
     panels.forEach((p) => (p.hidden = p.dataset.panel !== select.value));
     selectNode(current(), keep);
   });

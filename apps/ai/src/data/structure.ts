@@ -43,8 +43,8 @@ export const SAFETY: readonly FeatureId[] = [
   'audit-trail',
 ];
 
+/** After the first step (asking, whose copy depends on PUBLIC_DEMO_LIVE and carries anonymous-web-demo). */
 export const JOURNEY = [
-  { id: 'ask', feature: 'anonymous-web-demo' },
-  { id: 'inspect', feature: null },
+  { id: 'inspect', feature: 'investigation-trace' },
   { id: 'keep', feature: 'clone-demo' },
-] as const satisfies readonly { id: string; feature: FeatureId | null }[];
+] as const satisfies readonly { id: string; feature: FeatureId }[];

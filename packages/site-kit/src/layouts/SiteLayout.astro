@@ -7,6 +7,8 @@
 import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
+import displayLatin from '@fontsource/manrope/files/manrope-latin-800-normal.woff2?url';
+import displayCyrillic from '@fontsource/manrope/files/manrope-cyrillic-800-normal.woff2?url';
 import type { I18n } from '../i18n';
 import type { SiteMeta } from '@sneat/astro/config';
 import SeoHead from '@sneat/astro/components/SeoHead.astro';
@@ -16,6 +18,9 @@ import SiteFooter from '../components/SiteFooter.astro';
 import StickyBar from '../components/StickyBar.astro';
 import { kitStrings } from '../strings';
 import { DOORS } from '../ecosystem';
+
+/** <meta name="theme-color"> per theme; the theme script keeps it in step with the toggle. */
+export const THEME_COLORS = { light: '#ffffff', dark: '#041238' };
 
 interface Props {
   site: 'io' | 'ai';
@@ -28,15 +33,21 @@ interface Props {
   appUrl?: string;
   stars?: number | null;
   noindex?: boolean;
+  /** The page has no sibling in other locales (or must not advertise one, e.g. a 404): no hreflang cluster. */
+  localeIndependent?: boolean;
   ogImage?: string;
   jsonld?: Record<string, unknown>[];
   /** Persistent bottom bar; omit for pages that should not carry one. */
   bar?: { href: string; label: string; hint?: string };
 }
-const { site, i18n, meta, locale, title, description, siteDescription, appUrl = DOORS.app, stars = null, noindex = false, ogImage, jsonld = [], bar } = Astro.props;
+const { site, i18n, meta, locale, title, description, siteDescription, appUrl = DOORS.app, stars = null, noindex = false, localeIndependent = false, ogImage, jsonld = [], bar } = Astro.props;
 const lang = i18n.langByCode(locale);
 const k = kitStrings(locale);
 const homeHref = i18n.localeHref(locale, '/');
+// Preload the display file(s) the first screen is set in, so the headline does not reflow when they arrive: the
+// Latin file for every page (the wordmark is Latin), and the Cyrillic file too where the language needs it.
+const cyrillic = /^(ru|uk|bg|sr|be|kk)$/.test(locale);
+const displayFonts = cyrillic ? [displayLatin, displayCyrillic] : [displayLatin];
 ---
 
 <!doctype html>
@@ -44,15 +55,16 @@ const homeHref = i18n.localeHref(locale, '/');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <ThemeScript />
-    <SeoHead i18n={i18n} site={meta} locale={locale} title={title} description={description} siteDescription={siteDescription} noindex={noindex} ogImage={ogImage} jsonld={jsonld} />
+    <ThemeScript themeColors={THEME_COLORS} />
+    {displayFonts.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
+    <SeoHead i18n={i18n} site={{ ...meta, themeColor: THEME_COLORS.light }} locale={locale} title={title} description={description} siteDescription={siteDescription} noindex={noindex} localeIndependent={localeIndependent} ogImage={ogImage} jsonld={jsonld} />
     <slot name="head" />
   </head>
   <body>
     <a class="dt-skip" href="#main">{k.chrome.skipToContent}</a>
     <SiteHeader site={site} i18n={i18n} locale={locale} appUrl={appUrl} homeHref={homeHref} stars={stars} />
     <main id="main"><slot /></main>
-    <SiteFooter site={site} locale={locale} appUrl={appUrl} homeHref={homeHref} />
+    <SiteFooter site={site} locale={locale} appUrl={appUrl} homeHref={homeHref} i18n={i18n} />
     {bar && <StickyBar locale={locale} stars={stars} cta={bar} />}
     <slot name="scripts" />
   </body>

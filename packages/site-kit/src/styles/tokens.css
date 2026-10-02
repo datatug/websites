@@ -3,220 +3,209 @@
  *
  * Contract: the `@sneat/astro` --color-* vocabulary (so its SeoHead/LangSwitcher
  * and any other fleet component theme for free) plus DataTug extras under --dt-*
- * (grid, graph node, provenance classes, terminal, code).
+ * (gradient, grid, graph node, provenance classes, terminal, code).
  *
- * Themes. Light is the DEFAULT on :root. Dark is equally deliberate and is
- * applied by [data-theme="dark"] (set by the no-flash inline script from the
- * stored choice or the OS preference) with a prefers-color-scheme fallback for
- * visitors without JS. The two dark blocks below are intentionally identical;
- * keep them in sync (the kit's unit test asserts it).
+ * Palette: taken from the live datatug.io home page (apps/io/src/styles/home.css):
+ * royal blue #0865e9 on a white and cool-white canvas, navy #102047 ink, #f2f8ff
+ * soft surfaces, #d8e7fa lines, with the tug flag's coral held in reserve for
+ * "needs a look". datatug.io can adopt the kit with no change of identity.
  *
- * Palette: warm chart paper, deep navy ink, sea-green accent, signal-flag
- * orange held in reserve for "needs a look". Light is paper and ink; dark is the
- * same chart at night - not an inversion.
+ * Themes. Light is the DEFAULT on :root, whatever the OS prefers. The navy
+ * palette is ONE block that serves two purposes: the dark theme
+ * ([data-theme="dark"], set only when the visitor chose it) and the immersive
+ * navy sections of the light theme (.dt-immersive), so the two can never drift.
  */
 
 :root {
   color-scheme: light;
 
   /* surfaces */
-  --color-bg: #f3f3ed;
-  --color-bg-2: #ebece4;
-  --color-bg-3: #dfe2d8;
-  --color-surface: #fbfbf8;
-  --color-soft: #eceee6;
-  --color-border: #d9dccf;
-  --color-border-strong: #bfc5b4;
+  --color-bg: #ffffff;
+  --color-bg-2: #f2f8ff;
+  --color-bg-3: #e3effd;
+  --color-surface: #ffffff;
+  --color-soft: #eef5ff;
+  --color-border: #d8e7fa;
+  --color-border-strong: #b4cdf0;
 
   /* ink */
-  --color-text: #0e1d30;
-  --color-text-muted: #435468;
-  --color-text-faint: #5b6a7e;
+  --color-text: #102047;
+  --color-text-muted: #47597c;
+  --color-text-faint: #5d6f93;
 
-  /* accent: sea green */
-  --color-accent: #0a7560;
-  --color-accent-strong: #075a49;
-  --color-accent-soft: #d3eadf;
+  /* accent: datatug.io royal blue */
+  --color-accent: #0865e9;
+  --color-accent-strong: #084dbd;
+  --color-accent-soft: #e2eeff;
   --color-accent-text: #ffffff;
-  --color-accent-bright: #19a883; /* fills and chart marks only, never text */
-  --color-danger: #b4401a;
-  --color-flag: #c4501e;
-  --color-flag-text: #a23a10;
-  --color-flag-soft: #f6e0d2;
-  --color-sea: #1c62a3;
-  --color-sea-soft: #d8e6f3;
+  --color-accent-bright: #1a9dff; /* fills and chart marks only, never text */
+  --color-danger: #c2361a;
+  --color-flag: #f2542d;
+  --color-flag-text: #b83a17;
+  --color-flag-soft: #ffe9e2;
+  --color-sea: #0a7ea8;
+  --color-sea-soft: #dff4fb;
+  --color-ok: #007a4d;
+  --color-ok-soft: #dff5ea;
+
+  /* the signature gradient: royal blue to azure to cyan */
+  --dt-grad-0: #0865e9;
+  --dt-grad-1: #1a9dff;
+  --dt-grad-2: #19c4ee;
+  /* the same gradient for large TEXT on white: the lighter stops are darkened to keep 3:1 (WCAG 1.4.3) */
+  --dt-grad-t1: #0d8cf0;
+  --dt-grad-t2: #0b93d6;
+  --dt-grad: linear-gradient(96deg, var(--dt-grad-0) 0%, var(--dt-grad-1) 55%, var(--dt-grad-2) 100%);
+  --dt-warm: linear-gradient(90deg, #f2542d, #ffb04d);
+  --dt-glass: rgba(255, 255, 255, 0.8);
+  --dt-glass-line: #ffffff;
+
+  /* the Ask composer is the inverse of the page: navy here, white in the navy palette */
+  --dt-ask-bg: linear-gradient(150deg, #0b2f86 0%, #06164a 100%);
+  --dt-ask-ink: #ffffff;
+  --dt-ask-dim: #b9cbee;
+  --dt-ask-rule: rgba(140, 180, 255, 0.32);
+  --dt-ask-chip: rgba(255, 255, 255, 0.07);
+  --dt-ask-go: #1668f2; /* white text on it passes 4.5:1 */
+  --dt-ask-go-ink: #ffffff;
+  --dt-ask-error: #ffb4a0;
+  --dt-ask-glow: 0 34px 70px -30px rgba(8, 60, 190, 0.7), 0 0 0 5px rgba(8, 101, 233, 0.09);
 
   /* type */
-  --font-display: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Onest Variable', 'Onest', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* One web font (Manrope 800, headlines only, see fonts.css); everything else is the system's own. */
+  --font-display: 'Manrope', 'Manrope Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-body: var(--font-sans);
-  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
   /* geometry */
-  --radius: 14px;
-  --radius-sm: 8px;
+  --radius: 18px;
+  --radius-sm: 10px;
   --radius-pill: 999px;
-  --shadow: 0 1px 2px rgba(14, 29, 48, 0.05), 0 18px 40px -22px rgba(14, 29, 48, 0.28);
-  --shadow-sm: 0 1px 2px rgba(14, 29, 48, 0.06), 0 4px 14px -8px rgba(14, 29, 48, 0.18);
+  --shadow: 0 30px 70px -32px rgba(16, 60, 140, 0.4), 0 2px 6px rgba(16, 60, 140, 0.06);
+  --shadow-sm: 0 12px 28px -16px rgba(16, 60, 140, 0.32), 0 1px 3px rgba(16, 60, 140, 0.06);
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --maxw: 1200px;
-  --container: min(1200px, calc(100vw - 40px));
-  --container-narrow: min(760px, calc(100vw - 40px));
-  --space-1: 0.5rem;
-  --space-2: 1rem;
-  --space-3: 1.5rem;
-  --space-4: 2.5rem;
-  --space-5: 4rem;
-  --space-6: 6rem;
-
-  /* chart graticule (hero + section backdrops) */
-  --dt-graticule: rgba(14, 29, 48, 0.07);
+  --maxw: 1320px;
+  --gutter: clamp(20px, 3.6vw, 52px);
+  --container: min(var(--maxw), calc(100vw - 2 * var(--gutter)));
+  --container-narrow: min(760px, calc(100vw - 2 * var(--gutter)));
+  --header-h: 4.5rem;
 
   /* data grid (consumed by the AG Grid theme in ./grid/theme.ts) */
-  --dt-grid-bg: #fdfdfb;
+  --dt-grid-bg: #ffffff;
   --dt-grid-fg: var(--color-text);
   --dt-grid-muted: var(--color-text-muted);
-  --dt-grid-header-bg: #f0f1ea;
-  --dt-grid-border: #dfe2d6;
-  --dt-grid-row-hover: #f1f4ec;
-  --dt-grid-row-selected: #d9ede4;
+  --dt-grid-header-bg: #f2f8ff;
+  --dt-grid-border: #dfeaf9;
+  --dt-grid-row-hover: #f2f8ff;
+  --dt-grid-row-selected: #dcebff;
   --dt-grid-accent: var(--color-accent);
 
   /* graph nodes */
-  --dt-node-bg: #fdfdfb;
-  --dt-node-border: #c9cfbf;
+  --dt-node-bg: #ffffff;
+  --dt-node-border: #c3d8f5;
   --dt-node-active: var(--color-accent);
-  --dt-edge: #9aa593;
+  --dt-edge: #8fb1e6;
 
   /* provenance classes: colour AND shape (see provenance.ts) */
-  --dt-prov-schema: #2a4a70;
-  --dt-prov-declared: #1c62a3;
-  --dt-prov-confirmed: #0a7560;
-  --dt-prov-verified: #0a6f80;
-  --dt-prov-observed: #8a5e00;
+  --dt-prov-schema: #21427f;
+  --dt-prov-declared: #0865e9;
+  --dt-prov-confirmed: #007a4d;
+  --dt-prov-verified: #0a7ea8;
+  --dt-prov-observed: #8a5a00;
   --dt-prov-inferred: #7a5a14;
-  --dt-prov-ai: #b4441a;
-  --dt-prov-hypothesis: #5f6e82;
+  --dt-prov-ai: #b83a17;
+  --dt-prov-hypothesis: #5d6f93;
 
   /* terminal: a deliberately dark window in both themes */
-  --dt-term-bg: #0f1c2e;
-  --dt-term-bar: #16263c;
-  --dt-term-fg: #dbe6f2;
-  --dt-term-dim: #8da2bb;
-  --dt-term-green: #4fd6a8;
-  --dt-term-amber: #f0b45a;
-  --dt-term-border: #26405f;
+  --dt-term-bg: #06143c;
+  --dt-term-bar: #0b1f55;
+  --dt-term-fg: #e3ecff;
+  --dt-term-dim: #93a9d6;
+  --dt-term-green: #52e0ad;
+  --dt-term-amber: #ffc46b;
+  --dt-term-border: #21407f;
 
   /* code */
-  --dt-code-bg: #eef0e7;
-  --dt-code-fg: #16273d;
-  --dt-code-key: #1c62a3;
-  --dt-code-str: #0a7560;
-  --dt-code-com: #5b6a7e;
+  --dt-code-bg: #f2f8ff;
+  --dt-code-fg: #102047;
+  --dt-code-key: #0865e9;
+  --dt-code-str: #007a4d;
+  --dt-code-com: #5d6f93;
 }
 
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+.dt-immersive {
   color-scheme: dark;
-  --color-bg: #0a1524;
-  --color-bg-2: #0d1b2e;
-  --color-bg-3: #132640;
-  --color-surface: #101f35;
-  --color-soft: #14263f;
-  --color-border: #223855;
-  --color-border-strong: #31506f;
-  --color-text: #e4ebf4;
-  --color-text-muted: #a2b3c7;
-  --color-text-faint: #8397ae;
-  --color-accent: #3dd1a5;
-  --color-accent-strong: #6be3bf;
-  --color-accent-soft: #11382f;
-  --color-accent-text: #04221a;
-  --color-accent-bright: #2fc298;
-  --color-danger: #ff9a72;
-  --color-flag: #f08a5c;
-  --color-flag-text: #f08a5c;
-  --color-flag-soft: #3a2218;
-  --color-sea: #6fb0ec;
-  --color-sea-soft: #14304d;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 22px 46px -24px rgba(0, 0, 0, 0.7);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px -10px rgba(0, 0, 0, 0.6);
-  --dt-graticule: rgba(160, 190, 230, 0.07);
-  --dt-grid-bg: #0e1c30;
-  --dt-grid-header-bg: #132743;
-  --dt-grid-border: #213852;
-  --dt-grid-row-hover: #14263f;
-  --dt-grid-row-selected: #12403a;
-  --dt-node-bg: #12233b;
-  --dt-node-border: #2c4968;
-  --dt-edge: #46627f;
-  --dt-prov-schema: #8fb4e4;
-  --dt-prov-declared: #6fb0ec;
-  --dt-prov-confirmed: #3dd1a5;
-  --dt-prov-verified: #4fc6d8;
-  --dt-prov-observed: #e6b24d;
-  --dt-prov-inferred: #d6a95c;
-  --dt-prov-ai: #f08a5c;
-  --dt-prov-hypothesis: #94a6bd;
-  --dt-term-bg: #07101d;
-  --dt-term-bar: #0e1c30;
-  --dt-term-border: #1d3350;
-  --dt-code-bg: #0b192c;
-  --dt-code-fg: #d7e4f3;
-  --dt-code-key: #7fb8f0;
-  --dt-code-str: #55d6ae;
-  --dt-code-com: #8397ae;
+  --color-bg: #041238;
+  --color-bg-2: #071a4a;
+  --color-bg-3: #0b2360;
+  --color-surface: #0a1e55;
+  --color-soft: #0d2562;
+  --color-border: #1e3a7a;
+  --color-border-strong: #31549e;
+  --color-text: #eef4ff;
+  --color-text-muted: #b0c2e4;
+  --color-text-faint: #93a8d2;
+  --color-accent: #6aa6ff;
+  --color-accent-strong: #9cc4ff;
+  --color-accent-soft: #112f78;
+  --color-accent-text: #04102b;
+  --color-accent-bright: #45b4ff;
+  --color-danger: #ff9a80;
+  --color-flag: #ff7a59;
+  --color-flag-text: #ff9a80;
+  --color-flag-soft: #3d1d24;
+  --color-sea: #4fdcff;
+  --color-sea-soft: #0b3158;
+  --color-ok: #46e0a8;
+  --color-ok-soft: #0b3a44;
+  --dt-grad-0: #6aa6ff;
+  --dt-grad-1: #4fdcff;
+  --dt-grad-2: #b6f3ff;
+  --dt-grad-t1: #4fdcff;
+  --dt-grad-t2: #b6f3ff;
+  --dt-glass: rgba(11, 30, 85, 0.66);
+  --dt-glass-line: rgba(140, 180, 255, 0.22);
+  --dt-ask-bg: #ffffff;
+  --dt-ask-ink: #102047;
+  --dt-ask-dim: #47597c;
+  --dt-ask-rule: #cfdff5;
+  --dt-ask-chip: #f2f8ff;
+  --dt-ask-go: #0865e9;
+  --dt-ask-go-ink: #ffffff;
+  --dt-ask-error: #b83a17;
+  --dt-ask-glow: 0 0 0 1px rgba(120, 170, 255, 0.5), 0 0 60px -8px rgba(61, 134, 255, 0.8), 0 30px 60px -30px #000;
+  --shadow: 0 34px 80px -30px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(120, 170, 255, 0.07);
+  --shadow-sm: 0 14px 30px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(120, 170, 255, 0.06);
+  --dt-grid-bg: #081a4c;
+  --dt-grid-header-bg: #0c2360;
+  --dt-grid-border: #1c3672;
+  --dt-grid-row-hover: #0d2562;
+  --dt-grid-row-selected: #123a8f;
+  --dt-node-bg: rgba(10, 30, 82, 0.82);
+  --dt-node-border: rgba(120, 170, 255, 0.4);
+  --dt-edge: #4a6fb5;
+  --dt-prov-schema: #a9c4f5;
+  --dt-prov-declared: #6aa6ff;
+  --dt-prov-confirmed: #46e0a8;
+  --dt-prov-verified: #4fdcff;
+  --dt-prov-observed: #f0c05a;
+  --dt-prov-inferred: #dcb06a;
+  --dt-prov-ai: #ff9a80;
+  --dt-prov-hypothesis: #a3b6dc;
+  --dt-term-bg: #020b28;
+  --dt-term-bar: #071a4a;
+  --dt-term-border: #1c3672;
+  --dt-code-bg: #06164a;
+  --dt-code-fg: #e3ecff;
+  --dt-code-key: #8fbcff;
+  --dt-code-str: #62e6b6;
+  --dt-code-com: #93a8d2;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-    --color-bg: #0a1524;
-    --color-bg-2: #0d1b2e;
-    --color-bg-3: #132640;
-    --color-surface: #101f35;
-    --color-soft: #14263f;
-    --color-border: #223855;
-    --color-border-strong: #31506f;
-    --color-text: #e4ebf4;
-    --color-text-muted: #a2b3c7;
-    --color-text-faint: #8397ae;
-    --color-accent: #3dd1a5;
-    --color-accent-strong: #6be3bf;
-    --color-accent-soft: #11382f;
-    --color-accent-text: #04221a;
-    --color-accent-bright: #2fc298;
-    --color-danger: #ff9a72;
-    --color-flag: #f08a5c;
-    --color-flag-text: #f08a5c;
-    --color-flag-soft: #3a2218;
-    --color-sea: #6fb0ec;
-    --color-sea-soft: #14304d;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 22px 46px -24px rgba(0, 0, 0, 0.7);
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px -10px rgba(0, 0, 0, 0.6);
-    --dt-graticule: rgba(160, 190, 230, 0.07);
-    --dt-grid-bg: #0e1c30;
-    --dt-grid-header-bg: #132743;
-    --dt-grid-border: #213852;
-    --dt-grid-row-hover: #14263f;
-    --dt-grid-row-selected: #12403a;
-    --dt-node-bg: #12233b;
-    --dt-node-border: #2c4968;
-    --dt-edge: #46627f;
-    --dt-prov-schema: #8fb4e4;
-    --dt-prov-declared: #6fb0ec;
-    --dt-prov-confirmed: #3dd1a5;
-    --dt-prov-verified: #4fc6d8;
-    --dt-prov-observed: #e6b24d;
-    --dt-prov-inferred: #d6a95c;
-    --dt-prov-ai: #f08a5c;
-    --dt-prov-hypothesis: #94a6bd;
-    --dt-term-bg: #07101d;
-    --dt-term-bar: #0e1c30;
-    --dt-term-border: #1d3350;
-    --dt-code-bg: #0b192c;
-    --dt-code-fg: #d7e4f3;
-    --dt-code-key: #7fb8f0;
-    --dt-code-str: #55d6ae;
-    --dt-code-com: #8397ae;
-  }
+/* In the dark theme the immersive sections go one step deeper, so the page keeps its rhythm. */
+:root[data-theme='dark'] .dt-immersive {
+  --color-bg: #020b28;
+  --color-bg-2: #041238;
 }

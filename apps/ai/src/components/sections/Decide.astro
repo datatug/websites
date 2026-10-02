@@ -1,0 +1,63 @@
+---
+/**
+ * "Use the lightest thing that works": the decision ladder (deterministic
+ * knowledge, a lightweight decision model, generative AI, a person) and a
+ * concept of Jev, a decision model by TypeSafe AI, ranking candidate tables.
+ */
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import UiFrame from '@datatug/site-kit/components/UiFrame.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { kitStrings } from '@datatug/site-kit/strings';
+import { DEFAULT_SCENARIO } from '@datatug/site-kit/ask';
+import { dict } from '../../i18n';
+import { JEV_CANDIDATES } from '../../mock/concepts';
+import { DEMO_LIVE } from '../../lib/demo';
+import HandText from '@datatug/site-kit/components/HandText.astro';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const d = dict(locale).decide;
+const question = kitStrings(locale).ask.scenarios[DEFAULT_SCENARIO].q;
+---
+
+<Section id={d.id} band class="decide">
+  <SectionHead id={d.id} title={d.title} accent={d.accent} lede={d.lede}>
+    <StatusPill feature="jev-decisions" demoLive={DEMO_LIVE} named locale={locale} />
+  </SectionHead>
+  <div class="decide__grid">
+    <ol class="ladder">
+      {d.rungs.map((r, i) => <li style={`--i:${i}`}><span class="ladder__when"><HandText text={r.when} lineHeight={1.1} /></span><strong>{r.name}</strong><p>{r.text}</p></li>)}
+    </ol>
+    <UiFrame title={d.exampleTitle} badge={d.exampleBadge} class="decide__frame">
+      <div class="jev">
+        <p class="jev__q">{question}</p>
+        <ol class="jev__list">
+          {JEV_CANDIDATES.map((c) => <li class:list={[c.chosen && 'is-chosen']} style={`--w:${c.weight * 100}%`}><span class="dt-mono">{c.table}</span><i aria-hidden="true"></i>{c.chosen && <em>{d.exampleChosen}</em>}</li>)}
+        </ol>
+        <p class="dt-small jev__note">{d.exampleNote}</p>
+      </div>
+    </UiFrame>
+  </div>
+</Section>
+
+<style is:global>
+  .decide__grid { display: grid; gap: clamp(2rem, 4vw, 4rem); grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 1000px) { .decide__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); } }
+  /* each rung steps in a little further: lighter mechanisms first */
+  .ladder { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+  .ladder li { position: relative; margin-left: calc(var(--i) * clamp(0.6rem, 2.4vw, 2rem)); padding: 1.05rem 1.25rem 1.1rem 1.4rem; border-radius: var(--radius); background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); }
+  .ladder li::before { content: ''; position: absolute; left: 0; top: 14%; bottom: 14%; width: 4px; border-radius: 4px; background: var(--dt-grad); opacity: calc(1 - var(--i) * 0.2); }
+  /* handwritten: drawn as an SVG sized in em (HandText), so font-size is its scale */
+  .ladder__when { display: block; font-size: 1.25rem; line-height: 1.1; color: var(--color-accent); }
+  .ladder strong { display: block; margin-top: 0.1rem; font: 800 1.15rem/1.3 var(--font-display); letter-spacing: -0.025em; }
+  .ladder p { margin: 0.3rem 0 0; color: var(--color-text-muted); font-size: 0.95rem; }
+  .jev { padding: clamp(1rem, 2.4vw, 1.5rem); }
+  .jev__q { margin: 0 0 1rem; font: 800 1.05rem/1.35 var(--font-display); letter-spacing: -0.02em; }
+  .jev__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+  .jev__list li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; font-size: 0.88rem; }
+  .jev__list i { display: block; height: 0.7rem; width: var(--w); border-radius: 4px; background: var(--color-border-strong); }
+  .jev__list .is-chosen i { background: var(--dt-grad); }
+  .jev__list em { font: 700 0.72rem/1.3 var(--font-sans); font-style: normal; padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--color-accent-soft); color: var(--color-accent-strong); }
+  .jev__note { margin: 1rem 0 0; }
+</style>

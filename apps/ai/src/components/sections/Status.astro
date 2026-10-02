@@ -1,10 +1,12 @@
 ---
+/** "Where things stand": the whole feature registry, grouped by status. Every pill on the page reads from the same list. */
 import Section from '@datatug/site-kit/components/Section.astro';
 import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import { STATUSES, featuresWithStatus } from '@datatug/site-kit/features';
 import { kitStrings } from '@datatug/site-kit/strings';
 import { dict } from '../../i18n';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -13,7 +15,7 @@ const k = kitStrings(locale);
 ---
 
 <Section id={s.id} band>
-  <SectionHead id={s.id} title={s.title} lede={s.lede} />
+  <SectionHead id={s.id} title={s.title} accent={s.accent} lede={s.lede} />
   <div class="ledger">
     {
       STATUSES.map((st) => (
@@ -22,9 +24,7 @@ const k = kitStrings(locale);
             <StatusPill status={st} locale={locale} />
             <p>{s.legend[st]}</p>
           </div>
-          <ul>
-            {featuresWithStatus(st).map((f) => <li>{k.features[f]}</li>)}
-          </ul>
+          <ul>{featuresWithStatus(st, DEMO_LIVE).map((f) => <li data-feature={f}>{k.features[f]}</li>)}</ul>
         </div>
       ))
     }
@@ -32,11 +32,12 @@ const k = kitStrings(locale);
 </Section>
 
 <style is:global>
-  .ledger { display: grid; gap: 0; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); overflow: hidden; }
-  .ledger__group { display: grid; gap: 0.75rem 2rem; padding: 1.25rem 1.5rem; border-top: 1px solid var(--color-border); grid-template-columns: 1fr; }
+  .ledger { display: grid; gap: 0; border: 1px solid var(--color-border); border-radius: 22px; background: var(--color-surface); overflow: hidden; box-shadow: var(--shadow-sm); }
+  .ledger__group { display: grid; gap: 0.75rem 2rem; padding: 1.3rem 1.5rem; border-top: 1px solid var(--color-border); grid-template-columns: minmax(0, 1fr); }
   .ledger__group:first-child { border-top: 0; }
   @media (min-width: 900px) { .ledger__group { grid-template-columns: 17rem minmax(0, 1fr); } }
   .ledger__head p { margin: 0.5rem 0 0; font-size: 0.88rem; color: var(--color-text-muted); max-width: 18rem; }
   .ledger ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; align-content: flex-start; }
-  .ledger li { padding: 0.3rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); font-size: 0.9rem; }
+  .ledger li { padding: 0.32rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg-2); font-size: 0.9rem; }
+  .ledger__group[data-status-group='available'] li { border-color: color-mix(in srgb, var(--color-ok) 40%, var(--color-border)); background: var(--color-ok-soft); }
 </style>

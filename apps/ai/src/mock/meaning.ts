@@ -1,43 +1,23 @@
 import type { ProvenanceId } from '@datatug/site-kit/provenance';
+import { COUNTRY_ROWS, type CountryRow } from '@datatug/site-kit/demo';
 
 /**
- * PREPARED DEMO DATA for the MeaningGraph inspector: one country value followed
- * across sources. The alias table and the exact/manual split are real facts of
- * the demo run (24 alias rows: 21 match the ISO country name exactly, 3 were
- * matched by hand: USA, Czech Republic, Netherlands). The MeaningGraph node
- * itself is a concept (see features: meaninggraph-integration).
+ * Data for the "one value across three sources" inspector. The values (Chinook
+ * name, alias row, ISO codes, population) are REAL: they come from the recorded
+ * demo run in the site kit. The Geo.Country meaning node is a CONCEPT (see
+ * features: meaninggraph-integration) and is labelled so on the page.
  */
-export interface CountryMeaning {
-  /** The value as Chinook stores it (Invoice.BillingCountry) and as the alias row spells it. */
-  chinook: string;
-  /** ISO 3166 codes, which MeaningGraph knows for Geo.Country. */
-  iso2: string;
-  iso3: string;
-  /** The ISO country name the World Bank series uses (population_wb.country). */
-  isoName: string;
-  /** SP.POP.TOTL 2025. */
-  population: number;
-  /** The alias had to be matched by hand because the names differ. */
-  manual: boolean;
-}
+export type CountryMeaning = CountryRow;
 
-export const MEANING_COUNTRIES: readonly CountryMeaning[] = [
-  { chinook: 'Ireland', iso2: 'IE', iso3: 'IRL', isoName: 'Ireland', population: 5484367, manual: false },
-  { chinook: 'Canada', iso2: 'CA', iso3: 'CAN', isoName: 'Canada', population: 41651653, manual: false },
-  { chinook: 'USA', iso2: 'US', iso3: 'USA', isoName: 'United States', population: 341784857, manual: true },
-  { chinook: 'Czech Republic', iso2: 'CZ', iso3: 'CZE', isoName: 'Czechia', population: 10886878, manual: true },
-];
+const PICK = ['IRL', 'CAN', 'USA', 'CZE'];
+export const MEANING_COUNTRIES: readonly CountryMeaning[] = PICK.map((iso3) => COUNTRY_ROWS.find((r) => r.iso3 === iso3)!);
 
-export const MEANING_PATH = {
-  sourceField: 'Invoice.BillingCountry',
-  meaning: 'Geo.Country',
-  aliasTable: 'country_aliases.alias',
-  populationTable: 'population_wb.country',
-  populationSeries: 'SP.POP.TOTL',
-} as const;
+export const MEANING_PATH = { sourceField: 'Invoice.BillingCountry', meaning: 'Geo.Country' } as const;
 
 export type MeaningNodeId = 'source' | 'meaning' | 'alias' | 'iso' | 'worldbank';
 export const MEANING_NODES: readonly MeaningNodeId[] = ['source', 'meaning', 'alias', 'iso', 'worldbank'];
+/** Nodes that are not real yet. */
+export const CONCEPT_NODES: readonly MeaningNodeId[] = ['meaning'];
 
 /**
  * Evidence lines per node (text lives in the locale dictionaries under meaning.evidence).
@@ -48,23 +28,16 @@ export const MEANING_EVIDENCE: Record<Exclude<MeaningNodeId, 'alias'>, readonly 
     { key: 'storedAsText', prov: 'schema' },
     { key: 'distinct', prov: 'verified' },
   ],
-  meaning: [
-    { key: 'declaredMeaning', prov: 'confirmed' },
-    { key: 'observedUse', prov: 'observed' },
-  ],
+  meaning: [{ key: 'conceptMeaning', prov: 'hypothesis' }],
   iso: [{ key: 'isoStandard', prov: 'declared' }],
   worldbank: [
     { key: 'seriesDeclared', prov: 'declared' },
-    { key: 'joinedOnName', prov: 'verified' },
+    { key: 'joinedOnKey', prov: 'verified' },
   ],
 };
 
 export const aliasEvidence = (c: CountryMeaning): { key: string; prov: ProvenanceId }[] =>
-  c.manual
-    ? [{ key: 'aliasManual', prov: 'confirmed' }]
-    : [
-        { key: 'aliasExact', prov: 'verified' },
-      ];
+  c.match === 'manual' ? [{ key: 'aliasManual', prov: 'confirmed' }] : [{ key: 'aliasExact', prov: 'verified' }];
 
 export const provenanceOf = (n: MeaningNodeId, c: CountryMeaning): ProvenanceId[] => {
   const lines = n === 'alias' ? aliasEvidence(c) : MEANING_EVIDENCE[n];

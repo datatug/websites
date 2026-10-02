@@ -1,15 +1,19 @@
 ---
+/** "Best fit, and not yet": who DataTug serves today and who should wait. */
 import Section from '@datatug/site-kit/components/Section.astro';
 import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
 import { dict } from '../../i18n';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
 const f = dict(locale).fit;
+// The second reason to wait depends on the build mode: it is about the demo, which is either live or in development.
+const notYet = [f.not[0], DEMO_LIVE ? f.notDemo.live : f.notDemo.preview, ...f.not.slice(1)];
 ---
 
 <Section id={f.id}>
-  <SectionHead id={f.id} title={f.title} lede={f.lede} />
+  <SectionHead id={f.id} title={f.title} accent={f.accent} lede={f.lede} />
   <div class="fit">
     <div class="fit__col fit__col--yes">
       <h3 class="dt-h3">{f.bestTitle}</h3>
@@ -17,20 +21,22 @@ const f = dict(locale).fit;
     </div>
     <div class="fit__col fit__col--not">
       <h3 class="dt-h3">{f.notTitle}</h3>
-      <ul>{f.not.map((x) => <li>{x}</li>)}</ul>
+      <ul>{notYet.map((x) => <li>{x}</li>)}</ul>
     </div>
   </div>
 </Section>
 
 <style is:global>
-  .fit { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
-  @media (min-width: 900px) { .fit { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; } }
-  .fit__col { padding: 1.6rem 1.7rem; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); }
-  .fit__col--yes { border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border)); }
-  .fit__col--not { border-style: dashed; border-color: var(--color-border-strong); background: transparent; }
-  .fit__col ul { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.85rem; }
-  .fit__col li { position: relative; padding-left: 1.7rem; font-size: 0.97rem; }
-  .fit__col li::before { content: ''; position: absolute; left: 0; top: 0.28em; width: 0.9rem; height: 0.9rem; border-radius: 50%; }
-  .fit__col--yes li::before { background: var(--color-accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zm-1.1 8.6L4.6 8.1l1-1 1.3 1.3 3.5-3.5 1 1z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zm-1.1 8.6L4.6 8.1l1-1 1.3 1.3 3.5-3.5 1 1z'/%3E%3C/svg%3E") center / contain no-repeat; border-radius: 0; }
-  .fit__col--not li::before { border: 1.5px dashed var(--color-text-faint); }
+  .fit { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  @media (min-width: 900px) { .fit { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; } }
+  .fit__col { padding: 1.7rem 1.8rem; border-radius: 22px; }
+  .fit__col--yes { background: var(--dt-ask-bg); color: var(--dt-ask-ink); box-shadow: var(--dt-ask-glow); }
+  .fit__col--not { border: 1.5px dashed var(--color-border-strong); }
+  .fit__col ul { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; gap: 0.85rem; }
+  .fit__col li { position: relative; padding-inline-start: 1.8rem; font-size: 0.98rem; }
+  .fit__col--not li { color: var(--color-text-muted); }
+  .fit__col li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.3em; width: 1rem; height: 1rem; }
+  .fit__col--yes li::before { background: var(--dt-ask-go); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zm-1.1 8.6L4.6 8.1l1-1 1.3 1.3 3.5-3.5 1 1z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zm-1.1 8.6L4.6 8.1l1-1 1.3 1.3 3.5-3.5 1 1z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  :root:not([data-theme='dark']) .fit__col--yes li::before { background: #7fb6ff; }
+  .fit__col--not li::before { border-radius: 50%; border: 1.5px dashed var(--color-text-faint); }
 </style>

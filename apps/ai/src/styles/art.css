@@ -1,0 +1,53 @@
+/*
+ * Section artwork. Every image exists as AVIF and WebP at 800, 1280 and full
+ * width (scripts/make-images.mjs; prompts in image-prompts.md). All of it is
+ * painted illustration in the datatug.io brand style (one style, so the set
+ * stays consistent; the style guide is in image-prompts.md).
+ *
+ * Each --art-* is a ready background-image value; --fade-* is the colour the
+ * image dissolves into (it matches the artwork's own edge colour).
+ */
+:root {
+  --art-hero: image-set(url('/img/p-hero-dawn-1920.avif') type('image/avif'), url('/img/p-hero-dawn-1920.webp') type('image/webp'));
+  --art-hero-m: image-set(url('/img/p-hero-dawn-1280.avif') type('image/avif'), url('/img/p-hero-dawn-1280.webp') type('image/webp'));
+  --fade-hero: 255, 255, 255;
+  --art-hero-m-size: 215% auto;
+  --art-hero-m-pos: 96% 60%;
+  --art-cargo: image-set(url('/img/p-cargo-1280.avif') type('image/avif'), url('/img/p-cargo-1280.webp') type('image/webp'));
+  --art-close: image-set(url('/img/p-tug-coast-1920.avif') type('image/avif'), url('/img/p-tug-coast-1920.webp') type('image/webp'));
+  --art-close-m: image-set(url('/img/p-tug-coast-1280.avif') type('image/avif'), url('/img/p-tug-coast-1280.webp') type('image/webp'));
+  /* always-navy artwork (immersive sections) */
+  --art-harbour: image-set(url('/img/p-harbour-graph-1920.avif') type('image/avif'), url('/img/p-harbour-graph-1920.webp') type('image/webp'));
+  --art-storm: image-set(url('/img/p-storm-1920.avif') type('image/avif'), url('/img/p-storm-1920.webp') type('image/webp'));
+  --art-night: image-set(url('/img/p-hero-night-1920.avif') type('image/avif'), url('/img/p-hero-night-1920.webp') type('image/webp'));
+}
+:root[data-theme='dark'] {
+  --art-hero: var(--art-night);
+  --art-hero-m: image-set(url('/img/p-hero-night-1280.avif') type('image/avif'), url('/img/p-hero-night-1280.webp') type('image/webp'));
+  --fade-hero: 4, 18, 56;
+}
+
+/*
+ * Lazy paintings. An element with `data-art` is below the fold; with JavaScript, every --art-* image resolves to
+ * `none` for it until scripts/art.ts adds `art-on` (a screen or two before it scrolls into view). The hero's
+ * paintings are not marked, so they load at once. Without JavaScript nothing matches `html.js`: all load, as before.
+ */
+html.js [data-art]:not(.art-on) { --art-cargo: none; --art-close: none; --art-harbour: none; --art-storm: none; --art-night: none; }
+
+/* Smaller files on smaller screens: CSS backgrounds are fetched wherever they are on the page, so phones must not pull the 1920px set. */
+@media (max-width: 1100px) {
+  :root {
+    --art-harbour: image-set(url('/img/p-harbour-graph-1280.avif') type('image/avif'), url('/img/p-harbour-graph-1280.webp') type('image/webp'));
+    --art-storm: image-set(url('/img/p-storm-1280.avif') type('image/avif'), url('/img/p-storm-1280.webp') type('image/webp'));
+    --art-night: image-set(url('/img/p-hero-night-1280.avif') type('image/avif'), url('/img/p-hero-night-1280.webp') type('image/webp'));
+    --art-close: image-set(url('/img/p-tug-coast-1280.avif') type('image/avif'), url('/img/p-tug-coast-1280.webp') type('image/webp'));
+  }
+}
+@media (max-width: 600px) {
+  :root {
+    --art-harbour: image-set(url('/img/p-harbour-graph-800.avif') type('image/avif'), url('/img/p-harbour-graph-800.webp') type('image/webp'));
+    --art-storm: image-set(url('/img/p-storm-800.avif') type('image/avif'), url('/img/p-storm-800.webp') type('image/webp'));
+    --art-night: image-set(url('/img/p-hero-night-800.avif') type('image/avif'), url('/img/p-hero-night-800.webp') type('image/webp'));
+    --art-cargo: image-set(url('/img/p-cargo-800.avif') type('image/avif'), url('/img/p-cargo-800.webp') type('image/webp'));
+  }
+}

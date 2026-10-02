@@ -1,0 +1,251 @@
+---
+/**
+ * "Ask DataTug": the question composer with scenario tabs, the call to action
+ * and a preview of the answer. Reusable on any site built with the kit
+ * (datatug.ai's hero; datatug.io's "AI live demo" section): it imports nothing
+ * site-specific. Copy comes from the kit strings (en, ru), the answer from the
+ * real demo run in ../demo.
+ *
+ * Modes (see ../ask.ts): with `live` the form is a plain GET to
+ * `${appUrl}/demo` with a real submit button, so it works without JavaScript
+ * (it sends `q` and `lang` only: the receiving side infers the scenario, see the
+ * hand-off contract in ../ask.ts; with JavaScript the composer sends `scenario`);
+ * otherwise the call to action is an in-page link to `previewHref` and the copy
+ * says the live demo is in development.
+ *
+ * Look: the composer is deliberately high-contrast, the inverse of the page
+ * (navy on a light page, white on a navy one). It reads from top to bottom: a
+ * title line with the small label on the left and the three scenarios as TABS on
+ * the right, then the question (a wrapping, auto-growing field that is never
+ * truncated), then a divider and the call to action. The tabs switch the content
+ * of the one question field, so they are a radio group presented as tabs (native
+ * radios: one tab stop, arrow keys move and select, a visible focus ring); what a
+ * scenario shows is its tooltip and its accessible description. Editing the
+ * question by hand deselects every tab (the scenario becomes `custom`) without
+ * moving focus. Without JavaScript the tabs are not shown (a static page cannot
+ * render another question per link), the question stays editable and the form
+ * submits. In the fallback mode the footer also carries one honest line.
+ *
+ * Theming: every colour reads an --ask-* custom property that falls back to the
+ * kit token, so a host with its own palette sets a handful of variables on a
+ * wrapper (see apps/ai/src/pages/kit/ask-io.astro, which renders it with
+ * datatug.io's current tokens).
+ */
+import ProvenanceBadge from './ProvenanceBadge.astro';
+import { kitStrings, countryName } from '../strings';
+import { SCENARIO_IDS, DEFAULT_SCENARIO, CUSTOM_SCENARIO, MAX_QUESTION, askTarget } from '../ask';
+import { byPerMillion, perMillion, rankOf, JAZZ_ROWS, PATH_TABLES } from '../demo/hero-demo';
+import { fmt } from '../format';
+
+interface Props {
+  appUrl: string;
+  /** PUBLIC_DEMO_LIVE resolved by the host (resolveDemoLive). Unset means the honest fallback. */
+  live?: boolean;
+  /** In-page anchor of the investigation prototype, used when not live. */
+  previewHref: string;
+  locale?: string;
+  /** Unique prefix when a page carries more than one composer. */
+  id?: string;
+  /** Put the answer beside the question (wide hosts) or under it. */
+  layout?: 'split' | 'stack';
+  /** Render the answer preview card (default). A host that shows the answer elsewhere turns it off. */
+  answer?: boolean;
+  class?: string;
+}
+const { appUrl, live = false, previewHref, locale = 'en', id = 'ask', layout = 'split', answer = true, class: cls } = Astro.props;
+const k = kitStrings(locale);
+const a = k.ask;
+const mode = live ? a.live : a.preview;
+const defaultQ = a.scenarios[DEFAULT_SCENARIO].q;
+const target = askTarget({ live, appUrl, scenario: DEFAULT_SCENARIO, question: defaultQ, locale, previewHref });
+// The label and the three tabs share one line only when their text is short enough to fit a wide box (English); a
+// longer language (Russian) stacks them: the label on its own line over a full-width row of tabs.
+const inlineTabs = a.label.length + SCENARIO_IDS.reduce((n, sid) => n + a.scenarios[sid].label.length, 0) <= 90;
+const nf1 = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const ranked = byPerMillion();
+const top = ranked.slice(0, 5);
+const maxV = perMillion(top[0]);
+const usa = ranked.find((r) => r.iso3 === 'USA')!;
+const maxJ = Math.max(...JAZZ_ROWS.map((r) => r.customers));
+---
+
+<div class:list={['dt-ask', `dt-ask--${layout}`, cls]} data-tabs={inlineTabs ? 'inline' : 'stacked'} data-ask data-live={String(live)} data-app-url={appUrl} data-preview-href={previewHref} data-locale={locale} data-custom-id={CUSTOM_SCENARIO}>
+  <form class="dt-ask__form" method="get" action={live ? `${appUrl}/demo` : previewHref} data-ask-form novalidate>
+    <div class="dt-ask__top">
+     <div class="dt-ask__row">
+      <label class="dt-ask__label" for={`${id}-q`}>{a.label}</label>
+      <div class="dt-ask__tabs dt-js-only" role="radiogroup" aria-label={a.suggestions} data-ask-tabs>
+        {
+          SCENARIO_IDS.map((sid) => (
+            <label class="dt-ask__tab" title={a.scenarios[sid].shows}>
+              {/* no `name` here: without JavaScript these are hidden, and a named radio would still be submitted; the script names the group */}
+              <input type="radio" class="dt-ask__radio" value={sid} data-scenario={sid} data-q={a.scenarios[sid].q} aria-describedby={`${id}-d-${sid}`} checked={sid === DEFAULT_SCENARIO} />
+              <span class="dt-ask__tabtext">{a.scenarios[sid].label}</span>
+              <span class="dt-ask__sr" id={`${id}-d-${sid}`}>{a.scenarios[sid].shows}</span>
+            </label>
+          ))
+        }
+      </div>
+     </div>
+    </div>
+    <textarea id={`${id}-q`} name={live ? 'q' : undefined} class="dt-ask__input" rows="2" maxlength={MAX_QUESTION} required placeholder={a.placeholder} aria-describedby={live ? undefined : `${id}-note`} data-ask-input>{defaultQ}</textarea>
+    {live && <input type="hidden" name="lang" value={locale} />}
+
+    <p class="dt-ask__error" role="alert" data-ask-error hidden>{a.empty}</p>
+
+    <div class="dt-ask__foot">
+      {!live && <p class="dt-ask__note" id={`${id}-note`} data-ask-note>{mode.note}</p>}
+      {
+        live ? (
+          <button type="submit" class="dt-ask__cta" data-ask-cta data-href={target.href} title={mode.note}>
+            {mode.cta}
+            <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h12M10 4l5 5-5 5"></path></svg>
+          </button>
+        ) : (
+          <a class="dt-ask__cta" href={previewHref} data-ask-cta>
+            {mode.cta}
+            <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v12M4 10l5 5 5-5"></path></svg>
+          </a>
+        )
+      }
+    </div>
+  </form>
+
+  {answer && (
+  <aside class="dt-ask__answer" aria-label={a.answer.label} data-ask-answer data-active={DEFAULT_SCENARIO}>
+    <div class="dt-ask__panel" data-panel="countries-music-per-capita">
+      <header><h3>{a.answer.title}</h3><span class="dt-ask__badge dt-ask__badge--real">{a.answer.realBadge}</span></header>
+      <p class="dt-ask__unit">{a.answer.unit}</p>
+      <ol class="dt-ask__bars">
+        {top.map((r, i) => <li style={`--w:${(perMillion(r) / maxV) * 100}%;--i:${i}`}><span>{countryName(locale, r)}</span><i></i><b>{nf1.format(perMillion(r))}</b></li>)}
+        <li class="dt-ask__usa" style={`--w:${(perMillion(usa) / maxV) * 100}%;--i:6`}><span>{countryName(locale, usa)}</span><i></i><b>{nf1.format(perMillion(usa))}</b></li>
+      </ol>
+      <p class="dt-ask__insight">{fmt(a.answer.insight, { rank: rankOf('USA') }, locale)}</p>
+    </div>
+
+    <div class="dt-ask__panel" data-panel="jazz-artists" hidden>
+      <header><h3>{a.answer.jazzTitle}</h3><span class="dt-ask__badge">{a.answer.preparedBadge}</span></header>
+      <p class="dt-ask__unit">{a.answer.jazzUnit}</p>
+      <ol class="dt-ask__bars">
+        {JAZZ_ROWS.map((r, i) => <li style={`--w:${(r.customers / maxJ) * 100}%;--i:${i}`}><span>{r.artist}</span><i></i><b>{r.customers}</b></li>)}
+      </ol>
+    </div>
+
+    <div class="dt-ask__panel" data-panel="customer-artist-path" hidden>
+      <header><h3>{a.answer.pathTitle}</h3><span class="dt-ask__badge">{a.answer.preparedBadge}</span></header>
+      <ol class="dt-ask__path">
+        {
+          PATH_TABLES.map((t, i) => (
+            <li>
+              <span class="dt-ask__table">{t}</span>
+              {i < PATH_TABLES.length - 1 && <span class="dt-ask__link"><ProvenanceBadge id="schema" named={false} size={11} locale={locale} />{a.answer.pathLinks[i]}</span>}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </aside>
+  )}
+</div>
+
+<style is:global>
+  .dt-ask {
+    /* the composer: the inverse of the page */
+    --_bg: var(--ask-bg, var(--dt-ask-bg, linear-gradient(150deg, #0b2f86 0%, #06164a 100%)));
+    --_ink: var(--ask-ink, var(--dt-ask-ink, #ffffff));
+    --_dim: var(--ask-dim, var(--dt-ask-dim, #b9cbee));
+    --_rule: var(--ask-rule, var(--dt-ask-rule, rgba(140, 180, 255, 0.32)));
+    --_chip: var(--ask-chip, var(--dt-ask-chip, rgba(255, 255, 255, 0.07)));
+    --_go: var(--ask-go, var(--dt-ask-go, #2f7dff));
+    --_go-ink: var(--ask-go-ink, var(--dt-ask-go-ink, #ffffff));
+    --_glow: var(--ask-glow, var(--dt-ask-glow, 0 34px 70px -30px rgba(8, 60, 190, 0.7), 0 0 0 5px rgba(8, 101, 233, 0.09)));
+    --_err: var(--ask-error, var(--dt-ask-error, #ffb4a0));
+    /* the answer card: an ordinary surface of the page */
+    --_surface: var(--ask-surface, var(--dt-glass, #fff));
+    --_line: var(--ask-line, var(--dt-glass-line, #d8e7fa));
+    --_text: var(--ask-text, var(--color-text, #102047));
+    --_muted: var(--ask-muted, var(--color-text-muted, #47597c));
+    --_accent: var(--ask-accent, var(--color-accent, #0865e9));
+    --_bar: var(--ask-bar, var(--dt-grad, linear-gradient(90deg, #0865e9, #1a9dff)));
+    --_warm: var(--ask-warm, var(--dt-warm, linear-gradient(90deg, #f2542d, #ffb04d)));
+    --_ok: var(--ask-ok, var(--color-ok, #007a4d));
+    --_radius: var(--ask-radius, 20px);
+    --_display: var(--ask-font-display, var(--font-display, inherit));
+    --_shadow: var(--ask-shadow, var(--shadow, 0 20px 50px -30px rgba(16, 60, 140, 0.4)));
+    position: relative; display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); align-items: stretch; color: var(--_text);
+  }
+  @media (min-width: 1020px) { .dt-ask--split:has(.dt-ask__answer) { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.5rem; } }
+  .dt-ask__form { position: relative; z-index: 1; min-width: 0; display: flex; flex-direction: column; padding: 0 1.3rem 1rem; border-radius: var(--_radius); background: var(--_bg); color: var(--_ink); border: 1px solid var(--_rule); box-shadow: var(--_glow); transition: box-shadow 0.2s ease, border-color 0.2s ease; }
+  .dt-ask__form:focus-within { border-color: var(--_go); }
+  .dt-ask__form :focus-visible { outline-color: var(--_ink); }
+  /* the title line: the label and the scenario tabs, attached to the top edge. Stacked by default (the label over a
+     full-width row of three equal tabs); on one line, label left and tabs right, when the copy is short and the box wide. */
+  .dt-ask__top { container: dt-ask-top / inline-size; margin: 0 -1.3rem; padding: 0 1.3rem; border-bottom: 1px solid var(--_rule); }
+  .dt-ask__row { display: flex; flex-direction: column; }
+  .dt-ask__label { padding-block: 0.75rem 0.6rem; font: 600 0.8rem/1.25 var(--font-sans, inherit); color: var(--_dim); }
+  .dt-ask__tabs { display: flex; align-items: stretch; margin-inline: -1.3rem; border-top: 1px solid var(--_rule); }
+  .dt-ask__tab { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: stretch; justify-content: center; text-align: center; cursor: pointer; border-inline-start: 1px solid var(--_rule); }
+  .dt-ask__tab:first-child { border-inline-start: 0; }
+  .dt-ask__tabtext { display: flex; align-items: center; justify-content: center; width: 100%; padding: 0.6rem 0.4rem; font: 600 0.78rem/1.2 var(--font-sans, inherit); color: var(--_dim); overflow-wrap: anywhere; box-shadow: inset 0 -2px 0 transparent; transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease; }
+  .dt-ask__tab:hover .dt-ask__tabtext { color: var(--_ink); }
+  /* the native radio sits over its label (so a click lands on it) and is invisible; the tab shows its state */
+  .dt-ask__radio { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .dt-ask__radio:checked + .dt-ask__tabtext { color: var(--_ink); background: var(--_chip); box-shadow: inset 0 -2px 0 var(--_go); }
+  .dt-ask__radio:focus-visible + .dt-ask__tabtext { outline: 2px solid var(--_ink); outline-offset: -3px; }
+  .dt-ask__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  @container dt-ask-top (min-width: 540px) {
+    .dt-ask[data-tabs='inline'] .dt-ask__row { flex-direction: row; align-items: stretch; justify-content: space-between; gap: 1rem; }
+    .dt-ask[data-tabs='inline'] .dt-ask__label { align-self: center; padding-block: 0.75rem; }
+    .dt-ask[data-tabs='inline'] .dt-ask__tabs { flex: 0 0 auto; margin-inline: 0 -1.3rem; border-top: 0; }
+    .dt-ask[data-tabs='inline'] .dt-ask__tab { flex: 0 0 auto; }
+    .dt-ask[data-tabs='inline'] .dt-ask__tabtext { padding-inline: 0.75rem; white-space: nowrap; }
+    .dt-ask[data-tabs='inline'] .dt-ask__tab:last-child .dt-ask__tabtext { border-top-right-radius: var(--_radius); }
+  }
+  .dt-ask__input {
+    display: block; width: 100%; margin: 0.95rem 0 0; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden; background: transparent; color: var(--_ink);
+    font: 700 clamp(1.18rem, 0.95rem + 0.85vw, 1.55rem)/1.25 var(--_display); letter-spacing: -0.03em; overflow-wrap: anywhere;
+    /* The whole question is always readable: the field wraps and grows with its content (CSS where
+       supported, a script on input otherwise). Two lines are reserved up front so nothing shifts on load. */
+    min-height: 2.5em; field-sizing: content;
+  }
+  /* a visible focus indicator (WCAG 2.4.7, 1.4.11): the field has no border of its own, so it gets an outline in the ink colour */
+  .dt-ask__input:focus-visible { outline: 2px solid var(--_ink); outline-offset: 6px; border-radius: 4px; }
+  .dt-ask__input::placeholder { color: var(--_dim); opacity: 0.85; }
+  .dt-ask__error { margin: 0.7rem 0 0; font: 600 0.86rem/1.4 var(--font-sans, inherit); color: var(--_err); }
+  .dt-ask__foot { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--_rule); }
+  .dt-ask__note { margin: 0; font-size: 0.78rem; line-height: 1.4; color: var(--_dim); }
+  .dt-ask__cta { flex: none; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.6rem; padding: 0 1.05rem; border: 0; border-radius: 10px; background: var(--_go); color: var(--_go-ink); font: 700 0.92rem/1 var(--font-sans, inherit); text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .dt-ask__cta:hover { color: var(--_go-ink); filter: brightness(1.08); }
+  .dt-ask__foot { flex-wrap: wrap; }
+  .dt-ask__note { flex: 1 1 14rem; }
+  .dt-ask__cta { margin-inline-start: auto; }
+  @media (max-width: 460px) { .dt-ask__cta { min-height: 2.5rem; padding: 0 0.85rem; font-size: 0.86rem; } }
+
+  .dt-ask__answer { position: relative; z-index: 1; min-width: 0; background: var(--_surface); border: 1px solid var(--_line); border-radius: var(--_radius); box-shadow: var(--_shadow); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); }
+  .dt-ask__answer { padding: 1.3rem 1.45rem 1.35rem; }
+  .dt-ask__panel[hidden] { display: none; }
+  .dt-ask__panel header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.75rem; }
+  .dt-ask__panel h3 { margin: 0; font: 800 1rem/1.3 var(--_display); letter-spacing: -0.02em; }
+  .dt-ask__badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--_muted) 60%, transparent); color: var(--_muted); font: 700 0.72rem/1.3 var(--font-sans, inherit); white-space: nowrap; }
+  .dt-ask__badge--real { border: 0; background: color-mix(in srgb, var(--_ok) 14%, transparent); color: var(--_ok); }
+  .dt-ask__badge--real::before { content: ''; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: currentColor; }
+  .dt-ask__unit { margin: 0.2rem 0 0.9rem; font-size: 0.78rem; color: var(--_muted); }
+  .dt-ask__bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .dt-ask__bars li { display: grid; grid-template-columns: minmax(5.5rem, 7.4rem) minmax(0, 1fr) 2.1rem; align-items: center; gap: 0.65rem; font-size: 0.86rem; }
+  .dt-ask__bars li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dt-ask__bars i { display: block; height: 0.72rem; width: var(--w); border-radius: 4px; background: var(--_bar); transform-origin: left; animation: dt-ask-grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.35s + var(--i) * 0.09s); }
+  .dt-ask__bars b { text-align: right; font: 700 0.86rem/1 var(--font-sans, inherit); font-variant-numeric: tabular-nums; }
+  .dt-ask__usa { margin-top: 0.3rem; padding-top: 0.7rem; border-top: 1px dashed var(--_line); }
+  .dt-ask__usa i { background: var(--_warm); }
+  .dt-ask__insight { margin: 1rem 0 0; font: 800 1.05rem/1.35 var(--_display); letter-spacing: -0.025em; }
+  @keyframes dt-ask-grow { from { transform: scaleX(0); } }
+  .dt-ask__path { list-style: none; margin: 1rem 0 0; padding: 0 0 0 0.3rem; display: grid; }
+  .dt-ask__path li { display: grid; gap: 0.2rem; }
+  .dt-ask__table { justify-self: start; padding: 0.3rem 0.75rem; border: 1px solid var(--_line); border-radius: 8px; font: 600 0.84rem/1.3 var(--font-mono, monospace); }
+  .dt-ask__link { display: flex; align-items: center; gap: 0.5rem; margin-left: 1.1rem; padding: 0.35rem 0 0.35rem 1rem; border-left: 1.5px solid color-mix(in srgb, var(--_accent) 50%, transparent); font-size: 0.78rem; color: var(--_muted); }
+  .dt-ask__link svg { margin-left: -1.45rem; }
+</style>
+
+<script>
+  import '../scripts/ask-composer';
+</script>

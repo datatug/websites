@@ -16,6 +16,7 @@ const { title, badge, id, class: cls } = Astro.props;
 
 <div class:list={['dt-frame', cls]} id={id} role="group" aria-label={title}>
   <div class="dt-frame__bar">
+    <span class="dt-frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="dt-frame__title">{title}</span>
     <span class="dt-frame__meta">
       <slot name="meta" />
@@ -35,18 +36,20 @@ const { title, badge, id, class: cls } = Astro.props;
     min-width: 0;
   }
   .dt-frame__bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
-    padding: 0.6rem 1rem;
-    background: color-mix(in srgb, var(--color-soft) 70%, var(--color-surface));
+    display: flex; align-items: center; gap: 0.6rem 0.75rem; flex-wrap: wrap;
+    padding: 0.65rem 1rem;
+    background: var(--color-bg-2);
     border-bottom: 1px solid var(--color-border);
   }
-  .dt-frame__title { font: 600 0.82rem/1.3 var(--font-sans); color: var(--color-text); }
-  .dt-frame__meta { display: inline-flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  .dt-frame__dots { display: inline-flex; gap: 5px; }
+  .dt-frame__dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--color-border-strong); }
+  .dt-frame__title { font: 700 0.84rem/1.3 var(--font-sans); color: var(--color-text); }
+  .dt-frame__meta { margin-left: auto; display: inline-flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
   .dt-frame__badge {
-    font: 500 0.74rem/1.3 var(--font-mono);
+    font: 700 0.72rem/1.3 var(--font-sans);
     color: var(--color-text-muted);
-    padding: 0.12rem 0.5rem;
-    border-radius: 4px;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-pill);
     border: 1px dashed var(--color-border-strong);
   }
   .dt-frame__body { min-width: 0; }

@@ -1,56 +1,63 @@
 ---
+/** "Some knowledge is data": the real alias table and the real file behind one of its rows, stacked like cargo. */
 import Section from '@datatug/site-kit/components/Section.astro';
 import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
 import UiFrame from '@datatug/site-kit/components/UiFrame.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import Note from '@datatug/site-kit/components/Note.astro';
 import { ECOSYSTEM } from '@datatug/site-kit/ecosystem';
 import { kitStrings } from '@datatug/site-kit/strings';
 import { dict } from '../../i18n';
 import { HOMES } from '../../data/structure';
+import { ALIAS_FILE, ALIAS_SAMPLE } from '../../mock/concepts';
+import { fmt } from '../../lib/format';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
-const d = dict(locale).data;
+const t = dict(locale);
+const d = t.data;
 const ks = kitStrings(locale);
-const [c0, c1, c2] = d.mapColumns;
-const yaml = d.mapRows.map((r) => `- ${c0.replace(/^./, (x) => x.toLowerCase())}: ${r[0]}\n  ${c1.toLowerCase()}: ${r[1]}\n  ${c2.toLowerCase()}: ${r[2]}`).join('\n');
 ---
 
-<Section id={d.id} band>
-  <SectionHead id={d.id} title={d.title} lede={d.lede} />
+<Section id={d.id} band class="data-s">
+  <div class="data__top">
+    <SectionHead id={d.id} title={d.title} accent={d.accent} lede={d.lede} />
+    <div class="data__art" data-art aria-hidden="true"></div>
+  </div>
 
   <div class="data">
-    <UiFrame title={d.mapTitle} badge={d.mapBadge}>
-      <table class="data__table dt-mono">
+    <UiFrame title={d.mapTitle} badge={d.mapBadge} class="data__map">
+      <table class="data__table">
         <thead><tr>{d.mapColumns.map((c) => <th scope="col">{c}</th>)}</tr></thead>
-        <tbody>{d.mapRows.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+        <tbody>{ALIAS_SAMPLE.map((r) => <tr class:list={[r.match === 'manual' && 'is-manual']}><td class="dt-mono">{r.country}</td><td class="dt-mono">{r.key}</td><td>{r.match === 'manual' ? d.matchManual : d.matchExact}</td></tr>)}</tbody>
       </table>
       <p class="data__caption">{d.mapCaption}</p>
     </UiFrame>
-    <UiFrame title={d.fileTitle} badge={d.fileBadge}>
-      <pre class="data__file"><code><span class="com"># reference/geo/country-codes.yaml</span>{'\n'}{yaml}</code></pre>
-    </UiFrame>
+    <div class="data__file-wrap">
+      <UiFrame title={d.fileTitle} badge={d.fileBadge} class="data__file-frame">
+        <pre class="data__file" tabindex="0"><code><span class="com"># {ALIAS_FILE.path}</span>{'\n'}{ALIAS_FILE.json}</code></pre>
+      </UiFrame>
+      <Note arrow="up-left" class="data__note">{d.note}</Note>
+    </div>
   </div>
 
-  <h3 class="dt-h3 data__kinds-title">{d.kindsTitle}</h3>
+  <h3 class="dt-h3 data__sub">{d.kindsTitle}</h3>
   <ul class="kinds">
-    {d.kinds.map((k) => <li><h4>{k.name}</h4><p>{k.text}</p></li>)}
+    {d.kinds.map((k, i) => <li style={`--i:${i}`}><h4>{k.name}</h4><p>{k.text}</p></li>)}
   </ul>
 
-  <h3 class="dt-h3 data__kinds-title">{d.homesTitle}</h3>
+  <h3 class="dt-h3 data__sub">{d.homesTitle}</h3>
   <div class="homes">
     {
       HOMES.map((h) => {
         const e = ECOSYSTEM.find((x) => x.id === h.eco)!;
         return (
           <article class="home dt-card">
-            <header>
-              <h4>{e.name}</h4>
-              <StatusPill feature={h.feature} locale={locale} />
-            </header>
+            <header><h4>{e.name}</h4><StatusPill feature={h.feature} demoLive={DEMO_LIVE} named locale={locale} /></header>
             <p class="home__job">{ks.ecosystem[h.eco].job}</p>
             <p>{d.homes[h.id].text}</p>
-            <a href={e.href} rel="noopener">{e.name} ↗</a>
+            <a href={e.href} rel="noopener" aria-label={fmt(t.ecosystem.visit, { name: e.name })}>{e.name}<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l6-6M5 4h5v5"></path></svg></a>
           </article>
         );
       })
@@ -59,28 +66,37 @@ const yaml = d.mapRows.map((r) => `- ${c0.replace(/^./, (x) => x.toLowerCase())}
 </Section>
 
 <style is:global>
-  .data { display: grid; gap: 1.5rem; grid-template-columns: 1fr; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
-  @media (min-width: 900px) { .data { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-  .data__table { width: 100%; font-size: 0.95rem; }
-  .data__table th, .data__table td { padding: 0.65rem 1.1rem; text-align: left; border-bottom: 1px solid var(--color-border); }
-  .data__table th { font: 600 0.78rem/1.2 var(--font-sans); color: var(--color-text-muted); background: var(--dt-grid-header-bg); }
-  .data__table tr:last-child td { border-bottom: 0; }
-  .data__caption { margin: 0; padding: 0.9rem 1.1rem; border-top: 1px solid var(--color-border); font-size: 0.88rem; color: var(--color-text-muted); }
-  .data__file { margin: 0; padding: 1rem 1.1rem; background: var(--dt-code-bg); color: var(--dt-code-fg); font-size: 0.85rem; line-height: 1.65; overflow-x: auto; height: 100%; }
+  .data__top { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); align-items: center; }
+  .data__art { aspect-ratio: 16 / 9; border-radius: 22px; background: var(--art-cargo) center / cover no-repeat; box-shadow: var(--shadow); margin-bottom: clamp(2rem, 4vw, 3rem); }
+  @media (min-width: 1000px) { .data__top { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 4rem; } .data__art { transform: rotate(1.6deg); } }
+  .data { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); margin-bottom: clamp(3rem, 6vw, 5rem); align-items: start; }
+  @media (min-width: 960px) { .data { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2.5rem; } .data__file-wrap { margin-top: 3rem; } .data__file-frame { transform: rotate(-1.4deg); } }
+  .data__table { width: 100%; font-size: 0.93rem; }
+  .data__table th, .data__table td { padding: 0.7rem 1.1rem; text-align: start; border-bottom: 1px solid var(--color-border); }
+  .data__table th { font: 700 0.76rem/1.2 var(--font-mono); color: var(--color-text-muted); background: var(--dt-grid-header-bg); }
+  .data__table tr.is-manual td:last-child { color: var(--color-flag-text); font-weight: 600; }
+  .data__table td:last-child { color: var(--color-text-muted); font-size: 0.88rem; }
+  .data__caption { margin: 0; padding: 0.9rem 1.1rem; font-size: 0.88rem; color: var(--color-text-muted); }
+  .data__file { margin: 0; padding: 1.1rem 1.2rem; background: var(--dt-code-bg); color: var(--dt-code-fg); font-size: 0.82rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
   .data__file .com { color: var(--dt-code-com); }
-  .data__kinds-title { margin-bottom: 1rem; }
-  .kinds { list-style: none; margin: 0 0 clamp(2.5rem, 5vw, 4rem); padding: 0; display: grid; gap: 1.25rem 2rem; grid-template-columns: 1fr; }
-  @media (min-width: 700px) { .kinds { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1100px) { .kinds { grid-template-columns: repeat(4, 1fr); } }
-  .kinds li { padding-top: 1rem; border-top: 1px solid var(--color-border-strong); }
-  .kinds h4 { font: 650 1.02rem/1.3 var(--font-sans); margin: 0 0 0.4rem; }
-  .kinds p { margin: 0; color: var(--color-text-muted); font-size: 0.95rem; }
-  .homes { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
-  @media (min-width: 800px) { .homes { grid-template-columns: repeat(2, 1fr); } }
-  .home { padding: 1.4rem 1.5rem; display: flex; flex-direction: column; gap: 0.35rem; box-shadow: var(--shadow-sm); }
-  .home header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
-  .home h4 { font: 650 1.3rem/1.2 var(--font-display); margin: 0; }
-  .home__job { margin: 0; font: 600 0.82rem/1.3 var(--font-sans); color: var(--color-accent-strong); }
-  .home p { margin: 0; }
-  .home a { margin-top: auto; padding-top: 0.6rem; font-weight: 600; }
+  .data__note { margin: 0.6rem 0 0 2rem; display: none; }
+  @media (min-width: 960px) { .data__note { display: block; } }
+  .data__sub { margin-bottom: 1.1rem; }
+  /* four containers, stacked like cargo */
+  .kinds { list-style: none; margin: 0 0 clamp(3rem, 6vw, 5rem); padding: 0; display: grid; gap: 0.9rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 700px) { .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .kinds li { --k: #0865e9; position: relative; padding: 1.2rem 1.25rem 1.25rem; border-radius: 12px; background: var(--color-surface); border: 1px solid var(--color-border); border-top: 6px solid var(--k); box-shadow: var(--shadow-sm); }
+  .kinds li:nth-child(2) { --k: #1a9dff; } .kinds li:nth-child(3) { --k: #19c4ee; } .kinds li:nth-child(4) { --k: #f2542d; }
+  .kinds h4 { font: 800 1.08rem/1.3 var(--font-display); letter-spacing: -0.02em; margin: 0 0 0.4rem; }
+  .kinds p { margin: 0; color: var(--color-text-muted); font-size: 0.93rem; }
+  .homes { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 800px) { .homes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .home { padding: 1.5rem 1.6rem; display: flex; flex-direction: column; gap: 0.4rem; box-shadow: var(--shadow-sm); }
+  .home header { display: grid; gap: 0.5rem; }
+  .home h4 { font: 800 1.5rem/1.2 var(--font-display); letter-spacing: -0.035em; margin: 0; }
+  .home header .dt-status { flex-wrap: wrap; font-size: 0.86rem; }
+  .home__job { margin: 0.3rem 0 0; font: 700 0.84rem/1.3 var(--font-sans); color: var(--color-accent); }
+  .home p { margin: 0; font-size: 0.96rem; color: var(--color-text-muted); }
+  .home a { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: auto; padding-top: 0.7rem; font-weight: 700; text-decoration: none; }
 </style>
