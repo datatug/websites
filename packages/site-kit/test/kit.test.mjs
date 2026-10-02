@@ -91,6 +91,88 @@ test('ask: the two modes. Preview opens the on-page prototype; live hands off, a
   assert.equal(scenarioOf('First question, edited', qs), CUSTOM_SCENARIO);
 });
 
+test('ask: PUBLIC_DEMO_PROJECT_LIVE is an opt-in flag: only "true" or "1" turn it on', async () => {
+  const { resolveProjectLive } = await import('../src/ask.ts');
+  for (const on of [true, 'true', '1']) assert.equal(resolveProjectLive(on), true, `"${on}" selects the project chat`);
+  for (const off of [undefined, '', '  ', 'false', '0', 'yes', 'TRUE', false]) assert.equal(resolveProjectLive(off), false, `${JSON.stringify(off)} must leave today's /demo hand-off`);
+});
+
+test('ask: the project-chat address has the exact shape: /project/github.com/datatug/chinook-demo/chat?msg=…&lang=…, no scenario', async () => {
+  const { buildAskUrl, projectAskTarget, DEMO_PROJECT, DEMO_PROJECT_CHAT_PATH } = await import('../src/ask.ts');
+  assert.equal(DEMO_PROJECT, 'github.com/datatug/chinook-demo');
+  assert.equal(DEMO_PROJECT_CHAT_PATH, '/project/github.com/datatug/chinook-demo/chat');
+  const q = 'Which countries buy the most music relative to their population?';
+  assert.equal(buildAskUrl('https://datatug.app', q, 'en'), 'https://datatug.app/project/github.com/datatug/chinook-demo/chat?msg=Which%20countries%20buy%20the%20most%20music%20relative%20to%20their%20population%3F&lang=en');
+  // trimmed, encoded, and the trailing slash of the app URL does not double
+  assert.equal(buildAskUrl('http://localhost:4200/', ' a&b=c ', 'ru'), 'http://localhost:4200/project/github.com/datatug/chinook-demo/chat?msg=a%26b%3Dc&lang=ru');
+  assert.equal(buildAskUrl('https://datatug.app', 'x'), 'https://datatug.app/project/github.com/datatug/chinook-demo/chat?msg=x');
+  // Cyrillic is percent-encoded as UTF-8 and survives a round trip
+  const ru = 'Какие страны покупают больше всего музыки?';
+  const url = new URL(buildAskUrl('https://datatug.app', ru, 'ru'));
+  assert.equal(url.searchParams.get('msg'), ru);
+  assert.equal(url.searchParams.get('lang'), 'ru');
+  assert.deepEqual([...url.searchParams.keys()], ['msg', 'lang']);
+  assert.match(url.search, /^\?msg=%D0%9A%D0%B0/);
+  // the longest question the composer accepts (MAX_QUESTION) round-trips, in Latin and in Cyrillic
+  const { MAX_QUESTION } = await import('../src/ask.ts');
+  for (const ch of ['x', 'ж']) {
+    const long = ch.repeat(MAX_QUESTION);
+    assert.equal(new URL(buildAskUrl('https://datatug.app', long, 'ru')).searchParams.get('msg'), long);
+  }
+  // an empty question is refused, exactly like the /demo branch
+  assert.deepEqual(projectAskTarget({ appUrl: 'https://datatug.app', question: '   ' }), { href: null, external: true });
+  assert.deepEqual(projectAskTarget({ appUrl: 'https://datatug.app', question: 'Who likes jazz?', locale: 'ru' }), {
+    href: 'https://datatug.app/project/github.com/datatug/chinook-demo/chat?msg=Who%20likes%20jazz%3F&lang=ru',
+    external: true,
+  });
+});
+
+test('ask: handoffTarget is askTarget exactly while the project flag is off, and the project chat when it is on', async () => {
+  const { askTarget, handoffTarget } = await import('../src/ask.ts');
+  const base = { appUrl: 'https://datatug.app', scenario: 'jazz-artists', question: 'Who likes jazz?', locale: 'ru', previewHref: '#trace' };
+  const demo = { href: 'https://datatug.app/demo?scenario=jazz-artists&q=Who%20likes%20jazz%3F&lang=ru', external: true };
+  const project = { href: 'https://datatug.app/project/github.com/datatug/chinook-demo/chat?msg=Who%20likes%20jazz%3F&lang=ru', external: true };
+  // flag off (absent, undefined or false): byte-for-byte today's address, in every case askTarget answers
+  for (const o of [{ ...base, live: true }, { ...base, live: true, projectLive: undefined }, { ...base, live: true, projectLive: false }]) {
+    assert.deepEqual(handoffTarget(o), demo);
+    assert.deepEqual(handoffTarget(o), askTarget(o));
+  }
+  assert.deepEqual(handoffTarget({ ...base, live: true, question: '  ' }), { href: null, external: true });
+  // flag on: the project chat, no scenario anywhere in the address
+  assert.deepEqual(handoffTarget({ ...base, live: true, projectLive: true }), project);
+  assert.doesNotMatch(handoffTarget({ ...base, live: true, projectLive: true }).href, /scenario|\/demo/);
+  assert.equal(handoffTarget({ ...base, live: true, projectLive: true, scenario: 'custom' }).href, project.href, 'the scenario never reaches the address');
+  assert.deepEqual(handoffTarget({ ...base, live: true, projectLive: true, question: '' }), { href: null, external: true });
+  // the preview (fallback) build hands nothing off, whatever the project flag says
+  for (const projectLive of [false, true]) assert.deepEqual(handoffTarget({ ...base, live: false, projectLive }), { href: '#trace', external: false });
+});
+
+test('the composer script folds PUBLIC_DEMO_PROJECT_LIVE at compile time, by the same rule as resolveProjectLive', () => {
+  const src = read('src', 'scripts', 'ask-composer.ts');
+  assert.match(src, /const PROJECT_BUILD = import\.meta\.env\.PUBLIC_DEMO_PROJECT_LIVE === 'true' \|\| import\.meta\.env\.PUBLIC_DEMO_PROJECT_LIVE === '1';/);
+});
+
+test('handoff-markup: extracts only the hand-off tags and the URL template, and ignores renamed minifier variables', async () => {
+  const { extractHandoff } = await import('../scripts/handoff-markup.mjs');
+  const html = [
+    '<p class="x">unrelated <a href="https://example.com">link</a></p>',
+    '<form class="dt-ask__form" method="get"\n   action="https://datatug.app/demo" data-ask-form novalidate>',
+    '<textarea name="q" data-ask-input>',
+    '<input type="hidden" name="lang" value="en">',
+    '<script type="module">function e(a,b){return`${a}/demo?scenario=${b}&q=${c}${d}`}</script>',
+  ].join('');
+  const lines = extractHandoff(html).trim().split('\n');
+  assert.deepEqual(lines, [
+    'tag: <form class="dt-ask__form" method="get" action="https://datatug.app/demo" data-ask-form novalidate>',
+    'tag: <textarea name="q" data-ask-input>',
+    'tag: <input type="hidden" name="lang" value="en">',
+    'script: `${…}/demo?scenario=${…}&q=${…}${…}`',
+  ]);
+  assert.equal(extractHandoff(html.replace('${a}', '${zz}')), extractHandoff(html.replace('`${a}/', '`${a}/')));
+  assert.notEqual(extractHandoff(html), extractHandoff(html.replace('name="q"', 'name="msg"')), 'a renamed field is a difference');
+  assert.notEqual(extractHandoff(html), extractHandoff(html.replace('/demo"', '/project/x/chat"')), 'a changed address is a difference');
+});
+
 test('ask: every scenario has a label, a question and a description in every kit locale', async () => {
   const { SCENARIO_IDS, MAX_QUESTION } = await import('../src/ask.ts');
   const { en, ru } = await import('../src/strings.ts');

@@ -10,6 +10,7 @@ import { defineConfig, devices } from '@playwright/test';
  *
  *   pnpm test:e2e                           live hand-off mode (the default)
  *   PUBLIC_DEMO_LIVE=false pnpm test:e2e    the fallback: on-page prototype
+ *   PUBLIC_DEMO_PROJECT_LIVE=true pnpm test:e2e   the hand-off goes to the demo project's chat (unset: /demo, as deployed)
  *   PUBLIC_SITE_INDEXABLE=true pnpm test:e2e   the launch configuration (no noindex anywhere)
  *   PREVIEW_ROUTES=1 E2E_GREP=reusable pnpm test:e2e   the component examples (production builds omit them)
  *   E2E_BASE_URL=http://localhost:4331 pnpm test:e2e   use a server you started
@@ -42,6 +43,7 @@ export default defineConfig({
         env: {
           PUBLIC_DATATUG_APP_URL: process.env.PUBLIC_DATATUG_APP_URL ?? '',
           PUBLIC_DEMO_LIVE: process.env.PUBLIC_DEMO_LIVE ?? '',
+          PUBLIC_DEMO_PROJECT_LIVE: process.env.PUBLIC_DEMO_PROJECT_LIVE ?? '',
           PUBLIC_SITE_INDEXABLE: process.env.PUBLIC_SITE_INDEXABLE ?? '',
           PREVIEW_ROUTES: process.env.PREVIEW_ROUTES ?? '',
           WRANGLER_SEND_METRICS: 'false',

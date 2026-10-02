@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { APP_URL, LIVE, SCENARIOS, captureHandoff, demoUrl, failOnConsoleErrors, overflowX, scrollThrough } from './helpers';
+import { APP_URL, CHAT_PATH, HANDOFF_PARAMS, HANDOFF_PATH, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, captureHandoff, failOnConsoleErrors, handoffUrl, overflowX, scrollThrough } from './helpers';
 
 const composer = '#ask [data-ask]';
 /** The scenario tab (a radio presented as a tab). */
@@ -107,31 +107,32 @@ test('Ask section type: the label, tabs and button keep the kit\'s sizes and wei
 });
 
 for (const s of SCENARIOS) {
-  test(`Ask section hand-off, tab "${s.label}": the demo on datatug.app with the scenario, the question and the language`, async ({ page }) => {
+  test(`Ask section hand-off, tab "${s.label}": datatug.app with the question and the language (and, on /demo, the scenario)`, async ({ page }) => {
     test.skip(!LIVE, 'the fallback build hands nothing off');
     await page.goto('/');
     await tab(page, s.id).click();
     await expect(page.locator(`${composer} [data-ask-input]`)).toHaveValue(s.q);
     await expect(tab(page, s.id)).toBeChecked();
-    expect(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click())).toBe(demoUrl(s.id, s.q));
+    expect(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click())).toBe(handoffUrl(s.id, s.q));
   });
 }
 
-test('Ask section hand-off: an edited question goes as scenario=custom with the edited text', async ({ page }) => {
+test('Ask section hand-off: an edited question goes with the edited text (on /demo as scenario=custom; the project chat has no scenario)', async ({ page }) => {
   test.skip(!LIVE, 'the fallback build hands nothing off');
   await page.goto('/');
   const input = page.locator(`${composer} [data-ask-input]`);
   await input.fill('Which genre sells best in Canada & Brazil?');
   for (const s of SCENARIOS) await expect(tab(page, s.id)).not.toBeChecked();
   const url = new URL(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click()));
-  expect(url.origin + url.pathname).toBe(`${APP_URL}/demo`);
-  expect(url.searchParams.get('scenario')).toBe('custom');
-  expect(url.searchParams.get('q')).toBe('Which genre sells best in Canada & Brazil?');
+  expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
+  expect([...url.searchParams.keys()]).toEqual(HANDOFF_PARAMS);
+  if (!PROJECT_LIVE) expect(url.searchParams.get('scenario')).toBe('custom');
+  expect(url.searchParams.get(QUESTION_PARAM)).toBe('Which genre sells best in Canada & Brazil?');
   expect(url.searchParams.get('lang')).toBe('en');
   // keyboard: Enter in the question asks it
   await page.goto('/');
   await page.locator(`${composer} [data-ask-input]`).fill('How many tracks are there?');
-  expect(await captureHandoff(page, () => page.keyboard.press('Enter'))).toBe(demoUrl('custom', 'How many tracks are there?'));
+  expect(await captureHandoff(page, () => page.keyboard.press('Enter'))).toBe(handoffUrl('custom', 'How many tracks are there?'));
 });
 
 test('Ask section: an empty question is refused with a message, not sent', async ({ page }) => {
@@ -142,7 +143,7 @@ test('Ask section: an empty question is refused with a message, not sent', async
   await input.fill('   ');
   let left = false;
   page.on('request', (r) => {
-    if (r.url().startsWith(`${APP_URL}/demo`)) left = true;
+    if (r.url().startsWith(`${APP_URL}/`)) left = true; // nothing goes to the app, whichever address the build uses
   });
   await page.locator(`${composer} [data-ask-cta]`).click();
   await expect(error).toBeVisible();
@@ -150,7 +151,7 @@ test('Ask section: an empty question is refused with a message, not sent', async
   expect(left).toBe(false);
 });
 
-test('Ask section without JavaScript: the form still hands off q and lang (the scenario is inferred by the receiver)', async ({ browser }) => {
+test('Ask section without JavaScript: the form still hands off the question and lang (on /demo as q and lang; the receiver infers the scenario)', async ({ browser }) => {
   test.skip(!LIVE, 'the fallback build hands nothing off');
   // a viewport tall enough that nothing scrolls: without JavaScript the smooth scroll that follows typing never settles for Playwright's stability check
   const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 2600 } });
@@ -159,15 +160,54 @@ test('Ask section without JavaScript: the form still hands off q and lang (the s
   await expect(page.locator(`${composer} [data-ask-input]`)).toHaveValue(SCENARIOS[0].q);
   await expect(page.locator(`${composer} [data-ask-tabs]`)).toBeHidden();
   const form = page.locator(`${composer} form`);
-  await expect(form).toHaveAttribute('action', `${APP_URL}/demo`);
+  await expect(form).toHaveAttribute('action', `${APP_URL}${HANDOFF_PATH}`);
   await expect(form).toHaveAttribute('method', 'get');
   await expect(form.locator('[name="scenario"]')).toHaveCount(0);
   await page.locator(`${composer} [data-ask-input]`).fill('Which genre sells best in Canada?');
   const url = new URL(await captureHandoff(page, () => form.locator('button[type="submit"]').click()));
-  expect([...url.searchParams.keys()].sort()).toEqual(['lang', 'q']);
-  expect(url.searchParams.get('q')).toBe('Which genre sells best in Canada?');
+  // a plain GET of the form: the question field is named `msg` in the project chat, `q` on /demo; no scenario in either
+  expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
+  expect([...url.searchParams.keys()].sort()).toEqual([QUESTION_PARAM, 'lang'].sort());
+  expect(url.searchParams.get(QUESTION_PARAM)).toBe('Which genre sells best in Canada?');
   expect(url.searchParams.get('lang')).toBe('en');
+  // the browser writes a plain form submission as application/x-www-form-urlencoded: spaces are `+` (the app reads both the same way)
+  if (PROJECT_LIVE) expect(url.pathname + url.search).toBe(`${CHAT_PATH}?msg=Which+genre+sells+best+in+Canada%3F&lang=en`);
   await ctx.close();
+});
+
+test('Ask section hand-off: Cyrillic text is sent as UTF-8 in the question and the language stays that of the page', async ({ page }) => {
+  test.skip(!LIVE, 'the fallback build hands nothing off');
+  await page.goto('/');
+  const text = 'Какие жанры лучше всего продаются в Канаде & Бразилии?';
+  await page.locator(`${composer} [data-ask-input]`).fill(text);
+  const url = new URL(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click()));
+  expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
+  expect(url.searchParams.get(QUESTION_PARAM)).toBe(text);
+  expect(url.searchParams.get('lang')).toBe('en'); // datatug.io has no Russian page: the page's language, not the script of the text
+  expect(url.search).toContain(`${QUESTION_PARAM}=%D0%9A%D0%B0%D0%BA`);
+  // the same text through the plain form (no JavaScript)
+  const ctx = await page.context().browser()!.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 2600 } });
+  const plain = await ctx.newPage();
+  await plain.goto('/');
+  await plain.locator(`${composer} [data-ask-input]`).fill(text);
+  const viaForm = new URL(await captureHandoff(plain, () => plain.locator(`${composer} form button[type="submit"]`).click()));
+  expect(viaForm.searchParams.get(QUESTION_PARAM)).toBe(text);
+  await ctx.close();
+});
+
+test('Ask section hand-off: the question is capped at 400 characters and the address carries all of them', async ({ page }) => {
+  test.skip(!LIVE, 'the fallback build hands nothing off');
+  await page.goto('/');
+  const input = page.locator(`${composer} [data-ask-input]`);
+  await expect(input).toHaveAttribute('maxlength', '400');
+  await input.fill('');
+  await input.pressSequentially('жz'.repeat(225)); // 450 characters typed; the field stops at 400
+  expect((await input.inputValue()).length).toBe(400);
+  const url = new URL(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click()));
+  const msg = url.searchParams.get(QUESTION_PARAM)!;
+  expect(msg.length).toBe(400);
+  expect(msg).toBe('жz'.repeat(200));
+  expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
 });
 
 test('Ask section: the tabs are one radio group; arrow keys move and select; editing the question deselects them', async ({ page }) => {

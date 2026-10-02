@@ -48,14 +48,28 @@ test('the home page carries the shared Ask composer, wired to the demo on the ap
   const home = html('index.html');
   const live = home.match(/<div class="dt-ask[^"]*"[^>]*data-live="(true|false)"/)?.[1];
   assert.ok(live, 'the kit composer is on the home page');
+  // the hand-off address is read from the output too: the project chat only when the build carries PUBLIC_DEMO_PROJECT_LIVE
+  const project = /<div class="dt-ask[^"]*"[^>]*data-project-live="true"/.test(home);
   if (live === 'true') {
     const app = home.match(/data-app-url="([^"]+)"/)[1];
-    assert.ok(home.includes(`method="get" action="${app}/demo"`), 'the form is a GET to the demo');
-    assert.match(home, /<input type="hidden" name="lang" value="en"/);
-    assert.match(home, /<textarea[^>]*name="q"/);
-    // the server markup's hand-off for the default tab is the URL the kit builds (attribute-escaped)
     const q = encodeURIComponent('Which countries buy the most music relative to their population?');
-    assert.ok(home.includes(`data-href="${app}/demo?scenario=countries-music-per-capita&amp;q=${q}&amp;lang=en"`));
+    assert.match(home, /<input type="hidden" name="lang" value="en"/);
+    if (project) {
+      const chat = `${app}/project/github.com/datatug/chinook-demo/chat`;
+      assert.ok(home.includes(`method="get" action="${chat}"`), 'the form is a GET to the demo project chat');
+      assert.match(home, /<textarea[^>]*name="msg"/);
+      assert.doesNotMatch(home, /<textarea[^>]*name="q"/);
+      assert.ok(home.includes(`data-href="${chat}?msg=${q}&amp;lang=en"`));
+      // the markup (not the script: it still carries the /demo builder for the build that does not hand off to the project)
+      assert.doesNotMatch(home.replace(/<script[\s\S]*?<\/script>/g, ''), /[?&;]scenario=|\bname="scenario"/, 'no scenario in the project hand-off');
+    } else {
+      assert.ok(home.includes(`method="get" action="${app}/demo"`), 'the form is a GET to the demo');
+      assert.match(home, /<textarea[^>]*name="q"/);
+      // the server markup's hand-off for the default tab is the URL the kit builds (attribute-escaped)
+      assert.ok(home.includes(`data-href="${app}/demo?scenario=countries-music-per-capita&amp;q=${q}&amp;lang=en"`));
+      assert.doesNotMatch(home, /chinook-demo|data-project-live/, 'PUBLIC_DEMO_PROJECT_LIVE is unset: nothing of the project chat is built');
+    }
+    assert.match(home, /maxlength="400"/, 'the composer caps the question at 400 characters in both modes');
     const ask = home.slice(home.indexOf('id="ask"'), home.indexOf('id="explore"'));
     assert.doesNotMatch(ask.replace(/<[^>]+>/g, ' '), /in development|coming soon/i);
   }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { APP_URL, LIVE, SCENARIOS, captureHandoff, demoUrl, failOnConsoleErrors } from './helpers';
+import { APP_URL, CHAT_PATH, HANDOFF_PARAMS, HANDOFF_PATH, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, captureHandoff, failOnConsoleErrors, handoffUrl } from './helpers';
 
 const composer = '#ask [data-ask]';
 /** The scenario tab (a radio presented as a tab). */
@@ -25,7 +25,7 @@ test('the hero says what the build can do: live hand-off, or a prototype while t
     await expect(cta).toHaveText(/See how DataTug answers/);
     await expect(cta).toHaveAttribute('href', '#trace');
     await expect(note).toContainText('in development');
-    await expect(page.locator('a[href*="/demo?"]')).toHaveCount(0);
+    await expect(page.locator('a[href*="/demo?"], a[href*="/project/github.com"]')).toHaveCount(0);
   }
   check();
 });
@@ -39,7 +39,7 @@ for (const s of SCENARIOS) {
     for (const other of SCENARIOS.filter((x) => x.id !== s.id)) await expect(tab(page, other.id)).not.toBeChecked();
     const cta = page.locator(`${composer} [data-ask-cta]`);
     if (LIVE) {
-      expect(await captureHandoff(page, () => cta.click())).toBe(demoUrl(s.id, s.q));
+      expect(await captureHandoff(page, () => cta.click())).toBe(handoffUrl(s.id, s.q));
     } else {
       await cta.click();
       await expect(page).toHaveURL(/#trace$/);
@@ -62,7 +62,7 @@ test('keyboard only: Tab reaches the question, typing makes it a custom question
   await expect(page.locator(composer)).toHaveAttribute('data-scenario', 'custom');
   for (const s of SCENARIOS) await expect(tab(page, s.id)).not.toBeChecked();
   if (LIVE) {
-    expect(await captureHandoff(page, () => page.keyboard.press('Enter'))).toBe(demoUrl('custom', 'Which genre sells best in Canada?'));
+    expect(await captureHandoff(page, () => page.keyboard.press('Enter'))).toBe(handoffUrl('custom', 'Which genre sells best in Canada?'));
   } else {
     await page.keyboard.press('Enter');
     await expect(page.locator('[data-trace-asked]')).toContainText('Which genre sells best in Canada?');
@@ -77,7 +77,7 @@ test('an empty question is refused with a message, not sent', async ({ page }) =
   await expect(error).toBeHidden();
   await input.fill('   ');
   let left = false;
-  page.on('request', (r) => { if (r.url().startsWith(`${APP_URL}/demo`)) left = true; });
+  page.on('request', (r) => { if (r.url().startsWith(`${APP_URL}/`)) left = true; }); // nothing goes to the app, whichever address the build uses
   await page.locator(`${composer} [data-ask-cta]`).click();
   await expect(error).toBeVisible();
   await expect(error).toHaveText('Type a question first.');
@@ -97,7 +97,7 @@ test('Russian: the composer is in Russian and the hand-off carries the language'
   expect(q).toMatch(/[А-Яа-я]/);
   const cta = page.locator(`${composer} [data-ask-cta]`);
   if (LIVE) {
-    expect(await captureHandoff(page, () => cta.click())).toBe(demoUrl('jazz-artists', q, 'ru'));
+    expect(await captureHandoff(page, () => cta.click())).toBe(handoffUrl('jazz-artists', q, 'ru'));
   } else {
     await expect(cta).toHaveText(/Посмотреть, как отвечает DataTug/);
     await cta.click();
@@ -107,7 +107,7 @@ test('Russian: the composer is in Russian and the hand-off carries the language'
 
 test('the closing call to action and the persistent bar follow the same mode as the hero', async ({ page }) => {
   await page.goto('/');
-  const expected = LIVE ? demoUrl(SCENARIOS[0].id, SCENARIOS[0].q) : '#trace';
+  const expected = LIVE ? handoffUrl(SCENARIOS[0].id, SCENARIOS[0].q) : '#trace';
   await expect(page.locator('[data-start-cta]')).toHaveAttribute('href', expected);
   await expect(page.locator('[data-bar-cta]')).toHaveAttribute('href', expected);
   await expect(page.locator('#start')).toContainText(LIVE ? 'no account and no install' : 'The live demo is in development');
@@ -123,12 +123,14 @@ test('without JavaScript the composer still works', async ({ browser }) => {
   await expect(page.locator(`${composer} [data-ask-tabs]`)).toBeHidden();
   if (LIVE) {
     const form = page.locator(`${composer} form`);
-    await expect(form).toHaveAttribute('action', `${APP_URL}/demo`);
+    await expect(form).toHaveAttribute('action', `${APP_URL}${HANDOFF_PATH}`);
     await expect(form).toHaveAttribute('method', 'get');
     await expect(form.locator('button[type="submit"]')).toBeVisible();
     // no scenario field: a form cannot know that the text was edited, so the receiving side infers the scenario from `q`
+    // (the project chat has no scenario at all: the question is `msg`)
     await expect(form.locator('[name="scenario"]')).toHaveCount(0);
-    await expect(form.locator('textarea[name="q"]')).toHaveCount(1);
+    await expect(form.locator(`textarea[name="${QUESTION_PARAM}"]`)).toHaveCount(1);
+    await expect(form.locator(`textarea[name="${PROJECT_LIVE ? 'q' : 'msg'}"]`)).toHaveCount(0);
   } else {
     await page.locator(`${composer} [data-ask-cta]`).click();
     await expect(page).toHaveURL(/#trace$/);
@@ -136,23 +138,61 @@ test('without JavaScript the composer still works', async ({ browser }) => {
   await ctx.close();
 });
 
-test('without JavaScript an edited question is handed off as q and lang only; the receiving side infers the scenario', async ({ browser }) => {
+test('without JavaScript an edited question is handed off as the question and lang only (q on /demo, msg in the project chat)', async ({ browser }) => {
   test.skip(!LIVE, 'the fallback build hands nothing off');
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto('/');
   await page.locator(`${composer} [data-ask-input]`).fill('Which genre sells best in Canada?');
   const url = new URL(await captureHandoff(page, () => page.locator(`${composer} button[type="submit"]`).click()));
-  expect(url.origin + url.pathname).toBe(`${APP_URL}/demo`);
-  expect([...url.searchParams.keys()].sort(), 'no scenario: the contract is q and lang').toEqual(['lang', 'q']);
-  expect(url.searchParams.get('q')).toBe('Which genre sells best in Canada?');
+  expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
+  expect([...url.searchParams.keys()].sort(), 'no scenario: the contract is the question and lang').toEqual([QUESTION_PARAM, 'lang'].sort());
+  expect(url.searchParams.get(QUESTION_PARAM)).toBe('Which genre sells best in Canada?');
   expect(url.searchParams.get('lang')).toBe('en');
+  // the browser writes a plain form submission as application/x-www-form-urlencoded: spaces are `+` (the app reads both the same way)
+  if (PROJECT_LIVE) expect(url.pathname + url.search).toBe(`${CHAT_PATH}?msg=Which+genre+sells+best+in+Canada%3F&lang=en`);
   // the same page, question left as it was: the same two parameters, and the receiver matches the text to the curated scenario
   await page.goto('/ru/');
   const ru = new URL(await captureHandoff(page, () => page.locator(`${composer} button[type="submit"]`).click()));
-  expect([...ru.searchParams.keys()].sort()).toEqual(['lang', 'q']);
+  expect([...ru.searchParams.keys()].sort()).toEqual([QUESTION_PARAM, 'lang'].sort());
   expect(ru.searchParams.get('lang')).toBe('ru');
+  expect(ru.searchParams.get(QUESTION_PARAM)).toBe('Какие страны покупают больше всего музыки в расчёте на душу населения?');
   await ctx.close();
+});
+
+test('hand-off: edited Cyrillic text from the Russian page goes as UTF-8 with lang=ru, with and without JavaScript', async ({ page, browser }) => {
+  test.skip(!LIVE, 'the fallback build hands nothing off');
+  const text = 'Какие жанры лучше всего продаются в Канаде & Бразилии?';
+  await page.goto('/ru/');
+  await page.locator(`${composer} [data-ask-input]`).fill(text);
+  const url = new URL(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click()));
+  expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
+  expect(url.searchParams.get(QUESTION_PARAM)).toBe(text);
+  expect(url.searchParams.get('lang')).toBe('ru');
+  expect(url.search).toContain(`${QUESTION_PARAM}=%D0%9A%D0%B0%D0%BA`);
+  if (PROJECT_LIVE) expect([...url.searchParams.keys()]).toEqual(['msg', 'lang']);
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await ctx.newPage();
+  await plain.goto('/ru/');
+  await plain.locator(`${composer} [data-ask-input]`).fill(text);
+  const viaForm = new URL(await captureHandoff(plain, () => plain.locator(`${composer} button[type="submit"]`).click()));
+  expect(viaForm.searchParams.get(QUESTION_PARAM)).toBe(text);
+  expect(viaForm.searchParams.get('lang')).toBe('ru');
+  await ctx.close();
+});
+
+test('hand-off: the question is capped at 400 characters and the address carries all of them', async ({ page }) => {
+  test.skip(!LIVE, 'the fallback build hands nothing off');
+  await page.goto('/');
+  const input = page.locator(`${composer} [data-ask-input]`);
+  await expect(input).toHaveAttribute('maxlength', '400');
+  await input.fill('');
+  await input.pressSequentially('жz'.repeat(225)); // 450 characters typed; the field stops at 400
+  expect((await input.inputValue()).length).toBe(400);
+  const url = new URL(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click()));
+  expect(url.searchParams.get(QUESTION_PARAM)).toBe('жz'.repeat(200));
+  expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
+  expect([...url.searchParams.keys()]).toEqual(HANDOFF_PARAMS);
 });
 
 test('the tabs are one radio group: arrow keys move and select, editing the question deselects without moving focus', async ({ page }) => {
