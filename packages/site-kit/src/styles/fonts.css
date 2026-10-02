@@ -3,10 +3,12 @@
  * latin AND cyrillic subsets; the browser downloads only the unicode-range
  * slices a page actually uses, so the Russian locale costs nothing in English.
  *
- *   display  Source Serif 4 (variable, optical size)  - headlines, quiet and bookish
- *   ui/body  Onest (variable)                          - UI and running text
- *   mono     JetBrains Mono (variable)                 - code, identifiers, terminal
+ *   display  Manrope (variable, 200-800)   - headlines: bold, geometric, tight
+ *   ui/body  Onest (variable)              - UI and running text
+ *   mono     JetBrains Mono (variable)     - code, identifiers, terminal
+ *   note     Caveat (variable)             - the handwritten annotations on product visuals
  */
-@import '@fontsource-variable/source-serif-4/opsz.css';
+@import '@fontsource-variable/manrope/wght.css';
 @import '@fontsource-variable/onest/index.css';
 @import '@fontsource-variable/jetbrains-mono/index.css';
+@import '@fontsource-variable/caveat/wght.css';

@@ -8,10 +8,10 @@ const { locale } = Astro.props;
 const t = dict(locale).meta;
 ---
 
-<Page locale={locale} title={t.notFoundTitle} description={t.notFoundText} siteDescription={t.notFoundText} noindex>
-  <section class="dt-section">
-    <div class="dt-narrow nf">
-      <h1 class="dt-display">{t.notFoundHeading}</h1>
+<Page locale={locale} title={t.notFoundTitle} description={t.notFoundText} siteDescription={t.notFoundText} noindex localeIndependent>
+  <section class="dt-section nf">
+    <div class="dt-narrow">
+      <h1 class="dt-h2">{t.notFoundHeading}</h1>
       <p class="dt-lede">{t.notFoundText}</p>
       <p><a class="dt-btn dt-btn--primary" href={i18n.localeHref(locale, '/')}>{t.notFoundCta}</a></p>
     </div>
@@ -19,6 +19,6 @@ const t = dict(locale).meta;
 </Page>
 
 <style is:global>
-  .nf .dt-display { font-size: clamp(2.2rem, 1.4rem + 3vw, 3.6rem); margin-bottom: 1.25rem; }
-  .nf p:last-child { margin-top: 2rem; }
+  .nf { min-height: 60vh; }
+  .nf .dt-lede { margin: 1.25rem 0 2rem; }
 </style>

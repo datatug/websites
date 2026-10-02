@@ -1,33 +1,65 @@
 name: Build
+
+# Checks for both sites and the shared kit. Runs on pull requests and on main
+# (so a merge is verified once more before a deploy workflow picks it up).
 on:
   pull_request:
   push:
-    branches-ignore: [main]
+    branches: [main]
+
+permissions:
+  contents: read
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  # Lets the build read the star count and CLI version without hitting the anonymous rate limit.
+  GITHUB_TOKEN: ${{ github.token }}
+
 jobs:
   build:
+    name: check · build · unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with: { node-version: "24" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter datatug-io build
+      - run: pnpm --filter datatug-io check
       - run: pnpm --filter datatug-ai check
+      - run: pnpm --filter datatug-io build
       - run: pnpm --filter datatug-ai build
+      # unit tests of the kit, datatug.io and datatug.ai (the ai tests read the build above)
       - run: pnpm test
+
   e2e:
+    name: e2e (built site, demo ${{ matrix.demo }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { demo: live, live: "true" }
+          - { demo: fallback, live: "false" }
+    env:
+      PUBLIC_DEMO_LIVE: ${{ matrix.live }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with: { node-version: "24" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter datatug-ai exec playwright install --with-deps chromium
+      # Playwright builds the site and serves it with wrangler dev (Workers Assets, headers, redirects), not the dev server.
       - run: pnpm --filter datatug-ai test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: playwright-${{ matrix.demo }}
+          path: apps/ai/test-results
+          retention-days: 7

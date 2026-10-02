@@ -1,0 +1,58 @@
+---
+/**
+ * Reuse proof for the "Ask DataTug" composer: the kit component rendered on a
+ * page that loads NONE of the kit's tokens or base styles, only datatug.io's
+ * own palette (the --home-* values from apps/io/src/styles/home.css) mapped
+ * onto the component's --ask-* variables. This is what the "AI live demo"
+ * section on datatug.io will do. Not linked, not indexed, not in the sitemap.
+ */
+import AskComposer from '@datatug/site-kit/components/AskComposer.astro';
+import { APP_URL, DEMO_LIVE } from '../../lib/demo';
+---
+
+<!doctype html>
+<html lang="en" class="js-pending">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Ask DataTug on datatug.io tokens (component example)</title>
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <main class="io-demo">
+      <h1>Ask your data a question</h1>
+      <p>Component example: the site-kit composer themed with datatug.io's tokens only.</p>
+      <div class="io-demo__ask" id="io-demo">
+        <AskComposer appUrl={APP_URL} live={DEMO_LIVE} previewHref="https://datatug.ai/#trace" locale="en" id="io-ask" />
+      </div>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  /* datatug.io's palette, as in apps/io/src/styles/home.css */
+  :root { --home-navy: #102047; --home-blue: #0865e9; --home-soft: #f2f8ff; --home-line: #d8e7fa; }
+  html:not(.js) .dt-js-only { display: none !important; }
+  body { margin: 0; background: #fff; color: var(--home-navy); font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .io-demo { max-width: 1120px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  .io-demo h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -0.05em; }
+  .io-demo > p { color: #47597c; max-width: 40rem; }
+  /* the whole theme: a handful of --ask-* variables on a wrapper */
+  .io-demo__ask {
+    margin-top: 2rem;
+    --ask-bg: var(--home-navy);
+    --ask-ink: #ffffff;
+    --ask-dim: #b9cbee;
+    --ask-rule: rgba(216, 231, 250, 0.3);
+    --ask-go: var(--home-blue);
+    --ask-surface: #ffffff;
+    --ask-line: var(--home-line);
+    --ask-text: var(--home-navy);
+    --ask-muted: #47597c;
+    --ask-accent: var(--home-blue);
+    --ask-bar: var(--home-blue);
+    --ask-radius: 16px;
+    --ask-font-display: inherit;
+  }
+</style>

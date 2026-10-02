@@ -1,0 +1,36 @@
+name: Deploy datatug.io (Cloudflare)
+
+# Deploys the datatug.io worker (Workers static assets, apps/io/wrangler.jsonc)
+# through the fleet's reusable cf-deploy workflow (sneat-co/cicd), the same way
+# datatug.app deploys, so every deploy is visible and auditable in GitHub Actions.
+#
+# Auth is org level: the CLOUDFLARE_API_TOKEN secret. The account id is an
+# identifier, not a secret; a CLOUDFLARE_ACCOUNT_ID variable wins when one is
+# defined, otherwise the literal below is used.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - apps/io/**
+      - packages/site-kit/**
+      - pnpm-lock.yaml
+      - .github/workflows/deploy-io.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-datatug-io
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    uses: sneat-co/cicd/.github/workflows/cf-deploy.yml@main
+    with:
+      working-directory: apps/io
+      build-command: pnpm build
+      node-version: "24"
+      cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '01c8a86fc1064f063eb5dd9d101d7001' }}
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -1,0 +1,136 @@
+---
+/**
+ * Direction B, "Living gradient": a bolder take. A flowing WebGL gradient band in
+ * the datatug.io blue family (with a lick of the flag's coral), and the product
+ * itself as the visual: trace, grid and chart as layered, tilted windows with
+ * handwritten notes. No photography or illustration above the fold.
+ */
+import Shell from '../components/directions/Shell.astro';
+import { D } from '../components/directions/parts';
+import { byPerMillion, perMillion } from '@datatug/site-kit/demo';
+const rows = byPerMillion().slice(0, 6);
+const nf2 = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nf0 = new Intl.NumberFormat('en');
+---
+
+<Shell dir="b" name="Living gradient">
+  <section class="b">
+    <div class="b__band" aria-hidden="true"><canvas data-flow data-flow-seed="31"></canvas></div>
+    <div class="b__inner">
+      <div class="b__copy">
+        <h1 class="b__h1">{D.h1a}<br /><span>{D.h1b}</span></h1>
+        <p class="b__lede">{D.lede}</p>
+        <form class="b__ask" onsubmit="return false">
+          <label for="b-q">{D.label}</label>
+          <textarea id="b-q" rows="2">{D.question}</textarea>
+          <div class="b__row">
+            <div class="b__chips">{D.chips.map((c, i) => <button type="button" class="d-chip" aria-pressed={i === 0 ? 'true' : 'false'}>{c}</button>)}</div>
+            <button type="submit" class="d-btn">{D.cta}<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h12M10 4l5 5-5 5"></path></svg></button>
+          </div>
+        </form>
+        <p class="b__fine">{D.note}</p>
+        <ul class="b__stats">{D.stats.map((s) => <li><b>{s.n}</b><span>{s.l}</span></li>)}</ul>
+      </div>
+
+      <div class="b__stage" aria-hidden="true">
+        <div class="b__tilt">
+          <div class="b-win b-win--grid">
+            <div class="b-win__bar"><i></i><i></i><i></i><span>Result: sales per million people</span></div>
+            <table>
+              <thead><tr><th>Country</th><th>Sales, USD</th><th>Population</th><th>Per million</th></tr></thead>
+              <tbody>{rows.map((r, i) => <tr class:list={[i === 0 && 'sel']}><td>{r.country}</td><td>{nf2.format(r.sales)}</td><td>{nf0.format(r.population)}</td><td><b>{nf2.format(perMillion(r))}</b></td></tr>)}</tbody>
+            </table>
+          </div>
+          <div class="b-win b-win--trace">
+            <div class="b-win__bar"><i></i><i></i><i></i><span>Investigation</span></div>
+            <ol>
+              {D.steps.map((s) => <li><em class:list={[s.s]}></em><span>{s.t}</span><small class:list={[s.s]}>{s.s === 'real' ? 'Real run' : 'Planned'}</small></li>)}
+            </ol>
+          </div>
+          <div class="b-win b-win--chart">
+            <header><strong>{D.answerTitle}</strong><span class="d-badge">{D.answerBadge}</span></header>
+            <ol class="d-bars">
+              {D.top.slice(0, 4).map((b, i) => <li style={`--w:${b.w}%;--i:${i}`}><span>{b.name}</span><i></i><b>{b.value}</b></li>)}
+              <li class="usa" style={`--w:${D.usa.w}%;--i:5`}><span>{D.usa.name}</span><i></i><b>{D.usa.value}</b></li>
+            </ol>
+            <p>{D.insight}</p>
+          </div>
+        </div>
+        <p class="d-note b__note1">The answer is real data
+          <svg width="44" height="34" viewBox="0 0 44 34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3c3 12 9 19 20 24M24 27l-9-1M24 27l-3-9"></path></svg>
+        </p>
+        <p class="d-note b__note2">
+          <svg width="40" height="32" viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M37 29C36 16 26 6 5 4M5 4l8 6M5 4l9-3"></path></svg>
+          From question to evidence
+        </p>
+      </div>
+    </div>
+  </section>
+</Shell>
+
+<script>
+  import '@datatug/site-kit/scripts/flow';
+</script>
+
+<style is:global>
+  [data-dir='b'] { --f0: #0865e9; --f1: #19b4f5; --f2: #0a3fc4; --f3: #ff8a5c; --win: #ffffff; --win-line: #d8e7fa; --win-head: #f2f8ff; }
+  [data-dir='b'][data-theme='dark'] { --bg: #041238; --f0: #0b55d9; --f1: #19c4ee; --f2: #06257e; --f3: #ff7a59; --win: #0b1d4c; --win-line: #24407e; --win-head: #0f2660; }
+  .b { position: relative; overflow: clip; margin-top: -76px; padding-top: 76px; min-height: 100vh; }
+  .b__band { position: absolute; z-index: 0; top: 0; right: 0; width: 56%; height: 100%; clip-path: polygon(24% 0, 100% 0, 100% 84%, 6% 100%); }
+  .b__band canvas { display: block; width: 100%; height: 100%; background: linear-gradient(120deg, var(--f0), var(--f1) 55%, var(--f3)); --flow-0: var(--f0); --flow-1: var(--f1); --flow-2: var(--f2); --flow-3: var(--f3); }
+  [data-dir='b'] canvas { --flow-0: #0865e9; --flow-1: #19b4f5; --flow-2: #0a3fc4; --flow-3: #8fe9ff; }
+  [data-dir='b'][data-theme='dark'] canvas { --flow-0: #0b55d9; --flow-1: #19c4ee; --flow-2: #06257e; --flow-3: #5fe0ff; }
+  .b__inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; max-width: 1480px; margin: 0 auto; padding: clamp(2rem, 4vw, 3.6rem) clamp(20px, 3.6vw, 52px) 3rem; align-items: center; }
+  @media (min-width: 1100px) { .b__inner { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr); gap: 4.5rem; } [data-dir='b'] .dh__lang { color: #fff; } }
+  .b__h1 { font: 800 clamp(2.45rem, 4.05vw, 3.7rem)/1.05 var(--display); letter-spacing: -0.06em; }
+  .b__h1 span { background: linear-gradient(96deg, var(--blue) 0%, var(--sky) 55%, var(--cyan) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .b__lede { margin-top: 1.3rem; max-width: 33rem; font-size: clamp(1.03rem, 1.2vw, 1.2rem); line-height: 1.55; color: var(--muted); }
+  .b__ask { margin-top: 1.9rem; padding: 1.15rem 1.25rem 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+  .b__ask label { font: 600 0.82rem/1.2 var(--body); color: var(--muted); }
+  .b__ask textarea { display: block; width: 100%; margin-top: 0.5rem; padding: 0; border: 0; outline: 0; resize: none; background: transparent; font: 700 clamp(1.2rem, 1.7vw, 1.5rem)/1.25 var(--display); letter-spacing: -0.03em; field-sizing: content; min-height: 2.5em; }
+  .b__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 1rem; }
+  .b__chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .b__fine { margin-top: 0.8rem; font-size: 0.8rem; color: var(--muted); max-width: 34rem; }
+  .b__stats { display: flex; flex-wrap: wrap; gap: 1.2rem 2.4rem; margin-top: 1.8rem; }
+  .b__stats b { display: block; font: 800 clamp(1.7rem, 2.4vw, 2.2rem)/1 var(--display); letter-spacing: -0.05em; }
+  .b__stats span { font-size: 0.82rem; color: var(--muted); }
+
+  .b__stage { position: relative; min-height: 560px; perspective: 1900px; }
+  .b__tilt { position: absolute; inset: 0; transform: rotateY(-17deg) rotateX(9deg) rotateZ(2.5deg); transform-style: preserve-3d; transform-origin: 60% 50%; }
+  .b-win { position: absolute; background: var(--win); border: 1px solid var(--win-line); border-radius: 14px; box-shadow: 0 40px 80px -30px rgba(6, 30, 90, 0.55), 0 2px 8px rgba(6, 30, 90, 0.12); overflow: hidden; color: var(--ink); }
+  .b-win__bar { display: flex; align-items: center; gap: 6px; padding: 0.6rem 0.9rem; background: var(--win-head); border-bottom: 1px solid var(--win-line); font: 700 0.78rem/1 var(--body); }
+  .b-win__bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--win-line); }
+  .b-win__bar span { margin-left: 0.5rem; }
+  .b-win--grid { left: 6%; top: 4%; width: 86%; transform: translateZ(0); }
+  .b-win--grid table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .b-win--grid th, .b-win--grid td { padding: 0.62rem 0.9rem; text-align: right; border-bottom: 1px solid var(--win-line); font-variant-numeric: tabular-nums; }
+  .b-win--grid th { font: 700 0.72rem/1.2 var(--body); color: var(--muted); }
+  .b-win--grid th:first-child, .b-win--grid td:first-child { text-align: left; }
+  .b-win--grid tr.sel td { background: color-mix(in srgb, var(--blue) 9%, transparent); }
+  .b-win--trace { left: -4%; top: 44%; width: 54%; transform: translateZ(70px); }
+  .b-win--trace ol { padding: 0.5rem 0.9rem 0.7rem; }
+  .b-win--trace li { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr) auto; gap: 0.55rem; align-items: center; padding: 0.42rem 0; font-size: 0.8rem; border-bottom: 1px solid color-mix(in srgb, var(--win-line) 60%, transparent); }
+  .b-win--trace li:last-child { border-bottom: 0; }
+  .b-win--trace em { width: 1rem; height: 1rem; border-radius: 50%; background: var(--ok); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zm-1.1 8.6L4.6 8.1l1-1 1.3 1.3 3.5-3.5 1 1z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 0 0 8 1.8zm-1.1 8.6L4.6 8.1l1-1 1.3 1.3 3.5-3.5 1 1z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .b-win--trace em.planned { background: transparent; -webkit-mask: none; mask: none; border: 1.5px dashed var(--muted); }
+  .b-win--trace small { font: 700 0.64rem/1 var(--body); padding: 0.22rem 0.45rem; border-radius: 999px; background: color-mix(in srgb, var(--ok) 13%, transparent); color: var(--ok); white-space: nowrap; }
+  .b-win--trace small.planned { background: color-mix(in srgb, var(--muted) 14%, transparent); color: var(--muted); }
+  .b-win--chart { right: -3%; top: 50%; width: 50%; padding: 1rem 1.1rem 1.1rem; transform: translateZ(130px); border-radius: 18px; }
+  .b-win--chart header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.8rem; font: 800 0.86rem/1.2 var(--display); }
+  .b-win--chart .d-bars li { grid-template-columns: 5.4rem minmax(0, 1fr) 1.8rem; font-size: 0.78rem; }
+  .b-win--chart p { margin-top: 0.8rem; font: 800 0.9rem/1.3 var(--display); letter-spacing: -0.02em; }
+  .b__note1 { left: 34%; top: -6%; color: #fff; }
+  .b__note1 svg { margin: 0.1rem 0 0 1rem; }
+  .b__note2 { right: 4%; bottom: -17%; color: #06246e; transform: rotate(-4deg); }
+  [data-theme='dark'] .b__note2 { color: #fff; }
+
+  @media (max-width: 1099px) {
+    .b__band { width: 100%; height: 470px; top: auto; bottom: 0; clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 100%); }
+    .b__stage { min-height: 430px; perspective: 1400px; }
+    .b__tilt { transform: rotateY(-12deg) rotateX(8deg) rotateZ(2deg); }
+    .b-win--grid { width: 96%; left: 2%; }
+    .b-win--grid th:nth-child(3), .b-win--grid td:nth-child(3) { display: none; }
+    .b-win--trace { width: 64%; top: 46%; left: -2%; }
+    .b-win--chart { display: none; }
+  }
+</style>

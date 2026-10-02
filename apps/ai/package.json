@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "datatug.ai \u2014 AI + data + meaning. Static Astro site served by a Cloudflare Worker.",
+  "description": "datatug.ai: AI, data and meaning. Static Astro site served by Cloudflare Workers static assets.",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -14,11 +14,14 @@
     "preview": "astro preview --port 4331",
     "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:e2e": "playwright test",
-    "deploy": "pnpm build && wrangler deploy",
     "og": "node scripts/make-og.mjs",
-    "smoke": "node scripts/post-deploy-smoke.mjs"
+    "smoke": "node scripts/post-deploy-smoke.mjs",
+    "deploy:cf": "astro build && wrangler deploy",
+    "screenshots": "node scripts/screenshots.mjs",
+    "serve:edge": "wrangler dev --port 4331"
   },
   "dependencies": {
+    "@ag-grid-community/locale": "36.2.0",
     "@astrojs/sitemap": "^3.7.4",
     "@datatug/site-kit": "workspace:*",
     "@sneat/astro": "^0.3.1",
@@ -29,8 +32,8 @@
     "@astrojs/check": "^0.9.10",
     "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.63.0",
+    "sharp": "^0.35.3",
     "typescript": "^5.9.3",
-    "wrangler": "^4.146.0",
-    "sharp": "^0.35.3"
+    "wrangler": "^4.146.0"
   }
 }

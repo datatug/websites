@@ -6,3 +6,7 @@ export type { KitStrings } from './strings';
 export { makeI18n, LANG_CATALOG } from './i18n';
 export { getRepoFacts, formatStars, MIN_STARS_SHOWN } from './github';
 export type { RepoFacts } from './github';
+export * from './ask';
+export { HERO_RUN, COUNTRY_ROWS, POPULATION_YEAR, perMillion, byPerMillion, rankOf } from './demo/hero-demo';
+export type { CountryRow } from './demo/hero-demo';
+export { countryName } from './strings';

@@ -1,11 +1,13 @@
 ---
+import '../styles/art.css';
 import SiteLayout from '@datatug/site-kit/layouts/SiteLayout.astro';
+import { kitStrings } from '@datatug/site-kit/strings';
+import { DEFAULT_SCENARIO, askTarget } from '@datatug/site-kit/ask';
 import type { SiteMeta } from '@sneat/astro/config';
 import { i18n } from '../i18n/config';
 import { dict } from '../i18n';
-import { resolveAppUrl, buildDemoUrl } from '../lib/handoff';
+import { APP_URL, DEMO_LIVE, INDEXABLE, PREVIEW_HREF } from '../lib/demo';
 import { repoFacts } from '../lib/repo';
-import { DEFAULT_SCENARIO } from '../mock/scenarios';
 
 interface Props {
   locale: string;
@@ -13,12 +15,14 @@ interface Props {
   description: string;
   siteDescription: string;
   noindex?: boolean;
-  /** Show the persistent "Ask DataTug" bar (home only). */
+  /** No hreflang cluster (404 pages, single-language pages). */
+  localeIndependent?: boolean;
+  /** Show the persistent call-to-action bar (home only). */
   bar?: boolean;
 }
-const { locale, title, description, siteDescription, noindex = false, bar = false } = Astro.props;
-const t = dict(locale);
-const appUrl = resolveAppUrl(import.meta.env.PUBLIC_DATATUG_APP_URL);
+const { locale, title, description, siteDescription, noindex = false, localeIndependent = false, bar = false } = Astro.props;
+const ask = kitStrings(locale).ask;
+const mode = DEMO_LIVE ? ask.live : ask.preview;
 const facts = await repoFacts();
 const meta: SiteMeta = {
   name: 'DataTug',
@@ -26,9 +30,8 @@ const meta: SiteMeta = {
   description: siteDescription,
   gaMeasurementId: null,
   favicon: '/favicon.svg',
-  themeColor: '#f3f3ed',
 };
-const demo = buildDemoUrl(appUrl, DEFAULT_SCENARIO, t.scenarios[DEFAULT_SCENARIO].q);
+const cta = askTarget({ live: DEMO_LIVE, appUrl: APP_URL, scenario: DEFAULT_SCENARIO, question: ask.scenarios[DEFAULT_SCENARIO].q, locale, previewHref: PREVIEW_HREF });
 const jsonld = [
   {
     '@type': 'SoftwareApplication',
@@ -51,13 +54,19 @@ const jsonld = [
   title={title}
   description={description}
   siteDescription={siteDescription}
-  appUrl={appUrl}
+  appUrl={APP_URL}
   stars={facts.stars}
-  noindex={noindex}
+  noindex={noindex || !INDEXABLE}
+  localeIndependent={localeIndependent}
   ogImage={`/og/${locale}.png`}
   jsonld={jsonld}
-  bar={bar ? { href: demo, label: t.hero.composer.cta, hint: t.hero.proof.live } : undefined}
+  bar={bar && cta.href ? { href: cta.href, label: mode.cta, hint: mode.bar } : undefined}
 >
+  <Fragment slot="head">
+    <meta property="og:image:alt" content={dict(locale).og.alt} />
+    <meta name="twitter:image:alt" content={dict(locale).og.alt} />
+    <slot name="head" />
+  </Fragment>
   <slot />
   <Fragment slot="scripts"><slot name="scripts" /></Fragment>
 </SiteLayout>

@@ -51,7 +51,7 @@ if (root) {
   );
 
   select.addEventListener('change', () => {
-    const keep = current().querySelector<HTMLElement>('.mg__node[aria-pressed="true"]')?.dataset.node ?? 'meaning';
+    const keep = current().querySelector<HTMLElement>('.mg__node[aria-pressed="true"]')?.dataset.node ?? 'alias';
     panels.forEach((p) => (p.hidden = p.dataset.panel !== select.value));
     selectNode(current(), keep);
   });

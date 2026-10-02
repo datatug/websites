@@ -1,7 +1,7 @@
 {
   "name": "@datatug/site-kit",
   "version": "0.1.0",
-  "description": "Shared design system for datatug.io and datatug.ai: tokens (light + dark), self-hosted fonts, Astro components, the feature-status registry and the AG Grid theme.",
+  "description": "Shared design system for datatug.io and datatug.ai: tokens (light + navy), self-hosted fonts, Astro components (including the reusable Ask DataTug composer), the feature-status registry and the AG Grid theme.",
   "type": "module",
   "private": true,
   "license": "Apache-2.0",
@@ -15,15 +15,20 @@
     "./grid-theme": "./src/grid/theme.ts",
     "./components/*": "./src/components/*",
     "./layouts/*": "./src/layouts/*",
-    "./styles/*": "./src/styles/*"
+    "./styles/*": "./src/styles/*",
+    "./scripts/*": "./src/scripts/*",
+    "./ask": "./src/ask.ts",
+    "./demo": "./src/demo/hero-demo.ts",
+    "./assets/*": "./src/assets/*"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/caveat": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
     "@fontsource-variable/onest": "^5.3.1",
-    "@fontsource-variable/source-serif-4": "^5.3.0",
     "@sneat/astro": "^0.3.1"
   },
   "peerDependencies": {

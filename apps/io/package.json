@@ -19,5 +19,8 @@
     "@astrojs/starlight": "^0.42.0",
     "astro": "^7.3.2",
     "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "wrangler": "^4.146.0"
   }
 }

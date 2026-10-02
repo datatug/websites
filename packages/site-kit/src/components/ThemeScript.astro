@@ -1,25 +1,34 @@
 ---
 /**
  * No-flash theme bootstrap. Render in <head>, before any stylesheet paints.
- * Order of authority: the visitor's stored choice, then the OS preference, then
- * light (the DEFAULT). Without JS the prefers-color-scheme fallback in tokens.css
- * still gives dark-mode visitors the dark theme.
+ *
+ * Light is the DEFAULT on a first visit whatever the OS prefers (founder brief
+ * section 3: "light default"); dark is applied only when the visitor chose it
+ * with the toggle, which stores the choice. The script also marks the document
+ * as scripted (`html.js`), which is what JS-only controls key their visibility
+ * on, and keeps <meta name="theme-color"> in step with the theme.
  */
+interface Props { themeColors?: { light: string; dark: string } }
+const { themeColors = { light: '#f5fafc', dark: '#06131f' } } = Astro.props;
 ---
 
-<script is:inline>
+<script is:inline define:vars={{ themeColors }}>
   (function () {
+    var root = document.documentElement;
+    root.classList.add('js');
+    var theme = 'light';
     try {
-      var stored = localStorage.getItem('dt-theme');
-      var theme =
-        stored === 'light' || stored === 'dark'
-          ? stored
-          : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-            ? 'dark'
-            : 'light';
-      document.documentElement.setAttribute('data-theme', theme);
+      if (localStorage.getItem('dt-theme') === 'dark') theme = 'dark';
     } catch (e) {
-      /* storage blocked: stay on the CSS default */
+      /* storage blocked: stay on the light default */
     }
+    root.setAttribute('data-theme', theme);
+    window.__dtThemeColor = function (t) {
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', themeColors[t] || themeColors.light);
+    };
+    document.addEventListener('DOMContentLoaded', function () {
+      window.__dtThemeColor(root.getAttribute('data-theme'));
+    });
   })();
 </script>

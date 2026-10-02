@@ -1,0 +1,89 @@
+---
+/**
+ * "One value, followed across three sources": the real data path of the hero
+ * question. Values are the real ones for Ireland (from the recorded demo run);
+ * the Geo.Country meaning stop is target behaviour and carries its status.
+ *
+ * One list, two shapes:
+ *   below 1100px  "the chain": a route line with five stops, ending in the
+ *                 answer, which leads into the cards carousel under it;
+ *   from 1100px   a glowing graph whose lines run on into the three cards
+ *                 beside it (the answer stop is then the cards themselves).
+ * Lines flow continuously; under prefers-reduced-motion and without JavaScript
+ * it is simply the finished diagram. Lives on a navy (.dt-immersive) ground.
+ */
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { COUNTRY_ROWS, perMillion } from '@datatug/site-kit/demo';
+import { dict } from '../i18n';
+import { MEANING_PATH } from '../mock/meaning';
+import { fmt } from '../lib/format';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale);
+const m = t.meaning;
+const c = COUNTRY_ROWS.find((r) => r.iso3 === 'IRL')!;
+const nf1 = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const paths = ['M180 165 L 216 165', 'M384 150 C 405 150, 400 66, 426 66', 'M384 180 C 405 180, 400 264, 426 264', 'M588 66 C 625 66, 610 160, 668 163', 'M588 264 C 625 264, 610 170, 668 167'];
+---
+
+<div class="flow" role="group" aria-label={t.hero.flowLabel}>
+  <svg class="flow__lines" viewBox="0 0 600 330" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="flow-lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="668" y2="0"><stop offset="0" stop-color="#4d93ff"></stop><stop offset="0.6" stop-color="#4fdcff"></stop><stop offset="1" stop-color="#ffb04d"></stop></linearGradient></defs>
+    {paths.map((d, i) => <path id={`flow-p${i}`} d={d}></path>)}
+    {paths.slice(1).map((_, i) => <circle r="4" class="flow__pulse"><animateMotion dur="2.2s" begin={`${i * 0.4}s`} repeatCount="indefinite"><mpath href={`#flow-p${i + 1}`}></mpath></animateMotion></circle>)}
+  </svg>
+  <ol class="flow__nodes">
+    <li class="flow__node flow__node--src"><small>Chinook · {MEANING_PATH.sourceField}</small><b>"{c.country}"</b></li>
+    <li class="flow__node flow__node--meaning"><small>{m.nodes.meaning.kind}</small><b>{MEANING_PATH.meaning}</b><StatusPill feature="meaninggraph-integration" locale={locale} /></li>
+    <li class="flow__node flow__node--iso"><small>{m.nodes.iso.kind}</small><b>{c.iso2} · {c.iso3}</b></li>
+    <li class="flow__node flow__node--wb"><small>{m.nodes.worldbank.kind}</small><b>{fmt(m.populationLine, { pop: nf2.format(c.population / 1e6) })}</b></li>
+    <li class="flow__node flow__node--answer"><small>{t.hero.answerStop.kind}</small><b>{fmt(t.hero.answerStop.value, { value: nf1.format(perMillion(c)) })}</b></li>
+  </ol>
+</div>
+
+<style is:global>
+  .flow { position: relative; }
+  .flow__lines { display: none; }
+  /* the chain: a route line with five stops */
+  .flow__nodes { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 0; }
+  .flow__nodes::before { content: ''; position: absolute; inset-inline-start: 0.5rem; top: 0.7rem; bottom: 1.4rem; width: 2px; background: linear-gradient(180deg, #4d93ff, #4fdcff 70%, #ffb04d); box-shadow: 0 0 10px #4fdcff; }
+  .flow__node { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.7rem; padding: 0 0 1.05rem 1.9rem; padding-inline: 1.9rem 0; min-width: 0; }
+  .flow__node::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.15rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--color-bg); border: 2px solid #4fdcff; box-shadow: 0 0 12px #4fdcff; }
+  .flow__node small { font: 600 0.74rem/1.35 var(--font-sans); color: var(--color-text-muted); }
+  .flow__node > b { font: 600 1rem/1.3 var(--font-mono); overflow-wrap: anywhere; }
+  .flow__node--meaning::before { border-style: dashed; border-color: #ffcf8a; box-shadow: none; }
+  .flow__node--answer { padding-bottom: 0; }
+  .flow__node--answer::before { background: #ffb04d; border-color: #ffb04d; box-shadow: 0 0 14px #ffb04d; }
+  .flow__node--answer > b { color: #ffcf8a; }
+  @media (min-width: 640px) and (max-width: 1099px) {
+    .flow__nodes { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.8rem; }
+    .flow__nodes::before { inset-inline: 3% 3%; top: 0.55rem; bottom: auto; width: auto; height: 2px; background: linear-gradient(90deg, #4d93ff, #4fdcff 70%, #ffb04d); }
+    .flow__node { display: block; padding: 1.7rem 0 0; padding-inline: 0; }
+    .flow__node::before { top: 0; }
+    .flow__node small { display: block; }
+    .flow__node .dt-status { margin-top: 0.35rem; }
+  }
+  /* the graph: nodes float, lines glow and run on into the cards */
+  @media (min-width: 1100px) {
+    .flow { height: 330px; }
+    .flow__lines { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .flow__lines path { fill: none; stroke: url(#flow-lg); stroke-width: 2; stroke-dasharray: 3 5; filter: drop-shadow(0 0 6px #4fdcff); animation: flow-dash 1.4s linear infinite; }
+    .flow__pulse { fill: #fff; filter: drop-shadow(0 0 8px #4fdcff); }
+    .flow__nodes { display: block; position: static; }
+    .flow__nodes::before { display: none; }
+    .flow__node { position: absolute; display: block; transform: translateY(-50%); padding: 0.7rem 0.95rem; border-radius: 14px; background: rgba(10, 30, 82, 0.82); border: 1px solid rgba(120, 170, 255, 0.4); box-shadow: 0 0 34px -8px rgba(61, 134, 255, 0.8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .flow__node::before { display: none; }
+    .flow__node small { display: block; font-size: 0.7rem; }
+    .flow__node > b { display: block; margin-top: 0.15rem; }
+    .flow__node .dt-status { margin-top: 0.4rem; }
+    .flow__node--src { left: 0; top: 50%; width: 30%; }
+    .flow__node--meaning { left: 36%; top: 50%; width: 28%; border-color: #6aa6ff; background: linear-gradient(140deg, rgba(8, 101, 233, 0.85), rgba(10, 30, 82, 0.9)); box-shadow: 0 0 50px -4px #3d86ff; }
+    .flow__node--iso { left: 71%; top: 20%; width: 27%; }
+    .flow__node--wb { left: 71%; top: 80%; width: 27%; }
+    .flow__node--answer { display: none; }
+  }
+  @keyframes flow-dash { to { stroke-dashoffset: -16; } }
+  @media (prefers-reduced-motion: reduce) { .flow__lines path { animation: none; } .flow__pulse { display: none; } }
+</style>

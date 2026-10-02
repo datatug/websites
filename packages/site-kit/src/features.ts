@@ -1,10 +1,13 @@
 /**
  * The single typed source of truth for what DataTug can do today.
  *
- * Both datatug.io and datatug.ai render capability claims through
- * <StatusPill feature="..."/>, which reads this registry. Neither site may
- * hand-write a status, so the two cannot contradict each other. To change a
- * claim, change it here, once.
+ * Every capability claim on a site built with this kit is rendered through
+ * <StatusPill feature="..."/>, which reads this registry, so a page cannot
+ * hand-write a status. datatug.ai uses it today; datatug.io will read the same
+ * registry when it adopts the kit. To change a claim, change it here, once.
+ *
+ * Each status was checked against origin/main of the product repositories
+ * (review of 2026-10-02). Change one only with the same kind of evidence.
  *
  * Statuses (honesty contract):
  *   available       shipped; you can use it today
@@ -37,12 +40,13 @@ export const FEATURES = {
   'mcp-server': f('planned', 'interfaces'),
   // ai + investigation
   'dtql-joins': f('available', 'ai'),
-  'investigation-trace': f('preview', 'ai'),
-  'jev-decisions': f('in-development', 'ai'),
+  'browser-cross-source': f('in-development', 'ai'),
+  'investigation-trace': f('in-development', 'ai'),
+  'jev-decisions': f('planned', 'ai'),
   'data-observations': f('in-development', 'ai'),
   'web-managed-ai': f('in-development', 'ai'),
   // meaning
-  'meaninggraph-integration': f('in-development', 'meaning'),
+  'meaninggraph-integration': f('planned', 'meaning'),
   'meaning-learning-loop': f('exploring', 'meaning'),
   // data
   'ovdb-directory': f('planned', 'data'),
@@ -60,7 +64,7 @@ export const FEATURES = {
   'model-data-controls': f('planned', 'safety'),
   'audit-trail': f('planned', 'safety'),
   // demo
-  'anonymous-web-demo': f('preview', 'demo'),
+  'anonymous-web-demo': f('in-development', 'demo'),
   'clone-demo': f('planned', 'demo'),
 } as const satisfies Record<string, FeatureRecord>;
 

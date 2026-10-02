@@ -2,9 +2,13 @@
 import { DOORS, ECOSYSTEM, GITHUB } from '../ecosystem';
 import { kitStrings } from '../strings';
 import LogoMark from './LogoMark.astro';
+import type { I18n } from '../i18n';
 
-interface Props { site: 'io' | 'ai'; locale?: string; appUrl?: string; homeHref?: string }
-const { site, locale = 'en', appUrl = DOORS.app, homeHref = '/' } = Astro.props;
+interface Props { site: 'io' | 'ai'; locale?: string; appUrl?: string; homeHref?: string; i18n?: I18n }
+const { site, locale = 'en', appUrl = DOORS.app, homeHref = '/', i18n } = Astro.props;
+// Plain links to every language: they work without JavaScript and give crawlers real hreflang anchors.
+const route = i18n ? i18n.routeFromPath(Astro.url.pathname) : '/';
+const langs = i18n && i18n.langs.length > 1 ? i18n.langs : [];
 const k = kitStrings(locale);
 const f = k.footer;
 const year = new Date().getFullYear();
@@ -14,8 +18,8 @@ const year = new Date().getFullYear();
   <div class="dt-container">
     <div class="dt-footer__grid">
       <div class="dt-footer__brand">
-        <a class="dt-brand" href={homeHref} aria-label={k.chrome.brandHome}>
-          <LogoMark size={26} />
+        <a class="dt-brand" href={homeHref}>
+          <LogoMark size={30} />
           <span class="dt-brand__word">DataTug<span class="dt-brand__tld">{site === 'ai' ? '.ai' : '.io'}</span></span>
         </a>
         <p>{f.tagline}</p>
@@ -51,6 +55,11 @@ const year = new Date().getFullYear();
         </ul>
       </nav>
     </div>
+    {langs.length > 0 && (
+      <nav class="dt-footer__langs" aria-label={f.languages}>
+        {langs.map((l) => <a href={i18n!.localeHref(l.code, route)} hreflang={l.tag} lang={l.tag} aria-current={l.code === locale ? 'true' : undefined}>{l.label}</a>)}
+      </nav>
+    )}
     <p class="dt-footer__note">© {year} DataTug. {f.note}</p>
   </div>
 </footer>
@@ -60,13 +69,15 @@ const year = new Date().getFullYear();
   .dt-footer__grid { display: grid; gap: 2.5rem 2rem; grid-template-columns: 1fr; }
   @media (min-width: 640px) { .dt-footer__grid { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 1000px) { .dt-footer__grid { grid-template-columns: 1.3fr 1fr 1.5fr 1fr; } }
-  .dt-footer__brand p { margin: 0.9rem 0 0; font-family: var(--font-display); font-size: 1.15rem; color: var(--color-text); max-width: 16em; line-height: 1.3; }
-  .dt-footer h3 { font: 650 0.85rem/1.2 var(--font-sans); color: var(--color-text); margin: 0 0 0.9rem; letter-spacing: 0.01em; }
+  .dt-footer__brand p { margin: 0.9rem 0 0; font: 800 1.2rem/1.3 var(--font-display); letter-spacing: -0.03em; color: var(--color-text); max-width: 16em; }
+  .dt-footer h3 { font: 700 0.85rem/1.2 var(--font-sans); color: var(--color-text); margin: 0 0 0.9rem; }
   .dt-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
   .dt-footer a { color: var(--color-text-muted); text-decoration: none; }
   .dt-footer a:hover { color: var(--color-accent-strong); text-decoration: underline; }
   .dt-footer .dt-brand a, .dt-footer .dt-brand { color: var(--color-text); }
   .dt-footer__job { color: var(--color-text-faint); font-size: 0.85rem; }
   .dt-footer__job::before { content: '· '; }
-  .dt-footer__note { margin: 3rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--color-border); font-size: 0.85rem; color: var(--color-text-faint); }
+  .dt-footer__langs { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 2.5rem 0 0; font-size: 0.9rem; }
+  .dt-footer__langs a[aria-current] { color: var(--color-text); font-weight: 700; }
+  .dt-footer__note { margin: 1.5rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--color-border); font-size: 0.85rem; color: var(--color-text-faint); }
 </style>

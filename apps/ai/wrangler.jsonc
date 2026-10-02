@@ -2,15 +2,20 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "datatug-ai",
   "compatibility_date": "2026-09-01",
-  "main": "worker.js",
+  // Static assets only: there is no worker script. The build writes the three
+  // edge rules next to the pages (see astro.config.mjs):
+  //   dist/_headers     security headers, caching, noindex until launch
+  //   dist/_redirects   /en/ folds into the canonical root
+  //   dist/<locale>/404.html   so a miss under /ru/ gets the Russian 404 page
+  //
+  // No *.workers.dev address and no preview URLs: the only public address is the
+  // custom domain, which the owner attaches in Cloudflare when datatug.ai launches.
+  // Until then a deploy is reachable from nowhere, by design.
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist",
-    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page",
-    "run_worker_first": true
-  },
-  "observability": { "enabled": true, "head_sampling_rate": 0.1 }
-  // Production routes are attached out-of-band once datatug.ai DNS is ready (apex only; www redirects to apex).
-  // This worker is built but intentionally NOT deployed yet.
+    "not_found_handling": "404-page"
+  }
 }

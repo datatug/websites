@@ -1,4 +1,5 @@
 ---
+/** "Investigate, don't just generate SQL": three lanes on a navy stage, the DataTug lane lit; then what is different, with honest statuses. */
 import Section from '@datatug/site-kit/components/Section.astro';
 import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
@@ -10,67 +11,62 @@ const { locale } = Astro.props;
 const v = dict(locale).investigate;
 ---
 
-<Section id={v.id}>
-  <SectionHead id={v.id} title={v.title} lede={v.lede} />
+<Section id={v.id} immersive class="inv">
+  <div slot="art" class="inv__art" aria-hidden="true"></div>
+  <SectionHead id={v.id} title={v.title} accent={v.accent} lede={v.lede} />
 
   <div class="lanes" role="group" aria-label={v.lanesLabel}>
     {
       v.lanes.map((lane, i) => (
         <div class:list={['lane', i === v.lanes.length - 1 && 'lane--us']}>
           <p class="lane__name">{lane.name}</p>
-          <ol class="lane__flow">
-            {lane.flow.map((n) => <li>{n}</li>)}
-          </ol>
+          <ol class="lane__flow">{lane.flow.map((n) => <li>{n}</li>)}</ol>
         </div>
       ))
     }
   </div>
 
-  <div class="ways">
-    <h3 class="dt-h3">{v.waysTitle}</h3>
-    <ul>{v.ways.map((w) => <li>{w}</li>)}</ul>
-    <p>{v.waysText}</p>
+  <div class="inv__lower">
+    <div class="ways">
+      <h3 class="dt-h3">{v.waysTitle}</h3>
+      <ul>{v.ways.map((w) => <li>{w}</li>)}</ul>
+      <p>{v.waysText}</p>
+    </div>
+    <div>
+      <h3 class="dt-h3 differs__title">{v.differsTitle}</h3>
+      <ul class="differs">
+        {DIFFERS.map((d) => <li class="dt-glass"><h4>{v.differs[d.id].title}</h4><p>{v.differs[d.id].text}</p><StatusPill feature={d.feature} locale={locale} /></li>)}
+      </ul>
+    </div>
   </div>
-
-  <h3 class="dt-h3 differs__title">{v.differsTitle}</h3>
-  <ul class="differs">
-    {
-      DIFFERS.map((d) => (
-        <li>
-          <h4>{v.differs[d.id].title}</h4>
-          <p>{v.differs[d.id].text}</p>
-          <StatusPill feature={d.feature} locale={locale} />
-        </li>
-      ))
-    }
-  </ul>
 </Section>
 
 <style is:global>
-  .lanes { display: grid; gap: 0.9rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
-  .lane { display: grid; gap: 0.6rem 1.5rem; padding: 1rem 1.25rem; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); opacity: 0.82; }
+  .inv { overflow: clip; }
+  .inv__art { position: absolute; inset: 0; background: linear-gradient(180deg, var(--color-bg) 0%, rgba(4, 18, 56, 0.72) 30%, rgba(4, 18, 56, 0.9) 70%, var(--color-bg) 100%), var(--art-night) center 30% / cover no-repeat; opacity: 0.55; }
+  .lanes { display: grid; gap: 0.9rem; margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
+  .lane { display: grid; gap: 0.6rem 1.5rem; padding: 1rem 1.25rem; border: 1px solid var(--color-border); border-radius: var(--radius); background: color-mix(in srgb, var(--color-surface) 55%, transparent); }
   @media (min-width: 900px) { .lane { grid-template-columns: 13rem minmax(0, 1fr); align-items: center; } }
   .lane__name { margin: 0; font: 600 0.92rem/1.3 var(--font-sans); color: var(--color-text-muted); }
   .lane__flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 0; align-items: center; }
-  .lane__flow li { position: relative; padding: 0.42rem 0.85rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); font: 550 0.88rem/1.2 var(--font-sans); background: var(--color-bg); }
-  .lane__flow li + li { margin-left: 1.55rem; }
-  .lane__flow li + li::before { content: ''; position: absolute; left: -1.5rem; top: 50%; width: 1.5rem; height: 1.5px; background: var(--color-border-strong); }
-  .lane__flow li + li::after { content: ''; position: absolute; left: -0.5rem; top: calc(50% - 3px); border: 3.5px solid transparent; border-left: 5px solid var(--color-border-strong); }
-  .lane--us { opacity: 1; border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface)); box-shadow: var(--shadow-sm); }
-  .lane--us .lane__name { color: var(--color-text); }
-  .lane--us .lane__flow li { border-color: color-mix(in srgb, var(--color-accent) 55%, transparent); }
-  .lane--us .lane__flow li + li::before { background: var(--color-accent); }
-  .lane--us .lane__flow li + li::after { border-left-color: var(--color-accent); }
+  .lane__flow li { position: relative; padding: 0.42rem 0.85rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); font: 600 0.88rem/1.2 var(--font-sans); color: var(--color-text-muted); }
+  .lane__flow li + li { margin-inline-start: 1.55rem; }
+  .lane__flow li + li::before { content: ''; position: absolute; inset-inline-start: -1.5rem; top: 50%; width: 1.45rem; height: 1.5px; background: var(--color-border-strong); }
+  .lane--us { padding-block: 1.5rem; border-color: #6aa6ff; background: linear-gradient(120deg, rgba(8, 101, 233, 0.5), rgba(10, 30, 82, 0.75)); box-shadow: 0 0 60px -10px #3d86ff, inset 0 0 0 1px rgba(140, 190, 255, 0.25); }
+  .lane--us .lane__name { color: var(--color-text); font: 800 1.35rem/1.2 var(--font-display); letter-spacing: -0.03em; }
+  .lane--us .lane__flow li { color: var(--color-text); border-color: rgba(140, 200, 255, 0.7); background: rgba(4, 18, 56, 0.55); }
+  .lane--us .lane__flow li + li::before { background: linear-gradient(90deg, #4d93ff, #4fdcff); box-shadow: 0 0 8px #4fdcff; }
+  .lane--us .lane__flow li:last-child { border-color: #ffb04d; color: #ffcf8a; }
 
-  .ways { max-width: 46rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
-  .ways ul { list-style: none; margin: 0.9rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .ways li { padding: 0.3rem 0.8rem; border-radius: var(--radius-pill); background: var(--color-soft); border: 1px solid var(--color-border); font: 550 0.88rem/1.3 var(--font-sans); }
-  .ways p { margin: 0; color: var(--color-text-muted); }
+  .inv__lower { display: grid; gap: clamp(2rem, 4vw, 4rem); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1040px) { .inv__lower { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); } }
+  .ways ul { list-style: none; margin: 1rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .ways li { padding: 0.32rem 0.8rem; border-radius: var(--radius-pill); background: var(--color-soft); border: 1px solid var(--color-border); font: 600 0.88rem/1.3 var(--font-sans); }
+  .ways p { margin: 0; color: var(--color-text-muted); font-size: 0.97rem; }
   .differs__title { margin-bottom: 1rem; }
-  .differs { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
-  @media (min-width: 700px) { .differs { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1100px) { .differs { grid-template-columns: repeat(4, 1fr); } }
-  .differs li { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; padding: 1.1rem 0 0; border-top: 1px solid var(--color-border-strong); }
-  .differs h4 { font: 650 1.02rem/1.3 var(--font-sans); margin: 0; }
-  .differs p { margin: 0; flex: 1; color: var(--color-text-muted); font-size: 0.95rem; }
+  .differs { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 640px) { .differs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .differs li { display: flex; flex-direction: column; gap: 0.45rem; align-items: flex-start; padding: 1.2rem 1.3rem; border-radius: var(--radius); box-shadow: none; }
+  .differs h4 { font: 800 1.08rem/1.3 var(--font-display); letter-spacing: -0.02em; margin: 0; }
+  .differs p { margin: 0; flex: 1; color: var(--color-text-muted); font-size: 0.94rem; }
 </style>

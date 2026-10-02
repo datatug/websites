@@ -1,0 +1,74 @@
+name: Deploy datatug.ai (Cloudflare)
+
+# Deploys the datatug.ai worker (apps/ai/wrangler.jsonc) through the fleet's
+# reusable cf-deploy workflow (sneat-co/cicd).
+#
+# MANUAL ONLY: merging to main does not deploy this site.
+#
+# The site is designed for a working live demo: by default "Ask DataTug" hands
+# the visitor to DataTug.app /demo. Publishing that before the route exists would
+# send every visitor to a dead end, so this workflow REFUSES to deploy the default
+# build unless whoever runs it confirms the route is live. (A status check cannot
+# do it: DataTug.app is a single-page app and answers 200 for any path.) The other
+# honest option is the fallback build, which opens the on-page prototype and says
+# the live demo is in development.
+#
+# The worker has no workers.dev address and no route: a deploy is not publicly
+# reachable until the datatug.ai domain is attached to it in Cloudflare. The build
+# also sends X-Robots-Tag: noindex unless `indexable` is ticked.
+on:
+  workflow_dispatch:
+    inputs:
+      demo_mode:
+        description: 'live = "Ask DataTug" hands off to DataTug.app /demo. fallback = opens the on-page prototype and says the live demo is in development.'
+        type: choice
+        options: [live, fallback]
+        default: live
+        required: true
+      demo_route_confirmed:
+        description: 'I have opened DataTug.app /demo?scenario=countries-music-per-capita and it runs the demo (required for demo_mode = live).'
+        type: boolean
+        default: false
+        required: true
+      indexable:
+        description: 'Launch build: allow search engines to index the site (drops X-Robots-Tag: noindex).'
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-datatug-ai
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: live demo confirmed
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Refuse to publish a hand-off to a demo nobody has confirmed
+        env:
+          DEMO_MODE: ${{ inputs.demo_mode }}
+          CONFIRMED: ${{ inputs.demo_route_confirmed }}
+        run: |
+          if [ "$DEMO_MODE" = "live" ] && [ "$CONFIRMED" != "true" ]; then
+            echo "::error::demo_mode is 'live' but demo_route_confirmed is not ticked. Either confirm that DataTug.app /demo works, or deploy with demo_mode = fallback."
+            exit 1
+          fi
+          echo "Deploying datatug.ai with demo_mode=$DEMO_MODE"
+
+  deploy:
+    needs: guard
+    uses: sneat-co/cicd/.github/workflows/cf-deploy.yml@main
+    with:
+      working-directory: apps/ai
+      build-command: PUBLIC_DEMO_LIVE=${{ inputs.demo_mode == 'live' }} PUBLIC_SITE_INDEXABLE=${{ inputs.indexable }} pnpm build
+      node-version: "24"
+      cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '01c8a86fc1064f063eb5dd9d101d7001' }}
+      # Once the domain is attached, add:
+      # smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.ai
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

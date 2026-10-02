@@ -1,54 +1,88 @@
 #!/usr/bin/env node
-// Generates the social cards (public/og/<locale>.png) from the same palette and
-// copy as the site. Not part of the build: re-run `pnpm og` and commit the PNGs
-// whenever the headline or palette changes.
-import sharp from 'sharp';
-import { mkdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+// Generates the social cards (public/og/<locale>.png): the painted hero, the
+// headline and the real top five, in the site's own fonts.
+//
+// Every word comes from the dictionaries (`og` in src/i18n/locales/*.ts, plus the
+// kit strings for the chart) and every number from the recorded demo run, so the
+// card cannot drift from the page and a new locale gets its card by re-running
+// this. Not part of the build: run `pnpm og` and commit the PNGs whenever the
+// headline, the palette or the hero artwork changes.
+import { chromium } from '@playwright/test';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
+import { LOCALES } from '../locales.mjs';
+import { kitStrings, countryName } from '@datatug/site-kit/strings';
+import { byPerMillion, perMillion } from '@datatug/site-kit/demo';
 
-const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'og');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const out = join(root, 'public', 'og');
 mkdirSync(out, { recursive: true });
 
-const W = 1200, H = 630;
-const cards = {
-  en: { lines: ['Your data has meaning.', 'Let AI understand it.'], sub: ['Investigate connected data with AI', 'that knows what it means.'], unit: 'Sales per million people', cta: 'Ask DataTug →' },
-  ru: { lines: ['У ваших данных есть смысл.', 'Пусть ИИ его поймёт.'], sub: ['Исследуйте связанные данные вместе', 'с ИИ, который понимает их смысл.'], unit: 'Продажи на миллион жителей', cta: 'Спросить DataTug →' },
-};
-// Snapshot of the real demo result (top five): see src/mock/results.ts
-const bars = [['Ireland', 8.318], ['Czech Republic', 8.289], ['Finland', 7.371], ['Canada', 7.298], ['Portugal', 7.149]];
+const kit = createRequire(join(root, '..', '..', 'packages', 'site-kit', 'package.json'));
+const fontCss = (pkg) => pathToFileURL(kit.resolve(`${pkg}/index.css`)).href;
+const dataUri = (file, type) => `data:${type};base64,${readFileSync(file).toString('base64')}`;
+const art = dataUri(join(root, 'public', 'img', 'p-hero-dawn-1920.webp'), 'image/webp');
+const mark = dataUri(join(root, '..', '..', 'packages', 'site-kit', 'src', 'assets', 'datatug-mark.webp'), 'image/webp');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-const svg = (c) => {
-  const max = bars[0][1];
-  const rows = bars
-    .map(([n, v], i) => {
-      const y = 398 + i * 36;
-      const w = Math.round((v / max) * 130);
-      return `<text x="752" y="${y + 15}" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#0e1d30">${n}</text>
-      <rect x="900" y="${y}" width="${w}" height="18" rx="4" fill="#19a883"/>
-      <text x="${900 + w + 10}" y="${y + 15}" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#435468">${v.toFixed(1)}</text>`;
-    })
-    .join('');
-  const grid = Array.from({ length: 22 }, (_, i) => `<line x1="${i * 56}" y1="0" x2="${i * 56}" y2="${H}" stroke="#0e1d30" stroke-opacity=".06"/>`).join('') +
-    Array.from({ length: 12 }, (_, i) => `<line x1="0" y1="${i * 56}" x2="${W}" y2="${i * 56}" stroke="#0e1d30" stroke-opacity=".06"/>`).join('');
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-  <rect width="${W}" height="${H}" fill="#f3f3ed"/>${grid}
-  <g transform="translate(72 70)"><path d="M0 0" />
-    <ellipse cx="14.5" cy="6.4" rx="3.6" ry="1.5" fill="#0a7560" transform="scale(1.5)"/>
-    <path transform="scale(1.5)" d="M10.9 6.4v6.2c0 .83 1.61 1.5 3.6 1.5s3.6-.67 3.6-1.5V6.4c0 .83-1.61 1.5-3.6 1.5s-3.6-.67-3.6-1.5z M7 14.5h14.2l1.6 3.1H7z M3.5 19h25l-3.6 7H7.1z" fill="#0e1d30"/>
-    <text x="64" y="38" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#0e1d30">DataTug<tspan fill="#0a7560">.ai</tspan></text></g>
-  <text x="72" y="215" font-family="Georgia, 'Times New Roman', serif" font-size="62" fill="#0e1d30" letter-spacing="-1.2">${c.lines[0]}</text>
-  <text x="72" y="290" font-family="Georgia, 'Times New Roman', serif" font-size="62" fill="#0e1d30" letter-spacing="-1.2">${c.lines[1]}</text>
-  <text x="72" y="372" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#435468">${c.sub[0]}</text>
-  <text x="72" y="406" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="#435468">${c.sub[1]}</text>
-  <rect x="72" y="470" width="248" height="62" rx="31" fill="#0a7560"/>
-  <text x="196" y="509" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff">${c.cta}</text>
-  <g><rect x="728" y="330" width="400" height="248" rx="18" fill="#fbfbf8" stroke="#bfc5b4"/>
-    <text x="752" y="368" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#0e1d30">${c.unit}</text>${rows}</g>
-</svg>`;
+const top = byPerMillion().slice(0, 5);
+const max = perMillion(top[0]);
+
+const html = async (locale) => {
+  const og = (await import(`../src/i18n/locales/${locale}.ts`))[locale].og;
+  const k = kitStrings(locale);
+  const nf = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8">
+<link rel="stylesheet" href="${fontCss('@fontsource-variable/manrope')}"><link rel="stylesheet" href="${fontCss('@fontsource-variable/onest')}">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: #fff; color: #102047; font-family: 'Onest Variable', sans-serif; position: relative; }
+  .art { position: absolute; right: -40px; top: -20px; width: 1010px; height: 568px; background: url(${art}) center / cover; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%), linear-gradient(180deg, #000 80%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0%, #000 40%), linear-gradient(180deg, #000 80%, transparent 100%); mask-composite: intersect; }
+  .brand { position: absolute; left: 64px; top: 52px; display: flex; align-items: center; gap: 14px; font: 800 32px/1 'Manrope Variable'; letter-spacing: -0.04em; }
+  .brand img { height: 46px; }
+  .brand b { color: #0865e9; }
+  .col { position: absolute; left: 64px; top: 138px; bottom: 36px; width: 690px; display: flex; flex-direction: column; }
+  h1 { font: 800 64px/1.06 'Manrope Variable'; letter-spacing: -0.06em; white-space: nowrap; }
+  h1 span { display: block; background: linear-gradient(96deg, #0865e9, #1a9dff 55%, #19c4ee); -webkit-background-clip: text; color: transparent; padding-bottom: 6px; }
+  p.sub { margin-top: 18px; width: 540px; font-size: 22px; line-height: 1.35; color: #47597c; }
+  .card { margin-top: auto; width: 470px; padding: 18px 24px 16px; border-radius: 20px; background: linear-gradient(150deg, #0b2f86, #06164a); color: #fff; box-shadow: 0 30px 60px -30px rgba(8, 60, 190, 0.8); }
+  .card h2 { font: 800 19px/1.2 'Manrope Variable'; letter-spacing: -0.02em; margin-bottom: 10px; }
+  .row { display: grid; grid-template-columns: 150px 1fr 44px; align-items: center; gap: 12px; font-size: 16px; margin-top: 5px; }
+  .row i { display: block; height: 12px; border-radius: 4px; background: linear-gradient(90deg, #4d93ff, #4fdcff); }
+  .row b { text-align: right; font-weight: 700; }
+</style></head><body>
+  <div class="art"></div>
+  <div class="brand"><img src="${mark}" alt=""><span>DataTug<b>.ai</b></span></div>
+  <div class="col">
+  <h1>${esc(og.lines[0])}<span>${esc(og.lines[1])}</span></h1>
+  <p class="sub">${esc(og.sub)}</p>
+  <div class="card"><h2>${esc(k.ask.answer.title)}</h2>
+    ${top.map((r) => `<div class="row"><span>${esc(countryName(locale, r))}</span><i style="width:${(perMillion(r) / max) * 100}%"></i><b>${nf.format(perMillion(r))}</b></div>`).join('')}
+  </div>
+  </div>
+</body></html>`;
 };
 
-for (const [code, card] of Object.entries(cards)) {
-  await sharp(Buffer.from(svg(card))).png().toFile(join(out, `${code}.png`));
-  console.log('wrote', join(out, `${code}.png`));
+const tmp = mkdtempSync(join(tmpdir(), 'datatug-og-'));
+const browser = await chromium.launch();
+for (const locale of LOCALES) {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+  // A real file, so the page may load the font files next to their stylesheets.
+  const file = join(tmp, `${locale}.html`);
+  writeFileSync(file, await html(locale));
+  await page.goto(pathToFileURL(file).href, { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+  // Long headlines (Russian) shrink to fit their column instead of wrapping.
+  await page.evaluate(() => {
+    const h = document.querySelector('h1');
+    for (let size = 64; size > 40 && h.scrollWidth > h.clientWidth; size -= 1) h.style.fontSize = `${size}px`;
+  });
+  await page.screenshot({ path: join(out, `${locale}.png`), type: 'png' });
+  await page.close();
+  console.log('wrote', join(out, `${locale}.png`));
 }
+await browser.close();
+rmSync(tmp, { recursive: true, force: true });

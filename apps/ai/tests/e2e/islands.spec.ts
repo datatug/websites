@@ -1,135 +1,179 @@
 import { expect, test } from '@playwright/test';
-import { openGrid } from './helpers';
+import { failOnConsoleErrors, openGrid, overflowX } from './helpers';
 
-test.describe('investigation trace', () => {
-  test('a collapsed step expands to show its evidence and collapses again', async ({ page }) => {
-    await page.goto('/');
-    const step = page.locator('.step[data-step="country"]');
-    const head = step.locator('.step__head');
-    await expect(head).toHaveAttribute('aria-expanded', 'false');
-    await expect(step.locator('.step__facts')).toBeHidden();
-    await head.click();
-    await expect(head).toHaveAttribute('aria-expanded', 'true');
-    await expect(step.locator('.step__facts')).toBeVisible();
-    await expect(step.locator('.step__facts')).toContainText('Geo.Country');
-    await expect(step.locator('[data-feature="meaninggraph-integration"]')).toHaveAttribute('data-status', 'in-development');
-    await head.click();
-    await expect(head).toHaveAttribute('aria-expanded', 'false');
+test('trace: every step shows whether it happened in the real run or is target behaviour, without expanding', async ({ page }) => {
+  await page.goto('/');
+  const steps = page.locator('#trace details.step');
+  await expect(steps).toHaveCount(7);
+  for (const s of await steps.all()) {
+    const happened = (await s.getAttribute('data-happened')) === 'true';
+    const tag = s.locator('summary .step__tag');
+    await expect(tag).toBeVisible();
+    await expect(tag).toHaveText(happened ? 'In the real run' : 'Target behaviour');
+    // target behaviour names the feature and its status, and that status is never "Available"
+    if (!happened) await expect(s.locator('summary [data-status]')).not.toHaveAttribute('data-status', 'available');
+  }
+  await expect(page.locator('#trace .trace__real')).toContainText('412');
+  await expect(page.locator('#trace .trace__real')).toContainText('datatug query run sales/chinook-sales-per-capita');
+  await expect(page.locator('#trace .trace__target [data-status]').first()).toHaveAttribute('data-status', 'in-development');
+});
+
+test('trace: expand all, collapse all, and a single step by keyboard', async ({ page }) => {
+  await page.goto('/');
+  const steps = page.locator('#trace details.step');
+  const all = page.locator('[data-trace-all]');
+  await all.click();
+  expect(await steps.evaluateAll((els) => els.every((e) => (e as HTMLDetailsElement).open))).toBe(true);
+  await expect(all).toHaveText('Collapse all');
+  await all.click();
+  expect(await steps.evaluateAll((els) => els.some((e) => (e as HTMLDetailsElement).open))).toBe(false);
+  await steps.nth(5).locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(steps.nth(5).locator('.step__code')).toBeVisible();
+  await expect(steps.nth(5)).toContainText('No model');
+});
+
+test('result: the grid loads, and sorting it reorders the chart', async ({ page }) => {
+  const check = failOnConsoleErrors(page);
+  await page.goto('/');
+  await openGrid(page);
+  const firstBar = page.locator('[data-result-chart] .rbar__name').first();
+  await expect(firstBar).toHaveText('Ireland');
+  await expect(page.locator('[data-result-count]')).toHaveText('24 of 24 countries');
+  await expect(page.locator('.dt-grid')).toHaveAttribute('aria-label', 'Sales and population by country');
+  await page.locator('.dt-grid [role="columnheader"][col-id="sales"]').click();
+  await page.locator('.dt-grid [role="columnheader"][col-id="sales"]').click();
+  await expect(firstBar).toHaveText('USA');
+  // selecting a bar selects its row
+  await page.locator('[data-result-chart] .rbar').first().click();
+  await expect(page.locator('.dt-grid .ag-row-selected')).toContainText('USA');
+  check();
+});
+
+test('result: filtering narrows both the grid and the chart, and says how many rows remain', async ({ page }) => {
+  await page.goto('/');
+  await openGrid(page);
+  await page.locator('.dt-grid .ag-floating-filter input').first().fill('land');
+  await expect(page.locator('[data-result-count]')).toHaveText('4 of 24 countries');
+  const names = await page.locator('[data-result-chart] .rbar__name').allTextContents();
+  expect(names.length).toBeGreaterThan(1);
+  for (const n of names) expect(n.toLowerCase()).toContain('land');
+});
+
+test('result: the grid is ONE tab stop, with a skip link before it', async ({ page }) => {
+  await page.goto('/');
+  await openGrid(page);
+  const skip = page.locator('.dt-skip-island');
+  await skip.focus();
+  await expect(skip).toBeVisible();
+  // Tab from the skip link: into the grid, then out of it again within a few presses (not ~100 cells).
+  let presses = 0;
+  let inGrid = 0;
+  for (; presses < 12; presses++) {
+    await page.keyboard.press('Tab');
+    const where = await page.evaluate(() => (document.activeElement?.closest('[data-result-grid]') ? 'grid' : document.activeElement?.closest('[data-result-chart]') ? 'chart' : 'other'));
+    if (where === 'grid') inGrid++;
+    if (where === 'chart') break;
+  }
+  expect(inGrid, 'tab stops inside the grid').toBeGreaterThanOrEqual(1);
+  expect(inGrid, 'tab stops inside the grid').toBeLessThanOrEqual(6);
+  expect(presses).toBeLessThan(12);
+  // and the skip link really skips it
+  await skip.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#result-after-grid')).toBeFocused();
+});
+
+test('result: if the grid cannot load, the static table stays and nothing is lost', async ({ page }) => {
+  await page.goto('/?grid=fail');
+  await page.locator('[data-result]').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-result]')).toHaveAttribute('data-grid-failed', 'true');
+  const table = page.locator('[data-result-fallback] table');
+  await expect(table).toBeVisible();
+  await expect(table.locator('tbody tr')).toHaveCount(24);
+  await expect(table.locator('tbody tr').first()).toContainText('Ireland');
+  await expect(page.locator('[data-result-loading]')).toBeHidden();
+  await expect(page.locator('[data-result-chart] .rbar')).toHaveCount(10);
+});
+
+test('result: a follow-up observation highlights the rows it is computed from', async ({ page }) => {
+  await page.goto('/');
+  await openGrid(page);
+  const leaders = page.locator('[data-obs-id="leaders"]');
+  await expect(leaders).toHaveAttribute('data-obs-rows', 'IRL,CZE');
+  await leaders.click();
+  await expect(leaders).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.dt-grid .ag-row-selected')).toHaveCount(2);
+  await expect(page.locator('#result-follow')).toContainText('Prototype');
+});
+
+test('Russian: the grid speaks Russian (headers, filter and screen-reader text) and country names are localized', async ({ page }) => {
+  const check = failOnConsoleErrors(page);
+  await page.goto('/ru/');
+  await openGrid(page);
+  await expect(page.locator('.dt-grid .ag-row').first()).toContainText('Ирландия');
+  await expect(page.locator('[data-result-chart] .rbar__name').first()).toHaveText('Ирландия');
+  const gridText = await page.locator('[data-result-grid]').evaluate((g) => {
+    const out: string[] = [];
+    g.querySelectorAll('*').forEach((e) => {
+      for (const a of ['aria-label', 'aria-description', 'placeholder', 'title']) if (e.hasAttribute(a)) out.push(e.getAttribute(a)!);
+      if (e.children.length === 0 && e.textContent?.trim()) out.push(e.textContent.trim());
+    });
+    return out;
   });
+  const english = gridText.filter((t) => /\b(Press|Filter|Sort|Column|Row|Select|Loading|Search|Input|to|the)\b/.test(t) && !/[А-Яа-яЁё]/.test(t));
+  expect(english, 'English left in the Russian grid').toEqual([]);
+  check();
+});
 
-  test('expand all opens every step', async ({ page }) => {
-    await page.goto('/');
+test('without JavaScript: steps and statuses are readable, the result is a real table with a static chart', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await expect(page.locator('#trace details.step summary .step__tag')).toHaveCount(7);
+  await expect(page.locator('#trace details.step summary .step__tag').first()).toBeVisible();
+  await expect(page.locator('[data-trace-all]')).toBeHidden();
+  await expect(page.locator('[data-result-fallback] tbody tr')).toHaveCount(24);
+  await expect(page.locator('[data-result-loading]')).toBeHidden();
+  await expect(page.locator('[data-result-chart] li')).toHaveCount(10);
+  await expect(page.locator('[data-meaning] [data-panel]').first()).toBeVisible();
+  await ctx.close();
+});
+
+test('meaning: follow another value, select a node, read its evidence', async ({ page }) => {
+  await page.goto('/');
+  const root = page.locator('[data-meaning]');
+  await root.scrollIntoViewIfNeeded();
+  await root.locator('[data-meaning-select]').selectOption('USA');
+  const panel = root.locator('[data-panel="USA"]');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('[data-ev="alias"]')).toContainText('matched by hand');
+  await panel.locator('[data-node="meaning"]').click();
+  await expect(panel.locator('[data-node="meaning"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel.locator('[data-ev="meaning"]')).toContainText('concept');
+  await expect(panel.locator('[data-ev="alias"]')).toBeHidden();
+});
+
+test('concept islands respond: confirm what DataTug noticed, pop a Bubble away', async ({ page }) => {
+  await page.goto('/');
+  const learn = page.locator('[data-learn]');
+  await learn.locator('[data-learn-confirm]').click();
+  await expect(learn).toHaveAttribute('data-state', 'confirmed');
+  await expect(learn.locator('[data-learn-reset]')).toBeFocused();
+  const chip = page.locator('[data-bubbles] [data-pop="chart"]');
+  await chip.click();
+  await expect(page.locator('[data-bubble="chart"]')).toBeHidden();
+  await expect(chip).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('expanding everything on a phone does not cause horizontal overflow', async ({ browser }) => {
+  for (const path of ['/', '/ru/']) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    await page.goto(path);
+    await openGrid(page);
     await page.locator('[data-trace-all]').click();
-    await expect(page.locator('.step[data-open="true"]')).toHaveCount(7);
-  });
-
-  test('the true run figures appear in the evidence', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('[data-trace-all]').click();
-    const trace = page.locator('[data-trace]');
-    await expect(trace).toContainText('412');
-    await expect(trace).toContainText('USA, Czech Republic, Netherlands');
-    await expect(trace).toContainText('country_aliases.alias → population_wb.country');
-  });
-});
-
-test.describe('result grid and chart', () => {
-  test('AG Grid renders the 24 country rows with the DataTug theme', async ({ page }) => {
-    await page.goto('/');
-    await openGrid(page);
-    expect(await page.locator('.dt-grid .ag-row').count()).toBeGreaterThan(5);
-    await expect(page.locator('.dt-grid .ag-theme-quartz, .dt-grid .ag-root-wrapper').first()).toBeVisible();
-    await expect(page.locator('[data-result-count]')).toHaveText('24 of 24 countries');
-    // sorted by sales per million, descending: Ireland first
-    await expect(page.locator('.dt-grid .ag-row[row-index="0"]')).toContainText('Ireland');
-  });
-
-  test('sorting and filtering the grid drive the chart; clicking a bar selects the row', async ({ page }) => {
-    await page.goto('/');
-    await openGrid(page);
-    await expect(page.locator('.rbar').first()).toContainText('Ireland');
-    // sort by Sales (the USA has the largest total)
-    await page.locator('.dt-grid .ag-header-cell', { hasText: 'Sales, USD' }).click();
-    await page.locator('.dt-grid .ag-header-cell', { hasText: 'Sales, USD' }).click();
-    await expect(page.locator('.rbar').first()).toContainText('USA');
-    // filter by country text
-    await page.locator('.dt-grid .ag-floating-filter input').first().fill('Fin');
-    await expect(page.locator('[data-result-count]')).toHaveText('1 of 24 countries');
-    await expect(page.locator('.rbar')).toHaveCount(1);
-    await page.locator('.rbar').first().click();
-    await expect(page.locator('.rbar').first()).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.dt-grid .ag-row-selected')).toHaveCount(1);
-  });
-
-  test('the grid follows the theme with no reload', async ({ page }) => {
-    await page.goto('/');
-    await openGrid(page);
-    const bg = () => page.locator('.dt-grid .ag-root-wrapper').evaluate((el) => getComputedStyle(el).backgroundColor);
-    const light = await bg();
-    await page.getByRole('button', { name: 'Switch to dark theme' }).click();
-    await expect.poll(bg).not.toBe(light);
-  });
-});
-
-test.describe('meaning inspector', () => {
-  test('choosing a value swaps the graph; selecting a node shows its evidence', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('#meaning').scrollIntoViewIfNeeded();
-    await page.locator('[data-meaning-select]').selectOption('USA');
-    const panel = page.locator('[data-panel="USA"]');
-    await expect(panel).toBeVisible();
-    await expect(page.locator('[data-panel="IRL"]')).toBeHidden();
-    await panel.locator('[data-node="alias"]').click();
-    await expect(panel.locator('[data-ev="alias"]')).toContainText('matched by hand');
-    await expect(panel.locator('[data-ev="alias"]')).toContainText('United States');
-  });
-});
-
-test.describe('learning card', () => {
-  test('confirming moves the relationship from observed to confirmed', async ({ page }) => {
-    await page.goto('/');
-    const card = page.locator('[data-learn]');
-    await expect(card).toHaveAttribute('data-state', 'observed');
-    await card.getByRole('button', { name: 'Confirm for the team' }).click();
-    await expect(card).toHaveAttribute('data-state', 'confirmed');
-    await expect(card.getByText('Confirmed by you')).toBeVisible();
-  });
-});
-
-test.describe('honest statuses come from one registry', () => {
-  test('pills for the same feature agree everywhere on the page', async ({ page }) => {
-    await page.goto('/');
-    const pairs = await page.locator('[data-feature]').evaluateAll((els) => els.map((e) => [e.getAttribute('data-feature'), e.getAttribute('data-status')]));
-    const byFeature = new Map<string, Set<string>>();
-    for (const [f, s] of pairs as [string, string][]) byFeature.set(f, (byFeature.get(f) ?? new Set()).add(s));
-    for (const [f, s] of byFeature) expect([f, [...s].length]).toEqual([f, 1]);
-    expect([...(byFeature.get('ovdb-directory') ?? [])]).toEqual(['planned']);
-    expect([...(byFeature.get('dtql-joins') ?? [])]).toEqual(['available']);
-    expect([...(byFeature.get('uibubbles-runtime') ?? [])]).toEqual(['planned']);
-  });
-
-  test('the Russian page shows the same statuses', async ({ page }) => {
-    await page.goto('/ru/');
-    expect(await page.locator('[data-feature="ovdb-directory"]').first().getAttribute('data-status')).toBe('planned');
-    await expect(page.locator('[data-feature="ovdb-directory"]').first()).toContainText('В планах');
-  });
-});
-
-test.describe('grounded follow-up', () => {
-  test('observations highlight the rows they are based on and select them on click', async ({ page }) => {
-    await page.goto('/');
-    await openGrid(page);
-    const obs = page.locator('[data-obs-rows="USA"]');
-    await expect(obs).toContainText('largest total (523.06)');
-    await expect(obs).toContainText('1.53 per million');
-    await expect(page.locator('[data-feature="data-observations"]')).toHaveAttribute('data-status', 'in-development');
-    await obs.hover();
-    await expect(page.locator('.dt-grid .dt-row-linked')).toHaveCount(1);
-    await obs.click();
-    await expect(page.locator('.dt-grid .ag-row-selected')).toHaveCount(1);
-    await expect(page.locator('.dt-grid .ag-row-selected')).toContainText('USA');
-    await expect(page.locator('.rbar[aria-pressed="true"]')).toContainText('USA');
-    await page.locator('[data-obs-rows="IRL,CZE"]').click();
-    await expect(page.locator('.dt-grid .ag-row-selected')).toHaveCount(2);
-  });
+    expect(await overflowX(page)).toBeLessThanOrEqual(0);
+    await ctx.close();
+  }
 });
