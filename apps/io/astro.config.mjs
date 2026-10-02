@@ -3,9 +3,11 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 
-// Design-direction previews under /directions/ are noindex. Starlight adds
-// @astrojs/sitemap itself and exposes no filter, so strip those URLs from the
-// generated sitemap files once the build has written them.
+// Review-only pages under /directions/ exist only in PREVIEW_ROUTES=1 builds (a
+// production build has none: src/pages/directions/[slug].astro returns no paths).
+// They are noindex; Starlight adds @astrojs/sitemap itself and exposes no filter,
+// so in a preview build strip those URLs from the generated sitemap files.
+const PREVIEWS = process.env.PREVIEW_ROUTES === '1';
 /** @type {import('astro').AstroIntegration} */
 const hideDirectionsFromSitemap = {
   name: 'hide-directions-from-sitemap',
@@ -80,6 +82,8 @@ export default defineConfig({
       // Starlight serves content from src/content/docs/. We nest under
       // /docs/ so the plain Astro marketing pages own the rest of the site.
     }),
-    hideDirectionsFromSitemap,
+    ...(PREVIEWS ? [hideDirectionsFromSitemap] : []),
   ],
+  // The kit is consumed as source (no build step), so Vite must bundle it.
+  vite: { ssr: { noExternal: ['@datatug/site-kit'] } },
 });

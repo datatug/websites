@@ -1,49 +1,25 @@
 ---
-// "Ask it in plain words": a static composer that hands the question to the
-// live demo on datatug.app.
-//
-// TODO(site-kit): once datatug/datatug-io#23 lands, replace the markup and the
-// inline script below with the shared Ask DataTug composer from
-// packages/site-kit (the one datatug.ai uses), keeping this section's heading,
-// copy and placement. The scenario ids and questions here match that composer.
-const demo = 'https://datatug.app/demo';
-const scenarios = [
-  { id: 'countries-music-per-capita', label: 'Sales per capita', q: 'Which countries buy the most music relative to their population?' },
-  { id: 'jazz-artists', label: 'Jazz listeners', q: 'Which artists are most popular with customers who buy jazz?' },
-  { id: 'customer-artist-path', label: 'How things connect', q: 'How is a customer connected to an artist in this data?' },
-];
-const href = (s: (typeof scenarios)[number]) => `${demo}?scenario=${s.id}&q=${encodeURIComponent(s.q)}`;
+// "Ask it in plain words": the shared Ask DataTug composer from @datatug/site-kit
+// (the one datatug.ai uses in its hero), themed with datatug.io's palette. Its
+// scenario tabs, hand-off URL (`${PUBLIC_DATATUG_APP_URL}/demo?scenario=…&q=…&lang=en`)
+// and no-JavaScript form fallback all come from the kit; this file only supplies
+// the section's heading, copy and placement, and maps the home page's palette
+// onto the composer's --ask-* variables. The answer preview card is left out:
+// this is a section of the page, not its hero, and the demo itself shows the answer.
+import AskComposer from '@datatug/site-kit/components/AskComposer.astro';
+import { APP_URL, DEMO_LIVE, PREVIEW_HREF } from '../../lib/demo';
 ---
 <section class="ask-section" id="ask" aria-labelledby="ask-title">
+  {/* The scenario tabs need JavaScript and stay hidden without it (html:not(.js) .dt-js-only in home-extras.css). */}
+  <script is:inline>document.documentElement.classList.add('js');</script>
   <div class="home-wrap ask-grid">
     <div class="ask-copy">
       <h2 id="ask-title">Ask it in plain words.</h2>
-      <p>Pick a question about the Chinook music store. DataTug plans the query, runs it across sources and shows the evidence behind the answer.</p>
+      <p>Pick a question about the Chinook music store, or write your own. DataTug plans the query, runs it across sources and shows the evidence behind the answer.</p>
       <span class="scribble ask-scribble" aria-hidden="true">Pick a question ↝</span>
     </div>
-    <div class="ask-composer" data-ask>
-      <p class="ask-label">Ask about the Chinook music store</p>
-      <p class="ask-question" data-ask-question aria-live="polite">{scenarios[0].q}</p>
-      {/* Without JavaScript each chip is a plain link straight into its demo scenario. */}
-      <div class="ask-chips">{scenarios.map((s, i) => <a href={href(s)} data-ask-chip data-q={s.q} aria-current={i === 0 ? 'true' : undefined}>{s.label}</a>)}</div>
-      <div class="ask-foot"><small>Opens the demo on datatug.app with this question.</small><a class="home-button primary" data-ask-go href={href(scenarios[0])}>Ask DataTug <span aria-hidden="true">→</span></a></div>
+    <div class="ask-composer">
+      <AskComposer appUrl={APP_URL} live={DEMO_LIVE} previewHref={PREVIEW_HREF} locale="en" id="io-ask" answer={false} />
     </div>
   </div>
 </section>
-<script is:inline>
-  document.querySelectorAll('[data-ask]').forEach(function (root) {
-    var question = root.querySelector('[data-ask-question]');
-    var go = root.querySelector('[data-ask-go]');
-    var chips = root.querySelectorAll('[data-ask-chip]');
-    chips.forEach(function (chip) {
-      chip.addEventListener('click', function (event) {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
-        event.preventDefault();
-        question.textContent = chip.dataset.q;
-        go.href = chip.href;
-        chips.forEach(function (c) { c.removeAttribute('aria-current'); });
-        chip.setAttribute('aria-current', 'true');
-      });
-    });
-  });
-</script>
