@@ -34,10 +34,8 @@ const WHITE = { r: 255, g: 255, b: 255 };
 const jobs = [
   { name: 'tug', src: 'tug.webp', cut: true, box: [210, 140], widths: [110, 150, 210, 300, 420] },
   { name: 'lighthouse', src: 'lighthouse.webp', box: [120, 120], widths: [96, 120, 192, 240] },
-  { name: 'buoy', src: 'buoy.webp', box: [84, 126], widths: [84, 168] },
-  { name: 'containers', src: 'containers.webp', box: [230, 153], widths: [230, 460] },
+  { name: 'logbook', src: 'logbook.webp', box: [240, 160], widths: [240, 480] },
   { name: 'waterline', src: 'waterline.webp', extract: { top: 0.56, height: 0.44 }, cover: true, trim: false, box: [1440, 232], widths: [780, 1440, 2072], quality: 46 },
-  { name: 'horizon', src: 'horizon.webp', cover: true, trim: false, box: [1080, 720], widths: [640, 1080, 1536], quality: 42 },
   ...['connect', 'explore', 'query', 'analyse', 'ai-chat', 'share'].map((slug, i) => ({
     name: 'icon-' + slug, src: 'icons.webp', cell: { col: i % 3, row: Math.floor(i / 3), cols: 3, rows: 2 }, box: [96, 72], widths: [96, 192],
   })),

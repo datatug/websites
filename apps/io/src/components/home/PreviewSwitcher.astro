@@ -1,0 +1,27 @@
+---
+// Review-only control, rendered when the site is built with PREVIEW_ROUTES=1:
+// Before (the frozen previous home) / After (the real home), and on the real
+// home the capability icons, line or painted. Not part of production builds.
+interface Props { current: 'before' | 'after' }
+const { current } = Astro.props;
+---
+<nav class="preview-switcher" aria-label="Review options">
+  <div>
+    <a href="/directions/current/" aria-current={current === 'before' ? 'page' : undefined}>Before</a>
+    <a href="/" aria-current={current === 'after' ? 'page' : undefined}>After</a>
+  </div>
+  {current === 'after' && (
+    <div>
+      <a href="/?icons=line#capabilities" data-icons-option="line">Line icons</a>
+      <a href="/?icons=painted#capabilities" data-icons-option="painted">Painted icons</a>
+    </div>
+  )}
+</nav>
+<script is:inline>
+  (function () {
+    var on = document.documentElement.dataset.icons === 'painted' ? 'painted' : 'line';
+    document.querySelectorAll('[data-icons-option]').forEach(function (a) {
+      if (a.dataset.iconsOption === on) a.setAttribute('aria-current', 'true');
+    });
+  })();
+</script>

@@ -1,0 +1,70 @@
+---
+// Frozen copy of the home page as it was before the waterline hero (origin/main at
+// 504212e). Only built for /directions/current/ when PREVIEW_ROUTES=1, as the
+// "Before" side of the before/after switcher. Delete once the new home has landed.
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import PreviewSwitcher from './PreviewSwitcher.astro';
+import '../../styles/home.css';
+import '../../styles/home-extras.css';
+
+const benefits = ['Connect to anything', 'Join data in seconds', 'Visualise and explore', 'AI-powered insights', 'Open and extensible', 'Cloud or self-host'];
+const integrations = ['SQLite', 'PostgreSQL', 'MySQL', 'SQL Server', 'BigQuery', 'Snowflake', 'Databricks', 'Airtable', 'Google Sheets', 'REST APIs'];
+const integrationIcons = ['sqlite', 'postgresql', 'mysql', null, 'googlebigquery', 'snowflake', 'databricks', 'airtable', 'googlesheets', null];
+const sources = [
+  { name: 'Local', items: ['SQLite', 'PostgreSQL', 'MySQL', 'CSV / Files'] },
+  { name: 'Cloud', items: ['BigQuery', 'Snowflake', 'SQL Server', 'Firestore'] },
+  { name: 'APIs', items: ['REST API', 'GraphQL', 'Airtable', 'Notion'] },
+];
+const features = [
+  { icon: '▤', title: 'Connect', body: 'Databases, files, APIs and cloud services.' },
+  { icon: '⌕', title: 'Explore', body: 'Browse data, view schema and find relationships.' },
+  { icon: '⌘', title: 'Query', body: 'Visual builder or DTQL. Filter, join and aggregate.' },
+  { icon: '▥', title: 'Analyse', body: 'Charts, summaries and outlier detection.' },
+  { icon: '✦', title: 'AI Chat', body: 'Ask questions, get insights and generate queries.' },
+  { icon: '♧', title: 'Share', body: 'Save, tag and collaborate with your team.' },
+];
+const tables = [
+  { name: 'Customer', rows: '214 rows', fields: ['Id', 'Name', 'Email', 'Country'] },
+  { name: 'Invoice', rows: '412 rows', fields: ['Id', 'CustomerId', 'InvoiceDate', 'Total'] },
+  { name: 'InvoiceLine', rows: '2,240 rows', fields: ['Id', 'InvoiceId', 'TrackId', 'UnitPrice'] },
+  { name: 'Country', rows: '21 rows', fields: ['Code', 'Name', 'Region', 'Population'] },
+  { name: 'Track', rows: '3,503 rows', fields: ['Id', 'Name', 'AlbumId', 'GenreId'] },
+  { name: 'Genre', rows: '25 rows', fields: ['Id', 'Name'] },
+];
+const chart = [['USA','100%','320K'],['Canada','69%','189K'],['Brazil','49%','140K'],['Germany','40%','98K'],['France','32%','88K']];
+---
+<MarketingLayout title="DataTug" noindex description="Any data. Your questions. Real answers. Explore, connect and analyse data with visual tools, DTQL and AI assistance.">
+  <section class="home-hero"><div class="home-wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Any data.<br />Your questions.<br /><span>Real answers.</span></h1>
+      <p class="hero-intro">DataTug helps you explore, connect and analyse data from any source using a powerful query language, visual tools and AI assistance.</p>
+      <ul class="benefits">{benefits.map((item) => <li>{item}</li>)}</ul>
+      <div class="home-actions"><a class="home-button primary" href="https://datatug.app">Try DataTug free <span aria-hidden="true">→</span></a><a class="home-button secondary" href="#explore">See how it works <span aria-hidden="true">↗</span></a></div>
+      <p class="hero-fine">No credit card required <span>·</span> Open source friendly <span>·</span> Works on your data</p>
+    </div>
+    <div class="hero-visual">
+      <span class="scribble hero-scribble" aria-hidden="true">Any data.<br />Your journey. ↙</span>
+      <div class="app-window" role="img" aria-label="Illustration of DataTug with data sources, a query editor, results, AI assistant and chart">
+        <div class="app-top"><strong><img src="/datatug-logo.png" alt="" /> DataTug</strong><span class="workspace">▣ &nbsp; My Workspace &nbsp;⌄</span><span class="app-top-tools">◉ &nbsp; ⓘ &nbsp; ◷</span></div>
+        <div class="app-content">
+          <aside class="app-sidebar"><strong>Data Sources</strong><div class="add-source">＋ &nbsp; Connect</div><div class="search-source">⌕ &nbsp; Search sources...</div>{sources.map((group) => <div class="source-group"><b>⌄ &nbsp; {group.name}</b>{group.items.map((item) => <span><i>▣</i>{item}</span>)}</div>)}</aside>
+          <div class="app-center"><div class="app-tabs"><b>Query</b><span>Results</span><span>Chart</span><span>AI Chat</span><span>Schema</span><span class="mock-run">▷ &nbsp; Run</span></div><div class="editor"><div class="numbers">1<br />2<br />3<br />4<br />5<br />6<br />7<br />8<br />9</div><code><span>Top customers by country with total spend</span><br />from <em>Invoices</em> as i<br /><em>join</em> Customer as c on i.CustomerId = c.Id<br /><em>join</em> Country as co on c.Country = co.Name<br /><em>select</em><br />&nbsp;&nbsp; co.Name as Country,<br />&nbsp;&nbsp; count(i.Id) as Invoices,<br />&nbsp;&nbsp; sum(i.Total) as TotalSpend<br /><em>group by</em> co.Name<br /><em>order by</em> TotalSpend desc<br /><em>limit</em> 10</code></div><div class="result-tabs"><b>Table</b><span>Chart</span><span>Summary</span><span>Insights</span></div><table class="results"><thead><tr><th>#</th><th>Country</th><th>Invoices</th><th>Total Spend</th></tr></thead><tbody><tr><td>1</td><td>USA</td><td>1,204</td><td>320,421.18</td></tr><tr><td>2</td><td>Canada</td><td>842</td><td>189,245.32</td></tr><tr><td>3</td><td>Brazil</td><td>658</td><td>140,118.21</td></tr><tr><td>4</td><td>Germany</td><td>512</td><td>98,431.77</td></tr><tr><td>5</td><td>France</td><td>493</td><td>87,612.33</td></tr></tbody></table><div class="result-foot">10 rows in 0.42s <span>↗ Open in new tab</span></div></div>
+          <aside class="app-ai"><strong>✦ AI Assistant</strong><div class="chat-bubble">Show me the top customers by country with total spend</div><p>I found 10 countries. You can also:</p><span>▤ &nbsp; Break down by city</span><span>⌕ &nbsp; Show monthly trend</span><span>♧ &nbsp; Create a chart</span><div class="follow-up">Ask a follow-up... &nbsp; ➤</div><div class="chart-tabs">Bar &nbsp;&nbsp; Pie &nbsp;&nbsp; Map</div>{chart.map(([name,width,total]) => <div class="chart-row"><span>{name}</span><i style={'width:' + width}></i><small>{total}</small></div>)}</aside>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <div class="integrations" aria-label="Data ecosystem"><div class="home-wrap integrations-inner">{integrations.map((item, i) => <span>{integrationIcons[i] ? <img src={'/integrations/' + integrationIcons[i] + '.svg'} alt="" /> : <b class={'integration-icon i-' + i}>{item.slice(0,1)}</b>}{item}</span>)}<span class="and-more">and more...</span></div></div>
+
+  <section class="explore-section" id="explore"><div class="home-wrap explore-grid"><div class="explore-copy"><h2>Explore. Join. Discover.</h2><p>Visual tools, smart suggestions and a powerful query language (DTQL) make it easy to find relationships, join data and uncover insights — even across different systems.</p><a class="home-button secondary" href="/platform">See how it works <span aria-hidden="true">→</span></a><span class="scribble join-scribble" aria-hidden="true">Drag to join<br />or let DataTug<br />suggest it ↝</span></div><div class="schema-diagram" role="img" aria-label="Customer, Invoice and InvoiceLine data tables connected to Country, Track and Genre tables">{tables.map((table, i) => <div class={'schema-card schema-' + i}><strong><span>▤</span> {table.name}</strong><small>{table.rows}</small>{table.fields.map((field) => <div>▫ &nbsp; {field}</div>)}<span class="more-fields">...</span></div>)}</div><div class="explore-aside"><div class="lift-card"><h3><span>💡</span> Let DataTug do the heavy lifting</h3><ul><li>Auto-suggest joins and lookups</li><li>Preview data and relationships</li><li>Switch between table, chart and details</li><li>Get AI-powered insights and next steps</li><li>Save, share and reuse queries</li></ul></div><span class="scribble decision-scribble" aria-hidden="true">From data<br />to decisions. ↶</span></div></div></section>
+
+  <section class="feature-section"><div class="home-wrap feature-grid">{features.map((feature) => <div class="feature"><span class="feature-icon">{feature.icon}</span><h3>{feature.title}</h3><p>{feature.body}</p></div>)}</div></section>
+
+  <section class="builder-section"><div class="home-wrap"><div class="builder-window" role="img" aria-label="Illustration of the DataTug visual query builder with a data explorer, joined Customer and Invoice tables, results and context bag"><div class="builder-col explorer-pane"><strong>▣ &nbsp; Data explorer</strong><div class="pane-search">⌕ &nbsp; Search tables...</div><b>⌄ &nbsp; Chinook (SQLite)</b><span>⌄ &nbsp; Tables</span>{['Album','Artist','Customer','Employee','Genre','Invoice','InvoiceLine','MediaType','Playlist','Track'].map((name) => <span class={name === 'Customer' ? 'selected' : ''}>▤ &nbsp; {name}</span>)}</div><div class="builder-col builder-pane"><strong>▥ &nbsp; Query builder</strong><div class="builder-canvas"><div class="mini-table"><b>▤ &nbsp; Customer</b><small>214 rows</small></div><span class="join-line">⟷</span><div class="mini-table"><b>▤ &nbsp; Invoice</b><small>412 rows</small></div><div class="join-dialog"><b>Join type</b><div>Inner join &nbsp;⌄</div><b>On</b><div>Customer.Id = Invoice.CustomerId</div><small>＋ Add condition</small></div><span class="scribble builder-scribble" aria-hidden="true">Build queries visually... ↘</span></div><div class="builder-options"><span>Columns<br /><b>4 selected</b></span><span>Filter<br /><b>0 conditions</b></span><span>Group by<br /><b>1 column</b></span><span>Sort<br /><b>Total desc</b></span></div><div class="builder-buttons"><span>▷ &nbsp; Preview results</span><b>Run query &nbsp; ↗</b><span>▣ &nbsp; Save</span></div></div><div class="builder-col output-pane"><strong>Results &nbsp;&nbsp; Chart &nbsp;&nbsp; Insights</strong><table class="results"><thead><tr><th>#</th><th>Customer</th><th>Country</th><th>Total</th></tr></thead><tbody><tr><td>1</td><td>Helena Holý</td><td>USA</td><td>312.40</td></tr><tr><td>2</td><td>Luís Gonçalves</td><td>Brazil</td><td>283.10</td></tr><tr><td>3</td><td>François Tremblay</td><td>Canada</td><td>267.55</td></tr><tr><td>4</td><td>Astrid Gruber</td><td>Germany</td><td>245.00</td></tr><tr><td>5</td><td>Daan Peeters</td><td>Netherlands</td><td>231.44</td></tr></tbody></table><small>100 rows (0.42s)</small></div><div class="builder-col context-pane"><strong>♧ &nbsp; Context bag &nbsp;＋</strong>{['Chinook (SQLite)','Customer (filtered)','Last 30 days invoices','High value customers','Join suggestion: Country'].map((item) => <span>▣ &nbsp; {item}</span>)}<span class="scribble context-scribble" aria-hidden="true">Keep what<br />matters ↶</span></div></div></div></section>
+
+  <section class="proof-strip"><div class="home-wrap"><div><strong>10+</strong><span>Data source types to explore</span></div><div><strong>1</strong><span>Portable query language</span></div><div><strong>∞</strong><span>Your use cases</span></div><blockquote>Bring scattered data together and turn questions into a clearer next step.</blockquote></div></section>
+
+  <section class="closing-section"><div class="home-wrap"><h2>Ready to pull more from your data?</h2><p>Join people who explore, analyse and build with DataTug.</p><div class="home-actions"><a class="home-button primary" href="https://datatug.app">Get started free <span aria-hidden="true">→</span></a><a class="home-button secondary" href="/docs">View documentation</a></div><a class="local-install" href="/install/">Prefer local? Install the CLI →</a><div class="project-search"><label for="project-query">Find public DataTug projects <span>Coming soon</span></label><div><input id="project-query" type="search" placeholder="Search public projects" /><button type="button" disabled>Search →</button></div></div></div></section>
+  <PreviewSwitcher current="before" />
+</MarketingLayout>

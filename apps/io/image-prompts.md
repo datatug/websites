@@ -1,7 +1,6 @@
 # Painted illustrations for datatug.io: prompts and method
 
-Every painted piece on the home-page directions (`/directions/io-a`, `io-b`, `io-c`)
-was generated on 2026-10-02 and is recorded here so it can be regenerated or
+Every painted piece on the home page was generated on 2026-10-02 and is recorded here so it can be regenerated or
 extended in the same hand. No file named `image-prompts.md` existed for `apps/ai`
 on `origin/datatug-ai-site` at the time, so there was no wording to align with;
 if one is added there, keep the style paragraph below in step with it.
@@ -16,7 +15,8 @@ No outlines, no text, no logos, no frames. Subjects are isolated on pure white w
 edges that dissolve into the paper, so they sit on the page without a box. The
 reference for all of it is `public/tugboat-coast.png`, which is passed to every run.
 
-datatug.io uses the paint small: a waterline, a vignette, a spot icon. The large
+datatug.io uses the paint small: a waterline with a tug towing the product window,
+a vignette, a spot icon. The large
 tug-towing-a-ship scene is the datatug.ai hero and is not repeated here.
 
 ## Tool, model and command
@@ -47,9 +47,12 @@ dark backgrounds.
 
 ## Prompts (verbatim)
 
+Three more pieces (buoy, containers, horizon wash) were generated for the IO-B and
+IO-C directions that were not chosen; their prompts and files are in commit 13514b0.
+
 ### tug.png
 
-Used for: IO-A tow tug, IO-C horizon tug (cut out to alpha).
+Used for: hero: the tug towing the product window (cut out to alpha).
 
 ```text
 A small harbour tugboat. Paint it in exactly the style of the attached reference image: loose gouache and watercolour brushwork with visible dry-brush strokes, cobalt and navy blues, white foam, tiny vermilion-red accents, bright white paper, no outlines, no text, no logo, no border, no frame. Strict side view: the bow points to the LEFT and the tug is steaming to the left with a white bow wave. Cobalt and navy hull with black tyre fenders, white wheelhouse, a small vermilion-red funnel and a tiny red flag, a towing winch and bitt on the low aft deck at the right end. Only a short patch of painted blue water with white foam directly under the hull. The subject is isolated and centred on a pure white (#FFFFFF) background with generous white margins on all sides; the water patch dissolves into the white with soft dry-brush edges. No horizon, no sky colour, no land, no other boats. Landscape 3:2.
@@ -57,7 +60,7 @@ A small harbour tugboat. Paint it in exactly the style of the attached reference
 
 ### lighthouse.png
 
-Used for: IO-A waterline, IO-B Ask DataTug section.
+Used for: hero: far end of the waterline.
 
 ```text
 A tiny white lighthouse with a navy lantern room and a small white keeper's cottage beside it, standing on a small grassy rock outcrop with a little white surf at its base. Paint it in exactly the style of the attached reference image: loose gouache and watercolour brushwork with visible dry-brush strokes, cobalt and navy blues, white foam, tiny vermilion-red accents, bright white paper, no outlines, no text, no logo, no border, no frame. The subject is isolated and centred on a pure white (#FFFFFF) background with generous white margins on all sides; the rock and surf dissolve into the white with soft dry-brush edges. No horizon, no sky colour, no clouds, no boats. Square 1:1.
@@ -65,40 +68,24 @@ A tiny white lighthouse with a navy lantern room and a small white keeper's cott
 
 ### waterline.png
 
-Used for: IO-A hero divider (lower 44% of the image is used).
+Used for: hero divider (lower 44% of the image is used).
 
 ```text
 A wide strip of open sea seen side-on, for use as a slim page divider. Paint it in exactly the style of the attached reference image: loose gouache and watercolour brushwork with visible dry-brush strokes, cobalt and navy blues, white foam, tiny vermilion-red accents, bright white paper, no outlines, no text, no logo, no border, no frame. The top 55 percent of the image is pure white (#FFFFFF) and completely empty. The lower 45 percent is rolling cobalt and navy waves with white foam crests running from the left edge to the right edge without a gap; the upper edge of the water is an irregular line of wave crests and light spray that dissolves softly into the white. The waves are evenly distributed and similar in size across the whole width so the strip can be cropped anywhere. No boats, no land, no rocks, no sky colour, no clouds, no horizon haze. Landscape, as wide as possible.
 ```
 
-### buoy.png
-
-Used for: IO-B, beside the headline.
-
-```text
-A red and white navigation buoy floating upright, tilted very slightly, with a white seagull perched on top of it. Paint it in exactly the style of the attached reference image: loose gouache and watercolour brushwork with visible dry-brush strokes, cobalt and navy blues, white foam, tiny vermilion-red accents, bright white paper, no outlines, no text, no logo, no border, no frame. Only a small patch of painted cobalt water with a few ripples and a little white foam around the base of the buoy. The subject is isolated and centred on a pure white (#FFFFFF) background with generous white margins on all sides; the water patch dissolves into the white with soft dry-brush edges. No horizon, no sky colour, no land, no boats. Portrait 2:3.
-```
-
-### containers.png
-
-Used for: IO-B, behind the product window.
-
-```text
-A short stack of five shipping containers on the edge of a stone quay: three in the bottom row and two on top, in cobalt blue, navy, pale sky blue and one vermilion orange-red, seen from a low front three-quarter view, with a mooring bollard and a coil of rope beside them. Paint it in exactly the style of the attached reference image: loose gouache and watercolour brushwork with visible dry-brush strokes, cobalt and navy blues, white foam, tiny vermilion-red accents, bright white paper, no outlines, no text, no logo, no border, no frame. The subject is isolated and centred on a pure white (#FFFFFF) background with generous white margins on all sides; the quay edge dissolves into the white with soft dry-brush edges. No cranes, no ships, no water, no sky colour. Landscape 3:2.
-```
-
 ### icons.png
 
-Used for: IO-B capability row (sliced 3x2 into icon-connect, -explore, -query, -analyse, -ai-chat, -share).
+Used for: capability row, shown only with `?icons=painted` until the founder decides (sliced 3x2 into icon-connect, -explore, -query, -analyse, -ai-chat, -share).
 
 ```text
 A sheet of exactly six small spot illustrations arranged in a strict grid of 3 columns by 2 rows. Each illustration is centred in its own cell, all six are a similar visual size, with wide pure white (#FFFFFF) margins between them; none touch or overlap and nothing crosses a cell boundary. Paint it in exactly the style of the attached reference image: loose gouache and watercolour brushwork with visible dry-brush strokes, cobalt and navy blues, white foam, tiny vermilion-red accents, bright white paper, no outlines, no text, no logo, no border, no frame. Top row, left to right: (1) two stacked shipping containers, cobalt blue and vermilion, on a small piece of quay with a mooring bollard; (2) a brass spyglass lying across a partly unrolled nautical chart; (3) a string of four maritime signal flags on a short curved rope. Bottom row, left to right: (4) a brass sextant; (5) a small white lighthouse with a soft pale-yellow beam sweeping to the right; (6) a corked glass bottle with a rolled paper message inside, floating on a small blue wave. Pure white background, no numbers, no labels, no captions, no grid lines. Landscape 3:2.
 ```
 
-### horizon.png
+### logbook.png
 
-Used for: IO-C hero wash.
+Used for: Incidentius section.
 
 ```text
-A calm, airy seascape wash to sit behind a product screenshot. Paint it in exactly the style of the attached reference image: loose gouache and watercolour brushwork with visible dry-brush strokes, cobalt and navy blues, white foam, tiny vermilion-red accents, bright white paper, no outlines, no text, no logo, no border, no frame. Very light and low contrast, mostly white paper. The left 40 percent of the image fades completely to pure white (#FFFFFF). In the upper right, soft billowing cumulus clouds in pale blue watercolour washes. A low horizon at about 78 percent of the height: distant misty blue headlands on the right side, and below it a calm, gently rippled cobalt sea with a few small white crests filling the bottom fifth of the image from the right edge towards the left, fading into white on the left. No boats, no lighthouse, no buildings, no birds. Landscape 3:2.
+An open ship's logbook lying on a dark wooden chart table, with handwritten-looking but illegible ink lines on its pages and a pencil resting in the gutter, and a small brass storm lantern standing beside it with a warm pale-yellow glow. Paint it in exactly the style of the attached reference image: loose gouache and watercolour brushwork with visible dry-brush strokes, cobalt and navy blues, white foam, tiny vermilion-red accents, bright white paper, no outlines, no text, no logo, no border, no frame. The logbook cover and ribbon bookmark are navy with one small vermilion-red accent. The subject is isolated and centred on a pure white (#FFFFFF) background with generous white margins on all sides; the table surface is only a small patch under the book that dissolves into the white with soft dry-brush edges. No readable words, no letters, no numbers. Landscape 3:2.
 ```
