@@ -3,7 +3,7 @@ import test from 'node:test';
 import { en } from '../../src/i18n/locales/en.ts';
 import { ru } from '../../src/i18n/locales/ru.ts';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
-import { DIFFERS, CHANNELS, MODELS, HOMES, SAFETY, JOURNEY } from '../../src/data/structure.ts';
+import { DIFFERS, WAYS, CHANNELS, MODELS, HOMES, SAFETY, JOURNEY } from '../../src/data/structure.ts';
 import { fmt, placeholdersOf } from '../../src/lib/format.ts';
 import { TARGET_TRACE, REAL_RUN, SOURCES_JOINED } from '../../src/mock/investigation.ts';
 import { MEANING_NODES, MEANING_EVIDENCE } from '../../src/mock/meaning.ts';
@@ -89,6 +89,7 @@ test('honesty: the copy claims what is true today', () => {
 test('page skeleton ids are all named in the dictionaries (locales cannot reorder or drop items)', () => {
   for (const d of [en, ru]) {
     for (const x of DIFFERS) assert.ok(d.investigate.differs[x.id], x.id);
+    for (const x of WAYS) assert.ok(d.ways[x.id].title && d.ways[x.id].text, x.id);
     for (const x of CHANNELS) assert.ok(d.interfaces.channels[x.id], x.id);
     for (const x of MODELS) assert.ok(d.interfaces.models[x.id], x.id);
     for (const x of HOMES) assert.ok(d.data.homes[x.id], x.id);
@@ -105,8 +106,27 @@ test('page skeleton ids are all named in the dictionaries (locales cannot reorde
 });
 
 test('every feature referenced by the page skeleton exists in the shared status registry', () => {
-  const ids = [...DIFFERS.map((d) => d.feature), ...CHANNELS.flatMap((c) => c.features), ...MODELS.flatMap((m) => m.features), ...HOMES.map((h) => h.feature), ...SAFETY, ...JOURNEY.map((j) => j.feature), ...TARGET_TRACE.map((t) => t.feature).filter(Boolean)];
+  const ids = [...DIFFERS.map((d) => d.feature), ...WAYS.flatMap((w) => w.features), ...CHANNELS.flatMap((c) => c.features), ...MODELS.flatMap((m) => m.features), ...HOMES.map((h) => h.feature), ...SAFETY, ...JOURNEY.map((j) => j.feature), ...TARGET_TRACE.map((t) => t.feature).filter(Boolean)];
   for (const id of ids) assert.ok(id in FEATURES, `unknown feature ${id}`);
+});
+
+test('three ways: the order is the founder\'s, what is not built says so, no competitor and no Jev as ours', () => {
+  assert.deepEqual(WAYS.map((w) => w.id), ['agent', 'chat', 'build']);
+  // the third way has nothing in the code yet: its features are planned and its copy says it is not built
+  for (const f of WAYS[2].features) assert.equal(FEATURES[f].status, 'planned', f);
+  assert.match(en.ways.build.text, /This is planned, not built yet/);
+  assert.match(ru.ways.build.text, /в планах, пока не сделано/);
+  // MCP apps are findable once, and called what the site calls them (UIBubbles); both are planned
+  assert.equal((en.ways.agent.text.match(/MCP apps/g) ?? []).length, 1);
+  assert.match(en.ways.agent.text, /UIBubbles\) are planned/);
+  assert.match(ru.ways.agent.text, /MCP-приложения[^.]*UIBubbles\) в планах/);
+  assert.match(ru.ways.build.title + ru.ways.agent.title, /ИИ-агента/);
+  assert.match(ru.ways.build.text, /конструкторе запросов/);
+  assert.match(ru.ways.build.text, /исследовании схемы/);
+  for (const d of [en, ru]) assert.doesNotMatch(JSON.stringify(d.ways), /\bJev\b|Cursor|Copilot|ChatGPT|Gemini/);
+  // the commands are the ones that exist today
+  assert.equal(WAYS[1].command, 'datatug chat');
+  assert.match(WAYS[0].command, /^\/plugin marketplace add sneat-co\/ai-marketplace$/);
 });
 
 test('the trace separates what happened from target behaviour, and nothing invented is marked as real', () => {

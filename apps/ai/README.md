@@ -82,7 +82,7 @@ editable and the form submits.
 | `src/i18n/grid-locale*.ts` | AG Grid's own text per locale (AG Grid ships no Russian, so `grid-locale-ru.ts` is ours) |
 | `src/data/structure.ts` | language-neutral page skeleton: items, order, and which registry feature (status) each carries |
 | `src/mock/*` | the data boundary: what is real, what is prototype. See `src/mock/README.md` |
-| `src/components/sections/*` | one component per page section, in the order `HomePage.astro` lists them |
+| `src/components/sections/*` | one component per page section, in the order `HomePage.astro` lists them. `Ways.astro` is "Three ways to use DataTug with AI" (`#three-ways`, after the result, before the meaning section); its three ways, commands and features are `WAYS` in `src/data/structure.ts`, every status on it comes from the registry, and `datatug.io/ai/` links to its anchor |
 | `src/components/Flow.astro`, `Views.astro` | the hero's chain/graph and its three views of the answer (carousel on phones) |
 | `src/scripts/*` | island runtime (trace, AG Grid and chart, meaning inspector, carousel) |
 | `src/styles/art.css`, `public/img/` | section artwork; how it was made is in `image-prompts.md` |
@@ -140,7 +140,7 @@ live demo is on and **In development** when it is off. Nothing else moves.
 
 Whatever the demo does, these stay Planned or In development in **both** modes:
 MeaningGraph integration and the learning loop, Jev decisions, the MCP server, the
-UIBubbles runtime, the OVDB Directory API, Incidentius, the planned safety controls,
+UIBubbles runtime (the MCP app), the AI assistants in the query builder and in schema discovery, the OVDB Directory API, Incidentius, the planned safety controls,
 managed AI in the web app, sign-in to keep an investigation and cloning the demo
 project. The live copy never claims them. Tests (`modes.test.mjs`, the dist tests and
 the e2e suite, in both modes) fail if the registry and the copy tell different

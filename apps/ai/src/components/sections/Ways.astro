@@ -1,0 +1,205 @@
+---
+/**
+ * "Three ways to use DataTug with AI" (founder, 2026-10-02): inside your own agent, the DataTug AI chat, and an AI
+ * assistant where you build. Three cards that read as three distinct surfaces: an agent transcript (terminal), a chat
+ * exchange and a query-builder fragment, each built in HTML and CSS like the other mock surfaces of the page, each with
+ * a small painted spot illustration. Every card says what to do first and carries the registry's status for each thing
+ * it names (the third is planned, so its card describes what is coming and says it is not built; see features.ts).
+ *
+ *   from 1240px  three columns; the cards share their rows (subgrid), so the surfaces line up
+ *   700-1239px   one card per row, the surface beside the words
+ *   narrow       a compact vertical stack, no carousel
+ */
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import UiFrame from '@datatug/site-kit/components/UiFrame.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import ProvenanceBadge from '@datatug/site-kit/components/ProvenanceBadge.astro';
+import SectionArt from '../SectionArt.astro';
+import { kitStrings, countryName } from '@datatug/site-kit/strings';
+import { DEFAULT_SCENARIO } from '@datatug/site-kit/ask';
+import { byPerMillion, perMillion } from '@datatug/site-kit/demo';
+import { dict } from '../../i18n';
+import { WAYS } from '../../data/structure';
+import { REAL_RUN } from '../../mock/investigation';
+import { SESSION } from '../../mock/concepts';
+import { DEMO_LIVE } from '../../lib/demo';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const w = dict(locale).ways;
+const k = kitStrings(locale);
+const question = k.ask.scenarios[DEFAULT_SCENARIO].q;
+const top = byPerMillion().slice(0, 3);
+const max = perMillion(top[0]);
+const AGENT_INSTALL = '/plugin install datatug@sneat-co';
+const FK = 'InvoiceLine.InvoiceId → Invoice.InvoiceId';
+const nf2 = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// the first rows of the recorded result, as the CLI prints them: name, then sales per million people
+const rows = top.map((r) => `${countryName(locale, r).padEnd(16)}${nf2.format(perMillion(r)).padStart(6)}`);
+---
+
+<Section id={w.id} class="tw">
+  <SectionHead id={w.id} title={w.title} accent={w.accent} lede={w.lede} />
+
+  <ol class="tw__grid" aria-label={w.label}>
+    {WAYS.map((way, i) => {
+      const t = w[way.id];
+      return (
+        <li class:list={['way', `way--${way.id}`]} data-way={way.id}>
+          <header class="way__head">
+            <span class="way__num" aria-hidden="true">{i + 1}</span>
+            <h3 class="way__title">{t.title}</h3>
+            <SectionArt name={way.art} class="way__art" sizes="(min-width: 1240px) 136px, 120px" />
+          </header>
+          <p class="way__text">{t.text}</p>
+
+          <div class="way__surface">
+            {way.id === 'agent' && (
+              <UiFrame title={w.agent.surface} badge={w.illustrative} class="wsurf wsurf--term">
+                <div class="wterm">
+                  <p><span class="wterm__ps">›</span> <code>{AGENT_INSTALL}</code></p>
+                  <p class="wterm__ok">✓ {w.agent.installed}</p>
+                  <p><span class="wterm__ps">›</span> {question}</p>
+                  <p class="wterm__dim">{w.agent.running} <code>{REAL_RUN.command}</code></p>
+                  <pre class="wterm__rows">{rows.join('\n')}</pre>
+                  <p class="wterm__ok">✓ {w.agent.done}</p>
+                  <p><span class="wterm__ps">›</span> <span class="wterm__caret" aria-hidden="true"></span></p>
+                </div>
+              </UiFrame>
+            )}
+            {way.id === 'chat' && (
+              <UiFrame title={w.chat.surface} badge={w.illustrative} class="wsurf wsurf--light">
+                <div class="wchat">
+                  <p class="wchat__chip"><span class="wchat__dot"></span>{w.chat.session}: <span class="dt-mono">{SESSION.name}</span></p>
+                  <p class="wchat__msg wchat__msg--user">{question}</p>
+                  <div class="wchat__msg">
+                    <p>{w.chat.answer}</p>
+                    <ul class="wchat__bars">{top.map((r) => <li><span>{countryName(locale, r)}</span><i style={`--w:${(perMillion(r) / max) * 100}%`}></i></li>)}</ul>
+                  </div>
+                  <p class="wchat__both"><code>datatug chat</code><span aria-hidden="true">⇄</span><span class="wchat__app">DataTug.app</span><span class="wchat__both-text">{w.chat.both}</span></p>
+                </div>
+              </UiFrame>
+            )}
+            {way.id === 'build' && (
+              <UiFrame title={w.build.surface} badge={w.concept} class="wsurf wsurf--light">
+                <div class="wbuild">
+                  <p class="wbuild__row"><b>{w.build.from}</b><span class="wbuild__chip dt-mono">Invoice</span></p>
+                  <div class="wbuild__sug">
+                    <p class="wbuild__sug-head"><ProvenanceBadge id="ai" locale={locale} /></p>
+                    <p class="wbuild__sug-what">{w.build.join} <span class="wbuild__chip dt-mono">InvoiceLine</span></p>
+                    <p class="wbuild__fk"><span>{w.build.suggested}</span><code>{FK}</code></p>
+                    <span class="wbuild__btn" aria-hidden="true">{w.build.add}</span>
+                  </div>
+                  <div class="wbuild__about">
+                    <p class="wbuild__about-head">{w.build.explainTitle}: <span class="dt-mono">Invoice</span></p>
+                    <p>{w.build.explain}</p>
+                  </div>
+                  <span class="wbuild__btn wbuild__btn--solid" aria-hidden="true">{w.build.propose}</span>
+                  <p class="wbuild__ask" aria-hidden="true">{w.build.askPlaceholder}</p>
+                </div>
+              </UiFrame>
+            )}
+          </div>
+
+          <p class="way__step"><span class="way__step-label">{way.id === 'build' ? w.untilThen : w.startWith}</span><code class="way__cmd">{way.command.split(' ').map((tok, j) => <><span class="way__tok">{tok}</span>{j < way.command.split(' ').length - 1 ? ' ' : ''}</>)}</code></p>
+
+          <ul class="way__pills" aria-label={w.statusLabel}>
+            {way.features.map((f) => <li><StatusPill feature={f} demoLive={DEMO_LIVE} named locale={locale} /></li>)}
+          </ul>
+        </li>
+      );
+    })}
+  </ol>
+</Section>
+
+<style is:global>
+  .tw__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); counter-reset: way; }
+  .way { position: relative; overflow: clip; min-width: 0; display: grid; gap: 0.9rem; align-content: start; padding: clamp(1.05rem, 0.8rem + 1.2vw, 1.6rem); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 24px; box-shadow: var(--shadow-sm); }
+  .way::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--dt-grad); }
+  .way--build::before { background: repeating-linear-gradient(90deg, var(--color-border-strong) 0 10px, transparent 10px 16px); }
+  .way__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; }
+  .way__num { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--dt-grad); color: #04102b; font: 800 1.02rem/1 var(--font-display); }
+  .way__title { margin: 0; font: 800 clamp(1.18rem, 1rem + 0.5vw, 1.42rem)/1.2 var(--font-display); letter-spacing: -0.025em; overflow-wrap: anywhere; }
+  /* the spot painting: small, beside the title; the shared .s-art rules (multiply on light, a small painting on dark) still apply */
+  .way__head .way__art.s-art { width: clamp(5.6rem, 22vw, 8.5rem); max-width: none; margin: -0.6rem -0.4rem -0.6rem 0; justify-self: end; transform: none; }
+  :root[data-theme='dark'] .way__head .way__art.s-art { transform: none; margin-block: 0; }
+  :root[data-theme='dark'] .way__head .way__art.s-art img { border-radius: 12px; box-shadow: var(--shadow-sm); }
+  .way__text { margin: 0; color: var(--color-text-muted); font-size: 0.97rem; line-height: 1.55; }
+  .way__surface { min-width: 0; display: grid; }
+  .way__step { margin: 0; display: grid; gap: 0.3rem; align-content: start; font-size: 0.82rem; }
+  .way__step-label { font: 700 0.72rem/1.2 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-faint); }
+  .way__cmd { display: block; padding: 0.55rem 0.8rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--dt-code-bg); color: var(--dt-code-fg); font: 500 0.78rem/1.5 var(--font-mono); overflow-wrap: anywhere; }
+  .way__tok { display: inline-block; max-width: 100%; }
+  .way__pills { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; align-content: start; }
+  .way__pills .dt-status { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 0.75rem; width: 100%; font-size: 0.86rem; padding-top: 0.4rem; border-top: 1px solid var(--color-border); }
+  .way__pills li:first-child .dt-status { border-top: 0; padding-top: 0; }
+  .way__pills .dt-status__name { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+
+  /* the three surfaces */
+  .wsurf { height: 100%; display: flex; flex-direction: column; box-shadow: var(--shadow-sm); border-radius: 16px; }
+  .wsurf .dt-frame__body { flex: 1; }
+  .wsurf .dt-frame__bar { padding: 0.5rem 0.8rem; gap: 0.4rem 0.6rem; }
+  .wsurf .dt-frame__title { font-size: 0.78rem; }
+  .wsurf .dt-frame__badge { font-size: 0.66rem; padding: 0.12rem 0.5rem; }
+  /* agent transcript: a terminal, dark in both themes */
+  .wsurf--term { background: var(--dt-term-bg); border-color: var(--dt-term-border); }
+  .wsurf--term .dt-frame__bar { background: var(--dt-term-bar); border-color: var(--dt-term-border); }
+  .wsurf--term .dt-frame__title { color: var(--dt-term-fg); }
+  .wsurf--term .dt-frame__badge { color: var(--dt-term-dim); border-color: var(--dt-term-border); }
+  .wterm { padding: 0.9rem 1rem 1.05rem; display: grid; gap: 0.5rem; font: 400 0.8rem/1.6 var(--font-mono); color: var(--dt-term-fg); }
+  .wterm p { margin: 0; overflow-wrap: anywhere; }
+  .wterm code { font: inherit; color: var(--dt-term-amber); }
+  .wterm .wterm__rows { margin: 0; padding: 0.35rem 0.6rem; border-inline-start: 2px solid var(--dt-term-border); font: inherit; color: var(--dt-term-fg); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .wterm__ps, .wterm__ok { color: var(--dt-term-green); }
+  .wterm__caret { display: inline-block; width: 0.55em; height: 1.05em; vertical-align: text-bottom; background: var(--dt-term-fg); opacity: 0.7; }
+  .wterm { align-content: start; height: 100%; }
+  .wterm__dim { color: var(--dt-term-dim); }
+  /* chat and query builder: light surfaces in BOTH themes (like the answer cards), so the contrast does not depend on the theme */
+  .wsurf--light { --color-surface: #ffffff; --color-bg: #ffffff; --color-bg-2: #f2f8ff; --color-soft: #eef5ff; --color-border: #d8e7fa; --color-border-strong: #b4cdf0; --color-text: #102047; --color-text-muted: #47597c; --color-text-faint: #5d6f93; --color-accent: #0865e9; --color-accent-strong: #084dbd; --color-accent-soft: #e2eeff; --color-ok: #007a4d; --color-sea: #0a7ea8; --dt-prov-ai: #b83a17; --dt-code-bg: #f2f8ff; --dt-code-fg: #102047; color: var(--color-text); }
+  .wchat { padding: 0.9rem 1rem 1rem; display: grid; gap: 0.6rem; font-size: 0.86rem; }
+  .wchat p { margin: 0; }
+  .wchat__chip { justify-self: start; display: inline-flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; padding: 0.2rem 0.65rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); font: 600 0.74rem/1.3 var(--font-sans); }
+  .wchat__dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--color-ok); box-shadow: 0 0 6px var(--color-ok); }
+  .wchat__msg { max-width: 94%; padding: 0.55rem 0.8rem; border-radius: 14px 14px 14px 4px; background: var(--color-soft); display: grid; gap: 0.5rem; }
+  .wchat__msg--user { justify-self: end; background: var(--color-accent); color: #ffffff; border-radius: 14px 14px 4px 14px; }
+  .wchat__bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+  .wchat__bars li { display: grid; grid-template-columns: minmax(4.2rem, 6.2rem) minmax(0, 1fr); gap: 0.5rem; align-items: center; font-size: 0.78rem; }
+  .wchat__bars span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wchat__bars i { display: block; height: 0.6rem; width: var(--w); border-radius: 4px; background: var(--dt-grad); }
+  .wchat__both { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; padding-top: 0.6rem; border-top: 1px solid var(--color-border); font-size: 0.76rem; color: var(--color-text-muted); }
+  .wchat__both code, .wchat__app { padding: 0.1rem 0.45rem; border: 1px solid var(--color-border-strong); border-radius: 6px; font: 600 0.74rem/1.4 var(--font-mono); color: var(--color-text); background: var(--color-bg-2); }
+  .wchat__both-text { flex-basis: 100%; }
+  .wbuild { padding: 0.9rem 1rem 1rem; display: grid; gap: 0.65rem; align-content: start; font-size: 0.86rem; height: 100%; }
+  .wbuild p { margin: 0; }
+  .wbuild__row { display: flex; align-items: center; gap: 0.6rem; }
+  .wbuild__row b { font: 800 0.7rem/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); min-width: 2.6rem; }
+  .wbuild__chip { display: inline-block; padding: 0.12rem 0.55rem; border: 1px solid var(--color-border-strong); border-radius: 6px; background: var(--color-bg-2); font-size: 0.8rem; }
+  .wbuild__sug { display: grid; gap: 0.4rem; padding: 0.65rem 0.8rem 0.75rem; border: 1.5px dashed color-mix(in srgb, var(--dt-prov-ai) 55%, var(--color-border)); border-radius: 12px; background: color-mix(in srgb, var(--dt-prov-ai) 5%, #ffffff); justify-items: start; }
+  .wbuild__sug-what { font-weight: 700; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  .wbuild__fk { display: grid; gap: 0.15rem; font-size: 0.78rem; color: var(--color-text-muted); }
+  .wbuild__fk code { font: 500 0.76rem/1.45 var(--font-mono); color: var(--color-text); overflow-wrap: anywhere; }
+  .wbuild__btn { display: inline-block; padding: 0.22rem 0.8rem; border: 1px solid var(--color-accent); border-radius: var(--radius-pill); color: var(--color-accent-strong); font: 700 0.76rem/1.4 var(--font-sans); }
+  .wbuild__btn--solid { justify-self: start; background: var(--color-accent); color: #ffffff; }
+  .wbuild__about { padding: 0.55rem 0.8rem; border-radius: 12px; background: var(--color-soft); display: grid; gap: 0.15rem; font-size: 0.82rem; }
+  .wbuild__about-head { font-weight: 700; }
+  .wbuild__ask { margin-top: auto; padding: 0.5rem 0.8rem; border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); color: var(--color-text-muted); font-size: 0.82rem; background: #ffffff; }
+
+  /* one card per row, the surface beside the words */
+  @media (min-width: 700px) and (max-width: 1239px) {
+    .way { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: 1.6rem; align-items: start; }
+    .way__head, .way__text, .way__step, .way__pills { grid-column: 1; }
+    .way__surface { grid-column: 2; grid-row: 1 / span 4; align-self: stretch; }
+  }
+  /* three columns that share their rows, so the surfaces line up */
+  @media (min-width: 1240px) {
+    .tw__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: 1.5rem; row-gap: 0; }
+    .way { grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; }
+    .way > * { margin-block-end: 0.95rem; }
+    .way > *:last-child { margin-block-end: 0; }
+    .way__surface { align-content: stretch; }
+  }
+  @media (max-width: 420px) {
+    .way__head .way__art.s-art { width: 5.2rem; }
+  }
+</style>

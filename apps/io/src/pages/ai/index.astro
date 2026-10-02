@@ -2,8 +2,37 @@
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import Section from '../../components/Section.astro';
-import Card from '../../components/Card.astro';
 import Planned from '../../components/Planned.astro';
+import { statusOf, type FeatureId } from '@datatug/site-kit/features';
+import { kitStrings } from '@datatug/site-kit/strings';
+
+// "Three ways to use DataTug with AI": the short version of the section on DataTug.ai (apps/ai, Ways.astro).
+// Every status is the shared registry's (packages/site-kit/src/features.ts), in English; none is typed here.
+const k = kitStrings('en');
+const WAYS_URL = 'https://datatug.ai/#three-ways';
+const ways: { title: string; text: string; first: string; firstLabel: string; features: FeatureId[] }[] = [
+  {
+    title: 'Inside your own agent',
+    text: 'Claude Code, Codex or any coding agent runs DataTug as a tool: the datatug CLI through the skills plugin works today. The MCP server and MCP apps (interactive DataTug views inside the agent\'s chat) are planned.',
+    first: '/plugin marketplace add sneat-co/ai-marketplace',
+    firstLabel: 'Start with',
+    features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'],
+  },
+  {
+    title: 'DataTug AI chat',
+    text: 'Ask about your data in plain words, in the terminal or in the web app. It is one session: start in one place and carry on in the other.',
+    first: 'datatug chat',
+    firstLabel: 'Start with',
+    features: ['cli-chat', 'browser-chat-byok', 'session-handoff'],
+  },
+  {
+    title: 'An assistant where you build',
+    text: 'Suggested joins, a plain explanation of a table and a proposed query, inside the query builder and schema discovery. This is planned, not built yet.',
+    first: 'datatug chat',
+    firstLabel: 'Until then',
+    features: ['query-builder-ai', 'schema-discovery-ai'],
+  },
+];
 ---
 <MarketingLayout title="AI" description="DataTug for AI agents and AI coding assistants — deterministic execution under intelligent intent.">
   <PageHeader
@@ -14,11 +43,25 @@ import Planned from '../../components/Planned.astro';
   <Section title="Why an AI surface, specifically?">
     <p class="lede">LLMs are excellent at choosing what should happen. They are unreliable at producing free-form SQL that runs safely against production data. DataTug closes that gap with a structured command layer the model calls instead.</p>
   </Section>
-  <Section title="Two ways AI uses DataTug">
-    <div class="grid grid-2">
-      <Card href="/ai/skills" title="Skills plugin (AI coding agents)">Install once into Claude Code, Codex, or Cursor and your agent can run DataTug commands as first-class tools.</Card>
-      <Card href="/integrations" title="MCP server / function calling" planned>Wire DataTug into autonomous agent runtimes via MCP, JSON-RPC, or function-calling adapters.</Card>
-    </div>
+  <Section title="Three ways to use DataTug with AI" band>
+    <ol class="ways" id="three-ways" aria-label="Three ways to use DataTug with AI">
+      {ways.map((w, i) => (
+        <li class="way" data-way={i + 1}>
+          <h3><span class="way-num" aria-hidden="true">{i + 1}</span>{w.title}</h3>
+          <p>{w.text}</p>
+          <p class="way-first"><span>{w.firstLabel}</span><code>{w.first}</code></p>
+          <ul class="way-status" aria-label="Status">
+            {w.features.map((f) => (
+              <li>
+                <span class="way-name">{k.features[f]}</span>
+                <span class={`way-chip way-chip--${statusOf(f, false)}`} data-feature={f} data-status={statusOf(f, false)}>{k.status[statusOf(f, false)]}</span>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+    <p class="ways-more"><a href={WAYS_URL}>See the three ways in action on DataTug.ai →</a> · <a href="/ai/skills">Install the skills plugin</a> · <a href="/integrations">Integrations</a></p>
   </Section>
   <Section title="vs SQL assistants and AI chat DB tools">
     <ul style="color:var(--color-fg-muted); max-width:48rem">
@@ -30,3 +73,23 @@ import Planned from '../../components/Planned.astro';
     <p style="margin-top:1rem"><a href="/compare">Full comparison →</a></p>
   </Section>
 </MarketingLayout>
+
+<style>
+  .ways { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .ways { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .way { display: grid; gap: 0.75rem; align-content: start; min-width: 0; padding: 1.25rem 1.35rem; border: 1px solid var(--color-border); border-radius: 0.9rem; background: var(--color-bg-elev); }
+  .way h3 { margin: 0; display: flex; align-items: center; gap: 0.6rem; font-size: 1.08rem; line-height: 1.3; }
+  .way-num { flex: none; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--color-accent); color: #fff; font-size: 0.85rem; font-weight: 700; }
+  .way p { margin: 0; color: var(--color-fg-muted); font-size: 0.92rem; line-height: 1.6; }
+  .way-first { display: grid; gap: 0.3rem; }
+  .way-first span { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-fg-muted); }
+  .way-first code { display: block; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0.5rem; background: var(--color-bg); color: var(--color-fg); font-size: 0.82rem; overflow-wrap: anywhere; }
+  .way-status { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+  .way-status li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; padding-top: 0.4rem; border-top: 1px solid var(--color-border); font-size: 0.86rem; }
+  .way-name { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+  .way-chip { flex: none; padding: 0.1rem 0.6rem; border-radius: 999px; border: 1px solid var(--color-border-2); font-size: 0.72rem; font-weight: 700; white-space: nowrap; color: var(--color-fg); }
+  .way-chip--available { border-color: var(--color-accent); color: var(--color-accent-strong); background: color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-elev)); }
+  .way-chip--planned { border-style: dashed; color: var(--color-fg-muted); }
+  .ways-more { margin: 1.25rem 0 0; font-size: 0.95rem; }
+  .ways-more a { color: var(--color-accent-strong); }
+</style>

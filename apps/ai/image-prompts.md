@@ -120,7 +120,7 @@ Used for: "Some knowledge is data" (`--art-cargo`).
 
 ## Spot illustrations (verbatim)
 
-Small paintings beside section headings (`src/components/SectionArt.astro`): isolated
+Small paintings beside section headings and card titles (`src/components/SectionArt.astro`): isolated
 subjects on white paper with soft brushed edges, each one meaning something for its
 section. They are real `<img>` elements, lazy loaded, 800 and 1280 px wide (33 to 52 kB
 and 69 to 106 kB as AVIF). `p-signals` is the night-palette backdrop of its navy section.
@@ -156,6 +156,24 @@ Used for: "How the pieces fit" (five different boats travelling as one crew: the
 Used for: "One intelligence, many interfaces" (the tug, a lighthouse and another boat exchanging signals: one conversation across places).
 
 > The attached image is the existing DataTug brand illustration: use it as the STYLE reference for the tugboat design and brushwork (painterly gouache and watercolour, the same blue-hulled tugboat with white wheelhouse, red funnel detail and small red flag). Create a NEW original illustration in that painterly style at blue hour, wide 16:9, about 1920x1080. Scene: the small tugboat on calm dark water in the lower right, a string of bright signal flags running up its mast, its wheelhouse windows glowing warm amber, exchanging light signals with a lighthouse on a headland at the far right and with a second small boat further off: three thin beams of light in electric blue and cyan link the tug, the lighthouse and the second boat like a conversation. Composition: all subjects in the RIGHT 45 percent; the LEFT 55 percent and the top are deep navy night sky and water (#0a1a3a to #071230) with soft painted texture as negative space; all edges fade to solid deep navy #071230. Palette: deep navy, cobalt, electric blue, cyan, white, small warm amber lights. No text, lettering, numbers, logos, UI, borders or watermarks; the flags are plain coloured shapes with no symbols.
+
+### `p-way-agent`
+
+Used for: "Three ways to use DataTug with AI", card 1 "Inside your own agent" (the tug lent to another crew: tied alongside a larger survey vessel by a boarding plank). Generated 2026-10-02 with the same tool and settings as above; a first render was too crisp and photographic, so the prompt below adds the looser-brushwork sentence and is the one in use.
+
+> The attached image is the existing DataTug brand illustration: use it as the STYLE reference (loose painterly gouache and watercolour, visible brush strokes, crisp white foam, saturated royal and cobalt blues, white paper showing through, the same small blue-hulled tugboat with white wheelhouse, red funnel detail and small red flag). Create a NEW original spot illustration in exactly that style, landscape 3:2, about 1536x1024. Scene: the small blue-hulled tugboat lies alongside a larger, sleek white survey vessel in calm water, the two tied together by a short mooring rope and a boarding plank, as if the tug has been called aboard to lend its tow hook and winch to the other crew; the tug's red funnel and flag in front, a coral-orange lifebuoy on the survey vessel. Composition: one isolated subject in the middle with generous clean white paper around it; all four edges dissolve into white paper with soft, loose painted edges (a vignette of brush strokes, no hard frame). Palette: royal and cobalt blue, sky blue, teal, white, with one small warm orange or coral accent. No text, lettering, numbers, logos, UI, borders or watermarks; nothing has readable markings. Make the brushwork loose and visibly gouache and watercolour, with clearly visible brush strokes, soft simplified shapes and bold painted edges that fade into the paper like a vignette of strokes, in the same loose manner as the attached illustration; avoid crisp photographic detail.
+
+### `p-way-chat`
+
+Used for: card 2 "DataTug AI chat" (a call from the tug up through a speaking trumpet, answered from the lighthouse by a swinging lantern: one conversation, two places). Generated 2026-10-02, first render kept.
+
+> The attached image is the existing DataTug brand illustration: use it as the STYLE reference (loose painterly gouache and watercolour, visible brush strokes, crisp white foam, saturated royal and cobalt blues, white paper showing through, the same small blue-hulled tugboat with white wheelhouse, red funnel detail and small red flag). Create a NEW original spot illustration in exactly that style, landscape 3:2, about 1536x1024. Scene: a small headland quay in calm water; the small blue-hulled tugboat moored at the foot of a little lighthouse; a sailor on the tug's deck calls up through a brass speaking trumpet and, in the lighthouse gallery window, a keeper leans out and answers with a swinging coral-orange lantern; two quiet curved lines of light and spray suggest the exchange going both ways. Composition: one isolated subject in the middle with generous clean white paper around it; all four edges dissolve into white paper with soft, loose painted edges (a vignette of brush strokes, no hard frame). Palette: royal and cobalt blue, sky blue, teal, white, with one small warm orange or coral accent. No text, lettering, numbers, logos, UI, borders or watermarks; nothing has readable markings.
+
+### `p-way-build`
+
+Used for: card 3 "An assistant where you build" (a chart table with a route being plotted and a small tug on it: help while you lay out a query). Generated 2026-10-02, first render kept.
+
+> The attached image is the existing DataTug brand illustration: use it as the STYLE reference (loose painterly gouache and watercolour, visible brush strokes, crisp white foam, saturated royal and cobalt blues, white paper showing through, the same small blue-hulled tugboat with white wheelhouse, red funnel detail and small red flag). Create a NEW original spot illustration in exactly that style, landscape 3:2, about 1536x1024. Scene: a navigator's chart table seen from a slight angle: an unrolled sea chart with a plotted route drawn in royal blue ink linking three small anchor marks, brass dividers and a pencil resting on it, a small lamp casting a warm coral-orange glow, and a tiny model of the blue-hulled tugboat with white wheelhouse sitting on the route as if being moved along it; no readable chart labels. Composition: one isolated subject in the middle with generous clean white paper around it; all four edges dissolve into white paper with soft, loose painted edges (a vignette of brush strokes, no hard frame). Palette: royal and cobalt blue, sky blue, teal, white, with one small warm orange or coral accent. No text, lettering, numbers, logos, UI, borders or watermarks; nothing has readable markings.
 
 ## Not used: photoreal alternative
 

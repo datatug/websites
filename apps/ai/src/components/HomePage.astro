@@ -1,7 +1,7 @@
 ---
 /**
  * The home page, one component per section. The story: ask, see how the answer
- * is assembled, work with the result; then the ideas behind it (meaning,
+ * is assembled, work with the result, and the three ways to use DataTug with AI; then the ideas behind it (meaning,
  * learning, the lightest mechanism, provenance); then the product (how you
  * investigate, where knowledge lives, the interfaces, Bubbles); then the bigger
  * picture (lifecycle, incidents), control, the ecosystem, honest fit and status.
@@ -12,6 +12,7 @@ import { DEMO_LIVE } from '../lib/demo';
 import Hero from './sections/Hero.astro';
 import Trace from './sections/Trace.astro';
 import Result from './sections/Result.astro';
+import Ways from './sections/Ways.astro';
 import Meaning from './sections/Meaning.astro';
 import Learn from './sections/Learn.astro';
 import Decide from './sections/Decide.astro';
@@ -43,6 +44,7 @@ const mode = DEMO_LIVE ? 'live' : 'preview';
   <Hero locale={locale} />
   <Trace locale={locale} />
   <Result locale={locale} />
+  <Ways locale={locale} />
   <Meaning locale={locale} />
   <Learn locale={locale} />
   <Decide locale={locale} />
