@@ -97,3 +97,36 @@ jobs:
           name: playwright-${{ strategy.job-index }}
           path: apps/ai/test-results
           retention-days: 7
+
+  e2e-io:
+    name: e2e datatug.io (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the page as deployed: the demo on datatug.app described as live (the founder's ruling)
+          - { name: "live demo", live: "true" }
+          # the honest fallback a host gets when it says nothing: the Ask section links to the prototype
+          - { name: "fallback", live: "false" }
+    env:
+      PUBLIC_DEMO_LIVE: ${{ matrix.live }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with: { node-version: "24" }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter datatug-io exec playwright install --with-deps chromium
+      # Playwright builds datatug.io (no preview routes), serves the build with wrangler dev and runs the home page tests:
+      # hero, Ask section hand-off, Incidentius, sources strip, overflow at five widths in light and dark, axe.
+      - name: Playwright
+        run: pnpm --filter datatug-io test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: playwright-io-${{ strategy.job-index }}
+          path: apps/io/test-results
+          retention-days: 7
