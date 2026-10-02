@@ -13,7 +13,7 @@ import Note from '@datatug/site-kit/components/Note.astro';
 import HandText from '@datatug/site-kit/components/HandText.astro';
 import { HERO_RUN, RUN_SECONDS } from '@datatug/site-kit/demo';
 import { dict } from '../../i18n';
-import { APP_URL, DEMO_LIVE, PREVIEW_HREF } from '../../lib/demo';
+import { APP_URL, DEMO_LIVE, PREVIEW_HREF, PROJECT_LIVE } from '../../lib/demo';
 import { SOURCES_JOINED } from '../../mock/investigation';
 import { fmt } from '../../lib/format';
 import { repoFacts } from '../../lib/repo';
@@ -52,7 +52,7 @@ const stats = [
           <span class="hero__note-text"><HandText text={h.noteAsk} /></span>
           <svg class="hero__note-arrow" width="44" height="32" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M40 3C26 5 14 13 7 28M7 28l9-4M7 28L4 18"></path></svg>
         </p>
-        <AskComposer appUrl={APP_URL} live={DEMO_LIVE} previewHref={PREVIEW_HREF} locale={locale} answer={false} />
+        <AskComposer appUrl={APP_URL} live={DEMO_LIVE} projectLive={PROJECT_LIVE} previewHref={PREVIEW_HREF} locale={locale} answer={false} />
       </div>
       <ul class="hero__proof">
         <li>{h.proof.openSource} · {licence}</li>

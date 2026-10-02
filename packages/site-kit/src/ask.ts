@@ -7,11 +7,20 @@
  *
  *   live     the call to action navigates to
  *            ${appUrl}/demo?scenario=<id>&q=<encoded question>&lang=<locale>
+ *            (or, once PUBLIC_DEMO_PROJECT_LIVE is set, to the project chat: see below)
  *   preview  (PUBLIC_DEMO_LIVE=false) the fallback while the /demo route does not
  *            exist: the call to action says so and opens a clearly labelled prototype of the investigation
  *            on the page itself (`previewHref`, an in-page anchor).
  *
- * THE HAND-OFF CONTRACT with the /demo route on DataTug.app:
+ * A second, independent build variable moves the live hand-off to the demo project's chat:
+ *
+ *   PUBLIC_DEMO_PROJECT_LIVE  ("true" or "1"; unset by default, and only a deploy workflow sets it)
+ *            ${appUrl}/project/github.com/datatug/chinook-demo/chat?msg=<encoded question>&lang=<locale>
+ *            No `scenario`: the question is the only field (design: demo-as-github-project.md, 3.1-3.2, 7.1-7.2).
+ *            Unset, every built page is byte-for-byte what it was before this variable existed:
+ *            the `/demo` address, the textarea named `q`, the same client script.
+ *
+ * THE HAND-OFF CONTRACT with the /demo route on DataTug.app (the default while the variable is unset):
  *
  *   q         the question, always present and non-empty
  *   lang      the page's locale (en, ru)
@@ -90,4 +99,43 @@ export function askTarget(o: { live: boolean; appUrl: string; scenario: string; 
 export function scenarioOf(question: string, questions: Record<string, string>): string {
   const q = question.trim();
   return Object.entries(questions).find(([, text]) => text === q)?.[0] ?? CUSTOM_SCENARIO;
+}
+
+/** The demo project on GitHub, as it appears after `datatug.app/project/` (one constant for both apps). */
+export const DEMO_PROJECT = 'github.com/datatug/chinook-demo';
+
+/** The path of the demo project's chat on the app. */
+export const DEMO_PROJECT_CHAT_PATH = `/project/${DEMO_PROJECT}/chat`;
+
+/**
+ * PUBLIC_DEMO_PROJECT_LIVE: on only for "true" or "1" (unset, blank and anything else are off), so the
+ * default build is the one that has always shipped. Same rule as `resolveFlag`; the client script
+ * (scripts/ask-composer.ts) repeats it inline as a compile-time constant so an off build ships no new code.
+ */
+export const resolveProjectLive = resolveFlag;
+
+/**
+ * The project-chat hand-off: `${appUrl}/project/github.com/datatug/chinook-demo/chat?msg=<question>&lang=<locale>`.
+ * Only `msg` and `lang`: a plain GET of the no-JavaScript form (textarea `msg`, hidden `lang`) produces the same
+ * address as this function.
+ */
+export function buildAskUrl(appUrl: string, question: string, locale?: string): string {
+  const base = appUrl.replace(/\/+$/, '');
+  const lang = locale ? `&lang=${encodeURIComponent(locale)}` : '';
+  return `${base}${DEMO_PROJECT_CHAT_PATH}?msg=${encodeURIComponent(question.trim())}${lang}`;
+}
+
+/** The project-chat counterpart of the live branch of `askTarget`: nothing to ask, no address. */
+export function projectAskTarget(o: { appUrl: string; question: string; locale?: string }): AskTarget {
+  if (!o.question.trim()) return { href: null, external: true };
+  return { href: buildAskUrl(o.appUrl, o.question, o.locale), external: true };
+}
+
+/**
+ * What the server-rendered pages call: `askTarget` while `projectLive` is off (the default; identical to
+ * before), the project chat when it is on. The preview mode ignores `projectLive`: it hands nothing off.
+ */
+export function handoffTarget(o: Parameters<typeof askTarget>[0] & { projectLive?: boolean }): AskTarget {
+  if (o.live && o.projectLive) return projectAskTarget(o);
+  return askTarget(o);
 }

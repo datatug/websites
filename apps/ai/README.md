@@ -34,6 +34,7 @@ All optional; copy `.env.example` to `.env` for local values.
 | variable | default | effect |
 | -------- | ------- | ------ |
 | `PUBLIC_DEMO_LIVE` | **on** | **On (default):** the page describes the world in which the demo at DataTug.app is live (see [The two modes](#the-two-modes)): "Ask DataTug" hands off to it, and the demo and what it delivers are Available everywhere. **`false`:** the fallback while DataTug.app has no `/demo` route: every call to action opens the labelled prototype on the page (`#trace`) and every label and sentence says the live demo is in development. This is the app's own default (`resolveDemoLive(env, true)`); a host that uses the kit's composer and sets nothing gets the honest fallback. |
+| `PUBLIC_DEMO_PROJECT_LIVE` | **off** (unset) | `true` or `1`: the live hand-off goes to the demo project's chat, `${PUBLIC_DATATUG_APP_URL}/project/github.com/datatug/chinook-demo/chat?msg=<encoded question>&lang=<locale>` (no `scenario`; the no-JavaScript form's textarea is `msg`). **Unset: the built pages are byte-for-byte what they were before this variable existed** (the `/demo` address below); CI proves it (`handoff-unset`). Only a deploy workflow sets it, after the app's demo is on in production. |
 | `PUBLIC_DATATUG_APP_URL` | `https://datatug.app` | where the hand-off goes (`http://localhost:4200` for a local web UI) |
 | `PUBLIC_SITE_INDEXABLE` | off | **Off:** `X-Robots-Tag: noindex` on every response and a robots meta tag. Set `true` in the launch build. |
 | `PREVIEW_ROUTES` | off | `1` also builds the component example `/kit/ask-io/` (the composer themed with datatug.io's tokens). Never in production; CI builds it once to run the test that guards the reuse. |
@@ -44,6 +45,8 @@ All optional; copy `.env.example` to `.env` for local values.
 ```
 ${PUBLIC_DATATUG_APP_URL}/demo?scenario=<id>&q=<encoded question>&lang=<locale>
 ```
+
+(With `PUBLIC_DEMO_PROJECT_LIVE` set, the address is the project chat above instead and none of what follows applies: the question is `msg`, there is no scenario to infer.)
 
 The contract with the `/demo` route (also written in `packages/site-kit/src/ask.ts`,
 which is where `buildDemoUrl`, `askTarget` and `scenarioOf` live):

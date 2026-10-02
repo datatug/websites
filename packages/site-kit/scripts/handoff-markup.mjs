@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+/**
+ * The hand-off markup of the built pages, and the proof that a build WITHOUT
+ * PUBLIC_DEMO_PROJECT_LIVE still carries exactly the hand-off that was live before the
+ * variable existed (the `/demo?scenario=…&q=…&lang=…` address, the textarea `q`).
+ *
+ *   node packages/site-kit/scripts/handoff-markup.mjs check [--mode unset|project]
+ *       compares the built pages of apps/io and apps/ai (dist/) with the recorded markup in
+ *       packages/site-kit/test/fixtures/handoff-unset/ and exits 1 on any difference.
+ *       `--mode project` instead asserts the project-chat shape (no recording: the new address).
+ *   node packages/site-kit/scripts/handoff-markup.mjs record
+ *       writes the recording from the current dist/ directories. Run it on a build of the
+ *       commit you are recording (for the first recording: `origin/main` as it was before
+ *       the variable) and review the diff of the fixtures: a change there is a change a
+ *       visitor can see.
+ *
+ * "Hand-off markup" is every start tag that takes part in the hand-off (the composer's form,
+ * question field, language field and button, the call-to-action links) and the URL template
+ * of the composer script. Anything that is not the hand-off is out of scope here; the whole
+ * built output was compared byte for byte when the variable was introduced (the PR
+ * description of that change has the command).
+ */
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../../../', import.meta.url));
+const fixtureDir = `${root}packages/site-kit/test/fixtures/handoff-unset/`;
+
+/** The built pages that carry a hand-off. */
+export const PAGES = [
+  { name: 'io', file: 'apps/io/dist/index.html' },
+  { name: 'ai-en', file: 'apps/ai/dist/index.html' },
+  { name: 'ai-ru', file: 'apps/ai/dist/ru/index.html' },
+];
+
+/** A start tag that takes part in the hand-off. */
+const HANDOFF_TAG = /data-ask(?:-form|-input|-cta)?[\s>=]|data-start-cta|data-bar-cta|\/demo[?"]|\/project\/|name="(?:q|msg|lang)"/;
+
+/**
+ * One line per hand-off start tag (whitespace collapsed), then one per URL template literal in
+ * the inline scripts (the minifier's variable names are replaced: they change with unrelated code).
+ */
+export function extractHandoff(html) {
+  const lines = [];
+  for (const m of html.matchAll(/<(?!script\b)[a-z][^>]*>/gi)) if (HANDOFF_TAG.test(m[0])) lines.push(`tag: ${m[0].replace(/\s+/g, ' ')}`);
+  for (const m of html.matchAll(/`\$\{[\w$]+\}\/(?:demo\?scenario=|project\/)[^`]*`/g)) lines.push(`script: ${m[0].replace(/\$\{[^}]*\}/g, '${…}')}`);
+  return `${lines.join('\n')}\n`;
+}
+
+const fixture = (name) => `${fixtureDir}${name}.txt`;
+const built = (p) => readFileSync(`${root}${p}`, 'utf8');
+
+function check(mode) {
+  const problems = [];
+  for (const { name, file } of PAGES) {
+    const html = built(file);
+    const now = extractHandoff(html);
+    if (mode === 'project') {
+      if (!/<form[^>]*action="[^"]*\/project\/github\.com\/datatug\/chinook-demo\/chat"/.test(now)) problems.push(`${name}: the form does not go to the project chat`);
+      if (!/<textarea[^>]*name="msg"/.test(now)) problems.push(`${name}: the question field is not named msg`);
+      const tags = now.split('\n').filter((l) => l.startsWith('tag:')).join('\n');
+      if (/\/demo[?"]|scenario=|name="q"/.test(tags)) problems.push(`${name}: the old /demo hand-off is still in the markup:\n${tags}`);
+      if (name !== 'io' && !/^tag: <a (?=[^>]*data-start-cta)(?=[^>]*\/chat\?msg=)/m.test(tags)) problems.push(`${name}: the closing call to action does not go to the project chat`);
+      if (!/^script: `\$\{…\}\/project\/github\.com\/datatug\/chinook-demo\/chat\?msg=\$\{…\}\$\{…\}`$/m.test(now)) problems.push(`${name}: the composer script has no project-chat builder`);
+      continue;
+    }
+    if (/chinook-demo|data-project-live/.test(html)) problems.push(`${name}: the page mentions the project chat although PUBLIC_DEMO_PROJECT_LIVE is unset`);
+    const recorded = readFileSync(fixture(name), 'utf8');
+    if (now !== recorded) {
+      const a = recorded.split('\n');
+      const b = now.split('\n');
+      const diff = [...a.filter((l) => !b.includes(l)).map((l) => `- ${l}`), ...b.filter((l) => !a.includes(l)).map((l) => `+ ${l}`)];
+      problems.push(`${name}: the hand-off markup differs from the recorded one\n${diff.join('\n')}`);
+    }
+  }
+  if (problems.length) {
+    console.error(`FAIL\n${problems.join('\n')}`);
+    process.exit(1);
+  }
+  console.log(mode === 'project' ? 'the built pages hand off to the project chat' : `the unset build's hand-off markup equals the recorded one (${PAGES.map((p) => p.name).join(', ')})`);
+}
+
+function record() {
+  mkdirSync(fixtureDir, { recursive: true });
+  for (const { name, file } of PAGES) {
+    const out = extractHandoff(built(file));
+    writeFileSync(fixture(name), out);
+    console.log(`recorded ${name}: ${out.split('\n').length - 1} lines`);
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [cmd, ...rest] = process.argv.slice(2);
+  const mode = rest.includes('--mode') ? rest[rest.indexOf('--mode') + 1] : 'unset';
+  if (cmd === 'check' && ['unset', 'project'].includes(mode)) check(mode);
+  else if (cmd === 'record') record();
+  else {
+    console.error('usage: handoff-markup.mjs check [--mode unset|project] | record');
+    process.exit(2);
+  }
+}

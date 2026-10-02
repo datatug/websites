@@ -7,7 +7,7 @@
  * section on datatug.io will do. Not linked, not indexed, not in the sitemap.
  */
 import AskComposer from '@datatug/site-kit/components/AskComposer.astro';
-import { APP_URL, DEMO_LIVE } from '../lib/demo';
+import { APP_URL, DEMO_LIVE, PROJECT_LIVE } from '../lib/demo';
 ---
 
 <!doctype html>
@@ -24,7 +24,7 @@ import { APP_URL, DEMO_LIVE } from '../lib/demo';
       <h1>Ask your data a question</h1>
       <p>Component example: the site-kit composer themed with datatug.io's tokens only.</p>
       <div class="io-demo__ask" id="io-demo">
-        <AskComposer appUrl={APP_URL} live={DEMO_LIVE} previewHref="https://datatug.ai/#trace" locale="en" id="io-ask" />
+        <AskComposer appUrl={APP_URL} live={DEMO_LIVE} projectLive={PROJECT_LIVE} previewHref="https://datatug.ai/#trace" locale="en" id="io-ask" />
       </div>
     </main>
   </body>

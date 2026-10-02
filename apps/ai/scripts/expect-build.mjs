@@ -4,7 +4,10 @@
  * each configuration and says which one it believes it built, so a leg that was
  * mislabelled (or a variable that did not reach the build) cannot pass quietly.
  *
- *   node scripts/expect-build.mjs <live|fallback> <indexable|noindex>
+ *   node scripts/expect-build.mjs <live|fallback> <indexable|noindex> [demo|project]
+ *
+ * The optional third argument names the hand-off address of a live build: `demo` (the default: `/demo?scenario=…`,
+ * what an unset PUBLIC_DEMO_PROJECT_LIVE builds) or `project` (the demo project's chat).
  *
  * The mode is read from the BUILD OUTPUT: the <meta name="datatug:demo"> tag and the
  * robots meta tag of every locale's home page, and the edge headers file.
@@ -13,9 +16,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { LOCALES, DEFAULT_LOCALE } from '../locales.mjs';
 
-const [wantMode, wantIndex] = process.argv.slice(2);
-if (!['live', 'fallback'].includes(wantMode) || !['indexable', 'noindex'].includes(wantIndex)) {
-  console.error('usage: expect-build.mjs <live|fallback> <indexable|noindex>');
+const [wantMode, wantIndex, wantHandoff = 'demo'] = process.argv.slice(2);
+if (!['live', 'fallback'].includes(wantMode) || !['indexable', 'noindex'].includes(wantIndex) || !['demo', 'project'].includes(wantHandoff)) {
+  console.error('usage: expect-build.mjs <live|fallback> <indexable|noindex> [demo|project]');
   process.exit(2);
 }
 const dist = (p) => fileURLToPath(new URL(`../dist/${p}`, import.meta.url));
@@ -24,6 +27,10 @@ for (const l of LOCALES) {
   const html = readFileSync(dist(l === DEFAULT_LOCALE ? 'index.html' : `${l}/index.html`), 'utf8');
   const mode = html.match(/<meta name="datatug:demo" content="(live|fallback)"/)?.[1];
   if (mode !== wantMode) problems.push(`${l}: built as "${mode}", expected "${wantMode}"`);
+  // a fallback build hands nothing off, so the hand-off address only exists in live builds
+  const project = /<div class="dt-ask[^"]*"[^>]*data-project-live="true"/.test(html);
+  if (wantMode === 'live' && project !== (wantHandoff === 'project')) problems.push(`${l}: the hand-off goes to ${project ? 'the project chat' : '/demo'}, expected ${wantHandoff === 'project' ? 'the project chat' : '/demo'}`);
+  if (wantMode === 'fallback' && project) problems.push(`${l}: a fallback build must not carry the project-chat hand-off`);
   const noindex = /<meta name="robots" content="noindex/.test(html);
   if (noindex !== (wantIndex === 'noindex')) problems.push(`${l}: robots meta says ${noindex ? 'noindex' : 'indexable'}, expected ${wantIndex}`);
 }
@@ -33,4 +40,4 @@ if (problems.length) {
   console.error(problems.map((p) => `FAIL ${p}`).join('\n'));
   process.exit(1);
 }
-console.log(`dist/ is a ${wantMode}, ${wantIndex} build, as expected`);
+console.log(`dist/ is a ${wantMode}, ${wantIndex} build${wantMode === 'live' ? `, handing off to ${wantHandoff === 'project' ? 'the project chat' : '/demo'}` : ''}, as expected`);

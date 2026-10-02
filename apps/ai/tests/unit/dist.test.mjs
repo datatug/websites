@@ -24,6 +24,9 @@ const demoMode = (html) => html.match(/<meta name="datatug:demo" content="(live|
 const modes = built ? new Set(LOCALES.map((l) => demoMode(page(l)))) : new Set();
 if (built && (modes.size !== 1 || modes.has(undefined))) throw new Error(`the built pages disagree about the demo mode: ${[...modes]}`);
 const live = modes.has('live');
+/** The hand-off address, read from the output: the project chat only in a build made with PUBLIC_DEMO_PROJECT_LIVE. */
+const projectChat = built && LOCALES.every((l) => /<div class="dt-ask[^"]*"[^>]*data-project-live="true"/.test(page(l)));
+if (built && !projectChat && LOCALES.some((l) => /data-project-live|chinook-demo/.test(page(l)))) throw new Error('the built pages disagree about the hand-off address');
 const indexable = built && !/<meta name="robots" content="noindex/.test(page('en'));
 
 /** Text a visitor can see or a screen reader can announce: text nodes plus label-like attributes; code samples excluded. */
@@ -78,9 +81,21 @@ test('the call to action matches the build mode (read from the output)', opts, (
   for (const l of LOCALES) {
     const html = page(l);
     const handoff = /\/demo\?scenario=countries-music-per-capita&(amp;)?q=/.test(html);
-    if (live) {
+    const project = /\/project\/github\.com\/datatug\/chinook-demo\/chat\?msg=/.test(html);
+    if (live && projectChat) {
+      assert.ok(project, `${l}: a project-chat build must hand off to the project chat`);
+      assert.ok(!handoff, `${l}: a project-chat build must not link to /demo`);
+      // the markup, not the script: the script still carries the /demo builder, which a project-chat build never calls
+      assert.doesNotMatch(html.replace(/<script[\s\S]*?<\/script>/g, ''), /[?&;]scenario=|\bname="scenario"/, `${l}: the project hand-off has no scenario`);
+      assert.match(html, new RegExp(`msg=[^"&]+&amp;lang=${l}`));
+      assert.match(html, /<form[^>]*action="[^"]*\/project\/github\.com\/datatug\/chinook-demo\/chat"/);
+      assert.match(html, /<textarea[^>]*name="msg"/);
+      assert.match(html, /<textarea[^>]*maxlength="400"/, `${l}: the question is capped at 400 characters`);
+    } else if (live) {
       assert.ok(handoff, `${l}: live build must hand off to the demo`);
+      assert.ok(!project, `${l}: PUBLIC_DEMO_PROJECT_LIVE is unset, so no project-chat address is built`);
       assert.match(html, new RegExp(`lang=${l}`));
+      assert.match(html, /<textarea[^>]*name="q"/);
     } else {
       assert.ok(!handoff, `${l}: a preview build must not link to a /demo route that does not exist`);
       assert.match(html, /href="#trace"[^>]*data-ask-cta/);

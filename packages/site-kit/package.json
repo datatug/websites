@@ -24,7 +24,9 @@
   },
   "scripts": {
     "check": "astro check",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "handoff:check": "node scripts/handoff-markup.mjs check",
+    "handoff:record": "node scripts/handoff-markup.mjs record"
   },
   "dependencies": {
     "@fontsource/caveat": "^5.3.0",
