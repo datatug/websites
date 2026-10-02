@@ -1,5 +1,7 @@
 # datatug-sites
 
+Repository: `datatug/websites` (formerly `datatug/datatug-io`)
+
 The DataTug web sites, as one pnpm workspace:
 
 | package | what | local |
@@ -25,11 +27,7 @@ the fleet's reusable workflow (`sneat-co/cicd/.github/workflows/cf-deploy.yml`) 
 org secret `CLOUDFLARE_API_TOKEN`. No deploy runs from a laptop or from Cloudflare's
 own Git integration.
 
-> **Before the pull request that adds `deploy-io.yml` is merged, disconnect the Cloudflare
-> Workers Builds Git integration of `datatug-io`** (Cloudflare dashboard: Workers & Pages,
-> `datatug-io`, Settings, Builds, Disconnect). Left connected, every push to `main` is built
-> and deployed twice, by two systems with different environments, and whichever finishes
-> last wins. The merger does this step; the workflow cannot.
+> The Cloudflare Workers Builds Git integration was disconnected on 2026-10-02; GitHub Actions is the only deploy path.
 
 | site | workflow | when |
 | ---- | -------- | ---- |

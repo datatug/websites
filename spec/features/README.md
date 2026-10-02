@@ -4,7 +4,7 @@ format: https://specscore.md/features-index-specification
 
 # Features
 
-> [View in SpecStudio](https://specstudio.synchestra.io/project/features?id=datatug-io@datatug@github.com&path=spec%2Ffeatures) — graph, discussions, approvals
+> [View in SpecStudio](https://specstudio.synchestra.io/project/features?id=websites@datatug@github.com&path=spec%2Ffeatures) — graph, discussions, approvals
 
 Feature specifications for this project.
 

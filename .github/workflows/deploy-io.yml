@@ -8,9 +8,7 @@ name: Deploy datatug.io (Cloudflare)
 # post-deploy smoke (the page, the docs, the installer script, a real 404; any
 # mismatch fails the job). A broken build never reaches Cloudflare.
 #
-# THE CLOUDFLARE WORKERS BUILDS GIT INTEGRATION OF datatug-io MUST BE DISCONNECTED
-# BEFORE THIS WORKFLOW IS MERGED (README, "Deploy"). Otherwise every push is built
-# and deployed twice, by two systems, and the one that finishes last wins.
+# The Cloudflare Workers Builds Git integration was disconnected on 2026-10-02; GitHub Actions is the only deploy path.
 #
 # Auth is org level: the CLOUDFLARE_API_TOKEN secret. The account id is an
 # identifier, not a secret; a CLOUDFLARE_ACCOUNT_ID variable wins when one is

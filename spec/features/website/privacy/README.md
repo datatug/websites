@@ -5,7 +5,7 @@ status: Draft
 
 # Feature: Privacy
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/privacy?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/privacy?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/privacy?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/privacy?op=request-change) |
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/privacy?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/privacy?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/privacy?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/privacy?op=request-change) |
 
 **Status:** Draft
 **Source Ideas:** —
