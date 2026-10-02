@@ -172,13 +172,13 @@ if (root) {
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
           io.disconnect();
-          void mount();
+          mount().catch(() => (wrap.dataset.failed = 'true'));
         }
       },
       { rootMargin: '600px 0px' },
     );
     io.observe(root);
   } else {
-    void mount();
+    mount().catch(() => (wrap.dataset.failed = 'true'));
   }
 }
