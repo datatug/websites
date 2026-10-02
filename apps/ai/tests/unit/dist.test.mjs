@@ -240,3 +240,25 @@ test('Russian number agreement on the built page: "24 страны", never "24 �
   assert.doesNotMatch(ru, /(?<!из )24 стран|24 названий|21 совпадают/); // "из 24 стран" (genitive) is correct
   assert.match(page('en'), /<dt>equal the ISO name<\/dt><dd>21<\/dd>/);
 });
+
+test('three ways: present in every locale, in order, three cards, each pill equal to the registry, directly between the result and the meaning', opts, () => {
+  const ways = [
+    ['skills-plugin', 'mcp-server', 'uibubbles-runtime'],
+    ['cli-chat', 'browser-chat-byok', 'session-handoff'],
+    ['query-builder-ai', 'schema-discovery-ai'],
+  ];
+  for (const l of LOCALES) {
+    const html = page(l);
+    const ids = [...html.matchAll(/<section id="([a-z-]+)"/g)].map((m) => m[1]);
+    assert.equal(ids[ids.indexOf('result') + 1], 'three-ways', `${l}: after the result`);
+    assert.equal(ids[ids.indexOf('three-ways') + 1], 'meaning', `${l}: before the meaning section`);
+    const section = html.match(/<section id="three-ways"[\s\S]*?<\/section>/)[0];
+    const cards = [...section.matchAll(/<li class="way way--(\w+)"[\s\S]*?<\/li>(?=\s*(?:<li class="way|<\/ol>))/g)];
+    assert.deepEqual(cards.map((c) => c[1]), ['agent', 'chat', 'build'], `${l}: three cards in order`);
+    cards.forEach((c, i) => {
+      const pills = [...c[0].matchAll(/data-status="([\w-]+)"[^>]*data-feature="([\w-]+)"/g)].map((m) => [m[2], m[1]]);
+      assert.deepEqual(pills.map((p) => p[0]), ways[i], `${l}: card ${i + 1} features`);
+      for (const [f, status] of pills) assert.equal(status, statusOf(f, live), `${l}: ${f}`);
+    });
+  }
+});
