@@ -1,8 +1,26 @@
-# datatug-io
+# datatug-sites
 
-The marketing and documentation site at [datatug.io](https://datatug.io), plus the SpecScore-managed specs that drive it.
+The DataTug web sites, as one pnpm workspace:
 
-> **No authentication.** This is a landing-only static site (Astro → Cloudflare). It has no login, no Firebase Auth, and no user accounts — nothing here is gated. The authenticated DataTug app lives separately at [datatug.app](https://datatug.app); `datatug.io` only links across to it (the `/apps/web` handoff). Accordingly, `datatug.io` is intentionally **not** in any Firebase project's Authorized domains.
+| package | what | local |
+| ------- | ---- | ----- |
+| `apps/io` | [datatug.io](https://datatug.io): the canonical product and docs site (Astro + Starlight), install scripts under `public/install` | `pnpm dev:io` (http://localhost:4321) |
+| `apps/ai` | [datatug.ai](https://datatug.ai): AI + data + meaning, English and Russian, interactive islands | `pnpm dev:ai` (http://localhost:4331) |
+| `packages/site-kit` | `@datatug/site-kit`: tokens (light and dark), fonts, shared Astro components, the feature-status registry, the AG Grid theme | |
+
+```bash
+pnpm install       # once
+pnpm dev:io        # or: pnpm --filter datatug-io dev
+pnpm dev:ai        # or: pnpm --filter datatug-ai dev
+pnpm build         # builds both apps
+pnpm test          # unit tests of io, ai and the kit; add `pnpm --filter datatug-ai test:e2e` for the browser tests
+```
+
+See [apps/ai/README.md](apps/ai/README.md) and [packages/site-kit/README.md](packages/site-kit/README.md).
+`datatug.io` is documented below (everything under "Quick start" and later now
+lives in `apps/io`; commands run with `pnpm --filter datatug-io <script>`).
+
+> **No authentication.** These are landing-only static sites (Astro to Cloudflare). They have no login, no Firebase Auth, and no user accounts: nothing here is gated. The authenticated DataTug app lives separately at [datatug.app](https://datatug.app); the sites only link across to it. Accordingly, `datatug.io` and `datatug.ai` are intentionally **not** in any Firebase project's Authorized domains.
 
 <!-- dev-approach:v1 -->
 ## Our approach to development
@@ -20,11 +38,11 @@ We build with our own tooling:
 ## Quick start
 
 ```bash
-npm install
-npm run dev      # http://localhost:4321
-npm run build    # static output to dist/
-npm run preview  # serve the built dist/ locally
-npm run check    # astro check (TypeScript + Astro diagnostics)
+pnpm install
+pnpm --filter datatug-io dev      # http://localhost:4321
+pnpm --filter datatug-io build    # static output to apps/io/dist/
+pnpm --filter datatug-io preview  # serve the built dist/ locally
+pnpm --filter datatug-io check    # astro check (TypeScript + Astro diagnostics)
 ```
 
 The build emits 23 static pages (16 marketing routes + 6 docs pages + 404 + sitemap). Pagefind builds the `/docs/*` search index.
@@ -52,7 +70,7 @@ The build emits 23 static pages (16 marketing routes + 6 docs pages + 404 + site
 ### Layout
 
 - Shared `MarketingLayout` with sticky header (active-route highlight) and 4-column footer (DataTug / Resources / Ecosystem / Legal).
-- Plain CSS theme in `src/styles/global.css` (~140 lines, semantic class names: `.container`, `.section`, `.card`, `.cmp-table`, `.btn`, …). Dark theme, accent green `#3ddc91`.
+- Plain CSS theme in `apps/io/src/styles/global.css` (~140 lines, semantic class names: `.container`, `.section`, `.card`, `.cmp-table`, `.btn`, …). Dark theme, accent green `#3ddc91`.
 
 ## Stack
 
@@ -76,7 +94,7 @@ Lint with `specscore spec lint`.
 
 ## TODO — Tailwind / Vite
 
-Tailwind v4 was removed because `@tailwindcss/vite@4.x` is currently incompatible with Astro 6's Rolldown-Vite (build fails with `Missing field "tsconfigPaths" on BindingViteResolvePluginConfig.resolveOptions` from `oxcResolvePlugin`). The site uses plain CSS in `src/styles/global.css` for now.
+Tailwind v4 was removed because `@tailwindcss/vite@4.x` is currently incompatible with Astro 6's Rolldown-Vite (build fails with `Missing field "tsconfigPaths" on BindingViteResolvePluginConfig.resolveOptions` from `oxcResolvePlugin`). The site uses plain CSS in `apps/io/src/styles/global.css` for now.
 
 Workarounds (any of):
 
@@ -89,7 +107,7 @@ When the upstream issue is fixed (or we adopt a workaround), reinstate Tailwind:
 
 - `npm i -D @tailwindcss/vite tailwindcss`
 - Re-add the `tailwindcss()` Vite plugin in `astro.config.mjs`.
-- `@import 'tailwindcss';` at the top of `src/styles/global.css`.
+- `@import 'tailwindcss';` at the top of `apps/io/src/styles/global.css`.
 - Replace the bespoke utility classes with Tailwind utilities.
 
 Tracking links to add when filed:

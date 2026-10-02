@@ -1,23 +1,16 @@
 {
-  "name": "datatug-io",
-  "type": "module",
-  "version": "0.0.1",
+  "name": "datatug-sites",
   "private": true,
-  "engines": {
-    "node": ">=22.12.0"
-  },
+  "type": "module",
+  "packageManager": "pnpm@12.8.1",
+  "engines": { "node": ">=22.12.0" },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "check": "astro check",
-    "test": "node --test test/*.test.mjs",
-    "astro": "astro"
-  },
-  "dependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@astrojs/starlight": "^0.42.0",
-    "astro": "^7.3.2",
-    "typescript": "^5.9.3"
+    "dev:io": "pnpm --filter datatug-io dev",
+    "dev:ai": "pnpm --filter datatug-ai dev",
+    "build": "pnpm -r --filter './apps/*' build",
+    "build:io": "pnpm --filter datatug-io build",
+    "build:ai": "pnpm --filter datatug-ai build",
+    "test": "pnpm -r test",
+    "check": "pnpm -r check"
   }
 }
