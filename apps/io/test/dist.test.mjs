@@ -84,3 +84,18 @@ test('the home page keeps the headline and says "across your sources"', opts, ()
   assert.match(home, /across your sources/);
   assert.doesNotMatch(home, /from any source/);
 });
+
+test('/ai/: the three ways are built, in order, with the registry\'s status and a link to DataTug.ai\'s section; the home page is untouched by them', opts, async () => {
+  const { statusOf } = await import('@datatug/site-kit/features');
+  const page = html('ai', 'index.html');
+  const ways = [...page.matchAll(/<li class="way[^"]*" data-way="(\d)"[\s\S]*?<\/ul>\s*<\/li>/g)];
+  assert.deepEqual(ways.map((w) => w[1]), ['1', '2', '3']);
+  const expected = [['skills-plugin', 'mcp-server', 'uibubbles-runtime'], ['cli-chat', 'browser-chat-byok', 'session-handoff'], ['query-builder-ai', 'schema-discovery-ai']];
+  ways.forEach((w, i) => {
+    const chips = [...w[0].matchAll(/data-feature="([\w-]+)" data-status="([\w-]+)"/g)].map((m) => [m[1], m[2]]);
+    assert.deepEqual(chips.map((c) => c[0]), expected[i]);
+    for (const [f, status] of chips) assert.equal(status, statusOf(f, false), f);
+  });
+  assert.match(page, /href="https:\/\/datatug\.ai\/#three-ways"/);
+  assert.doesNotMatch(html('index.html'), /three-ways|Three ways to use DataTug/, 'the home page is not changed');
+});
