@@ -5,7 +5,7 @@ status: Draft
 
 # Feature: Pricing
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/pricing?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/pricing?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/pricing?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/datatug-io/spec/features/website/pricing?op=request-change) |
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/pricing?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/pricing?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/pricing?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/pricing?op=request-change) |
 
 **Status:** Draft
 **Source Ideas:** —

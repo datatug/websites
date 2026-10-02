@@ -4,7 +4,7 @@ format: https://specscore.md/ideas-index-specification
 
 # Ideas
 
-> [View in SpecStudio](https://specstudio.synchestra.io/project/features?id=datatug-io@datatug@github.com&path=spec%2Fideas) — graph, discussions, approvals
+> [View in SpecStudio](https://specstudio.synchestra.io/project/features?id=websites@datatug@github.com&path=spec%2Fideas) — graph, discussions, approvals
 
 Pre-spec one-pagers. Each Idea is a lint-clean problem-direction-MVP one-pager that may later promote into one or more SpecScore Features under [`features/`](../features/README.md).
 
