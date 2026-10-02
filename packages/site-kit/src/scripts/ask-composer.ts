@@ -7,11 +7,17 @@
  * message rather than sent.
  *
  *   live mode     navigate to the DataTug.app demo (URL from ../ask, the same
- *                 function the server and the tests use)
+ *                 function the server and the tests use); with PUBLIC_DEMO_PROJECT_LIVE,
+ *                 to the demo project's chat (`projectAskTarget`, no scenario)
  *   preview mode  go to the on-page prototype and announce what was asked
  *                 (a `dt-ask` event on window: { scenario, question })
  */
-import { askTarget, scenarioOf } from '../ask';
+import { askTarget, projectAskTarget, scenarioOf } from '../ask';
+
+// PUBLIC_DEMO_PROJECT_LIVE as a COMPILE-TIME constant ("true" or "1", the rule of `resolveProjectLive`): when the
+// variable is unset the bundler folds this to `false` and drops the project branch below, so an unset build ships
+// exactly the script it shipped before the variable existed (CI compares the built output).
+const PROJECT_BUILD = import.meta.env.PUBLIC_DEMO_PROJECT_LIVE === 'true' || import.meta.env.PUBLIC_DEMO_PROJECT_LIVE === '1';
 
 function setup(root: HTMLElement) {
   const live = root.dataset.live === 'true';
@@ -32,7 +38,9 @@ function setup(root: HTMLElement) {
   const questions = Object.fromEntries(chips.map((c) => [c.dataset.scenario!, c.dataset.q ?? '']));
 
   let scenario = scenarioOf(input.value, questions);
-  const target = () => askTarget({ live, appUrl, scenario, question: input.value, locale, previewHref });
+  const toProject = PROJECT_BUILD && live && root.dataset.projectLive === 'true';
+  const target = () =>
+    toProject ? projectAskTarget({ appUrl, question: input.value, locale }) : askTarget({ live, appUrl, scenario, question: input.value, locale, previewHref });
 
   const sync = () => {
     root.dataset.scenario = scenario;

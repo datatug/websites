@@ -9,7 +9,9 @@
  * Modes (see ../ask.ts): with `live` the form is a plain GET to
  * `${appUrl}/demo` with a real submit button, so it works without JavaScript
  * (it sends `q` and `lang` only: the receiving side infers the scenario, see the
- * hand-off contract in ../ask.ts; with JavaScript the composer sends `scenario`);
+ * hand-off contract in ../ask.ts; with JavaScript the composer sends `scenario`).
+ * With `projectLive` too (PUBLIC_DEMO_PROJECT_LIVE) the form is a GET to the demo project's
+ * chat instead, the textarea is named `msg`, and no `scenario` is ever sent;
  * otherwise the call to action is an in-page link to `previewHref` and the copy
  * says the live demo is in development.
  *
@@ -33,7 +35,7 @@
  */
 import ProvenanceBadge from './ProvenanceBadge.astro';
 import { kitStrings, countryName } from '../strings';
-import { SCENARIO_IDS, DEFAULT_SCENARIO, CUSTOM_SCENARIO, MAX_QUESTION, askTarget } from '../ask';
+import { SCENARIO_IDS, DEFAULT_SCENARIO, CUSTOM_SCENARIO, MAX_QUESTION, DEMO_PROJECT_CHAT_PATH, handoffTarget } from '../ask';
 import { byPerMillion, perMillion, rankOf, JAZZ_ROWS, PATH_TABLES } from '../demo/hero-demo';
 import { fmt } from '../format';
 
@@ -41,6 +43,8 @@ interface Props {
   appUrl: string;
   /** PUBLIC_DEMO_LIVE resolved by the host (resolveDemoLive). Unset means the honest fallback. */
   live?: boolean;
+  /** PUBLIC_DEMO_PROJECT_LIVE resolved by the host (resolveProjectLive): hand off to the demo project's chat. Default off: the `/demo` address. */
+  projectLive?: boolean;
   /** In-page anchor of the investigation prototype, used when not live. */
   previewHref: string;
   locale?: string;
@@ -52,12 +56,13 @@ interface Props {
   answer?: boolean;
   class?: string;
 }
-const { appUrl, live = false, previewHref, locale = 'en', id = 'ask', layout = 'split', answer = true, class: cls } = Astro.props;
+const { appUrl, live = false, projectLive = false, previewHref, locale = 'en', id = 'ask', layout = 'split', answer = true, class: cls } = Astro.props;
 const k = kitStrings(locale);
 const a = k.ask;
 const mode = live ? a.live : a.preview;
 const defaultQ = a.scenarios[DEFAULT_SCENARIO].q;
-const target = askTarget({ live, appUrl, scenario: DEFAULT_SCENARIO, question: defaultQ, locale, previewHref });
+const target = handoffTarget({ live, projectLive, appUrl, scenario: DEFAULT_SCENARIO, question: defaultQ, locale, previewHref });
+const toProject = live && projectLive;
 // The label and the three tabs share one line only when their text is short enough to fit a wide box (English); a
 // longer language (Russian) stacks them: the label on its own line over a full-width row of tabs.
 const inlineTabs = a.label.length + SCENARIO_IDS.reduce((n, sid) => n + a.scenarios[sid].label.length, 0) <= 90;
@@ -69,8 +74,8 @@ const usa = ranked.find((r) => r.iso3 === 'USA')!;
 const maxJ = Math.max(...JAZZ_ROWS.map((r) => r.customers));
 ---
 
-<div class:list={['dt-ask', `dt-ask--${layout}`, cls]} data-tabs={inlineTabs ? 'inline' : 'stacked'} data-ask data-live={String(live)} data-app-url={appUrl} data-preview-href={previewHref} data-locale={locale} data-custom-id={CUSTOM_SCENARIO}>
-  <form class="dt-ask__form" method="get" action={live ? `${appUrl}/demo` : previewHref} data-ask-form novalidate>
+<div class:list={['dt-ask', `dt-ask--${layout}`, cls]} data-tabs={inlineTabs ? 'inline' : 'stacked'} data-ask data-live={String(live)} data-project-live={toProject ? 'true' : undefined} data-app-url={appUrl} data-preview-href={previewHref} data-locale={locale} data-custom-id={CUSTOM_SCENARIO}>
+  <form class="dt-ask__form" method="get" action={live ? (toProject ? `${appUrl}${DEMO_PROJECT_CHAT_PATH}` : `${appUrl}/demo`) : previewHref} data-ask-form novalidate>
     <div class="dt-ask__top">
      <div class="dt-ask__row">
       <label class="dt-ask__label" for={`${id}-q`}>{a.label}</label>
@@ -88,7 +93,7 @@ const maxJ = Math.max(...JAZZ_ROWS.map((r) => r.customers));
       </div>
      </div>
     </div>
-    <textarea id={`${id}-q`} name={live ? 'q' : undefined} class="dt-ask__input" rows="2" maxlength={MAX_QUESTION} required placeholder={a.placeholder} aria-describedby={live ? undefined : `${id}-note`} data-ask-input>{defaultQ}</textarea>
+    <textarea id={`${id}-q`} name={live ? (toProject ? 'msg' : 'q') : undefined} class="dt-ask__input" rows="2" maxlength={MAX_QUESTION} required placeholder={a.placeholder} aria-describedby={live ? undefined : `${id}-note`} data-ask-input>{defaultQ}</textarea>
     {live && <input type="hidden" name="lang" value={locale} />}
 
     <p class="dt-ask__error" role="alert" data-ask-error hidden>{a.empty}</p>

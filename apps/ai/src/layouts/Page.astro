@@ -2,11 +2,11 @@
 import '../styles/art.css';
 import SiteLayout from '@datatug/site-kit/layouts/SiteLayout.astro';
 import { kitStrings } from '@datatug/site-kit/strings';
-import { DEFAULT_SCENARIO, askTarget } from '@datatug/site-kit/ask';
+import { DEFAULT_SCENARIO, handoffTarget } from '@datatug/site-kit/ask';
 import type { SiteMeta } from '@sneat/astro/config';
 import { i18n } from '../i18n/config';
 import { dict } from '../i18n';
-import { APP_URL, DEMO_LIVE, DEMO_MODE, INDEXABLE, PREVIEW_HREF } from '../lib/demo';
+import { APP_URL, DEMO_LIVE, DEMO_MODE, INDEXABLE, PREVIEW_HREF, PROJECT_LIVE } from '../lib/demo';
 import { repoFacts } from '../lib/repo';
 
 interface Props {
@@ -31,7 +31,7 @@ const meta: SiteMeta = {
   gaMeasurementId: null,
   favicon: '/favicon.svg',
 };
-const cta = askTarget({ live: DEMO_LIVE, appUrl: APP_URL, scenario: DEFAULT_SCENARIO, question: ask.scenarios[DEFAULT_SCENARIO].q, locale, previewHref: PREVIEW_HREF });
+const cta = handoffTarget({ live: DEMO_LIVE, projectLive: PROJECT_LIVE, appUrl: APP_URL, scenario: DEFAULT_SCENARIO, question: ask.scenarios[DEFAULT_SCENARIO].q, locale, previewHref: PREVIEW_HREF });
 const jsonld = [
   {
     '@type': 'SoftwareApplication',
