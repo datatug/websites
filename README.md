@@ -36,11 +36,15 @@ own Git integration.
 
 `.github/workflows/build.yml` checks, builds and tests both sites and the kit on every
 pull request and on `main`: type checks, builds, unit tests, `actionlint` over the
-workflows, and the browser tests against the built datatug.ai in four configurations
-(live demo, fallback, the indexable launch build, and the component examples). The browser tests of
+workflows, and the browser tests against the built datatug.ai in five configurations
+(live demo, fallback, the indexable launch build, the hand-off to the project chat, and the component examples). The browser tests of
 datatug.io (`apps/io/tests/e2e`: hero, the Ask section's hand-off, Incidentius, the sources strip,
 no horizontal overflow at five widths in light and dark, axe) run against its built output in
-the live and fallback demo modes. Both
+the live and fallback demo modes, and with the hand-off to the project chat
+(`PUBLIC_DEMO_PROJECT_LIVE`). Two more jobs guard that variable: `handoff-unset` builds both sites
+without it and fails if their hand-off markup differs from the recording in
+`packages/site-kit/test/fixtures/handoff-unset` (datatug.io deploys on every push to `main`, so a change
+there is a change a visitor sees), and `handoff-project` builds with it set. Both
 deploy workflows run check, build and test first and deploy only if they pass; datatug.io
 then runs a post-deploy smoke test (the page, the docs, the installer script byte for
 byte, a real 404). All third-party actions and the reusable deploy workflow are pinned by
