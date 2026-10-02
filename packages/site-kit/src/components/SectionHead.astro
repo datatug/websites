@@ -1,0 +1,22 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  lede?: string;
+  /** Maximum measure of the lede in ch-ish units; defaults suit a two-column head. */
+  class?: string;
+}
+const { id, title, lede, class: cls } = Astro.props;
+---
+
+<header class:list={['dt-head', cls]}>
+  <h2 class="dt-h2" id={`${id}-title`}>{title}</h2>
+  {lede && <p class="dt-lede">{lede}</p>}
+  <div class="dt-head__extra"><slot /></div>
+</header>
+
+<style is:global>
+  .dt-head { max-width: 46rem; margin-bottom: clamp(1.75rem, 1rem + 2.5vw, 3rem); }
+  .dt-head .dt-lede { margin: 1.1rem 0 0; }
+  .dt-head__extra:not(:empty) { margin-top: 1.1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+</style>

@@ -1,0 +1,25 @@
+---
+/**
+ * No-flash theme bootstrap. Render in <head>, before any stylesheet paints.
+ * Order of authority: the visitor's stored choice, then the OS preference, then
+ * light (the DEFAULT). Without JS the prefers-color-scheme fallback in tokens.css
+ * still gives dark-mode visitors the dark theme.
+ */
+---
+
+<script is:inline>
+  (function () {
+    try {
+      var stored = localStorage.getItem('dt-theme');
+      var theme =
+        stored === 'light' || stored === 'dark'
+          ? stored
+          : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {
+      /* storage blocked: stay on the CSS default */
+    }
+  })();
+</script>

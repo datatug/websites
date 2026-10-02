@@ -1,0 +1,13 @@
+---
+/** The DataTug tug: a hull, a cabin and a database funnel on a line of water. Uses currentColor + accent. */
+interface Props { size?: number }
+const { size = 30 } = Astro.props;
+---
+
+<svg class="dt-logo" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <ellipse cx="14.5" cy="6.4" rx="3.6" ry="1.5" fill="var(--color-accent)"></ellipse>
+  <path d="M10.9 6.4v6.2c0 .83 1.61 1.5 3.6 1.5s3.6-.67 3.6-1.5V6.4c0 .83-1.61 1.5-3.6 1.5s-3.6-.67-3.6-1.5z" fill="currentColor"></path>
+  <path d="M7 14.5h14.2l1.6 3.1H7z" fill="currentColor" opacity=".72"></path>
+  <path d="M3.5 19h25l-3.6 7H7.1z" fill="currentColor"></path>
+  <path d="M2 29.2c2.1-1.7 4.1-1.7 6.2 0s4.1 1.7 6.2 0 4.1-1.7 6.2 0 4.1 1.7 6.2 0" fill="none" stroke="var(--color-accent)" stroke-width="1.6" stroke-linecap="round"></path>
+</svg>

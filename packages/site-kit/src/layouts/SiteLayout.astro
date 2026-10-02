@@ -1,0 +1,64 @@
+---
+/**
+ * The shared page shell for datatug.ai (and, later, datatug.io): fonts, tokens,
+ * no-flash theme script, SEO head (hreflang cluster, OG, JSON-LD via @sneat/astro),
+ * header, footer and the persistent bottom bar. Page copy is the caller's.
+ */
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import type { I18n } from '../i18n';
+import type { SiteMeta } from '@sneat/astro/config';
+import SeoHead from '@sneat/astro/components/SeoHead.astro';
+import ThemeScript from '../components/ThemeScript.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import StickyBar from '../components/StickyBar.astro';
+import { kitStrings } from '../strings';
+import { DOORS } from '../ecosystem';
+
+interface Props {
+  site: 'io' | 'ai';
+  i18n: I18n;
+  meta: SiteMeta;
+  locale: string;
+  title: string;
+  description: string;
+  siteDescription?: string;
+  appUrl?: string;
+  stars?: number | null;
+  noindex?: boolean;
+  ogImage?: string;
+  jsonld?: Record<string, unknown>[];
+  /** Persistent bottom bar; omit for pages that should not carry one. */
+  bar?: { href: string; label: string; hint?: string };
+}
+const { site, i18n, meta, locale, title, description, siteDescription, appUrl = DOORS.app, stars = null, noindex = false, ogImage, jsonld = [], bar } = Astro.props;
+const lang = i18n.langByCode(locale);
+const k = kitStrings(locale);
+const homeHref = i18n.localeHref(locale, '/');
+---
+
+<!doctype html>
+<html lang={lang.tag}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeScript />
+    <SeoHead i18n={i18n} site={meta} locale={locale} title={title} description={description} siteDescription={siteDescription} noindex={noindex} ogImage={ogImage} jsonld={jsonld} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="dt-skip" href="#main">{k.chrome.skipToContent}</a>
+    <SiteHeader site={site} i18n={i18n} locale={locale} appUrl={appUrl} homeHref={homeHref} stars={stars} />
+    <main id="main"><slot /></main>
+    <SiteFooter site={site} locale={locale} appUrl={appUrl} homeHref={homeHref} />
+    {bar && <StickyBar locale={locale} stars={stars} cta={bar} />}
+    <slot name="scripts" />
+  </body>
+</html>
+
+<style is:global>
+  .dt-skip { position: absolute; left: -9999px; top: 0; z-index: 100; padding: 0.7rem 1rem; background: var(--color-accent); color: var(--color-accent-text); border-radius: 0 0 var(--radius-sm) 0; }
+  .dt-skip:focus { left: 0; }
+</style>

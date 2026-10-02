@@ -1,0 +1,12 @@
+/*
+ * Self-hosted fonts (Fontsource, no third-party requests). Every family ships
+ * latin AND cyrillic subsets; the browser downloads only the unicode-range
+ * slices a page actually uses, so the Russian locale costs nothing in English.
+ *
+ *   display  Source Serif 4 (variable, optical size)  - headlines, quiet and bookish
+ *   ui/body  Onest (variable)                          - UI and running text
+ *   mono     JetBrains Mono (variable)                 - code, identifiers, terminal
+ */
+@import '@fontsource-variable/source-serif-4/opsz.css';
+@import '@fontsource-variable/onest/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';

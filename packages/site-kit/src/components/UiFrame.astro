@@ -1,0 +1,53 @@
+---
+/**
+ * A window around a product surface. The title bar says what the surface is and,
+ * where it is not the real product, says so ("Prepared demo data", a Concept or
+ * Planned pill via the `meta` slot).
+ */
+interface Props {
+  title: string;
+  /** Short honesty note shown in the bar, e.g. "Prepared demo data". */
+  badge?: string;
+  id?: string;
+  class?: string;
+}
+const { title, badge, id, class: cls } = Astro.props;
+---
+
+<div class:list={['dt-frame', cls]} id={id} role="group" aria-label={title}>
+  <div class="dt-frame__bar">
+    <span class="dt-frame__title">{title}</span>
+    <span class="dt-frame__meta">
+      <slot name="meta" />
+      {badge && <span class="dt-frame__badge">{badge}</span>}
+    </span>
+  </div>
+  <div class="dt-frame__body"><slot /></div>
+</div>
+
+<style is:global>
+  .dt-frame {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    min-width: 0;
+  }
+  .dt-frame__bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+    padding: 0.6rem 1rem;
+    background: color-mix(in srgb, var(--color-soft) 70%, var(--color-surface));
+    border-bottom: 1px solid var(--color-border);
+  }
+  .dt-frame__title { font: 600 0.82rem/1.3 var(--font-sans); color: var(--color-text); }
+  .dt-frame__meta { display: inline-flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  .dt-frame__badge {
+    font: 500 0.74rem/1.3 var(--font-mono);
+    color: var(--color-text-muted);
+    padding: 0.12rem 0.5rem;
+    border-radius: 4px;
+    border: 1px dashed var(--color-border-strong);
+  }
+  .dt-frame__body { min-width: 0; }
+</style>

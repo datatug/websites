@@ -1,0 +1,35 @@
+---
+import { PROVENANCE_GLYPH, type ProvenanceId } from '../provenance';
+import { kitStrings } from '../strings';
+
+interface Props {
+  id: ProvenanceId;
+  /** Print the class name next to the glyph. */
+  named?: boolean;
+  size?: number;
+  locale?: string;
+}
+const { id, named = true, size = 15, locale } = Astro.props;
+const s = kitStrings(locale ?? Astro.currentLocale).provenance[id];
+const g = PROVENANCE_GLYPH[id];
+---
+
+<span class="dt-prov" data-prov={id} style={`--p: var(--dt-prov-${id})`} title={named ? undefined : s.name}>
+  <svg width={size} height={size} viewBox="0 0 16 16" role={named ? 'presentation' : 'img'} aria-label={named ? undefined : s.name} aria-hidden={named ? 'true' : undefined} focusable="false">
+    <path
+      d={g.d}
+      fill={g.fill ? 'var(--p)' : 'none'}
+      stroke="var(--p)"
+      stroke-width={g.fill ? 0 : 1.5}
+      stroke-linejoin="round"
+      stroke-dasharray={g.dash ? '2.2 2' : undefined}
+    ></path>
+  </svg>
+  {named && <span class="dt-prov__name">{s.name}</span>}
+</span>
+
+<style is:global>
+  .dt-prov { display: inline-flex; align-items: center; gap: 0.35rem; line-height: 1; vertical-align: middle; }
+  .dt-prov svg { flex: none; }
+  .dt-prov__name { font: 600 0.8rem/1.2 var(--font-sans); color: var(--color-text); }
+</style>
