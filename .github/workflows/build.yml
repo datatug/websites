@@ -54,6 +54,53 @@ jobs:
       # unit tests of the kit, datatug.io and datatug.ai (the ai tests read the build above)
       - run: pnpm test
 
+  # The proof that landing the project-chat hand-off changes nothing a visitor sees. datatug.io deploys on every push to
+  # main that touches apps/io or the kit, WITHOUT PUBLIC_DEMO_PROJECT_LIVE, and its Ask button links to
+  # datatug.app/demo?scenario=...&q=...&lang=.... This job builds that configuration (the variable explicitly empty, so
+  # an ambient value cannot leak in) and fails if the hand-off markup of datatug.io or datatug.ai differs from the one
+  # recorded in packages/site-kit/test/fixtures/handoff-unset (recorded from the build of main before the variable existed).
+  # A deliberate change to the live hand-off re-records the fixtures in the same pull request:
+  #   node packages/site-kit/scripts/handoff-markup.mjs record
+  handoff-unset:
+    name: hand-off unchanged (variable unset)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PUBLIC_DEMO_PROJECT_LIVE: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with: { node-version: "24" }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter datatug-io build
+      - run: pnpm --filter datatug-ai build
+      - name: The unset build's hand-off markup equals the recorded one
+        run: node packages/site-kit/scripts/handoff-markup.mjs check
+
+  # The other side: with the variable set, both sites hand off to the project chat and nowhere else.
+  handoff-project:
+    name: hand-off to the project chat (variable set)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PUBLIC_DEMO_PROJECT_LIVE: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with: { node-version: "24" }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter datatug-io build
+      - run: pnpm --filter datatug-ai build
+      - run: node packages/site-kit/scripts/handoff-markup.mjs check --mode project
+      - run: pnpm --filter datatug-ai expect-build live noindex project
+      # the unit tests that read the build output, in project mode
+      - run: pnpm --filter datatug-io test
+      - run: pnpm --filter datatug-ai test
+
   e2e:
     name: e2e (${{ matrix.name }})
     runs-on: ubuntu-latest
@@ -63,14 +110,17 @@ jobs:
       matrix:
         include:
           # the two modes of the page, as built before launch (not indexable)
-          - { name: "live demo", mode: live, live: "true", index: noindex, indexable: "false" }
-          - { name: "fallback", mode: fallback, live: "false", index: noindex, indexable: "false" }
+          - { name: "live demo", mode: live, live: "true", index: noindex, indexable: "false", handoff: demo, project: "" }
+          - { name: "fallback", mode: fallback, live: "false", index: noindex, indexable: "false", handoff: demo, project: "" }
           # the configuration the launch builds: live demo, indexable
-          - { name: "launch (live, indexable)", mode: live, live: "true", index: indexable, indexable: "true" }
+          - { name: "launch (live, indexable)", mode: live, live: "true", index: indexable, indexable: "true", handoff: demo, project: "" }
+          # the live demo handing off to the demo project's chat (PUBLIC_DEMO_PROJECT_LIVE, set by no workflow yet)
+          - { name: "live demo, project chat", mode: live, live: "true", index: noindex, indexable: "false", handoff: project, project: "true" }
           # the component examples, which production builds leave out (PREVIEW_ROUTES): the composer's reuse proof
-          - { name: "component examples", mode: fallback, live: "false", index: noindex, indexable: "false", preview: "1", grep: "reusable" }
+          - { name: "component examples", mode: fallback, live: "false", index: noindex, indexable: "false", handoff: demo, project: "", preview: "1", grep: "reusable" }
     env:
       PUBLIC_DEMO_LIVE: ${{ matrix.live }}
+      PUBLIC_DEMO_PROJECT_LIVE: ${{ matrix.project }}
       PUBLIC_SITE_INDEXABLE: ${{ matrix.indexable }}
       PREVIEW_ROUTES: ${{ matrix.preview }}
     steps:
@@ -84,7 +134,7 @@ jobs:
       # Build this configuration, prove it IS this configuration (read from the output), and run the unit
       # tests that inspect the build: they read the mode from the output, never from the environment.
       - run: pnpm --filter datatug-ai build
-      - run: pnpm --filter datatug-ai expect-build ${{ matrix.mode }} ${{ matrix.index }}
+      - run: pnpm --filter datatug-ai expect-build ${{ matrix.mode }} ${{ matrix.index }} ${{ matrix.handoff }}
       - run: pnpm --filter datatug-ai test
       # Playwright builds the same configuration again and serves it with wrangler dev (Workers Assets, headers, redirects), not the dev server.
       - name: Playwright
@@ -107,11 +157,14 @@ jobs:
       matrix:
         include:
           # the page as deployed: the demo on datatug.app described as live (the founder's ruling)
-          - { name: "live demo", live: "true" }
+          - { name: "live demo", live: "true", project: "" }
           # the honest fallback a host gets when it says nothing: the Ask section links to the prototype
-          - { name: "fallback", live: "false" }
+          - { name: "fallback", live: "false", project: "" }
+          # the demo handing off to the demo project's chat (PUBLIC_DEMO_PROJECT_LIVE, set by no workflow yet)
+          - { name: "live demo, project chat", live: "true", project: "true" }
     env:
       PUBLIC_DEMO_LIVE: ${{ matrix.live }}
+      PUBLIC_DEMO_PROJECT_LIVE: ${{ matrix.project }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -124,6 +177,8 @@ jobs:
       # hero, Ask section hand-off, Incidentius, sources strip, overflow at five widths in light and dark, axe.
       - name: Playwright
         run: pnpm --filter datatug-io test:e2e
+      # the unit tests that read the build the Playwright step just made (the mode comes from the output)
+      - run: pnpm --filter datatug-io test
       - if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
