@@ -1,0 +1,10 @@
+/*
+ * The last line of the platform strip's intro on datatug.ai: "The whole platform: datatug.io →". The markup is the kit's
+ * PlatformStrip.astro (rendered for site="ai" only); the styles live here, not in the kit component, so datatug.io's
+ * built CSS does not change. An explicit address, underlined so it reads as a link, wrapping inside a 360px column;
+ * accent-strong is the readable ink of the accent in both themes (#084dbd on white, #9cc4ff on navy).
+ */
+.dt-platform__whole { margin: 0; font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.06rem); line-height: 1.5; color: var(--ps-muted); overflow-wrap: anywhere; }
+.dt-platform__whole-link { color: var(--ps-accent-strong); font-weight: 700; text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 0.08em; }
+.dt-platform__whole-link:hover { text-decoration-thickness: 0.14em; }
+.dt-platform__whole-link:focus-visible { outline: 2px solid var(--ps-accent); outline-offset: 3px; border-radius: 3px; }

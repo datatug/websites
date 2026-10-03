@@ -124,6 +124,31 @@ test('the home page carries the shared platform strip right after the hero: four
   assert.ok(existsSync(join(dist, 'apps', 'cli', 'index.html')) && existsSync(join(dist, 'ai', 'index.html')), 'the pages the strip links to are built');
 });
 
+test('the home page\'s platform strip has no link to datatug.io itself (a self-link); that line is DataTug.ai\'s', opts, () => {
+  const home = html('index.html');
+  const strip = home.match(/<section id="platform"[\s\S]*?<\/section>/)[0];
+  assert.doesNotMatch(strip, /data-platform-whole|dt-platform__whole|[Tt]he whole platform|Вся платформа/);
+  assert.doesNotMatch(strip, /href="https:\/\/datatug\.io\/?"/, 'no link to datatug.io\'s own home');
+  // its intro is the heading and the lede, nothing after
+  assert.match(strip, /<p class="dt-platform__lede">[^<]*<\/p>\s*<\/header>/);
+  // and DataTug.ai\'s stylesheet for that line is not in datatug.io\'s CSS
+  for (const f of walk(join(dist, '_astro')).filter((n) => n.endsWith('.css'))) assert.doesNotMatch(readFileSync(join(dist, '_astro', f), 'utf8'), /dt-platform__whole/, f);
+});
+
+test('the Claude Code skills docs page shows commands the plugin provides, and links the full list on DataTug.ai', opts, () => {
+  const page = html('docs', 'integrations', 'skills-claude-code', 'index.html');
+  // the plugin has no /datatug help and no /datatug query run: skills are /datatug:datatug-<skill> (datatug/ai-plugin skills/)
+  assert.doesNotMatch(page, /\/datatug help/);
+  assert.doesNotMatch(page, /\/datatug query/);
+  assert.doesNotMatch(page, /command surface as first-class tools/);
+  const skills = ['install', 'init', 'projects', 'scan', 'validate', 'serve', 'datasets', 'queries', 'query-builder'];
+  const named = [...new Set([...page.matchAll(/\/datatug:datatug-([a-z-]+)/g)].map((m) => m[1]))];
+  assert.ok(named.includes('projects') && named.includes('validate'), `the examples: ${named}`);
+  for (const n of named) assert.ok(skills.includes(n), `/datatug:datatug-${n} is not a skill of the plugin`);
+  assert.match(page, /List my DataTug projects/);
+  assert.match(page, /href="https:\/\/datatug\.ai\/skills\/"/);
+});
+
 test('/ai/skills/ still exists, points to DataTug.ai, and the 301 to it is prepared but not on (no _redirects file)', opts, () => {
   const page = html('ai', 'skills', 'index.html');
   assert.match(page, /data-moved-notice[^>]*>This page now lives on DataTug\.ai: <a href="https:\/\/datatug\.ai\/skills\/"[^>]*>datatug\.ai\/skills<\/a>/);

@@ -68,6 +68,38 @@ for (const { locale, path, skills } of LOCALES) {
     await expect(page).toHaveURL(new RegExp(`${skills}$`));
   });
 
+  test(`platform strip (${locale}): the intro ends with the explicit address of the whole platform, datatug.io, a real keyboard-focusable link`, async ({ page }) => {
+    await page.goto(path);
+    const k = kitStrings(locale).platform;
+    const line = page.locator('#platform [data-platform-whole]');
+    await expect(line).toHaveCount(1);
+    // the last line of the intro: after the lede, before the four parts
+    const order = await page.locator('#platform').evaluate((s) => {
+      const el = (sel: string) => s.querySelector(sel)!;
+      const follows = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      return { afterLede: follows(el('.dt-platform__lede'), el('[data-platform-whole]')), beforeParts: follows(el('[data-platform-whole]'), el('.dt-platform__list')) };
+    });
+    expect(order).toEqual({ afterLede: true, beforeParts: true });
+    await expect(line).toHaveText(new RegExp(`^${k.whole.label} ${k.whole.link}\\s*→$`));
+    expect(k.whole.link).toBe('datatug.io');
+    const link = line.getByRole('link', { name: k.whole.link });
+    await expect(link).toHaveCount(1);
+    await expect(link).toHaveAttribute('href', 'https://datatug.io/');
+    // the arrow is a visible part of the link, hidden from assistive technology (the name is the address)
+    await expect(link.locator('[aria-hidden="true"]')).toHaveText(/→/);
+    // it reads as a link: underlined, and a different ink from the muted copy around it
+    const style = await link.evaluate((a) => { const c = getComputedStyle(a); return { underline: c.textDecorationLine, color: c.color, around: getComputedStyle(a.parentElement!).color }; });
+    expect(style.underline).toContain('underline');
+    expect(style.color).not.toBe(style.around);
+    // keyboard: it takes focus and shows a focus ring
+    await link.focus();
+    await expect(link).toBeFocused();
+    expect(await link.evaluate((a) => getComputedStyle(a).outlineStyle)).not.toBe('none');
+    // the part cards are untouched: still exactly four links in the list, none of them to datatug.io's home
+    await expect(page.locator('#platform [data-part-link]')).toHaveCount(PLATFORM_PARTS.length);
+    expect(await page.locator('#platform [data-part-link]').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).getAttribute('href')))).not.toContain('https://datatug.io/');
+  });
+
   test(`platform strip (${locale}): "Three ways" says what the strip does not: no sentence of the card repeats a part's line`, async ({ page }) => {
     await page.goto(path);
     const k = kitStrings(locale).platform;
@@ -98,6 +130,16 @@ for (const theme of ['light', 'dark'] as const) {
           }),
         );
         expect(stray, 'elements wider than their card').toEqual([]);
+        // the address line wraps inside the page's column and stays whole on screen
+        const whole = await page.locator('#platform [data-platform-whole]').evaluate((p) => {
+          const r = p.getBoundingClientRect();
+          const a = p.querySelector('a')!.getBoundingClientRect();
+          return { left: r.left, right: r.right, linkLeft: a.left, linkRight: a.right, vw: document.documentElement.clientWidth };
+        });
+        expect(whole.left).toBeGreaterThanOrEqual(0);
+        expect(whole.right).toBeLessThanOrEqual(whole.vw);
+        expect(whole.linkLeft).toBeGreaterThanOrEqual(0);
+        expect(whole.linkRight).toBeLessThanOrEqual(whole.vw);
         // the layout: one column of compact cards, two by two, then four in a row
         const columns = await page.locator('#platform .dt-platform__part').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().left))).size);
         expect(columns).toBe(width >= 1100 ? 4 : width >= 600 ? 2 : 1);

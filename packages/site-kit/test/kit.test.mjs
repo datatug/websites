@@ -384,3 +384,23 @@ test('platform strip: the component states no status and no copy of its own; it 
   assert.match(src, /kitStrings\(/);
   assert.doesNotMatch(src, /status="(available|planned|preview)"|>(Available|Planned|Preview)</);
 });
+
+test('platform strip: the intro\'s "whole platform" line names datatug.io in both locales, and only datatug.ai shows it', async () => {
+  const { platformWholeHref } = await import('../src/platform.ts');
+  const { en, ru } = await import('../src/strings.ts');
+  assert.deepEqual(en.platform.whole, { label: 'The whole platform:', link: 'datatug.io' });
+  assert.deepEqual(ru.platform.whole, { label: 'Вся платформа:', link: 'datatug.io' });
+  assert.match(ru.platform.whole.label, /[А-Яа-яЁё]/, 'ru: the label is Russian; the address is the same in every language');
+  // an explicit address, never a placeholder or markup
+  for (const d of [en, ru]) for (const s of [d.platform.whole.label, d.platform.whole.link]) assert.doesNotMatch(s, /\{[^}]*\}|<[a-z/]/i, s);
+  // datatug.ai links to datatug.io; datatug.io would be a self-link, so it gets none
+  assert.equal(platformWholeHref('ai'), 'https://datatug.io/');
+  assert.equal(platformWholeHref('io'), undefined);
+  // the component renders the line from that helper only: no address and no wording of its own
+  const src = read('src', 'components', 'PlatformStrip.astro');
+  assert.match(src, /platformWholeHref\(site\)/);
+  assert.match(src, /\{wholeHref && \(/);
+  assert.match(src, /p\.whole\.label/);
+  assert.match(src, /p\.whole\.link/);
+  assert.doesNotMatch(src, /https:\/\/datatug\.io/, 'the address is DOORS.io in platform.ts, not typed in the component');
+});
