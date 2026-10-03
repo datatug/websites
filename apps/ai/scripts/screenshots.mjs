@@ -5,6 +5,7 @@
 // so a broken render can never be mistaken for a design.
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import { LOCALES, DEFAULT_LOCALE } from '../locales.mjs';
 
 const args = process.argv.slice(2);
 const out = args[0];
@@ -41,7 +42,9 @@ for (const path of paths) {
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForSelector('[data-grid-ready="true"]', { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(600);
-      const name = `${path === '/' ? 'en' : path.replace(/\//g, '')}-${width}-${theme}`;
+      // en, ru, en-skills, ru-skills: the locale first, then the page
+      const segs = path.split('/').filter(Boolean);
+      const name = `${[LOCALES.includes(segs[0]) ? '' : DEFAULT_LOCALE, ...segs].filter(Boolean).join('-')}-${width}-${theme}`;
       const total = await page.evaluate(() => document.documentElement.scrollHeight);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       const overlay = await page.evaluate(() => !!document.querySelector('vite-error-overlay') || /An error occurred|Could not import|Internal server error/.test(document.title + (document.body?.innerText ?? '').slice(0, 400)));

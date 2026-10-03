@@ -264,3 +264,55 @@ test('three ways: present in every locale, in order, three cards, each pill equa
     });
   }
 });
+
+const skillsPage = (l) => readFileSync(join(dist, l === DEFAULT_LOCALE ? '' : l, 'skills', 'index.html'), 'utf8');
+
+test('skills page: built in every locale, complete, in its own language, with the full hreflang cluster and a canonical address', opts, () => {
+  for (const l of LOCALES) {
+    const html = skillsPage(l);
+    assert.match(html, new RegExp(`<html[^>]+lang="${l}"`));
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${l}: one h1`);
+    const url = (loc) => `https://datatug.ai${loc === DEFAULT_LOCALE ? '' : `/${loc}`}/skills/`;
+    assert.ok(html.includes(`<link rel="canonical" href="${url(l)}">`), `${l}: canonical`);
+    for (const other of LOCALES) assert.ok(html.includes(`<link rel="alternate" hreflang="${other}" href="${url(other)}">`), `${l}: hreflang ${other}`);
+    assert.ok(html.includes(`<link rel="alternate" hreflang="x-default" href="${url(DEFAULT_LOCALE)}">`), `${l}: x-default`);
+    // the privacy contract is the home page's: noindex until launch
+    assert.equal(/<meta name="robots" content="noindex/.test(html), !indexable, `${l}: robots follows the build`);
+    // nine skills, every one with a status pill; none is a registry feature other than the ones the skeleton names
+    assert.equal((html.match(/<li class="sk-skill"/g) ?? []).length, 9, `${l}: nine skills`);
+    assert.match(html, /data-skill="datatug-query-builder"[\s\S]*?data-status="planned"[^>]*data-feature="mcp-server"/, `${l}: the query builder carries the registry's status for the MCP server`);
+    for (const id of ['claude', 'codex', 'cursor']) assert.match(html, new RegExp(`data-agent="${id}"`), `${l}: agent ${id}`);
+    // the commands are the verified ones, in every language
+    for (const cmd of ['/plugin marketplace add sneat-co/ai-marketplace', '/plugin install datatug@sneat-co', '/datatug:datatug-install']) assert.ok(html.includes(cmd), `${l}: ${cmd}`);
+  }
+});
+
+test('skills page: no unfilled {placeholder}, and no English prose on the Russian page', opts, () => {
+  for (const l of LOCALES) assert.deepEqual(visibleText(skillsPage(l)).filter((t) => /\{[a-zA-Z]\w*\}/.test(t)), [], `${l}: unfilled placeholders`);
+  const html = skillsPage('ru');
+  const english = /\b(the|and|with|your|from|this|that|are|is|of|to|for|by|not|you)\b/i;
+  // the one thing typed to an agent is in Russian too; commands and names are code
+  assert.deepEqual(visibleText(html).filter((t) => !/[А-Яа-яЁё]/.test(t) && english.test(t)), [], 'English text on /ru/skills/');
+  for (const prop of ['og:title', 'og:description', 'description']) assert.match(html.match(new RegExp(`<meta[^>]+(?:property|name)="${prop}"[^>]+content="([^"]*)"`))?.[1] ?? '', /[А-Яа-яЁё]/, prop);
+});
+
+test('the first of the three ways links to the skills page, in its own language', opts, () => {
+  for (const l of LOCALES) {
+    const section = page(l).match(/<section id="three-ways"[\s\S]*?<\/section>/)[0];
+    const links = [...section.matchAll(/<a class="way__more" href="([^"]+)" data-skills-link/g)].map((m) => m[1]);
+    assert.deepEqual(links, [l === DEFAULT_LOCALE ? '/skills/' : `/${l}/skills/`], l);
+    // and the card that carries it is the agent card
+    assert.match(section, /<li class="way way--agent"[\s\S]*?data-skills-link[\s\S]*?<li class="way way--chat"/);
+  }
+});
+
+test('the sitemap lists the skills pages, and every address in it (loc and hreflang alternates) is a built page', opts, () => {
+  const sitemap = readFileSync(join(dist, 'sitemap-0.xml'), 'utf8');
+  for (const loc of ['https://datatug.ai/skills/', 'https://datatug.ai/ru/skills/']) assert.ok(sitemap.includes(`<loc>${loc}</loc>`), loc);
+  const urls = new Set([...sitemap.matchAll(/(?:<loc>|href=")(https:\/\/datatug\.ai[^<"]*)/g)].map((m) => m[1]));
+  assert.ok(urls.size >= 4);
+  for (const u of urls) {
+    const path = new URL(u).pathname;
+    assert.ok(existsSync(join(dist, path, 'index.html')), `the sitemap points at ${u}, which is not a built page`);
+  }
+});

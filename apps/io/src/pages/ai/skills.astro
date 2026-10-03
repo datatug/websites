@@ -3,16 +3,24 @@ import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import Section from '../../components/Section.astro';
 import Code from '../../components/Code.astro';
+import { DOORS } from '@datatug/site-kit/ecosystem';
+
+// This page now lives on DataTug.ai. It stays up, with this pointer, until DataTug.ai is indexable; then it becomes a 301
+// (see SKILLS_MOVED_TO_AI in redirects.mjs). The new page lists every skill in the plugin and its status.
+const MOVED_TO = `${DOORS.ai}/skills/`;
 ---
 <MarketingLayout title="Skills Plugin" description="Install the DataTug skills plugin into your AI coding agent.">
   <PageHeader eyebrow="AI / Skills Plugin" title="Install DataTug as a skills plugin" lede="Add the marketplace once, then install. Claude Code today; Codex and Cursor are on the way. Your agent gets DataTug commands as first-class tools." />
+  <div class="container">
+    <p class="moved" data-moved-notice>This page now lives on DataTug.ai: <a href={MOVED_TO}>datatug.ai/skills</a>. It also lists every skill in the plugin and which ones are ready.</p>
+  </div>
   <Section title="Prerequisite">
     <p style="color:var(--color-fg-muted)">The <a href="/apps/cli">DataTug CLI</a> must be installed and on your <code>PATH</code> first — the plugin's skills wrap the <code>datatug</code> CLI. Verify with <code>datatug --help</code>.</p>
   </Section>
   <Section title="Claude Code">
     <Code>/plugin marketplace add sneat-co/ai-marketplace
 /plugin install datatug@sneat-co</Code>
-    <p style="font-size:0.875rem; color:var(--color-fg-muted); margin-top:0.75rem">Run these inside Claude Code. Then <code>/datatug:install</code> guides CLI setup, and the DataTug skills become available in any session.</p>
+    <p style="font-size:0.875rem; color:var(--color-fg-muted); margin-top:0.75rem">Run these inside Claude Code. Then <code>/datatug:datatug-install</code> shows how to install the CLI, and the DataTug skills become available in any session.</p>
   </Section>
   <Section title="Codex">
     <Code># Codex support — pending</Code>
@@ -25,3 +33,7 @@ import Code from '../../components/Code.astro';
     <Code>"Use DataTug to query the demo project for SELECT 1"</Code>
   </Section>
 </MarketingLayout>
+<style>
+  .moved { margin: 0; padding: 0.85rem 1.1rem; border: 1px solid var(--color-border); border-left: 4px solid var(--color-accent); border-radius: 8px; background: var(--color-bg-band); color: var(--color-fg); font-size: 0.97rem; line-height: 1.5; max-width: 48rem; }
+  .moved a { color: var(--color-accent-strong); font-weight: 700; overflow-wrap: anywhere; }
+</style>

@@ -102,3 +102,13 @@ test('/ai/: the three ways are built, in order, with the registry\'s status and 
   assert.match(page, /href="https:\/\/datatug\.ai\/#three-ways"/);
   assert.doesNotMatch(html('index.html'), /three-ways|Three ways to use DataTug/, 'the home page is not changed');
 });
+
+test('/ai/skills/ still exists, points to DataTug.ai, and the 301 to it is prepared but not on (no _redirects file)', opts, () => {
+  const page = html('ai', 'skills', 'index.html');
+  assert.match(page, /data-moved-notice[^>]*>This page now lives on DataTug\.ai: <a href="https:\/\/datatug\.ai\/skills\/"[^>]*>datatug\.ai\/skills<\/a>/);
+  // the command that exists in the plugin (datatug/ai-plugin: skills/datatug-install), not the old /datatug:install
+  assert.match(page, /\/datatug:datatug-install/);
+  assert.doesNotMatch(page, /\/datatug:install/);
+  assert.ok(!existsSync(join(dist, '_redirects')), 'SKILLS_MOVED_TO_AI is false in redirects.mjs: nothing is redirected yet');
+  assert.match(html('sitemap.xml'), /<loc>https:\/\/datatug\.io\/ai\/skills\/<\/loc>/, 'while the page is live it is in the sitemap');
+});

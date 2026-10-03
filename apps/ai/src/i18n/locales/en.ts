@@ -259,6 +259,7 @@ export const en = {
       installed: 'Skills for the datatug CLI are installed.',
       running: 'Running',
       done: 'Done. The result is back in the conversation.',
+      more: 'See the skills and how to install them',
     },
     chat: {
       title: 'DataTug AI chat',
@@ -280,6 +281,85 @@ export const en = {
       explain: 'One row per sale, linked to a customer.',
       propose: 'Propose a query',
       askPlaceholder: 'Ask about these tables',
+    },
+  },
+
+  skills: {
+    id: 'skills',
+    meta: {
+      title: 'Skills plugin for coding agents | DataTug.ai',
+      description: 'Install the DataTug skills plugin into Claude Code so your agent can use the datatug CLI. What each skill does, and which ones are not ready yet.',
+    },
+    back: 'The three ways to use DataTug with AI',
+    eyebrow: 'Skills plugin',
+    title: 'Give your coding agent',
+    accent: 'DataTug skills.',
+    lede: 'The plugin teaches a coding agent how to use the datatug CLI. Add the marketplace once, install the plugin, then ask in plain words.',
+    cli: {
+      id: 'skills-cli',
+      title: 'First, the CLI.',
+      accent: 'The skills run it.',
+      lede: 'Every skill calls the datatug CLI, so it has to be installed and on your PATH before the skills can do anything.',
+      link: 'How to install the CLI',
+      check: 'Check that it is there:',
+    },
+    install: {
+      id: 'skills-install',
+      title: 'Install the plugin',
+      accent: 'in Claude Code.',
+      lede: 'Run these two commands inside Claude Code. Nothing else to configure.',
+      steps: {
+        marketplace: { title: 'Add the marketplace', text: 'Once per machine. It tells Claude Code where DataTug\'s plugin lives.' },
+        plugin: { title: 'Install the plugin', text: 'The DataTug skills are then available in any Claude Code session.' },
+        verify: { title: 'Check that it works', text: 'Ask your agent:', prompt: 'List my DataTug projects.', expect: 'It uses the projects skill to list the DataTug projects registered on this machine. An empty list only means none are registered yet.' },
+      },
+      noCliBefore: 'No CLI yet? Run',
+      noCliAfter: 'in Claude Code. It shows how to install the CLI for your system and never runs the installer itself.',
+    },
+    agents: {
+      id: 'skills-agents',
+      title: 'Which agents',
+      accent: 'it works with.',
+      lede: 'Claude Code today. The others are not ready.',
+      items: {
+        claude: { name: 'Claude Code', text: 'Install it with the two commands above.' },
+        codex: { name: 'Codex', text: 'Not installable from this marketplace yet. The plugin repository has a Codex manifest that has not been tested, and the marketplace\'s Codex catalog does not list DataTug.' },
+        cursor: { name: 'Cursor', text: 'Not installable from this marketplace yet. The plugin repository has a manifest Cursor can read, which has not been tested in Cursor.' },
+      },
+    },
+    list: {
+      id: 'skills-list',
+      title: 'What your agent can do',
+      accent: 'with it.',
+      lede: 'One skill for each part of the CLI the plugin covers. Each says whether it works today: the skills are only as ready as the CLI commands behind them.',
+      label: 'Skills in the plugin',
+      dependsOn: 'Depends on',
+      items: {
+        install: { text: 'Shows how to install the datatug CLI when it is missing. It never runs the installer.' },
+        init: { text: 'Creates a new DataTug project in a folder you choose.' },
+        projects: { text: 'Lists the DataTug projects registered on this machine, and registers one you already have.' },
+        scan: { text: 'Reads a database\'s structure (tables, columns, keys) into a project, so the schema can be versioned.' },
+        validate: { text: 'Checks that a project is well-formed, before you commit or in CI.' },
+        serve: { text: 'Starts the local DataTug server that the web app connects to.' },
+        datasets: {
+          text: 'Lists a project\'s datasets, shows a dataset\'s definition and prints its rows.',
+          note: 'The CLI commands behind it cannot be told which project to use yet, so they stop with an error. Do not rely on it.',
+        },
+        queries: {
+          text: 'Lists and runs a project\'s saved queries.',
+          note: '`datatug queries` is not implemented in the CLI yet. Saved queries run today with `datatug query run`, which no skill covers.',
+        },
+        builder: {
+          text: 'Builds a read-only query with you in conversation, while the query shows live in the DataTug web app.',
+          note: 'It drives an MCP endpoint of `datatug serve`. The skill is written; the server it talks to is not built yet.',
+        },
+      },
+    },
+    source: {
+      id: 'skills-source',
+      title: 'Read the source',
+      plugin: 'The plugin on GitHub',
+      marketplace: 'The marketplace on GitHub',
     },
   },
 

@@ -80,6 +80,21 @@ const headers = {
   },
 };
 
+/**
+ * @sneat/astro's createSitemapConfig writes the default locale's alternate as /en/<route>/ for every route but the
+ * home page, and with prefixDefaultLocale: false there is no /en/<route>/ (only /en/ folds into the root): the cluster would
+ * point at pages that do not exist. Rewrite it to the unprefixed route. tests/unit/dist.test.mjs checks that every
+ * address in the sitemap is a built page.
+ */
+const sitemapConfig = createSitemapConfig({ site: SITE, locales: LOCALES, defaultLocale: DEFAULT_LOCALE, exclude: ['/kit/'] });
+const serializeCluster = sitemapConfig.serialize;
+sitemapConfig.serialize = (item) => {
+  const out = serializeCluster(item);
+  const prefixed = `${SITE}/${DEFAULT_LOCALE}/`;
+  if (out.links) out.links = out.links.map((l) => (l.url.startsWith(prefixed) ? { ...l, url: `${SITE}/${l.url.slice(prefixed.length)}` } : l));
+  return out;
+};
+
 export default defineConfig({
   site: SITE,
   trailingSlash: 'always',
@@ -90,6 +105,6 @@ export default defineConfig({
   // Astro i18n routing gives components Astro.currentLocale for free.
   i18n: { defaultLocale: DEFAULT_LOCALE, locales: LOCALES, routing: { prefixDefaultLocale: false } },
   // /kit/* are the component examples (PREVIEW_ROUTES only): noindex, and kept out of the sitemap.
-  integrations: [...(PREVIEWS ? [previews] : []), headers, sitemap(createSitemapConfig({ site: SITE, locales: LOCALES, defaultLocale: DEFAULT_LOCALE, exclude: ['/kit/'] }))],
+  integrations: [...(PREVIEWS ? [previews] : []), headers, sitemap(sitemapConfig)],
   vite: { ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
 });

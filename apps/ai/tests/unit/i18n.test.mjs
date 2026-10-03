@@ -3,7 +3,7 @@ import test from 'node:test';
 import { en } from '../../src/i18n/locales/en.ts';
 import { ru } from '../../src/i18n/locales/ru.ts';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
-import { DIFFERS, WAYS, CHANNELS, MODELS, HOMES, SAFETY, JOURNEY } from '../../src/data/structure.ts';
+import { DIFFERS, WAYS, CHANNELS, MODELS, HOMES, SAFETY, JOURNEY, SKILLS, AGENTS, PLUGIN, SKILLS_ROUTE } from '../../src/data/structure.ts';
 import { fmt, placeholdersOf } from '../../src/lib/format.ts';
 import { TARGET_TRACE, REAL_RUN, SOURCES_JOINED } from '../../src/mock/investigation.ts';
 import { MEANING_NODES, MEANING_EVIDENCE } from '../../src/mock/meaning.ts';
@@ -161,4 +161,39 @@ test('the follow-up observations are computed from the recorded rows, not typed 
   assert.equal(small.rows.length, 10);
   assert.equal(small.vars.n, 9, 'nine of the top ten have fewer than 11 million people; Canada is the exception');
   for (const d of [en, ru]) for (const o of [usa, leaders, small]) assert.ok(d.result.follow.items[o.id], o.id);
+});
+
+test('skills page: every skill and agent is named in both dictionaries, with a note exactly where the skill is not ready', () => {
+  for (const [code, d] of Object.entries(DICTS)) {
+    for (const x of SKILLS) {
+      const item = d.skills.list.items[x.id];
+      assert.ok(item?.text, `${code}: skill ${x.id}`);
+      assert.equal('note' in item, 'note' in x, `${code}: ${x.id} has a note iff the skill is not ready`);
+    }
+    for (const a of AGENTS) assert.ok(d.skills.agents.items[a.id].name && d.skills.agents.items[a.id].text, `${code}: agent ${a.id}`);
+    for (const id of Object.keys(d.skills.list.items)) assert.ok(SKILLS.some((x) => x.id === id), `${code}: dictionary names a skill the plugin list does not have: ${id}`);
+    assert.ok(d.ways.agent.more, `${code}: the first way links to the skills page`);
+  }
+});
+
+test('skills page: statuses are honest, and commands live in the skeleton, never in a dictionary', () => {
+  const status = (x) => (x.feature ? FEATURES[x.feature].status : x.status);
+  // a skill that is ready says nothing about what is missing; one that is not carries a note and is not "available"
+  for (const x of SKILLS) assert.equal(status(x) === 'available', !x.note, x.id);
+  // the query builder drives the MCP server of `datatug serve`: it takes the registry's status for it, and that is planned
+  assert.deepEqual(SKILLS.find((x) => x.id === 'builder').feature, 'mcp-server');
+  assert.equal(FEATURES['mcp-server'].status, 'planned');
+  // Claude Code reads the registry; Codex and Cursor are not installable from the marketplace this page names
+  assert.equal(AGENTS[0].feature, 'skills-plugin');
+  for (const a of AGENTS.slice(1)) assert.notEqual(a.status, 'available', a.id);
+  assert.match(en.skills.agents.items.codex.text, /Not installable from this marketplace yet/);
+  // the plugin facts the page prints (sneat-co/ai-marketplace marketplace.json, datatug/ai-plugin skills/)
+  assert.equal(PLUGIN.marketplace, '/plugin marketplace add sneat-co/ai-marketplace');
+  assert.equal(PLUGIN.install, '/plugin install datatug@sneat-co');
+  assert.equal(PLUGIN.installSkill, '/datatug:datatug-install');
+  assert.deepEqual(SKILLS.map((x) => x.skill), ['datatug-install', 'datatug-init', 'datatug-projects', 'datatug-scan', 'datatug-validate', 'datatug-serve', 'datatug-datasets', 'datatug-queries', 'datatug-query-builder']);
+  assert.equal(SKILLS_ROUTE, '/skills/');
+  for (const d of [en, ru]) assert.doesNotMatch(JSON.stringify(d.skills), /\/plugin |@sneat-co|datatug:datatug-/, 'commands are not copy');
+  // plain wording: no competitor, no Jev, and nothing that promises Codex or Cursor
+  for (const d of [en, ru]) assert.doesNotMatch(JSON.stringify(d.skills), /\bJev\b|Copilot|ChatGPT|Gemini/);
 });

@@ -83,6 +83,7 @@ editable and the form submits.
 | `src/data/structure.ts` | language-neutral page skeleton: items, order, and which registry feature (status) each carries |
 | `src/mock/*` | the data boundary: what is real, what is prototype. See `src/mock/README.md` |
 | `src/components/sections/*` | one component per page section, in the order `HomePage.astro` lists them. `Ways.astro` is "Three ways to use DataTug with AI" (`#three-ways`, after the result, before the meaning section); its three ways, commands and features are `WAYS` in `src/data/structure.ts`, every status on it comes from the registry, and `datatug.io/ai/` links to its anchor |
+| `src/components/SkillsPage.astro` | the skills page, `/skills/` and `/ru/skills/` (`src/pages/skills.astro`, `src/pages/[locale]/skills.astro`): how to install the DataTug plugin into a coding agent, which agents work, and every skill in the plugin with its status. It replaces datatug.io's `/ai/skills/`, which links here and becomes a 301 when this site is indexable (`apps/io/redirects.mjs`). The skills, their statuses and the evidence for each are `SKILLS` and `AGENTS` in `src/data/structure.ts`; the first way on the home page links to it |
 | `src/components/Flow.astro`, `Views.astro` | the hero's chain/graph and its three views of the answer (carousel on phones) |
 | `src/scripts/*` | island runtime (trace, AG Grid and chart, meaning inspector, carousel) |
 | `src/styles/art.css`, `public/img/` | section artwork; how it was made is in `image-prompts.md` |

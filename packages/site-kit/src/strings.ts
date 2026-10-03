@@ -29,6 +29,8 @@ export interface KitStrings {
     legal: string;
     install: string;
     docs: string;
+    /** The skills plugin page (datatug.ai only). */
+    skills: string;
     github: string;
     privacy: string;
     terms: string;
@@ -90,6 +92,7 @@ export const en: KitStrings = {
     legal: 'Legal',
     install: 'Install the CLI',
     docs: 'Documentation',
+    skills: 'Skills plugin',
     github: 'GitHub',
     privacy: 'Privacy',
     terms: 'Terms',
@@ -228,6 +231,7 @@ export const ru: KitStrings = {
     legal: 'Правовая информация',
     install: 'Установить CLI',
     docs: 'Документация',
+    skills: 'Плагин навыков',
     github: 'GitHub',
     privacy: 'Конфиденциальность',
     terms: 'Условия',
