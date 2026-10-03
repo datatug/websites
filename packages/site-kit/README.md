@@ -72,8 +72,9 @@ fallback, so a host sets a handful of variables on a wrapper. The working exampl
 `--home-*` palette on a page that loads no kit CSS, and is covered by an e2e test.
 
 Props: `appUrl`, `live`, `projectLive` (the host's `resolveProjectLive(import.meta.env.PUBLIC_DEMO_PROJECT_LIVE)`; off by
-default; on, the form is a GET to `${appUrl}/project/github.com/datatug/chinook-demo/chat` with the question in
-`msg` and no `scenario`; off, nothing in the built page changes), `previewHref` (where the call to action goes while the demo
+default; on, the form is a GET to `${appUrl}/project/github.com/datatug/chinook-demo/start-chat` with the question in
+`msg` (so without JavaScript it travels in the query; with JavaScript the script and the server-rendered links use
+`…/start-chat#msg=…&lang=…`, the question after `#`) and no `scenario`; off, nothing in the built page changes), `previewHref` (where the call to action goes while the demo
 is not live), `locale` (`en`, `ru`), `id` (unique prefix), `layout` (`split` puts the
 answer beside the question on wide hosts, `stack` under it), `answer` (set `false`
 when the host shows the answer elsewhere, as datatug.ai's hero does).

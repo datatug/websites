@@ -8,7 +8,7 @@ import { defineConfig, devices } from '@playwright/test';
  *
  *   pnpm test:e2e                                      builds, serves on :4340, tests
  *   PUBLIC_DEMO_LIVE=false pnpm test:e2e               the fallback build (the Ask section links to the prototype)
- *   PUBLIC_DEMO_PROJECT_LIVE=true pnpm test:e2e        the hand-off goes to the demo project's chat (unset: /demo, as deployed)
+ *   PUBLIC_DEMO_PROJECT_LIVE=true pnpm test:e2e        the hand-off goes to the demo project's start-chat page (unset: /demo, as deployed)
  *   E2E_BASE_URL=http://localhost:4339 pnpm test:e2e   use a server you started (a built preview)
  */
 const PORT = Number(process.env.E2E_PORT ?? 4340);

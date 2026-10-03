@@ -7,7 +7,7 @@
  *   node scripts/expect-build.mjs <live|fallback> <indexable|noindex> [demo|project]
  *
  * The optional third argument names the hand-off address of a live build: `demo` (the default: `/demo?scenario=…`,
- * what an unset PUBLIC_DEMO_PROJECT_LIVE builds) or `project` (the demo project's chat).
+ * what an unset PUBLIC_DEMO_PROJECT_LIVE builds) or `project` (the demo project's start-chat page, question after `#`).
  *
  * The mode is read from the BUILD OUTPUT: the <meta name="datatug:demo"> tag and the
  * robots meta tag of every locale's home page, and the edge headers file.

@@ -11,7 +11,8 @@
  *                           in development. One switch drives the registry statuses, the copy and
  *                           the links, so the two modes cannot contradict themselves.
  *   PUBLIC_DEMO_PROJECT_LIVE  off (unset): the hand-off is today's `/demo?scenario=…&q=…&lang=…`. "true" or "1":
- *                           the demo project's chat, `/project/github.com/datatug/chinook-demo/chat?msg=…&lang=…`.
+ *                           the demo project's confirmation page, `/project/github.com/datatug/chinook-demo/start-chat#msg=…&lang=…`
+ *                           (question and language after `#`; the no-JavaScript form sends them in the query instead).
  *                           Only a deploy workflow sets it.
  *   PUBLIC_SITE_INDEXABLE   "true" at launch. Until then every page says noindex (meta tag
  *                           here, X-Robots-Tag header from astro.config.mjs)
@@ -20,7 +21,7 @@ import { resolveAppUrl, resolveDemoLive, resolveProjectLive, resolveFlag } from 
 
 export const APP_URL = resolveAppUrl(import.meta.env.PUBLIC_DATATUG_APP_URL);
 export const DEMO_LIVE = resolveDemoLive(import.meta.env.PUBLIC_DEMO_LIVE, true);
-/** The hand-off goes to the demo project's chat on the app, not to /demo. Off unless a deploy sets PUBLIC_DEMO_PROJECT_LIVE to "true" or "1" (G-S1, then S-ON). */
+/** The hand-off goes to the demo project's start-chat page on the app, not to /demo. Off unless a deploy sets PUBLIC_DEMO_PROJECT_LIVE to "true" or "1" (G-S1, then S-ON). */
 export const PROJECT_LIVE = resolveProjectLive(import.meta.env.PUBLIC_DEMO_PROJECT_LIVE);
 /** The mode as the built page names it (`<meta name="datatug:demo">`), so tests read the mode from the output, not from the environment. */
 export const DEMO_MODE = DEMO_LIVE ? 'live' : 'fallback';
