@@ -1,11 +1,13 @@
-/* Starlight customizations for /docs/* — match the light marketing theme */
+/* Starlight customizations for /docs/* — the site's blue and white palette (the home page's).
+   The values mirror global.css: link/accent blue #0d63e9, hover blue #084dbd, line #d8e7fa.
+   Starlight swaps its accent roles between themes, so each theme gets its own set. */
 :root {
-  --sl-color-accent-low: #c9e8df;
-  --sl-color-accent: #0e7c66;
-  --sl-color-accent-high: #0a5e4d;
+  --sl-color-accent-low: #0f2a5c;
+  --sl-color-accent: #7db4ff;
+  --sl-color-accent-high: #b9d4ff;
 }
 :root[data-theme='light'] {
-  --sl-color-accent-low: #c9e8df;
-  --sl-color-accent: #0e7c66;
-  --sl-color-accent-high: #0a5e4d;
+  --sl-color-accent-low: #d8e7fa;
+  --sl-color-accent: #0d63e9;
+  --sl-color-accent-high: #084dbd;
 }
