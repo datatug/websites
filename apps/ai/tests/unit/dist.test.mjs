@@ -265,6 +265,28 @@ test('three ways: present in every locale, in order, three cards, each pill equa
   }
 });
 
+test('platform strip: present in every locale directly after the hero, four parts in order, each chip equal to the registry, links in the page\'s language', opts, () => {
+  const expected = { app: ['web-app'], terminal: ['tui-app'], skills: ['skills-plugin', 'mcp-server'], 'mcp-app': ['uibubbles-runtime'] };
+  for (const l of LOCALES) {
+    const html = page(l);
+    const ids = [...html.matchAll(/<section[^>]* id="([a-z-]+)"/g)].map((m) => m[1]);
+    assert.equal(ids[ids.indexOf('ask') + 1], 'platform', `${l}: after the hero`);
+    assert.equal(ids[ids.indexOf('platform') + 1], 'trace', `${l}: before the trace`);
+    const strip = html.match(/<section id="platform"[\s\S]*?<\/section>/)[0];
+    const parts = [...strip.matchAll(/<li class="dt-platform__part[^"]*" data-part="([\w-]+)"[\s\S]*?<\/ul>\s*<\/li>/g)];
+    assert.deepEqual(parts.map((p) => p[1]), Object.keys(expected), `${l}: four parts in order`);
+    for (const p of parts) {
+      const chips = [...p[0].matchAll(/data-status="([\w-]+)"[^>]*data-feature="([\w-]+)"/g)].map((m) => [m[2], m[1]]);
+      assert.deepEqual(chips.map((c) => c[0]), expected[p[1]], `${l}: ${p[1]}`);
+      for (const [f, status] of chips) assert.equal(status, statusOf(f, live), `${l}: ${f}`);
+    }
+    const links = [...strip.matchAll(/<a class="dt-platform__link" href="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(links.slice(1), ['https://datatug.io/apps/cli/', l === DEFAULT_LOCALE ? '/skills/' : `/${l}/skills/`, '#way-agent'], l);
+    assert.match(html, /<li class="way way--agent"[^>]* id="way-agent"/, `${l}: the anchor the strip links to exists`);
+  }
+  assert.match(page('ru').match(/<section id="platform"[\s\S]*?<\/section>/)[0], /Одна платформа/);
+});
+
 const skillsPage = (l) => readFileSync(join(dist, l === DEFAULT_LOCALE ? '' : l, 'skills', 'index.html'), 'utf8');
 
 test('skills page: built in every locale, complete, in its own language, with the full hreflang cluster and a canonical address', opts, () => {

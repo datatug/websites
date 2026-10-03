@@ -320,3 +320,67 @@ test('the live demo is ONE switch: it moves the demo and what it delivers, and n
   assert.ok(!featuresWithStatus('in-development', true).includes('anonymous-web-demo'), 'live: the demo is not under "do not plan on it yet"');
   assert.ok(featuresWithStatus('in-development', false).includes('anonymous-web-demo'));
 });
+
+test('platform strip: four parts in the founder\'s order, each with words in every kit locale and registry features that exist', async () => {
+  const { PLATFORM_PARTS } = await import('../src/platform.ts');
+  const { FEATURES } = await import('../src/features.ts');
+  const { en, ru } = await import('../src/strings.ts');
+  assert.deepEqual(PLATFORM_PARTS.map((p) => p.id), ['app', 'terminal', 'skills', 'mcp-app']);
+  for (const [name, dict] of [['en', en], ['ru', ru]]) {
+    assert.deepEqual(Object.keys(dict.platform.parts).sort(), PLATFORM_PARTS.map((p) => p.id).sort(), `${name}: a string entry per part, no extras`);
+    for (const key of ['id', 'title', 'accent', 'lede', 'label', 'statusLabel']) assert.ok(dict.platform[key]?.trim(), `${name}: platform.${key}`);
+    for (const part of PLATFORM_PARTS) {
+      const t = dict.platform.parts[part.id];
+      assert.ok(t.name.trim() && t.line.trim(), `${name}: ${part.id} has a name and a line`);
+      // a part with several chips names each of them; one chip needs no name
+      assert.equal(t.chips?.length ?? 0, part.features.length > 1 ? part.features.length : 0, `${name}: ${part.id} chip names`);
+      for (const f of part.features) assert.ok(f in FEATURES, `${part.id}: unknown feature ${f}`);
+    }
+  }
+  assert.equal(en.platform.id, ru.platform.id, 'the anchor is the same in every language');
+});
+
+test('platform strip: no raw placeholder reaches the page, Russian is Russian, and a line never states a status (the registry does)', async () => {
+  const { en, ru } = await import('../src/strings.ts');
+  const strings = (d) => [d.platform.title, d.platform.accent, d.platform.lede, d.platform.label, d.platform.statusLabel, ...Object.values(d.platform.parts).flatMap((t) => [t.name, t.line, ...(t.chips ?? [])])];
+  for (const d of [en, ru]) for (const s of strings(d)) assert.doesNotMatch(s, /\{[^}]*\}|<[a-z/]/i, `raw placeholder or markup in: ${s}`);
+  for (const s of [ru.platform.title, ru.platform.accent, ru.platform.lede, ru.platform.label, ru.platform.statusLabel, ...Object.values(ru.platform.parts).flatMap((t) => [t.line, ...(t.chips ?? [])])]) assert.match(s, /[А-Яа-яЁё]/, `ru: ${s}`);
+  // a status in a sentence goes stale the day the registry changes; the chip next to it cannot
+  const statusWords = /\b(available|planned|preview|coming|soon|next|today|in development)\b|доступн|в планах|в разработке|скоро|сегодня/i;
+  for (const d of [en, ru]) for (const t of Object.values(d.platform.parts)) assert.doesNotMatch(t.line, statusWords, `a line states a status: ${t.line}`);
+});
+
+test('platform strip: the statuses it shows are the registry\'s, checked against the product repositories (2026-10-03)', async () => {
+  const { PLATFORM_PARTS } = await import('../src/platform.ts');
+  const { FEATURES, statusOf } = await import('../src/features.ts');
+  const expected = { app: ['available'], terminal: ['available'], skills: ['available', 'planned'], 'mcp-app': ['planned'] };
+  for (const part of PLATFORM_PARTS) {
+    assert.deepEqual(part.features.map((f) => FEATURES[f].status), expected[part.id], part.id);
+    // none of the four depends on the live demo, so every build says the same
+    for (const f of part.features) assert.equal(statusOf(f, true), statusOf(f, false), f);
+  }
+});
+
+test('platform strip: where each part links, per site', async () => {
+  const { platformHref } = await import('../src/platform.ts');
+  const ru = (route) => `/ru${route}`;
+  // datatug.io: its own pages, DataTug.ai for the skills, the app at its address (overridable)
+  assert.equal(platformHref('io', 'app'), 'https://datatug.app');
+  assert.equal(platformHref('io', 'app', { appUrl: 'https://staging.example/' }), 'https://staging.example');
+  assert.equal(platformHref('io', 'terminal'), '/apps/cli/');
+  assert.equal(platformHref('io', 'skills'), 'https://datatug.ai/skills/');
+  assert.equal(platformHref('io', 'mcp-app'), '/ai/#three-ways');
+  // datatug.ai: its skills page in the page's language, the terminal page on datatug.io, the first card of "Three ways"
+  assert.equal(platformHref('ai', 'app'), 'https://datatug.app');
+  assert.equal(platformHref('ai', 'terminal'), 'https://datatug.io/apps/cli/');
+  assert.equal(platformHref('ai', 'skills'), '/skills/');
+  assert.equal(platformHref('ai', 'skills', { localeHref: ru }), '/ru/skills/');
+  assert.equal(platformHref('ai', 'mcp-app', { localeHref: ru }), '#way-agent', 'an anchor on the page is not localised');
+});
+
+test('platform strip: the component states no status and no copy of its own; it reads the registry and the kit strings', () => {
+  const src = read('src', 'components', 'PlatformStrip.astro');
+  assert.match(src, /<StatusPill feature=\{f\} demoLive=\{demoLive\}/);
+  assert.match(src, /kitStrings\(/);
+  assert.doesNotMatch(src, /status="(available|planned|preview)"|>(Available|Planned|Preview)</);
+});

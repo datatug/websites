@@ -1,14 +1,16 @@
 ---
 /**
- * The home page, one component per section. The story: ask, see how the answer
+ * The home page, one component per section. The story: ask, what DataTug consists of (the platform strip), see how the answer
  * is assembled, work with the result, and the three ways to use DataTug with AI; then the ideas behind it (meaning,
  * learning, the lightest mechanism, provenance); then the product (how you
  * investigate, where knowledge lives, the interfaces, Bubbles); then the bigger
  * picture (lifecycle, incidents), control, the ecosystem, honest fit and status.
  */
 import Page from '../layouts/Page.astro';
+import PlatformStrip from '@datatug/site-kit/components/PlatformStrip.astro';
 import { dict } from '../i18n';
-import { DEMO_LIVE } from '../lib/demo';
+import { APP_URL, DEMO_LIVE } from '../lib/demo';
+import { i18n } from '../i18n/config';
 import Hero from './sections/Hero.astro';
 import Trace from './sections/Trace.astro';
 import Result from './sections/Result.astro';
@@ -42,6 +44,8 @@ const mode = DEMO_LIVE ? 'live' : 'preview';
     <link rel="preload" as="image" href="/img/p-hero-dawn-1920.avif" type="image/avif" media="(min-width: 900px)" fetchpriority="high" />
   </Fragment>
   <Hero locale={locale} />
+  {/* What DataTug consists of, one line per part (the kit's strip, shared with datatug.io); "Three ways" below is the deeper how-to-use-it-with-AI section. */}
+  <PlatformStrip site="ai" locale={locale} demoLive={DEMO_LIVE} appUrl={APP_URL} localeHref={(route) => i18n.localeHref(locale, route)} />
   <Trace locale={locale} />
   <Result locale={locale} />
   <Ways locale={locale} />

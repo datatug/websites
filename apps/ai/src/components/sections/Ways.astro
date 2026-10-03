@@ -47,7 +47,7 @@ const rows = top.map((r) => `${countryName(locale, r).padEnd(16)}${nf2.format(pe
     {WAYS.map((way, i) => {
       const t = w[way.id];
       return (
-        <li class:list={['way', `way--${way.id}`]} data-way={way.id}>
+        <li class:list={['way', `way--${way.id}`]} data-way={way.id} id={`way-${way.id}`}>
           <header class="way__head">
             <span class="way__num" aria-hidden="true">{i + 1}</span>
             <h3 class="way__title">{t.title}</h3>
