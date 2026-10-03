@@ -92,6 +92,8 @@ export default defineConfig({
         },
       ],
       customCss: ['./src/styles/docs.css'],
+      // the docs footer is Starlight's own, plus the "Powered by DALgo" credit the marketing footer carries
+      components: { Footer: './src/components/DocsFooter.astro' },
       // Starlight serves content from src/content/docs/. We nest under
       // /docs/ so the plain Astro marketing pages own the rest of the site.
     }),

@@ -1,0 +1,14 @@
+---
+/**
+ * Starlight's footer for /docs/*, plus the DALgo credit, so the credit is on every page of datatug.io and not only on the
+ * marketing pages (which use components/Footer.astro). Wired up in astro.config.mjs (starlight `components.Footer`).
+ */
+import Default from '@astrojs/starlight/components/Footer.astro';
+import PoweredByDalgo from './PoweredByDalgo.astro';
+---
+<Default {...Astro.props}><slot /></Default>
+<footer class="docs-credit"><PoweredByDalgo /></footer>
+
+<style>
+  .docs-credit { margin-top: 1rem; color: var(--sl-color-gray-3); }
+</style>

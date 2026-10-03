@@ -124,7 +124,7 @@ h2 {
 .footer-grid ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.35rem; }
 .footer-grid a { color: var(--color-fg-muted); text-decoration: none; }
 .footer-grid a:hover { color: var(--color-accent); }
-.footer-meta { margin-top: 2.25rem; font-size: 0.78rem; color: var(--color-fg-muted); }
+.footer-meta { margin-top: 2.25rem; font-size: 0.78rem; color: var(--color-fg-muted); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 1.5rem; }
 
 /* Cards & grids */
 .grid { display: grid; gap: 1rem; }
