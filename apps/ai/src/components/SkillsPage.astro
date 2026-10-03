@@ -1,0 +1,184 @@
+---
+/**
+ * The skills page: how to put DataTug inside your own coding agent (the first of the "three ways", see Ways.astro).
+ * Served at /skills/ and /ru/skills/ (src/pages/skills.astro, src/pages/[locale]/skills.astro). It replaces
+ * datatug.io's /ai/skills/, which links here.
+ *
+ * Order: the CLI the skills call, the two install commands, which agents work, then every skill in the plugin with its
+ * status. All copy is in the dictionaries (`skills`); the commands and the skill list are language-neutral and live in
+ * data/structure.ts with the evidence for each status. In a dictionary string, text between backticks is shown as code.
+ *
+ *   from 1100px   steps and skills in three columns, agents in three columns
+ *   700-1099px    skills in two columns
+ *   narrow        one column; commands wrap inside their box (no sideways scroll)
+ */
+import Page from '../layouts/Page.astro';
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { DOORS } from '@datatug/site-kit/ecosystem';
+import { kitStrings } from '@datatug/site-kit/strings';
+import { dict } from '../i18n';
+import { i18n } from '../i18n/config';
+import { AGENTS, PLUGIN, SKILLS } from '../data/structure';
+import { DEMO_LIVE } from '../lib/demo';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale);
+const s = t.skills;
+const k = kitStrings(locale);
+/** Text between backticks is code. */
+const rich = (text: string) => text.split('`').map((part, i) => ({ code: i % 2 === 1, part }));
+const home = `${i18n.localeHref(locale, '/')}#${t.ways.id}`;
+const STEPS = [
+  { id: 'marketplace', command: PLUGIN.marketplace },
+  { id: 'plugin', command: PLUGIN.install },
+  { id: 'verify', command: s.install.steps.verify.prompt },
+] as const;
+---
+
+<Page locale={locale} title={s.meta.title} description={s.meta.description} siteDescription={s.meta.description}>
+  <section id={s.id} aria-labelledby={`${s.id}-title`} class="dt-section dt-section--band sk sk-hero">
+    <div class="dt-container">
+      <p class="sk-back"><a href={home} data-skills-back>← {s.back}</a></p>
+      <p class="sk-eyebrow">{s.eyebrow}</p>
+      <h1 class="dt-h2 sk-title" id={`${s.id}-title`}>{s.title} <span class="dt-grad-text">{s.accent}</span></h1>
+      <p class="dt-lede">{s.lede}</p>
+      <p class="sk-hero__status"><StatusPill feature="skills-plugin" demoLive={DEMO_LIVE} named locale={locale} /></p>
+    </div>
+  </section>
+
+  <Section id={s.cli.id} class="sk">
+    <SectionHead id={s.cli.id} title={s.cli.title} accent={s.cli.accent} lede={s.cli.lede} />
+    <div class="sk-cli">
+      <a class="dt-btn dt-btn--primary" href={`${DOORS.io}/install/`}>{s.cli.link}</a>
+      <div class="sk-cli__check">
+        <p class="sk-label">{s.cli.check}</p>
+        <pre class="sk-code"><code>{PLUGIN.cliCheck}</code></pre>
+      </div>
+    </div>
+  </Section>
+
+  <Section id={s.install.id} band class="sk">
+    <SectionHead id={s.install.id} title={s.install.title} accent={s.install.accent} lede={s.install.lede} />
+    <ol class="sk-steps">
+      {STEPS.map((step, i) => {
+        const x = s.install.steps[step.id];
+        return (
+          <li class="sk-step" data-step={step.id}>
+            <p class="sk-step__head"><span class="sk-num" aria-hidden="true">{i + 1}</span><span class="sk-step__title">{x.title}</span></p>
+            <p class="sk-step__text">{x.text}</p>
+            <pre class:list={['sk-code', step.id === 'verify' && 'sk-code--prompt']}><code>{step.command}</code></pre>
+            {step.id === 'verify' && <p class="sk-step__text">{s.install.steps.verify.expect}</p>}
+          </li>
+        );
+      })}
+    </ol>
+    <p class="sk-nocli" data-no-cli>{s.install.noCliBefore} <code class="dt-code">{PLUGIN.installSkill}</code> {s.install.noCliAfter}</p>
+  </Section>
+
+  <Section id={s.agents.id} class="sk">
+    <SectionHead id={s.agents.id} title={s.agents.title} accent={s.agents.accent} lede={s.agents.lede} />
+    <ul class="sk-agents">
+      {AGENTS.map((a) => (
+        <li class="sk-agent" data-agent={a.id}>
+          <p class="sk-agent__head">
+            <strong>{s.agents.items[a.id].name}</strong>
+            {'feature' in a ? <StatusPill feature={a.feature} demoLive={DEMO_LIVE} locale={locale} /> : <StatusPill status={a.status} locale={locale} />}
+          </p>
+          <p class="sk-agent__text">{s.agents.items[a.id].text}</p>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section id={s.list.id} band class="sk">
+    <SectionHead id={s.list.id} title={s.list.title} accent={s.list.accent} lede={s.list.lede} />
+    <ul class="sk-list" aria-label={s.list.label}>
+      {SKILLS.map((sk) => {
+        const x = s.list.items[sk.id];
+        const note = 'note' in x ? x.note : undefined;
+        return (
+          <li class="sk-skill" data-skill={sk.skill}>
+            <p class="sk-skill__head">
+              <code class="sk-skill__name">{`/datatug:${sk.skill}`}</code>
+              {'feature' in sk ? <StatusPill feature={sk.feature} demoLive={DEMO_LIVE} locale={locale} /> : <StatusPill status={sk.status} locale={locale} />}
+            </p>
+            <p class="sk-skill__text">{x.text}</p>
+            {note && (
+              <p class="sk-skill__note">
+                {rich(note).map((p) => (p.code ? <code class="dt-code">{p.part}</code> : p.part))}
+                {'feature' in sk && <span class="sk-skill__dep"> {s.list.dependsOn}: <strong>{k.features[sk.feature]}</strong>.</span>}
+              </p>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </Section>
+
+  <Section id={s.source.id} class="sk">
+    <h2 class="dt-h3" id={`${s.source.id}-title`}>{s.source.title}</h2>
+    <p class="sk-source">
+      <a class="dt-btn" href={PLUGIN.repo} rel="noopener">{s.source.plugin}</a>
+      <a class="dt-btn" href={PLUGIN.marketplaceRepo} rel="noopener">{s.source.marketplace}</a>
+    </p>
+  </Section>
+</Page>
+
+<style is:global>
+  .dt-section.sk { padding-block: clamp(2.75rem, 1.6rem + 4.5vw, 5.5rem); }
+  .dt-section.sk-hero { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(2.75rem, 1.6rem + 4.5vw, 5rem); }
+  .sk-back { margin: 0 0 1.6rem; font-size: 0.92rem; }
+  .sk-back a { color: var(--color-text-muted); text-decoration: none; font-weight: 600; }
+  .sk-back a:hover { color: var(--color-accent-strong); text-decoration: underline; }
+  .sk-eyebrow { margin: 0 0 0.9rem; font: 700 0.78rem/1.2 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-faint); }
+  .sk-title { margin: 0; max-width: 16em; overflow-wrap: anywhere; }
+  .sk-hero .dt-lede { margin: 1.3rem 0 0; }
+  .sk-hero__status { margin: 1.6rem 0 0; }
+
+  /* commands: a light code surface in both themes' tokens; they wrap, they never scroll sideways */
+  .sk-code { margin: 0; padding: 0.7rem 0.95rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--dt-code-bg); color: var(--dt-code-fg); font: 500 0.86rem/1.55 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+  .sk-code code { font: inherit; background: none; border: 0; padding: 0; color: inherit; }
+  .sk-code--prompt { font-family: var(--font-sans); font-weight: 600; border-style: dashed; }
+  .sk-code--prompt code::before { content: '“'; }
+  .sk-code--prompt code::after { content: '”'; }
+  .sk-label { margin: 0 0 0.45rem; font: 700 0.72rem/1.2 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-faint); }
+
+  .sk-cli { display: grid; gap: 1.4rem; align-items: start; justify-items: start; min-width: 0; }
+  .sk-cli__check { min-width: 0; max-width: 100%; width: min(100%, 26rem); }
+  .sk-cli .dt-btn { white-space: normal; text-align: center; }
+  @media (min-width: 700px) { .sk-cli { grid-template-columns: auto minmax(0, 1fr); gap: 2.4rem; align-items: end; } }
+
+  .sk-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+  .sk-step { min-width: 0; display: grid; gap: 0.8rem; align-content: start; padding: clamp(1.05rem, 0.8rem + 1.2vw, 1.5rem); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 22px; box-shadow: var(--shadow-sm); }
+  .sk-step__head { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.7rem; align-items: center; }
+  .sk-num { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--dt-grad); color: #04102b; font: 800 1.02rem/1 var(--font-display); }
+  .sk-step__title { font: 800 clamp(1.1rem, 1rem + 0.4vw, 1.3rem)/1.2 var(--font-display); letter-spacing: -0.025em; overflow-wrap: anywhere; }
+  .sk-step__text { margin: 0; color: var(--color-text-muted); font-size: 0.95rem; line-height: 1.55; }
+  .sk-nocli { margin: 1.6rem 0 0; max-width: 46rem; color: var(--color-text-muted); line-height: 1.6; overflow-wrap: anywhere; }
+  .sk-nocli code { overflow-wrap: anywhere; }
+  @media (min-width: 1100px) { .sk-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; } }
+
+  .sk-agents { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  .sk-agent { min-width: 0; display: grid; gap: 0.6rem; align-content: start; padding: 1.15rem 1.3rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 18px; }
+  .sk-agent__head { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.8rem; }
+  .sk-agent__head strong { font: 800 1.15rem/1.2 var(--font-display); letter-spacing: -0.025em; }
+  .sk-agent__text { margin: 0; color: var(--color-text-muted); font-size: 0.93rem; line-height: 1.55; }
+  @media (min-width: 900px) { .sk-agents { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .sk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  .sk-skill { min-width: 0; display: grid; gap: 0.6rem; align-content: start; padding: 1.15rem 1.3rem 1.25rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 18px; }
+  .sk-skill[data-skill='datatug-datasets'], .sk-skill[data-skill='datatug-queries'], .sk-skill[data-skill='datatug-query-builder'] { border-style: dashed; border-color: var(--color-border-strong); }
+  .sk-skill__head { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.8rem; }
+  .sk-skill__name { font: 700 0.9rem/1.35 var(--font-mono); color: var(--color-text); overflow-wrap: anywhere; min-width: 0; }
+  .sk-skill__text { margin: 0; color: var(--color-text); font-size: 0.95rem; line-height: 1.5; }
+  .sk-skill__note { margin: 0; padding-top: 0.6rem; border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 0.86rem; line-height: 1.55; overflow-wrap: anywhere; }
+  .sk-skill__note code { overflow-wrap: anywhere; }
+  @media (min-width: 700px) { .sk-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .sk-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .sk-source { margin: 1.4rem 0 0; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .sk-source .dt-btn { white-space: normal; }
+</style>

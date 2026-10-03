@@ -1,0 +1,12 @@
+---
+import SkillsPage from '../../components/SkillsPage.astro';
+import { i18n, DEFAULT_LOCALE } from '../../i18n/config';
+
+export function getStaticPaths() {
+  // The default locale owns the unprefixed route (/skills/), every other locale is prefixed (/ru/skills/).
+  return i18n.localeParams().filter((p) => p.params.locale !== DEFAULT_LOCALE);
+}
+const { locale } = Astro.params;
+---
+
+<SkillsPage locale={locale as string} />

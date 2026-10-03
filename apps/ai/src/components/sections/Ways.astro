@@ -20,7 +20,8 @@ import { kitStrings, countryName } from '@datatug/site-kit/strings';
 import { DEFAULT_SCENARIO } from '@datatug/site-kit/ask';
 import { byPerMillion, perMillion } from '@datatug/site-kit/demo';
 import { dict } from '../../i18n';
-import { WAYS } from '../../data/structure';
+import { WAYS, SKILLS_ROUTE } from '../../data/structure';
+import { i18n } from '../../i18n/config';
 import { REAL_RUN } from '../../mock/investigation';
 import { SESSION } from '../../mock/concepts';
 import { DEMO_LIVE } from '../../lib/demo';
@@ -52,7 +53,10 @@ const rows = top.map((r) => `${countryName(locale, r).padEnd(16)}${nf2.format(pe
             <h3 class="way__title">{t.title}</h3>
             <SectionArt name={way.art} class="way__art" sizes="(min-width: 1240px) 136px, 120px" />
           </header>
-          <p class="way__text">{t.text}</p>
+          <p class="way__text">
+            {t.text}
+            {way.id === 'agent' && <a class="way__more" href={i18n.localeHref(locale, SKILLS_ROUTE)} data-skills-link>{w.agent.more} <span aria-hidden="true">→</span></a>}
+          </p>
 
           <div class="way__surface">
             {way.id === 'agent' && (
@@ -126,6 +130,8 @@ const rows = top.map((r) => `${countryName(locale, r).padEnd(16)}${nf2.format(pe
   :root[data-theme='dark'] .way__head .way__art.s-art { transform: none; margin-block: 0; }
   :root[data-theme='dark'] .way__head .way__art.s-art img { border-radius: 12px; box-shadow: var(--shadow-sm); }
   .way__text { margin: 0; color: var(--color-text-muted); font-size: 0.97rem; line-height: 1.55; }
+  .way__more { display: block; margin-top: 0.55rem; font-weight: 700; color: var(--color-accent-strong); text-decoration: none; }
+  .way__more:hover { text-decoration: underline; }
   .way__surface { min-width: 0; display: grid; }
   .way__step { margin: 0; display: grid; gap: 0.3rem; align-content: start; font-size: 0.82rem; }
   .way__step-label { font: 700 0.72rem/1.2 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-faint); }

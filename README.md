@@ -86,7 +86,7 @@ The build emits 23 static pages (16 marketing routes + 6 docs pages + 404 + site
 
 - `/` — Hero with the canonical primary CTA (install the DataTug skills plugin), three persona cards, capability strip, **Built With** strip, comparison teaser.
 - `/ai` — Flagship AI page.
-- `/ai/skills` — Dedicated skills-plugin install destination (canonical homepage CTA target).
+- `/ai/skills` — The skills-plugin install page. It has moved to <https://datatug.ai/skills/> (`apps/ai`): this page stays live with a pointer to it until datatug.ai is indexable, then becomes a 301 (`apps/io/redirects.mjs`, `SKILLS_MOVED_TO_AI`, off).
 - `/platform` — Capabilities overview.
 - `/apps` + `/apps/cli` (TUI vs CLI-with-params, install snippets, command cards), `/apps/web` (datatug.app handoff), `/apps/ios`, `/apps/android` (coming-soon stubs).
 - `/integrations` — MCP, JSON-RPC/HTTP, function-calling, AI-coding-agent skills plugins.

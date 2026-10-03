@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { redirectRules } from './redirects.mjs';
 
 // Review-only pages under /directions/ exist only in PREVIEW_ROUTES=1 builds (a
 // production build has none: src/pages/directions/[slug].astro returns no paths).
@@ -18,6 +19,18 @@ const hideDirectionsFromSitemap = {
         const xml = await readFile(url, 'utf8');
         await writeFile(url, xml.replace(/<url><loc>[^<]*\/directions\/[^<]*<\/loc>.*?<\/url>/g, ''));
       }
+    },
+  },
+};
+
+// The edge redirects (redirects.mjs): none while SKILLS_MOVED_TO_AI is false, so no _redirects file is written at all.
+/** @type {import('astro').AstroIntegration} */
+const edgeRedirects = {
+  name: 'datatug-edge-redirects',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      const rules = redirectRules();
+      if (rules) await writeFile(new URL('./_redirects', dir), rules);
     },
   },
 };
@@ -82,6 +95,7 @@ export default defineConfig({
       // Starlight serves content from src/content/docs/. We nest under
       // /docs/ so the plain Astro marketing pages own the rest of the site.
     }),
+    edgeRedirects,
     ...(PREVIEWS ? [hideDirectionsFromSitemap] : []),
   ],
   // The kit is consumed as source (no build step), so Vite must bundle it.
