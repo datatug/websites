@@ -138,10 +138,10 @@ test('three ways: the order is the founder\'s, what is not built says so, no com
   for (const f of WAYS[2].features) assert.equal(FEATURES[f].status, 'planned', f);
   assert.match(en.ways.build.text, /This is planned, not built yet/);
   assert.match(ru.ways.build.text, /в планах, пока не сделано/);
-  // MCP apps are findable once, and called what the site calls them (UIBubbles); both are planned
-  assert.equal((en.ways.agent.text.match(/MCP apps/g) ?? []).length, 1);
+  // MCP web apps are findable once, and called what the site calls them (UIBubbles); both are planned
+  assert.equal((en.ways.agent.text.match(/MCP web apps/g) ?? []).length, 1);
   assert.match(en.ways.agent.text, /UIBubbles\) are planned/);
-  assert.match(ru.ways.agent.text, /MCP-приложения[^.]*UIBubbles\) в планах/);
+  assert.match(ru.ways.agent.text, /веб-приложения MCP[^.]*UIBubbles\) тоже в планах/);
   assert.match(ru.ways.build.title + ru.ways.agent.title, /ИИ-агента/);
   assert.match(ru.ways.build.text, /конструкторе запросов/);
   assert.match(ru.ways.build.text, /исследовании схемы/);

@@ -29,7 +29,7 @@ The page documents two top-level modes and links to a sub-page per mode.
 
 ### Mode 1 — TUI (interactive)
 
-Invoked with `datatug --tui` (or whatever the canonical entry point is at ship time). Full-screen text UI for humans: project picker, tree of databases/schemas/tables, query editor, results pane, and history. Best for ad-hoc exploration on a developer workstation.
+Invoked with a bare `datatug` (the CLI accepts `--tui` but ignores it). Full-screen text UI for humans: project picker, tree of databases/schemas/tables, query editor, results pane, and history. Best for ad-hoc exploration on a developer workstation.
 
 The page shows: a short demo (asciinema or animated GIF), the launch command, supported terminals, and a link to the TUI sub-page covering panes, keybindings, and limitations (e.g. requires a TTY).
 
@@ -53,7 +53,6 @@ The page shows: install snippets, a copy-pasteable hello-world (`datatug query -
 ## Open Questions
 
 - Which command is the canonical "hello world" example in the CLI section?
-- Is the launch flag for TUI mode `--tui`, a `tui` subcommand, or both? Pin one for the marketing copy.
 - How are per-command sub-pages generated at build time — script that shells out to `datatug … --help`, or a JSON schema the CLI exports?
 - Does the page version-pin to a CLI release, or always reflect `main`?
 

@@ -40,7 +40,7 @@ export const PLATFORM_LINKS: Record<PlatformSite, Record<PlatformPartId, Platfor
     terminal: { kind: 'route', path: '/apps/cli/' },
     // the skills page lives on DataTug.ai (datatug.io's own /ai/skills/ now points there)
     skills: { kind: 'external', url: `${DOORS.ai}/skills/` },
-    // /ai/ explains the MCP apps in its "Three ways" section
+    // /ai/ explains the MCP web apps in its "Three ways" section
     'mcp-app': { kind: 'route', path: '/ai/#three-ways' },
   },
   ai: {

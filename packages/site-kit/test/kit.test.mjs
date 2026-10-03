@@ -282,7 +282,7 @@ test('honest statuses for what the page prototypes (without the live demo)', asy
 
 test('the three ways to use DataTug with AI: statuses checked against the code (review of 2026-10-02)', async () => {
   const { FEATURES, statusOf } = await import('../src/features.ts');
-  // inside your own agent: the CLI and its skills plugin ship; the MCP server and the MCP app (UIBubbles) have no code yet
+  // inside your own agent: the CLI and its skills plugin ship; the MCP server and the MCP web app (UIBubbles) have no code yet
   assert.equal(FEATURES['skills-plugin'].status, 'available');
   assert.equal(FEATURES['mcp-server'].status, 'planned');
   assert.equal(FEATURES['uibubbles-runtime'].status, 'planned');

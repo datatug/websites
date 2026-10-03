@@ -73,7 +73,7 @@ for (const { locale, path, skills } of LOCALES) {
     const k = kitStrings(locale).platform;
     const ways = await page.locator('#three-ways').innerText();
     for (const part of PLATFORM_PARTS) expect(ways, part.id).not.toContain(k.parts[part.id].line);
-    // the card keeps the three ways themselves and the one mention of the MCP apps
+    // the card keeps the three ways themselves and the one mention of the MCP web apps
     await expect(page.locator('#three-ways .way')).toHaveCount(3);
   });
 }

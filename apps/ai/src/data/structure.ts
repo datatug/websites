@@ -15,7 +15,7 @@ export const DIFFERS = [
 
 /**
  * "Three ways to use DataTug with AI", in this order (founder, 2026-10-02). Each carries the registry features
- * whose status it shows. The agent card's UIBubbles are the MCP app: interactive DataTug views inside the agent's chat.
+ * whose status it shows. The agent card's UIBubbles are the MCP web app: interactive DataTug views inside the agent's chat.
  * `command` is the one thing to do first (or, while the way is only planned, until then); `planned` ways say so.
  */
 export const WAYS = [

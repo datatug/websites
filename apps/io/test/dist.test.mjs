@@ -133,3 +133,16 @@ test('/ai/skills/ still exists, points to DataTug.ai, and the 301 to it is prepa
   assert.ok(!existsSync(join(dist, '_redirects')), 'SKILLS_MOVED_TO_AI is false in redirects.mjs: nothing is redirected yet');
   assert.match(html('sitemap.xml'), /<loc>https:\/\/datatug\.io\/ai\/skills\/<\/loc>/, 'while the page is live it is in the sitemap');
 });
+
+test('the wording matches the products: a bare `datatug` starts the TUI, the plugin command is datatug-install, Codex is not claimed as working', opts, () => {
+  // datatug/datatug-cli: `--tui` is accepted but ignored; a bare `datatug` starts the terminal UI
+  assert.doesNotMatch(html('apps', 'cli', 'index.html'), /datatug --tui/);
+  // datatug/ai-plugin: skills are named datatug-<skill>, invoked as /datatug:datatug-<skill>
+  for (const f of pages()) assert.doesNotMatch(html(f), /\/datatug:install/, f);
+  assert.match(html('docs', 'integrations', 'skills-claude-code', 'index.html'), /\/datatug:datatug-install/);
+  // Codex is planned, not installable from the marketplace: the "Three ways" card does not say it runs DataTug
+  const ai = html('ai', 'index.html');
+  assert.doesNotMatch(ai, /Codex or any coding agent/);
+  assert.match(ai, /MCP web apps/);
+  assert.doesNotMatch(ai, /MCP apps/);
+});

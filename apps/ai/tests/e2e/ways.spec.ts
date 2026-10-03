@@ -46,10 +46,10 @@ for (const { locale, path } of LOCALES) {
       await expect(section.locator(`[data-feature="${f}"]`)).toHaveAttribute('data-status', 'planned');
       expect(FEATURES[f as keyof typeof FEATURES].status).toBe('planned');
     }
-    // "MCP apps" is findable once; nobody else's product is named
+    // "MCP web apps" is findable once; nobody else's product is named
     const text = await section.innerText();
-    if (locale === 'en') expect(text.match(/MCP apps/g)).toHaveLength(1);
-    else expect(text.match(/MCP-приложения/g)).toHaveLength(1);
+    if (locale === 'en') expect(text.match(/MCP web apps/g)).toHaveLength(1);
+    else expect(text.match(/веб-приложения MCP/g)).toHaveLength(1);
     expect(text).not.toMatch(/\bJev\b/);
     // the ledger files each feature where its pill says
     const ledger = await page.locator('#status [data-status-group]').evaluateAll((groups) =>
