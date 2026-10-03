@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { APP_URL, CHAT_PATH, HANDOFF_PARAMS, HANDOFF_PATH, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, captureHandoff, failOnConsoleErrors, handoffUrl } from './helpers';
+import { APP_URL, HANDOFF_PARAMS, HANDOFF_PATH, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, START_CHAT_PATH, captureHandoff, failOnConsoleErrors, handoffParams, handoffRaw, handoffUrl } from './helpers';
 
 const composer = '#ask [data-ask]';
 /** The scenario tab (a radio presented as a tab). */
@@ -127,7 +127,7 @@ test('without JavaScript the composer still works', async ({ browser }) => {
     await expect(form).toHaveAttribute('method', 'get');
     await expect(form.locator('button[type="submit"]')).toBeVisible();
     // no scenario field: a form cannot know that the text was edited, so the receiving side infers the scenario from `q`
-    // (the project chat has no scenario at all: the question is `msg`)
+    // (the project hand-off has no scenario at all: the question is `msg`)
     await expect(form.locator('[name="scenario"]')).toHaveCount(0);
     await expect(form.locator(`textarea[name="${QUESTION_PARAM}"]`)).toHaveCount(1);
     await expect(form.locator(`textarea[name="${PROJECT_LIVE ? 'q' : 'msg'}"]`)).toHaveCount(0);
@@ -138,7 +138,7 @@ test('without JavaScript the composer still works', async ({ browser }) => {
   await ctx.close();
 });
 
-test('without JavaScript an edited question is handed off as the question and lang only (q on /demo, msg in the project chat)', async ({ browser }) => {
+test('without JavaScript an edited question is handed off as the question and lang only, in the query (q on /demo, msg in the project hand-off)', async ({ browser }) => {
   test.skip(!LIVE, 'the fallback build hands nothing off');
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
@@ -150,7 +150,11 @@ test('without JavaScript an edited question is handed off as the question and la
   expect(url.searchParams.get(QUESTION_PARAM)).toBe('Which genre sells best in Canada?');
   expect(url.searchParams.get('lang')).toBe('en');
   // the browser writes a plain form submission as application/x-www-form-urlencoded: spaces are `+` (the app reads both the same way)
-  if (PROJECT_LIVE) expect(url.pathname + url.search).toBe(`${CHAT_PATH}?msg=Which+genre+sells+best+in+Canada%3F&lang=en`);
+  // a form cannot fill a fragment: without JavaScript the question is in the query of start-chat, which the app also accepts
+  if (PROJECT_LIVE) {
+    expect(url.pathname + url.search + url.hash).toBe(`${START_CHAT_PATH}?msg=Which+genre+sells+best+in+Canada%3F&lang=en`);
+    expect(url.hash).toBe('');
+  }
   // the same page, question left as it was: the same two parameters, and the receiver matches the text to the curated scenario
   await page.goto('/ru/');
   const ru = new URL(await captureHandoff(page, () => page.locator(`${composer} button[type="submit"]`).click()));
@@ -167,10 +171,14 @@ test('hand-off: edited Cyrillic text from the Russian page goes as UTF-8 with la
   await page.locator(`${composer} [data-ask-input]`).fill(text);
   const url = new URL(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click()));
   expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
-  expect(url.searchParams.get(QUESTION_PARAM)).toBe(text);
-  expect(url.searchParams.get('lang')).toBe('ru');
-  expect(url.search).toContain(`${QUESTION_PARAM}=%D0%9A%D0%B0%D0%BA`);
-  if (PROJECT_LIVE) expect([...url.searchParams.keys()]).toEqual(['msg', 'lang']);
+  // with JavaScript the project hand-off is in the fragment (so the app's server never receives the question), /demo's in the query
+  expect(handoffParams(url).get(QUESTION_PARAM)).toBe(text);
+  expect(handoffParams(url).get('lang')).toBe('ru');
+  expect(handoffRaw(url)).toContain(`${QUESTION_PARAM}=%D0%9A%D0%B0%D0%BA`);
+  if (PROJECT_LIVE) {
+    expect([...handoffParams(url).keys()]).toEqual(['msg', 'lang']);
+    expect(url.search).toBe('');
+  }
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const plain = await ctx.newPage();
   await plain.goto('/ru/');
@@ -178,6 +186,57 @@ test('hand-off: edited Cyrillic text from the Russian page goes as UTF-8 with la
   const viaForm = new URL(await captureHandoff(plain, () => plain.locator(`${composer} button[type="submit"]`).click()));
   expect(viaForm.searchParams.get(QUESTION_PARAM)).toBe(text);
   expect(viaForm.searchParams.get('lang')).toBe('ru');
+  await ctx.close();
+});
+
+/** A question that needs every kind of escaping: Cyrillic, `&`, `#`, `+`, `%`, `=`, `?`, an emoji and quotes. */
+const AWKWARD = 'Кто покупает больше? A&B #1, 100% of a+b=c ?msg=x 🎵 "q"';
+
+test('hand-off round trip: an awkward question reaches the app after # (project) or in the query (/demo), and the fragment never goes to a server', async ({ page }) => {
+  test.skip(!LIVE, 'the fallback build hands nothing off');
+  await page.goto('/');
+  await page.locator(`${composer} [data-ask-input]`).fill(AWKWARD);
+  const requested: string[] = [];
+  page.on('request', (r) => { if (r.resourceType() === 'document' && r.url().startsWith(`${APP_URL}/`)) requested.push(r.url()); });
+  const url = new URL(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click()));
+  expect(handoffParams(url).get(QUESTION_PARAM)).toBe(AWKWARD);
+  expect(handoffParams(url).get('lang')).toBe('en');
+  if (PROJECT_LIVE) {
+    expect(url.pathname).toBe(START_CHAT_PATH);
+    expect(url.search, 'nothing in the query').toBe('');
+    // what the browser put on the wire: the path only; no part of the question went to the app's server
+    expect(requested.length).toBeGreaterThan(0);
+    for (const r of requested) expect(r, 'the question is after #, so no request carries it').toBe(`${APP_URL}${START_CHAT_PATH}`);
+  }
+});
+
+test('without JavaScript an awkward question goes in the query of start-chat (a form cannot fill a fragment), and still round-trips', async ({ browser }) => {
+  test.skip(!LIVE, 'the fallback build hands nothing off');
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await page.locator(`${composer} [data-ask-input]`).fill(AWKWARD);
+  const url = new URL(await captureHandoff(page, () => page.locator(`${composer} button[type="submit"]`).click()));
+  expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
+  expect(handoffParams(url, 'form').get(QUESTION_PARAM)).toBe(AWKWARD);
+  expect(handoffParams(url, 'form').get('lang')).toBe('en');
+  expect(url.hash).toBe('');
+  await ctx.close();
+});
+
+test('without JavaScript the closing call to action is a plain link to the prepared question (after # in the project hand-off)', async ({ browser }) => {
+  test.skip(!LIVE, 'the fallback build hands nothing off');
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  const link = page.locator('[data-start-cta]');
+  await expect(link).toHaveAttribute('href', handoffUrl(SCENARIOS[0].id, SCENARIOS[0].q));
+  const url = new URL(await captureHandoff(page, () => link.click()));
+  expect(url.href).toBe(handoffUrl(SCENARIOS[0].id, SCENARIOS[0].q));
+  if (PROJECT_LIVE) {
+    expect(url.search).toBe('');
+    expect(handoffParams(url).get('msg')).toBe(SCENARIOS[0].q);
+  }
   await ctx.close();
 });
 
@@ -190,9 +249,9 @@ test('hand-off: the question is capped at 400 characters and the address carries
   await input.pressSequentially('жz'.repeat(225)); // 450 characters typed; the field stops at 400
   expect((await input.inputValue()).length).toBe(400);
   const url = new URL(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click()));
-  expect(url.searchParams.get(QUESTION_PARAM)).toBe('жz'.repeat(200));
+  expect(handoffParams(url).get(QUESTION_PARAM)).toBe('жz'.repeat(200));
   expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
-  expect([...url.searchParams.keys()]).toEqual(HANDOFF_PARAMS);
+  expect([...handoffParams(url).keys()]).toEqual(HANDOFF_PARAMS);
 });
 
 test('the tabs are one radio group: arrow keys move and select, editing the question deselects without moving focus', async ({ page }) => {

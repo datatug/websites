@@ -54,7 +54,7 @@ jobs:
       # unit tests of the kit, datatug.io and datatug.ai (the ai tests read the build above)
       - run: pnpm test
 
-  # The proof that landing the project-chat hand-off changes nothing a visitor sees. datatug.io deploys on every push to
+  # The proof that landing the project start-chat hand-off changes nothing a visitor sees. datatug.io deploys on every push to
   # main that touches apps/io or the kit, WITHOUT PUBLIC_DEMO_PROJECT_LIVE, and its Ask button links to
   # datatug.app/demo?scenario=...&q=...&lang=.... This job builds that configuration (the variable explicitly empty, so
   # an ambient value cannot leak in) and fails if the hand-off markup of datatug.io or datatug.ai differs from the one
@@ -79,7 +79,7 @@ jobs:
       - name: The unset build's hand-off markup equals the recorded one
         run: node packages/site-kit/scripts/handoff-markup.mjs check
 
-  # The other side: with the variable set, both sites hand off to the project chat and nowhere else.
+  # The other side: with the variable set, both sites hand off to the project's start-chat page (question after #) and nowhere else.
   handoff-project:
     name: hand-off to the project chat (variable set)
     runs-on: ubuntu-latest
@@ -114,7 +114,7 @@ jobs:
           - { name: "fallback", mode: fallback, live: "false", index: noindex, indexable: "false", handoff: demo, project: "" }
           # the configuration the launch builds: live demo, indexable
           - { name: "launch (live, indexable)", mode: live, live: "true", index: indexable, indexable: "true", handoff: demo, project: "" }
-          # the live demo handing off to the demo project's chat (PUBLIC_DEMO_PROJECT_LIVE, set by no workflow yet)
+          # the live demo handing off to the demo project's start-chat page (PUBLIC_DEMO_PROJECT_LIVE, set by no workflow yet)
           - { name: "live demo, project chat", mode: live, live: "true", index: noindex, indexable: "false", handoff: project, project: "true" }
           # the component examples, which production builds leave out (PREVIEW_ROUTES): the composer's reuse proof
           - { name: "component examples", mode: fallback, live: "false", index: noindex, indexable: "false", handoff: demo, project: "", preview: "1", grep: "reusable" }
@@ -160,7 +160,7 @@ jobs:
           - { name: "live demo", live: "true", project: "" }
           # the honest fallback a host gets when it says nothing: the Ask section links to the prototype
           - { name: "fallback", live: "false", project: "" }
-          # the demo handing off to the demo project's chat (PUBLIC_DEMO_PROJECT_LIVE, set by no workflow yet)
+          # the demo handing off to the demo project's start-chat page (PUBLIC_DEMO_PROJECT_LIVE, set by no workflow yet)
           - { name: "live demo, project chat", live: "true", project: "true" }
     env:
       PUBLIC_DEMO_LIVE: ${{ matrix.live }}

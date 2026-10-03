@@ -7,15 +7,20 @@
  *
  *   live     the call to action navigates to
  *            ${appUrl}/demo?scenario=<id>&q=<encoded question>&lang=<locale>
- *            (or, once PUBLIC_DEMO_PROJECT_LIVE is set, to the project chat: see below)
+ *            (or, once PUBLIC_DEMO_PROJECT_LIVE is set, to the demo project's start-chat page: see below)
  *   preview  (PUBLIC_DEMO_LIVE=false) the fallback while the /demo route does not
  *            exist: the call to action says so and opens a clearly labelled prototype of the investigation
  *            on the page itself (`previewHref`, an in-page anchor).
  *
- * A second, independent build variable moves the live hand-off to the demo project's chat:
+ * A second, independent build variable moves the live hand-off to the demo project's start-chat page:
  *
  *   PUBLIC_DEMO_PROJECT_LIVE  ("true" or "1"; unset by default, and only a deploy workflow sets it)
- *            ${appUrl}/project/github.com/datatug/chinook-demo/chat?msg=<encoded question>&lang=<locale>
+ *            ${appUrl}/project/github.com/datatug/chinook-demo/start-chat#msg=<encoded question>&lang=<locale>
+ *            The question and the language are in the FRAGMENT (founder ruling 2026-10-03): they never reach the
+ *            app's server, its logs or a referrer. `start-chat` is the app's confirmation page: it shows the
+ *            question and runs it only when the visitor presses Start. Without JavaScript the composer's form
+ *            submits the same fields in the QUERY (`…/start-chat?msg=…&lang=…`, a form cannot fill a fragment);
+ *            the app accepts both and strips them before analytics.
  *            No `scenario`: the question is the only field (design: demo-as-github-project.md, 3.1-3.2, 7.1-7.2).
  *            Unset, every built page is byte-for-byte what it was before this variable existed:
  *            the `/demo` address, the textarea named `q`, the same client script.
@@ -104,8 +109,8 @@ export function scenarioOf(question: string, questions: Record<string, string>):
 /** The demo project on GitHub, as it appears after `datatug.app/project/` (one constant for both apps). */
 export const DEMO_PROJECT = 'github.com/datatug/chinook-demo';
 
-/** The path of the demo project's chat on the app. */
-export const DEMO_PROJECT_CHAT_PATH = `/project/${DEMO_PROJECT}/chat`;
+/** The path of the demo project's confirmation page on the app: it shows the question and runs it on Start. */
+export const DEMO_PROJECT_START_CHAT_PATH = `/project/${DEMO_PROJECT}/start-chat`;
 
 /**
  * PUBLIC_DEMO_PROJECT_LIVE: on only for "true" or "1" (unset, blank and anything else are off), so the
@@ -115,17 +120,20 @@ export const DEMO_PROJECT_CHAT_PATH = `/project/${DEMO_PROJECT}/chat`;
 export const resolveProjectLive = resolveFlag;
 
 /**
- * The project-chat hand-off: `${appUrl}/project/github.com/datatug/chinook-demo/chat?msg=<question>&lang=<locale>`.
- * Only `msg` and `lang`: a plain GET of the no-JavaScript form (textarea `msg`, hidden `lang`) produces the same
- * address as this function.
+ * The project hand-off: `${appUrl}/project/github.com/datatug/chinook-demo/start-chat#msg=<question>&lang=<locale>`.
+ * The question and the language are written with URLSearchParams, the way the app reads them (a space is `+`, a literal
+ * `+`, `&`, `#`, `%` and non-ASCII text are percent-encoded), and sit after `#` so they are never sent to a server.
+ * The no-JavaScript form (textarea `msg`, hidden `lang`) submits the same two fields in the query instead:
+ * `…/start-chat?msg=…&lang=…`, written by the browser with the same encoder.
  */
 export function buildAskUrl(appUrl: string, question: string, locale?: string): string {
   const base = appUrl.replace(/\/+$/, '');
-  const lang = locale ? `&lang=${encodeURIComponent(locale)}` : '';
-  return `${base}${DEMO_PROJECT_CHAT_PATH}?msg=${encodeURIComponent(question.trim())}${lang}`;
+  const params = new URLSearchParams({ msg: question.trim() });
+  if (locale) params.set('lang', locale);
+  return `${base}${DEMO_PROJECT_START_CHAT_PATH}#${params.toString()}`;
 }
 
-/** The project-chat counterpart of the live branch of `askTarget`: nothing to ask, no address. */
+/** The project counterpart of the live branch of `askTarget`: nothing to ask, no address. */
 export function projectAskTarget(o: { appUrl: string; question: string; locale?: string }): AskTarget {
   if (!o.question.trim()) return { href: null, external: true };
   return { href: buildAskUrl(o.appUrl, o.question, o.locale), external: true };
@@ -133,7 +141,7 @@ export function projectAskTarget(o: { appUrl: string; question: string; locale?:
 
 /**
  * What the server-rendered pages call: `askTarget` while `projectLive` is off (the default; identical to
- * before), the project chat when it is on. The preview mode ignores `projectLive`: it hands nothing off.
+ * before), the project's start-chat page when it is on. The preview mode ignores `projectLive`: it hands nothing off.
  */
 export function handoffTarget(o: Parameters<typeof askTarget>[0] & { projectLive?: boolean }): AskTarget {
   if (o.live && o.projectLive) return projectAskTarget(o);

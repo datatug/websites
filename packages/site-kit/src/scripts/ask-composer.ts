@@ -8,7 +8,8 @@
  *
  *   live mode     navigate to the DataTug.app demo (URL from ../ask, the same
  *                 function the server and the tests use); with PUBLIC_DEMO_PROJECT_LIVE,
- *                 to the demo project's chat (`projectAskTarget`, no scenario)
+ *                 to the demo project's start-chat page with the question after `#`
+ *                 (`projectAskTarget`, no scenario)
  *   preview mode  go to the on-page prototype and announce what was asked
  *                 (a `dt-ask` event on window: { scenario, question })
  */
