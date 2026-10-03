@@ -16,6 +16,8 @@ import { dict } from '../../i18n';
 import { APP_URL, DEMO_LIVE, PREVIEW_HREF, PROJECT_LIVE } from '../../lib/demo';
 import { SOURCES_JOINED } from '../../mock/investigation';
 import { fmt } from '../../lib/format';
+import { i18n } from '../../i18n/config';
+import { SKILLS_ROUTE } from '../../data/structure';
 import { repoFacts } from '../../lib/repo';
 import Flow from '../Flow.astro';
 import Views from '../Views.astro';
@@ -24,6 +26,11 @@ interface Props { locale: string }
 const { locale } = Astro.props;
 const t = dict(locale);
 const h = t.hero;
+// The lede carries one `{skills}` placeholder; the dictionary's `skillsLink` is the text of the link that fills it.
+const SKILLS_SLOT = '{skills}';
+const ledeParts = (DEMO_LIVE ? h.lede.live : h.lede.preview).split(SKILLS_SLOT);
+if (ledeParts.length !== 2) throw new Error(`hero.lede (${locale}) must contain ${SKILLS_SLOT} exactly once`);
+const skillsHref = i18n.localeHref(locale, SKILLS_ROUTE);
 const facts = await repoFacts();
 const licence = facts.license ?? h.proof.licenceFallback;
 const C = HERO_RUN.counts;
@@ -41,7 +48,7 @@ const stats = [
   <div class="hero__top">
     <div class="hero__inner dt-container">
       <h1 class="dt-display hero__title" id="hero-title">{h.title}<br /><span class="dt-grad-text">{h.accent}</span></h1>
-      <p class="dt-lede hero__lede">{DEMO_LIVE ? h.lede.live : h.lede.preview}</p>
+      <p class="dt-lede hero__lede">{ledeParts[0]}<a href={skillsHref} data-skills-link="hero">{h.skillsLink}</a>{ledeParts[1]}</p>
       <div class="hero__scene" role="img" aria-label={h.artAlt}>
         {/* Marks where the two vessels are in the painting, so layout tests can prove nothing covers them. */}
         <span class="hero__art-frame" aria-hidden="true"><span class="hero__subject" data-hero-subject></span></span>
@@ -87,6 +94,7 @@ const stats = [
   .hero__inner { position: relative; padding-block: clamp(1.8rem, 3.6vw, 3.2rem) clamp(2rem, 3.6vw, 3.2rem); }
   .hero__title { position: relative; z-index: 2; font-size: clamp(2.2rem, 1rem + 5.1vw, 4.7rem); }
   .hero__lede { position: relative; z-index: 2; margin: 1.2rem 0 0; max-width: 34rem; font-size: clamp(1.03rem, 0.95rem + 0.35vw, 1.2rem); }
+  .hero__lede a { text-decoration: underline; font-weight: 600; }
   .hero__ask { position: relative; z-index: 2; margin-top: clamp(1.4rem, 2.6vw, 2.2rem); }
   .hero__note { display: none; }
   .hero__art-frame { display: none; }

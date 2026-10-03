@@ -8,6 +8,7 @@ import type { FeatureId, Status } from './features';
 import type { ProvenanceId, ProvenanceTier } from './provenance';
 import type { EcosystemId } from './ecosystem';
 import type { ScenarioId } from './ask';
+import type { PlatformPartId } from './platform';
 
 export interface KitStrings {
   chrome: {
@@ -19,6 +20,8 @@ export interface KitStrings {
     themeToLight: string;
     language: string;
     doors: { io: string; ai: string; app: string; docs: string };
+    /** The skills page's entry in the header (datatug.ai only: a page of that site, not a door to another). */
+    skills: string;
   };
   github: { star: string; stars: string; dismiss: string };
   footer: {
@@ -40,6 +43,17 @@ export interface KitStrings {
   status: Record<Status | 'concept', string>;
   statusTitle: string;
   features: Record<FeatureId, string>;
+  /** The shared platform strip (components/PlatformStrip.astro): what DataTug consists of, one line per part. Statuses come from the registry, never from these lines. */
+  platform: {
+    id: string;
+    title: string;
+    accent: string;
+    lede: string;
+    /** Accessible name of the list of parts. */
+    label: string;
+    statusLabel: string;
+    parts: Record<PlatformPartId, { name: string; line: string; /** Names of the status chips of a part that has several, in registry order. */ chips?: string[] }>;
+  };
   provenance: Record<ProvenanceId, { name: string; blurb: string }>;
   tiers: Record<ProvenanceTier, { name: string; blurb: string }>;
   ecosystem: Record<EcosystemId, { job: string; blurb: string }>;
@@ -82,6 +96,7 @@ export const en: KitStrings = {
     themeToLight: 'Switch to light theme',
     language: 'Change language',
     doors: { io: 'Platform', ai: 'AI', app: 'App', docs: 'Docs' },
+    skills: 'Skills',
   },
   github: { star: 'Star on GitHub', stars: 'stars', dismiss: 'Dismiss' },
   footer: {
@@ -109,6 +124,8 @@ export const en: KitStrings = {
   },
   statusTitle: 'Status',
   features: {
+    'web-app': 'DataTug.app, the web app',
+    'tui-app': 'Terminal app (TUI)',
     'cli-chat': 'Chat in the CLI and TUI',
     'browser-chat-byok': 'Browser chat with your own API key',
     'cli-managed-ai': 'Managed AI in the CLI',
@@ -139,6 +156,20 @@ export const en: KitStrings = {
     'audit-trail': 'Audit trail merged with provenance',
     'anonymous-web-demo': 'Anonymous web demo',
     'clone-demo': 'Clone the demo project',
+  },
+  platform: {
+    id: 'platform',
+    title: 'One platform,',
+    accent: 'four ways in.',
+    lede: 'Work in the browser or the terminal, or let your coding agent do it. Each part shows how finished it is.',
+    label: 'The parts of DataTug',
+    statusLabel: 'Status',
+    parts: {
+      app: { name: 'DataTug.app', line: 'The web app: explore, query and chat over your data in the browser.' },
+      terminal: { name: 'Terminal app', line: 'The same projects in a keyboard-driven terminal UI: run datatug.' },
+      skills: { name: 'AI skills', line: 'Your coding agent uses DataTug as a tool: skills for the CLI, and an MCP server.', chips: ['Skills plugin', 'MCP server'] },
+      'mcp-app': { name: 'MCP web app', line: 'Interactive DataTug views inside your agent\'s chat.' },
+    },
   },
   provenance: {
     schema: { name: 'Known from schema', blurb: 'Declared by the database itself: types, keys, constraints.' },
@@ -221,6 +252,7 @@ export const ru: KitStrings = {
     themeToLight: 'Включить светлую тему',
     language: 'Сменить язык',
     doors: { io: 'Платформа', ai: 'ИИ', app: 'Приложение', docs: 'Документация' },
+    skills: 'Навыки',
   },
   github: { star: 'Поставить звезду на GitHub', stars: 'звёзд', dismiss: 'Скрыть' },
   footer: {
@@ -248,6 +280,8 @@ export const ru: KitStrings = {
   },
   statusTitle: 'Статус',
   features: {
+    'web-app': 'Веб-приложение DataTug.app',
+    'tui-app': 'Терминальное приложение (TUI)',
     'cli-chat': 'Чат в CLI и TUI',
     'browser-chat-byok': 'Чат в браузере с вашим API-ключом',
     'cli-managed-ai': 'Управляемый ИИ в CLI',
@@ -278,6 +312,20 @@ export const ru: KitStrings = {
     'audit-trail': 'Журнал аудита, объединённый с происхождением знаний',
     'anonymous-web-demo': 'Анонимное веб-демо',
     'clone-demo': 'Клонирование демо-проекта',
+  },
+  platform: {
+    id: 'platform',
+    title: 'Одна платформа,',
+    accent: 'четыре способа начать.',
+    lede: 'Работайте в браузере или в терминале, или поручите это ИИ-агенту. У каждой части указано, насколько она готова.',
+    label: 'Части DataTug',
+    statusLabel: 'Статус',
+    parts: {
+      app: { name: 'DataTug.app', line: 'Веб-приложение: исследуйте данные, делайте запросы и задавайте вопросы ИИ прямо в браузере.' },
+      terminal: { name: 'Терминальное приложение', line: 'Те же проекты в терминальном интерфейсе для работы с клавиатуры: запустите datatug.' },
+      skills: { name: 'ИИ-навыки', line: 'ИИ-агент для разработки использует DataTug как инструмент: навыки для CLI и MCP-сервер.', chips: ['Плагин навыков', 'MCP-сервер'] },
+      'mcp-app': { name: 'Веб-приложение MCP', line: 'Интерактивные виды DataTug прямо в чате вашего агента.' },
+    },
   },
   provenance: {
     schema: { name: 'Известно из схемы', blurb: 'Заложено в самой базе: типы, ключи, ограничения.' },

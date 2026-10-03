@@ -39,9 +39,11 @@ export const en = {
     title: 'Your data has meaning.',
     accent: 'Let AI understand it.',
     lede: {
-      live: 'DataTug is an open-source workspace where you and AI investigate connected data. Answers across sources, with their evidence, work today. Shared meaning and memory are what we are building next.',
-      preview: 'DataTug is an open-source workspace where you and AI investigate connected data. Answers across sources work today in the CLI. The evidence trail, shared meaning and memory are what we are building next.',
+      live: 'DataTug is an open-source workspace where you and AI investigate connected data: in the web app, in the terminal, or inside your own coding agent with the {skills}. Answers across sources, with their evidence, work today. Shared meaning and memory are what we are building next.',
+      preview: 'DataTug is an open-source workspace where you and AI investigate connected data: in the web app, in the terminal, or inside your own coding agent with the {skills}. Answers across sources work today in the CLI. The evidence trail, shared meaning and memory are what we are building next.',
     },
+    // The text of the link that replaces `{skills}` in the lede; it goes to the skills page.
+    skillsLink: 'DataTug AI skills',
     proof: { openSource: 'Open source', licenceFallback: 'Apache-2.0', version: 'CLI {v}' },
     noteAsk: 'Ask in plain words',
     // The hero painting is the one image with a text alternative; every other painting is decorative (alt="").
@@ -254,7 +256,7 @@ export const en = {
     statusLabel: 'Status',
     agent: {
       title: 'Inside your own agent',
-      text: 'Claude Code, Codex or any coding agent uses DataTug as a tool: the datatug CLI, through the skills plugin, works today. The MCP server and MCP apps (interactive DataTug views inside the agent\'s chat, our UIBubbles) are planned.',
+      text: 'Claude Code, Codex or any coding agent runs the datatug CLI through the skills plugin. The MCP server and MCP apps (our UIBubbles) are planned.',
       surface: 'Your agent',
       installed: 'Skills for the datatug CLI are installed.',
       running: 'Running',

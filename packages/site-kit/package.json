@@ -11,6 +11,7 @@
     "./format": "./src/format.ts",
     "./provenance": "./src/provenance.ts",
     "./ecosystem": "./src/ecosystem.ts",
+    "./platform": "./src/platform.ts",
     "./strings": "./src/strings.ts",
     "./i18n": "./src/i18n.ts",
     "./grid-theme": "./src/grid/theme.ts",

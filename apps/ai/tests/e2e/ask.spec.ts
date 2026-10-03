@@ -179,7 +179,9 @@ test('hand-off: edited Cyrillic text from the Russian page goes as UTF-8 with la
     expect([...handoffParams(url).keys()]).toEqual(['msg', 'lang']);
     expect(url.search).toBe('');
   }
-  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  // reduced motion: the page scrolls smoothly otherwise, and a button that sits on the bottom edge of the window (as this one does
+  // now that the Russian lede is a line longer) is never reported as in view while the page is still moving
+  const ctx = await browser.newContext({ javaScriptEnabled: false, reducedMotion: 'reduce' });
   const plain = await ctx.newPage();
   await plain.goto('/ru/');
   await plain.locator(`${composer} [data-ask-input]`).fill(text);
