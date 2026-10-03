@@ -12,7 +12,7 @@
 // Two shapes, one component: an inline `Planned` badge for a phrase inside
 // running copy or a card title, and a `block` callout for a whole doc
 // section or page. Styling is self-contained (scoped <style> with
-// hardcoded-but-on-brand fallbacks) so it renders consistently whether it's
+// hardcoded-but-on-brand fallbacks (the home page's chip colours)) so it renders consistently whether it's
 // used on a marketing page (global.css theme) or a /docs page (Starlight
 // theme), neither of which is guaranteed to define the same CSS variables.
 interface Props {
@@ -43,9 +43,9 @@ const label = 'Planned — not in the current release';
     letter-spacing: 0.06em;
     padding: 0.12em 0.55em;
     border-radius: 9999px;
-    color: var(--color-flag, #e2602e);
-    background: color-mix(in srgb, var(--color-flag, #e2602e) 12%, var(--color-bg-elev, #fff));
-    border: 1px solid color-mix(in srgb, var(--color-flag, #e2602e) 35%, var(--color-border, #e4ddcc));
+    color: var(--color-chip-fg, #51678a);
+    background: var(--color-chip-bg, #eef3fa);
+    border: 1px solid var(--color-border, #d8e7fa);
     vertical-align: middle;
     margin-left: 0.45em;
     white-space: nowrap;
@@ -56,9 +56,9 @@ const label = 'Planned — not in the current release';
     gap: 0.6em;
     font-size: 0.85rem;
     line-height: 1.5;
-    color: var(--color-fg-muted, #586375);
-    background: color-mix(in srgb, var(--color-flag, #e2602e) 8%, var(--color-bg-elev, #fff));
-    border: 1px solid color-mix(in srgb, var(--color-flag, #e2602e) 30%, var(--color-border, #e4ddcc));
+    color: var(--color-fg-muted, #3c5888);
+    background: var(--color-chip-bg, #eef3fa);
+    border: 1px solid var(--color-border, #d8e7fa);
     border-radius: 0.5rem;
     padding: 0.65em 0.9em;
     margin: 0.9em 0;
@@ -69,9 +69,9 @@ const label = 'Planned — not in the current release';
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--color-flag, #e2602e);
+    color: var(--color-chip-fg, #51678a);
   }
   .planned-callout-text {
-    color: var(--color-fg, #15263c);
+    color: var(--color-fg, #102047);
   }
 </style>

@@ -1,10 +1,5 @@
 /* The homepage takes its palette and composition from the supplied reference. */
-:root {
-  --home-navy: #102047;
-  --home-blue: #0865e9;
-  --home-soft: #f2f8ff;
-  --home-line: #d8e7fa;
-}
+/* --home-navy / --home-blue / --home-soft / --home-line live in global.css (:root), shared with the inner pages. */
 main:has(.home-hero) { color: var(--home-navy); background: #fff; overflow: hidden; }
 main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inline: auto; }
 .home-hero { background: radial-gradient(ellipse at 70% 53%, #fff 23%, #e7f5ff 100%); padding: 52px 0 46px; }
