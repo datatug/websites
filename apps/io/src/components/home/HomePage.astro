@@ -1,5 +1,7 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import PlatformStrip from '@datatug/site-kit/components/PlatformStrip.astro';
+import { APP_URL, DEMO_LIVE } from '../../lib/demo';
 import Illo from './Illo.astro';
 import AskDemo from './AskDemo.astro';
 import Incidentius from './Incidentius.astro';
@@ -92,6 +94,9 @@ const preview = process.env.PREVIEW_ROUTES === '1';
     <Illo name="waterline" class="waterline" w={1440} h={232} sizes="100vw" widths={[780, 1440, 2072]} eager />
     <Illo name="lighthouse" class="waterline-lighthouse" w={96} h={96} widths={[96, 120, 192, 240]} sizes="96px" eager />
   </section>
+
+  {/* What DataTug consists of: the kit's strip, shared with datatug.ai. Its look is mapped onto this palette in home-extras.css. */}
+  <PlatformStrip site="io" locale="en" demoLive={DEMO_LIVE} appUrl={APP_URL} containerClass="home-wrap" />
 
   <div class="integrations sources-strip"><div class="home-wrap integrations-inner">
     <strong class="strip-label">Works today</strong>

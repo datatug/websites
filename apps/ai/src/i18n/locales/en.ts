@@ -254,7 +254,7 @@ export const en = {
     statusLabel: 'Status',
     agent: {
       title: 'Inside your own agent',
-      text: 'Claude Code, Codex or any coding agent uses DataTug as a tool: the datatug CLI, through the skills plugin, works today. The MCP server and MCP apps (interactive DataTug views inside the agent\'s chat, our UIBubbles) are planned.',
+      text: 'Claude Code, Codex or any coding agent runs the datatug CLI through the skills plugin. The MCP server and MCP apps (our UIBubbles) are planned.',
       surface: 'Your agent',
       installed: 'Skills for the datatug CLI are installed.',
       running: 'Running',

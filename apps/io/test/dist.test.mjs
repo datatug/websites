@@ -100,7 +100,28 @@ test('/ai/: the three ways are built, in order, with the registry\'s status and 
     for (const [f, status] of chips) assert.equal(status, statusOf(f, false), f);
   });
   assert.match(page, /href="https:\/\/datatug\.ai\/#three-ways"/);
-  assert.doesNotMatch(html('index.html'), /three-ways|Three ways to use DataTug/, 'the home page is not changed');
+  // the home page's platform strip links to this section, but does not carry it
+  assert.doesNotMatch(html('index.html'), /id="three-ways"|Three ways to use DataTug/, 'the home page does not carry the three ways');
+});
+
+test('the home page carries the shared platform strip right after the hero: four parts, the registry\'s statuses, the links of datatug.io', opts, async () => {
+  const { statusOf } = await import('@datatug/site-kit/features');
+  const home = html('index.html');
+  assert.match(home, /<\/section>\s*<section id="platform" class="dt-platform"[^>]*data-platform="io">/, 'directly after the hero section');
+  const strip = home.match(/<section id="platform"[\s\S]*?<\/section>/)[0];
+  const parts = [...strip.matchAll(/<li class="dt-platform__part[^"]*" data-part="([\w-]+)"[\s\S]*?<\/ul>\s*<\/li>/g)];
+  assert.deepEqual(parts.map((p) => p[1]), ['app', 'terminal', 'skills', 'mcp-app']);
+  const expected = { app: ['web-app'], terminal: ['tui-app'], skills: ['skills-plugin', 'mcp-server'], 'mcp-app': ['uibubbles-runtime'] };
+  for (const [part, id] of parts) {
+    const chips = [...part.matchAll(/data-status="([\w-]+)"[^>]*data-feature="([\w-]+)"/g)].map((m) => [m[2], m[1]]);
+    assert.deepEqual(chips.map((c) => c[0]), expected[id], id);
+    for (const [f, status] of chips) assert.equal(status, statusOf(f, false), f);
+  }
+  const links = [...strip.matchAll(/<a class="dt-platform__link" href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(links, [links[0], '/apps/cli/', 'https://datatug.ai/skills/', '/ai/#three-ways']);
+  assert.match(links[0], /^https:\/\/[^/]+$/, 'DataTug.app');
+  assert.deepEqual(strip.match(/\{[a-zA-Z]\w*\}/g), null, 'no unfilled placeholder');
+  assert.ok(existsSync(join(dist, 'apps', 'cli', 'index.html')) && existsSync(join(dist, 'ai', 'index.html')), 'the pages the strip links to are built');
 });
 
 test('/ai/skills/ still exists, points to DataTug.ai, and the 301 to it is prepared but not on (no _redirects file)', opts, () => {
