@@ -93,52 +93,82 @@ test('ask: the two modes. Preview opens the on-page prototype; live hands off, a
 
 test('ask: PUBLIC_DEMO_PROJECT_LIVE is an opt-in flag: only "true" or "1" turn it on', async () => {
   const { resolveProjectLive } = await import('../src/ask.ts');
-  for (const on of [true, 'true', '1']) assert.equal(resolveProjectLive(on), true, `"${on}" selects the project chat`);
+  for (const on of [true, 'true', '1']) assert.equal(resolveProjectLive(on), true, `"${on}" selects the project hand-off`);
   for (const off of [undefined, '', '  ', 'false', '0', 'yes', 'TRUE', false]) assert.equal(resolveProjectLive(off), false, `${JSON.stringify(off)} must leave today's /demo hand-off`);
 });
 
-test('ask: the project-chat address has the exact shape: /project/github.com/datatug/chinook-demo/chat?msg=…&lang=…, no scenario', async () => {
-  const { buildAskUrl, projectAskTarget, DEMO_PROJECT, DEMO_PROJECT_CHAT_PATH } = await import('../src/ask.ts');
+test('ask: the project address has the exact shape: …/chinook-demo/start-chat#msg=…&lang=…, the question after #, no scenario', async () => {
+  const { buildAskUrl, projectAskTarget, DEMO_PROJECT, DEMO_PROJECT_START_CHAT_PATH } = await import('../src/ask.ts');
   assert.equal(DEMO_PROJECT, 'github.com/datatug/chinook-demo');
-  assert.equal(DEMO_PROJECT_CHAT_PATH, '/project/github.com/datatug/chinook-demo/chat');
+  assert.equal(DEMO_PROJECT_START_CHAT_PATH, '/project/github.com/datatug/chinook-demo/start-chat');
   const q = 'Which countries buy the most music relative to their population?';
-  assert.equal(buildAskUrl('https://datatug.app', q, 'en'), 'https://datatug.app/project/github.com/datatug/chinook-demo/chat?msg=Which%20countries%20buy%20the%20most%20music%20relative%20to%20their%20population%3F&lang=en');
+  // URLSearchParams writes a space as `+`; the app reads the fragment with URLSearchParams, so both spellings mean a space
+  assert.equal(buildAskUrl('https://datatug.app', q, 'en'), 'https://datatug.app/project/github.com/datatug/chinook-demo/start-chat#msg=Which+countries+buy+the+most+music+relative+to+their+population%3F&lang=en');
   // trimmed, encoded, and the trailing slash of the app URL does not double
-  assert.equal(buildAskUrl('http://localhost:4200/', ' a&b=c ', 'ru'), 'http://localhost:4200/project/github.com/datatug/chinook-demo/chat?msg=a%26b%3Dc&lang=ru');
-  assert.equal(buildAskUrl('https://datatug.app', 'x'), 'https://datatug.app/project/github.com/datatug/chinook-demo/chat?msg=x');
-  // Cyrillic is percent-encoded as UTF-8 and survives a round trip
+  assert.equal(buildAskUrl('http://localhost:4200/', ' a&b=c ', 'ru'), 'http://localhost:4200/project/github.com/datatug/chinook-demo/start-chat#msg=a%26b%3Dc&lang=ru');
+  assert.equal(buildAskUrl('https://datatug.app', 'x'), 'https://datatug.app/project/github.com/datatug/chinook-demo/start-chat#msg=x');
+  // the question never reaches the query string, and the old chat address is gone
+  for (const l of ['en', undefined]) {
+    const href = buildAskUrl('https://datatug.app', q, l);
+    assert.equal(new URL(href).search, '', 'nothing in the query: the server never sees the question');
+    assert.doesNotMatch(href, /\/chat\?|\?msg=/);
+  }
+  // Cyrillic is percent-encoded as UTF-8
   const ru = 'Какие страны покупают больше всего музыки?';
   const url = new URL(buildAskUrl('https://datatug.app', ru, 'ru'));
-  assert.equal(url.searchParams.get('msg'), ru);
-  assert.equal(url.searchParams.get('lang'), 'ru');
-  assert.deepEqual([...url.searchParams.keys()], ['msg', 'lang']);
-  assert.match(url.search, /^\?msg=%D0%9A%D0%B0/);
-  // the longest question the composer accepts (MAX_QUESTION) round-trips, in Latin and in Cyrillic
-  const { MAX_QUESTION } = await import('../src/ask.ts');
-  for (const ch of ['x', 'ж']) {
-    const long = ch.repeat(MAX_QUESTION);
-    assert.equal(new URL(buildAskUrl('https://datatug.app', long, 'ru')).searchParams.get('msg'), long);
-  }
+  assert.match(url.hash, /^#msg=%D0%9A%D0%B0/);
+  assert.deepEqual([...new URLSearchParams(url.hash.slice(1)).keys()], ['msg', 'lang']);
   // an empty question is refused, exactly like the /demo branch
   assert.deepEqual(projectAskTarget({ appUrl: 'https://datatug.app', question: '   ' }), { href: null, external: true });
   assert.deepEqual(projectAskTarget({ appUrl: 'https://datatug.app', question: 'Who likes jazz?', locale: 'ru' }), {
-    href: 'https://datatug.app/project/github.com/datatug/chinook-demo/chat?msg=Who%20likes%20jazz%3F&lang=ru',
+    href: 'https://datatug.app/project/github.com/datatug/chinook-demo/start-chat#msg=Who+likes+jazz%3F&lang=ru',
     external: true,
   });
 });
 
-test('ask: handoffTarget is askTarget exactly while the project flag is off, and the project chat when it is on', async () => {
+test('ask: the fragment round-trips through URLSearchParams, the way the app reads it (Cyrillic, & # + % = ? emoji, newline, the longest question)', async () => {
+  const { buildAskUrl, MAX_QUESTION } = await import('../src/ask.ts');
+  const cases = [
+    'Какие жанры лучше всего продаются в Канаде & Бразилии?',
+    'a&b=c',
+    'C# vs F# #1 seller',
+    '1+1 is 2 and 100% of a+b',
+    'already%20encoded %26 %2B %23 %',
+    'what about ?msg=x&lang=zz as text',
+    'emoji 🎵🎷 and 日本語 and é',
+    'two\nlines',
+    "quotes 'single' \"double\" <tag> ~tilde* (paren)",
+    'ж'.repeat(MAX_QUESTION),
+    'x'.repeat(MAX_QUESTION),
+  ];
+  for (const q of cases) {
+    for (const lang of ['en', 'ru']) {
+      const href = buildAskUrl('https://datatug.app', q, lang);
+      const u = new URL(href);
+      assert.equal(u.search, '', `${q.slice(0, 20)}: nothing in the query`);
+      assert.equal(u.pathname, '/project/github.com/datatug/chinook-demo/start-chat');
+      // exactly one `#`: every `#` of the text is encoded, so the browser's fragment is the whole payload
+      assert.equal(href.split('#').length, 2, `${q.slice(0, 20)}: one #`);
+      const p = new URLSearchParams(u.hash.slice(1));
+      assert.deepEqual([...p.keys()], ['msg', 'lang']);
+      assert.equal(p.get('msg'), q.trim(), q.slice(0, 20));
+      assert.equal(p.get('lang'), lang);
+    }
+  }
+});
+
+test('ask: handoffTarget is askTarget exactly while the project flag is off, and the start-chat page when it is on', async () => {
   const { askTarget, handoffTarget } = await import('../src/ask.ts');
   const base = { appUrl: 'https://datatug.app', scenario: 'jazz-artists', question: 'Who likes jazz?', locale: 'ru', previewHref: '#trace' };
   const demo = { href: 'https://datatug.app/demo?scenario=jazz-artists&q=Who%20likes%20jazz%3F&lang=ru', external: true };
-  const project = { href: 'https://datatug.app/project/github.com/datatug/chinook-demo/chat?msg=Who%20likes%20jazz%3F&lang=ru', external: true };
+  const project = { href: 'https://datatug.app/project/github.com/datatug/chinook-demo/start-chat#msg=Who+likes+jazz%3F&lang=ru', external: true };
   // flag off (absent, undefined or false): byte-for-byte today's address, in every case askTarget answers
   for (const o of [{ ...base, live: true }, { ...base, live: true, projectLive: undefined }, { ...base, live: true, projectLive: false }]) {
     assert.deepEqual(handoffTarget(o), demo);
     assert.deepEqual(handoffTarget(o), askTarget(o));
   }
   assert.deepEqual(handoffTarget({ ...base, live: true, question: '  ' }), { href: null, external: true });
-  // flag on: the project chat, no scenario anywhere in the address
+  // flag on: the project's start-chat page, no scenario anywhere in the address
   assert.deepEqual(handoffTarget({ ...base, live: true, projectLive: true }), project);
   assert.doesNotMatch(handoffTarget({ ...base, live: true, projectLive: true }).href, /scenario|\/demo/);
   assert.equal(handoffTarget({ ...base, live: true, projectLive: true, scenario: 'custom' }).href, project.href, 'the scenario never reaches the address');

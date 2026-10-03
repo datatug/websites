@@ -7,7 +7,8 @@
  *   node packages/site-kit/scripts/handoff-markup.mjs check [--mode unset|project]
  *       compares the built pages of apps/io and apps/ai (dist/) with the recorded markup in
  *       packages/site-kit/test/fixtures/handoff-unset/ and exits 1 on any difference.
- *       `--mode project` instead asserts the project-chat shape (no recording: the new address).
+ *       `--mode project` instead asserts the project shape (no recording: the new address): the question after `#` of
+ *       `…/start-chat` in the links and the script, and the question in the query only in the no-JavaScript form.
  *   node packages/site-kit/scripts/handoff-markup.mjs record
  *       writes the recording from the current dist/ directories. Run it on a build of the
  *       commit you are recording (for the first recording: `origin/main` as it was before
@@ -56,12 +57,14 @@ function check(mode) {
     const html = built(file);
     const now = extractHandoff(html);
     if (mode === 'project') {
-      if (!/<form[^>]*action="[^"]*\/project\/github\.com\/datatug\/chinook-demo\/chat"/.test(now)) problems.push(`${name}: the form does not go to the project chat`);
+      if (!/<form[^>]*action="[^"]*\/project\/github\.com\/datatug\/chinook-demo\/start-chat"/.test(now)) problems.push(`${name}: the form does not go to the project's start-chat page`);
+      if (/\/chat\?msg=|\/chat"/.test(html)) problems.push(`${name}: the old project chat address (…/chat?msg=…) is still in the page`);
+      if (/\/start-chat\?/.test(html)) problems.push(`${name}: the page carries a start-chat address with a query (the question belongs after #; the no-JavaScript form's query is written by the browser, not by the page)`);
       if (!/<textarea[^>]*name="msg"/.test(now)) problems.push(`${name}: the question field is not named msg`);
       const tags = now.split('\n').filter((l) => l.startsWith('tag:')).join('\n');
       if (/\/demo[?"]|scenario=|name="q"/.test(tags)) problems.push(`${name}: the old /demo hand-off is still in the markup:\n${tags}`);
-      if (name !== 'io' && !/^tag: <a (?=[^>]*data-start-cta)(?=[^>]*\/chat\?msg=)/m.test(tags)) problems.push(`${name}: the closing call to action does not go to the project chat`);
-      if (!/^script: `\$\{…\}\/project\/github\.com\/datatug\/chinook-demo\/chat\?msg=\$\{…\}\$\{…\}`$/m.test(now)) problems.push(`${name}: the composer script has no project-chat builder`);
+      if (name !== 'io' && !/^tag: <a (?=[^>]*data-start-cta)(?=[^>]*\/start-chat#msg=)/m.test(tags)) problems.push(`${name}: the closing call to action does not go to the project's start-chat page with the question after #`);
+      if (!/^script: `\$\{…\}\/project\/github\.com\/datatug\/chinook-demo\/start-chat#\$\{…\}`$/m.test(now)) problems.push(`${name}: the composer script has no project start-chat builder (question after #)`);
       continue;
     }
     if (/chinook-demo|data-project-live/.test(html)) problems.push(`${name}: the page mentions the project chat although PUBLIC_DEMO_PROJECT_LIVE is unset`);
@@ -77,7 +80,7 @@ function check(mode) {
     console.error(`FAIL\n${problems.join('\n')}`);
     process.exit(1);
   }
-  console.log(mode === 'project' ? 'the built pages hand off to the project chat' : `the unset build's hand-off markup equals the recorded one (${PAGES.map((p) => p.name).join(', ')})`);
+  console.log(mode === 'project' ? 'the built pages hand off to the project start-chat page (question after #)' : `the unset build's hand-off markup equals the recorded one (${PAGES.map((p) => p.name).join(', ')})`);
 }
 
 function record() {

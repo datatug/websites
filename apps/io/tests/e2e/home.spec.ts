@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { APP_URL, CHAT_PATH, HANDOFF_PARAMS, HANDOFF_PATH, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, captureHandoff, failOnConsoleErrors, handoffUrl, overflowX, scrollThrough } from './helpers';
+import { APP_URL, HANDOFF_PARAMS, HANDOFF_PATH, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, START_CHAT_PATH, captureHandoff, failOnConsoleErrors, handoffParams, handoffRaw, handoffUrl, overflowX, scrollThrough } from './helpers';
 
 const composer = '#ask [data-ask]';
 /** The scenario tab (a radio presented as a tab). */
@@ -117,7 +117,7 @@ for (const s of SCENARIOS) {
   });
 }
 
-test('Ask section hand-off: an edited question goes with the edited text (on /demo as scenario=custom; the project chat has no scenario)', async ({ page }) => {
+test('Ask section hand-off: an edited question goes with the edited text (on /demo as scenario=custom; the project hand-off has no scenario)', async ({ page }) => {
   test.skip(!LIVE, 'the fallback build hands nothing off');
   await page.goto('/');
   const input = page.locator(`${composer} [data-ask-input]`);
@@ -125,10 +125,11 @@ test('Ask section hand-off: an edited question goes with the edited text (on /de
   for (const s of SCENARIOS) await expect(tab(page, s.id)).not.toBeChecked();
   const url = new URL(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click()));
   expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
-  expect([...url.searchParams.keys()]).toEqual(HANDOFF_PARAMS);
+  expect([...handoffParams(url).keys()]).toEqual(HANDOFF_PARAMS);
   if (!PROJECT_LIVE) expect(url.searchParams.get('scenario')).toBe('custom');
-  expect(url.searchParams.get(QUESTION_PARAM)).toBe('Which genre sells best in Canada & Brazil?');
-  expect(url.searchParams.get('lang')).toBe('en');
+  expect(handoffParams(url).get(QUESTION_PARAM)).toBe('Which genre sells best in Canada & Brazil?');
+  expect(handoffParams(url).get('lang')).toBe('en');
+  if (PROJECT_LIVE) expect(url.search, 'the question is after #, not in the query').toBe('');
   // keyboard: Enter in the question asks it
   await page.goto('/');
   await page.locator(`${composer} [data-ask-input]`).fill('How many tracks are there?');
@@ -151,7 +152,7 @@ test('Ask section: an empty question is refused with a message, not sent', async
   expect(left).toBe(false);
 });
 
-test('Ask section without JavaScript: the form still hands off the question and lang (on /demo as q and lang; the receiver infers the scenario)', async ({ browser }) => {
+test('Ask section without JavaScript: the form still hands off the question and lang in the query (on /demo as q and lang; the receiver infers the scenario)', async ({ browser }) => {
   test.skip(!LIVE, 'the fallback build hands nothing off');
   // a viewport tall enough that nothing scrolls: without JavaScript the smooth scroll that follows typing never settles for Playwright's stability check
   const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 2600 } });
@@ -165,13 +166,17 @@ test('Ask section without JavaScript: the form still hands off the question and 
   await expect(form.locator('[name="scenario"]')).toHaveCount(0);
   await page.locator(`${composer} [data-ask-input]`).fill('Which genre sells best in Canada?');
   const url = new URL(await captureHandoff(page, () => form.locator('button[type="submit"]').click()));
-  // a plain GET of the form: the question field is named `msg` in the project chat, `q` on /demo; no scenario in either
+  // a plain GET of the form: the question field is named `msg` in the project hand-off, `q` on /demo; no scenario in either.
+  // A form cannot fill a fragment, so without JavaScript the question is in the query, even in the project hand-off.
   expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
   expect([...url.searchParams.keys()].sort()).toEqual([QUESTION_PARAM, 'lang'].sort());
   expect(url.searchParams.get(QUESTION_PARAM)).toBe('Which genre sells best in Canada?');
   expect(url.searchParams.get('lang')).toBe('en');
   // the browser writes a plain form submission as application/x-www-form-urlencoded: spaces are `+` (the app reads both the same way)
-  if (PROJECT_LIVE) expect(url.pathname + url.search).toBe(`${CHAT_PATH}?msg=Which+genre+sells+best+in+Canada%3F&lang=en`);
+  if (PROJECT_LIVE) {
+    expect(url.pathname + url.search + url.hash).toBe(`${START_CHAT_PATH}?msg=Which+genre+sells+best+in+Canada%3F&lang=en`);
+    expect(url.hash).toBe('');
+  }
   await ctx.close();
 });
 
@@ -182,9 +187,9 @@ test('Ask section hand-off: Cyrillic text is sent as UTF-8 in the question and t
   await page.locator(`${composer} [data-ask-input]`).fill(text);
   const url = new URL(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click()));
   expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
-  expect(url.searchParams.get(QUESTION_PARAM)).toBe(text);
-  expect(url.searchParams.get('lang')).toBe('en'); // datatug.io has no Russian page: the page's language, not the script of the text
-  expect(url.search).toContain(`${QUESTION_PARAM}=%D0%9A%D0%B0%D0%BA`);
+  expect(handoffParams(url).get(QUESTION_PARAM)).toBe(text);
+  expect(handoffParams(url).get('lang')).toBe('en'); // datatug.io has no Russian page: the page's language, not the script of the text
+  expect(handoffRaw(url)).toContain(`${QUESTION_PARAM}=%D0%9A%D0%B0%D0%BA`);
   // the same text through the plain form (no JavaScript)
   const ctx = await page.context().browser()!.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 2600 } });
   const plain = await ctx.newPage();
@@ -192,6 +197,41 @@ test('Ask section hand-off: Cyrillic text is sent as UTF-8 in the question and t
   await plain.locator(`${composer} [data-ask-input]`).fill(text);
   const viaForm = new URL(await captureHandoff(plain, () => plain.locator(`${composer} form button[type="submit"]`).click()));
   expect(viaForm.searchParams.get(QUESTION_PARAM)).toBe(text);
+  await ctx.close();
+});
+
+/** A question that needs every kind of escaping: Cyrillic, `&`, `#`, `+`, `%`, `=`, `?`, an emoji and quotes. */
+const AWKWARD = 'Кто покупает больше? A&B #1, 100% of a+b=c ?msg=x 🎵 "q"';
+
+test('Ask section hand-off round trip: an awkward question reaches the app after # (project) or in the query (/demo), and the fragment never goes to a server', async ({ page }) => {
+  test.skip(!LIVE, 'the fallback build hands nothing off');
+  await page.goto('/');
+  await page.locator(`${composer} [data-ask-input]`).fill(AWKWARD);
+  const requested: string[] = [];
+  page.on('request', (r) => { if (r.resourceType() === 'document' && r.url().startsWith(`${APP_URL}/`)) requested.push(r.url()); });
+  const url = new URL(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click()));
+  expect(handoffParams(url).get(QUESTION_PARAM)).toBe(AWKWARD);
+  expect(handoffParams(url).get('lang')).toBe('en');
+  if (PROJECT_LIVE) {
+    expect(url.pathname).toBe(START_CHAT_PATH);
+    expect(url.search, 'nothing in the query').toBe('');
+    // what the browser put on the wire: the path only; no part of the question went to the app's server
+    expect(requested.length).toBeGreaterThan(0);
+    for (const r of requested) expect(r, 'the question is after #, so no request carries it').toBe(`${APP_URL}${START_CHAT_PATH}`);
+  }
+});
+
+test('Ask section without JavaScript: an awkward question goes in the query of start-chat (a form cannot fill a fragment), and still round-trips', async ({ browser }) => {
+  test.skip(!LIVE, 'the fallback build hands nothing off');
+  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 2600 } });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await page.locator(`${composer} [data-ask-input]`).fill(AWKWARD);
+  const url = new URL(await captureHandoff(page, () => page.locator(`${composer} form button[type="submit"]`).click()));
+  expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
+  expect(handoffParams(url, 'form').get(QUESTION_PARAM)).toBe(AWKWARD);
+  expect(handoffParams(url, 'form').get('lang')).toBe('en');
+  expect(url.hash).toBe('');
   await ctx.close();
 });
 
@@ -204,7 +244,7 @@ test('Ask section hand-off: the question is capped at 400 characters and the add
   await input.pressSequentially('жz'.repeat(225)); // 450 characters typed; the field stops at 400
   expect((await input.inputValue()).length).toBe(400);
   const url = new URL(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click()));
-  const msg = url.searchParams.get(QUESTION_PARAM)!;
+  const msg = handoffParams(url).get(QUESTION_PARAM)!;
   expect(msg.length).toBe(400);
   expect(msg).toBe('жz'.repeat(200));
   expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
