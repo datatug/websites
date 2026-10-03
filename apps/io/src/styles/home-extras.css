@@ -67,6 +67,14 @@
 html:not(.js) .dt-js-only { display: none !important; }
 .ask-composer { min-width: 0; --ask-bg: var(--home-navy); --ask-ink: #fff; --ask-dim: #b9cbee; --ask-rule: rgba(216, 231, 250, .3); --ask-chip: rgba(255, 255, 255, .09); --ask-go: #0d63e9; --ask-glow: 0 0 0 5px #e9f3ff, 0 16px 34px #315c9b33; --ask-radius: 12px; --font-sans: var(--font-body); }
 
+/* ---- platform strip (the kit's PlatformStrip, shared with datatug.ai) ----
+   The strip reads the kit's --color-* tokens and falls back to this site's own for its text, cards and lines. The status chip
+   inside it (the kit's StatusPill) reads kit tokens this site does not define, so they are mapped here, for the strip only,
+   onto the home page's palette. */
+.dt-platform { --color-surface: #fff; --color-text: var(--home-navy); --color-text-faint: var(--color-chip-fg); --color-border: var(--home-line); --color-sea: #0a6a8f; --dt-prov-observed: #7a5200; --radius-pill: 999px; --font-sans: var(--font-body); --ps-bg: var(--home-soft); --ps-card: #fff; --ps-muted: var(--color-fg-muted); --ps-display: var(--font-display); }
+.dt-platform .dt-platform__title { font-size: clamp(22px, 1.9vw, 32px); font-weight: 700; letter-spacing: -.04em; }
+.dt-platform .dt-status__chip { font-size: 11px; }
+
 /* ---- capability icons: painted spot illustrations ---- */
 .home-v2 .feature-section { padding-top: 30px; }
 .feature-spot { width: 96px; margin: 0 auto 4px; }

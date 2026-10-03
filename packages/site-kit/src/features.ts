@@ -43,6 +43,14 @@ const f = (status: Status, area: FeatureArea, whenDemoLive?: Status): FeatureRec
 
 export const FEATURES = {
   // interfaces
+  // The two apps themselves (the platform strip: components/PlatformStrip.astro). Checked 2026-10-03:
+  //   web-app  datatug/datatug-apps@04e21ad (origin/main) ships DataTug.app: deployed at datatug.app (wrangler.jsonc custom domain,
+  //            HTTP 200), with project explore, query and chat routes (libs/datatug/main routing: explore, project/.../query, .../chat).
+  //            Not exercised signed in from here; the AI features in it are separate ids (browser-chat-byok, web-managed-ai).
+  //   tui-app  datatug/datatug-cli@3751870 (origin/main): a bare `datatug` starts the terminal UI (apps/datatugapp/commands/command.go
+  //            falls through to `ui`; cmd_ui.go runUI). `datatug --tui` is accepted but ignored; the strip names `datatug` only.
+  'web-app': f('available', 'interfaces'),
+  'tui-app': f('available', 'interfaces'),
   'cli-chat': f('available', 'interfaces'),
   'browser-chat-byok': f('available', 'interfaces'),
   'cli-managed-ai': f('available', 'interfaces'),
