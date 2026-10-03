@@ -86,6 +86,28 @@ test('honesty: the copy claims what is true today', () => {
   assert.doesNotMatch(en.start.preview.ask.text, /^Run a question/);
 });
 
+test('the hero lede carries the {skills} placeholder once in every locale and mode, and the link text is a non-empty string with no markup', () => {
+  for (const [loc, d] of [['en', en], ['ru', ru]]) {
+    for (const mode of ['live', 'preview']) {
+      const lede = d.hero.lede[mode];
+      assert.equal(lede.split('{skills}').length - 1, 1, `${loc} ${mode}: {skills} exactly once`);
+      assert.deepEqual(placeholdersOf(lede), ['skills'], `${loc} ${mode}: no other placeholder`);
+      assert.doesNotMatch(lede, /<[^>]+>/, `${loc} ${mode}: no HTML in the dictionary`);
+    }
+    assert.ok(d.hero.skillsLink.trim().length > 0, `${loc}: skillsLink`);
+    assert.doesNotMatch(d.hero.skillsLink, /[<>{}]/, `${loc}: skillsLink is plain text`);
+  }
+  assert.equal(en.hero.skillsLink, 'DataTug AI skills');
+  assert.match(ru.hero.skillsLink, /навык/, 'ru: the same word as the skills page («навыки»)');
+});
+
+test('the header names the skills page with the page\'s own word in both languages', async () => {
+  const { en: kitEnglish, ru: kitRussian } = await import('@datatug/site-kit/strings');
+  assert.equal(kitEnglish.chrome.skills, 'Skills');
+  assert.equal(kitRussian.chrome.skills, 'Навыки');
+  assert.match(ru.skills.title + ' ' + ru.skills.accent, /навыки/i, 'the skills page itself says «навыки»');
+});
+
 test('page skeleton ids are all named in the dictionaries (locales cannot reorder or drop items)', () => {
   for (const d of [en, ru]) {
     for (const x of DIFFERS) assert.ok(d.investigate.differs[x.id], x.id);

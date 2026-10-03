@@ -20,6 +20,8 @@ export interface KitStrings {
     themeToLight: string;
     language: string;
     doors: { io: string; ai: string; app: string; docs: string };
+    /** The skills page's entry in the header (datatug.ai only: a page of that site, not a door to another). */
+    skills: string;
   };
   github: { star: string; stars: string; dismiss: string };
   footer: {
@@ -94,6 +96,7 @@ export const en: KitStrings = {
     themeToLight: 'Switch to light theme',
     language: 'Change language',
     doors: { io: 'Platform', ai: 'AI', app: 'App', docs: 'Docs' },
+    skills: 'Skills',
   },
   github: { star: 'Star on GitHub', stars: 'stars', dismiss: 'Dismiss' },
   footer: {
@@ -249,6 +252,7 @@ export const ru: KitStrings = {
     themeToLight: 'Включить светлую тему',
     language: 'Сменить язык',
     doors: { io: 'Платформа', ai: 'ИИ', app: 'Приложение', docs: 'Документация' },
+    skills: 'Навыки',
   },
   github: { star: 'Поставить звезду на GitHub', stars: 'звёзд', dismiss: 'Скрыть' },
   footer: {

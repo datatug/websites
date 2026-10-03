@@ -216,7 +216,7 @@ test('fallback build: the demo is "in development" everywhere it appears, and no
 test('the hero lede and the meta description follow the mode (the CLI qualifier only in the fallback)', opts, () => {
   for (const l of LOCALES) {
     const html = page(l);
-    const lede = html.match(/class="dt-lede hero__lede">([^<]*)</)?.[1] ?? '';
+    const lede = (html.match(/class="dt-lede hero__lede">([\s\S]*?)<\/p>/)?.[1] ?? '').replace(/<[^>]+>/g, '');
     const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
     for (const text of [lede, desc]) {
       if (live) assert.doesNotMatch(text, /in the CLI|работают в CLI/, `${l} live: ${text}`);
@@ -336,5 +336,34 @@ test('the sitemap lists the skills pages, and every address in it (loc and hrefl
   for (const u of urls) {
     const path = new URL(u).pathname;
     assert.ok(existsSync(join(dist, path, 'index.html')), `the sitemap points at ${u}, which is not a built page`);
+  }
+});
+
+test('hero lede: the {skills} placeholder is a real link to the skills page, with the dictionary text, and none is left raw', opts, () => {
+  const want = { en: ['/skills/', 'DataTug AI skills'], ru: ['/ru/skills/', 'навыков DataTug для ИИ'] };
+  for (const l of LOCALES) {
+    const lede = page(l).match(/class="dt-lede hero__lede">([\s\S]*?)<\/p>/)?.[1] ?? '';
+    const links = [...lede.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)];
+    assert.equal(links.length, 1, `${l}: one link in the lede`);
+    assert.match(links[0][1], new RegExp(`href="${want[l][0]}"`), `${l}: href`);
+    assert.equal(links[0][2], want[l][1], `${l}: link text`);
+    assert.doesNotMatch(lede, /[{}]/, `${l}: raw placeholder left in the lede`);
+  }
+});
+
+test('header: Skills sits right after the AI door in the desktop and the mobile menu, in both languages', opts, () => {
+  const want = { en: [['/skills/', 'Skills']], ru: [['/ru/skills/', 'Навыки']] };
+  for (const l of LOCALES) {
+    for (const file of [join(l === DEFAULT_LOCALE ? '' : l, 'index.html'), join(l === DEFAULT_LOCALE ? '' : l, 'skills', 'index.html')]) {
+      const html = readFileSync(join(dist, file), 'utf8');
+      const desktop = html.match(/<nav class="dt-doors"[\s\S]*?<\/nav>/)[0];
+      const mobile = html.match(/<nav class="dt-mobile-menu"[\s\S]*?<\/nav>/)[0];
+      for (const nav of [desktop, mobile]) {
+        const items = [...nav.matchAll(/<a href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]]);
+        assert.equal(items.length, 5, `${file}: five items`);
+        assert.deepEqual(items[2], want[l][0], `${file}: Skills is third, after the AI door`);
+        assert.equal(items[1][0], l === DEFAULT_LOCALE ? '/' : `/${l}/`, `${file}: AI door before it`);
+      }
+    }
   }
 });

@@ -76,3 +76,21 @@ const jsonld = [
 <script>
   import '../scripts/art';
 </script>
+
+<style is:global>
+  /*
+   * datatug.ai's header has five items (the kit's four doors plus Skills), which do not fit beside the tools in
+   * Russian between 900px and about 1000px (the language switcher and theme toggle pushed out of the page, 74px of
+   * sideways scroll at 900px). So here the header folds into its menu below 1100px, the same width at which the
+   * page's own layouts change, instead of the kit's 900px. The kit's rules (SiteHeader.astro) stay as they are, so
+   * datatug.io's header is untouched; these only override them for a header that carries the Skills door.
+   */
+  @media (min-width: 900px) and (max-width: 1099px) {
+    .dt-header:has(.dt-doors [data-door='skills']) .dt-doors { display: none; }
+    .dt-header:has(.dt-doors [data-door='skills']) .dt-menu-btn { display: inline-grid !important; }
+    .dt-header:has(.dt-doors [data-door='skills']) .dt-mobile-menu[data-open='true'] { display: block !important; }
+    /* without JavaScript there is no button: the menu stays open, as it does below 900px */
+    html:not(.js) .dt-header:has(.dt-doors [data-door='skills']) .dt-mobile-menu { display: block !important; }
+    html:not(.js) .dt-header:has(.dt-doors [data-door='skills']) .dt-menu-btn { display: none !important; }
+  }
+</style>

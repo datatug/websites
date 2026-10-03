@@ -3,6 +3,13 @@
  * Shared header: brand, the cross-site doors (Platform / AI / App / Docs), the
  * language switcher (when the site has more than one locale), the GitHub link
  * and the theme toggle. Below 900px the doors fold into a menu.
+ *
+ * datatug.ai also lists its own Skills page, right after the AI door it belongs to
+ * (datatug.io's header is unchanged). On that page the Skills item is the current
+ * page, and the AI door only says it is the section it sits in (`aria-current="true"`,
+ * unstyled), so the menu never names two current pages. Five items need more room than
+ * four, so apps/ai/src/layouts/Page.astro folds that header into the menu below 1100px
+ * (this file's 900px stays for datatug.io).
  */
 import type { I18n } from '../i18n';
 import LangSwitcher from '@sneat/astro/components/LangSwitcher.astro';
@@ -23,12 +30,18 @@ interface Props {
 const { site, i18n, locale = 'en', appUrl = DOORS.app, homeHref = '/', stars = null } = Astro.props;
 const s = kitStrings(locale).chrome;
 const tld = site === 'ai' ? '.ai' : '.io';
-const doors = [
+const skillsHref = site === 'ai' && i18n ? i18n.localeHref(locale, '/skills/') : undefined;
+const onSkills = !!skillsHref && Astro.url.pathname.replace(/\/*$/, '/') === skillsHref;
+type Door = { id: string; label: string; href: string };
+const doors: Door[] = [
   { id: 'io', label: s.doors.io, href: site === 'io' ? homeHref : DOORS.io },
   { id: 'ai', label: s.doors.ai, href: site === 'ai' ? homeHref : DOORS.ai },
+  ...(skillsHref ? [{ id: 'skills', label: s.skills, href: skillsHref }] : []),
   { id: 'app', label: s.doors.app, href: appUrl },
   { id: 'docs', label: s.doors.docs, href: `${DOORS.io}/docs/` },
 ];
+/** The Skills item is the current page on the skills page; the site's own door is then only the section it sits in. */
+const current = (id: string) => (id === 'skills' ? (onSkills ? 'page' : undefined) : id === site ? (onSkills ? 'true' : 'page') : undefined);
 const multi = !!i18n && i18n.langs.length > 1;
 ---
 
@@ -42,7 +55,7 @@ const multi = !!i18n && i18n.langs.length > 1;
     <nav class="dt-doors" aria-label={s.primaryNav}>
       {
         doors.map((d) => (
-          <a href={d.href} aria-current={d.id === site ? 'page' : undefined} data-door={d.id}>
+          <a href={d.href} aria-current={current(d.id)} data-door={d.id}>
             {d.label}
           </a>
         ))
@@ -61,7 +74,7 @@ const multi = !!i18n && i18n.langs.length > 1;
 
   <nav class="dt-mobile-menu" id="dt-mobile-menu" aria-label={s.primaryNav} data-mobile-menu>
     <div class="dt-container">
-      {doors.map((d) => <a href={d.href} aria-current={d.id === site ? 'page' : undefined}>{d.label}</a>)}
+      {doors.map((d) => <a href={d.href} aria-current={current(d.id)}>{d.label}</a>)}
     </div>
   </nav>
 </header>

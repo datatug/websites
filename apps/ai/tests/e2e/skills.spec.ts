@@ -127,3 +127,159 @@ for (const theme of ['light', 'dark'] as const) {
     });
   }
 }
+
+/** The header's Skills item: where it sits, what it says, how it links, and what is current. */
+const HEADER = [
+  { locale: 'en', home: '/', skills: '/skills/', label: 'Skills', doors: ['Platform', 'AI', 'Skills', 'App', 'Docs'] },
+  { locale: 'ru', home: '/ru/', skills: '/ru/skills/', label: 'Навыки', doors: ['Платформа', 'ИИ', 'Навыки', 'Приложение', 'Документация'] },
+] as const;
+
+for (const { locale, home, skills, label, doors } of HEADER) {
+  for (const from of [home, skills]) {
+    test(`header (${locale}): the Skills item is on ${from}, right after the AI door, linking to ${skills}`, async ({ page }) => {
+      await page.goto(from);
+      const nav = page.locator('nav.dt-doors');
+      await expect(nav.locator('a')).toHaveText([...doors]);
+      const item = nav.locator('a[data-door="skills"]');
+      await expect(item).toHaveText(label);
+      await expect(item).toHaveAttribute('href', skills);
+      // the doors before and after it still go where they went
+      await expect(nav.locator('a[data-door="ai"]')).toHaveAttribute('href', home);
+      await expect(nav.locator('a[data-door="io"]')).toHaveAttribute('href', 'https://datatug.io');
+      await expect(nav.locator('a[data-door="docs"]')).toHaveAttribute('href', 'https://datatug.io/docs/');
+      // nothing in the header is a fragment link, so no item can be a dead anchor on the skills page
+      const hrefs = await page.locator('.dt-header a').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+      expect(hrefs.filter((h) => h.startsWith('#'))).toEqual([]);
+    });
+  }
+
+  test(`header (${locale}): on the skills page Skills is the one current page; on the home page the AI door is`, async ({ page }) => {
+    await page.goto(skills);
+    for (const scope of ['nav.dt-doors', 'nav.dt-mobile-menu']) {
+      const nav = page.locator(scope);
+      await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+      await expect(nav.locator(`a[href="${skills}"]`)).toHaveAttribute('aria-current', 'page');
+      // the AI door is the section the page is in, not a second current page
+      await expect(nav.locator(`a[href="${home}"]`)).toHaveAttribute('aria-current', 'true');
+    }
+    await page.goto(home);
+    for (const scope of ['nav.dt-doors', 'nav.dt-mobile-menu']) {
+      const nav = page.locator(scope);
+      await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+      await expect(nav.locator(`a[href="${home}"]`)).toHaveAttribute('aria-current', 'page');
+      await expect(nav.locator(`a[href="${skills}"]`)).not.toHaveAttribute('aria-current', /.*/);
+    }
+  });
+
+  test(`header (${locale}): the item works as a link: from the home page to the skills page, and back through the brand`, async ({ page }) => {
+    await page.goto(home);
+    await page.locator('nav.dt-doors a[data-door="skills"]').click();
+    await expect(page).toHaveURL(new RegExp(`${skills}$`));
+    await expect(page.locator('h1')).toHaveText(LOCALES.find((l) => l.locale === locale)!.h1);
+    await page.locator('.dt-header .dt-brand').click();
+    await expect(page).toHaveURL(new RegExp(`${home}$`));
+  });
+
+  test(`header (${locale}): mobile menu lists Skills, opens by keyboard, and the item is reachable with Tab`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto(skills);
+    const btn = page.locator('[data-menu-btn]');
+    const menu = page.locator('nav.dt-mobile-menu');
+    await expect(btn).toBeVisible();
+    await expect(page.locator('nav.dt-doors')).toBeHidden();
+    await expect(menu).toBeHidden();
+    await btn.focus();
+    await page.keyboard.press('Enter');
+    await expect(btn).toHaveAttribute('aria-expanded', 'true');
+    await expect(menu.locator('a')).toHaveText([...doors]);
+    const item = menu.locator(`a[href="${skills}"]`);
+    await expect(item).toBeVisible();
+    await expect(item).toHaveAttribute('aria-current', 'page');
+    let reached = false;
+    for (let i = 0; i < 8 && !reached; i++) {
+      await page.keyboard.press('Tab');
+      reached = await item.evaluate((el) => el === document.activeElement);
+    }
+    expect(reached, 'Tab from the menu button reaches the Skills item').toBe(true);
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`${skills}$`));
+    await ctx.close();
+  });
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  for (const { home, skills } of HEADER) {
+    for (const from of [home, skills]) {
+      for (const width of [360, 390, 768, 899, 900, 950, 1000, 1099, 1100, 1280]) {
+        test(`header: fits on one row, no horizontal overflow (${from}, ${theme}, ${width}px)`, async ({ browser }) => {
+          const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+          const page = await ctx.newPage();
+          await page.addInitScript((t) => localStorage.setItem('dt-theme', t), theme);
+          await page.goto(from);
+          expect(await overflowX(page)).toBeLessThanOrEqual(0);
+          // five items fit beside the tools only from 1100px (in Russian, not below ~1000px): below that the header is its menu
+          const wide = width >= 1100;
+          await expect(page.locator('nav.dt-doors')).toBeVisible({ visible: wide });
+          await expect(page.locator('[data-menu-btn]')).toBeVisible({ visible: !wide });
+          if (!wide) await page.locator('[data-menu-btn]').click();
+          const links = page.locator(wide ? 'nav.dt-doors a' : 'nav.dt-mobile-menu a');
+          await expect(links).toHaveCount(5);
+          const boxes = await links.evaluateAll((as) => as.map((a) => { const r = a.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right }; }));
+          for (const b of boxes) {
+            expect(b.right, 'link inside the viewport').toBeLessThanOrEqual(width);
+            expect(b.x).toBeGreaterThanOrEqual(0);
+          }
+          if (wide) {
+            // one row: no link wrapped below the others, and the doors stop before the tools (language, theme) begin
+            expect(new Set(boxes.map((b) => Math.round(b.y))).size, 'doors on one row').toBe(1);
+            const tools = await page.locator('.dt-header__tools').evaluate((el) => el.getBoundingClientRect().left);
+            expect(Math.max(...boxes.map((b) => b.right)), 'doors end before the tools').toBeLessThanOrEqual(tools);
+          }
+          await ctx.close();
+        });
+      }
+    }
+  }
+}
+
+/** The hero lede names the skills as a text link. */
+for (const { locale, home, skills, text } of [
+  { locale: 'en', home: '/', skills: '/skills/', text: 'DataTug AI skills' },
+  { locale: 'ru', home: '/ru/', skills: '/ru/skills/', text: 'навыков DataTug для ИИ' },
+] as const) {
+  test(`hero lede (${locale}): the skills are a visible, keyboard-reachable text link to the skills page`, async ({ page }) => {
+    await page.goto(home);
+    const lede = page.locator('.hero__lede');
+    const link = lede.locator('a');
+    await expect(link).toHaveCount(1);
+    await expect(link).toHaveText(text);
+    await expect(link).toHaveAttribute('href', skills);
+    await expect(lede).not.toContainText(/[{}]/);
+    // it reads as a link: underlined, and not the colour of the surrounding text
+    const style = await link.evaluate((a) => ({ line: getComputedStyle(a).textDecorationLine, color: getComputedStyle(a).color, around: getComputedStyle(a.parentElement!).color }));
+    expect(style.line).toContain('underline');
+    expect(style.color).not.toBe(style.around);
+    // it takes focus and Enter follows it
+    await link.focus();
+    await expect(link).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`${skills}$`));
+    await expect(page.locator('h1')).toHaveText(LOCALES.find((l) => l.locale === locale)!.h1);
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`hero lede (${locale}, ${theme}): the link passes axe (contrast, link in text block) at 390 and 1280`, async ({ browser }) => {
+      for (const width of [390, 1280]) {
+        const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+        const page = await ctx.newPage();
+        await page.addInitScript((t) => localStorage.setItem('dt-theme', t), theme);
+        await page.goto(home);
+        const results = await new AxeBuilder({ page }).include('.hero__lede').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        expect(results.violations.map((v) => `${v.id} (${width}px)`)).toEqual([]);
+        expect(await overflowX(page)).toBeLessThanOrEqual(0);
+        await ctx.close();
+      }
+    });
+  }
+}
