@@ -67,3 +67,11 @@ export function platformHref(site: PlatformSite, id: PlatformPartId, opts: { app
       return opts.localeHref ? opts.localeHref(link.path) : link.path;
   }
 }
+
+/**
+ * Where the strip's intro sends a reader who wants the whole platform: datatug.io, shown as an explicit address on
+ * DataTug.ai only. datatug.io is that address, so its strip has no such line (a self-link).
+ */
+export function platformWholeHref(site: PlatformSite): string | undefined {
+  return site === 'ai' ? `${DOORS.io}/` : undefined;
+}

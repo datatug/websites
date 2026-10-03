@@ -52,6 +52,8 @@ export interface KitStrings {
     /** Accessible name of the list of parts. */
     label: string;
     statusLabel: string;
+    /** The last line of the intro on DataTug.ai: where the whole platform lives (datatug.io). Not shown on datatug.io itself. */
+    whole: { label: string; link: string };
     parts: Record<PlatformPartId, { name: string; line: string; /** Names of the status chips of a part that has several, in registry order. */ chips?: string[] }>;
   };
   provenance: Record<ProvenanceId, { name: string; blurb: string }>;
@@ -164,6 +166,7 @@ export const en: KitStrings = {
     lede: 'Work in the browser or the terminal, or let your coding agent do it. Each part shows how finished it is.',
     label: 'The parts of DataTug',
     statusLabel: 'Status',
+    whole: { label: 'The whole platform:', link: 'datatug.io' },
     parts: {
       app: { name: 'DataTug.app', line: 'The web app: explore, query and chat over your data in the browser.' },
       terminal: { name: 'Terminal app', line: 'The same projects in a keyboard-driven terminal UI: run datatug.' },
@@ -320,6 +323,7 @@ export const ru: KitStrings = {
     lede: 'Работайте в браузере или в терминале, или поручите это ИИ-агенту. У каждой части указано, насколько она готова.',
     label: 'Части DataTug',
     statusLabel: 'Статус',
+    whole: { label: 'Вся платформа:', link: 'datatug.io' },
     parts: {
       app: { name: 'DataTug.app', line: 'Веб-приложение: исследуйте данные, делайте запросы и задавайте вопросы ИИ прямо в браузере.' },
       terminal: { name: 'Терминальное приложение', line: 'Те же проекты в терминальном интерфейсе для работы с клавиатуры: запустите datatug.' },

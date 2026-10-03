@@ -6,6 +6,10 @@
  * every status is the registry's, drawn by <StatusPill/>. A site passes only where it is (`site`), its language and
  * the build's demo switch; it cannot reword a part or re-status it.
  *
+ * On datatug.ai only, the intro ends with an explicit address, "The whole platform: datatug.io →" (platformWholeHref);
+ * datatug.io has no such line, so it is not in this component's styles either: those are apps/ai/src/styles/platform-whole.css,
+ * which keeps datatug.io's built CSS (and so every page that links it) byte-identical.
+ *
  * Reusable on both sites, whose design tokens differ: the strip reads the kit's --color-* tokens and falls back to
  * datatug.io's (--color-fg, --color-bg-elev ...). The StatusPill inside needs the kit's tokens, so a site that does not
  * load the kit's stylesheet (datatug.io) maps them onto its own on `.dt-platform` (apps/io/src/styles/home-extras.css).
@@ -15,7 +19,7 @@
  *   narrow      one compact card per part, the same shape
  */
 import StatusPill from './StatusPill.astro';
-import { PLATFORM_PARTS, platformHref, type PlatformSite } from '../platform';
+import { PLATFORM_PARTS, platformHref, platformWholeHref, type PlatformSite } from '../platform';
 import { kitStrings } from '../strings';
 
 interface Props {
@@ -35,6 +39,8 @@ interface Props {
 const { site, locale, demoLive, appUrl, localeHref, containerClass = 'dt-container', id } = Astro.props;
 const p = kitStrings(locale ?? Astro.currentLocale).platform;
 const sectionId = id ?? p.id;
+// the intro's last line, an explicit address: only where there is somewhere else to go (datatug.ai)
+const wholeHref = platformWholeHref(site);
 
 // plain stroked glyphs, one per part, drawn in the part's ink
 const ICONS: Record<string, string> = {
@@ -50,6 +56,9 @@ const ICONS: Record<string, string> = {
     <header class="dt-platform__head">
       <h2 class="dt-platform__title" id={`${sectionId}-title`}>{p.title}{' '}<span class="dt-platform__accent">{p.accent}</span></h2>
       <p class="dt-platform__lede">{p.lede}</p>
+      {wholeHref && (
+        <p class="dt-platform__whole" data-platform-whole>{p.whole.label}{' '}<a class="dt-platform__whole-link" href={wholeHref}>{p.whole.link}<span aria-hidden="true">{'\u00a0→'}</span></a></p>
+      )}
     </header>
     <ul class="dt-platform__list" aria-label={p.label}>
       {
