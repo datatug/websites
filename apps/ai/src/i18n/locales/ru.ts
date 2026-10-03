@@ -257,7 +257,7 @@ export const ru: Dict = {
     statusLabel: 'Статус',
     agent: {
       title: 'Внутри вашего ИИ-агента',
-      text: 'Claude Code, Codex или другой ИИ-агент для разработки запускает CLI datatug через плагин навыков. MCP-сервер и MCP-приложения (наши UIBubbles) в планах.',
+      text: 'Claude Code запускает CLI datatug через плагин навыков; другие ИИ-агенты для разработки в планах. MCP-сервер и веб-приложения MCP (наши UIBubbles) тоже в планах.',
       surface: 'Ваш агент',
       installed: 'Навыки для CLI datatug установлены.',
       running: 'Выполняю',

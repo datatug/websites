@@ -29,10 +29,10 @@ test('/ai/: three ways, in order, each status the registry\'s, linking to the se
       await expect(chips.nth(j)).toHaveText(k.status[statusOf(f, false)]);
     }
   }
-  // what is not built is planned; MCP apps are findable once; nobody else's product is named
+  // what is not built is planned; MCP web apps are findable once; nobody else's product is named
   for (const f of ['mcp-server', 'uibubbles-runtime', 'query-builder-ai', 'schema-discovery-ai']) await expect(items.locator(`[data-feature="${f}"]`)).toHaveText('Planned');
   const text = await page.locator('#three-ways').innerText();
-  expect(text.match(/MCP apps/g)).toHaveLength(1);
+  expect(text.match(/MCP web apps/g)).toHaveLength(1);
   expect(text).not.toMatch(/\bJev\b/);
   await expect(page.getByRole('link', { name: /See the three ways in action on DataTug\.ai/ })).toHaveAttribute('href', 'https://datatug.ai/#three-ways');
   check();

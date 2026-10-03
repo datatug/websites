@@ -16,7 +16,7 @@ Inside Claude Code, add the [Sneat AI marketplace](https://github.com/sneat-co/a
 /plugin install datatug@sneat-co
 ```
 
-Then `/datatug:install` will guide CLI setup if you haven't installed it yet.
+Then `/datatug:datatug-install` will guide CLI setup if you haven't installed it yet.
 
 ## Use
 
