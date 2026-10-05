@@ -1,0 +1,135 @@
+---
+import { checkoutConfig } from '../lib/checkout-config.mjs';
+const config = checkoutConfig(import.meta.env);
+---
+<section class="checkout-shell" data-checkout-root data-config={JSON.stringify(config)}>
+  <div class="checkout-top"><p class="eyebrow">DataTug Pro</p><h1>Complete your subscription</h1><p>Review your Pro subscription and complete payment.</p></div>
+  <div class="checkout-card">
+    {import.meta.env.MODE === 'checkout-test' && <p class="checkout-test">Local fake checkout fixture — no payment is made.</p>}
+    <p class="checkout-status" role="status" aria-live="polite" data-status></p>
+    <p class="checkout-account" data-account hidden></p>
+    <button class="checkout-link" type="button" data-signout hidden>Use another account</button>
+    <div data-signin hidden><p>Sign in with your Sneat account to continue.</p><button class="btn btn-primary" type="button" data-signin-button>Sign in with Google</button></div>
+    <div data-quote hidden>
+      <h2>Your Pro quote</h2>
+      <p data-period></p>
+      <dl class="checkout-money"><div><dt>List price</dt><dd data-list></dd></div><div><dt>Price due</dt><dd data-due></dd></div></dl>
+      <p data-discount></p><p>Tax is included in this quoted price. The payment form confirms the final charge.</p>
+      <p class="checkout-test" data-test hidden>Test checkout. This cannot activate a live Pro plan.</p>
+      <div class="checkout-disclosure"><h3>Early access</h3><p>Paid sharing and included AI are still being built, and plan limits are not yet enforced. Payment starts now for the upcoming benefits described on the pricing page.</p>
+      <label><input type="checkbox" data-ack /> I understand that these benefits are still being built and my payment starts now.</label></div>
+      <button class="btn btn-primary" type="button" data-pay disabled>Continue to payment</button>
+    </div>
+    <div data-payment hidden><h2>Payment</h2><div data-embedded></div></div>
+    <div data-error hidden><p data-error-message></p><button class="btn btn-secondary" type="button" data-retry>Retry this selection</button> <a data-existing href="/pricing/return/" hidden>Check existing purchase</a></div>
+  </div>
+  <p class="checkout-back"><a data-back href="/pricing/">Back to pricing</a></p>
+</section>
+<script>
+  import { checkoutApi } from '../lib/checkout-api.mjs';
+  import { selection } from '../lib/checkout-config.mjs';
+  import { firebaseAuthAdapter } from '../lib/checkout-auth.mjs';
+  import { stripeCheckoutAdapter } from '../lib/checkout-provider.mjs';
+  import { createCheckoutFlow } from '../lib/checkout-flow.mjs';
+
+  const root = document.querySelector<HTMLElement>('[data-checkout-root]');
+  if (root) {
+    const config = JSON.parse(root.dataset.config ?? '{}');
+    const selected = selection(location.search);
+    const find = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`)!;
+    const show = (name: string, visible: boolean) => { find(name).hidden = !visible; };
+    const status = find('status');
+    const back = find('back') as HTMLAnchorElement;
+    if (selected) back.href = `/pricing/?period=${selected.period}`;
+    let flow: ReturnType<typeof createCheckoutFlow> | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    if (!selected) status.textContent = 'Only Pro monthly or yearly checkout is available. Choose a plan on the pricing page.';
+    else if (!config.enabled) status.textContent = 'Pro checkout is not available yet. Please return to pricing.';
+    else {
+      const render = (state: any) => {
+        if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+        status.textContent = ({ 'sign-in': 'Sign in to see your Pro quote.', loading: 'Checking your Pro price…', quote: 'Review your price and early-access terms.', mounting: 'Loading the secure payment form…', payment: 'Enter payment details in the secure form.', error: 'Checkout needs your attention.' } as Record<string, string>)[state.stage] ?? '';
+        show('account', Boolean(state.user)); show('signout', Boolean(state.user));
+        find('account').textContent = state.user ? `Buying as ${state.user.email}` : '';
+        if (state.stage === 'sign-in' || state.stage === 'loading' || state.stage === 'error') {
+          for (const field of ['period', 'list', 'due', 'discount']) find(field).textContent = '';
+          (find('ack') as HTMLInputElement).checked = false;
+          (find('pay') as HTMLButtonElement).disabled = true;
+          if (state.stage === 'sign-in') find('embedded').replaceChildren();
+        }
+        show('signin', state.stage === 'sign-in' || (state.stage === 'error' && state.status === 401));
+        show('quote', state.stage === 'quote');
+        show('payment', state.stage === 'payment' || state.stage === 'mounting');
+        show('error', state.stage === 'error');
+        if (state.stage === 'quote') {
+          find('period').textContent = selected.period === 'yearly' ? 'Billed yearly' : 'Billed monthly';
+          find('list').textContent = state.quote.list;
+          find('due').textContent = state.quote.due;
+          find('discount').textContent = state.quote.discount;
+          show('test', state.quote.mode === 'test');
+          (find('ack') as HTMLInputElement).checked = false;
+          (find('pay') as HTMLButtonElement).disabled = true;
+        }
+        if (state.stage === 'error') {
+          find('error-message').textContent = state.message;
+          const retry = find('retry') as HTMLButtonElement;
+          const existing = find('existing') as HTMLAnchorElement;
+          show('existing', state.code === 'already_subscribed');
+          existing.href = state.existingSession ? `/pricing/return/?mode=${config.mode}&session_id=${encodeURIComponent(state.existingSession)}` : 'https://datatug.app';
+          retry.disabled = state.code === 'offer_busy';
+          if (retry.disabled) retryTimer = setTimeout(() => { retry.disabled = false; }, state.retryAfter ?? 5000);
+        }
+      };
+      void (async () => {
+        try {
+          let auth;
+          let provider;
+          let api;
+          if (import.meta.env.MODE === 'checkout-test' && import.meta.env.PUBLIC_DATATUG_FAKE_CHECKOUT === 'true') {
+            const fixture = await import('../lib/checkout-fixture.mjs');
+            auth = fixture.fixtureAuth(); provider = fixture.fixtureProvider(); api = fixture.fixtureApi(config.mode);
+            status.textContent = 'Local fake checkout fixture';
+          } else {
+            [auth, provider] = await Promise.all([firebaseAuthAdapter(config.auth), stripeCheckoutAdapter()]);
+            api = checkoutApi(config, auth);
+          }
+          flow = createCheckoutFlow({ auth, api, provider, selection: selected, mode: config.mode, render });
+          flow.start();
+        } catch {
+          status.textContent = 'Checkout is unavailable right now. Please try again later.';
+        }
+      })();
+      find('signin-button').addEventListener('click', () => { void flow?.signIn().catch(() => { status.textContent = 'Sign-in was cancelled or unavailable. Please retry.'; }); });
+      find('signout').addEventListener('click', () => { void flow?.signOut(); });
+      find('retry').addEventListener('click', () => { void flow?.load(); });
+      find('ack').addEventListener('change', () => { (find('pay') as HTMLButtonElement).disabled = !(find('ack') as HTMLInputElement).checked; });
+      find('pay').addEventListener('click', () => { if ((find('ack') as HTMLInputElement).checked) void flow?.acknowledge(find('embedded')); });
+      window.addEventListener('pagehide', () => { if (retryTimer) clearTimeout(retryTimer); flow?.dispose(); }, { once: true });
+    }
+  }
+</script>
+<style>
+  [hidden] { display: none !important; }
+  .checkout-shell { max-width: 45rem; margin: 2rem auto 5rem; padding: 0 1rem; }
+  .checkout-top h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); margin: .3rem 0; }
+  .checkout-top p { color: var(--color-fg-muted); }
+  .checkout-card { margin-top: 2rem; padding: clamp(1.25rem, 3vw, 2rem); border-radius: .9rem; border: 1px solid var(--color-border); background: var(--color-bg-elev); box-shadow: var(--shadow); }
+  .checkout-status { font-weight: 700; }
+  .checkout-account { overflow-wrap: anywhere; }
+  .checkout-money { display: grid; gap: .65rem; }
+  .checkout-money div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--color-border); }
+  .checkout-money dt { color: var(--color-fg-muted); }
+  .checkout-money dd { margin: 0; font-weight: 700; }
+  .checkout-disclosure { margin: 1.25rem 0; padding: 1rem; border-radius: .6rem; background: var(--color-bg-band); }
+  .checkout-disclosure h3 { margin-top: 0; }
+  .checkout-disclosure label { display: flex; gap: .65rem; align-items: flex-start; cursor: pointer; }
+  .checkout-disclosure input { margin-top: .4rem; }
+  .checkout-test { font-weight: 700; }
+  .checkout-back { margin-top: 1.5rem; }
+  .checkout-link { border: 0; padding: 0; background: none; color: var(--color-accent); text-decoration: underline; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+  @media (prefers-color-scheme: dark) {
+    .checkout-shell { --color-bg-elev: #17243b; --color-bg-band: #243751; --color-fg: #f1f6ff; --color-fg-muted: #c2d2ec; --color-border: #475a76; --color-accent: #94c1ff; color: var(--color-fg); }
+    .checkout-shell .btn-primary { --color-accent: #0d63e9; --color-accent-strong: #084dbd; }
+  }
+</style>

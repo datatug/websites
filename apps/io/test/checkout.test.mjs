@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { checkoutConfig, selection, returnSelection } from '../src/lib/checkout-config.mjs';
+import { CheckoutError, checkoutApi, discountDescription, validQuote } from '../src/lib/checkout-api.mjs';
+import { createCheckoutFlow, createReturnFlow } from '../src/lib/checkout-flow.mjs';
+
+const flush = () => new Promise((resolve) => setImmediate(resolve));
+const configured = { PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED: 'true', PUBLIC_DATATUG_API_ORIGIN: 'https://api.example.invalid', PUBLIC_DATATUG_CHECKOUT_MODE: 'test', PUBLIC_DATATUG_FIREBASE_API_KEY: 'public-test-key', PUBLIC_DATATUG_FIREBASE_AUTH_DOMAIN: 'auth.sneat.co', PUBLIC_DATATUG_FIREBASE_PROJECT_ID: 'sneat-eur3-1', PUBLIC_DATATUG_FIREBASE_APP_ID: 'public-app' };
+const serverConfig = { site: 'datatug', mode: 'test', publishableKey: 'pk_test_fake', plans: [{ id: 'datatug-pro-monthly', accountRequired: true, accountKind: 'personal', taxIncluded: true }] };
+const quote = (overrides = {}) => ({ sessionId: 'cs_test_one', clientSecret: 'cs_test_one_secret_fake', mode: 'test', accountId: 'personal-buyer', accountKind: 'personal', amount: { currency: 'eur', list: 1900, due: 950, taxIncluded: true }, appliedDiscount: { kind: 'invitation', percentOff: 50, duration: 'repeating', durationMonths: 12 }, offer: { id: 'launch', applied: false, reserved: true, percentOff: 30, duration: 'forever', left: 4 }, ...overrides });
+
+function fakeAuth() {
+  let callback;
+  return { observe(fn) { callback = fn; return () => { callback = null; }; }, emit(user) { callback?.(user); }, token: async () => 'test-token', signIn: async () => {}, signOut: async () => {} };
+}
+
+test('Pro URLs and deploy arm reject higher plans, query-controlled mode/origin, and incomplete public config', () => {
+  assert.deepEqual(selection('?plan=pro&period=monthly'), { period: 'monthly', plan: 'datatug-pro-monthly' });
+  assert.deepEqual(selection('?plan=pro&period=yearly'), { period: 'yearly', plan: 'datatug-pro-annual' });
+  for (const search of ['?plan=team&period=monthly', '?plan=pro&period=weekly', '?plan=pro&period=toString', '?plan=pro&period=__proto__', '?plan=pro&period=monthly&plan=team', '?plan=pro&period=monthly&period=yearly', '?plan=pro&period=monthly&mode=live', '?plan=pro&period=monthly&coupon=x', '?plan=pro&period=monthly&account=x']) assert.equal(selection(search), null);
+  assert.deepEqual(returnSelection('?mode=test&session_id=cs_test_one'), { mode: 'test', sessionId: 'cs_test_one' });
+  for (const search of ['?mode=live&session_id=x', '?mode=test&session_id=cs_bad%2Fpath', '?mode=live&session_id=cs_live_a&account=x', '?mode=live&mode=test&session_id=cs_live_a', '?mode=test&session_id=cs_live_a']) assert.equal(returnSelection(search), null);
+  assert.equal(checkoutConfig(configured).enabled, true);
+  assert.equal(checkoutConfig({ ...configured, PUBLIC_DATATUG_PLAN_API_ORIGIN: 'https://plan.example.invalid' }).planApiOrigin, 'https://plan.example.invalid');
+  assert.equal(checkoutConfig({ ...configured, PUBLIC_DATATUG_PLAN_API_ORIGIN: 'http://plan.example.invalid' }).enabled, false);
+  assert.equal(checkoutConfig({ ...configured, PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED: '' }).enabled, false);
+  assert.equal(checkoutConfig({ ...configured, PUBLIC_DATATUG_API_ORIGIN: 'https://api.example.invalid/path' }).enabled, false);
+  assert.equal(checkoutConfig({ ...configured, PUBLIC_DATATUG_FIREBASE_PROJECT_ID: 'other' }).enabled, false);
+});
+
+test('quote display faithfully describes invitation continuation and rejects malformed money', () => {
+  assert.equal(validQuote(quote(), 'test'), true);
+  assert.match(discountDescription(quote()), /50% invitation discount for 12 months; then 30% launch discount/);
+  assert.doesNotMatch(discountDescription(quote({ offer: { ...quote().offer, reserved: false } })), /then 30%/);
+  assert.match(discountDescription(quote({ appliedDiscount: { kind: 'launch', percentOff: 30, duration: 'forever' }, offer: { ...quote().offer, applied: true, reserved: false } })), /launch discount for life/);
+  assert.equal(discountDescription(quote({ appliedDiscount: { kind: 'none', percentOff: 0 }, offer: null })), 'List price');
+  assert.equal(validQuote(quote({ amount: { ...quote().amount, due: 2000 } }), 'test'), false);
+  assert.equal(validQuote(quote({ mode: 'live' }), 'test'), false);
+  assert.equal(validQuote(quote({ accountId: '' }), 'test'), false);
+  assert.equal(validQuote(quote({ clientSecret: 'cs_test_other_secret_wrong' }), 'test'), false);
+});
+
+test('request adapter uses the host checkout routes and fixed buyer payload without leaking the bearer', async () => {
+  const seen = [];
+  const api = checkoutApi({ apiOrigin: 'https://api.example.invalid', mode: 'test' }, { token: async () => 'only-in-header' }, async (url, options) => {
+    seen.push({ url: String(url), options });
+    return { ok: true, json: async () => quote(), headers: new Headers() };
+  });
+  await api.config();
+  await api.session('datatug-pro-monthly');
+  await api.status('cs_test_one');
+  assert.deepEqual(seen.map(({ url, options }) => [url, options.method ?? 'GET']), [
+    ['https://api.example.invalid/v0/checkout/config?site=datatug&mode=test', 'GET'],
+    ['https://api.example.invalid/v0/checkout/session', 'POST'],
+    ['https://api.example.invalid/v0/checkout/session-status?site=datatug&mode=test&session_id=cs_test_one', 'GET'],
+  ]);
+  assert.deepEqual(JSON.parse(seen[1].options.body), { site: 'datatug', plan: 'datatug-pro-monthly', mode: 'test' });
+  assert.equal(seen[0].options.headers.Authorization, undefined);
+  for (const item of seen) {
+    if (item !== seen[0]) assert.equal(item.options.headers.Authorization, 'Bearer only-in-header');
+    assert.equal(item.options.cache, 'no-store');
+    assert.equal(item.options.credentials, 'omit');
+    assert.doesNotMatch(item.url + (item.options.body ?? ''), /only-in-header|secret_fake/);
+  }
+  const split = checkoutApi({ apiOrigin: 'https://api.example.invalid', planApiOrigin: 'https://plan.example.invalid', mode: 'test' }, { token: async () => 'only-in-header' }, async (url) => ({ ok: true, json: async () => ({ at: String(url) }), headers: new Headers() }));
+  assert.equal((await split.plan()).at, 'https://plan.example.invalid/v0/datatug/plan');
+});
+
+test('one signed-in buyer sees frozen quote, acknowledgement mounts that exact session once, sign-out destroys it', async () => {
+  const auth = fakeAuth();
+  const states = [];
+  const mounted = [];
+  let destroyed = 0;
+  const flow = createCheckoutFlow({ auth, api: { config: async () => serverConfig, session: async () => quote() }, provider: { mount: async (input) => { mounted.push(input); return { destroy: () => { destroyed++; } }; } }, selection: selection('?plan=pro&period=monthly'), mode: 'test', render: (state) => states.push(state) });
+  flow.start();
+  auth.emit(null);
+  assert.equal(states.at(-1).stage, 'sign-in');
+  auth.emit({ id: 'buyer', email: 'buyer@example.invalid' });
+  await flush();
+  assert.equal(states.at(-1).stage, 'quote');
+  assert.equal(states.at(-1).quote.due, '€9.50');
+  assert.equal(JSON.stringify(states).includes('secret_fake'), false);
+  await flow.acknowledge({});
+  await flow.acknowledge({});
+  assert.equal(mounted.length, 1);
+  assert.equal(mounted[0].clientSecret, quote().clientSecret);
+  auth.emit(null);
+  assert.equal(destroyed, 1);
+  assert.equal(states.at(-1).stage, 'sign-in');
+  flow.dispose();
+});
+
+test('stale session response after buyer changes cannot render or mount old buyer quote', async () => {
+  const auth = fakeAuth();
+  let release;
+  const pending = new Promise((resolve) => { release = resolve; });
+  const states = [];
+  let mounts = 0;
+  const flow = createCheckoutFlow({ auth, api: { config: async () => serverConfig, session: async () => pending }, provider: { mount: async () => { mounts++; return { destroy() {} }; } }, selection: selection('?plan=pro&period=monthly'), mode: 'test', render: (state) => states.push(state) });
+  flow.start();
+  auth.emit({ id: 'first', email: 'first@example.invalid' });
+  await flush();
+  auth.emit(null);
+  release(quote());
+  await flush();
+  assert.equal(states.at(-1).stage, 'sign-in');
+  assert.equal(states.some((state) => state.stage === 'quote'), false);
+  await flow.acknowledge({});
+  assert.equal(mounts, 0);
+  flow.dispose();
+});
+
+test('return never reads live plan for a test session; live success requires authoritative personal active Pro', async () => {
+  const auth = fakeAuth();
+  const stages = [];
+  let planCalls = 0;
+  const api = { status: async () => ({ status: 'complete', mode: 'test', plan: 'datatug-pro-monthly' }), plan: async () => { planCalls++; return { payer: 'personal', accountId: 'personal-buyer', plan: 'pro', effectivePlan: 'pro', status: 'active' }; } };
+  const testFlow = createReturnFlow({ auth, api, mode: 'test', sessionId: 'cs_test_one', render: (state) => stages.push(state.stage) });
+  testFlow.start(); auth.emit({ id: 'buyer', email: 'buyer@example.invalid' }); await flush();
+  assert.equal(stages.at(-1), 'test'); assert.equal(planCalls, 0); testFlow.dispose();
+  const liveAuth = fakeAuth();
+  const liveStages = [];
+  const liveFlow = createReturnFlow({ auth: liveAuth, api: { status: async () => ({ status: 'complete', mode: 'live', plan: 'datatug-pro-monthly' }), plan: async () => { planCalls++; return { payer: 'personal', accountId: 'personal-buyer', plan: 'pro', effectivePlan: 'pro', status: 'active' }; } }, mode: 'live', sessionId: 'cs_live_one', render: (state) => liveStages.push(state.stage) });
+  liveFlow.start(); liveAuth.emit({ id: 'buyer', email: 'buyer@example.invalid' }); await flush();
+  assert.equal(liveStages.at(-1), 'pro'); assert.equal(planCalls, 1); liveFlow.dispose();
+});
+
+test('retryable API errors respect server Retry-After and use a safe fallback when absent or invalid', async () => {
+  for (const [header, expected] of [[null, 5000], ['', 5000], ['invalid', 5000], ['-1', 5000], ['60', 60_000], ['3600', 3_600_000], ['999999999999', 2_147_483_647]]) {
+    const api = checkoutApi({ apiOrigin: 'https://api.example.invalid', mode: 'test' }, { token: async () => 'token' }, async () => ({ ok: false, status: 409, json: async () => ({ code: 'offer_busy' }), headers: new Headers(header === null ? {} : { 'Retry-After': header }) }));
+    await assert.rejects(api.session('datatug-pro-monthly'), (error) => error instanceof CheckoutError && error.code === 'offer_busy' && error.retryAfter === expected);
+  }
+  const future = new Date(Date.now() + 120_000).toUTCString();
+  const api = checkoutApi({ apiOrigin: 'https://api.example.invalid', mode: 'test' }, { token: async () => 'token' }, async () => ({ ok: false, status: 409, json: async () => ({ code: 'checkout_resolving' }), headers: new Headers({ 'Retry-After': future }) }));
+  await assert.rejects(api.session('datatug-pro-monthly'), (error) => error instanceof CheckoutError && error.retryAfter >= 118_000 && error.retryAfter <= 120_000);
+});
+
+test('completed existing purchase exposes only a validated session lookup', async () => {
+  const auth = fakeAuth();
+  const states = [];
+  const api = { config: async () => serverConfig, session: async () => { throw new CheckoutError('already_subscribed', 409, null, 'cs_test_prior'); } };
+  const flow = createCheckoutFlow({ auth, api, provider: { mount: async () => { throw new Error('must not mount'); } }, selection: selection('?plan=pro&period=monthly'), mode: 'test', render: (state) => states.push(state) });
+  flow.start(); auth.emit({ id: 'buyer', email: 'buyer@example.invalid' }); await flush();
+  assert.equal(states.at(-1).code, 'already_subscribed');
+  assert.equal(states.at(-1).existingSession, 'cs_test_prior');
+  flow.dispose();
+  assert.equal(new CheckoutError('already_subscribed', 409, null, 'cs_test_x/path').sessionId, null);
+});
+
+test('expired authentication offers sign-in again and retries the same Pro selection', async () => {
+  const auth = fakeAuth();
+  const states = [];
+  let calls = 0;
+  const flow = createCheckoutFlow({ auth, api: { config: async () => serverConfig, session: async () => {
+    calls++;
+    if (calls === 1) throw new CheckoutError('unauthorized', 401);
+    return quote();
+  } }, provider: { mount: async () => { throw new Error('must not mount'); } }, selection: selection('?plan=pro&period=monthly'), mode: 'test', render: (state) => states.push(state) });
+  flow.start(); auth.emit({ id: 'buyer', email: 'buyer@example.invalid' }); await flush();
+  assert.equal(states.at(-1).status, 401);
+  assert.equal(states.at(-1).stage, 'error');
+  await flow.signIn();
+  assert.equal(calls, 2);
+  assert.equal(states.at(-1).stage, 'quote');
+  flow.dispose();
+});
+
+test('unknown, foreign and pending return cannot claim Pro, with bounded polling and manual retry', async () => {
+  const auth = fakeAuth();
+  const states = [];
+  let reads = 0;
+  const flow = createReturnFlow({ auth, api: { status: async () => ({ status: 'complete', mode: 'live', plan: 'datatug-pro-monthly' }), plan: async () => { reads++; return { payer: 'personal', accountId: 'personal-buyer', plan: 'free', effectivePlan: 'free', status: 'pending' }; } }, mode: 'live', sessionId: 'cs_live_one', render: (state) => states.push(state.stage), wait: async () => {} });
+  flow.start(); auth.emit({ id: 'buyer', email: 'buyer@example.invalid' }); await flush();
+  assert.equal(reads, 5);
+  assert.equal(states.at(-1), 'pending');
+  assert.equal(states.includes('pro'), false);
+  flow.dispose();
+  const foreignAuth = fakeAuth();
+  const foreign = createReturnFlow({ auth: foreignAuth, api: { status: async () => { throw new CheckoutError('not_found', 404); }, plan: async () => { throw new Error('must not read'); } }, mode: 'live', sessionId: 'cs_live_foreign', render: (state) => states.push(state.stage) });
+  foreign.start(); foreignAuth.emit({ id: 'foreign', email: 'foreign@example.invalid' }); await flush();
+  assert.equal(states.at(-1), 'error');
+  assert.equal(states.includes('pro'), false);
+  foreign.dispose();
+});

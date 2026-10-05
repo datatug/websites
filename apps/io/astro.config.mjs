@@ -8,16 +8,15 @@ import { redirectRules } from './redirects.mjs';
 // production build has none: src/pages/directions/[slug].astro returns no paths).
 // They are noindex; Starlight adds @astrojs/sitemap itself and exposes no filter,
 // so in a preview build strip those URLs from the generated sitemap files.
-const PREVIEWS = process.env.PREVIEW_ROUTES === '1';
 /** @type {import('astro').AstroIntegration} */
-const hideDirectionsFromSitemap = {
-  name: 'hide-directions-from-sitemap',
+const hidePrivateRoutesFromSitemap = {
+  name: 'hide-private-routes-from-sitemap',
   hooks: {
     'astro:build:done': async ({ dir }) => {
       for (const file of (await readdir(dir)).filter((f) => /^sitemap-\d+\.xml$/.test(f))) {
         const url = new URL(file, dir);
         const xml = await readFile(url, 'utf8');
-        await writeFile(url, xml.replace(/<url><loc>[^<]*\/directions\/[^<]*<\/loc>.*?<\/url>/g, ''));
+        await writeFile(url, xml.replace(/<url><loc>[^<]*(?:\/directions\/[^<]*|\/subscribe\/|\/pricing\/return\/)<\/loc>.*?<\/url>/g, ''));
       }
     },
   },
@@ -98,7 +97,7 @@ export default defineConfig({
       // /docs/ so the plain Astro marketing pages own the rest of the site.
     }),
     edgeRedirects,
-    ...(PREVIEWS ? [hideDirectionsFromSitemap] : []),
+    hidePrivateRoutesFromSitemap,
   ],
   // The kit is consumed as source (no build step), so Vite must bundle it.
   vite: { ssr: { noExternal: ['@datatug/site-kit'] } },

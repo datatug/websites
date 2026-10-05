@@ -6,11 +6,14 @@
 import PageHeader from './PageHeader.astro';
 import Section from './Section.astro';
 import { contactUrl, foundingCents, formatEuro, joinNames, listCents, monthsFree, paidPlans, subscribeUrl, supportUrl } from '../lib/pricing.mjs';
+import { checkoutConfig } from '../lib/checkout-config.mjs';
+import { PRICING } from '../data/pricing.mjs';
 
 interface Props {
   pricing: import('../data/pricing.mjs').Pricing;
 }
 const { pricing } = Astro.props;
+const proCheckoutEnabled = pricing === PRICING && checkoutConfig(import.meta.env).enabled;
 const { founding, invitations, plans, limits, aiNotes } = pricing;
 
 const periods = [
@@ -148,7 +151,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
             </div>
           ) : (
             periods.map((period) => {
-              const url = subscribeUrl(plan.id, period.id, pricing);
+              const url = proCheckoutEnabled && plan.id === 'pro' ? `/subscribe/?plan=pro&period=${period.id}` : subscribeUrl(plan.id, period.id, pricing);
               return (
                 <div class="plan-cta" data-period={period.id}>
                   {url ? (
@@ -223,6 +226,12 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
     closeLaunchHelp();
     alignPlanSections();
   });
+  // A cancelled Pro checkout returns with its chosen period. Only this fixed
+  // value is read from the URL; it cannot arm a purchase or change a price.
+  if (new URLSearchParams(location.search).get('period') === 'yearly') {
+    const yearly = pricingRoot?.querySelector<HTMLInputElement>('[data-plan="pro"] input[data-billing="yearly"]');
+    if (yearly) { yearly.checked = true; yearly.dispatchEvent(new Event('change', { bubbles: true })); }
+  }
   pricingRoot?.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
