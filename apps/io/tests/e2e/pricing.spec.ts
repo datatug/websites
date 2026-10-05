@@ -81,7 +81,7 @@ test('pricing: every pay button follows the data: no link means a disabled butto
   if (none.length > 0) {
     await page.locator('[data-pay="unavailable"]:visible').first().click({ force: true });
     await expect(page).toHaveURL(/\/pricing\/$/);
-    expect(await page.locator('a[href*="stripe.com"]').count()).toBe(PAID.length * 2 - none.length);
+    expect(await page.locator('a[data-pay="available"]').count()).toBe(PAID.length * 2 - none.length);
   }
 });
 

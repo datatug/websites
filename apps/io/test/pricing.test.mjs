@@ -71,8 +71,13 @@ test('the Founding price is the list price less the percentage, computed from th
   for (const id of ['free', 'enterprise']) assert.equal(foundingCents(planById(id), 'monthly'), null, `${id} has no Founding price`);
   // it follows the setting: another percentage, and the single switch that turns the offer off
   const pro = planById('pro');
-  assert.equal(foundingCents(pro, 'monthly', { ...PRICING.founding, percentOff: 30 }), 1330);
-  assert.equal(foundingCents(pro, 'monthly', { ...PRICING.founding, open: false }), null);
+  assert.equal(foundingCents(pro, 'monthly', { ...PRICING, founding: { ...PRICING.founding, percentOff: 30 } }), 1330);
+  assert.equal(foundingCents(pro, 'monthly', { ...PRICING, founding: { ...PRICING.founding, open: false } }), null);
+  // it follows the data it is given, not the real data: nine months billed makes the yearly list price 171 and the Founding line 85.50
+  const nine = { ...PRICING, yearlyMonthsBilled: 9 };
+  assert.equal(listCents(pro, 'yearly', nine), 17100);
+  assert.equal(foundingCents(pro, 'yearly', nine), 8550);
+  assert.equal(foundingCents(pro, 'monthly', nine), 950, 'a monthly price does not depend on the months billed');
 });
 
 test('prices are written for people: whole euros without cents, the rest with two decimals, thousands separated', () => {
@@ -104,6 +109,11 @@ test('a pay link is used only when it is an https address on the payment provide
   assert.equal(payUrl('company', 'yearly', withLinks), null);
   // a named custom checkout domain is allowed once it is in the list
   assert.equal(payUrl('team', 'monthly', { ...withLinks, payHosts: ['example.com'] }), 'https://example.com/pay?prefilled_promo_code=FOUNDING50');
+  // a link that already carries the code loses it once the offer is closed or does not cover the plan: one switch removes the code
+  const coded = { ...PRICING, payLinks: { pro: { monthly: 'https://buy.stripe.com/x?prefilled_promo_code=FOUNDING50&a=1' }, free: { monthly: 'https://buy.stripe.com/y?prefilled_promo_code=FOUNDING50' } } };
+  assert.equal(payUrl('pro', 'monthly', coded), 'https://buy.stripe.com/x?a=1&prefilled_promo_code=FOUNDING50', 'one code, not two');
+  assert.equal(payUrl('pro', 'monthly', { ...coded, founding: { ...PRICING.founding, open: false } }), 'https://buy.stripe.com/x?a=1');
+  assert.equal(payUrl('free', 'monthly', coded), 'https://buy.stripe.com/y', 'a plan the offer does not cover carries no code');
   // an existing query is kept
   assert.equal(payUrl('pro', 'monthly', { ...withLinks, payLinks: { pro: { monthly: 'https://buy.stripe.com/x?locked_prefilled_email=a%40b.c' } } }), 'https://buy.stripe.com/x?locked_prefilled_email=a%40b.c&prefilled_promo_code=FOUNDING50');
 });
@@ -113,6 +123,9 @@ test('a contact address is an https or mailto: address, or none', () => {
   assert.equal(contactUrl({ ...PRICING, enterpriseContact: 'https://example.test/contact' }), 'https://example.test/contact');
   assert.equal(contactUrl({ ...PRICING, enterpriseContact: 'http://example.test/contact' }), null);
   assert.equal(contactUrl({ ...PRICING, enterpriseContact: 'javascript:alert(1)' }), null);
+  assert.equal(contactUrl({ ...PRICING, enterpriseContact: 'https://user:pass@example.test/contact' }), null, 'an address with a login is refused');
+  assert.equal(contactUrl({ ...PRICING, enterpriseContact: 'mailto:' }), null, 'a mailto: with no address is refused');
+  assert.equal(contactUrl({ ...PRICING, enterpriseContact: 'mailto:?subject=hello' }), null, 'a mailto: with only a query is refused');
   assert.equal(supportUrl({ ...PRICING, supportContact: 'nonsense' }), null);
   assert.equal(supportUrl({ ...PRICING, supportContact: 'mailto:s@example.test' }), 'mailto:s@example.test');
 });
@@ -149,6 +162,14 @@ test('the pricing data, arithmetic and page hold no key, secret or account id', 
   for (const [file, raw] of sources) assert.doesNotMatch(raw, /\b(?:sk|pk|rk)_(?:live|test)_|whsec_|\bacct_[A-Za-z0-9]/, file);
 });
 
+test('the launch checklist above the payment links carries the founder\'s money-message requirement in full, and VAT as his working decision', () => {
+  const src = readFileSync(join(root, 'src', 'data', 'pricing.mjs'), 'utf8').replace(/\n\s*\/\/\s*/g, ' ');
+  assert.match(src, /a SneatBot message for every subscription, cancellation, refund and failed payment, and for any other meaningful money event \(a change of plan or period, a dispute, a yearly renewal\), each naming the customer's number for DataTug and their Founding place \(n of 50\)/);
+  assert.match(src, /the founder has confirmed that published prices include VAT/);
+  assert.match(src, /Count places in the programme's own record/);
+  assert.doesNotMatch(src, /fixed for good/);
+});
+
 test('the data uses no word that promises unlimited AI', () => {
   assert.doesNotMatch(JSON.stringify(PRICING), /unlimited/i);
 });
@@ -159,6 +180,18 @@ test('no plan lists an AI allowance as working today: it is built nowhere, so it
     assert.match(p.ai, /^Your own key today\. Coming: /, `${p.id} AI line says own key today, allowance coming`);
     assert.doesNotMatch(p.coming.join(' | '), /allowance in the web app/i, `${p.id}: nothing says the allowance exists elsewhere`);
     assert.ok(p.works.some((w) => /own key/.test(w)), `${p.id} says AI with your own key works`);
+  }
+});
+
+test('no paid plan promises an AI allowance per contributor: the size of a team allowance and how it is shared are not set', () => {
+  for (const p of PRICING.plans) {
+    assert.doesNotMatch(`${p.ai} | ${p.people} | ${p.coming.join(' | ')}`, /allowance for each|each contributor[^|]*allowance|allowance[^|]*each contributor|per contributor/i, `${p.id} promises an allowance per contributor`);
+  }
+  for (const id of ['team', 'business', 'company']) {
+    const p = planById(id);
+    assert.equal(p.ai, 'Your own key today. Coming: an AI allowance for the team. Its size, and how it is shared between contributors, is not set yet.', `${id} AI line`);
+    assert.ok(p.coming.includes('An AI allowance for the team'), `${id} lists the team allowance as coming`);
+    assert.ok(p.coming.includes('Each contributor with their own projects'), `${id} lists own projects as coming`);
   }
 });
 
@@ -240,7 +273,7 @@ test('/pricing: every pay button follows the data: no address means a disabled b
   if (contact === null) assert.match(tag, /^<button\b[^>]*disabled/, 'Enterprise: a disabled button');
   else assert.equal(href(tag), contact, 'Enterprise: the contact address');
   // an address on the page is one the data holds (and its promotion code only while the offer is open)
-  const stripe = [...html.matchAll(/href="([^"]*(?:stripe\.com)[^"]*)"/g)].map((m) => decode(m[1]));
+  const stripe = [...html.matchAll(/<a\b[^>]*data-pay="available"[^>]*>/g)].map((m) => href(m[0]));
   const expected = PAID.flatMap((id) => PERIODS.map((period) => payUrl(id, period))).filter(Boolean);
   assert.deepEqual(stripe.sort(), expected.sort());
   assert.equal(/prefilled_promo_code/.test(html), PRICING.founding.open && expected.length > 0);
@@ -252,6 +285,10 @@ test('/pricing: the AI section says the allowance is not built, and nothing on t
   assert.match(t, /Every paid plan will include a monthly allowance of AI questions\. It is not built yet\. Today AI works with your own key, in the CLI and in the web app; that use is outside every allowance and has no limit from us\./);
   assert.doesNotMatch(t, /includes a monthly allowance|You get the full AI allowance|not in the web app yet|allowance in the web app/i);
   assert.match(card(page(), 'pro'), /Your own key today\. Coming: the full AI allowance for you/);
+  for (const id of ['team', 'business', 'company']) assert.match(text(card(page(), id)), /Coming: an AI allowance for the team\. Its size, and how it is shared between contributors, is not set yet\./, id);
+  assert.doesNotMatch(t, /allowance for each contributor|each contributor with their own projects and the full AI allowance/i);
+  assert.match(page(), /<h2>AI<\/h2>/, 'the section is titled AI, not "AI included", above a body that says it is not built');
+  assert.doesNotMatch(t, /AI included/);
   assert.doesNotMatch(t, /unlimited/i);
 });
 
@@ -266,13 +303,28 @@ test('/pricing: "Who counts" says first that sharing, viewers and administration
 
 test('/pricing: the guarantee runs from the day of paying and stays open until 30 days after sharing is available; "forever" follows the policy', opts, () => {
   const t = text(page());
-  assert.match(t, /Yes\. Ask within 30 days of paying and we refund you, on every plan and both billing periods\./);
+  assert.match(t, /Yes\. Ask within 30 days of your first payment and we refund what you have paid, on every plan and both billing periods\./);
+  assert.doesNotMatch(t, /within 30 days of paying/);
   assert.match(t, /while sharing with other people is not available in your plan the guarantee stays open: it ends 30 days after the day sharing is available\. A refund ends the subscription\./);
   assert.doesNotMatch(t, /the 30 days start on the day it is/);
-  assert.match(t, /for as long as your account stays on one of the paid plans on this page\. It follows you when you change plan or billing period\./);
+  assert.match(t, /for as long as your account stays on one of the plans with a published price on this page\. It follows you when you change plan or billing period\./);
   assert.match(t, /If we rename or replace a plan, your percentage moves to the plan that replaces it\. If we ever withdraw the hosted product, we give notice, and the percentage ends with the product\./);
   assert.doesNotMatch(t, /cannot outlive a plan/);
   assert.match(t, /If a list price changes, we tell you before your next renewal/);
+  assert.match(t, /If the list price rises, the same percentage comes off the new price\./);
+  assert.doesNotMatch(t, /you pay the same percentage of the new price/);
+});
+
+test('/pricing: prices include VAT; the seller is named', opts, () => {
+  const t = text(page());
+  assert.match(t, /What about VAT\? Prices are in euros and include any VAT that applies\. DataTug is sold by Petamatic Limited, Ireland\./);
+  assert.doesNotMatch(t, /shown at checkout/);
+});
+
+test('/pricing: a paid plan works the same as Free today, and sharing a private project is said to be coming', opts, () => {
+  const t = text(page());
+  assert.match(t, /Today a paid plan works the same as Free; what you pay for is under Coming\./);
+  assert.match(t, /private projects of up to 3 people \(sharing a private project is coming\)/);
 });
 
 test('/pricing: the rule about limits does not hide behind an AI allowance with no size', opts, () => {

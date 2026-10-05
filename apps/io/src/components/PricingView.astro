@@ -37,11 +37,11 @@ const who = [
 const questions = [
   {
     q: 'What does “forever” mean?',
-    a: `A percentage off, such as the Founding ${percent}, applies to the list price of your plan on the day of each charge, for as long as your account stays on one of the paid plans on this page. It follows you when you change plan or billing period. It ends when the subscription ends (come back within ${pricing.returnDays} days and it returns). If we rename or replace a plan, your percentage moves to the plan that replaces it. If we ever withdraw the hosted product, we give notice, and the percentage ends with the product.`,
+    a: `A percentage off, such as the Founding ${percent}, applies to the list price of your plan on the day of each charge, for as long as your account stays on one of the plans with a published price on this page. It follows you when you change plan or billing period. It ends when the subscription ends (come back within ${pricing.returnDays} days and it returns). If we rename or replace a plan, your percentage moves to the plan that replaces it. If we ever withdraw the hosted product, we give notice, and the percentage ends with the product.`,
   },
   {
     q: 'What happens if the price changes?',
-    a: `A percentage off follows the list price. If the list price rises, you pay the same percentage of the new price. If a list price changes, we tell you before your next renewal. ${limitsRule}`,
+    a: `A percentage off follows the list price. If the list price rises, the same percentage comes off the new price. If a list price changes, we tell you before your next renewal. ${limitsRule}`,
   },
   {
     q: 'Can I change plan?',
@@ -49,11 +49,11 @@ const questions = [
   },
   {
     q: 'Is there a money-back guarantee?',
-    a: `Yes. Ask within ${pricing.guaranteeDays} days of paying and we refund you, on every plan and both billing periods. Part of what the paid plans include is still being built, so while sharing with other people is not available in your plan the guarantee stays open: it ends ${pricing.guaranteeDays} days after the day sharing is available. A refund ends the subscription.`,
+    a: `Yes. Ask within ${pricing.guaranteeDays} days of your first payment and we refund what you have paid, on every plan and both billing periods. Part of what the paid plans include is still being built, so while sharing with other people is not available in your plan the guarantee stays open: it ends ${pricing.guaranteeDays} days after the day sharing is available. A refund ends the subscription.`,
   },
   {
     q: 'What about VAT?',
-    a: 'Prices are in euros. Any VAT that applies is shown at checkout before you pay. DataTug is sold by Petamatic Limited, Ireland.',
+    a: 'Prices are in euros and include any VAT that applies. DataTug is sold by Petamatic Limited, Ireland.',
   },
   {
     q: 'Who counts as a contributor?',
@@ -64,7 +64,7 @@ const questions = [
 <PageHeader eyebrow="Pricing" title="Free to start. Paid plans for working together." lede="The DataTug CLI is free and open source, and it stays that way. The paid plans are for sharing your work with other people in the hosted app." />
 
 <Section>
-  <p class="pricing-note" data-early-access><strong>Early access.</strong> The paid plans are being built as the first customers join. Each plan below says what works today and what is coming. The product does not check plan limits yet, so we ask you to keep to them.</p>
+  <p class="pricing-note" data-early-access><strong>Early access.</strong> The paid plans are being built as the first customers join. Each plan below says what works today and what is coming. The product does not check plan limits yet, so we ask you to keep to them. Today a paid plan works the same as Free; what you pay for is under Coming.</p>
 
   {founding.open && (
     <div class="founding" id="founding" data-founding>
@@ -98,7 +98,7 @@ const questions = [
           ) : (
             periods.map((period) => {
               const list = listCents(plan, period.id, pricing)!;
-              const found = foundingCents(plan, period.id, founding);
+              const found = foundingCents(plan, period.id, pricing);
               return (
                 <div class="plan-price" data-period={period.id}>
                   <p class="price-main"><strong data-price="list" data-period={period.id} data-cents={list}>{formatEuro(list, pricing.currency)}</strong> <span class="per">{period.per}</span></p>
@@ -163,7 +163,7 @@ const questions = [
 <Section band title="What is free">
   <ul class="plain-list">
     <li>The CLI is free and open source, and it stays that way. It is Apache 2.0, free for everyone, including commercial use.</li>
-    <li>The hosted web app is free for public projects and for private projects of up to {limits.freePeople} people.</li>
+    <li>The hosted web app is free for public projects and for private projects of up to {limits.freePeople} people (sharing a private project is coming).</li>
     <li>Your own AI key costs nothing from us, in every plan.</li>
   </ul>
 </Section>
@@ -175,7 +175,7 @@ const questions = [
   </ul>
 </Section>
 
-<Section band title="AI included" id="ai">
+<Section band title="AI" id="ai">
   <p class="lede">Every paid plan will include a monthly allowance of AI questions. It is not built yet. Today AI works with your own key, in the CLI and in the web app; that use is outside every allowance and has no limit from us.</p>
 </Section>
 

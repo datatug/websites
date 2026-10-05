@@ -53,10 +53,14 @@ const WORKS_EVERYWHERE = [
 /** The AI line of every plan says the same two things in the same order: what works today (your own key) and what is coming (the allowance). No allowance is built anywhere: a paid plan gets no more AI than Free today. */
 const OWN_KEY_TODAY = 'Your own key today.';
 
+/** The AI line of Team, Business and Company. The size of a team allowance, and how it is shared between contributors, is not set: no sentence promises one per contributor. */
+const TEAM_ALLOWANCE_COMING = 'Coming: an AI allowance for the team. Its size, and how it is shared between contributors, is not set yet.';
+
 /** What the team plans are waiting for: nothing about people in a team exists in the web app yet. */
 const COMING_TEAM = [
   'Contributors and viewers as separate kinds of person',
-  'Each contributor with their own projects and the full AI allowance',
+  'Each contributor with their own projects',
+  'An AI allowance for the team',
   'Shared administration of people and billing',
 ];
 
@@ -81,9 +85,11 @@ export const PRICING = {
   // block, every Founding price, and the promotion code from the payment links.
   //
   // FLIP DAY: the offer closes when the 50th place is taken (the promotion code is capped at `places` redemptions at the
-  // payment provider). From the 50th redemption until `open: false` is merged and deployed, the page still shows the
-  // Founding price and a pay button whose code is spent. So merge `open: false` the day the 50th place is taken, and put
-  // that step on the launch click-list (research-stripe in the strategy repository) so it is not forgotten.
+  // payment provider). Count places in the programme's own record, not in the provider's counter: a refund inside the
+  // guarantee returns a place, which the provider's counter does not. From the 50th place until `open: false` is merged
+  // and deployed, the page still shows the Founding price and a pay button whose code may be spent. So merge
+  // `open: false` the day the 50th place is taken, and put that step on the launch click-list (research-stripe in the
+  // strategy repository) so it is not forgotten.
   founding: {
     open: true,
     percentOff: 50,
@@ -123,7 +129,7 @@ export const PRICING = {
       monthly: 99,
       forWho: 'A small team.',
       people: 'Up to 7 contributors.',
-      ai: `${OWN_KEY_TODAY} Coming: the full AI allowance for each contributor.`,
+      ai: `${OWN_KEY_TODAY} ${TEAM_ALLOWANCE_COMING}`,
       works: WORKS_EVERYWHERE,
       coming: COMING_TEAM,
     },
@@ -133,7 +139,7 @@ export const PRICING = {
       monthly: 199,
       forWho: 'A department or a growing organisation.',
       people: 'Up to 20 contributors.',
-      ai: `${OWN_KEY_TODAY} Coming: the full AI allowance for each contributor.`,
+      ai: `${OWN_KEY_TODAY} ${TEAM_ALLOWANCE_COMING}`,
       works: WORKS_EVERYWHERE,
       coming: COMING_TEAM,
     },
@@ -143,7 +149,7 @@ export const PRICING = {
       monthly: 399,
       forWho: 'An established organisation.',
       people: 'Up to 50 contributors.',
-      ai: `${OWN_KEY_TODAY} Coming: the full AI allowance for each contributor.`,
+      ai: `${OWN_KEY_TODAY} ${TEAM_ALLOWANCE_COMING}`,
       works: WORKS_EVERYWHERE,
       coming: COMING_TEAM,
     },
@@ -169,11 +175,13 @@ export const PRICING = {
   //
   // PASTING A LINK HERE IS THE ONE ACT THAT STARTS TAKING MONEY. Before the first link is pasted, all of these are true:
   //   1. the terms page is published (it promises "forever", a guarantee and automatic renewal; today it is a placeholder);
-  //   2. the accountant has answered VAT (prices are fixed for good once a price exists at the payment provider);
+  //   2. the founder has confirmed that published prices include VAT, and the Irish VAT registration is added at the payment
+  //      provider (a wrong choice costs a migration to new prices);
   //   3. `supportContact` below is set, so a customer can ask for a refund or a plan change, and so is `enterpriseContact`;
   //   4. the founder's hard requirement is live and tested with a sandbox link: a SneatBot message for every subscription,
-  //      cancellation, refund and failed payment, and extra attention to the first paying customers (the present webhook
-  //      ignores Payment Link sessions, so without this the first paying customers arrive unannounced);
+  //      cancellation, refund and failed payment, and for any other meaningful money event (a change of plan or period, a
+  //      dispute, a yearly renewal), each naming the customer's number for DataTug and their Founding place (n of 50) (the
+  //      present webhook ignores Payment Link sessions, so without this the first paying customers arrive unannounced);
   //   5. the founder has approved the exact wording of this page, and the "Works today" / "Coming" lists are still true.
   // Then delete the tripwire test "no payment link is set in the repository" in test/pricing.test.mjs.
   payLinks: {

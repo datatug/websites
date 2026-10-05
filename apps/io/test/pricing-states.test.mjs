@@ -82,5 +82,5 @@ test('Founding closed: no Founding block, price, label or code; the list price i
     const strip = (x) => x.replace(/<p class="price-founding"[\s\S]*?<\/p>/g, '').replace(/\?prefilled_promo_code=FOUNDING50/g, '');
     assert.equal(strip(card(linked, id)), c, `${id}: the closed card differs from the open one only by the Founding lines and the code`);
   }
-  assert.equal(foundingCents(planById('pro'), 'monthly', pricing.founding), null);
+  assert.equal(foundingCents(planById('pro'), 'monthly', pricing), null);
 });

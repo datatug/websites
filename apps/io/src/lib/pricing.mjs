@@ -28,10 +28,11 @@ export function foundingApplies(plan, founding = PRICING.founding) {
   return founding.open && plan.monthly !== null && founding.planIds.includes(plan.id);
 }
 
-/** The Founding price in cents: the list price less the percentage; null when the offer is closed or does not cover the plan. @param {Plan} plan @param {Period} period @param {Founding} [founding] */
-export function foundingCents(plan, period, founding = PRICING.founding) {
+/** The Founding price in cents: the list price (of the data given) less the percentage; null when the offer is closed or does not cover the plan. @param {Plan} plan @param {Period} period @param {Pricing} [pricing] */
+export function foundingCents(plan, period, pricing = PRICING) {
+  const { founding } = pricing;
   if (!foundingApplies(plan, founding)) return null;
-  const list = listCents(plan, period);
+  const list = listCents(plan, period, pricing);
   return list === null ? null : Math.round((list * (100 - founding.percentOff)) / 100);
 }
 
@@ -62,6 +63,8 @@ export function payUrl(planId, period, pricing = PRICING) {
   if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
   if (!pricing.payHosts.includes(url.hostname)) return null;
   const plan = planById(planId, pricing);
+  // the code is the offer's to give: a pasted link that carries one loses it unless the offer is open and covers the plan
+  url.searchParams.delete('prefilled_promo_code');
   if (foundingApplies(plan, pricing.founding)) url.searchParams.set('prefilled_promo_code', pricing.founding.promoCode);
   return url.toString();
 }
@@ -88,12 +91,14 @@ export function pricingDescription(pricing = PRICING) {
   return `DataTug pricing: the CLI is free and open source. ${names} plans, ${monthsFree(pricing)} months free on yearly billing${offer}.`;
 }
 
-/** An https or mailto: address for a person to write to (Enterprise enquiries, refunds, plan changes), or null while none is set. @param {string} link */
+/** An https address (no login) or a mailto: address with someone in it, for a person to write to (Enterprise enquiries, refunds, plan changes), or null while none is set. @param {string} link */
 export function contactAddress(link) {
   if (!link) return null;
   try {
     const url = new URL(link);
-    return url.protocol === 'https:' || url.protocol === 'mailto:' ? url.toString() : null;
+    if (url.protocol === 'https:') return url.username || url.password ? null : url.toString();
+    if (url.protocol === 'mailto:') return url.pathname.trim() ? url.toString() : null;
+    return null;
   } catch {
     return null;
   }
