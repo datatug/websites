@@ -6,51 +6,70 @@ import { failOnConsoleErrors, overflowX } from './helpers';
 
 /**
  * /pricing: the monthly and yearly switch works with a keyboard, every Subscribe button follows the data (inert while no
- * address is set, a link to exactly that address when one is), the Founding price is visibly labelled while the offer is
+ * address is set, a link to exactly that address when one is), the launch price is visibly labelled while the offer is
  * open (and absent once `PRICING.founding.open` is false), and the page fits and passes axe. The tests follow the data, so the
  * one-line change that closes the offer needs no test change. The states the real data does not have before launch
- * (addresses set, Founding closed, VAT on) are in pricing-states.spec.ts.
+ * (addresses set, launch offer closed, VAT on, invitations on) are in pricing-states.spec.ts.
  */
 const PAID = ['pro', 'team', 'business', 'company'];
 const PERIODS = ['monthly', 'yearly'] as const;
 const OPEN = PRICING.founding.open;
 
-test('pricing: monthly is shown first; the keyboard moves the switch to yearly and back, and the prices follow', async ({ page }) => {
+test('pricing: every card starts monthly; keyboard switching on Team changes every card and switching Company changes them back', async ({ page }) => {
   const check = failOnConsoleErrors(page);
   await page.goto('/pricing/');
   await expect(page.locator('h1')).toContainText('Free to start');
   const pro = page.locator('article[data-plan="pro"]');
   await expect(pro.locator('[data-price="list"][data-period="monthly"]')).toBeVisible();
   await expect(pro.locator('[data-price="list"][data-period="yearly"]')).toBeHidden();
-  await expect(page.locator('#billing-monthly')).toBeChecked();
-  // the switch is a group with a name, so a screen reader announces the radios with it
-  await expect(page.getByRole('group', { name: 'Billing period' }).getByRole('radio')).toHaveCount(2);
+  const cards = [...PAID, 'enterprise'];
+  await expect(page.locator('article[data-plan="free"] [data-billing]')).toHaveCount(0);
+  await expect(page.locator('article[data-plan="free"] [data-price="list"]')).toHaveText('€0');
+  for (const id of cards) {
+    await expect(page.locator(`#billing-${id}-monthly`)).toBeChecked();
+    await expect(page.getByRole('group', { name: `Billing period for ${PRICING.plans.find((p) => p.id === id)!.name}` }).getByRole('radio')).toHaveCount(2);
+  }
+  await expect(page.locator('article[data-plan="free"] [data-months-free], article[data-plan="enterprise"] [data-months-free]')).toHaveCount(0);
 
   // Tab to the switch, then the arrow key: a radio group's own keyboard behaviour
-  await page.locator('#billing-monthly').focus();
+  await page.locator('#billing-team-monthly').focus();
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('#billing-yearly')).toBeChecked();
+  for (const id of cards) await expect(page.locator(`#billing-${id}-yearly`)).toBeChecked();
   await expect(pro.locator('[data-price="list"][data-period="yearly"]')).toBeVisible();
   await expect(pro.locator('[data-price="list"][data-period="yearly"]')).toHaveText('€190');
   if (OPEN) await expect(pro.locator('[data-price="founding"][data-period="yearly"]')).toHaveText(formatEuro(foundingCents(PRICING.plans.find((p) => p.id === 'pro')!, 'yearly')!));
   else await expect(pro.locator('[data-price="founding"]')).toHaveCount(0);
   await expect(pro.locator('[data-price="list"][data-period="monthly"]')).toBeHidden();
-  await expect(page.locator('label[data-switch="yearly"]')).toContainText('2 months free');
+  await expect(pro.locator('[data-months-free]')).toContainText('2 months free');
   // the button of the shown period is the only one shown
   await expect(pro.locator('[data-subscribe][data-period="yearly"]')).toBeVisible();
   await expect(pro.locator('[data-subscribe][data-period="monthly"]')).toBeHidden();
 
+  await page.locator('#billing-company-yearly').focus();
   await page.keyboard.press('ArrowLeft');
-  await expect(page.locator('#billing-monthly')).toBeChecked();
+  for (const id of cards) await expect(page.locator(`#billing-${id}-monthly`)).toBeChecked();
   await expect(pro.locator('[data-price="list"][data-period="monthly"]')).toHaveText('€19');
   if (OPEN) await expect(pro.locator('[data-price="founding"][data-period="monthly"]')).toHaveText(formatEuro(foundingCents(PRICING.plans.find((p) => p.id === 'pro')!, 'monthly')!));
   check();
 });
 
-test('pricing: while the offer is open the Founding price is a visible, labelled line under the list price, for every paid plan and period; once it is closed there is none', async ({ page }) => {
+test('pricing: without JavaScript, each native card switch still changes its own price', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto('/pricing/');
+  await page.locator('article[data-plan="team"] label[data-switch="yearly"]').click();
+  await expect(page.locator('#billing-team-yearly')).toBeChecked();
+  await expect(page.locator('article[data-plan="team"] [data-price="list"][data-period="yearly"]')).toBeVisible();
+  await expect(page.locator('article[data-plan="team"] [data-subscribe][data-period="yearly"]')).toBeVisible();
+  await expect(page.locator('#billing-pro-monthly')).toBeChecked();
+  await expect(page.locator('article[data-plan="pro"] [data-price="list"][data-period="monthly"]')).toBeVisible();
+  await ctx.close();
+});
+
+test('pricing: while the offer is open the launch price is a visible, labelled line under the list price, for every paid plan and period; once it is closed there is none', async ({ page }) => {
   await page.goto('/pricing/');
   for (const period of PERIODS) {
-    if (period === 'yearly') await page.locator('label[data-switch="yearly"]').click();
+    if (period === 'yearly') await page.locator('article[data-plan="pro"] label[data-switch="yearly"]').click();
     for (const id of PAID) {
       const plan = PRICING.plans.find((p) => p.id === id)!;
       const card = page.locator(`article[data-plan="${id}"]`);
@@ -58,7 +77,9 @@ test('pricing: while the offer is open the Founding price is a visible, labelled
       const line = card.locator(`[data-founding-line]:visible`);
       if (OPEN) {
         await expect(line).toHaveCount(1);
-        await expect(line).toContainText(`Founding Customers (first ${PRICING.founding.places} accounts): ${formatEuro(foundingCents(plan, period)!)}`);
+        await expect(line.locator('.launch-info-trigger')).toHaveText('Launch price');
+        await expect(line.locator(`[data-price="founding"][data-period="${period}"]`)).toHaveText(formatEuro(foundingCents(plan, period)!));
+        await expect(line).toContainText('30% off for life');
       } else {
         await expect(line).toHaveCount(0);
       }
@@ -70,7 +91,7 @@ test('pricing: every Subscribe button follows the data: no address means a disab
   await page.goto('/pricing/');
   const none = PAID.flatMap((id) => PERIODS.map((period) => ({ id, period, url: subscribeUrl(id, period) }))).filter((b) => b.url === null);
   for (const period of PERIODS) {
-    if (period === 'yearly') await page.locator('label[data-switch="yearly"]').click();
+    if (period === 'yearly') await page.locator('article[data-plan="pro"] label[data-switch="yearly"]').click();
     for (const id of PAID) {
       const url = subscribeUrl(id, period);
       const button = page.locator(`article[data-plan="${id}"] [data-subscribe][data-period="${period}"]`);
@@ -99,7 +120,7 @@ for (const width of [360, 390, 768, 1280]) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 } });
       const page = await ctx.newPage();
       await page.goto('/pricing/');
-      if (period === 'yearly') await page.locator('label[data-switch="yearly"]').click();
+      if (period === 'yearly') await page.locator('article[data-plan="pro"] label[data-switch="yearly"]').click();
       expect(await overflowX(page), 'the page scrolls sideways').toBeLessThanOrEqual(0);
       await ctx.close();
     });
@@ -112,7 +133,7 @@ for (const width of [1280, 390]) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       const page = await ctx.newPage();
       await page.goto('/pricing/');
-      if (period === 'yearly') await page.locator('label[data-switch="yearly"]').click();
+      if (period === 'yearly') await page.locator('article[data-plan="pro"] label[data-switch="yearly"]').click();
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
       expect(bad.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);

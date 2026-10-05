@@ -1,10 +1,10 @@
 // @ts-check
 /**
  * Everything the /pricing page says about money, in ONE place. The page (src/pages/pricing.astro) renders this file and
- * the arithmetic in src/lib/pricing.mjs; change a price, the Founding offer or a subscribe address here and nowhere else.
+ * the arithmetic in src/lib/pricing.mjs; change a price, the launch offer, the invitations flag or a subscribe address here and nowhere else.
  *
  * The policy behind it is DataTug's pricing policy in the private strategy repository (datatug/backstage). The public
- * wording is approved by the founder before a merge to main publishes it (this site deploys on every push to main).
+ * draft wording was accepted by the founder on 2026-10-05 for independent review and landing (this site deploys on every push to main).
  *
  * No key, secret or account id belongs in this file. A plan is bought after signing in, through a payment form bound to the
  * buyer's account (the Subscribe page, a later task), so there is no payment link anywhere: the file holds one "subscribe
@@ -26,7 +26,8 @@
  *   coming: string[],
  * }} Plan
  * @typedef {{ open: boolean, percentOff: number, places: number, planIds: string[] }} Founding
- * @typedef {{ freePeople: number, proOthers: number }} Limits
+ * @typedef {{ open: boolean, firstFilledAt: string | null, coming: string, ask: string, give: string, giveAfterFirstFill: string, credit: string, noAdd: string, afterYears: string }} Invitations
+ * @typedef {{ freePeople: number, freeContributors: number, proContributors: number }} Limits
  * @typedef {{
  *   currency: string,
  *   yearlyMonthsBilled: number,
@@ -35,6 +36,7 @@
  *   limits: Limits,
  *   vatIncluded: boolean,
  *   founding: Founding,
+ *   invitations: Invitations,
  *   plans: Plan[],
  *   aiNotes: string[],
  *   siteOrigin: string,
@@ -45,9 +47,10 @@
  * }} Pricing
  */
 
-/** The people limits the page states in more than one place: written once, here. Free: private projects shared with up to FREE_PEOPLE people (the owner included). Pro: up to PRO_OTHERS other people in each private project. */
+/** Free private projects include the owner in their three users and permit one contributor. Pro permits five contributors per private project, including the owner; a separate Pro user cap has not been decided. */
 const FREE_PEOPLE = 3;
-const PRO_OTHERS = 4;
+const FREE_CONTRIBUTORS = 1;
+const PRO_CONTRIBUTORS = 5;
 
 /**
  * AI questions a month, PROPOSED (the lead's numbers: half of the founder's ceiling of 50% of what a customer pays, taken
@@ -56,12 +59,15 @@ const PRO_OTHERS = 4;
  *
  * Free has two numbers (the founder's answer 43: up to EUR 0.20 for a Free person in their first month and EUR 0.10 a month
  * after it, "configurable"; at about EUR 0.0027 a question that is 75 and 35, the lead's reading, PROPOSED): `free` is a month
- * after the first and `freeFirstMonth` the person's first month. The earlier Free number, 50, is withdrawn everywhere. The page
- * says nothing about the numbers being changeable: the limits rule already says a free allowance may change, with notice.
+ * after the first and `freeFirstMonth` the calendar month the person starts (the month of their first hosted question: someone
+ * who starts late in a month has 75 for the days left and 35 from the first of the next month). The earlier Free number, 50, is
+ * withdrawn everywhere. The page says nothing about the numbers being changeable: the limits rule already says a free allowance
+ * may change, with notice. The numbers live on the server too and can be changed there without a deploy (answers 42 and 43), so
+ * a change of either must be preceded by a merge of this page.
  */
 const AI_QUESTIONS = { free: 35, freeFirstMonth: 75, pro: 500, team: 3000, business: 6000, company: 12000 };
-/** Free's allowance in one phrase, "75 AI questions in your first month, then 35 a month": the page and the plan lines derive it from the two numbers. */
-const freeAllowance = () => `${thousands(AI_QUESTIONS.freeFirstMonth)} AI questions in your first month, then ${thousands(AI_QUESTIONS.free)} a month`;
+/** Free's allowance in one phrase, "75 AI questions in the calendar month you start, then 35 a month": the page and the plan lines derive it from the two numbers. */
+const freeAllowance = () => `${thousands(AI_QUESTIONS.freeFirstMonth)} AI questions in the calendar month you start, then ${thousands(AI_QUESTIONS.free)} a month`;
 /** 3000 becomes "3,000". @param {number} n */
 const thousands = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
@@ -80,7 +86,7 @@ const teamAllowance = (id) => `${thousands(AI_QUESTIONS[id])} AI questions a mon
 
 /** What the team plans are waiting for: nothing about people in a team exists in the web app yet. @param {keyof typeof AI_QUESTIONS} id */
 const comingTeam = (id) => [
-  'Contributors and viewers as separate kinds of person',
+  'Contributors and other users as separate kinds of person',
   'Each contributor with their own projects',
   teamAllowance(id),
   'Shared administration of people and billing',
@@ -100,8 +106,8 @@ export const PRICING = {
   guaranteeDays: 30,
   returnDays: 90,
 
-  // The people limits the page states (see FREE_PEOPLE and PRO_OTHERS above).
-  limits: { freePeople: FREE_PEOPLE, proOthers: PRO_OTHERS },
+  // The people limits the page states (see FREE_PEOPLE and PRO_CONTRIBUTORS above).
+  limits: { freePeople: FREE_PEOPLE, freeContributors: FREE_CONTRIBUTORS, proContributors: PRO_CONTRIBUTORS },
 
   // VAT. WORKING DECISION (the founder's inclination and the lead's recommendation; he has not said "decided"): published
   // prices include VAT, and the page says so in one sentence, "Prices include VAT." While this is false the page says
@@ -109,20 +115,38 @@ export const PRICING = {
   // does not pin it); a wrong choice later costs a migration to new prices.
   vatIncluded: false,
 
-  // The Founding Customer offer: "First 50 accounts get 50% off" (the founder's words, no closing date). `open: false` is
-  // the single setting that removes the offer from the page: the Founding block and every Founding price. The tests follow
-  // this setting, so the one-line change below needs no test change.
-  //
-  // FLIP DAY: the offer closes when the 50th place is taken. Count places in the programme's own record, not in the payment
-  // provider's counter: a refund inside the guarantee returns a place, which the provider's counter does not. From the
-  // 50th place until `open: false` is merged and deployed, the page still shows the Founding price. So merge `open: false`
-  // the day the 50th place is taken, and put that step on the launch click-list so it is not forgotten. The page shows no
-  // "N of 50 places left" number: that needs the server (a later task), and until then it simply shows no number.
+  // Founding Customer pricing: 30% off for the life of a qualifying paid subscription. The founder's later answer (lead decision
+  // 25) reopens new checkout claims whenever fewer than 30 distinct DataTug buyers have active paid plans, including invited and
+  // non-grant buyers. One buyer with two plans counts once; an existing grant survives a later rise in that count. The data key
+  // keeps its old name, `founding`. `open` is an editorial display flag for this draft, not the authoritative live count or
+  // checkout decision. The page states that eligibility is checked at checkout and shows no live remaining-places claim.
+  // Before public launch, the server-backed active-buyer rule and its checkout quote must be wired and reviewed; a one-time
+  // static closure when the count first reaches 30 would be wrong because the offer can reopen.
   founding: {
     open: true,
-    percentOff: 50,
-    places: 50,
+    percentOff: 30,
+    places: 30,
     planIds: ['pro', 'team', 'business', 'company'],
+  },
+
+  // Invitations, behind ONE flag. OFF in this pull request: the server side (the ledger, the discount at checkout) is not merged
+  // yet, so the page says only that invitations are coming, with no date. Turn `open` on the day the programme is live, and
+  // nothing else. The system (the founder's answers 44 to 53): every paying customer holds 1 invitation at 50% off for 1 year,
+  // 2 at 40% off for 2 years and 3 at 30% off for 3 years; the 50% and 40% ones are open from the first day and the 30% ones open
+  // permanently when the active paid-buyer count first reaches 30. The giver is credited two, one or half of the invited customer's monthly payment
+  // when the friend stays; discounts never add up, the largest one applies (answer 53). Nothing here says an invitation's
+  // discount is for ever: only the launch offer is for life. No code is shown on the page.
+  invitations: {
+    open: false,
+    // Preview value only until the server's sticky firstFilledAt is wired; closing/reopening the offer does not reset it.
+    firstFilledAt: null,
+    coming: 'Invitations are coming: customers will be able to invite people to DataTug and give them a discount for a few years.',
+    ask: 'Know a DataTug customer? Ask them for an invitation: 50% off for a year, 40% off for two years or 30% off for three.',
+    give: 'Every paying customer has invitations to give: one at 50% for a year and two at 40% for two years from the first day. Three at 30% for three years open once DataTug reaches 30 active paying customers.',
+    giveAfterFirstFill: 'Every paying customer has invitations to give: one at 50% for a year, two at 40% for two years and three at 30% for three years.',
+    credit: 'When your friend stays, you get their first two months as credit. For a 40% invitation it is one month, for a 30% one half a month.',
+    noAdd: 'Discounts do not add up: you always get the largest one you hold.',
+    afterYears: 'When the years of an invitation end, you pay the list price of the day, unless you hold a launch-offer place.',
   },
 
   plans: [
@@ -131,25 +155,25 @@ export const PRICING = {
       name: 'Free',
       monthly: 0,
       forWho: 'Trying DataTug, open data, very small teams.',
-      people: `Public projects: anyone. Private projects: up to ${FREE_PEOPLE} people.`,
+      people: `Public projects: anyone. Private projects: ${FREE_CONTRIBUTORS} contributor, up to ${FREE_PEOPLE} users.`,
       aiQuestions: AI_QUESTIONS.free,
       aiQuestionsFirstMonth: AI_QUESTIONS.freeFirstMonth,
       ai: `${OWN_KEY_TODAY} Coming: ${freeAllowance()}.`,
       works: WORKS_EVERYWHERE,
-      coming: [`Private projects shared with up to ${FREE_PEOPLE} people`, freeAllowance()],
+      coming: [`Private projects shared with up to ${FREE_PEOPLE} users, including ${FREE_CONTRIBUTORS} contributor`, freeAllowance()],
     },
     {
       id: 'pro',
       name: 'Pro',
       monthly: 19,
       forWho: 'An individual professional, or a consultant who works with clients.',
-      people: `You, plus up to ${PRO_OTHERS} other people in each private project. They can be different people in each project. No limit on shared projects at the start.`,
+      people: `Up to ${PRO_CONTRIBUTORS} contributors per private project, including you. Contributors can differ by project. No limit on shared projects at the start.`,
       aiQuestions: AI_QUESTIONS.pro,
       ai: `${OWN_KEY_TODAY} Coming: ${thousands(AI_QUESTIONS.pro)} AI questions a month for you; the people you invite use the free allowance or their own key.`,
       works: WORKS_EVERYWHERE,
       coming: [
-        `Sharing a private project with up to ${PRO_OTHERS} other people (Free: up to ${FREE_PEOPLE - 1} others)`,
-        `${thousands(AI_QUESTIONS.pro)} AI questions a month for you (Free: ${thousands(AI_QUESTIONS.freeFirstMonth)} in the first month, then ${thousands(AI_QUESTIONS.free)})`,
+        `Sharing a private project with up to ${PRO_CONTRIBUTORS} contributors, including you (Free: up to ${FREE_PEOPLE} users including ${FREE_CONTRIBUTORS} contributor)`,
+        `${thousands(AI_QUESTIONS.pro)} AI questions a month for you (Free: ${thousands(AI_QUESTIONS.freeFirstMonth)} in the month you start, then ${thousands(AI_QUESTIONS.free)})`,
       ],
     },
     {
@@ -157,7 +181,7 @@ export const PRICING = {
       name: 'Team',
       monthly: 99,
       forWho: 'A small team.',
-      people: 'Up to 7 contributors.',
+      people: 'Unlimited users · Up to 7 contributors.',
       aiQuestions: AI_QUESTIONS.team,
       ai: `${OWN_KEY_TODAY} Coming: ${teamAllowance('team')}.`,
       works: WORKS_EVERYWHERE,
@@ -168,7 +192,7 @@ export const PRICING = {
       name: 'Business',
       monthly: 199,
       forWho: 'A department or a growing organisation.',
-      people: 'Up to 20 contributors.',
+      people: 'Unlimited users · Up to 20 contributors.',
       aiQuestions: AI_QUESTIONS.business,
       ai: `${OWN_KEY_TODAY} Coming: ${teamAllowance('business')}.`,
       works: WORKS_EVERYWHERE,
@@ -179,7 +203,7 @@ export const PRICING = {
       name: 'Company',
       monthly: 399,
       forWho: 'An established organisation.',
-      people: 'Up to 50 contributors.',
+      people: 'Unlimited users · Up to 50 contributors.',
       aiQuestions: AI_QUESTIONS.company,
       ai: `${OWN_KEY_TODAY} Coming: ${teamAllowance('company')}.`,
       works: WORKS_EVERYWHERE,
@@ -201,14 +225,14 @@ export const PRICING = {
 
   // What the AI section says besides the numbers. The founder's answer 40 (DECIDED): hosted AI offers DeepSeek, OpenAI and
   // Anthropic from launch, and a person may use their own endpoint and/or API key. The sentences are the lead's wording of those
-  // rules, PROPOSED; the weight (Anthropic counts 4) and "Free includes the fast models" are PROPOSED rules. The first three are
-  // worded "At launch" because none of it is built: the page must not read as if it works today. The three providers are named,
-  // no model is. A test pins exactly these three names.
+  // rules, PROPOSED; the weight (Anthropic counts 4) and "Free includes the fast models" are PROPOSED rules; the fair-use sentence
+  // is OPEN, the founder's. They sit under the sentence that says the allowance is not built yet, so none reads as working today.
+  // The three providers are named, no model is. A test pins exactly these three names.
   aiNotes: [
-    'At launch you choose your AI: DeepSeek, OpenAI or Anthropic.',
-    "At launch a question to Anthropic's model counts as 4.",
-    'At launch Free includes the fast models.',
-    'Use your own API key, or at launch your own endpoint: it is never counted and never limited.',
+    'Choose your AI: DeepSeek, OpenAI or Anthropic.',
+    "A question to Anthropic's model counts as 4.",
+    'Free includes the fast models.',
+    'Use your own API key or your own endpoint: it is never counted and never limited.',
     'Included AI is under a fair-use cost limit.',
   ],
 
@@ -227,15 +251,18 @@ export const PRICING = {
   // SETTING AN ADDRESS HERE MAKES A BUTTON LIVE, AND A LIVE BUTTON LEADS TO TAKING MONEY. Before the first address is set,
   // all of these are true:
   //   1. the Subscribe page exists and has been walked end to end in the payment provider's test mode;
-  //   2. the terms page is published (it promises "forever", a guarantee and automatic renewal; today it is a placeholder);
+  //   2. the terms page is published (it promises "for life", a guarantee and automatic renewal; today it is a placeholder);
   //   3. the founder has confirmed that published prices include VAT, so `vatIncluded` above is true, and the Irish VAT
   //      registration is added at the payment provider (a wrong choice costs a migration to new prices);
   //   4. `supportContact` below is set, so a customer can ask for a refund or a plan change, and so is `enterpriseContact`;
   //   5. the founder's hard requirement is live and tested in test mode: a SneatBot message for every subscription,
   //      cancellation, refund and failed payment and its recovery, and for any other meaningful money event (a change of
-  //      plan or period, a dispute, a yearly renewal), each naming the customer's number for DataTug and their Founding place (n of 50),
+  //      plan or period, a dispute, a yearly renewal), each naming the customer's number for DataTug and whether they
+  //      hold a launch grant. Count distinct active paying buyers in the programme's own record, including invited and
+  //      non-launch buyers, and count a buyer with multiple subscriptions only once. An old "n of 30" launch-grant
+  //      ordinal cannot be treated as a live capacity count after the offer reopens.
   //      so the first paying customers do not arrive unannounced;
-  //   6. the founder has approved the exact wording of this page, and the "Works today" / "Coming" lists are still true.
+  //   6. the founder's accepted draft wording and the "Works today" / "Coming" lists are still true.
   // Then delete the tripwire test "no subscribe address is set in the repository" in test/pricing.test.mjs.
   subscribeAddresses: {
     pro: { monthly: '', yearly: '' },

@@ -23,12 +23,12 @@ export function listCents(plan, period, pricing = PRICING) {
   return Math.round(plan.monthly * 100) * (period === 'yearly' ? pricing.yearlyMonthsBilled : 1);
 }
 
-/** Does the Founding offer cover this plan right now? @param {Plan} plan @param {Founding} [founding] */
+/** Does the launch offer (the data key is still `founding`) cover this plan right now? @param {Plan} plan @param {Founding} [founding] */
 export function foundingApplies(plan, founding = PRICING.founding) {
   return founding.open && plan.monthly !== null && founding.planIds.includes(plan.id);
 }
 
-/** The Founding price in cents: the list price (of the data given) less the percentage; null when the offer is closed or does not cover the plan. @param {Plan} plan @param {Period} period @param {Pricing} [pricing] */
+/** The launch-offer price in cents: the list price (of the data given) less the percentage; null when the offer is closed or does not cover the plan. @param {Plan} plan @param {Period} period @param {Pricing} [pricing] */
 export function foundingCents(plan, period, pricing = PRICING) {
   const { founding } = pricing;
   if (!foundingApplies(plan, founding)) return null;
@@ -85,7 +85,7 @@ export function paidPlans(pricing = PRICING) {
 /** The description of the page for search, built from the data so a changed plan, percentage or period shows in it. @param {Pricing} [pricing] */
 export function pricingDescription(pricing = PRICING) {
   const names = joinNames(paidPlans(pricing).map((p) => p.name));
-  const offer = pricing.founding.open ? `, and ${pricing.founding.percentOff}% off for Founding Customers` : '';
+  const offer = pricing.founding.open ? `, and Launch price at ${pricing.founding.percentOff}% off for life when eligible at checkout` : '';
   return `DataTug pricing: the CLI is free and open source. ${names} plans, ${monthsFree(pricing)} months free on yearly billing${offer}.`;
 }
 

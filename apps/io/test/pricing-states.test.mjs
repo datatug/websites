@@ -1,6 +1,6 @@
 /**
- * The pricing page in the states the real data does not have before launch: subscribe addresses set, the Founding offer
- * closed, and the VAT flag on (spec/features/website/pricing). They are rendered by the preview-only route /directions/pricing/<state>/, which a
+ * The pricing page in the states the real data does not have before launch: subscribe addresses set, the launch offer
+ * closed, the VAT flag on, and the invitations flag on, with the offer open and closed (spec/features/website/pricing). They are rendered by the preview-only route /directions/pricing/<state>/, which a
  * production build does not have, so these tests run in a PREVIEW_ROUTES=1 build (the "pricing states" CI job) and skip
  * otherwise. They are what stays true on launch day: they need no change when a real subscribe address is set.
  */
@@ -46,7 +46,8 @@ test('a preview page is not indexable and not in the sitemap', opts, () => {
 test('addresses set: every paid button is one link to exactly the address the data gives, in the same tab, with no promotion code', opts, () => {
   const html = state('linked');
   const pricing = PRICING_STATES.linked;
-  assert.equal(pricing.founding.open, true);
+  assert.equal(pricing.founding.open, true, 'the fixture pins the launch offer open, whatever the real flag says');
+  assert.equal(pricing.invitations.open, false, 'and the invitations flag off');
   for (const id of PAID) {
     const tags = subscribeTags(card(html, id));
     assert.equal(tags.length, 2, `${id}: one button per period`);
@@ -73,12 +74,12 @@ test('addresses set: every paid button is one link to exactly the address the da
   assert.match(text(html), /How do I ask for a refund or a plan change\? Write to support@example\.test ?\./);
 });
 
-test('Founding closed: no Founding block, price or label; the list price is the only price; the rest of the cards is unchanged', opts, () => {
+test('launch offer closed: no launch block, price or label; the list price is the only price; the rest of the cards is unchanged', opts, () => {
   const html = state('closed');
   const pricing = PRICING_STATES.closed;
   assert.equal(pricing.founding.open, false);
   assert.doesNotMatch(html, /data-founding|data-price="founding"|id="founding"/);
-  assert.doesNotMatch(text(html), /Founding Customer:|First 50 accounts|first 50 accounts/i);
+  assert.doesNotMatch(text(html), /Launch offer:|Launch offer \(first|first 30 customers|Founding/);
   const linked = state('linked');
   for (const id of PAID) {
     const c = card(html, id);
@@ -89,9 +90,9 @@ test('Founding closed: no Founding block, price or label; the list price is the 
       const [tag] = subscribeTags(c).filter((t) => t.tag.includes(`data-period="${period}"`));
       assert.equal(href(tag.tag), subscribeUrl(id, period, pricing));
     }
-    // the card, less the Founding lines, is the card of the open state
-    const strip = (x) => x.replace(/<p class="price-founding"[\s\S]*?<\/p>/g, '');
-    assert.equal(strip(card(linked, id)), c, `${id}: the closed card differs from the open one only by the Founding lines`);
+    // the card, less the launch lines, is the card of the open state
+    const strip = (x) => x.replace(/<div class="price-founding"[\s\S]*?<\/p><\/div>/g, '');
+    assert.equal(strip(card(linked, id)), c, `${id}: the closed card differs from the open one only by the launch lines`);
   }
   assert.equal(foundingCents(planById('pro'), 'monthly', pricing), null);
 });
@@ -112,4 +113,69 @@ test('VAT on: the page says "Prices include VAT." in its questions and says it n
   assert.ok(main(production).length > 10000, 'the production page is built in this preview build');
   assert.equal(main(html).replace(vatQuestion, ''), main(production).replace(vatQuestion, ''));
   assert.doesNotMatch(main(html).replace(vatQuestion, ''), /VAT/);
+});
+
+/** The invitations section as text, from its heading to the end of its section. */
+const invitationsSection = (html) => text(html.match(/<h2>Invitations<\/h2>[\s\S]*?<\/section>/)?.[0] ?? assert.fail('no Invitations section'));
+
+test('invitations off (the real flag and the linked page): one sentence that they are coming, no date, nothing for ever, and none of the sentences of the system', opts, () => {
+  const html = state('linked');
+  const t = text(html);
+  const inv = PRICING_STATES.linked.invitations;
+  assert.equal(inv.open, false);
+  assert.equal(invitationsSection(html).trim(), `Invitations ${inv.coming}`);
+  for (const sentence of [inv.ask, inv.give, inv.giveAfterFirstFill, inv.credit, inv.noAdd, inv.afterYears]) assert.ok(!t.includes(sentence), `off: "${sentence}" is not on the page`);
+  assert.doesNotMatch(t, /Came with an invitation/);
+  assert.doesNotMatch(t, /\bforever\b|\bfor ever\b|10% to 50%/i);
+  assert.doesNotMatch(html, /class="founding"|data-early-access/);
+  assert.match(html, /Launch price details for Pro monthly/);
+  assert.match(t, /Who gets the launch price\? The offer is available while fewer than 30 DataTug customers have active paid plans/);
+});
+
+test('invitations on before the first active count of 30: the three-year invitations say when they open', opts, () => {
+  const html = state('invitations');
+  const t = text(html);
+  const pricing = PRICING_STATES.invitations;
+  assert.equal(pricing.invitations.open, true);
+  assert.equal(pricing.founding.open, true);
+  assert.equal(
+    invitationsSection(html).trim(),
+    'Invitations Know a DataTug customer? Ask them for an invitation: 50% off for a year, 40% off for two years or 30% off for three. Every paying customer has invitations to give: one at 50% for a year and two at 40% for two years from the first day. Three at 30% for three years open once DataTug reaches 30 active paying customers. When your friend stays, you get their first two months as credit. For a 40% invitation it is one month, for a 30% one half a month. Discounts do not add up: you always get the largest one you hold.',
+  );
+  assert.match(t, /Can I use an invitation and a launch discount\? Yes, if your checkout qualifies for both/);
+  assert.doesNotMatch(t, /Invitations are coming/);
+  assert.doesNotMatch(t, /\bforever\b|\bfor ever\b|10% to 50%/i, 'no invitation discount is for ever');
+  // the answer about "for life" says what happens when an invitation's years end
+  assert.match(t, /When the years of an invitation end, you pay the list price of the day, unless you hold a launch-offer place\./);
+  // the invitations flag changes the invitations section and the two FAQ answers tied to it.
+  const strip = (x) => x
+    .replace(/<div class="faq-item"><h3>Can I use an invitation and a launch discount\?<\/h3>[\s\S]*?<\/div>/, '')
+    .replace(/<div data-invitations="open">[\s\S]*?<\/div>/, '')
+    .replace(/<p class="lede" data-invitations="coming">[\s\S]*?<\/p>/, '')
+    .replace(` ${pricing.invitations.afterYears}`, '');
+  assert.equal(strip(main(html)), strip(main(state('linked'))));
+});
+
+test('invitations on after the first active count of 30: three-year invitations stay open while the founding offer is closed', opts, () => {
+  const html = state('invitations-after');
+  const t = text(html);
+  const pricing = PRICING_STATES['invitations-after'];
+  assert.equal(pricing.founding.open, false);
+  assert.equal(pricing.invitations.open, true);
+  assert.ok(pricing.invitations.firstFilledAt);
+  assert.match(invitationsSection(html), /Every paying customer has invitations to give: one at 50% for a year, two at 40% for two years and three at 30% for three years\. When your friend stays/);
+  assert.doesNotMatch(t, /once DataTug reaches 30 active paying customers|Can I use an invitation and a launch discount/);
+  assert.doesNotMatch(html, /data-founding|data-price="founding"/);
+  assert.match(t, /Discounts do not add up: you always get the largest one you hold\./);
+});
+
+test('founding offer reopens when active buyers fall below 30 without closing three-year invitations', opts, () => {
+  const html = state('invitations-reopened');
+  const pricing = PRICING_STATES['invitations-reopened'];
+  assert.equal(pricing.founding.open, true);
+  assert.ok(pricing.invitations.firstFilledAt);
+  assert.match(invitationsSection(html), /three at 30% for three years\. When your friend stays/);
+  assert.match(text(html), /Who gets the launch price\? The offer is available while fewer than 30 DataTug customers have active paid plans/);
+  assert.match(html, /data-founding-line/);
+  assert.doesNotMatch(invitationsSection(html), /once DataTug reaches 30 active paying customers/);
 });
