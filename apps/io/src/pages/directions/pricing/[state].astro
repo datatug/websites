@@ -1,0 +1,18 @@
+---
+// Review-only: the pricing page in the states the real data does not have before launch (subscribe addresses set; the VAT flag on; the Founding
+// offer closed). Nothing is built here unless PREVIEW_ROUTES=1, so production has no such route (dist.test.mjs checks it);
+// the preview build of the pricing-states CI job renders it and the tests read it. Not indexable.
+import MarketingLayout from '../../../layouts/MarketingLayout.astro';
+import PricingView from '../../../components/PricingView.astro';
+import { PRICING_STATES } from '../../../data/pricing-fixtures.mjs';
+import { pricingDescription } from '../../../lib/pricing.mjs';
+
+export function getStaticPaths() {
+  return process.env.PREVIEW_ROUTES === '1' ? Object.keys(PRICING_STATES).map((state) => ({ params: { state } })) : [];
+}
+const { state } = Astro.params;
+const pricing = PRICING_STATES[state!];
+---
+<MarketingLayout title={`Pricing (${state})`} description={pricingDescription(pricing)} noindex>
+  <PricingView pricing={pricing} />
+</MarketingLayout>

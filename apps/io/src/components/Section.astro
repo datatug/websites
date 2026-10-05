@@ -3,10 +3,11 @@ interface Props {
   title?: string;
   eyebrow?: string;
   band?: boolean;
+  id?: string;
 }
-const { title, eyebrow, band } = Astro.props;
+const { title, eyebrow, band, id } = Astro.props;
 ---
-<section class={band ? 'section section-band' : 'section'}>
+<section id={id} class={band ? 'section section-band' : 'section'}>
   <div class="container">
     {eyebrow && <div class="eyebrow">{eyebrow}</div>}
     {title && <h2>{title}</h2>}

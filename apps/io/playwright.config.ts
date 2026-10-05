@@ -38,7 +38,7 @@ export default defineConfig({
           PUBLIC_DATATUG_APP_URL: process.env.PUBLIC_DATATUG_APP_URL ?? '',
           PUBLIC_DEMO_LIVE: process.env.PUBLIC_DEMO_LIVE ?? '',
           PUBLIC_DEMO_PROJECT_LIVE: process.env.PUBLIC_DEMO_PROJECT_LIVE ?? '',
-          PREVIEW_ROUTES: '',
+          PREVIEW_ROUTES: process.env.PREVIEW_ROUTES ?? '',
           WRANGLER_SEND_METRICS: 'false',
         },
       },

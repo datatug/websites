@@ -167,6 +167,7 @@ pre.code code { color: inherit; }
 /* Buttons */
 .btn {
   display: inline-flex; align-items: center; gap: 0.4rem;
+  font-family: inherit;
   padding: 0.6rem 1.1rem;
   border-radius: 0.5rem;
   border: 1px solid var(--color-border-2);
@@ -262,11 +263,77 @@ pre.code code { color: inherit; }
 .bw-icon { margin-right: 0.45rem; }
 .bw-badge { font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-chip-fg); }
 
-/* Pricing card */
-.price-card { border: 1px solid var(--color-border); background: var(--color-bg-elev); border-radius: 0.85rem; padding: 2rem; max-width: 36rem; box-shadow: var(--shadow); }
-.price-figure { font-family: var(--font-display); font-size: 2.25rem; font-weight: 700; }
-.price-tag { font-size: 0.9rem; color: var(--color-fg-muted); margin-bottom: 1.5rem; }
-.price-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.92rem; }
+/* Pricing page (src/pages/pricing.astro). Each paid card's native radio group controls its own prices and button without
+   JavaScript; a small page script synchronizes the groups when any one changes. */
+.pricing-page > .section:first-child { padding-bottom: 0.75rem; }
+.pricing-page > .section:nth-child(2) { padding-top: 0.75rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.muted { color: var(--color-fg-muted); font-size: 0.95rem; max-width: 48rem; }
+
+.switch-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.switch-input { position: absolute; width: 1px; height: 1px; margin: -1px; opacity: 0; overflow: hidden; }
+.switch { display: inline-flex; flex-wrap: nowrap; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--color-border-2); border-radius: 9999px; background: var(--color-bg-elev); white-space: nowrap; }
+.switch label { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.45rem 0.6rem; border-radius: 9999px; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--color-fg-muted); white-space: nowrap; }
+.switch-note { font-size: 0.67rem; font-weight: 600; white-space: nowrap; }
+.plan:has([data-billing="monthly"]:checked) label[data-switch="monthly"],
+.plan:has([data-billing="yearly"]:checked) label[data-switch="yearly"] { background: var(--color-accent); color: #fff; }
+.plan:has([data-billing="monthly"]:focus-visible) label[data-switch="monthly"],
+.plan:has([data-billing="yearly"]:focus-visible) label[data-switch="yearly"] { outline: 3px solid var(--color-fg); outline-offset: 2px; }
+.plan:has([data-billing="monthly"]:checked) .plan-cta[data-period="yearly"],
+.plan:has([data-billing="yearly"]:checked) .plan-cta[data-period="monthly"] { display: none; }
+.plan:has([data-billing="monthly"]:checked) :is(.plan-list-prices, .plan-launch-prices) [data-period="yearly"],
+.plan:has([data-billing="yearly"]:checked) :is(.plan-list-prices, .plan-launch-prices) [data-period="monthly"] { visibility: hidden; pointer-events: none; }
+
+.plans { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+@media (max-width: 699px) {
+  .plan-billing:not(:has(fieldset)), .plan-launch-prices:not(:has(.price-founding)) { display: none; }
+}
+@media (min-width: 700px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1040px) { .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.plan { position: relative; display: flex; flex-direction: column; gap: 0.85rem; border: 1px solid var(--color-border); background: var(--color-bg-elev); border-radius: 0.85rem; padding: 1.5rem; box-shadow: var(--shadow); min-width: 0; }
+.plan:has(.launch-info:hover), .plan:has(.launch-info:focus-within), .plan:has(.launch-info[data-open="true"]) { z-index: 2; }
+.plan h3 { font-family: var(--font-display); font-size: 1.35rem; margin: 0; }
+.plan-for { margin: 0; color: var(--color-fg-muted); font-size: 0.92rem; }
+.plan-list-prices, .plan-launch-prices { display: grid; }
+.plan-list-prices > .plan-price, .plan-launch-prices > .price-founding { grid-area: 1 / 1; }
+.plan-price p { margin: 0; }
+.price-main { font-size: 0.95rem; color: var(--color-fg-muted); }
+.price-main strong { font-family: var(--font-display); font-size: 2rem; color: var(--color-fg); }
+.price-founding { padding: 0.65rem 0.75rem; border-radius: 0.55rem; background: var(--color-bg-band); font-size: 0.9rem; color: var(--color-fg); }
+.launch-panel-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.2rem 0.4rem; }
+.price-founding .launch-panel-price { margin-top: 0.25rem; line-height: 1.3; }
+.price-founding strong { font-family: var(--font-display); font-size: 1.45rem; }
+.price-badge { display: inline-block; padding: 0.05rem 0.45rem; border-radius: 9999px; color: var(--color-ok); background: var(--color-ok-bg); font-size: 0.75rem; font-weight: 700; }
+.launch-info { position: relative; display: inline-block; }
+.launch-info-trigger { border: 0; padding: 0; background: none; color: var(--color-accent); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
+.launch-info-trigger:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; border-radius: 0.15rem; }
+.launch-tooltip { position: absolute; z-index: 10; top: 100%; left: 0; width: min(18rem, calc(100vw - 4rem)); padding: 0.7rem 0.8rem; border: 1px solid var(--color-border-2); border-radius: 0.5rem; background: var(--color-bg-elev); box-shadow: var(--shadow-lg); color: var(--color-fg); font-size: 0.82rem; line-height: 1.45; font-weight: 400; text-align: left; visibility: hidden; opacity: 0; pointer-events: none; }
+.launch-info[data-open="true"] .launch-tooltip,
+.launch-info:not([data-dismissed]):hover .launch-tooltip,
+.launch-info:not([data-dismissed]):focus-within .launch-tooltip { visibility: visible; opacity: 1; pointer-events: auto; }
+.plan:has([data-billing="monthly"]:checked) .plan-launch-prices [data-period="yearly"] .launch-tooltip,
+.plan:has([data-billing="yearly"]:checked) .plan-launch-prices [data-period="monthly"] .launch-tooltip { visibility: hidden; pointer-events: none; }
+.plan-facts { margin: 0; font-size: 0.9rem; }
+.plan-facts dt { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-fg-muted); margin-top: 0.5rem; }
+.plan-facts dd { margin: 0.1rem 0 0; }
+.plan h4 { margin: 0 0 0.35rem; font-size: 0.9rem; }
+.plan ul { margin: 0; padding-left: 1.1rem; font-size: 0.88rem; color: var(--color-fg-muted); display: flex; flex-direction: column; gap: 0.25rem; }
+.chip { display: inline-block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.15rem 0.6rem; border-radius: 9999px; }
+.chip-ok { color: var(--color-ok); background: var(--color-ok-bg); }
+.chip-soon { color: var(--color-chip-fg); background: var(--color-chip-bg); border: 1px solid var(--color-border); }
+.plan-cta-slot { margin-top: auto; }
+.plan-cta { padding-top: 0.5rem; }
+.plan-cta .btn { justify-content: center; width: 100%; }
+.btn-soon, .btn-soon:hover { background: var(--color-chip-bg); border-color: var(--color-border); color: var(--color-fg-muted); cursor: not-allowed; transform: none; box-shadow: none; }
+.plain-list { margin: 0; padding-left: 1.25rem; max-width: 52rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.who { display: grid; gap: 0.35rem 1.5rem; grid-template-columns: 1fr; max-width: 52rem; margin: 0; }
+@media (min-width: 700px) { .who { grid-template-columns: 14rem 1fr; } .who dd { margin-top: 0.6rem; } }
+.who dt { font-weight: 700; margin-top: 0.6rem; }
+.who dd { margin: 0; color: var(--color-fg-muted); }
+.who-on { display: block; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-fg-muted); }
+.faq { display: grid; gap: 1.25rem; max-width: 52rem; }
+.faq-item h3 { font-size: 1.05rem; margin: 0 0 0.3rem; }
+.faq-item p { margin: 0; color: var(--color-fg-muted); }
 
 /* Hero hint under install tabs */
 .hero-hint { margin: 1rem 0 0.25rem; color: var(--color-fg-muted); font-size: 0.97rem; max-width: 48rem; line-height: 1.65; }
