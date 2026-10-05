@@ -27,14 +27,28 @@ test('a production build has no review pages: no /directions/, no component exam
   for (const f of pages()) assert.doesNotMatch(html(f), /preview-switcher|Review options/, f);
 });
 
-test('no built page is noindex, and the sitemap lists the real pages and nothing under /directions/', opts, () => {
-  for (const f of pages()) assert.doesNotMatch(html(f), /<meta name="robots"/, `${f} must be indexable`);
+test('only checkout pages are noindex, and the sitemap excludes checkout and review routes', opts, () => {
+  const privatePages = new Set(['subscribe/index.html', 'pricing/return/index.html']);
+  for (const f of pages()) {
+    if (privatePages.has(f)) assert.match(html(f), /<meta name="robots" content="noindex, nofollow"/, `${f} must be private`);
+    else assert.doesNotMatch(html(f), /<meta name="robots"/, `${f} must be indexable`);
+  }
   const sitemap = html('sitemap-0.xml');
   assert.match(sitemap, /<loc>https:\/\/datatug\.io\/<\/loc>/);
   assert.match(sitemap, /<loc>https:\/\/datatug\.io\/platform\/<\/loc>/);
   assert.match(sitemap, /<loc>https:\/\/datatug\.io\/docs\/<\/loc>/);
-  assert.doesNotMatch(sitemap, /directions|\/kit\//);
+  assert.doesNotMatch(sitemap, /directions|\/kit\/|\/subscribe\/|\/pricing\/return\//);
   assert.match(html('sitemap-index.xml'), /sitemap-0\.xml/);
+});
+
+test('production checkout is closed and contains no fake adapter or checkout analytics', opts, () => {
+  for (const route of [['subscribe', 'index.html'], ['pricing', 'return', 'index.html']]) {
+    const markup = html(...route);
+    assert.match(markup, /data-config="\{&quot;enabled&quot;:false\}"/);
+    assert.doesNotMatch(markup, /googletagmanager|gtag\(/);
+    assert.match(markup, /<meta name="referrer" content="no-referrer"/);
+  }
+  for (const asset of walk(dist).filter((f) => f.endsWith('.js'))) assert.doesNotMatch(html(asset), /non-public-checkout-test-build|cs_live_fixture_secret|Simulate completed payment/, asset);
 });
 
 test('the installer is served byte for byte as in the repository, and the docs are built', opts, () => {
