@@ -40,19 +40,28 @@ test('quote display faithfully describes invitation continuation and rejects mal
   assert.equal(validQuote(quote({ clientSecret: 'cs_test_other_secret_wrong' }), 'test'), false);
 });
 
-test('request adapter sends only fixed plan/site/mode and bearer, with no-store, without persisting token or secret', async () => {
+test('request adapter uses the host checkout routes and fixed buyer payload without leaking the bearer', async () => {
   const seen = [];
   const api = checkoutApi({ apiOrigin: 'https://api.example.invalid', mode: 'test' }, { token: async () => 'only-in-header' }, async (url, options) => {
     seen.push({ url: String(url), options });
     return { ok: true, json: async () => quote(), headers: new Headers() };
   });
+  await api.config();
   await api.session('datatug-pro-monthly');
-  assert.equal(seen[0].url, 'https://api.example.invalid/session');
-  assert.deepEqual(JSON.parse(seen[0].options.body), { site: 'datatug', plan: 'datatug-pro-monthly', mode: 'test' });
-  assert.equal(seen[0].options.headers.Authorization, 'Bearer only-in-header');
-  assert.equal(seen[0].options.cache, 'no-store');
-  assert.equal(seen[0].options.credentials, 'omit');
-  assert.doesNotMatch(seen[0].url + seen[0].options.body, /only-in-header|secret_fake/);
+  await api.status('cs_test_one');
+  assert.deepEqual(seen.map(({ url, options }) => [url, options.method ?? 'GET']), [
+    ['https://api.example.invalid/v0/checkout/config?site=datatug&mode=test', 'GET'],
+    ['https://api.example.invalid/v0/checkout/session', 'POST'],
+    ['https://api.example.invalid/v0/checkout/session-status?site=datatug&mode=test&session_id=cs_test_one', 'GET'],
+  ]);
+  assert.deepEqual(JSON.parse(seen[1].options.body), { site: 'datatug', plan: 'datatug-pro-monthly', mode: 'test' });
+  assert.equal(seen[0].options.headers.Authorization, undefined);
+  for (const item of seen) {
+    if (item !== seen[0]) assert.equal(item.options.headers.Authorization, 'Bearer only-in-header');
+    assert.equal(item.options.cache, 'no-store');
+    assert.equal(item.options.credentials, 'omit');
+    assert.doesNotMatch(item.url + (item.options.body ?? ''), /only-in-header|secret_fake/);
+  }
   const split = checkoutApi({ apiOrigin: 'https://api.example.invalid', planApiOrigin: 'https://plan.example.invalid', mode: 'test' }, { token: async () => 'only-in-header' }, async (url) => ({ ok: true, json: async () => ({ at: String(url) }), headers: new Headers() }));
   assert.equal((await split.plan()).at, 'https://plan.example.invalid/v0/datatug/plan');
 });
@@ -116,9 +125,14 @@ test('return never reads live plan for a test session; live success requires aut
   assert.equal(liveStages.at(-1), 'pro'); assert.equal(planCalls, 1); liveFlow.dispose();
 });
 
-test('retryable API errors preserve code and bounded Retry-After', async () => {
-  const api = checkoutApi({ apiOrigin: 'https://api.example.invalid', mode: 'test' }, { token: async () => 'token' }, async () => ({ ok: false, status: 409, json: async () => ({ code: 'checkout_resolving' }), headers: new Headers({ 'Retry-After': '3600' }) }));
-  await assert.rejects(api.session('datatug-pro-monthly'), (error) => error instanceof CheckoutError && error.code === 'checkout_resolving' && error.retryAfter === 30_000);
+test('retryable API errors respect server Retry-After and use a safe fallback when absent or invalid', async () => {
+  for (const [header, expected] of [[null, 5000], ['', 5000], ['invalid', 5000], ['-1', 5000], ['60', 60_000], ['3600', 3_600_000], ['999999999999', 2_147_483_647]]) {
+    const api = checkoutApi({ apiOrigin: 'https://api.example.invalid', mode: 'test' }, { token: async () => 'token' }, async () => ({ ok: false, status: 409, json: async () => ({ code: 'offer_busy' }), headers: new Headers(header === null ? {} : { 'Retry-After': header }) }));
+    await assert.rejects(api.session('datatug-pro-monthly'), (error) => error instanceof CheckoutError && error.code === 'offer_busy' && error.retryAfter === expected);
+  }
+  const future = new Date(Date.now() + 120_000).toUTCString();
+  const api = checkoutApi({ apiOrigin: 'https://api.example.invalid', mode: 'test' }, { token: async () => 'token' }, async () => ({ ok: false, status: 409, json: async () => ({ code: 'checkout_resolving' }), headers: new Headers({ 'Retry-After': future }) }));
+  await assert.rejects(api.session('datatug-pro-monthly'), (error) => error instanceof CheckoutError && error.retryAfter >= 118_000 && error.retryAfter <= 120_000);
 });
 
 test('completed existing purchase exposes only a validated session lookup', async () => {

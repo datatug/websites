@@ -9,8 +9,10 @@ export class CheckoutError extends Error {
 }
 
 function retryDelay(value) {
-  const seconds = Number(value);
-  return Number.isFinite(seconds) && seconds >= 0 ? Math.min(seconds * 1000, 30_000) : 5000;
+  if (typeof value !== 'string' || !value.trim()) return 5000;
+  const trimmed = value.trim();
+  const delay = /^\d+$/.test(trimmed) ? Number(trimmed) * 1000 : /^[A-Za-z]{3},\s/.test(trimmed) ? Date.parse(trimmed) - Date.now() : NaN;
+  return Number.isFinite(delay) && delay >= 0 ? Math.min(delay, 2_147_483_647) : 5000;
 }
 
 // The sole request boundary for short-lived ID tokens. Neither token nor the
@@ -30,9 +32,9 @@ export function checkoutApi({ apiOrigin, planApiOrigin = apiOrigin, mode }, auth
     return body;
   }
   return {
-    config: () => request(`/config?site=datatug&mode=${mode}`),
-    session: (plan) => request('/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ site: 'datatug', plan, mode }) }, true),
-    status: (sessionId) => request(`/session-status?site=datatug&mode=${mode}&session_id=${encodeURIComponent(sessionId)}`, {}, true),
+    config: () => request(`/v0/checkout/config?site=datatug&mode=${mode}`),
+    session: (plan) => request('/v0/checkout/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ site: 'datatug', plan, mode }) }, true),
+    status: (sessionId) => request(`/v0/checkout/session-status?site=datatug&mode=${mode}&session_id=${encodeURIComponent(sessionId)}`, {}, true),
     plan: () => request('/v0/datatug/plan', {}, true, planApiOrigin),
   };
 }
