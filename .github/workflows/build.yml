@@ -185,3 +185,32 @@ jobs:
           name: playwright-io-${{ strategy.job-index }}
           path: apps/io/test-results
           retention-days: 7
+
+  # /pricing in the two states the real data does not have before launch (payment links set; the Founding offer closed),
+  # rendered by the preview-only route /directions/pricing/<state>/ that only a PREVIEW_ROUTES=1 build has. Unit and browser
+  # tests of those pages; the production build's own tests are in the e2e-io job.
+  e2e-io-pricing-states:
+    name: e2e datatug.io (pricing states)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PREVIEW_ROUTES: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with: { node-version: "24" }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter datatug-io exec playwright install --with-deps chromium
+      # Playwright builds datatug.io with the preview routes, serves it with wrangler dev and runs the pricing-states tests
+      - name: Playwright
+        run: pnpm --filter datatug-io exec playwright test pricing-states
+      # the unit tests of the same pages, read from the build the Playwright step just made
+      - run: pnpm --filter datatug-io exec node --test test/pricing-states.test.mjs
+      - if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: playwright-io-pricing-states
+          path: apps/io/test-results
+          retention-days: 7

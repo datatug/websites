@@ -50,6 +50,8 @@ then runs a post-deploy smoke test (the page, the docs, the installer script byt
 byte, a real 404). All third-party actions and the reusable deploy workflow are pinned by
 commit SHA, and every job declares least-privilege `permissions`.
 
+The pricing page's two launch states (payment links set; the Founding offer closed) are rendered by a preview-only route (`/directions/pricing/<state>/`, `PREVIEW_ROUTES=1` builds only) and tested by the `e2e datatug.io (pricing states)` job.
+
 `datatug.io` is documented below (everything under "Quick start" and later now
 lives in `apps/io`; commands run with `pnpm --filter datatug-io <script>`).
 

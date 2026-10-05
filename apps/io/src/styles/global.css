@@ -167,6 +167,7 @@ pre.code code { color: inherit; }
 /* Buttons */
 .btn {
   display: inline-flex; align-items: center; gap: 0.4rem;
+  font-family: inherit;
   padding: 0.6rem 1.1rem;
   border-radius: 0.5rem;
   border: 1px solid var(--color-border-2);
@@ -272,17 +273,18 @@ pre.code code { color: inherit; }
 .founding p { margin: 0 0 0.6rem; color: var(--color-fg-muted); font-size: 0.97rem; }
 .founding p:last-child { margin-bottom: 0; color: var(--color-fg); font-weight: 600; }
 
+.switch-group { border: 0; margin: 0 0 1.5rem; padding: 0; min-width: 0; }
 .switch-input { position: absolute; width: 1px; height: 1px; margin: -1px; opacity: 0; overflow: hidden; }
-.switch { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--color-border-2); border-radius: 9999px; background: var(--color-bg-elev); margin-bottom: 1.5rem; }
+.switch { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--color-border-2); border-radius: 9999px; background: var(--color-bg-elev); }
 .switch label { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1.1rem; border-radius: 9999px; cursor: pointer; font-size: 0.92rem; font-weight: 600; color: var(--color-fg-muted); }
 .switch-note { font-size: 0.72rem; font-weight: 700; color: var(--color-ok); background: var(--color-ok-bg); border-radius: 9999px; padding: 0.1rem 0.5rem; }
-#billing-monthly:checked ~ .switch label[data-switch="monthly"],
-#billing-yearly:checked ~ .switch label[data-switch="yearly"] { background: var(--color-accent); color: #fff; }
-#billing-yearly:checked ~ .switch label[data-switch="yearly"] .switch-note { background: #fff; color: var(--color-ok); }
-#billing-monthly:focus-visible ~ .switch label[data-switch="monthly"],
-#billing-yearly:focus-visible ~ .switch label[data-switch="yearly"] { outline: 3px solid var(--color-fg); outline-offset: 2px; }
-#billing-monthly:checked ~ .plans [data-period="yearly"],
-#billing-yearly:checked ~ .plans [data-period="monthly"] { display: none; }
+.pricing:has(#billing-monthly:checked) label[data-switch="monthly"],
+.pricing:has(#billing-yearly:checked) label[data-switch="yearly"] { background: var(--color-accent); color: #fff; }
+.pricing:has(#billing-yearly:checked) label[data-switch="yearly"] .switch-note { background: #fff; color: var(--color-ok); }
+.pricing:has(#billing-monthly:focus-visible) label[data-switch="monthly"],
+.pricing:has(#billing-yearly:focus-visible) label[data-switch="yearly"] { outline: 3px solid var(--color-fg); outline-offset: 2px; }
+.pricing:has(#billing-monthly:checked) .plans [data-period="yearly"],
+.pricing:has(#billing-yearly:checked) .plans [data-period="monthly"] { display: none; }
 
 .plans { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
 @media (min-width: 700px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -293,7 +295,9 @@ pre.code code { color: inherit; }
 .plan-price p { margin: 0; }
 .price-main { font-size: 0.95rem; color: var(--color-fg-muted); }
 .price-main strong { font-family: var(--font-display); font-size: 2rem; color: var(--color-fg); }
-.price-list { font-size: 0.85rem; color: var(--color-fg-muted); }
+.price-note { font-size: 0.85rem; color: var(--color-fg-muted); }
+.plan-price .price-founding { margin-top: 0.4rem; font-size: 0.9rem; color: var(--color-fg); }
+.price-founding strong { font-family: var(--font-display); font-size: 1.05rem; }
 .plan-facts { margin: 0; font-size: 0.9rem; }
 .plan-facts dt { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-fg-muted); margin-top: 0.5rem; }
 .plan-facts dd { margin: 0.1rem 0 0; }

@@ -44,8 +44,10 @@ export function formatEuro(cents, currency = PRICING.currency) {
 }
 
 /**
- * The address of a plan's pay button, or null while there is none: an empty link, or anything but an https address,
- * is no link. While the Founding offer is open, and covers the plan, the promotion code is pre-filled in the address.
+ * The address of a plan's pay button, or null while there is none: an empty link, anything but an https address, an
+ * address with a login or a port, or a host that is not one of the payment provider's (`pricing.payHosts`) is no link,
+ * so a mistyped or wrong address never becomes a live Subscribe button. While the Founding offer is open, and covers
+ * the plan, the promotion code is pre-filled in the address.
  * @param {string} planId @param {Period} period @param {Pricing} [pricing]
  */
 export function payUrl(planId, period, pricing = PRICING) {
@@ -57,15 +59,37 @@ export function payUrl(planId, period, pricing = PRICING) {
   } catch {
     return null;
   }
-  if (url.protocol !== 'https:') return null;
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+  if (!pricing.payHosts.includes(url.hostname)) return null;
   const plan = planById(planId, pricing);
   if (foundingApplies(plan, pricing.founding)) url.searchParams.set('prefilled_promo_code', pricing.founding.promoCode);
   return url.toString();
 }
 
-/** The address of Enterprise enquiries, or null while none is set. @param {Pricing} [pricing] */
-export function contactUrl(pricing = PRICING) {
-  const link = pricing.enterpriseContact;
+/** The "N months free" of yearly billing, derived from the months a year is billed. @param {Pricing} [pricing] */
+export function monthsFree(pricing = PRICING) {
+  return 12 - pricing.yearlyMonthsBilled;
+}
+
+/** "Pro, Team, Business and Company". @param {string[]} names */
+export function joinNames(names) {
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : (names[0] ?? '');
+}
+
+/** The names of the plans with a published price other than zero: the paid plans a customer can subscribe to. @param {Pricing} [pricing] */
+export function paidPlans(pricing = PRICING) {
+  return pricing.plans.filter((p) => p.monthly !== null && p.monthly > 0);
+}
+
+/** The description of the page for search, built from the data so a changed plan, percentage or period shows in it. @param {Pricing} [pricing] */
+export function pricingDescription(pricing = PRICING) {
+  const names = joinNames(paidPlans(pricing).map((p) => p.name));
+  const offer = pricing.founding.open ? `, and ${pricing.founding.percentOff}% off for Founding Customers` : '';
+  return `DataTug pricing: the CLI is free and open source. ${names} plans, ${monthsFree(pricing)} months free on yearly billing${offer}.`;
+}
+
+/** An https or mailto: address for a person to write to (Enterprise enquiries, refunds, plan changes), or null while none is set. @param {string} link */
+export function contactAddress(link) {
   if (!link) return null;
   try {
     const url = new URL(link);
@@ -73,4 +97,14 @@ export function contactUrl(pricing = PRICING) {
   } catch {
     return null;
   }
+}
+
+/** The address of Enterprise enquiries, or null while none is set. @param {Pricing} [pricing] */
+export function contactUrl(pricing = PRICING) {
+  return contactAddress(pricing.enterpriseContact);
+}
+
+/** The address for refunds and plan changes, or null while none is set. @param {Pricing} [pricing] */
+export function supportUrl(pricing = PRICING) {
+  return contactAddress(pricing.supportContact);
 }
