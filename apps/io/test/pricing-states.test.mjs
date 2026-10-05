@@ -1,6 +1,6 @@
 /**
- * The pricing page in the two states the real data does not have before launch: payment links set, and the Founding offer
- * closed (spec/features/website/pricing). They are rendered by the preview-only route /directions/pricing/<state>/, which a
+ * The pricing page in the states the real data does not have before launch: subscribe addresses set, the Founding offer
+ * closed, and the VAT flag on (spec/features/website/pricing). They are rendered by the preview-only route /directions/pricing/<state>/, which a
  * production build does not have, so these tests run in a PREVIEW_ROUTES=1 build (the "pricing states" CI job) and skip
  * otherwise. They are what stays true on launch day: they need no change when a real link is pasted.
  */
@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { PRICING_STATES } from '../src/data/pricing-fixtures.mjs';
-import { contactUrl, foundingCents, formatEuro, listCents, payUrl, planById, supportUrl } from '../src/lib/pricing.mjs';
+import { contactUrl, foundingCents, formatEuro, listCents, planById, subscribeUrl, supportUrl } from '../src/lib/pricing.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
@@ -26,7 +26,7 @@ const priceText = (c, kind, period) => {
   const m = c.match(new RegExp(`<strong data-price="${kind}" data-period="${period}" data-cents="(\\d+)">([^<]*)</strong>`));
   return m ? { cents: Number(m[1]), shown: m[2] } : null;
 };
-const payTags = (c) => [...c.matchAll(/<(a|button)\b[^>]*data-pay="[a-z]+"[^>]*>/g)].map((m) => ({ tag: m[0], name: m[1] }));
+const subscribeTags = (c) => [...c.matchAll(/<(a|button)\b[^>]*data-subscribe="[a-z]+"[^>]*>/g)].map((m) => ({ tag: m[0], name: m[1] }));
 const href = (tag) => {
   const m = tag.match(/\shref="([^"]*)"/);
   return m ? decode(m[1]) : null;
@@ -40,33 +40,37 @@ test('a preview page is not indexable and not in the sitemap', opts, () => {
   assert.doesNotMatch(readFileSync(join(dist, 'sitemap-0.xml'), 'utf8'), /directions/);
 });
 
-test('links set: every paid button is one link to exactly the address the data gives, with the Founding code while the offer is open', opts, () => {
+test('addresses set: every paid button is one link to exactly the address the data gives, in the same tab, with no promotion code', opts, () => {
   const html = state('linked');
   const pricing = PRICING_STATES.linked;
   assert.equal(pricing.founding.open, true);
   for (const id of PAID) {
-    const tags = payTags(card(html, id));
+    const tags = subscribeTags(card(html, id));
     assert.equal(tags.length, 2, `${id}: one button per period`);
     for (const period of PERIODS) {
       const [tag] = tags.filter((t) => t.tag.includes(`data-period="${period}"`));
       assert.equal(tag.name, 'a', `${id} ${period} is a link`);
-      assert.match(tag.tag, /data-pay="available"/);
-      const url = payUrl(id, period, pricing);
-      assert.ok(url?.endsWith('?prefilled_promo_code=FOUNDING50'), `${id} ${period}: the code is pre-filled`);
+      assert.match(tag.tag, /data-subscribe="available"/);
+      const url = subscribeUrl(id, period, pricing);
+      assert.equal(url, `/subscribe/?plan=${id}&period=${period}`, `${id} ${period}: a path on this site`);
       assert.equal(href(tag.tag), url);
+      assert.doesNotMatch(tag.tag, /target=/);
     }
   }
-  assert.doesNotMatch(html, /data-pay="unavailable"|Available at launch/, 'no disabled button is left');
+  assert.doesNotMatch(html, /data-subscribe="unavailable"|Available at launch/, 'no disabled button is left');
+  assert.doesNotMatch(html, /promo_code|payment[-_ ]?link/i);
   assert.equal(href(card(html, 'enterprise').match(/<a\b[^>]*data-contact[^>]*>/)[0]), contactUrl(pricing));
   assert.match(html, new RegExp(`<a href="${supportUrl(pricing)}">support@example.test</a>`), 'a way to ask for a refund is on the page');
+  assert.match(text(html), /Tell us what your organisation needs and we will say what we can do\./);
+  assert.match(text(html), /How do I ask for a refund or a plan change\? Write to support@example\.test ?\./);
 });
 
-test('Founding closed: no Founding block, price, label or code; the list price is the only price; the links carry no code; the rest of the cards is unchanged', opts, () => {
+test('Founding closed: no Founding block, price or label; the list price is the only price; the rest of the cards is unchanged', opts, () => {
   const html = state('closed');
   const pricing = PRICING_STATES.closed;
   assert.equal(pricing.founding.open, false);
-  assert.doesNotMatch(html, /data-founding|data-price="founding"|id="founding"|prefilled_promo_code|FOUNDING50/);
-  assert.doesNotMatch(text(html), /Founding Customer:|first 50 paying accounts|first 50 accounts/);
+  assert.doesNotMatch(html, /data-founding|data-price="founding"|id="founding"/);
+  assert.doesNotMatch(text(html), /Founding Customer:|First 50 accounts|first 50 accounts/i);
   const linked = state('linked');
   for (const id of PAID) {
     const c = card(html, id);
@@ -74,13 +78,27 @@ test('Founding closed: no Founding block, price, label or code; the list price i
       const cents = listCents(planById(id), period);
       assert.deepEqual(priceText(c, 'list', period), { cents, shown: formatEuro(cents) }, `${id} ${period}: the list price, exactly`);
       assert.equal(priceText(c, 'founding', period), null);
-      const [tag] = payTags(c).filter((t) => t.tag.includes(`data-period="${period}"`));
-      assert.equal(href(tag.tag), payUrl(id, period, pricing));
-      assert.ok(!href(tag.tag).includes('promo'));
+      const [tag] = subscribeTags(c).filter((t) => t.tag.includes(`data-period="${period}"`));
+      assert.equal(href(tag.tag), subscribeUrl(id, period, pricing));
     }
-    // the card, less the Founding lines and the promotion code, is the card of the open state
-    const strip = (x) => x.replace(/<p class="price-founding"[\s\S]*?<\/p>/g, '').replace(/\?prefilled_promo_code=FOUNDING50/g, '');
-    assert.equal(strip(card(linked, id)), c, `${id}: the closed card differs from the open one only by the Founding lines and the code`);
+    // the card, less the Founding lines, is the card of the open state
+    const strip = (x) => x.replace(/<p class="price-founding"[\s\S]*?<\/p>/g, '');
+    assert.equal(strip(card(linked, id)), c, `${id}: the closed card differs from the open one only by the Founding lines`);
   }
   assert.equal(foundingCents(planById('pro'), 'monthly', pricing), null);
+});
+
+test('VAT on: the page says "Prices include VAT." in its questions and says it nowhere else; off (the real data), the page says nothing about VAT', opts, () => {
+  const html = state('vat');
+  assert.equal(PRICING_STATES.vat.vatIncluded, true);
+  const t = text(html);
+  assert.match(t, /What about VAT\? Prices include VAT\./);
+  assert.equal((t.match(/VAT/g) ?? []).length, 2, 'the question and its one sentence');
+  // the other states, built from the real data, say nothing about VAT while the flag is off
+  assert.equal(PRICING_STATES.linked.vatIncluded, false);
+  assert.doesNotMatch(text(state('linked')), /VAT/);
+  // the flag changes the questions and nothing else
+  const strip = (x) => x.replace(/<div class="faq-item"><h3>What about VAT\?<\/h3><p>Prices include VAT\.<\/p><\/div>/, '');
+  assert.equal(strip(html).replace(/<title>[\s\S]*?<\/title>/, '').length > 0, true);
+  assert.doesNotMatch(strip(html), /VAT/);
 });

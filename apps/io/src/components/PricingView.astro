@@ -1,17 +1,17 @@
 ---
 // The body of /pricing: the plans, the Founding Customer offer, what works today and what is coming. It takes the pricing
 // data as a prop so the page renders the real data (src/data/pricing.mjs) and a preview-only route renders fixtures with
-// payment links set and the Founding offer closed, the two states the real data does not have before launch.
+// subscribe addresses set, the Founding offer closed and the VAT flag on, the states the real data does not have before launch.
 // Feature: spec/features/website/pricing. The public wording is approved by the founder before it is merged (a merge publishes the site).
 import PageHeader from './PageHeader.astro';
 import Section from './Section.astro';
-import { contactUrl, foundingApplies, foundingCents, formatEuro, joinNames, listCents, monthsFree, payUrl, supportUrl } from '../lib/pricing.mjs';
+import { contactUrl, foundingApplies, foundingCents, formatEuro, joinNames, listCents, monthsFree, paidPlans, subscribeUrl, supportUrl } from '../lib/pricing.mjs';
 
 interface Props {
   pricing: import('../data/pricing.mjs').Pricing;
 }
 const { pricing } = Astro.props;
-const { founding, plans, limits } = pricing;
+const { founding, plans, limits, aiNotes } = pricing;
 
 const periods = [
   { id: 'monthly', per: 'a month', button: 'monthly' },
@@ -22,13 +22,17 @@ const support = supportUrl(pricing);
 const percent = `${founding.percentOff}%`;
 const free = `${monthsFree(pricing)} months free`;
 const coveredList = joinNames(plans.filter((p) => foundingApplies(p, founding)).map((p) => p.name));
+// The plans a percentage off follows a customer between: named from the data, so Free (a published price of zero) is not among them.
+const paidList = joinNames(paidPlans(pricing).map((p) => p.name), 'or');
+// The AI allowances, from the data: Pro's is for the owner alone, the team plans share theirs, Free's is per person.
+const ai = (id: string) => (plans.find((p) => p.id === id)?.aiQuestions ?? 0).toLocaleString('en-US');
 
-// The one rule about limits, used twice. The limits on the page are checked by the product later; the AI allowance has no size yet.
-const limitsRule = 'The limits on this page are the limits you subscribe under; the product will start checking them. If we later add a limit that is not on this page, or lower one, it applies to new customers only. The size of the AI allowance is not set yet: we will publish it before it applies to anyone.';
+// The one rule about limits, used twice. The limits on the page are checked by the product later. A paying customer keeps what they bought; a free allowance is not bought, so it may change, with notice.
+const limitsRule = 'The limits on this page are the limits you subscribe under; the product will start checking them. If we later add a limit that is not on this page, or lower one, it applies to new paying customers only: what you bought, you keep. A free allowance is not something you buy: it may change, and we say so before it does.';
 
 const who = [
   { term: 'Owner', on: 'Pro', text: 'The person who pays. Their projects are theirs.' },
-  { term: 'Invited person', on: 'Pro', text: `Will work in one of the owner’s projects, up to ${limits.proOthers} other people in each project. A free account everywhere else, with their own AI key or, once it is built, the free AI allowance.` },
+  { term: 'Invited person', on: 'Pro', text: `Will work in one of the owner’s projects, up to ${limits.proOthers} other people in each private project. A free account everywhere else, with their own AI key or, once it is built, the free AI allowance.` },
   { term: 'Contributor', on: 'Team and above', text: 'Creates and edits queries, connects sources, uses AI and owns projects. Counts against the plan’s limit.' },
   { term: 'Viewer', on: 'Team and above', text: 'Will open shared projects, boards and results, and run saved queries with parameters. Does not edit and has no AI allowance. Free, and not counted.' },
   { term: 'Admin', on: 'Team and above', text: 'A contributor who will also manage people and billing.' },
@@ -37,7 +41,7 @@ const who = [
 const questions = [
   {
     q: 'What does “forever” mean?',
-    a: `A percentage off, such as the Founding ${percent}, applies to the list price of your plan on the day of each charge, for as long as your account stays on one of the plans with a published price on this page. It follows you when you change plan or billing period. It ends when the subscription ends (come back within ${pricing.returnDays} days and it returns). If we rename or replace a plan, your percentage moves to the plan that replaces it. If we ever withdraw the hosted product, we give notice, and the percentage ends with the product.`,
+    a: `A percentage off, such as the Founding ${percent}, applies to the list price of your plan on the day of each charge, for as long as your account stays on ${paidList}. It follows you when you change plan or billing period. It ends when the subscription ends (come back within ${pricing.returnDays} days and ask us, and it returns). If we rename or replace a plan, your percentage moves to the plan that replaces it. If we ever withdraw the hosted product, we give notice, and the percentage ends with the product.`,
   },
   {
     q: 'What happens if the price changes?',
@@ -45,21 +49,19 @@ const questions = [
   },
   {
     q: 'Can I change plan?',
-    a: `Yes. An upgrade takes effect at once, charged for the days that remain. A downgrade takes effect at the end of the period you have paid for. Switching from monthly to yearly takes effect at once, with the unused part of the month credited. Switching from yearly to monthly takes effect at the end of the paid year.${founding.open ? ' Your Founding percentage follows you to any plan it covers and to either period.' : ''}`,
+    a: `Yes. At launch we make a change of plan for you: you ask, and say which plan and period you want. A move to a higher plan takes effect at once, charged for the days that remain. A move to a lower plan, or from yearly to monthly, takes effect at the end of the period you have paid for. Changing it yourself in the product is coming.${founding.open ? ' Your Founding percentage follows you to any plan it covers and to either period.' : ''}`,
   },
   {
     q: 'Is there a money-back guarantee?',
     a: `Yes. Ask within ${pricing.guaranteeDays} days of your first payment and we refund what you have paid, on every plan and both billing periods. Part of what the paid plans include is still being built, so while sharing with other people is not available in your plan the guarantee stays open: it ends ${pricing.guaranteeDays} days after the day sharing is available. A refund ends the subscription.`,
   },
   {
-    q: 'What about VAT?',
-    a: 'Prices are in euros and include any VAT that applies. DataTug is sold by Petamatic Limited, Ireland.',
-  },
-  {
     q: 'Who counts as a contributor?',
     a: 'A person who creates or edits queries, connects sources, uses AI or owns a project. People who only open shared projects and run saved queries will be viewers, and viewers are free.',
   },
 ];
+// VAT: one sentence, behind one flag in the data (off until the founder confirms it).
+if (pricing.vatIncluded) questions.splice(4, 0, { q: 'What about VAT?', a: 'Prices include VAT.' });
 ---
 <PageHeader eyebrow="Pricing" title="Free to start. Paid plans for working together." lede="The DataTug CLI is free and open source, and it stays that way. The paid plans are for sharing your work with other people in the hosted app." />
 
@@ -69,8 +71,8 @@ const questions = [
   {founding.open && (
     <div class="founding" id="founding" data-founding>
       <h2>Founding Customer: {percent} off, for as long as you stay.</h2>
-      <p>The first {founding.places} paying accounts get {percent} off the list price of their plan, on monthly or yearly billing, for as long as they stay subscribed. It is a percentage of the list price on the day of each charge. It covers {coveredList}. Each Founding Customer is one account, not one person.</p>
-      <p>Founding Customers get the first invitations to give.</p>
+      <p><strong>First {founding.places} accounts get {percent} off.</strong> It is a percentage of the list price of the plan on the day of each charge, on monthly or yearly billing, for as long as the account stays subscribed. It covers {coveredList}. Each Founding Customer is one account, not one person.</p>
+      <p>Founding Customers will get the first invitations to give.</p>
     </div>
   )}
 </Section>
@@ -137,18 +139,18 @@ const questions = [
                   <a class="btn btn-primary" href={enterpriseContact} data-contact>Contact us</a>
                 </>
               ) : (
-                <button type="button" class="btn btn-soon" data-pay="unavailable" disabled>Contact: available at launch</button>
+                <button type="button" class="btn btn-soon" data-subscribe="unavailable" disabled>Contact: available at launch</button>
               )}
             </div>
           ) : (
             periods.map((period) => {
-              const url = payUrl(plan.id, period.id, pricing);
+              const url = subscribeUrl(plan.id, period.id, pricing);
               return (
                 <div class="plan-cta" data-period={period.id}>
                   {url ? (
-                    <a class="btn btn-primary" href={url} data-pay="available" data-plan={plan.id} data-period={period.id} rel="noopener">Subscribe {period.button}<span class="sr-only"> to {plan.name}</span></a>
+                    <a class="btn btn-primary" href={url} data-subscribe="available" data-plan={plan.id} data-period={period.id} >Subscribe {period.button}<span class="sr-only"> to {plan.name}</span></a>
                   ) : (
-                    <button type="button" class="btn btn-soon" data-pay="unavailable" data-plan={plan.id} data-period={period.id} disabled aria-label={`${plan.name}, ${period.button}: available at launch`}>Available at launch</button>
+                    <button type="button" class="btn btn-soon" data-subscribe="unavailable" data-plan={plan.id} data-period={period.id} disabled aria-label={`${plan.name}, ${period.button}: available at launch`}>Available at launch</button>
                   )}
                 </div>
               );
@@ -176,7 +178,10 @@ const questions = [
 </Section>
 
 <Section band title="AI" id="ai">
-  <p class="lede">Every paid plan will include a monthly allowance of AI questions. It is not built yet. Today AI works with your own key, in the CLI and in the web app; that use is outside every allowance and has no limit from us.</p>
+  <p class="lede">Every paid plan will include a monthly allowance of AI questions: Pro {ai('pro')} for you, and Team {ai('team')}, Business {ai('business')} and Company {ai('company')} shared by the team. Free will have {ai('free')}. It is not built yet. Today AI works with your own key, in the CLI and in the web app; that use is outside every allowance and has no limit from us.</p>
+  <ul class="plain-list" data-ai-notes>
+    {aiNotes.map((note) => <li>{note}</li>)}
+  </ul>
 </Section>
 
 <Section title="Who counts">
@@ -192,7 +197,7 @@ const questions = [
 </Section>
 
 <Section band title="Invitations" id="invitations">
-  <p class="lede">Invitations are coming: customers will be able to invite people to DataTug, and an invitation gives the person invited 10% to 50% off, forever. Founding Customers get the first invitations to give.</p>
+  <p class="lede">Invitations are coming: customers will be able to invite people to DataTug, and an invitation gives the person invited 10% to 50% off, forever. Founding Customers will get the first invitations to give.</p>
 </Section>
 
 <Section title="Questions">

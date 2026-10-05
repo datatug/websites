@@ -4,8 +4,10 @@
  * by `pnpm build` first; in CI the build always runs before the tests, so a missing dist/ fails there and skips here).
  * The states the real data does not have before launch (links set, Founding closed) are in pricing-states.test.mjs.
  *
- * The page tests FOLLOW THE DATA: a button is checked against what payUrl() says for it, so pasting a payment link into
- * src/data/pricing.mjs needs no test change. Only the one tripwire test below fails on launch day, on purpose, and is deleted then.
+ * The page tests FOLLOW THE DATA: a button is checked against what subscribeUrl() says for it, the Founding offer against
+ * `PRICING.founding.open`, and VAT against `PRICING.vatIncluded`, so setting a subscribe address, closing the offer on the
+ * day the 50th place is taken, or turning VAT on needs no test change. Only the one tripwire test below fails on launch
+ * day, on purpose, and is deleted then.
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -13,7 +15,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { PRICING } from '../src/data/pricing.mjs';
-import { contactUrl, foundingCents, formatEuro, joinNames, listCents, monthsFree, payUrl, planById, pricingDescription, supportUrl } from '../src/lib/pricing.mjs';
+import { contactUrl, foundingCents, formatEuro, joinNames, listCents, monthsFree, planById, pricingDescription, subscribeUrl, supportUrl } from '../src/lib/pricing.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pagePath = join(root, 'dist', 'pricing', 'index.html');
@@ -21,6 +23,8 @@ const built = existsSync(join(root, 'dist', 'index.html'));
 if (!built && process.env.CI) throw new Error('dist/ is missing: build the site before running the tests');
 const opts = { skip: built ? false : 'dist/ not built (run `pnpm build`)' };
 const page = () => readFileSync(pagePath, 'utf8');
+/** The page's own content, without the layout's header and footer (which link to the other sites and carry the year). */
+const main = (html) => html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? assert.fail('no <main>');
 /** One plan's card (cards do not nest). */
 const card = (html, id) => html.match(new RegExp(`<article class="plan[^"]*" data-plan="${id}"[\\s\\S]*?</article>`))?.[0] ?? assert.fail(`no card for ${id}`);
 const decode = (s) => s.replace(/&amp;|&#38;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;|&#34;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
@@ -36,8 +40,10 @@ const priceText = (c, kind, period) => {
   const m = c.match(new RegExp(`<strong data-price="${kind}" data-period="${period}" data-cents="(\\d+)">([^<]*)</strong>`));
   return m ? { cents: Number(m[1]), shown: m[2] } : null;
 };
-/** Every pay button or link of a card: [tag, tagName]. */
-const payTags = (c) => [...c.matchAll(/<(a|button)\b[^>]*data-pay="[a-z]+"[^>]*>/g)].map((m) => ({ tag: m[0], name: m[1] }));
+/** Every Subscribe button or link of a card: [tag, tagName]. */
+const subscribeTags = (c) => [...c.matchAll(/<(a|button)\b[^>]*data-subscribe="[a-z]+"[^>]*>/g)].map((m) => ({ tag: m[0], name: m[1] }));
+/** The real data with the Founding offer open, whatever `PRICING.founding.open` says: for the arithmetic of the offer, which does not depend on whether it is open today. */
+const OPEN = { ...PRICING, founding: { ...PRICING.founding, open: true } };
 const href = (tag) => {
   const m = tag.match(/\shref="([^"]*)"/);
   return m ? decode(m[1]) : null;
@@ -65,16 +71,18 @@ test('the Founding price is the list price less the percentage, computed from th
   const expected = { pro: [950, 9500], team: [4950, 49500], business: [9950, 99500], company: [19950, 199500] };
   for (const id of PAID) {
     const p = planById(id);
-    assert.equal(foundingCents(p, 'monthly'), expected[id][0], `${id} monthly`);
-    assert.equal(foundingCents(p, 'yearly'), expected[id][1], `${id} yearly`);
+    assert.equal(foundingCents(p, 'monthly', OPEN), expected[id][0], `${id} monthly`);
+    assert.equal(foundingCents(p, 'yearly', OPEN), expected[id][1], `${id} yearly`);
+    // the real data follows its own switch: a Founding price while the offer is open, none once it is closed
+    assert.equal(foundingCents(p, 'monthly'), PRICING.founding.open ? expected[id][0] : null, `${id} monthly follows founding.open`);
   }
-  for (const id of ['free', 'enterprise']) assert.equal(foundingCents(planById(id), 'monthly'), null, `${id} has no Founding price`);
+  for (const id of ['free', 'enterprise']) assert.equal(foundingCents(planById(id), 'monthly', OPEN), null, `${id} has no Founding price`);
   // it follows the setting: another percentage, and the single switch that turns the offer off
   const pro = planById('pro');
-  assert.equal(foundingCents(pro, 'monthly', { ...PRICING, founding: { ...PRICING.founding, percentOff: 30 } }), 1330);
+  assert.equal(foundingCents(pro, 'monthly', { ...PRICING, founding: { ...PRICING.founding, open: true, percentOff: 30 } }), 1330);
   assert.equal(foundingCents(pro, 'monthly', { ...PRICING, founding: { ...PRICING.founding, open: false } }), null);
   // it follows the data it is given, not the real data: nine months billed makes the yearly list price 171 and the Founding line 85.50
-  const nine = { ...PRICING, yearlyMonthsBilled: 9 };
+  const nine = { ...OPEN, yearlyMonthsBilled: 9 };
   assert.equal(listCents(pro, 'yearly', nine), 17100);
   assert.equal(foundingCents(pro, 'yearly', nine), 8550);
   assert.equal(foundingCents(pro, 'monthly', nine), 950, 'a monthly price does not depend on the months billed');
@@ -88,34 +96,33 @@ test('prices are written for people: whole euros without cents, the rest with tw
   assert.equal(formatEuro(0), '€0');
 });
 
-test('a pay link is used only when it is an https address on the payment provider\'s host: the Founding code travels in it while the offer is open', () => {
-  assert.deepEqual(PRICING.payHosts, ['buy.stripe.com']);
-  const links = {
-    pro: { monthly: 'https://buy.stripe.com/test_abc', yearly: 'http://buy.stripe.com/x' },
-    team: { monthly: 'https://example.com/pay', yearly: 'https://buy.stripe.com.evil.example/x' },
-    business: { monthly: 'https://user:pass@buy.stripe.com/x', yearly: 'https://buy.stripe.com:8443/x' },
-    company: { monthly: 'not an address', yearly: undefined },
+test('a subscribe address is used only when it is a path on this site or an https address on this site or datatug.app', () => {
+  assert.deepEqual(PRICING.subscribeHosts, ['datatug.io', 'datatug.app']);
+  assert.equal(PRICING.siteOrigin, 'https://datatug.io');
+  const addresses = {
+    pro: { monthly: '/subscribe/?plan=pro&period=monthly', yearly: 'https://datatug.app/subscribe/?plan=pro' },
+    team: { monthly: 'https://datatug.io/subscribe/#team', yearly: 'http://datatug.io/subscribe/' },
+    business: { monthly: 'https://example.com/pay', yearly: 'https://datatug.io.evil.example/x' },
+    company: { monthly: 'https://user:pass@datatug.io/x', yearly: 'https://datatug.io:8443/x' },
   };
-  const withLinks = { ...PRICING, payLinks: links };
-  // the Founding promotion code travels in the link while the offer is open, for the plans it covers
-  assert.equal(payUrl('pro', 'monthly', withLinks), 'https://buy.stripe.com/test_abc?prefilled_promo_code=FOUNDING50');
-  assert.equal(payUrl('pro', 'monthly', { ...withLinks, founding: { ...PRICING.founding, open: false } }), 'https://buy.stripe.com/test_abc');
-  assert.equal(payUrl('pro', 'yearly', withLinks), null, 'http is refused');
-  assert.equal(payUrl('team', 'monthly', withLinks), null, 'another host is refused');
-  assert.equal(payUrl('team', 'yearly', withLinks), null, 'a look-alike host is refused');
-  assert.equal(payUrl('business', 'monthly', withLinks), null, 'an address with a login is refused');
-  assert.equal(payUrl('business', 'yearly', withLinks), null, 'an address with a port is refused');
-  assert.equal(payUrl('company', 'monthly', withLinks), null, 'not an address is refused');
-  assert.equal(payUrl('company', 'yearly', withLinks), null);
-  // a named custom checkout domain is allowed once it is in the list
-  assert.equal(payUrl('team', 'monthly', { ...withLinks, payHosts: ['example.com'] }), 'https://example.com/pay?prefilled_promo_code=FOUNDING50');
-  // a link that already carries the code loses it once the offer is closed or does not cover the plan: one switch removes the code
-  const coded = { ...PRICING, payLinks: { pro: { monthly: 'https://buy.stripe.com/x?prefilled_promo_code=FOUNDING50&a=1' }, free: { monthly: 'https://buy.stripe.com/y?prefilled_promo_code=FOUNDING50' } } };
-  assert.equal(payUrl('pro', 'monthly', coded), 'https://buy.stripe.com/x?a=1&prefilled_promo_code=FOUNDING50', 'one code, not two');
-  assert.equal(payUrl('pro', 'monthly', { ...coded, founding: { ...PRICING.founding, open: false } }), 'https://buy.stripe.com/x?a=1');
-  assert.equal(payUrl('free', 'monthly', coded), 'https://buy.stripe.com/y', 'a plan the offer does not cover carries no code');
-  // an existing query is kept
-  assert.equal(payUrl('pro', 'monthly', { ...withLinks, payLinks: { pro: { monthly: 'https://buy.stripe.com/x?locked_prefilled_email=a%40b.c' } } }), 'https://buy.stripe.com/x?locked_prefilled_email=a%40b.c&prefilled_promo_code=FOUNDING50');
+  const set = { ...PRICING, subscribeAddresses: addresses };
+  assert.equal(subscribeUrl('pro', 'monthly', set), '/subscribe/?plan=pro&period=monthly', 'a path on this site is kept as a path');
+  assert.equal(subscribeUrl('pro', 'yearly', set), 'https://datatug.app/subscribe/?plan=pro', 'datatug.app is allowed');
+  assert.equal(subscribeUrl('team', 'monthly', set), 'https://datatug.io/subscribe/#team', 'this site is allowed');
+  assert.equal(subscribeUrl('team', 'yearly', set), null, 'http is refused');
+  assert.equal(subscribeUrl('business', 'monthly', set), null, 'another host is refused');
+  assert.equal(subscribeUrl('business', 'yearly', set), null, 'a look-alike host is refused');
+  assert.equal(subscribeUrl('company', 'monthly', set), null, 'an address with a login is refused');
+  assert.equal(subscribeUrl('company', 'yearly', set), null, 'an address with a port is refused');
+  // a path that leaves this site is no path on it
+  const odd = (address) => subscribeUrl('pro', 'monthly', { ...PRICING, subscribeAddresses: { pro: { monthly: address } } });
+  for (const address of ['//evil.example/x', '/\\evil.example/x', '/\t/evil.example/x', 'javascript:alert(1)', 'not an address', 'subscribe/', '', undefined]) assert.equal(odd(address), null, String(address));
+  // an unknown plan has no address; the data holds none for a plan it does not list
+  assert.equal(subscribeUrl('enterprise', 'monthly', set), null);
+  // a named host is allowed once it is in the list
+  assert.equal(subscribeUrl('business', 'monthly', { ...set, subscribeHosts: ['example.com'] }), 'https://example.com/pay');
+  // the addresses never carry a promotion code: a Founding place is taken by the payment form, bound to the buyer's account
+  assert.equal(subscribeUrl('pro', 'monthly', { ...set, subscribeAddresses: { pro: { monthly: '/subscribe/?plan=pro' } } }), '/subscribe/?plan=pro');
 });
 
 test('a contact address is an https or mailto: address, or none', () => {
@@ -135,17 +142,19 @@ test('the words on the page that come from the data are derived: months free, pl
   assert.equal(joinNames(['Pro', 'Team', 'Business', 'Company']), 'Pro, Team, Business and Company');
   assert.equal(joinNames(['Pro']), 'Pro');
   assert.equal(joinNames([]), '');
-  assert.match(pricingDescription(), /Pro, Team, Business and Company plans, 2 months free on yearly billing, and 50% off for Founding Customers\./);
+  assert.match(pricingDescription(OPEN), /Pro, Team, Business and Company plans, 2 months free on yearly billing, and 50% off for Founding Customers\./);
   assert.doesNotMatch(pricingDescription({ ...PRICING, founding: { ...PRICING.founding, open: false } }), /Founding/);
+  assert.equal(joinNames(['Pro', 'Team', 'Business', 'Company'], 'or'), 'Pro, Team, Business or Company');
   assert.match(pricingDescription({ ...PRICING, yearlyMonthsBilled: 9 }), /3 months free/);
 });
 
-// TRIPWIRE: delete this test on launch day, in the same change that pastes the first payment link (see the checklist above
-// `payLinks` in src/data/pricing.mjs). It is the only test that pins the empty state; every other test follows the data.
-test('TRIPWIRE (delete on launch day): no payment link, Enterprise contact or support address is set in the repository yet', () => {
-  for (const id of PAID) for (const period of PERIODS) assert.equal(payUrl(id, period), null, `${id} ${period}`);
+// TRIPWIRE: delete this test on launch day, in the same change that sets the first subscribe address (see the checklist above
+// `subscribeAddresses` in src/data/pricing.mjs). It is the only test that pins the empty state; every other test follows the data.
+test('TRIPWIRE (delete on launch day): no subscribe address, Enterprise contact or support address is set in the repository yet, and VAT is off', () => {
+  for (const id of PAID) for (const period of PERIODS) assert.equal(subscribeUrl(id, period), null, `${id} ${period}`);
   assert.equal(PRICING.enterpriseContact, '');
   assert.equal(PRICING.supportContact, '');
+  assert.equal(PRICING.vatIncluded, false, 'the founder has not said "decided" on VAT-inclusive prices');
 });
 
 /** Every file that makes up the page's text and data, as [relative path, contents]. */
@@ -162,10 +171,11 @@ test('the pricing data, arithmetic and page hold no key, secret or account id', 
   for (const [file, raw] of sources) assert.doesNotMatch(raw, /\b(?:sk|pk|rk)_(?:live|test)_|whsec_|\bacct_[A-Za-z0-9]/, file);
 });
 
-test('the launch checklist above the payment links carries the founder\'s money-message requirement in full, and VAT as his working decision', () => {
+test('the launch checklist above the subscribe addresses carries the founder\'s money-message requirement in full, and VAT as his working decision', () => {
   const src = readFileSync(join(root, 'src', 'data', 'pricing.mjs'), 'utf8').replace(/\n\s*\/\/\s*/g, ' ');
-  assert.match(src, /a SneatBot message for every subscription, cancellation, refund and failed payment, and for any other meaningful money event \(a change of plan or period, a dispute, a yearly renewal\), each naming the customer's number for DataTug and their Founding place \(n of 50\)/);
-  assert.match(src, /the founder has confirmed that published prices include VAT/);
+  assert.match(src, /a SneatBot message for every subscription, cancellation, refund and failed payment and its recovery, and for any other meaningful money event \(a change of plan or period, a dispute, a yearly renewal\), each naming the customer's number for DataTug and their Founding place \(n of 50\)/);
+  assert.match(src, /the founder has confirmed that published prices include VAT, so `vatIncluded` above is true/);
+  assert.match(src, /the Subscribe page exists and has been walked end to end/);
   assert.match(src, /Count places in the programme's own record/);
   assert.doesNotMatch(src, /fixed for good/);
 });
@@ -183,16 +193,28 @@ test('no plan lists an AI allowance as working today: it is built nowhere, so it
   }
 });
 
-test('no paid plan promises an AI allowance per contributor: the size of a team allowance and how it is shared are not set', () => {
+test('the AI numbers are the lead\'s proposal: Free 50, Pro 500 for the owner, Team 3,000, Business 6,000 and Company 12,000 shared by the team; none is promised per contributor', () => {
+  assert.deepEqual(PRICING.plans.map((p) => p.aiQuestions), [50, 500, 3000, 6000, 12000, null]);
   for (const p of PRICING.plans) {
-    assert.doesNotMatch(`${p.ai} | ${p.people} | ${p.coming.join(' | ')}`, /allowance for each|each contributor[^|]*allowance|allowance[^|]*each contributor|per contributor/i, `${p.id} promises an allowance per contributor`);
+    assert.doesNotMatch(`${p.ai} | ${p.people} | ${p.coming.join(' | ')}`, /allowance for each|each contributor[^|]*(?:allowance|AI questions)|(?:allowance|AI questions)[^|]*each contributor|per contributor|per person/i, `${p.id} promises an allowance per contributor`);
   }
-  for (const id of ['team', 'business', 'company']) {
+  assert.equal(planById('free').ai, 'Your own key today. Coming: 50 AI questions a month.');
+  assert.equal(planById('pro').ai, 'Your own key today. Coming: 500 AI questions a month for you; the people you invite use the free allowance or their own key.');
+  for (const [id, n] of [['team', '3,000'], ['business', '6,000'], ['company', '12,000']]) {
     const p = planById(id);
-    assert.equal(p.ai, 'Your own key today. Coming: an AI allowance for the team. Its size, and how it is shared between contributors, is not set yet.', `${id} AI line`);
-    assert.ok(p.coming.includes('An AI allowance for the team'), `${id} lists the team allowance as coming`);
+    assert.equal(p.ai, `Your own key today. Coming: ${n} AI questions a month, shared by the team.`, `${id} AI line`);
+    assert.ok(p.coming.includes(`${n} AI questions a month, shared by the team`), `${id} lists the team allowance as coming`);
     assert.ok(p.coming.includes('Each contributor with their own projects'), `${id} lists own projects as coming`);
   }
+});
+
+test('the AI notes: one fast model at launch, every question counts one, your own key is never counted, a fair-use cost limit, and no model or provider is named', () => {
+  assert.deepEqual(PRICING.aiNotes, [
+    'At launch, included AI runs on one fast model, and every question counts as one.',
+    'Your own AI key is never counted.',
+    'Included AI is under a fair-use cost limit.',
+  ]);
+  assert.doesNotMatch(JSON.stringify(PRICING), /openai|anthropic|claude|gpt|deepseek|gemini|llama|mistral|jev/i, 'no model or provider is named');
 });
 
 test('Free is promised only what the founder said (private projects up to 3 people); Pro lists what it adds to Free; one hosted-app line is shared', () => {
@@ -201,10 +223,10 @@ test('Free is promised only what the founder said (private projects up to 3 peop
   assert.ok(free.coming.includes('Private projects shared with up to 3 people'));
   assert.doesNotMatch(free.coming.join(' | '), /cloud/i, 'cloud storage is not promised to Free');
   assert.doesNotMatch(pro.coming.join(' | '), /cloud projects/i, 'cloud projects with saved queries is an open question for the founder, not a Pro line');
-  assert.ok(pro.coming.some((c) => /up to 4 other people \(Free: up to 2 others\)/.test(c)));
-  assert.ok(pro.coming.some((c) => /The full AI allowance \(Free: a small one\)/.test(c)));
+  assert.ok(pro.coming.some((c) => /Sharing a private project with up to 4 other people \(Free: up to 2 others\)/.test(c)));
+  assert.ok(pro.coming.some((c) => /500 AI questions a month for you \(Free: 50\)/.test(c)));
   for (const p of PRICING.plans) assert.ok(p.works.includes('The hosted web app at datatug.app'), `${p.id} lists the hosted app`);
-  assert.match(pro.people, /They can be different people in each project\./);
+  assert.match(pro.people, /^You, plus up to 4 other people in each private project\. They can be different people in each project\./, 'Pro is not stricter than Free for a public project');
   assert.equal(PRICING.limits.freePeople, 3);
   assert.equal(PRICING.limits.proOthers, 4);
 });
@@ -224,78 +246,110 @@ test('/pricing: every plan is on the page with its monthly and yearly list price
   assert.equal(text(html).includes('2 months free'), true);
 });
 
-test('/pricing: the list price is the main figure; the Founding price has its own visible, labelled line beside it, for each covered plan and period', opts, () => {
+test('/pricing: the list price is the main figure; while the offer is open the Founding price has its own visible, labelled line beside it, for each covered plan and period; once it is closed there is none', opts, () => {
   const html = page();
+  const open = PRICING.founding.open;
   for (const id of PAID) {
     const c = card(html, id);
     for (const period of PERIODS) {
       const cents = foundingCents(planById(id), period);
-      assert.deepEqual(priceText(c, 'founding', period), { cents, shown: formatEuro(cents) }, `${id} ${period} Founding price, exactly`);
-      assert.match(c, new RegExp(`<p class="price-founding" data-founding-line>Founding Customers \\(first 50 accounts\\): <strong data-price="founding" data-period="${period}"`), `${id} ${period} Founding line is labelled in the visible text`);
-      // the list price comes first and is the main figure: it is not struck through and is not in a screen-reader-only span
-      assert.ok(c.indexOf('data-price="list"') < c.indexOf('data-price="founding"'), `${id}: list price before the Founding line`);
+      if (open) {
+        assert.deepEqual(priceText(c, 'founding', period), { cents, shown: formatEuro(cents) }, `${id} ${period} Founding price, exactly`);
+        assert.match(c, new RegExp(`<p class="price-founding" data-founding-line>Founding Customers \\(first ${PRICING.founding.places} accounts\\): <strong data-price="founding" data-period="${period}"`), `${id} ${period} Founding line is labelled in the visible text`);
+        // the list price comes first and is the main figure: it is not struck through and is not in a screen-reader-only span
+        assert.ok(c.indexOf('data-price="list"') < c.indexOf('data-price="founding"'), `${id}: list price before the Founding line`);
+      } else {
+        assert.equal(priceText(c, 'founding', period), null, `${id} ${period}: no Founding price once the offer is closed`);
+      }
     }
     assert.doesNotMatch(c, /<s[ >]|sr-only">(?:Founding|List) price/, `${id}: no strike-through, no hidden price label`);
   }
   for (const id of ['free', 'enterprise']) assert.doesNotMatch(card(html, id), /data-price="founding"/, `${id} has no Founding price`);
-  assert.equal((html.match(/data-price="founding"/g) ?? []).length, PAID.length * 2, 'only the four paid plans have a Founding price, in two periods each');
+  assert.equal((html.match(/data-price="founding"/g) ?? []).length, open ? PAID.length * 2 : 0, 'only the four paid plans have a Founding price, in two periods each, while the offer is open');
   const t = text(html);
-  assert.match(t, /Founding Customer: 50% off, for as long as you stay/);
-  assert.match(t, /first 50 paying accounts/i);
-  assert.match(t, /Founding Customers get the first invitations to give/);
+  if (open) {
+    assert.match(t, /Founding Customer: 50% off, for as long as you stay/);
+    assert.match(t, /First 50 accounts get 50% off\./, 'the founder\'s words');
+    assert.doesNotMatch(t, /paying accounts/);
+    assert.match(t, /Each Founding Customer is one account, not one person\./);
+    assert.match(t, /Founding Customers will get the first invitations to give/);
+  } else {
+    assert.doesNotMatch(t, /Founding Customer:|First 50 accounts|first 50 accounts/);
+  }
+  // no number of places left on the page, and no sentence about one: the count needs the server
+  assert.doesNotMatch(t, /places? left|\d+ of 50|left of 50/i);
+  assert.doesNotMatch(text(main(html)), /\b20(?:2[5-9]|3\d)\b/, 'no closing date, no year: the offer has none');
 });
 
-test('/pricing: every pay button follows the data: no address means a disabled button that goes nowhere; an address means one link to exactly that address', opts, () => {
+test('/pricing: every Subscribe button follows the data: no address means a disabled button that goes nowhere; an address means one link to exactly that address', opts, () => {
   const html = page();
   for (const id of PAID) {
     const c = card(html, id);
-    const tags = payTags(c);
+    const tags = subscribeTags(c);
     assert.equal(tags.length, PERIODS.length, `${id}: one button per period`);
     for (const period of PERIODS) {
       const tag = tags.filter((t) => t.tag.includes(`data-period="${period}"`));
       assert.equal(tag.length, 1, `${id} ${period}: exactly one button`);
-      const url = payUrl(id, period);
+      const url = subscribeUrl(id, period);
       if (url === null) {
         assert.equal(tag[0].name, 'button', `${id} ${period}: a button, not a link`);
         assert.match(tag[0].tag, /\bdisabled\b/);
-        assert.match(tag[0].tag, /data-pay="unavailable"/);
+        assert.match(tag[0].tag, /data-subscribe="unavailable"/);
         assert.equal(href(tag[0].tag), null);
       } else {
         assert.equal(tag[0].name, 'a', `${id} ${period}: a link`);
-        assert.match(tag[0].tag, /data-pay="available"/);
+        assert.match(tag[0].tag, /data-subscribe="available"/);
         assert.equal(href(tag[0].tag), url, `${id} ${period}: exactly the address the data gives`);
       }
     }
   }
   const enterprise = card(html, 'enterprise');
   const contact = contactUrl();
-  const [tag] = [...enterprise.matchAll(/<(?:a|button)\b[^>]*data-(?:pay|contact)[^>]*>/g)].map((m) => m[0]);
+  const [tag] = [...enterprise.matchAll(/<(?:a|button)\b[^>]*data-(?:subscribe|contact)[^>]*>/g)].map((m) => m[0]);
   if (contact === null) assert.match(tag, /^<button\b[^>]*disabled/, 'Enterprise: a disabled button');
   else assert.equal(href(tag), contact, 'Enterprise: the contact address');
-  // an address on the page is one the data holds (and its promotion code only while the offer is open)
-  const stripe = [...html.matchAll(/<a\b[^>]*data-pay="available"[^>]*>/g)].map((m) => href(m[0]));
-  const expected = PAID.flatMap((id) => PERIODS.map((period) => payUrl(id, period))).filter(Boolean);
-  assert.deepEqual(stripe.sort(), expected.sort());
-  assert.equal(/prefilled_promo_code/.test(html), PRICING.founding.open && expected.length > 0);
+  const expected = PAID.flatMap((id) => PERIODS.map((period) => subscribeUrl(id, period))).filter(Boolean);
   if (expected.length === 0) assert.match(text(html), /Available at launch/);
 });
 
-test('/pricing: the AI section says the allowance is not built, and nothing on the page says it exists', opts, () => {
-  const t = text(page());
-  assert.match(t, /Every paid plan will include a monthly allowance of AI questions\. It is not built yet\. Today AI works with your own key, in the CLI and in the web app; that use is outside every allowance and has no limit from us\./);
+test('/pricing: every address on the page is one the data allows: the Subscribe buttons lead where the data says and nothing else leads to a host the data does not name', opts, () => {
+  const html = page();
+  const hrefs = [...main(html).matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1]));
+  const hosts = new Set(hrefs.filter((h) => /^(?:https?:)?\/\//.test(h)).map((h) => new URL(h, PRICING.siteOrigin).hostname));
+  // the page's own content links only to the hosts the data names (this site and datatug.app)
+  const named = new Set(PRICING.subscribeHosts);
+  for (const host of hosts) assert.ok(named.has(host), `a link on the page leads to ${host}, a host the data does not name`);
+  // every Subscribe link on the page is exactly one of the data's addresses, once each
+  const subscribe = [...html.matchAll(/<a\b[^>]*data-subscribe="available"[^>]*>/g)].map((m) => href(m[0]));
+  const expected = PAID.flatMap((id) => PERIODS.map((period) => subscribeUrl(id, period))).filter(Boolean);
+  assert.deepEqual([...subscribe].sort(), [...expected].sort());
+  // no payment link, promotion code or provider checkout address anywhere in the page's markup
+  assert.doesNotMatch(html, /prefilled_promo_code|promo_code|payment[-_ ]?link/i);
+  assert.ok(hrefs.length > 0 && hrefs.every((h) => !/^(?:https?:)?\/\//.test(h) || named.has(new URL(h, PRICING.siteOrigin).hostname)));
+});
+
+test('/pricing: the AI section gives the numbers, says the allowance is not built, and nothing on the page says it exists', opts, () => {
+  const html = page();
+  const t = text(html);
+  assert.match(t, /Every paid plan will include a monthly allowance of AI questions: Pro 500 for you, and Team 3,000, Business 6,000 and Company 12,000 shared by the team\. Free will have 50\. It is not built yet\. Today AI works with your own key, in the CLI and in the web app; that use is outside every allowance and has no limit from us\./);
+  const notes = html.match(/<ul class="plain-list" data-ai-notes>[\s\S]*?<\/ul>/)?.[0] ?? assert.fail('no AI notes under the AI section');
+  assert.deepEqual([...notes.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1]), PRICING.aiNotes);
+  assert.match(text(notes), /At launch, included AI runs on one fast model, and every question counts as one\. Your own AI key is never counted\. Included AI is under a fair-use cost limit\./);
   assert.doesNotMatch(t, /includes a monthly allowance|You get the full AI allowance|not in the web app yet|allowance in the web app/i);
-  assert.match(card(page(), 'pro'), /Your own key today\. Coming: the full AI allowance for you/);
-  for (const id of ['team', 'business', 'company']) assert.match(text(card(page(), id)), /Coming: an AI allowance for the team\. Its size, and how it is shared between contributors, is not set yet\./, id);
-  assert.doesNotMatch(t, /allowance for each contributor|each contributor with their own projects and the full AI allowance/i);
-  assert.match(page(), /<h2>AI<\/h2>/, 'the section is titled AI, not "AI included", above a body that says it is not built');
+  assert.match(card(html, 'pro'), /Your own key today\. Coming: 500 AI questions a month for you/);
+  assert.match(text(card(html, 'free')), /Your own key today\. Coming: 50 AI questions a month\./);
+  for (const [id, n] of [['team', '3,000'], ['business', '6,000'], ['company', '12,000']]) assert.match(text(card(html, id)), new RegExp(`Coming: ${n} AI questions a month, shared by the team\\.`), id);
+  assert.doesNotMatch(t, /allowance for each contributor|each contributor with their own projects and the full AI allowance|is not set yet|per contributor/i);
+  assert.match(html, /<h2>AI<\/h2>/, 'the section is titled AI, not "AI included", above a body that says it is not built');
   assert.doesNotMatch(t, /AI included/);
   assert.doesNotMatch(t, /unlimited/i);
+  assert.doesNotMatch(t, /openai|anthropic|claude|gpt|deepseek|gemini|llama|mistral|\bjev\b/i, 'no model or provider is named');
 });
 
 test('/pricing: "Who counts" says first that sharing, viewers and administration are not built, and puts them in the future', opts, () => {
   const t = text(page());
   assert.match(t, /Who counts These are the rules of the plans\. Sharing a project, viewers and team administration are not built yet: see Coming in each plan\./);
-  assert.match(t, /Invited person Pro Will work in one of the owner’s projects/);
+  assert.match(t, /Invited person Pro Will work in one of the owner’s projects, up to 4 other people in each private project\./);
   assert.match(t, /Viewer Team and above Will open shared projects/);
   assert.match(t, /Admin Team and above A contributor who will also manage people and billing/);
   assert.match(t, /will be viewers, and viewers are free/);
@@ -307,7 +361,8 @@ test('/pricing: the guarantee runs from the day of paying and stays open until 3
   assert.doesNotMatch(t, /within 30 days of paying/);
   assert.match(t, /while sharing with other people is not available in your plan the guarantee stays open: it ends 30 days after the day sharing is available\. A refund ends the subscription\./);
   assert.doesNotMatch(t, /the 30 days start on the day it is/);
-  assert.match(t, /for as long as your account stays on one of the plans with a published price on this page\. It follows you when you change plan or billing period\./);
+  assert.match(t, /for as long as your account stays on Pro, Team, Business or Company\. It follows you when you change plan or billing period\. It ends when the subscription ends \(come back within 90 days and ask us, and it returns\)\./, 'the plans are named from the data; Free is not one of them');
+  assert.doesNotMatch(t, /plans with a published price/);
   assert.match(t, /If we rename or replace a plan, your percentage moves to the plan that replaces it\. If we ever withdraw the hosted product, we give notice, and the percentage ends with the product\./);
   assert.doesNotMatch(t, /cannot outlive a plan/);
   assert.match(t, /If a list price changes, we tell you before your next renewal/);
@@ -315,10 +370,21 @@ test('/pricing: the guarantee runs from the day of paying and stays open until 3
   assert.doesNotMatch(t, /you pay the same percentage of the new price/);
 });
 
-test('/pricing: prices include VAT; the seller is named', opts, () => {
+test('/pricing: VAT is one sentence behind one flag: "Prices include VAT." when it is on, nothing about VAT when it is off (the on state is in pricing-states.test.mjs)', opts, () => {
   const t = text(page());
-  assert.match(t, /What about VAT\? Prices are in euros and include any VAT that applies\. DataTug is sold by Petamatic Limited, Ireland\./);
-  assert.doesNotMatch(t, /shown at checkout/);
+  if (PRICING.vatIncluded) {
+    assert.match(t, /What about VAT\? Prices include VAT\./);
+  } else {
+    assert.doesNotMatch(t, /VAT/);
+  }
+  assert.doesNotMatch(t, /shown at checkout|include any VAT that applies|Petamatic/);
+});
+
+test('/pricing: nothing is offered as available that is on honour or after launch: a change of plan is made by us, invitations and the guarantee refund are asked for', opts, () => {
+  const t = text(page());
+  assert.match(t, /Can I change plan\? Yes\. At launch we make a change of plan for you: you ask, and say which plan and period you want\. A move to a higher plan takes effect at once, charged for the days that remain\. A move to a lower plan, or from yearly to monthly, takes effect at the end of the period you have paid for\. Changing it yourself in the product is coming\./);
+  assert.doesNotMatch(t, /Switching from monthly to yearly takes effect at once/);
+  assert.match(t, /Invitations are coming: customers will be able to invite people to DataTug, and an invitation gives the person invited 10% to 50% off, forever\. Founding Customers will get the first invitations to give\./);
 });
 
 test('/pricing: a paid plan works the same as Free today, and sharing a private project is said to be coming', opts, () => {
@@ -327,11 +393,11 @@ test('/pricing: a paid plan works the same as Free today, and sharing a private 
   assert.match(t, /private projects of up to 3 people \(sharing a private project is coming\)/);
 });
 
-test('/pricing: the rule about limits does not hide behind an AI allowance with no size', opts, () => {
+test('/pricing: the rule about limits keeps what a paying customer bought and does not forbid changing a free allowance', opts, () => {
   const t = text(page());
-  const rule = 'The limits on this page are the limits you subscribe under; the product will start checking them. If we later add a limit that is not on this page, or lower one, it applies to new customers only. The size of the AI allowance is not set yet: we will publish it before it applies to anyone.';
+  const rule = 'The limits on this page are the limits you subscribe under; the product will start checking them. If we later add a limit that is not on this page, or lower one, it applies to new paying customers only: what you bought, you keep. A free allowance is not something you buy: it may change, and we say so before it does.';
   assert.equal(t.split(rule).length - 1, 2, 'the rule is stated in the limits section and in the price question');
-  assert.doesNotMatch(t, /If we ever add a limit, it applies to new customers only/);
+  assert.doesNotMatch(t, /If we ever add a limit, it applies to new customers only|we will publish it before it applies to anyone|is not set yet/);
 });
 
 test('/pricing: "What is free" promises only what is free and the licence sentence is not in it', opts, () => {

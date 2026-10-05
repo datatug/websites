@@ -186,7 +186,7 @@ jobs:
           path: apps/io/test-results
           retention-days: 7
 
-  # /pricing in the two states the real data does not have before launch (payment links set; the Founding offer closed),
+  # /pricing in the states the real data does not have before launch (subscribe addresses set; the Founding offer closed; the VAT flag on),
   # rendered by the preview-only route /directions/pricing/<state>/ that only a PREVIEW_ROUTES=1 build has. Unit and browser
   # tests of those pages; the production build's own tests are in the e2e-io job.
   e2e-io-pricing-states:

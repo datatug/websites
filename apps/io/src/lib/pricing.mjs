@@ -45,28 +45,26 @@ export function formatEuro(cents, currency = PRICING.currency) {
 }
 
 /**
- * The address of a plan's pay button, or null while there is none: an empty link, anything but an https address, an
- * address with a login or a port, or a host that is not one of the payment provider's (`pricing.payHosts`) is no link,
- * so a mistyped or wrong address never becomes a live Subscribe button. While the Founding offer is open, and covers
- * the plan, the promotion code is pre-filled in the address.
+ * The address of a plan's Subscribe button, or null while there is none. An address is used only when it is a path on this
+ * site (one "/" first, so "//host" and "/\\host" are refused) or an https address on one of `pricing.subscribeHosts` with no
+ * login and no port. Anything else (empty, http, another host, a look-alike host, junk) is no address, so a mistyped or wrong
+ * one never becomes a live button. A path on this site is returned as a path.
  * @param {string} planId @param {Period} period @param {Pricing} [pricing]
  */
-export function payUrl(planId, period, pricing = PRICING) {
-  const link = pricing.payLinks[planId]?.[period];
-  if (!link) return null;
-  let url;
+export function subscribeUrl(planId, period, pricing = PRICING) {
+  const address = pricing.subscribeAddresses[planId]?.[period];
+  if (!address) return null;
   try {
-    url = new URL(link);
+    if (address.startsWith('/')) {
+      const url = new URL(address, pricing.siteOrigin);
+      return url.origin === pricing.siteOrigin ? `${url.pathname}${url.search}${url.hash}` : null;
+    }
+    const url = new URL(address);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+    return pricing.subscribeHosts.includes(url.hostname) ? url.toString() : null;
   } catch {
     return null;
   }
-  if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
-  if (!pricing.payHosts.includes(url.hostname)) return null;
-  const plan = planById(planId, pricing);
-  // the code is the offer's to give: a pasted link that carries one loses it unless the offer is open and covers the plan
-  url.searchParams.delete('prefilled_promo_code');
-  if (foundingApplies(plan, pricing.founding)) url.searchParams.set('prefilled_promo_code', pricing.founding.promoCode);
-  return url.toString();
 }
 
 /** The "N months free" of yearly billing, derived from the months a year is billed. @param {Pricing} [pricing] */
@@ -74,9 +72,9 @@ export function monthsFree(pricing = PRICING) {
   return 12 - pricing.yearlyMonthsBilled;
 }
 
-/** "Pro, Team, Business and Company". @param {string[]} names */
-export function joinNames(names) {
-  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : (names[0] ?? '');
+/** "Pro, Team, Business and Company" (or "... or Company" with word "or"). @param {string[]} names @param {'and' | 'or'} [word] */
+export function joinNames(names, word = 'and') {
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} ${word} ${names[names.length - 1]}` : (names[0] ?? '');
 }
 
 /** The names of the plans with a published price other than zero: the paid plans a customer can subscribe to. @param {Pricing} [pricing] */

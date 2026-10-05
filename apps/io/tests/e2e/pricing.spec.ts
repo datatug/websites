@@ -1,16 +1,19 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { PRICING } from '../../src/data/pricing.mjs';
-import { contactUrl, foundingCents, formatEuro, listCents, payUrl } from '../../src/lib/pricing.mjs';
+import { contactUrl, foundingCents, formatEuro, listCents, subscribeUrl } from '../../src/lib/pricing.mjs';
 import { failOnConsoleErrors, overflowX } from './helpers';
 
 /**
- * /pricing: the monthly and yearly switch works with a keyboard, every pay button follows the data (inert while no link is
- * set, a link to exactly that address when one is), the Founding price is visibly labelled, and the page fits and passes axe.
- * The states the real data does not have before launch (links set, Founding closed) are in pricing-states.spec.ts.
+ * /pricing: the monthly and yearly switch works with a keyboard, every Subscribe button follows the data (inert while no
+ * address is set, a link to exactly that address when one is), the Founding price is visibly labelled while the offer is
+ * open (and absent once `PRICING.founding.open` is false), and the page fits and passes axe. The tests follow the data, so the
+ * one-line change that closes the offer needs no test change. The states the real data does not have before launch
+ * (addresses set, Founding closed, VAT on) are in pricing-states.spec.ts.
  */
 const PAID = ['pro', 'team', 'business', 'company'];
 const PERIODS = ['monthly', 'yearly'] as const;
+const OPEN = PRICING.founding.open;
 
 test('pricing: monthly is shown first; the keyboard moves the switch to yearly and back, and the prices follow', async ({ page }) => {
   const check = failOnConsoleErrors(page);
@@ -29,21 +32,22 @@ test('pricing: monthly is shown first; the keyboard moves the switch to yearly a
   await expect(page.locator('#billing-yearly')).toBeChecked();
   await expect(pro.locator('[data-price="list"][data-period="yearly"]')).toBeVisible();
   await expect(pro.locator('[data-price="list"][data-period="yearly"]')).toHaveText('€190');
-  await expect(pro.locator('[data-price="founding"][data-period="yearly"]')).toHaveText('€95');
+  if (OPEN) await expect(pro.locator('[data-price="founding"][data-period="yearly"]')).toHaveText(formatEuro(foundingCents(PRICING.plans.find((p) => p.id === 'pro')!, 'yearly')!));
+  else await expect(pro.locator('[data-price="founding"]')).toHaveCount(0);
   await expect(pro.locator('[data-price="list"][data-period="monthly"]')).toBeHidden();
   await expect(page.locator('label[data-switch="yearly"]')).toContainText('2 months free');
   // the button of the shown period is the only one shown
-  await expect(pro.locator('[data-pay][data-period="yearly"]')).toBeVisible();
-  await expect(pro.locator('[data-pay][data-period="monthly"]')).toBeHidden();
+  await expect(pro.locator('[data-subscribe][data-period="yearly"]')).toBeVisible();
+  await expect(pro.locator('[data-subscribe][data-period="monthly"]')).toBeHidden();
 
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('#billing-monthly')).toBeChecked();
   await expect(pro.locator('[data-price="list"][data-period="monthly"]')).toHaveText('€19');
-  await expect(pro.locator('[data-price="founding"][data-period="monthly"]')).toHaveText('€9.50');
+  if (OPEN) await expect(pro.locator('[data-price="founding"][data-period="monthly"]')).toHaveText(formatEuro(foundingCents(PRICING.plans.find((p) => p.id === 'pro')!, 'monthly')!));
   check();
 });
 
-test('pricing: the Founding price is a visible, labelled line under the list price, for every paid plan and period', async ({ page }) => {
+test('pricing: while the offer is open the Founding price is a visible, labelled line under the list price, for every paid plan and period; once it is closed there is none', async ({ page }) => {
   await page.goto('/pricing/');
   for (const period of PERIODS) {
     if (period === 'yearly') await page.locator('label[data-switch="yearly"]').click();
@@ -52,20 +56,24 @@ test('pricing: the Founding price is a visible, labelled line under the list pri
       const card = page.locator(`article[data-plan="${id}"]`);
       await expect(card.locator(`[data-price="list"][data-period="${period}"]`)).toHaveText(formatEuro(listCents(plan, period)!));
       const line = card.locator(`[data-founding-line]:visible`);
-      await expect(line).toHaveCount(1);
-      await expect(line).toContainText(`Founding Customers (first ${PRICING.founding.places} accounts): ${formatEuro(foundingCents(plan, period)!)}`);
+      if (OPEN) {
+        await expect(line).toHaveCount(1);
+        await expect(line).toContainText(`Founding Customers (first ${PRICING.founding.places} accounts): ${formatEuro(foundingCents(plan, period)!)}`);
+      } else {
+        await expect(line).toHaveCount(0);
+      }
     }
   }
 });
 
-test('pricing: every pay button follows the data: no link means a disabled button that goes nowhere, a link means a link to that address', async ({ page }) => {
+test('pricing: every Subscribe button follows the data: no address means a disabled button that goes nowhere, an address means a link to it', async ({ page }) => {
   await page.goto('/pricing/');
-  const none = PAID.flatMap((id) => PERIODS.map((period) => ({ id, period, url: payUrl(id, period) }))).filter((b) => b.url === null);
+  const none = PAID.flatMap((id) => PERIODS.map((period) => ({ id, period, url: subscribeUrl(id, period) }))).filter((b) => b.url === null);
   for (const period of PERIODS) {
     if (period === 'yearly') await page.locator('label[data-switch="yearly"]').click();
     for (const id of PAID) {
-      const url = payUrl(id, period);
-      const button = page.locator(`article[data-plan="${id}"] [data-pay][data-period="${period}"]`);
+      const url = subscribeUrl(id, period);
+      const button = page.locator(`article[data-plan="${id}"] [data-subscribe][data-period="${period}"]`);
       if (url === null) {
         await expect(button).toBeDisabled();
         await expect(button).toContainText('available at launch', { ignoreCase: true });
@@ -79,9 +87,9 @@ test('pricing: every pay button follows the data: no link means a disabled butto
   if (contact === null) await expect(enterprise).toBeDisabled();
   else await expect(enterprise).toHaveAttribute('href', contact);
   if (none.length > 0) {
-    await page.locator('[data-pay="unavailable"]:visible').first().click({ force: true });
+    await page.locator('[data-subscribe="unavailable"]:visible').first().click({ force: true });
     await expect(page).toHaveURL(/\/pricing\/$/);
-    expect(await page.locator('a[data-pay="available"]').count()).toBe(PAID.length * 2 - none.length);
+    expect(await page.locator('a[data-subscribe="available"]').count()).toBe(PAID.length * 2 - none.length);
   }
 });
 
