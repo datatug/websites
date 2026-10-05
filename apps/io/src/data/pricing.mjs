@@ -21,6 +21,7 @@
  *   people: string,
  *   ai: string,
  *   aiQuestions: number | null,
+ *   aiQuestionsFirstMonth?: number,
  *   works: string[],
  *   coming: string[],
  * }} Plan
@@ -52,8 +53,15 @@ const PRO_OTHERS = 4;
  * AI questions a month, PROPOSED (the lead's numbers: half of the founder's ceiling of 50% of what a customer pays, taken
  * against the least any customer pays). Pro's is for the owner alone; Team, Business and Company share theirs between the
  * whole team, so no sentence promises one per contributor. Nothing is built: every one of them is only ever "coming".
+ *
+ * Free has two numbers (the founder's answer 43: up to EUR 0.20 for a Free person in their first month and EUR 0.10 a month
+ * after it, "configurable"; at about EUR 0.0027 a question that is 75 and 35, the lead's reading, PROPOSED): `free` is a month
+ * after the first and `freeFirstMonth` the person's first month. The earlier Free number, 50, is withdrawn everywhere. The page
+ * says nothing about the numbers being changeable: the limits rule already says a free allowance may change, with notice.
  */
-const AI_QUESTIONS = { free: 50, pro: 500, team: 3000, business: 6000, company: 12000 };
+const AI_QUESTIONS = { free: 35, freeFirstMonth: 75, pro: 500, team: 3000, business: 6000, company: 12000 };
+/** Free's allowance in one phrase, "75 AI questions in your first month, then 35 a month": the page and the plan lines derive it from the two numbers. */
+const freeAllowance = () => `${thousands(AI_QUESTIONS.freeFirstMonth)} AI questions in your first month, then ${thousands(AI_QUESTIONS.free)} a month`;
 /** 3000 becomes "3,000". @param {number} n */
 const thousands = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
@@ -97,7 +105,8 @@ export const PRICING = {
 
   // VAT. WORKING DECISION (the founder's inclination and the lead's recommendation; he has not said "decided"): published
   // prices include VAT, and the page says so in one sentence, "Prices include VAT." While this is false the page says
-  // nothing about VAT. Turn it on, and nothing else, the day he confirms; a wrong choice later costs a migration to new prices.
+  // nothing about VAT. Turn it on, and nothing else, the day he says "decided" (that is before launch day: the tripwire test
+  // does not pin it); a wrong choice later costs a migration to new prices.
   vatIncluded: false,
 
   // The Founding Customer offer: "First 50 accounts get 50% off" (the founder's words, no closing date). `open: false` is
@@ -124,9 +133,10 @@ export const PRICING = {
       forWho: 'Trying DataTug, open data, very small teams.',
       people: `Public projects: anyone. Private projects: up to ${FREE_PEOPLE} people.`,
       aiQuestions: AI_QUESTIONS.free,
-      ai: `${OWN_KEY_TODAY} Coming: ${thousands(AI_QUESTIONS.free)} AI questions a month.`,
+      aiQuestionsFirstMonth: AI_QUESTIONS.freeFirstMonth,
+      ai: `${OWN_KEY_TODAY} Coming: ${freeAllowance()}.`,
       works: WORKS_EVERYWHERE,
-      coming: [`Private projects shared with up to ${FREE_PEOPLE} people`, `${thousands(AI_QUESTIONS.free)} AI questions a month`],
+      coming: [`Private projects shared with up to ${FREE_PEOPLE} people`, freeAllowance()],
     },
     {
       id: 'pro',
@@ -139,7 +149,7 @@ export const PRICING = {
       works: WORKS_EVERYWHERE,
       coming: [
         `Sharing a private project with up to ${PRO_OTHERS} other people (Free: up to ${FREE_PEOPLE - 1} others)`,
-        `${thousands(AI_QUESTIONS.pro)} AI questions a month for you (Free: ${thousands(AI_QUESTIONS.free)})`,
+        `${thousands(AI_QUESTIONS.pro)} AI questions a month for you (Free: ${thousands(AI_QUESTIONS.freeFirstMonth)} in the first month, then ${thousands(AI_QUESTIONS.free)})`,
       ],
     },
     {
@@ -189,10 +199,16 @@ export const PRICING = {
     },
   ],
 
-  // What the AI section says besides the numbers. PROPOSED. No model and no provider is named on the page.
+  // What the AI section says besides the numbers. The founder's answer 40 (DECIDED): hosted AI offers DeepSeek, OpenAI and
+  // Anthropic from launch, and a person may use their own endpoint and/or API key. The sentences are the lead's wording of those
+  // rules, PROPOSED; the weight (Anthropic counts 4) and "Free includes the fast models" are PROPOSED rules. The first three are
+  // worded "At launch" because none of it is built: the page must not read as if it works today. The three providers are named,
+  // no model is. A test pins exactly these three names.
   aiNotes: [
-    'At launch, included AI runs on one fast model, and every question counts as one.',
-    'Your own AI key is never counted.',
+    'At launch you choose your AI: DeepSeek, OpenAI or Anthropic.',
+    "At launch a question to Anthropic's model counts as 4.",
+    'At launch Free includes the fast models.',
+    'Use your own API key, or at launch your own endpoint: it is never counted and never limited.',
     'Included AI is under a fair-use cost limit.',
   ],
 
