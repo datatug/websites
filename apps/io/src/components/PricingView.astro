@@ -104,7 +104,9 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
     <div class="plans">
       {plans.map((plan) => (
         <article class="plan" data-plan={plan.id} aria-labelledby={`plan-${plan.id}`}>
-          <h3 id={`plan-${plan.id}`}>{plan.name}{plan.id === 'business' && <small class="plan-stage">Early access</small>}</h3>
+          {plan.id === 'free' ? (
+            <div class="plan-title-row"><h3 id={`plan-${plan.id}`}>{plan.name}</h3><strong class="plan-free-price" data-price="list" data-period="monthly" data-cents="0">{formatMoney(0, pricing.currency)}</strong></div>
+          ) : <h3 id={`plan-${plan.id}`}>{plan.name}{plan.id === 'business' && <small class="plan-stage">Early access</small>}</h3>}
           <p class="plan-for">{plan.forWho}</p>
 
           <div class="plan-billing">
@@ -119,16 +121,14 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
             </fieldset>}
           </div>
 
-          <div class="plan-list-prices">
-            {plan.id === 'free' ? (
-              <div class="plan-price"><p class="price-main"><strong data-price="list" data-period="monthly" data-cents="0">{formatMoney(0, pricing.currency)}</strong></p></div>
-            ) : plan.monthly === null ? (
+          {plan.id !== 'free' && <div class="plan-list-prices">
+            {plan.monthly === null ? (
               <div class="plan-price"><p class="price-main"><strong>By contact</strong></p></div>
             ) : periods.map((period) => {
               const list = listCents(plan, period.id, pricing)!;
               return <div class="plan-price" data-period={period.id}><p class="price-main"><strong data-price="list" data-period={period.id} data-cents={list}>{formatMoney(list, pricing.currency)}</strong> <span class="per">{period.per}{plan.id === 'business' ? ' base' : ''}</span></p></div>;
             })}
-          </div>
+          </div>}
 
           <div class="plan-launch-prices">
             {plan.monthly !== null && plan.monthly > 0 && periods.map((period) => {

@@ -38,7 +38,7 @@ const text = (html) =>
   ).replace(/\s+/g, ' ');
 /** The text of one price element of a card, exactly: kind is "list" or "founding". */
 const priceText = (c, kind, period) => {
-  const m = c.match(new RegExp(`<strong data-price="${kind}" data-period="${period}" data-cents="(\\d+)">([^<]*)</strong>`));
+  const m = c.match(new RegExp(`<strong\\b[^>]*data-price="${kind}" data-period="${period}" data-cents="(\\d+)"[^>]*>([^<]*)</strong>`));
   return m ? { cents: Number(m[1]), shown: m[2] } : null;
 };
 /** Every Subscribe button or link of a card: [tag, tagName]. */
@@ -289,6 +289,8 @@ test('/pricing: Free shows one period-neutral zero price; paid fixed plans show 
     if (p.id === 'free') {
       assert.deepEqual(priceText(c, 'list', 'monthly'), { cents: 0, shown: '€0' });
       assert.equal(priceText(c, 'list', 'yearly'), null);
+      assert.match(c, /<div class="plan-title-row"><h3 id="plan-free">Free<\/h3><strong class="plan-free-price" data-price="list" data-period="monthly" data-cents="0">€0<\/strong><\/div>/);
+      assert.doesNotMatch(c, /class="plan-list-prices"/, 'Free has no duplicate price row');
       continue;
     }
     for (const period of PERIODS) {

@@ -306,26 +306,20 @@ pre.code code { color: inherit; }
   .plan-billing:not(:has(fieldset)), .plan-launch-prices:not(:has(.price-founding)) { display: none; }
 }
 @media (min-width: 1040px) {
-  .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .plan[data-plan="enterprise"] {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: 1.2fr 1fr 1fr;
-    grid-template-areas: "title price cta" "intro facts cta";
-    align-items: start;
-  }
-  .plan[data-plan="enterprise"] h3 { grid-area: title; }
-  .plan[data-plan="enterprise"] > .plan-for { grid-area: intro; }
-  .plan[data-plan="enterprise"] .plan-list-prices { grid-area: price; }
-  .plan[data-plan="enterprise"] .plan-facts { grid-area: facts; }
-  .plan[data-plan="enterprise"] .plan-cta-slot { grid-area: cta; margin-top: 0; }
-  .plan[data-plan="enterprise"] :is(.plan-billing, .plan-launch-prices, .business-usage) { display: none; }
+  .plans { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+  .plans > .plan[data-plan="free"] { grid-column: 1; grid-row: 1; align-self: stretch; }
+  .plans > .plan[data-plan="enterprise"] { grid-column: 1; grid-row: 2; }
+  .plans > .plan[data-plan="pro"] { grid-column: 2; grid-row: 1 / 3; }
+  .plans > .plan[data-plan="business"] { grid-column: 3; grid-row: 1 / 3; }
 }
 .plan { position: relative; display: flex; flex-direction: column; gap: 0.85rem; border: 1px solid var(--color-border); background: var(--color-bg-elev); border-radius: 0.85rem; padding: 1.5rem; box-shadow: var(--shadow); min-width: 0; }
 .plan[data-plan="free"] { align-self: start; }
 .plan[data-plan="free"] :is(.plan-billing, .plan-launch-prices, .business-usage) { display: none; }
+.plan[data-plan="enterprise"] :is(.plan-billing, .plan-launch-prices, .business-usage) { display: none; }
 .plan:has(.launch-info:hover), .plan:has(.launch-info:focus-within), .plan:has(.launch-info[data-open="true"]) { z-index: 2; }
 .plan h3 { font-family: var(--font-display); font-size: 1.35rem; margin: 0; }
+.plan-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.plan-free-price { font-family: var(--font-display); font-size: 1.6rem; line-height: 1; white-space: nowrap; }
 .plan-stage { display: inline-block; margin-left: 0.65rem; padding: 0.15rem 0.45rem; border-radius: 9999px; background: var(--color-chip-bg); color: var(--color-chip-fg); font: 700 0.68rem var(--font-body); letter-spacing: 0.04em; vertical-align: middle; }
 .plan-for { margin: 0; color: var(--color-fg-muted); font-size: 0.92rem; }
 .plan-list-prices, .plan-launch-prices { display: grid; }

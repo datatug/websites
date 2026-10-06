@@ -83,13 +83,13 @@ test('pricing, changing any card synchronizes every card’s price, founding pri
 });
 
 for (const width of [768, 1280]) {
-  test(`pricing, Pro and Business sections align while Free keeps natural height at ${width}px`, async ({ page }) => {
+  test(`pricing, Pro and Business align while Free and Enterprise stack at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/directions/pricing/linked/');
     await page.evaluate(async () => { await document.fonts.ready; });
     const sectionTops = () => page.locator('article[data-plan]').evaluateAll((cards) => {
       const selectors = [
-        ':scope > h3', ':scope > .plan-for', ':scope > .plan-billing',
+        ':scope > h3, :scope > .plan-title-row h3', ':scope > .plan-for', ':scope > .plan-billing',
         ':scope > .plan-list-prices', ':scope > .plan-launch-prices',
         ':scope > .plan-facts > .plan-projects', ':scope > .plan-facts > .plan-users',
         ':scope > .plan-facts > .plan-ai', ':scope > .business-usage', ':scope > .plan-cta-slot',
@@ -114,7 +114,7 @@ for (const width of [768, 1280]) {
       if (width === 1280) {
         const free = cards[0];
         const paid = cards.slice(1, 3);
-        expect(free.height, 'Free has no paid-plan empty space').toBeLessThan(Math.min(...paid.map((card) => card.height)) - 10);
+        expect(free.height, 'Free occupies the first left-column row').toBeLessThan(Math.min(...paid.map((card) => card.height)) - 10);
         for (let section = 0; section < paid[0].tops.length; section++) {
           const tops = paid.map((card) => card.tops[section]);
           expect(tops.every((top) => top !== null), `section ${section} exists on both paid cards`).toBe(true);

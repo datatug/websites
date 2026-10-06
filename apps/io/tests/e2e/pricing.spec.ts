@@ -121,26 +121,44 @@ test('pricing: users and active-user illustrations explain access, overage and p
   expect(await overflowX(page)).toBeLessThanOrEqual(0);
 });
 
-test('pricing: desktop uses a three-card comparison row and a full-width Enterprise row', async ({ page }) => {
+test('pricing: desktop stacks Free and Enterprise beside full-height Pro and Business', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/pricing/');
   await page.evaluate(async () => { await document.fonts.ready; });
   const boxes = await Promise.all(['free', 'pro', 'business', 'enterprise'].map((id) => page.locator(`article[data-plan="${id}"]`).boundingBox()));
   const [free, pro, business, enterprise] = boxes.map((box) => box!);
   expect(Math.max(free.y, pro.y, business.y) - Math.min(free.y, pro.y, business.y)).toBeLessThan(2);
-  expect(free.height, 'Free keeps its natural content height').toBeLessThan(Math.min(pro.height, business.height) - 10);
+  expect(free.height).toBeLessThan(Math.min(pro.height, business.height) - 10);
   for (const slot of ['.plan-billing', '.plan-launch-prices', '.business-usage']) {
     await expect(page.locator(`article[data-plan="free"] ${slot}`)).toBeHidden();
   }
+  await expect(page.locator('article[data-plan="free"] .plan-title-row')).toContainText('Free€0');
+  await expect(page.locator('article[data-plan="free"] .plan-list-prices')).toHaveCount(0);
   await expect(page.locator('article[data-plan="free"] .plan-projects dt')).toHaveText('Projects');
   for (const id of ['pro', 'business']) {
     await expect(page.locator(`article[data-plan="${id}"] .plan-projects dt`)).toHaveText('Projects');
     await expect(page.locator(`article[data-plan="${id}"] .plan-users dt`)).toHaveText('Users');
   }
   await expect(page.locator('article[data-plan="business"] .plan-projects dd')).toHaveText('Unlimited projects.');
-  expect(enterprise.y).toBeGreaterThan(Math.max(free.y + free.height, pro.y + pro.height, business.y + business.height) - 2);
-  expect(enterprise.width).toBeGreaterThan(free.width * 2.8);
+  expect(enterprise.y).toBeGreaterThanOrEqual(free.y + free.height);
+  expect(Math.abs(enterprise.x - free.x)).toBeLessThan(2);
+  expect(Math.abs(enterprise.width - free.width)).toBeLessThan(2);
+  expect(pro.x).toBeGreaterThan(free.x + free.width - 2);
+  expect(business.x).toBeGreaterThan(pro.x + pro.width - 2);
+  const stackBottom = enterprise.y + enterprise.height;
+  expect(Math.abs(stackBottom - (pro.y + pro.height)), 'left stack matches Pro height').toBeLessThan(2);
+  expect(Math.abs(stackBottom - (business.y + business.height)), 'left stack matches Business height').toBeLessThan(2);
   expect(await overflowX(page)).toBeLessThanOrEqual(0);
+});
+
+test('pricing: one-column cards retain Free, Pro, Business, Enterprise reading order', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/pricing/');
+  const cards = page.locator('article[data-plan]');
+  await expect(cards).toHaveCount(4);
+  expect(await cards.evaluateAll((items) => items.map((item) => item.getAttribute('data-plan')))).toEqual(['free', 'pro', 'business', 'enterprise']);
+  const boxes = await Promise.all([0, 1, 2, 3].map((index) => cards.nth(index).boundingBox()));
+  for (let index = 1; index < boxes.length; index++) expect(boxes[index]!.y).toBeGreaterThan(boxes[index - 1]!.y + boxes[index - 1]!.height - 2);
 });
 
 test('pricing: painted hero and Who counts images load beside text and stack on mobile', async ({ page }) => {
