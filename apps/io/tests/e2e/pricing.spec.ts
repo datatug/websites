@@ -164,8 +164,9 @@ test('pricing: users and active-user illustrations explain access, overage and p
   const activityTrigger = page.locator('article[data-plan="business"] .plan-users .pricing-info-trigger');
   const activityHelp = page.locator('#active-user-help');
   await activityTrigger.click();
-  await expect(activityHelp).toContainText('including a query executed locally in a shared cloud project.');
-  await expect(activityHelp).toContainText('Browsing projects, queries, dashboards or account content does not count.');
+  await expect(activityHelp).toContainText('An active user edits or executes a data query, including local execution in a shared cloud project.');
+  await expect(activityHelp).toContainText('Loading table or dashboard data counts when it executes a query.');
+  await expect(activityHelp).toContainText('Viewing metadata such as table/query lists, schemas and dashboard definitions is free.');
   const helpBox = (await activityHelp.boundingBox())!;
   expect(helpBox.x).toBeGreaterThanOrEqual(0);
   expect(helpBox.x + helpBox.width).toBeLessThanOrEqual(360);
