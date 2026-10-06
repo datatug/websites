@@ -52,11 +52,16 @@ test('retired landing pages are absent and their permanent redirects are emitted
   assert.match(html('knowledge-graph', 'index.html'), /ModelSpec|MeaningGraph/);
 });
 
-test('production checkout is closed and contains no fake adapter or checkout analytics', opts, () => {
+test('production pages load no analytics before consent is implemented', opts, () => {
+  for (const f of pages()) {
+    assert.doesNotMatch(html(f), /googletagmanager|gtag\(/, f);
+  }
+});
+
+test('production checkout is closed and contains no fake adapter', opts, () => {
   for (const route of [['subscribe', 'index.html'], ['pricing', 'return', 'index.html']]) {
     const markup = html(...route);
     assert.match(markup, /data-config="\{&quot;enabled&quot;:false\}"/);
-    assert.doesNotMatch(markup, /googletagmanager|gtag\(/);
     assert.match(markup, /<meta name="referrer" content="no-referrer"/);
   }
   for (const asset of walk(dist).filter((f) => f.endsWith('.js'))) assert.doesNotMatch(html(asset), /non-public-checkout-test-build|cs_live_fixture_secret|Simulate completed payment/, asset);
