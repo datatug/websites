@@ -87,7 +87,7 @@ if (invitations.open && founding.open) questions.splice(1, 0, {
 // VAT: one sentence, behind one flag in the data (off until the founder confirms it).
 if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices include VAT.' });
 ---
-<div class="pricing-page" data-test-checkout-eligible={pricing === PRICING && pricing.currency === '€' ? 'true' : 'false'}>
+<div class="pricing-page">
 <section class="section pricing-hero">
   <div class="container pricing-hero-layout">
     <div class="pricing-hero-copy">
@@ -210,9 +210,10 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
 
 <script>
   import { checkoutChoice } from '../lib/checkout-config.mjs';
+  import { PRICING } from '../data/pricing.mjs';
   const checkoutChoiceForPage = checkoutChoice(location.search);
   const pageRoot = document.querySelector<HTMLElement>('.pricing-page');
-  if (checkoutChoiceForPage?.test && pageRoot?.dataset.testCheckoutEligible === 'true') {
+  if (checkoutChoiceForPage?.test && pageRoot && ['/pricing', '/pricing/'].includes(location.pathname) && PRICING.currency === '€') {
     pageRoot.querySelector<HTMLElement>('[data-checkout-mode-badge]')!.hidden = false;
     for (const cta of pageRoot.querySelectorAll<HTMLElement>('[data-subscribe][data-plan="pro"]')) {
       const period = cta.dataset.period;

@@ -32,6 +32,15 @@ test('pricing, staged EUR Pro uses its account-bound route while Business stays 
   await expect(page.locator('[data-support] a')).toHaveAttribute('href', 'mailto:support@example.test');
 });
 
+test('preview pricing fixtures never arm the public TEST checkout selector', async ({ page }) => {
+  await page.goto('/directions/pricing/linked/?checkout=test');
+  await expect(page.locator('[data-checkout-mode-badge]')).toBeHidden();
+  for (const period of PERIODS) {
+    await expect(page.locator(`article[data-plan="pro"] [data-subscribe][data-period="${period}"]`)).toHaveAttribute('href', subscribeUrl('pro', period, PRICING_STATES.linked)!);
+    await expect(page.locator(`article[data-plan="business"] [data-subscribe][data-period="${period}"]`)).toBeDisabled();
+  }
+});
+
 test('pricing, changing any card synchronizes every card’s price, founding price and checkout period', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto('/directions/pricing/linked/');
