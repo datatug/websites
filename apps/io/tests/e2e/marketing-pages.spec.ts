@@ -91,7 +91,13 @@ test('blue marketing CTAs retain readable text during hover and focus', async ({
       for (const button of await page.locator(selector).all()) {
         await button.hover();
         await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
+        await page.mouse.move(0, 0);
         await button.focus();
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Shift+Tab');
+        await expect(button).toBeFocused();
+        await expect(button).toHaveCSS('outline-style', 'solid');
+        await expect(button).toHaveCSS('outline-width', '3px');
         await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
         const contrast = await button.evaluate((element) => {
           const style = getComputedStyle(element);
