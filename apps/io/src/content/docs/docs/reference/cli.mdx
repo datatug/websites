@@ -6,9 +6,9 @@ description: Every datatug command, matched against `datatug --help` on datatug-
 import Planned from '../../../../components/Planned.astro';
 
 This reference is checked by hand against `datatug --help` (and each subcommand's
-`--help`) on [`datatug-cli`](https://github.com/datatug/datatug-cli) `main`, and every
-runnable example below was actually run against
-[`datatug-demo-projects/demo-project-1`](https://github.com/datatug/datatug-demo-projects).
+`--help`) on [`datatug-cli`](https://github.com/datatug/datatug-cli) `main`. The
+runnable examples below use
+[`datatug-demo-project/demo-project-1`](https://github.com/datatug/datatug-demo-project).
 Commands that don't exist yet in the command tree keep a <Planned /> badge instead of
 being removed — see [Quickstart](/docs/quickstart) for a path that works today.
 
@@ -49,12 +49,12 @@ datatug serve [--flags]
 policies](/docs/concepts/access-policies)), so serving it needs a principal:
 
 ```bash
-datatug serve --project ./datatug-demo-projects/demo-project-1 --port 8989
+datatug serve --project ./datatug-demo-project/demo-project-1 --port 8989
 # ERROR
 # Serve: a policy set was found but no principal was named; pass --as, --role or
 # --group (or remove the policies to run unrestricted).
 
-datatug serve --project ./datatug-demo-projects/demo-project-1 --port 8989 \
+datatug serve --project ./datatug-demo-project/demo-project-1 --port 8989 \
   --as boss --role admin
 ```
 
@@ -213,7 +213,7 @@ treating the directory as a single project (the fallback branch exists in the so
 its `os.IsNotExist` check does not match the wrapped error it receives).
 
 ```bash
-datatug validate --dir ./datatug-demo-projects   # repo root, lists demo-project-1
+datatug validate --dir ./datatug-demo-project   # repo root, lists demo-project-1
 ```
 
 `Project.Validate()` checks `access`, `title`, `environments`, `entities`, `dbModels`,
@@ -248,7 +248,7 @@ datatug entity [command] [--flags]
 | `field [command]` | Author entity fields: `add <Entity>`, `rm <Entity> <field>`, `set <Entity> <field>` |
 
 ```bash
-datatug entity list -d ./datatug-demo-projects/demo-project-1
+datatug entity list -d ./datatug-demo-project/demo-project-1
 # Album
 # Artist
 # Country
@@ -258,7 +258,7 @@ datatug entity list -d ./datatug-demo-projects/demo-project-1
 # Person
 # Track
 
-datatug entity show Customer -d ./datatug-demo-projects/demo-project-1
+datatug entity show Customer -d ./datatug-demo-project/demo-project-1
 # fields:
 #   - id: ID
 #     isKeyField: true
@@ -300,8 +300,8 @@ datatug scan -D sqlite3 --path ./chinook.sqlite --db chinook --dbmodel chinook \
 
 ## `datatug demo`
 
-Clones/refreshes [`datatug-demo-projects`](https://github.com/datatug/datatug-demo-projects)
-into `~/datatug/github.com/datatug/datatug-demo-projects/`, downloads and verifies the
+Clones/refreshes [`datatug-demo-project`](https://github.com/datatug/datatug-demo-project)
+into `~/datatug/github.com/datatug/datatug-demo-project/`, downloads and verifies the
 Chinook SQLite fixture(s) `demo-project-1` needs into `~/datatug/dbs/`, registers the
 project in `~/.datatug.yaml`, then serves it — equivalent to `datatug serve --project
 <dir> --as admin --role admin`. Verification uses `modernc.org/sqlite`, a pure-Go
@@ -322,9 +322,9 @@ Run for real (`CGO_ENABLED=0 go build .`, matching the shipped binaries), it pri
 then keeps running exactly like `serve` does:
 
 ```
-Cloning/updating demo project repo from https://github.com/datatug/datatug-demo-projects.git ...
+Cloning/updating demo project repo from https://github.com/datatug/datatug-demo-project.git ...
 Downloading SQLite version of Chinook database...
-DataTug demo project is ready at ~/datatug/github.com/datatug/datatug-demo-projects/demo-project-1
+DataTug demo project is ready at ~/datatug/github.com/datatug/datatug-demo-project/demo-project-1
 serve: 1 access policy document(s) loaded; serving as principal &{ID:admin Roles:[admin] Groups:[]}
 DataTug agent API: http://localhost:8989/datatug
 DataTug web UI for this agent: https://datatug.app/store/http-localhost:8989

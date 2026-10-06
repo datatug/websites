@@ -21,7 +21,7 @@ export const demoUrl = (id: string, q: string, lang = 'en') => `${APP_URL}/demo?
  * was made with "true" or "1" (the rule of the kit's resolveProjectLive); the suite asserts whichever address was built.
  */
 export const PROJECT_LIVE = ['true', '1'].includes(process.env.PUBLIC_DEMO_PROJECT_LIVE ?? '');
-export const START_CHAT_PATH = '/project/github.com/datatug/chinook-demo/start-chat';
+export const START_CHAT_PATH = '/project/github.com/datatug/datatug-demo-project/demo-project-1/start-chat';
 /** Where the hand-off lands, without its query or fragment. */
 export const HANDOFF_PATH = PROJECT_LIVE ? START_CHAT_PATH : '/demo';
 /** The name of the question field of the form and of the address: `msg` in the project hand-off, `q` on /demo. */

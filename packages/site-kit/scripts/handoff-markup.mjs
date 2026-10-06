@@ -57,17 +57,17 @@ function check(mode) {
     const html = built(file);
     const now = extractHandoff(html);
     if (mode === 'project') {
-      if (!/<form[^>]*action="[^"]*\/project\/github\.com\/datatug\/chinook-demo\/start-chat"/.test(now)) problems.push(`${name}: the form does not go to the project's start-chat page`);
+      if (!/<form[^>]*action="[^"]*\/project\/github\.com\/datatug\/datatug-demo-project\/demo-project-1\/start-chat"/.test(now)) problems.push(`${name}: the form does not go to the project's start-chat page`);
       if (/\/chat\?msg=|\/chat"/.test(html)) problems.push(`${name}: the old project chat address (…/chat?msg=…) is still in the page`);
       if (/\/start-chat\?/.test(html)) problems.push(`${name}: the page carries a start-chat address with a query (the question belongs after #; the no-JavaScript form's query is written by the browser, not by the page)`);
       if (!/<textarea[^>]*name="msg"/.test(now)) problems.push(`${name}: the question field is not named msg`);
       const tags = now.split('\n').filter((l) => l.startsWith('tag:')).join('\n');
       if (/\/demo[?"]|scenario=|name="q"/.test(tags)) problems.push(`${name}: the old /demo hand-off is still in the markup:\n${tags}`);
       if (name !== 'io' && !/^tag: <a (?=[^>]*data-start-cta)(?=[^>]*\/start-chat#msg=)/m.test(tags)) problems.push(`${name}: the closing call to action does not go to the project's start-chat page with the question after #`);
-      if (!/^script: `\$\{…\}\/project\/github\.com\/datatug\/chinook-demo\/start-chat#\$\{…\}`$/m.test(now)) problems.push(`${name}: the composer script has no project start-chat builder (question after #)`);
+      if (!/^script: `\$\{…\}\/project\/github\.com\/datatug\/datatug-demo-project\/demo-project-1\/start-chat#\$\{…\}`$/m.test(now)) problems.push(`${name}: the composer script has no project start-chat builder (question after #)`);
       continue;
     }
-    if (/chinook-demo|data-project-live/.test(html)) problems.push(`${name}: the page mentions the project chat although PUBLIC_DEMO_PROJECT_LIVE is unset`);
+    if (/datatug-demo-project\/demo-project-1|data-project-live/.test(html)) problems.push(`${name}: the page mentions the project chat although PUBLIC_DEMO_PROJECT_LIVE is unset`);
     const recorded = readFileSync(fixture(name), 'utf8');
     if (now !== recorded) {
       const a = recorded.split('\n');

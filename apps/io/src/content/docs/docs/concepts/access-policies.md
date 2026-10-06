@@ -30,7 +30,7 @@ no access policies loaded; pass --no-policies to run unrestricted
 
 ## The demo's policy
 
-[`demo-project-1/policies/customers.yaml`](https://github.com/datatug/datatug-demo-projects/blob/main/demo-project-1/policies/customers.yaml):
+[`demo-project-1/policies/customers.yaml`](https://github.com/datatug/datatug-demo-project/blob/main/demo-project-1/policies/customers.yaml):
 
 ```yaml
 apiVersion: dalgo.io/access/v1

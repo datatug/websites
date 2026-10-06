@@ -26,7 +26,7 @@ if (built && (modes.size !== 1 || modes.has(undefined))) throw new Error(`the bu
 const live = modes.has('live');
 /** The hand-off address, read from the output: the project's start-chat page only in a build made with PUBLIC_DEMO_PROJECT_LIVE. */
 const projectChat = built && LOCALES.every((l) => /<div class="dt-ask[^"]*"[^>]*data-project-live="true"/.test(page(l)));
-if (built && !projectChat && LOCALES.some((l) => /data-project-live|chinook-demo/.test(page(l)))) throw new Error('the built pages disagree about the hand-off address');
+if (built && !projectChat && LOCALES.some((l) => /data-project-live|datatug-demo-project\/demo-project-1/.test(page(l)))) throw new Error('the built pages disagree about the hand-off address');
 const indexable = built && !/<meta name="robots" content="noindex/.test(page('en'));
 
 /** Text a visitor can see or a screen reader can announce: text nodes plus label-like attributes; code samples excluded. */
@@ -81,7 +81,7 @@ test('the call to action matches the build mode (read from the output)', opts, (
   for (const l of LOCALES) {
     const html = page(l);
     const handoff = /\/demo\?scenario=countries-music-per-capita&(amp;)?q=/.test(html);
-    const project = /\/project\/github\.com\/datatug\/chinook-demo\/start-chat#msg=/.test(html);
+    const project = /\/project\/github\.com\/datatug\/datatug-demo-project\/demo-project-1\/start-chat#msg=/.test(html);
     if (live && projectChat) {
       assert.ok(project, `${l}: a project build must hand off to the project's start-chat page, the question after #`);
       assert.doesNotMatch(html, /chat\?msg=|start-chat\?/, `${l}: the question is never in the query of a link (only the no-JavaScript form submits it there)`);
@@ -90,7 +90,7 @@ test('the call to action matches the build mode (read from the output)', opts, (
       assert.doesNotMatch(html.replace(/<script[\s\S]*?<\/script>/g, ''), /[?&;]scenario=|\bname="scenario"/, `${l}: the project hand-off has no scenario`);
       assert.match(html, new RegExp(`#msg=[^"&]+&amp;lang=${l}`));
       // without JavaScript a form cannot fill a fragment: its GET carries msg and lang in the query of the same start-chat page
-      assert.match(html, /<form[^>]*method="get"[^>]*action="[^"]*\/project\/github\.com\/datatug\/chinook-demo\/start-chat"/);
+      assert.match(html, /<form[^>]*method="get"[^>]*action="[^"]*\/project\/github\.com\/datatug\/datatug-demo-project\/demo-project-1\/start-chat"/);
       assert.match(html, /<textarea[^>]*name="msg"/);
       assert.match(html, /<textarea[^>]*maxlength="400"/, `${l}: the question is capped at 400 characters`);
     } else if (live) {

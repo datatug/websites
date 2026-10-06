@@ -19,7 +19,7 @@ await s.expectHtmlLang('/ru/', 'ru');
 await s.expectHreflangCluster('/', ['en', 'ru']);
 await s.expectContains('/', 'Your data has meaning.');
 await s.expectContains('/ru/', 'У ваших данных есть смысл.');
-await s.expectContains('/', live ? (project ? '/project/github.com/datatug/chinook-demo/start-chat#msg=' : '/demo?scenario=countries-music-per-capita&amp;q=') : 'The live demo in DataTug.app is in development');
+await s.expectContains('/', live ? (project ? '/project/github.com/datatug/datatug-demo-project/demo-project-1/start-chat#msg=' : '/demo?scenario=countries-music-per-capita&amp;q=') : 'The live demo in DataTug.app is in development');
 // the page names the mode it was built in: the deployed site must be the build that was meant
 for (const p of ['/', '/ru/']) await s.expectContains(p, `<meta name="datatug:demo" content="${live ? 'live' : 'fallback'}">`);
 await s.expectHtmlLang('/skills/', 'en');
