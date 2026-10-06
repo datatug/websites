@@ -56,3 +56,58 @@ for (const width of [320, 390, 1280]) {
     await context.close();
   });
 }
+
+for (const width of [320, 390, 859, 1280]) {
+  test(`AI invitation keeps its destination and arrow together at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const destination = page.locator('.ai-invite-destination');
+    await expect(destination).toHaveText('DataTug.ai ↗');
+    expect(await destination.evaluate((element) => element.getClientRects().length)).toBe(1);
+    expect(await overflowX(page)).toBeLessThanOrEqual(0);
+  });
+}
+
+test('knowledge graph exposes each ecosystem project and its registry separately', async ({ page }) => {
+  await page.goto('/knowledge-graph/');
+  const links = page.locator('.kg-ecosystem-links');
+  for (const [name, href] of [
+    ['OVDB (OpenVaultDB) ↗', 'https://openvaultdb.com/'],
+    ['OVDB Directory ↗', 'https://directory.openvaultdb.com/'],
+    ['MeaningGraph ↗', 'https://meaninggraph.io/'],
+    ['MeaningGraph Registry ↗', 'https://meaninggraph.io/graphs/'],
+    ['ModelSpec ↗', 'https://modelspec.org/'],
+    ['ModelSpec Registry ↗', 'https://modelspec.org/registry/'],
+  ]) {
+    const link = links.getByRole('link', { name, exact: true });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', href);
+  }
+});
+
+test('blue marketing CTAs retain readable text during hover and focus', async ({ page }) => {
+    for (const [path, selector] of [['/knowledge-graph/', '.kg-button'], ['/ways-to-use/', '.ways-button']]) {
+      await page.goto(path);
+      for (const button of await page.locator(selector).all()) {
+        await button.hover();
+        await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
+        await button.focus();
+        await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
+        const contrast = await button.evaluate((element) => {
+          const style = getComputedStyle(element);
+          const luminance = (color: string) => {
+            const rgb = color.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+            const channels = rgb.map((value) => {
+              const channel = value / 255;
+              return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+            });
+            return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+          };
+          const text = luminance(style.color);
+          const background = luminance(style.backgroundColor);
+          return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05);
+        });
+        expect(contrast).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+});
