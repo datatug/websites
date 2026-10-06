@@ -121,12 +121,13 @@ test('VAT on: the page says "Prices include VAT." in its questions and says it n
 /** The invitations section as text, from its heading to the end of its section. */
 const invitationsSection = (html) => text(html.match(/<h2>Invitations<\/h2>[\s\S]*?<\/section>/)?.[0] ?? assert.fail('no Invitations section'));
 
-test('invitations off (the real flag and the linked page): one sentence that they are coming, no date, nothing for ever, and none of the sentences of the system', opts, () => {
+test('invitations off: no section or disabled placeholder appears', opts, () => {
   const html = state('linked');
   const t = text(html);
   const inv = PRICING_STATES.linked.invitations;
   assert.equal(inv.open, false);
-  assert.equal(invitationsSection(html).trim(), `Invitations ${inv.coming}`);
+  assert.doesNotMatch(html, /<section id="invitations"/);
+  assert.doesNotMatch(t, /\bcoming\b/i);
   for (const sentence of [inv.ask, inv.give, inv.giveAfterFirstFill, inv.credit, inv.noAdd, inv.afterYears]) assert.ok(!t.includes(sentence), `off: "${sentence}" is not on the page`);
   assert.doesNotMatch(t, /Came with an invitation/);
   assert.doesNotMatch(t, /\bforever\b|\bfor ever\b|10% to 50%/i);
@@ -146,15 +147,14 @@ test('invitations on before the first active count of 30: the three-year invitat
     'Invitations Know a DataTug customer? Ask them for an invitation: 50% off for a year, 40% off for two years or 30% off for three. Every paying customer has invitations to give: one at 50% for a year and two at 40% for two years from the first day. Three at 30% for three years open once DataTug reaches 30 active paying customers. When your friend stays, you get their first two months as credit. For a 40% invitation it is one month, for a 30% one half a month. Discounts do not add up: you always get the largest one you hold.',
   );
   assert.match(t, /Can I use an invitation and a launch discount\? Yes, if your checkout qualifies for both/);
-  assert.doesNotMatch(t, /Invitations are coming/);
+  assert.doesNotMatch(t, /\bcoming\b/i);
   assert.doesNotMatch(t, /\bforever\b|\bfor ever\b|10% to 50%/i, 'no invitation discount is for ever');
   // the answer about "for life" says what happens when an invitation's years end
   assert.match(t, /When the years of an invitation end, you pay the list price of the day, unless you hold a launch-offer place\./);
   // the invitations flag changes the invitations section and the two FAQ answers tied to it.
   const strip = (x) => x
     .replace(/<div class="faq-item"><h3>Can I use an invitation and a launch discount\?<\/h3>[\s\S]*?<\/div>/, '')
-    .replace(/<div data-invitations="open">[\s\S]*?<\/div>/, '')
-    .replace(/<p class="lede" data-invitations="coming">[\s\S]*?<\/p>/, '')
+    .replace(/<section id="invitations"[^>]*>[\s\S]*?<\/section>/, '')
     .replace(` ${pricing.invitations.afterYears}`, '');
   assert.equal(strip(main(html)), strip(main(state('linked'))));
 });

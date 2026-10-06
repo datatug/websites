@@ -83,21 +83,21 @@ test('pricing, changing any card synchronizes every card’s price, founding pri
 });
 
 for (const width of [768, 1280]) {
-  test(`pricing, every card section shares a row position at ${width}px in both periods`, async ({ page }) => {
+  test(`pricing, Pro and Business sections align while Free keeps natural height at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/directions/pricing/linked/');
     await page.evaluate(async () => { await document.fonts.ready; });
     const sectionTops = () => page.locator('article[data-plan]').evaluateAll((cards) => {
       const selectors = [
         ':scope > h3', ':scope > .plan-for', ':scope > .plan-billing',
-        ':scope > .plan-list-prices', ':scope > .plan-launch-prices', ':scope > .business-usage',
-        ':scope > .plan-facts > .plan-people', ':scope > .plan-facts > .plan-ai',
-        ':scope > .plan-works', ':scope > .plan-coming', ':scope > .plan-cta-slot',
+        ':scope > .plan-list-prices', ':scope > .plan-launch-prices',
+        ':scope > .plan-facts > .plan-projects', ':scope > .plan-facts > .plan-users',
+        ':scope > .plan-facts > .plan-ai', ':scope > .business-usage', ':scope > .plan-cta-slot',
       ];
       return cards.map((card) => ({
         id: card.getAttribute('data-plan'),
         row: Math.round(card.getBoundingClientRect().top),
-        // Enterprise has no speculative Coming section and occupies its own row.
+        height: card.getBoundingClientRect().height,
         tops: selectors.map((selector) => card.querySelector(selector)?.getBoundingClientRect().top ?? null),
       }));
     });
@@ -105,20 +105,20 @@ for (const width of [768, 1280]) {
       const cards = await sectionTops();
       expect(cards.map((card) => card.id)).toEqual(['free', 'pro', 'business', 'enterprise']);
       for (const card of cards) {
-        expect(card.tops.slice(0, -2).every((top) => top !== null), `${card.id}: core sections exist`).toBe(true);
+        expect(card.tops[0], `${card.id}: heading exists`).not.toBeNull();
         expect(card.tops.at(-1), `${card.id}: checkout/contact slot exists`).not.toBeNull();
-        if (card.id === 'enterprise') expect(card.tops.at(-2), 'Enterprise has no Coming section').toBeNull();
-        else expect(typeof card.tops.at(-2), `${card.id}: Coming section exists`).toBe('number');
       }
       const rows = new Map<number, typeof cards>();
       for (const card of cards) rows.set(card.row, [...(rows.get(card.row) ?? []), card]);
       expect([...rows.values()].map((row) => row.length), `layout rows at ${width}px`).toEqual(width === 768 ? [1, 1, 1, 1] : [3, 1]);
-      for (const row of rows.values()) {
-        if (row.length < 2) continue;
-        for (let section = 0; section < row[0].tops.length; section++) {
-          const tops = row.map((card) => card.tops[section]);
-          expect(tops.every((top) => top !== null), `section ${section} exists across shared row`).toBe(true);
-          expect(Math.max(...tops as number[]) - Math.min(...tops as number[]), `section ${section} at ${width}px`).toBeLessThan(1.5);
+      if (width === 1280) {
+        const free = cards[0];
+        const paid = cards.slice(1, 3);
+        expect(free.height, 'Free has no paid-plan empty space').toBeLessThan(Math.min(...paid.map((card) => card.height)) - 10);
+        for (let section = 0; section < paid[0].tops.length; section++) {
+          const tops = paid.map((card) => card.tops[section]);
+          expect(tops.every((top) => top !== null), `section ${section} exists on both paid cards`).toBe(true);
+          expect(Math.max(...tops as number[]) - Math.min(...tops as number[]), `paid section ${section} at ${width}px`).toBeLessThan(1.5);
         }
       }
     };

@@ -1,5 +1,5 @@
 ---
-// The body of /pricing: the plans, the launch offer, what works today and what is coming. It takes the pricing
+// The body of /pricing: the plans, the launch offer, and clear capability limits. It takes the pricing
 // data as a prop so the page renders the real data (src/data/pricing.mjs) and a preview-only route renders fixtures with
 // subscribe addresses set, the launch offer closed, the VAT flag on and the invitations flag on, the states the real data does not have before launch.
 // Feature: spec/features/website/pricing. The founder accepted this draft for independent review and landing (a merge publishes the site).
@@ -37,7 +37,7 @@ const freeAi = `${(freePlan?.aiQuestionsFirstMonth ?? 0).toLocaleString('en-US')
 const limitsRule = 'The limits on this page are the limits you subscribe under; the product will start checking them. If we later add a limit that is not on this page, or lower one, it applies to new paying customers only: what you bought, you keep. A free allowance is not something you buy: it may change, and we say so before it does.';
 
 const who = [
-  { term: 'Users', on: 'Project access', text: `People with access under the project’s permissions. Public projects have no plan cap on users. Pro allows ${limits.proProtectedUsers} authenticated users per protected project, including the owner, whether active or not. Sneat Space permissions govern cloud projects; GitHub permissions govern GitHub-hosted projects.` },
+  { term: 'Users', on: 'Project access', text: `People with access under the project’s permissions. Public projects have no plan cap on users. Pro allows ${limits.proProtectedUsers} authenticated users per shared project, including the owner, whether active or not. Sneat Space permissions govern cloud projects; GitHub permissions govern GitHub-hosted projects.` },
   { term: 'Active users', on: 'Business billing', text: 'Distinct users with qualifying hosted activity in a month. Access or an invitation alone does not make someone active. The exact qualifying activity and billing journey are still being completed.' },
 ];
 const inactiveExample = 3;
@@ -47,6 +47,8 @@ const includedExample = businessUsage.includedMau;
 const usersExample = includedExample + inactiveExample;
 const allActiveExample = businessUsageCents(usersExample, 0, pricing);
 const capacityExample = businessUsageCents(includedExample + prepaidExample + extraExample, prepaidExample, pricing);
+const prepaidMonthlyEquivalent = businessUsage.additionalAnnualPrepaid / 12;
+const prepaidSavingsPercent = Math.round(100 * (1 - prepaidMonthlyEquivalent / businessUsage.additionalMonthly));
 
 const questions = [
   {
@@ -59,7 +61,7 @@ const questions = [
   },
   {
     q: 'Can I change plan?',
-    a: `For now, ask us to change your plan or billing period; self-service changes are coming. The Business purchase and usage-billing journey is not available yet. We will confirm the timing and price before any change.${founding.open ? ' A qualifying launch percentage follows a covered base price, never Business usage, prepaid capacity or optional SSO.' : ''}`,
+    a: `For now, ask us to change your plan or billing period. The Business purchase and usage-billing journey is not available yet. We will confirm the timing and price before any change.${founding.open ? ' A qualifying launch percentage follows a covered base price, never Business usage, prepaid capacity or optional SSO.' : ''}`,
   },
   {
     q: 'Is there a money-back guarantee?',
@@ -67,7 +69,7 @@ const questions = [
   },
   {
     q: 'How can people work on projects?',
-    a: `Every plan allows unlimited owner-only private projects and unlimited public projects, with no plan cap on public-project editors. Pro adds ${limits.proProtectedProjects} invite-only protected projects with up to ${limits.proProtectedUsers} authenticated users each, including the owner; every user counts regardless of role. Sneat Space permissions govern access, editing and saving in cloud projects; GitHub permissions govern GitHub-hosted projects. Sharing is coming. Pro's included AI is for the owner alone.`,
+    a: `Every plan allows unlimited owner-only private projects and unlimited public projects, with no plan cap on public-project editors. Pro adds ${limits.proProtectedProjects} invite-only shared projects with up to ${limits.proProtectedUsers} authenticated users each, including the owner; every user counts regardless of role. Sneat Space permissions govern access, editing and saving in cloud projects; GitHub permissions govern GitHub-hosted projects. Pro's included AI is for the owner alone.`,
   },
 ];
 if (founding.open) questions.unshift({
@@ -82,7 +84,7 @@ if (invitations.open && founding.open) questions.splice(1, 0, {
 if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices include VAT.' });
 ---
 <div class="pricing-page">
-<PageHeader eyebrow="Pricing" title="Start free. Build shared knowledge. Grow together." lede="Explore on your own or collaborate in public for free. Upgrade for protected team projects." />
+<PageHeader eyebrow="Pricing" title="Start free. Build shared knowledge. Grow together." lede="Explore on your own or collaborate in public for free. Upgrade for shared team projects." />
 
 <Section title="Plans" eyebrow="Choose a plan">
   <p class="muted">Prices and billing in EUR.</p>
@@ -126,29 +128,23 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
             })}
           </div>
 
-          <div class="business-usage">
-            {plan.id === 'business' && <>
-              <p><strong>{businessUsage.includedMau} monthly active users included.</strong></p>
-              <p><strong>+{formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)}/month</strong> per additional active user.</p>
-              <p>Prepay extra capacity for <strong>{formatMoney(businessUsage.additionalAnnualPrepaid * 100, pricing.currency)}/year</strong> per user ({formatMoney(businessUsage.additionalAnnualPrepaid * 100 / 12, pricing.currency)}/month equivalent). Unused capacity does not roll over.</p>
-              <p>Optional SSO: <strong>+{formatMoney(spaceAddOns.ssoMonthly * 100, pricing.currency)}/month per Space</strong>, shared across Sneat products. Setup is coming.</p>
-            </>}
-          </div>
-
           <dl class="plan-facts">
-            <div class="plan-people"><dt>{plan.id === 'free' || plan.id === 'pro' ? 'Projects' : 'People'}</dt><dd>{plan.people}</dd></div>
+            {plan.id === 'pro' || plan.id === 'business' ? <>
+              <div class="plan-projects"><dt>Projects</dt><dd>{plan.projects}</dd></div>
+              <div class="plan-users"><dt>Users</dt><dd>{plan.users}{plan.id === 'business' && <>
+                <span> <strong>+{formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)}/month</strong> per additional active user.</span>
+                <p>Save {prepaidSavingsPercent}% on extra active-user capacity: <strong>{formatMoney(prepaidMonthlyEquivalent * 100, pricing.currency)} per user/month</strong>, paid annually in advance. Unused monthly capacity does not roll over.</p>
+              </>}</dd></div>
+            </> : <div class="plan-projects"><dt>{plan.id === 'free' ? 'Projects' : 'Scope'}</dt><dd>{plan.people}</dd></div>}
             <div class="plan-ai"><dt>AI</dt><dd>{plan.ai}</dd></div>
           </dl>
 
-          <div class="plan-works">
-            <h4><span class="chip chip-ok">Works today</span></h4>
-            <ul>{plan.works.map((w) => <li>{w}</li>)}</ul>
+          <div class="business-usage">
+            {plan.id === 'business' && <>
+              <h4>Add-ons</h4>
+              <p>Optional SSO (not yet available): <strong>+{formatMoney(spaceAddOns.ssoMonthly * 100, pricing.currency)}/month per Space</strong>, shared across Sneat products.</p>
+            </>}
           </div>
-          {plan.coming.length > 0 && <div class="plan-coming">
-            <h4><span class="chip chip-soon">Coming</span></h4>
-            <ul>{plan.coming.map((c) => <li>{c}</li>)}</ul>
-          </div>}
-
           <div class="plan-cta-slot">{plan.id === 'free' ? (
             <div class="plan-cta"><a class="btn btn-primary" href="https://datatug.app">Try DataTug free</a></div>
           ) : plan.id === 'enterprise' ? (
@@ -159,7 +155,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
                   <a class="btn btn-primary" href={enterpriseContact} data-contact>Contact us</a>
                 </>
               ) : (
-                <button type="button" class="btn btn-soon" data-subscribe="unavailable" disabled aria-label="Contact us: contact details coming">Contact us · soon</button>
+                <button type="button" class="btn btn-soon" data-subscribe="unavailable" disabled aria-label="Contact us: contact details unavailable">Contact us</button>
               )}
             </div>
           ) : (
@@ -175,7 +171,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
                   {url ? (
                     <a class="btn btn-primary" href={url} data-subscribe="available" data-plan={plan.id} data-period={period.id} >Subscribe {period.button}<span class="sr-only"> to {plan.name}</span></a>
                   ) : (
-                    <button type="button" class="btn btn-soon" data-subscribe="unavailable" data-plan={plan.id} data-period={period.id} disabled aria-label={`${plan.name}, ${period.button}: checkout unavailable`}>{plan.id === 'business' ? 'Early access' : 'Checkout coming'}</button>
+                    <button type="button" class="btn btn-soon" data-subscribe="unavailable" data-plan={plan.id} data-period={period.id} disabled aria-label={`${plan.name}, ${period.button}: checkout unavailable`}>{plan.id === 'business' ? 'Early access' : 'Subscribe unavailable'}</button>
                   )}
                 </div>
               );
@@ -191,15 +187,14 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
   // Pro and Business have native radio groups, so their base prices switch locally without JavaScript.
   // Synchronize them when JavaScript is available: one selection governs the visible base prices and checkout link.
   const pricingRoot = document.querySelector('[data-pricing]');
-  // Each visual row shares the tallest height for every card section. This includes empty
-  // billing/launch/usage slots on Free and Enterprise, while the single-column layout stays natural.
+  // Compare Pro and Business section positions on a shared row. Free keeps its natural height.
   const alignPlanSections = () => {
-    const cards = [...(pricingRoot?.querySelectorAll<HTMLElement>('.plan') ?? [])];
+    const cards = [...(pricingRoot?.querySelectorAll<HTMLElement>('.plan[data-plan="pro"], .plan[data-plan="business"]') ?? [])];
     const sections = [
       ':scope > h3', ':scope > .plan-for', ':scope > .plan-billing',
-      ':scope > .plan-list-prices', ':scope > .plan-launch-prices', ':scope > .business-usage',
-      ':scope > .plan-facts > .plan-people', ':scope > .plan-facts > .plan-ai',
-      ':scope > .plan-works', ':scope > .plan-coming', ':scope > .plan-cta-slot',
+      ':scope > .plan-list-prices', ':scope > .plan-launch-prices',
+      ':scope > .plan-facts > .plan-projects', ':scope > .plan-facts > .plan-users', ':scope > .plan-facts > .plan-ai',
+      ':scope > .business-usage', ':scope > .plan-cta-slot',
     ];
     for (const card of cards) {
       for (const section of sections) {
@@ -283,17 +278,10 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
   });
 </script>
 
-<Section band title="What is free">
-  <ul class="plain-list">
-    <li>The CLI is free and open source, and it stays that way. It is Apache 2.0, free for everyone, including commercial use.</li>
-    <li>The hosted web app includes unlimited private projects for you and unlimited public projects. Public-project editing by unlimited authorized users is coming.</li>
-    <li>Your own AI key costs nothing from us, in every plan.</li>
-  </ul>
-</Section>
-
 <Section title="Limits and licence">
   <ul class="plain-list">
     <li>{limitsRule}</li>
+    <li>The CLI, terminal app and skills are free and open source under Apache 2.0, including commercial use.</li>
     <li>The web UI is source-available. Its licence will be announced.</li>
   </ul>
 </Section>
@@ -306,7 +294,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
 </Section>
 
 <Section title="Who counts">
-  <p class="muted">Users describe access; active users describe monthly Business usage. Sharing, public-project editing and Business billing are still coming.</p>
+  <p class="muted">Users describe access; active users describe monthly Business usage. Access and editing follow project permissions; Business billing is not yet available.</p>
   <dl class="who">
     {who.map((w) => (
       <>
@@ -331,23 +319,19 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
         <span class="count-segment count-prepaid" style={`flex:${prepaidExample}`}>{prepaidExample} prepaid</span>
         <span class="count-segment count-extra" style={`flex:${extraExample}`}>{extraExample} extra</span>
       </div>
-      <figcaption>{includedExample} included + {prepaidExample} prepaid = {capacityExample.coveredUsers} covered each month. At {includedExample + prepaidExample + extraExample} active users, {capacityExample.overageUsers} extra × {formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)} = {formatMoney(capacityExample.monthlyOverageCents, pricing.currency)} monthly overage on top of the Business base. These {prepaidExample} prepaid units cost {formatMoney(capacityExample.annualPrepaidCents, pricing.currency)} for the year; unused monthly capacity does not roll over.</figcaption>
+      <figcaption>{includedExample} included + {prepaidExample} prepaid = {capacityExample.coveredUsers} covered each month. At {includedExample + prepaidExample + extraExample} active users, {capacityExample.overageUsers} extra × {formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)} = {formatMoney(capacityExample.monthlyOverageCents, pricing.currency)} monthly overage on top of the Business base. These {prepaidExample} prepaid units are paid annually in advance; unused monthly capacity does not roll over.</figcaption>
     </figure>
   </div>
 </Section>
 
-<Section band title="Invitations" id="invitations">
-  {invitations.open ? (
+{invitations.open && <Section band title="Invitations" id="invitations">
     <div data-invitations="open">
       <p class="lede">{invitations.ask}</p>
       <p>{invitations.firstFilledAt ? invitations.giveAfterFirstFill : invitations.give}</p>
       <p>{invitations.credit}</p>
       <p>{invitations.noAdd}</p>
     </div>
-  ) : (
-    <p class="lede" data-invitations="coming">{invitations.coming}</p>
-  )}
-</Section>
+</Section>}
 
 <Section title="Questions">
   <div class="faq">

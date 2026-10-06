@@ -19,7 +19,7 @@ test('pricing: Pro and Business start monthly and keyboard switching either sync
   const check = failOnConsoleErrors(page);
   await page.goto('/pricing/');
   await expect(page.locator('h1')).toHaveText('Start free. Build shared knowledge. Grow together.');
-  await expect(page.locator('.pricing-page')).toContainText('Explore on your own or collaborate in public for free. Upgrade for protected team projects.');
+  await expect(page.locator('.pricing-page')).toContainText('Explore on your own or collaborate in public for free. Upgrade for shared team projects.');
   const pro = page.locator('article[data-plan="pro"]');
   await expect(pro.locator('[data-price="list"][data-period="monthly"]')).toBeVisible();
   await expect(pro.locator('[data-price="list"][data-period="yearly"]')).toBeHidden();
@@ -95,7 +95,7 @@ test('pricing: unarmed Pro checkout and Business buy buttons stay unavailable', 
     for (const id of PAID) {
       const button = page.locator(`article[data-plan="${id}"] [data-subscribe][data-period="${period}"]`);
       await expect(button).toBeDisabled();
-      await expect(button).toContainText(id === 'business' ? 'Early access' : 'Checkout coming');
+      await expect(button).toContainText(id === 'business' ? 'Early access' : 'Subscribe unavailable');
     }
   }
   const enterprise = page.locator('article[data-plan="enterprise"] .plan-cta .btn');
@@ -128,6 +128,16 @@ test('pricing: desktop uses a three-card comparison row and a full-width Enterpr
   const boxes = await Promise.all(['free', 'pro', 'business', 'enterprise'].map((id) => page.locator(`article[data-plan="${id}"]`).boundingBox()));
   const [free, pro, business, enterprise] = boxes.map((box) => box!);
   expect(Math.max(free.y, pro.y, business.y) - Math.min(free.y, pro.y, business.y)).toBeLessThan(2);
+  expect(free.height, 'Free keeps its natural content height').toBeLessThan(Math.min(pro.height, business.height) - 10);
+  for (const slot of ['.plan-billing', '.plan-launch-prices', '.business-usage']) {
+    await expect(page.locator(`article[data-plan="free"] ${slot}`)).toBeHidden();
+  }
+  await expect(page.locator('article[data-plan="free"] .plan-projects dt')).toHaveText('Projects');
+  for (const id of ['pro', 'business']) {
+    await expect(page.locator(`article[data-plan="${id}"] .plan-projects dt`)).toHaveText('Projects');
+    await expect(page.locator(`article[data-plan="${id}"] .plan-users dt`)).toHaveText('Users');
+  }
+  await expect(page.locator('article[data-plan="business"] .plan-projects dd')).toHaveText('Unlimited projects.');
   expect(enterprise.y).toBeGreaterThan(Math.max(free.y + free.height, pro.y + pro.height, business.y + business.height) - 2);
   expect(enterprise.width).toBeGreaterThan(free.width * 2.8);
   expect(await overflowX(page)).toBeLessThanOrEqual(0);

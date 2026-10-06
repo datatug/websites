@@ -67,8 +67,12 @@ test('the plans are Free, Pro, Business and Enterprise, in that order, with base
   assert.equal(PRICING.yearlyMonthsBilled, 10);
   assert.equal(monthsFree(), 2);
   assert.deepEqual(PRICING.plans.map((p) => listCents(p, 'yearly')), [0, 19000, 99000, null]);
-  for (const p of PRICING.plans) for (const field of ['name', 'forWho', 'people', 'ai']) assert.ok(p[field], `${p.id} has ${field}`);
-  for (const p of PRICING.plans) assert.ok(p.works.length > 0 && (p.id === 'enterprise' || p.coming.length > 0), `${p.id} distinguishes working and upcoming capabilities`);
+  for (const p of PRICING.plans) for (const field of ['name', 'forWho', 'ai']) assert.ok(p[field], `${p.id} has ${field}`);
+  for (const p of PRICING.plans) {
+    for (const field of p.id === 'pro' || p.id === 'business' ? ['projects', 'users'] : ['people']) assert.ok(p[field], `${p.id} has ${field}`);
+    assert.equal(p.works, undefined);
+    assert.equal(p.coming, undefined);
+  }
 });
 
 test('the Founding Customer price is 30% below the list price, computed from the data for covered plans', () => {
@@ -210,12 +214,10 @@ test('the data uses no word that promises unlimited AI', () => {
   assert.doesNotMatch(JSON.stringify({ plans: PRICING.plans.map(({ ai, aiQuestions, aiQuestionsFirstMonth }) => ({ ai, aiQuestions, aiQuestionsFirstMonth })), aiNotes: PRICING.aiNotes }), /unlimited/i);
 });
 
-test('no plan lists an AI allowance as working today: it is built nowhere, so it is only ever coming; your own key is what works', () => {
+test('no plan lists a hosted AI allowance as working today; the AI row keeps the own-key and planned distinction', () => {
   for (const p of PRICING.plans) {
-    assert.doesNotMatch(p.works.join(' | '), /allowance/i, `${p.id} works-today list claims an allowance`);
     assert.match(p.ai, /^Your own key today\./, `${p.id} AI line says own key today`);
-    assert.doesNotMatch(p.coming.join(' | '), /allowance in the web app/i, `${p.id}: nothing says the allowance exists elsewhere`);
-    assert.ok(p.works.some((w) => /own key/.test(w)), `${p.id} says AI with your own key works`);
+    assert.doesNotMatch(p.ai, /included today|allowance available today/i, `${p.id} must not promise a hosted allowance today`);
   }
 });
 
@@ -225,7 +227,7 @@ test('Free and Pro keep their proposed AI numbers; the superseded Business allow
   assert.doesNotMatch(JSON.stringify(planById('free')), /\b50\b/, 'Free has no 50');
   assert.doesNotMatch(JSON.stringify(PRICING.plans), /\b50 AI questions/, 'no plan says 50 AI questions');
   for (const p of PRICING.plans) {
-    assert.doesNotMatch(`${p.ai} | ${p.people} | ${p.coming.join(' | ')}`, /allowance for each|each contributor[^|]*(?:allowance|AI questions)|(?:allowance|AI questions)[^|]*each contributor|per contributor|per person/i, `${p.id} promises an allowance per contributor`);
+    assert.doesNotMatch(`${p.ai} | ${p.people ?? ''} | ${p.projects ?? ''} | ${p.users ?? ''}`, /allowance for each|each contributor[^|]*(?:allowance|AI questions)|(?:allowance|AI questions)[^|]*each contributor|per contributor|per person/i, `${p.id} promises an allowance per contributor`);
   }
   assert.equal(planById('free').ai, 'Your own key today. Planned: 75 AI questions in the calendar month you start, then 35 a month.');
   assert.equal(planById('pro').ai, 'Your own key today. Planned: 500 AI questions a month for you; invited people use their free allowance or own key.');
@@ -249,7 +251,7 @@ test('the AI notes (the founder\'s answer 40): three rules (a choice of DeepSeek
 test('the invitations (the founder\'s answers 44 to 53): one flag; the sentences say 50% for a year, 40% for two years and 30% for three, the credit, and that discounts do not add up; none says for ever; the launch offer is the only thing for life', () => {
   const inv = PRICING.invitations;
   assert.equal(typeof inv.open, 'boolean', 'one flag; it is OFF in this pull request (the server side is not merged), and no test pins that: turning it on needs no test change');
-  assert.equal(inv.coming, 'Invitations are coming: customers will be able to invite people to DataTug and give them a discount for a few years.');
+  assert.equal(inv.coming, undefined, 'disabled invitations have no visible placeholder copy');
   assert.equal(inv.ask, 'Know a DataTug customer? Ask them for an invitation: 50% off for a year, 40% off for two years or 30% off for three.');
   assert.equal(inv.firstFilledAt, null, 'the first-fill milestone is separate from current offer display');
   assert.equal(inv.give, 'Every paying customer has invitations to give: one at 50% for a year and two at 40% for two years from the first day. Three at 30% for three years open once DataTug reaches 30 active paying customers.');
@@ -265,17 +267,16 @@ test('the invitations (the founder\'s answers 44 to 53): one flag; the sentences
 test('every plan allows owner-only private and public projects; Pro adds five invite-only projects of five users', () => {
   const free = planById('free');
   const pro = planById('pro');
+  const business = planById('business');
   assert.equal(free.people, 'Unlimited private and public projects.');
-  assert.ok(free.coming.includes('Public-project editing with no plan cap; edit rights follow project permissions'));
-  assert.doesNotMatch(free.coming.join(' | '), /cloud/i, 'cloud storage is not promised to Free');
-  assert.doesNotMatch(pro.coming.join(' | '), /cloud projects/i, 'cloud projects with saved queries is an open question for the founder, not a Pro line');
-  assert.ok(pro.coming.includes('Invite up to 4 others into each of 5 protected projects; editing follows project permissions'));
+  assert.equal(pro.projects, 'Unlimited private and public projects · 5 shared projects.');
+  assert.match(pro.users, /Up to 5 authenticated users per shared project, including the owner; editing follows project permissions\./);
+  assert.equal(business.projects, 'Unlimited projects.');
+  assert.match(business.users, /7 monthly active users included · Invite without a seat cap/);
   assert.match(pro.ai, /Planned: 500 AI questions a month for you/);
   assert.match(free.ai, /Planned: 75 AI questions in the calendar month you start, then 35 a month/);
-  for (const p of PRICING.plans) assert.ok(p.works.includes('The hosted web app at datatug.app'), `${p.id} lists the hosted app`);
-  assert.equal(pro.people, 'Unlimited private and public projects · 5 protected projects · Up to 5 users per protected project.');
   assert.deepEqual(PRICING.limits, { proProtectedProjects: 5, proProtectedUsers: 5 });
-  assert.doesNotMatch(`${free.people} ${pro.people} ${free.coming.join(' ')} ${pro.coming.join(' ')}`, /3 users|5 contributors|unlimited protected projects/i);
+  assert.doesNotMatch(`${free.people} ${pro.projects} ${pro.users} ${business.projects}`, /3 users|5 contributors|unlimited shared projects/i);
 });
 
 test('/pricing: Free shows one period-neutral zero price; paid fixed plans show exact monthly and yearly list prices', opts, () => {
@@ -367,7 +368,7 @@ test('/pricing: Pro checkout follows its explicit arm and Business purchase stay
   if (contact === null) assert.match(tag, /^<button\b[^>]*disabled/, 'Enterprise: a disabled button');
   else assert.equal(href(tag), contact, 'Enterprise: the contact address');
   const expected = PRICING.currency === '€' ? PERIODS.map((period) => subscribeUrl('pro', period)).filter(Boolean) : [];
-  if (expected.length === 0) assert.match(text(html), /Checkout coming/);
+  if (expected.length === 0) assert.match(text(html), /Subscribe unavailable/);
 });
 
 test('/pricing: the links in the page\'s content are exactly the set the data gives: the Subscribe addresses, the Free button, and the contact addresses when set; no payment link', opts, () => {
@@ -412,14 +413,20 @@ test('/pricing: the AI section gives the numbers, says the allowance is not buil
   assert.doesNotMatch(t, MODEL_NAMES, 'no model is named');
 });
 
-test('/pricing: owner-only private, public editing and Pro protected access are distinct and marked coming', opts, () => {
-  for (const id of IDS) {
-    const heading = id === 'free' || id === 'pro' ? 'Projects' : 'People';
-    assert.match(card(page(), id), new RegExp(`<div class="plan-people"><dt>${heading}</dt>`), `${id} labels its project or people row correctly`);
+test('/pricing: Projects and Users rows distinguish Pro shared access from Business usage', opts, () => {
+  assert.match(card(page(), 'free'), /<div class="plan-projects"><dt>Projects<\/dt>/);
+  for (const id of PAID) {
+    assert.match(card(page(), id), /<div class="plan-projects"><dt>Projects<\/dt>/);
+    assert.match(card(page(), id), /<div class="plan-users"><dt>Users<\/dt>/);
   }
+  assert.match(card(page(), 'business'), /<dd>Unlimited projects\.<\/dd>/);
+  assert.match(text(card(page(), 'business')), /Save 20% on extra active-user capacity: €16 per user\/month , paid annually in advance/);
+  assert.match(text(card(page(), 'business')), /Add-ons Optional SSO \(not yet available\): \+€99\/month per Space/);
+  assert.doesNotMatch(text(page()), /€192|€1,920/);
+  assert.doesNotMatch(main(page()), /plan-works|plan-coming|shared-works|Works today|<span class="chip chip-soon">Coming/);
   const t = text(page());
   assert.match(t, /Who counts Users describe access; active users describe monthly Business usage/);
-  assert.match(t, /Users Project access People with access under the project’s permissions\. Public projects have no plan cap on users\. Pro allows 5 authenticated users per protected project, including the owner, whether active or not/);
+  assert.match(t, /Users Project access People with access under the project’s permissions\. Public projects have no plan cap on users\. Pro allows 5 authenticated users per shared project, including the owner, whether active or not/);
   assert.match(t, /Active users Business billing Distinct users with qualifying hosted activity in a month\. Access or an invitation alone does not make someone active/);
   const included = PRICING.businessUsage.includedMau;
   const allActive = businessUsageCents(included + 3);
@@ -430,7 +437,7 @@ test('/pricing: owner-only private, public editing and Pro protected access are 
   assert.match(page(), /<figure class="usage-example" data-example="monthly-activity">/);
   assert.match(page(), /<figure class="usage-example" data-example="prepaid-capacity">/);
   assert.doesNotMatch(t, /\bcontributors?\b/i);
-  assert.match(t, /How can people work on projects\? Every plan allows unlimited owner-only private projects and unlimited public projects, with no plan cap on public-project editors\. Pro adds 5 invite-only protected projects with up to 5 authenticated users each, including the owner; every user counts regardless of role\. Sneat Space permissions govern access, editing and saving in cloud projects; GitHub permissions govern GitHub-hosted projects\. Sharing is coming\. Pro's included AI is for the owner alone/);
+  assert.match(t, /How can people work on projects\? Every plan allows unlimited owner-only private projects and unlimited public projects, with no plan cap on public-project editors\. Pro adds 5 invite-only shared projects with up to 5 authenticated users each, including the owner; every user counts regardless of role\. Sneat Space permissions govern access, editing and saving in cloud projects; GitHub permissions govern GitHub-hosted projects\. Pro's included AI is for the owner alone/);
   assert.doesNotMatch(t, /all 5, including you, can edit and save|all can edit and save/i);
   assert.doesNotMatch(t, /viewer/i);
 });
@@ -462,22 +469,22 @@ test('/pricing: VAT is one sentence behind one flag: "Prices include VAT." when 
 
 test('/pricing: nothing is offered as available that is on honour or after launch: a change of plan is made by us, invitations and the guarantee refund are asked for', opts, () => {
   const t = text(page());
-  assert.match(t, /Can I change plan\? For now, ask us to change your plan or billing period; self-service changes are coming\. The Business purchase and usage-billing journey is not available yet\./);
+  assert.match(t, /Can I change plan\? For now, ask us to change your plan or billing period\. The Business purchase and usage-billing journey is not available yet\./);
   assert.doesNotMatch(t, /Switching from monthly to yearly takes effect at once/);
   if (PRICING.founding.open) assert.match(t, /A qualifying launch percentage follows a covered base price, never Business usage, prepaid capacity or optional SSO\./);
   else assert.doesNotMatch(t, /launch-offer percentage/);
 });
 
-test('/pricing: invitations are behind one flag: a single sentence that they are coming (no date, nothing for ever) while it is off; the sentences of the system, and that discounts do not add up, when it is on (the on states are in pricing-states.test.mjs)', opts, () => {
+test('/pricing: invitations are behind one flag and have no disabled stub', opts, () => {
   const html = page();
   const t = text(html);
   const inv = PRICING.invitations;
-  const section = html.match(/<h2>Invitations<\/h2>[\s\S]*?<\/section>/)?.[0] ?? assert.fail('no Invitations section');
+  const section = html.match(/<h2>Invitations<\/h2>[\s\S]*?<\/section>/)?.[0];
   if (inv.open) {
+    assert.ok(section);
     assert.match(text(section), new RegExp(`${inv.ask.replace(/[?.]/g, '\\$&')} ${(inv.firstFilledAt ? inv.giveAfterFirstFill : inv.give).replace(/[?.;]/g, '\\$&')} ${inv.credit.replace(/[?.]/g, '\\$&')} ${inv.noAdd.replace(/[?.]/g, '\\$&')}`));
-    assert.doesNotMatch(t, /Invitations are coming/);
   } else {
-    assert.equal(text(section).trim(), `Invitations ${inv.coming}`);
+    assert.equal(section, undefined);
     for (const sentence of [inv.ask, inv.give, inv.giveAfterFirstFill, inv.credit, inv.noAdd, inv.afterYears]) assert.ok(!t.includes(sentence), `off: "${sentence}" is not on the page`);
     assert.doesNotMatch(t, /Came with an invitation/);
   }
@@ -485,10 +492,10 @@ test('/pricing: invitations are behind one flag: a single sentence that they are
   assert.doesNotMatch(t, /\binvit\w*\b[^.]*\b(?:on \d{1,2} \w+|in (?:October|November|December|20\d\d)|by \d{1,2} \w+)/i, 'no date for invitations');
 });
 
-test('/pricing: early-access banner is absent and public editing remains marked as coming', opts, () => {
+test('/pricing: early-access banner is absent and no coming copy is rendered', opts, () => {
   const t = text(page());
   assert.doesNotMatch(page(), /data-early-access/);
-  assert.match(t, /Public-project editing by unlimited authorized users is coming/);
+  assert.doesNotMatch(t, /\bcoming\b/i);
 });
 
 test('/pricing: the rule about limits keeps what a paying customer bought and does not forbid changing a free allowance', opts, () => {
@@ -498,14 +505,12 @@ test('/pricing: the rule about limits keeps what a paying customer bought and do
   assert.doesNotMatch(t, /If we ever add a limit, it applies to new customers only|we will publish it before it applies to anyone|is not set yet/);
 });
 
-test('/pricing: "What is free" promises only what is free and the licence sentence is not in it', opts, () => {
+test('/pricing: licence statements remain below the plan cards', opts, () => {
   const html = page();
-  const section = html.match(/<h2>What is free<\/h2>[\s\S]*?<\/section>/)?.[0] ?? assert.fail('no "What is free" section');
-  assert.match(text(section), /The CLI is free and open source, and it stays that way/);
-  assert.match(text(section), /unlimited private projects for you and unlimited public projects/);
-  assert.doesNotMatch(text(section), /source-available/);
-  assert.doesNotMatch(text(html), /What stays free/);
-  assert.match(text(html), /The web UI is source-available\. Its licence will be announced\./);
+  const section = html.match(/<h2>Limits and licence<\/h2>[\s\S]*?<\/section>/)?.[0] ?? assert.fail('no licence section');
+  assert.match(text(section), /The CLI, terminal app and skills are free and open source under Apache 2\.0, including commercial use/);
+  assert.match(text(section), /The web UI is source-available\. Its licence will be announced\./);
+  assert.doesNotMatch(text(html), /Works today|Included in every plan/);
 });
 
 test('/pricing: Business invitations are not seats, while AI has no unlimited promise and old tiers are gone', opts, () => {
@@ -514,7 +519,7 @@ test('/pricing: Business invitations are not seats, while AI has no unlimited pr
   assert.doesNotMatch(main(page()), /data-plan="team"|data-plan="company"|Up to \d+ contributors/);
   assert.doesNotMatch(text(page().match(/<h2>AI<\/h2>[\s\S]*?<\/section>/)?.[0] ?? assert.fail('no AI section')), /unlimited/i);
   assert.doesNotMatch(t, /No paid tier|rug-pull|free for personal use/i);
-  assert.match(t, /CLI is free and open source/);
+  assert.match(t, /CLI, terminal app and skills are free and open source/);
   assert.match(t, /bring your own key|your own key/i);
   assert.doesNotMatch(t, /forever|10% to 50%/i, 'the old invitations range is gone');
 });

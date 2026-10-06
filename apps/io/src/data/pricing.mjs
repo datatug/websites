@@ -18,15 +18,15 @@
  *   name: string,
  *   monthly: number | null,
  *   forWho: string,
- *   people: string,
+ *   people?: string,
+ *   projects?: string,
+ *   users?: string,
  *   ai: string,
  *   aiQuestions: number | null,
  *   aiQuestionsFirstMonth?: number,
- *   works: string[],
- *   coming: string[],
  * }} Plan
  * @typedef {{ open: boolean, percentOff: number, places: number, planIds: string[] }} Founding
- * @typedef {{ open: boolean, firstFilledAt: string | null, coming: string, ask: string, give: string, giveAfterFirstFill: string, credit: string, noAdd: string, afterYears: string }} Invitations
+ * @typedef {{ open: boolean, firstFilledAt: string | null, ask: string, give: string, giveAfterFirstFill: string, credit: string, noAdd: string, afterYears: string }} Invitations
  * @typedef {{ proProtectedProjects: number, proProtectedUsers: number }} Limits
  * @typedef {{
  *   currency: string,
@@ -52,6 +52,7 @@
 const PRO_PROTECTED_PROJECTS = 5;
 const PRO_PROTECTED_USERS = 5;
 const SPACE_ADD_ONS = { ssoMonthly: 99 };
+const BUSINESS_USAGE = { includedMau: 7, additionalMonthly: 20, additionalAnnualPrepaid: 192 };
 
 /**
  * Proposed AI questions a month for Free and Pro. Business's included AI terms are still to be set.
@@ -70,13 +71,6 @@ const freeAllowance = () => `${thousands(AI_QUESTIONS.freeFirstMonth)} AI questi
 /** 3000 becomes "3,000". @param {number} n */
 const thousands = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
-/** What works in every plan today, and what Free and the paid plans share: it is stated once and repeated per plan. */
-const WORKS_EVERYWHERE = [
-  'The CLI, the terminal app and the skills: free and open source',
-  'The hosted web app at datatug.app',
-  'AI with your own key, in the CLI and in the web app',
-];
-
 /** The AI line of every plan says the same two things in the same order: what works today (your own key) and what is coming (the allowance). No allowance is built anywhere: a paid plan gets no more AI than Free today. */
 const OWN_KEY_TODAY = 'Your own key today.';
 
@@ -90,7 +84,7 @@ export const PRICING = {
 
   // Business charges for actual monthly active users, not invitations or seats. Only the base gets the yearly
   // two-month saving and launch discount; prepaid additional capacity is a separate annual commitment.
-  businessUsage: { includedMau: 7, additionalMonthly: 20, additionalAnnualPrepaid: 192 },
+  businessUsage: BUSINESS_USAGE,
   // Optional Space-scoped SSO is approved, but its signup/settings activation is not available on this site.
   spaceAddOns: SPACE_ADD_ONS,
 
@@ -122,7 +116,7 @@ export const PRICING = {
   },
 
   // Invitations, behind ONE flag. OFF in this pull request: the server side (the ledger, the discount at checkout) is not merged
-  // yet, so the page says only that invitations are coming, with no date. Turn `open` on the day the programme is live, and
+  // yet, so the invitation section is absent. Turn `open` on the day the programme is live, and
   // nothing else. The system (the founder's answers 44 to 53): every paying customer holds 1 invitation at 50% off for 1 year,
   // 2 at 40% off for 2 years and 3 at 30% off for 3 years; the 50% and 40% ones are open from the first day and the 30% ones open
   // permanently when the active paid-buyer count first reaches 30. The giver is credited two, one or half of the invited customer's monthly payment
@@ -132,7 +126,6 @@ export const PRICING = {
     open: false,
     // Preview value only until the server's sticky firstFilledAt is wired; closing/reopening the offer does not reset it.
     firstFilledAt: null,
-    coming: 'Invitations are coming: customers will be able to invite people to DataTug and give them a discount for a few years.',
     ask: 'Know a DataTug customer? Ask them for an invitation: 50% off for a year, 40% off for two years or 30% off for three.',
     give: 'Every paying customer has invitations to give: one at 50% for a year and two at 40% for two years from the first day. Three at 30% for three years open once DataTug reaches 30 active paying customers.',
     giveAfterFirstFill: 'Every paying customer has invitations to give: one at 50% for a year, two at 40% for two years and three at 30% for three years.',
@@ -151,35 +144,26 @@ export const PRICING = {
       aiQuestions: AI_QUESTIONS.free,
       aiQuestionsFirstMonth: AI_QUESTIONS.freeFirstMonth,
       ai: `${OWN_KEY_TODAY} Planned: ${freeAllowance()}.`,
-      works: WORKS_EVERYWHERE,
-      coming: ['Public-project editing with no plan cap; edit rights follow project permissions'],
     },
     {
       id: 'pro',
       name: 'Pro',
       monthly: 19,
       forWho: 'Individual professional use and client work.',
-      people: `Unlimited private and public projects · ${PRO_PROTECTED_PROJECTS} protected projects · Up to ${PRO_PROTECTED_USERS} users per protected project.`,
+      projects: `Unlimited private and public projects · ${PRO_PROTECTED_PROJECTS} shared projects.`,
+      users: `Up to ${PRO_PROTECTED_USERS} authenticated users per shared project, including the owner; editing follows project permissions.`,
       aiQuestions: AI_QUESTIONS.pro,
       ai: `${OWN_KEY_TODAY} Planned: ${thousands(AI_QUESTIONS.pro)} AI questions a month for you; invited people use their free allowance or own key.`,
-      works: WORKS_EVERYWHERE,
-      coming: [
-        `Invite up to ${PRO_PROTECTED_USERS - 1} others into each of ${PRO_PROTECTED_PROJECTS} protected projects; editing follows project permissions`,
-      ],
     },
     {
       id: 'business',
       name: 'Business',
       monthly: 99,
       forWho: 'Invite your team; pay for people who actively use DataTug.',
-      people: '7 monthly active users included · Invite without a seat cap.',
+      projects: 'Unlimited projects.',
+      users: `${BUSINESS_USAGE.includedMau} monthly active users included · Invite without a seat cap.`,
       aiQuestions: null,
       ai: `${OWN_KEY_TODAY} Included Business AI terms to be confirmed.`,
-      works: WORKS_EVERYWHERE,
-      coming: [
-        'Usage billing and shared administration',
-        'Optional Space SSO setup',
-      ],
     },
     {
       id: 'enterprise',
@@ -189,8 +173,6 @@ export const PRICING = {
       people: 'Custom.',
       aiQuestions: null,
       ai: `${OWN_KEY_TODAY} Custom AI terms by agreement.`,
-      works: WORKS_EVERYWHERE,
-      coming: [],
     },
   ],
 
@@ -233,7 +215,7 @@ export const PRICING = {
   //      non-launch buyers, and count a buyer with multiple subscriptions only once. An old "n of 30" launch-grant
   //      ordinal cannot be treated as a live capacity count after the offer reopens.
   //      so the first paying customers do not arrive unannounced;
-  //   6. the founder's accepted draft wording and the "Works today" / "Coming" lists are still true.
+  //   6. the founder's accepted draft wording and the page's capability descriptions are still true.
   // Review the tripwire test "no subscribe address is set in the repository" only as part of that rollout.
   subscribeAddresses: {
     pro: { monthly: '', yearly: '' },
