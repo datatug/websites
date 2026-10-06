@@ -123,7 +123,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
           </div>
 
           <dl class="plan-facts">
-            <div class="plan-people"><dt>People</dt><dd>{plan.people}</dd></div>
+            <div class="plan-people"><dt>{plan.id === 'free' || plan.id === 'pro' ? 'Projects' : 'People'}</dt><dd>{plan.people}</dd></div>
             <div class="plan-ai"><dt>AI</dt><dd>{plan.ai}</dd></div>
           </dl>
 

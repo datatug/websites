@@ -395,6 +395,10 @@ test('/pricing: the AI section gives the numbers, says the allowance is not buil
 });
 
 test('/pricing: owner-only private, public editing and Pro protected access are distinct and marked coming', opts, () => {
+  for (const id of IDS) {
+    const heading = id === 'free' || id === 'pro' ? 'Projects' : 'People';
+    assert.match(card(page(), id), new RegExp(`<div class="plan-people"><dt>${heading}</dt>`), `${id} labels its project or people row correctly`);
+  }
   const t = text(page());
   assert.match(t, /Who counts These are the project-access rules\. Sharing, public-project editing, team users and administration are still coming: see Coming in each plan\./);
   assert.match(t, /Owner All plans Can have unlimited private projects that only they can access/);
