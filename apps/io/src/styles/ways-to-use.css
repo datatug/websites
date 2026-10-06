@@ -4,3 +4,5 @@
 @media(max-width:680px){.ways-shell{width:min(100% - 36px,500px)}.ways-hero{padding-top:3.5rem}.hero-layout,.handoff-section,.integrations-layout{grid-template-columns:1fr}.ways-hero-art{min-height:330px;margin-top:1rem}.entry-grid,.scenario-grid{grid-template-columns:1fr}.entry-art{height:190px}.entry-body p{min-height:0}.ways-section-head{text-align:left}.handoff-art{padding:19px;min-height:215px}.close-layout{align-items:flex-start;flex-direction:column}.integrations-layout{gap:1rem}}
 
 .ways-paint{position:absolute;z-index:0;right:1%;bottom:0;width:72%;height:95%;object-fit:contain;opacity:.47;mix-blend-mode:multiply;filter:saturate(.85)}.illustration-label{position:absolute;z-index:5;left:4%;bottom:-1.8rem;top:auto;padding:.34rem .55rem;background:#fff;color:#59718f;border:1px solid #d5e3f2;border-radius:999px;font-size:.62rem;font-weight:750;letter-spacing:.05em}.ways-hero-art .browser,.ways-hero-art .terminal,.ways-hero-art .agent{z-index:2}
+
+.ways-page .ways-button:hover,.ways-page .ways-button:active{background:#084dbd;color:#fff}.ways-page .ways-button:focus-visible{outline:3px solid #f2b544;outline-offset:3px;color:#fff}
