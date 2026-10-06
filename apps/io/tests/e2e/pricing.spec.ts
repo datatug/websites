@@ -15,6 +15,49 @@ const PAID = ['pro', 'business'];
 const PERIODS = ['monthly', 'yearly'] as const;
 const OPEN = PRICING.founding.open;
 
+test('pricing: base guarantee sits beside Plans, wraps on mobile and supports hover, focus and dismissal', async ({ page }, testInfo) => {
+  const check = failOnConsoleErrors(page);
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/pricing/');
+    const heading = page.locator('.pricing-heading-row h2');
+    const trigger = page.getByRole('button', { name: `${PRICING.guaranteeDays}-day money-back guarantee`, exact: true });
+    const help = page.locator('#guarantee-help');
+    await trigger.scrollIntoViewIfNeeded();
+    const [titleBox, triggerBox] = await Promise.all([heading.boundingBox(), trigger.boundingBox()]);
+    await expect(heading).toHaveText('Plans');
+    if (width === 1280) {
+      expect(triggerBox!.x).toBeGreaterThan(titleBox!.x + titleBox!.width);
+      expect(Math.abs(titleBox!.y - triggerBox!.y)).toBeLessThan(30);
+    } else {
+      expect(triggerBox!.y).toBeGreaterThanOrEqual(titleBox!.y + titleBox!.height);
+    }
+    await expect(help).toContainText(`Pro and Business base subscriptions: full refund within ${PRICING.guaranteeDays} days of your first payment, monthly or annual.`);
+    await expect(help).toContainText('Usage charges, prepaid capacity and SSO have separate terms.');
+    await trigger.hover();
+    await expect(help).toBeVisible();
+    await page.mouse.move(0, 0);
+    await expect(help).toBeHidden();
+    await trigger.focus();
+    await expect(help).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(help).toBeHidden();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await trigger.click();
+    await expect(help).toBeVisible();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    const helpBox = (await help.boundingBox())!;
+    expect(helpBox.x).toBeGreaterThanOrEqual(0);
+    expect(helpBox.x + helpBox.width).toBeLessThanOrEqual(width);
+    expect(await overflowX(page)).toBeLessThanOrEqual(0);
+    await page.screenshot({ path: testInfo.outputPath(`guarantee-${width}.png`) });
+    await heading.click();
+    await expect(help).toBeHidden();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  }
+  check();
+});
+
 test('pricing: Pro and Business start monthly and keyboard switching either synchronizes both', async ({ page }) => {
   const check = failOnConsoleErrors(page);
   await page.goto('/pricing/');
@@ -118,6 +161,16 @@ test('pricing: users and active-user illustrations explain access, overage and p
   await expect(access.locator('figcaption')).toContainText(`${allActive.overageUsers} extra × €20 = ${formatMoney(allActive.monthlyOverageCents)} monthly overage on top of the Business base.`);
   await expect(capacity.locator('figcaption')).toContainText(`${included} included + 10 prepaid = ${prepaid.coveredUsers} covered each month.`);
   await expect(capacity.locator('figcaption')).toContainText(`${prepaid.overageUsers} extra × €20 = ${formatMoney(prepaid.monthlyOverageCents)} monthly overage on top of the Business base.`);
+  const activityTrigger = page.locator('article[data-plan="business"] .plan-users .pricing-info-trigger');
+  const activityHelp = page.locator('#active-user-help');
+  await activityTrigger.click();
+  await expect(activityHelp).toContainText('including a query executed locally in a shared cloud project.');
+  await expect(activityHelp).toContainText('Browsing projects, queries, dashboards or account content does not count.');
+  const helpBox = (await activityHelp.boundingBox())!;
+  expect(helpBox.x).toBeGreaterThanOrEqual(0);
+  expect(helpBox.x + helpBox.width).toBeLessThanOrEqual(360);
+  await page.keyboard.press('Escape');
+  await expect(activityHelp).toBeHidden();
   expect(await overflowX(page)).toBeLessThanOrEqual(0);
 });
 

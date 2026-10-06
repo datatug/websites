@@ -21,6 +21,7 @@ const periods = [
 ] as const;
 const enterpriseContact = contactUrl(pricing);
 const support = supportUrl(pricing);
+const guaranteeHelp = `Pro and Business base subscriptions: full refund within ${pricing.guaranteeDays} days of your first payment, monthly or annual. After that, annual cancellations refund unused time at the rate you paid. Usage charges, prepaid capacity and SSO have separate terms.`;
 const percent = `${founding.percentOff}%`;
 const free = `${monthsFree(pricing)} months free`;
 const launchHelp = `${percent} off for first ${founding.places} customers. It applies to the Pro or Business base only, never Business usage, prepaid active-user capacity or optional Space SSO. Keep your discount while you have a qualifying paid DataTug plan. If customers leave and fewer than ${founding.places} remain, the offer reopens. We confirm your price at checkout.`;
@@ -37,7 +38,7 @@ const limitsRule = 'The limits on this page are the limits you subscribe under; 
 
 const who = [
   { term: 'Users', on: 'Project access', text: `People with access under the project’s permissions. Public projects have no plan cap on users. Pro allows ${limits.proProtectedUsers} authenticated users per shared project, including the owner, whether active or not. Sneat Space permissions govern cloud projects; GitHub permissions govern GitHub-hosted projects.` },
-  { term: 'Active users', on: 'Business billing', text: 'Distinct users with qualifying hosted activity in a month. Access or an invitation alone does not make someone active. The exact qualifying activity and billing journey are still being completed.' },
+  { term: 'Active users', on: 'Business billing', text: 'Distinct users who run a query during the month, including queries executed locally in a shared cloud project. Browsing projects, queries, dashboards or account content does not count. Each user counts once per month; access or an invitation alone does not make someone active.' },
 ];
 const inactiveExample = 3;
 const prepaidExample = 10;
@@ -64,7 +65,11 @@ const questions = [
   },
   {
     q: 'Is there a money-back guarantee?',
-    a: `For Pro, ask within ${pricing.guaranteeDays} days of your first payment for a refund. While Pro sharing is unavailable, the guarantee stays open until ${pricing.guaranteeDays} days after it becomes available. A full Pro refund ends paid access immediately. Business base, usage and prepaid-capacity refund terms will be confirmed before Business checkout opens.`,
+    a: `For Pro and Business base subscriptions, ask within ${pricing.guaranteeDays} days of your first payment for a full refund of that first base payment, monthly or annual. A full base refund ends the affected paid access immediately. Usage charges, prepaid capacity and SSO have separate refund terms.`,
+  },
+  {
+    q: `What happens if I cancel after ${pricing.guaranteeDays} days?`,
+    a: 'For monthly Pro or Business base subscriptions, cancellation stops renewal and access continues through the paid month. A latest-month refund may be offered as a goodwill exception; it is not automatic. For annual base subscriptions, cancellation ends the affected paid access immediately and refunds the unused paid term at the annual rate you actually paid, including any discount. Usage charges, prepaid capacity and SSO have separate terms.',
   },
   {
     q: 'How can people work on projects?',
@@ -98,7 +103,14 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
   </div>
 </section>
 
-<Section title="Plans" eyebrow="Choose a plan">
+<Section eyebrow="Choose a plan">
+  <div class="pricing-heading-row">
+    <h2>Plans</h2>
+    <span class="pricing-info pricing-guarantee" data-pricing-info>
+      <button type="button" class="pricing-info-trigger" aria-describedby="guarantee-help" aria-controls="guarantee-help" aria-expanded="false">{pricing.guaranteeDays}-day money-back guarantee</button>
+      <span class="pricing-tooltip" role="tooltip" id="guarantee-help">{guaranteeHelp}</span>
+    </span>
+  </div>
   <p class="muted">Prices and billing in EUR.</p>
   <div class="pricing" data-pricing>
     <div class="plans">
@@ -144,7 +156,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
             {plan.id === 'pro' || plan.id === 'business' ? <>
               <div class="plan-projects"><dt>Projects</dt><dd>{plan.projects}</dd></div>
               <div class="plan-users"><dt>Users</dt><dd>{plan.users}{plan.id === 'business' && <>
-                <span class="active-user-line"><strong>+{formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)}/month</strong> per additional <span class="pricing-info" data-pricing-info><button type="button" class="pricing-info-trigger" aria-describedby="active-user-help" aria-controls="active-user-help" aria-expanded="false">active user</button><span class="pricing-tooltip" role="tooltip" id="active-user-help">A distinct user who uses hosted DataTug during the month. An invitation or project access alone does not count. Each active user counts once per month.</span></span>.</span>
+                <span class="active-user-line"><strong>+{formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)}/month</strong> per additional <span class="pricing-info" data-pricing-info><button type="button" class="pricing-info-trigger" aria-describedby="active-user-help" aria-controls="active-user-help" aria-expanded="false">active user</button><span class="pricing-tooltip" role="tooltip" id="active-user-help">A distinct user who runs a query during the month, including a query executed locally in a shared cloud project. Browsing projects, queries, dashboards or account content does not count. Each active user counts once per month.</span></span>.</span>
                 <p>Save {prepaidSavingsPercent}% on extra active-user capacity: <strong>{formatMoney(prepaidMonthlyEquivalent * 100, pricing.currency)} per user/month</strong>, paid annually in advance. Unused monthly capacity does not roll over.</p>
               </>}</dd></div>
             </> : <div class="plan-projects"><dt>{plan.id === 'free' ? 'Projects' : 'Scope'}</dt><dd>{plan.people}</dd></div>}
@@ -200,6 +212,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
   // Pro and Business have native radio groups, so their base prices switch locally without JavaScript.
   // Synchronize them when JavaScript is available: one selection governs the visible base prices and checkout link.
   const pricingRoot = document.querySelector('[data-pricing]');
+  const pricingHelpRoot = document.querySelector('.pricing-page');
   // Compare Pro and Business section positions on a shared row. Free keeps its natural height.
   const alignPlanSections = () => {
     const cards = [...(pricingRoot?.querySelectorAll<HTMLElement>('.plan[data-plan="pro"], .plan[data-plan="business"]') ?? [])];
@@ -258,7 +271,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
     const yearly = pricingRoot?.querySelector<HTMLInputElement>('[data-plan="pro"] input[data-billing="yearly"]');
     if (yearly) { yearly.checked = true; yearly.dispatchEvent(new Event('change', { bubbles: true })); }
   }
-  pricingRoot?.addEventListener('click', (event) => {
+  pricingHelpRoot?.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
     const trigger = target.closest<HTMLButtonElement>('.pricing-info-trigger');
@@ -279,12 +292,12 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closePricingHelp();
   });
-  pricingRoot?.addEventListener('pointerout', (event) => {
+  pricingHelpRoot?.addEventListener('pointerout', (event) => {
     if (!(event instanceof PointerEvent) || !(event.target instanceof Element)) return;
     const info = event.target.closest<HTMLElement>('[data-pricing-info]');
     if (info && !info.contains(event.relatedTarget as Node) && !info.contains(document.activeElement)) delete info.dataset.dismissed;
   });
-  pricingRoot?.addEventListener('focusout', (event) => {
+  pricingHelpRoot?.addEventListener('focusout', (event) => {
     if (!(event instanceof FocusEvent) || !(event.target instanceof Element)) return;
     const info = event.target.closest<HTMLElement>('[data-pricing-info]');
     if (info && !info.contains(event.relatedTarget as Node)) delete info.dataset.dismissed;
