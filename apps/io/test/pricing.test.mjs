@@ -430,7 +430,9 @@ test('/pricing: Projects and Users rows distinguish Pro shared access from Busin
   const t = text(page());
   assert.match(t, /Who counts Users describe access; active users describe monthly Business usage/);
   assert.match(t, /Users Project access People with access under the project’s permissions\. Public projects have no plan cap on users\. Pro allows 5 authenticated users per shared project, including the owner, whether active or not/);
-  assert.match(t, /Active users Business billing Distinct users with qualifying hosted activity in a month\. Access or an invitation alone does not make someone active/);
+  assert.match(t, /Active users Business billing Distinct users who run a query during the month, including queries executed locally in a shared cloud project\./);
+  assert.match(t, /Browsing projects, queries, dashboards or account content does not count\./);
+  assert.doesNotMatch(t, /exact qualifying activity.*still being completed/);
   const included = PRICING.businessUsage.includedMau;
   const allActive = businessUsageCents(included + 3);
   const prepaid = businessUsageCents(included + 10 + 4, 10);
@@ -466,10 +468,15 @@ test('/pricing: responsive paintings accompany the hero and Who counts without r
   assert.match(html, /data-example="prepaid-capacity"/);
 });
 
-test('/pricing: Pro refund copy is bounded and Business component terms remain open; launch price excludes add-ons', opts, () => {
+test('/pricing: approved first-base guarantee and annual unused-term refund exclude add-ons; launch price excludes add-ons', opts, () => {
   const t = text(page());
-  assert.match(t, /For Pro, ask within 30 days of your first payment for a refund\. While Pro sharing is unavailable, the guarantee stays open until 30 days after it becomes available\. A full Pro refund ends paid access immediately\./);
-  assert.match(t, /Business base, usage and prepaid-capacity refund terms will be confirmed before Business checkout opens\./);
+  assert.match(t, /For Pro and Business base subscriptions, ask within 30 days of your first payment for a full refund of that first base payment, monthly or annual\./);
+  assert.match(t, /For annual base subscriptions, cancellation ends the affected paid access immediately and refunds the unused paid term at the annual rate you actually paid, including any discount\./);
+  assert.match(t, /Usage charges, prepaid capacity and SSO have separate refund terms\./);
+  assert.match(t, /What happens if I cancel after 30 days\?/);
+  assert.match(t, /cancellation stops renewal and access continues through the paid month/);
+  assert.match(t, /A latest-month refund may be offered as a goodwill exception; it is not automatic/);
+  assert.doesNotMatch(t, /While Pro sharing is unavailable|guarantee stays open until|Business base, usage and prepaid-capacity refund terms will be confirmed/);
   assert.doesNotMatch(t, /on every plan and both billing periods|come back within 90 days/);
   assert.match(t, /What does “for life” mean\? A percentage off, such as the launch offer’s 30%, applies to the base price of Pro or Business on the day of each charge while your qualifying paid plan continues\. Business usage, prepaid active-user capacity and optional Space SSO do not receive this discount\./);
   assert.equal(t.includes(PRICING.invitations.afterYears), PRICING.invitations.open, 'the sentence about the end of an invitation\'s years follows the invitations flag');
