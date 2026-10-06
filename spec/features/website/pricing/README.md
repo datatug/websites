@@ -58,7 +58,7 @@ The VAT sentence remains behind its own flag. The terms and real provider journe
 
 - A reviewed USD Pro catalogue, tax/legal terms and quote journey are needed before Pro checkout can open under this USD display. Existing EUR subscriptions retain their own terms meanwhile.
 - Business MAU qualification, invoice correction and prepaid purchase lifecycle need separate server/provider proof. This page does not settle them.
-- Optional SSO setup at Business signup or later Space settings is separate application work. Its $99 monthly price is approved; its discount treatment is not, so the page does not discount it.
+- Optional SSO setup at Business signup or later Space settings is separate application work. Its $99 monthly price is approved. The DataTug launch discount excludes SSO; any separate SSO promotion remains undecided.
 - Enterprise and support contact destinations are not configured.
 
 ---
