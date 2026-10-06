@@ -1,20 +1,18 @@
 ---
 const nav = [
-  { href: '/platform', label: 'Product' },
-  { href: '/knowledge-base', label: 'Explore' },
-  { href: '/integrations', label: 'Integrations' },
-  { href: '/apps', label: 'Use cases' },
-  { href: '/pricing', label: 'Pricing' },
-  { href: '/docs', label: 'Docs' },
-  { href: '/blog', label: 'Community' },
+  { href: '/ways-to-use/', label: 'Ways to use' },
+  { href: '/knowledge-graph/', label: 'Knowledge graph' },
+  { href: '/pricing/', label: 'Pricing' },
+  { href: '/docs/', label: 'Docs' },
+  { href: 'https://github.com/datatug/', label: 'GitHub ↗', external: true },
 ];
 const path = Astro.url.pathname;
 ---
 <header class="site-header">
   <div class="container">
     <a href="/" class="brand" aria-label="DataTug home"><img src="/datatug-logo.png" alt="" /><span><strong>DataTug</strong><small>Pull more from your data</small></span></a>
-    <nav class="nav" aria-label="Main navigation">{nav.map((item) => <a href={item.href} class={path === item.href || path.startsWith(item.href + '/') ? 'active' : ''}>{item.label}</a>)}</nav>
-    <div class="header-actions"><a class="header-search" href="/docs" aria-label="Browse documentation">⌕</a><a class="header-signin" href="https://datatug.app">Sign in</a><a class="header-cta" href="https://datatug.app">Get started <span aria-hidden="true">→</span></a></div>
+    <nav class="nav" aria-label="Main navigation">{nav.map((item) => <a href={item.href} class={path === item.href || path.startsWith(item.href) ? 'active' : ''} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined}>{item.label}</a>)}</nav>
+    <div class="header-actions"><a class="header-signin" href="https://datatug.app">Sign in</a><a class="header-cta" href="https://datatug.app">Get started <span aria-hidden="true">→</span></a></div>
     <details class="mobile-nav"><summary aria-label="Open menu">☰</summary><nav aria-label="Mobile navigation">{nav.map((item) => <a href={item.href}>{item.label}</a>)}<a href="https://datatug.app">Sign in / Get started →</a></nav></details>
   </div>
 </header>

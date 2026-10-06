@@ -19,7 +19,7 @@ export interface KitStrings {
     themeToDark: string;
     themeToLight: string;
     language: string;
-    doors: { io: string; ai: string; app: string; docs: string };
+    doors: { io: string; ai: string; app: string; docs: string; pricing: string };
     /** The skills page's entry in the header (datatug.ai only: a page of that site, not a door to another). */
     skills: string;
   };
@@ -97,7 +97,7 @@ export const en: KitStrings = {
     themeToDark: 'Switch to dark theme',
     themeToLight: 'Switch to light theme',
     language: 'Change language',
-    doors: { io: 'Platform', ai: 'AI', app: 'App', docs: 'Docs' },
+    doors: { io: 'Platform', ai: 'AI', app: 'App', docs: 'Docs', pricing: 'Pricing' },
     skills: 'Skills',
   },
   github: { star: 'Star on GitHub', stars: 'stars', dismiss: 'Dismiss' },
@@ -209,7 +209,7 @@ export const en: KitStrings = {
     },
     preview: {
       cta: 'See how DataTug answers',
-      note: 'The live demo in DataTug.app is in development. For now this opens a prototype of the investigation, here on the page.',
+      note: 'The live demo in DataTug.app is in development. For now this opens a prototype of the investigation.',
       bar: 'Live demo in development',
     },
     scenarios: {
@@ -254,7 +254,7 @@ export const ru: KitStrings = {
     themeToDark: 'Включить тёмную тему',
     themeToLight: 'Включить светлую тему',
     language: 'Сменить язык',
-    doors: { io: 'Платформа', ai: 'ИИ', app: 'Приложение', docs: 'Документация' },
+    doors: { io: 'Платформа', ai: 'ИИ', app: 'Приложение', docs: 'Документация', pricing: 'Цены' },
     skills: 'Навыки',
   },
   github: { star: 'Поставить звезду на GitHub', stars: 'звёзд', dismiss: 'Скрыть' },

@@ -12,6 +12,13 @@ DataTug is an open-source, CLI-first data exploration platform. The official CLI
 
 The direct installers do not require Go. They select a published release asset and require its SHA-256 checksum to match before replacing the `datatug` executable.
 
+## Product
+
+- Ways to use DataTug: https://datatug.io/ways-to-use/
+- Knowledge graph: https://datatug.io/knowledge-graph/
+- Pricing: https://datatug.io/pricing/
+- AI and DataTug: https://datatug.ai/
+
 ## Discovery
 
 - Sitemap: https://datatug.io/sitemap.xml
