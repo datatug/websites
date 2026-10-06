@@ -84,9 +84,9 @@ export const MODELS = [
 ] as const satisfies readonly { id: string; features: readonly FeatureId[] }[];
 
 export const HOMES = [
-  { id: 'ingitdb', eco: 'ingitdb', feature: 'project-data-ingitdb' },
-  { id: 'ovdb', eco: 'ovdb', feature: 'ovdb-directory' },
-] as const satisfies readonly { id: string; eco: EcosystemId; feature: FeatureId }[];
+  { id: 'ingitdb', eco: 'ingitdb' },
+  { id: 'ovdb', eco: 'ovdb' },
+] as const satisfies readonly { id: string; eco: EcosystemId }[];
 
 /** Safety claims, strict status per claim, in reading order. */
 export const SAFETY: readonly FeatureId[] = [
