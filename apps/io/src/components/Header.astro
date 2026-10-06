@@ -16,3 +16,10 @@ const path = Astro.url.pathname;
     <details class="mobile-nav"><summary aria-label="Open menu">☰</summary><nav aria-label="Mobile navigation">{nav.map((item) => <a href={item.href}>{item.label}</a>)}<a href="https://datatug.app">Sign in / Get started →</a></nav></details>
   </div>
 </header>
+
+<script>
+  import { checkoutChoice } from '../lib/checkout-config.mjs';
+  if (checkoutChoice(location.search, location.pathname.startsWith('/pricing/return'))?.test) {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href="/pricing/"], a[href="/pricing"]')) link.href = '/pricing/?checkout=test';
+  }
+</script>

@@ -91,7 +91,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
 <section class="section pricing-hero">
   <div class="container pricing-hero-layout">
     <div class="pricing-hero-copy">
-      <div class="eyebrow">Pricing</div>
+      <div class="eyebrow">Pricing</div><p data-checkout-mode-badge hidden><strong>Test mode — no live payment or live plan activation.</strong></p>
       <h1>Start free. Build shared knowledge. Grow together.</h1>
       <p class="lede">Explore on your own or collaborate in public for free. Upgrade for shared team projects.</p>
     </div>
@@ -209,6 +209,34 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
 </Section>
 
 <script>
+  import { checkoutChoice } from '../lib/checkout-config.mjs';
+  import { PRICING } from '../data/pricing.mjs';
+  const checkoutChoiceForPage = checkoutChoice(location.search);
+  const pageRoot = document.querySelector<HTMLElement>('.pricing-page');
+  if (checkoutChoiceForPage?.test && pageRoot && ['/pricing', '/pricing/'].includes(location.pathname) && PRICING.currency === '€') {
+    pageRoot.querySelector<HTMLElement>('[data-checkout-mode-badge]')!.hidden = false;
+    for (const cta of pageRoot.querySelectorAll<HTMLElement>('[data-subscribe][data-plan="pro"]')) {
+      const period = cta.dataset.period;
+      const link = document.createElement('a');
+      link.className = 'btn btn-primary';
+      link.href = `/subscribe/?plan=pro&period=${period}&checkout=test`;
+      link.dataset.subscribe = 'available'; link.dataset.plan = 'pro'; link.dataset.period = period;
+      link.textContent = `Subscribe ${period === 'yearly' ? 'yearly' : 'monthly'} to Pro`;
+      cta.replaceWith(link);
+    }
+  } else if (!checkoutChoiceForPage) {
+    for (const cta of pageRoot?.querySelectorAll<HTMLElement>('[data-subscribe][data-plan="pro"]') ?? []) {
+      const disabled = document.createElement('button');
+      disabled.type = 'button'; disabled.disabled = true; disabled.className = 'btn btn-soon';
+      disabled.textContent = 'Checkout link unavailable';
+      disabled.dataset.subscribe = 'unavailable'; disabled.dataset.plan = 'pro'; disabled.dataset.period = cta.dataset.period;
+      cta.replaceWith(disabled);
+    }
+  }
+  // Keep both desktop and mobile Pricing navigation in the selected TEST journey.
+  if (checkoutChoiceForPage?.test) {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href="/pricing/"], a[href="/pricing"]')) link.href = '/pricing/?checkout=test';
+  }
   // Pro and Business have native radio groups, so their base prices switch locally without JavaScript.
   // Synchronize them when JavaScript is available: one selection governs the visible base prices and checkout link.
   const pricingRoot = document.querySelector('[data-pricing]');

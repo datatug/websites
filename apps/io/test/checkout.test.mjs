@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkoutConfig, selection, returnSelection } from '../src/lib/checkout-config.mjs';
+import { checkoutConfig, selection, returnSelection, checkoutChoice, selectedCheckoutConfig, pricingReturnUrl } from '../src/lib/checkout-config.mjs';
 import { CheckoutError, checkoutApi, discountDescription, validQuote } from '../src/lib/checkout-api.mjs';
 import { createCheckoutFlow, createReturnFlow } from '../src/lib/checkout-flow.mjs';
 
@@ -269,4 +269,53 @@ test('unknown, foreign and pending return cannot claim Pro, with bounded polling
   assert.equal(states.at(-1), 'error');
   assert.equal(states.includes('pro'), false);
   foreign.dispose();
+});
+
+
+test('checkout=test selects only the fixed TEST profile without a deployment arm or URL configuration', () => {
+  const ordinary = checkoutConfig({});
+  assert.equal(selectedCheckoutConfig(ordinary, '').enabled, false);
+  const testProfile = selectedCheckoutConfig(ordinary, '?checkout=test');
+  assert.equal(testProfile.enabled, true);
+  assert.equal(testProfile.mode, 'test');
+  assert.equal(testProfile.apiOrigin, 'https://datatug-checkout-test-354fvnqbaa-ey.a.run.app');
+  assert.equal(testProfile.auth.projectId, 'sneat-eur3-1');
+  const armedLive = checkoutConfig({ ...configured, PUBLIC_DATATUG_CHECKOUT_MODE: 'live' });
+  assert.equal(selectedCheckoutConfig(armedLive, '').mode, 'live');
+  assert.equal(selectedCheckoutConfig(armedLive, '?checkout=test').mode, 'test');
+  for (const invalid of ['?checkout=live', '?checkout=unknown', '?checkout=', '?checkout=test&checkout=test', '?checkout=test&checkout=live', '?mode=test', '?checkout=test&mode=test', '?checkout=test&mode=live', '?mode=test&mode=live']) {
+    assert.equal(checkoutChoice(invalid), null, invalid);
+    assert.equal(selectedCheckoutConfig(armedLive, invalid).enabled, false, invalid);
+    assert.equal(selection('?plan=pro&period=monthly&' + invalid.slice(1)), null, invalid);
+  }
+  for (const period of ['monthly', 'yearly']) assert.equal(selection(`?plan=pro&period=${period}&checkout=test`).period, period);
+  assert.equal(pricingReturnUrl('yearly', 'test'), '/pricing/?period=yearly&checkout=test');
+  assert.equal(pricingReturnUrl(null, 'test'), '/pricing/?checkout=test');
+});
+
+test('server TEST returns select TEST independently of default rail; ambiguous returns never authenticate', () => {
+  const ordinary = checkoutConfig({ ...configured, PUBLIC_DATATUG_CHECKOUT_MODE: 'live' });
+  const testReturn = '?mode=test&session_id=cs_test_one';
+  assert.equal(selectedCheckoutConfig(ordinary, testReturn, true).mode, 'test');
+  assert.equal(returnSelection(testReturn).mode, 'test');
+  assert.equal(selectedCheckoutConfig(ordinary, '?mode=live&session_id=cs_live_one', true).mode, 'live');
+  for (const invalid of ['?mode=live&session_id=cs_live_one&checkout=test', '?mode=test&session_id=cs_test_one&checkout=live', '?mode=test&session_id=cs_test_one&checkout=test&checkout=test', '?mode=test&mode=live&session_id=cs_test_one']) assert.equal(returnSelection(invalid), null, invalid);
+});
+
+
+test('a TEST config failure and retry never call the default live origin or create a session', async () => {
+  const auth = fakeAuth();
+  const seen = [];
+  const profile = selectedCheckoutConfig(checkoutConfig({ ...configured, PUBLIC_DATATUG_CHECKOUT_MODE: 'live' }), '?checkout=test');
+  const api = checkoutApi(profile, auth, async (url) => {
+    seen.push(String(url));
+    return { ok: false, status: 503, headers: new Headers(), json: async () => ({ code: 'not_available' }) };
+  });
+  const states = [];
+  const flow = createCheckoutFlow({ auth, api, provider: { mount() { throw new Error('must not mount'); } }, selection: selection('?plan=pro&period=monthly&checkout=test'), mode: profile.mode, render: (state) => states.push(state) });
+  flow.start(); auth.emit({ id: 'buyer' }); await flush();
+  assert.equal(states.at(-1).stage, 'error');
+  await flow.load();
+  assert.deepEqual(seen, [1, 2].map(() => 'https://datatug-checkout-test-354fvnqbaa-ey.a.run.app/v0/checkout/config?site=datatug&mode=test'));
+  flow.dispose();
 });

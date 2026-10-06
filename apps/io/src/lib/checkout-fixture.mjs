@@ -28,13 +28,13 @@ export function fixtureApi(mode) {
   };
 }
 
-export function fixtureProvider() {
+export function fixtureProvider(mode = 'live') {
   return { async mount({ element }) {
     await new Promise((resolve) => setTimeout(resolve, 200));
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = 'Simulate completed payment — local test fixture';
-    button.addEventListener('click', () => { location.href = '/pricing/return/?mode=live&session_id=cs_live_fixture'; });
+    button.addEventListener('click', () => { location.href = `/pricing/return/?mode=${mode}&session_id=cs_${mode}_fixture`; });
     element.append(button);
     return { destroy() { button.remove(); } };
   } };
