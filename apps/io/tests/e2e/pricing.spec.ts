@@ -143,6 +143,32 @@ test('pricing: desktop uses a three-card comparison row and a full-width Enterpr
   expect(await overflowX(page)).toBeLessThanOrEqual(0);
 });
 
+test('pricing: painted hero and Who counts images load beside text and stack on mobile', async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/pricing/');
+    const heroCopy = page.locator('.pricing-hero-copy');
+    const heroImage = page.locator('.pricing-hero-painting img');
+    const whoCopy = page.locator('.who-intro > div');
+    const whoImage = page.locator('.who-painting img');
+    await whoImage.scrollIntoViewIfNeeded();
+    for (const image of [heroImage, whoImage]) {
+      await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+      await expect(image).toHaveAttribute('width', '480');
+      await expect(image).toHaveAttribute('height', '320');
+    }
+    const [heroTextBox, heroArtBox, whoTextBox, whoArtBox] = await Promise.all([heroCopy, heroImage, whoCopy, whoImage].map((item) => item.boundingBox()));
+    if (width === 1280) {
+      expect(heroArtBox!.x).toBeGreaterThan(heroTextBox!.x + heroTextBox!.width - 2);
+      expect(whoArtBox!.x).toBeGreaterThan(whoTextBox!.x + whoTextBox!.width - 2);
+    } else {
+      expect(heroArtBox!.y).toBeGreaterThan(heroTextBox!.y + heroTextBox!.height - 2);
+      expect(whoArtBox!.y).toBeGreaterThan(whoTextBox!.y + whoTextBox!.height - 2);
+    }
+    expect(await overflowX(page)).toBeLessThanOrEqual(0);
+  }
+});
+
 for (const width of [360, 390, 768, 1280]) {
   for (const period of ['monthly', 'yearly'] as const) {
     test(`pricing: no horizontal overflow (${width}px, ${period})`, async ({ browser }) => {

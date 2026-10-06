@@ -443,6 +443,27 @@ test('/pricing: Projects and Users rows distinguish Pro shared access from Busin
   assert.doesNotMatch(t, /viewer/i);
 });
 
+test('/pricing: responsive paintings accompany the hero and Who counts without replacing text examples', opts, () => {
+  const html = main(page());
+  for (const [name, placement, load] of [
+    ['pricing-shared-knowledge', 'pricing-hero-painting', 'eager'],
+    ['pricing-active-users-harbor', 'who-painting', 'lazy'],
+  ]) {
+    assert.match(html, new RegExp(`class="pricing-painting ${placement}"`));
+    assert.match(html, new RegExp(`${name}-480\\.avif 480w, /illustrations/${name}-960\\.avif 960w`));
+    assert.match(html, new RegExp(`${name}-480\\.webp 480w, /illustrations/${name}-960\\.webp 960w`));
+    assert.match(html, new RegExp(`${name}-480\\.webp" alt="[^"]+" width="480" height="320" loading="${load}"`));
+    assert.ok(existsSync(join(root, 'art', 'illustrations', `${name}.png`)), `${name} has its original painting`);
+    for (const width of [480, 960]) for (const format of ['avif', 'webp']) {
+      const asset = join(root, 'public', 'illustrations', `${name}-${width}.${format}`);
+      assert.ok(existsSync(asset), `${name} ${width} ${format} exists`);
+      assert.ok(statSync(asset).size < 150_000, `${name} ${width} ${format} stays small`);
+    }
+  }
+  assert.match(html, /data-example="monthly-activity"/);
+  assert.match(html, /data-example="prepaid-capacity"/);
+});
+
 test('/pricing: Pro refund copy is bounded and Business component terms remain open; launch price excludes add-ons', opts, () => {
   const t = text(page());
   assert.match(t, /For Pro, ask within 30 days of your first payment for a refund\. While Pro sharing is unavailable, the guarantee stays open until 30 days after it becomes available\. A full Pro refund ends paid access immediately\./);

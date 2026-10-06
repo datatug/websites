@@ -3,7 +3,6 @@
 // data as a prop so the page renders the real data (src/data/pricing.mjs) and a preview-only route renders fixtures with
 // subscribe addresses set, the launch offer closed, the VAT flag on and the invitations flag on, the states the real data does not have before launch.
 // Feature: spec/features/website/pricing. The founder accepted this draft for independent review and landing (a merge publishes the site).
-import PageHeader from './PageHeader.astro';
 import Section from './Section.astro';
 import { businessUsageCents, contactUrl, foundingCents, formatMoney, joinNames, listCents, monthsFree, paidPlans, subscribeUrl, supportUrl } from '../lib/pricing.mjs';
 import { checkoutConfig } from '../lib/checkout-config.mjs';
@@ -84,7 +83,20 @@ if (invitations.open && founding.open) questions.splice(1, 0, {
 if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices include VAT.' });
 ---
 <div class="pricing-page">
-<PageHeader eyebrow="Pricing" title="Start free. Build shared knowledge. Grow together." lede="Explore on your own or collaborate in public for free. Upgrade for shared team projects." />
+<section class="section pricing-hero">
+  <div class="container pricing-hero-layout">
+    <div class="pricing-hero-copy">
+      <div class="eyebrow">Pricing</div>
+      <h1>Start free. Build shared knowledge. Grow together.</h1>
+      <p class="lede">Explore on your own or collaborate in public for free. Upgrade for shared team projects.</p>
+    </div>
+    <picture class="pricing-painting pricing-hero-painting">
+      <source type="image/avif" srcset="/illustrations/pricing-shared-knowledge-480.avif 480w, /illustrations/pricing-shared-knowledge-960.avif 960w" sizes="(min-width: 800px) 40vw, calc(100vw - 3rem)" />
+      <source type="image/webp" srcset="/illustrations/pricing-shared-knowledge-480.webp 480w, /illustrations/pricing-shared-knowledge-960.webp 960w" sizes="(min-width: 800px) 40vw, calc(100vw - 3rem)" />
+      <img src="/illustrations/pricing-shared-knowledge-480.webp" alt="Three people exploring connected ideas in an illustrated knowledge book." width="480" height="320" loading="eager" decoding="async" fetchpriority="high" />
+    </picture>
+  </div>
+</section>
 
 <Section title="Plans" eyebrow="Choose a plan">
   <p class="muted">Prices and billing in EUR.</p>
@@ -295,15 +307,24 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
 </Section>
 
 <Section title="Who counts">
-  <p class="muted">Users describe access; active users describe monthly Business usage. Access and editing follow project permissions; Business billing is not yet available.</p>
-  <dl class="who">
-    {who.map((w) => (
-      <>
-        <dt>{w.term} <span class="who-on">{w.on}</span></dt>
-        <dd>{w.text}</dd>
-      </>
-    ))}
-  </dl>
+  <div class="who-intro">
+    <div>
+      <p class="muted">Users describe access; active users describe monthly Business usage. Access and editing follow project permissions; Business billing is not yet available.</p>
+      <dl class="who">
+        {who.map((w) => (
+          <>
+            <dt>{w.term} <span class="who-on">{w.on}</span></dt>
+            <dd>{w.text}</dd>
+          </>
+        ))}
+      </dl>
+    </div>
+    <picture class="pricing-painting who-painting">
+      <source type="image/avif" srcset="/illustrations/pricing-active-users-harbor-480.avif 480w, /illustrations/pricing-active-users-harbor-960.avif 960w" sizes="(min-width: 960px) 35vw, calc(100vw - 3rem)" />
+      <source type="image/webp" srcset="/illustrations/pricing-active-users-harbor-480.webp 480w, /illustrations/pricing-active-users-harbor-960.webp 960w" sizes="(min-width: 960px) 35vw, calc(100vw - 3rem)" />
+      <img src="/illustrations/pricing-active-users-harbor-480.webp" alt="Painted tugboats crossing a harbor, with some working and others at the quay." width="480" height="320" loading="lazy" decoding="async" />
+    </picture>
+  </div>
   <div class="usage-examples">
     <figure class="usage-example" data-example="monthly-activity">
       <h3>Access is not activity</h3>
