@@ -23,7 +23,7 @@ export function fixtureApi(mode) {
       const yearly = plan === 'datatug-pro-annual';
       return { sessionId: `cs_${mode}_fixture`, clientSecret: `cs_${mode}_fixture_secret_fixture`, mode, accountId: 'fixture-personal', accountKind: 'personal', amount: { currency: 'eur', list: yearly ? 19000 : 1900, due: yearly ? 9500 : 950, taxIncluded: true }, appliedDiscount: { kind: 'invitation', percentOff: 50, duration: 'repeating', durationMonths: 12 }, offer: { id: 'launch', applied: false, reserved: true, percentOff: 30, duration: 'forever', left: 1 } };
     },
-    status: async () => ({ mode, status: 'complete', plan: 'datatug-pro-annual' }),
+    status: async () => ({ mode, status: 'complete', plan: 'datatug-pro-annual', ready: true }),
     plan: async () => ({ payer: 'personal', accountId: 'fixture-personal', plan: 'pro', effectivePlan: 'pro', status: 'active' }),
   };
 }
