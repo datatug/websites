@@ -4,7 +4,8 @@ name: Deploy datatug.ai (Cloudflare)
 # reusable cf-deploy workflow (sneat-co/cicd), after the site has been checked,
 # built and tested.
 #
-# MANUAL ONLY: merging to main does not deploy this site.
+# Main pushes deploy the truthful fallback build, with the on-page prototype and
+# noindex. Manual dispatch retains the guarded live and indexable options.
 #
 # The site is designed for a working live demo: with demo_mode = live the page
 # describes a world in which DataTug.app /demo works, and says so with
@@ -17,10 +18,18 @@ name: Deploy datatug.ai (Cloudflare)
 # answers 200 for any path. The honest alternative is demo_mode = fallback: the
 # on-page prototype, and "the live demo is in development" everywhere.
 #
-# The worker has no workers.dev address and no route: a deploy is not publicly
-# reachable until the datatug.ai domain is attached to it in Cloudflare. The build
-# also sends X-Robots-Tag: noindex unless `indexable` is ticked.
+# The datatug.ai domain is attached to this worker. The build sends
+# X-Robots-Tag: noindex unless a manual deployment ticks `indexable`.
 on:
+  push:
+    branches: [main]
+    paths:
+      - apps/ai/**
+      - packages/site-kit/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .github/workflows/deploy-ai.yml
   workflow_dispatch:
     inputs:
       demo_mode:
@@ -56,7 +65,7 @@ jobs:
     steps:
       - name: Refuse to publish claims nobody has confirmed
         env:
-          DEMO_MODE: ${{ inputs.demo_mode }}
+          DEMO_MODE: ${{ github.event_name == 'push' && 'fallback' || inputs.demo_mode }}
           CONFIRMED: ${{ inputs.demo_route_confirmed }}
         run: |
           set -eu
@@ -97,9 +106,10 @@ jobs:
       # The build being deployed (the same flags the deploy job passes), inspected as built.
       - run: pnpm --filter datatug-ai build
         env:
-          PUBLIC_DEMO_LIVE: ${{ inputs.demo_mode == 'live' }}
-          PUBLIC_SITE_INDEXABLE: ${{ inputs.indexable }}
-      - run: pnpm --filter datatug-ai expect-build ${{ inputs.demo_mode }} ${{ inputs.indexable && 'indexable' || 'noindex' }}
+          PUBLIC_DEMO_LIVE: ${{ github.event_name == 'workflow_dispatch' && inputs.demo_mode == 'live' }}
+          PUBLIC_DEMO_PROJECT_LIVE: 'false'
+          PUBLIC_SITE_INDEXABLE: ${{ github.event_name == 'workflow_dispatch' && inputs.indexable }}
+      - run: pnpm --filter datatug-ai expect-build ${{ github.event_name == 'push' && 'fallback' || inputs.demo_mode }} ${{ inputs.indexable && 'indexable' || 'noindex' }}
       - run: pnpm --filter datatug-ai test
 
   deploy:
@@ -110,10 +120,9 @@ jobs:
     uses: sneat-co/cicd/.github/workflows/cf-deploy.yml@81b1c28fabd5d6cbf0976ef074261e7300b1c1c8 # main, 2026-09-18
     with:
       working-directory: apps/ai
-      build-command: PUBLIC_DEMO_LIVE=${{ inputs.demo_mode == 'live' }} PUBLIC_SITE_INDEXABLE=${{ inputs.indexable }} pnpm build
+      build-command: PUBLIC_DEMO_LIVE=${{ github.event_name == 'workflow_dispatch' && inputs.demo_mode == 'live' }} PUBLIC_DEMO_PROJECT_LIVE=false PUBLIC_SITE_INDEXABLE=${{ github.event_name == 'workflow_dispatch' && inputs.indexable }} pnpm build
       node-version: "24"
       cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '01c8a86fc1064f063eb5dd9d101d7001' }}
-      # Once the domain is attached, add (README, "Launch"):
-      # smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.ai
+      smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.ai ${{ inputs.demo_mode != 'live' && '--fallback' || '' }} ${{ inputs.indexable && '--indexable' || '' }}
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

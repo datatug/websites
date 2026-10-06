@@ -34,7 +34,7 @@ All optional; copy `.env.example` to `.env` for local values.
 | variable | default | effect |
 | -------- | ------- | ------ |
 | `PUBLIC_DEMO_LIVE` | **off** | **Off (default):** use the labelled on-page prototype while the DataTug.app `/demo` route and claims remain unverified. Set `true` only after launch verification; the setting changes the copy, link and feature status together. |
-| `PUBLIC_DEMO_PROJECT_LIVE` | **off** (unset) | `true` or `1`: the live hand-off goes to the demo project's confirmation page, `${PUBLIC_DATATUG_APP_URL}/project/github.com/datatug/datatug-demo-project/demo-project-1/start-chat#msg=<encoded question>&lang=<locale>` (the question and language after `#`, so they never reach a server; no `scenario`). Without JavaScript the form's textarea is `msg` and it submits `…/start-chat?msg=<question>&lang=<locale>` in the query, because a form cannot fill a fragment; the app accepts both. **When `PUBLIC_DEMO_LIVE=true` and this variable is unset, the verified live build still targets `/demo`**; CI preserves that hand-off contract (`handoff-unset`). With the default fallback mode, the call to action opens the labelled prototype. Only a deploy workflow sets it, after the app's demo is on in production. |
+| `PUBLIC_DEMO_PROJECT_LIVE` | **off** (unset) | `true` or `1`: the live hand-off goes to the demo project's confirmation page, `${PUBLIC_DATATUG_APP_URL}/project/github.com/datatug/datatug-demo-project/demo-project-1/start-chat#msg=<encoded question>&lang=<locale>` (the question and language after `#`, so they never reach a server; no `scenario`). Without JavaScript the form's textarea is `msg` and it submits `…/start-chat?msg=<question>&lang=<locale>` in the query, because a form cannot fill a fragment; the app accepts both. **When `PUBLIC_DEMO_LIVE=true` and this variable is unset, the verified live build still targets `/demo`**; CI preserves that hand-off contract (`handoff-unset`). With the default fallback mode, the call to action opens the labelled prototype. No production workflow enables the project hand-off yet. |
 | `PUBLIC_DATATUG_APP_URL` | `https://datatug.app` | where the hand-off goes (`http://localhost:4200` for a local web UI) |
 | `PUBLIC_SITE_INDEXABLE` | off | **Off:** `X-Robots-Tag: noindex` on every response and a robots meta tag. Set `true` in the launch build. |
 | `PREVIEW_ROUTES` | off | `1` also builds the component example `/kit/ask-io/` (the composer themed with datatug.io's tokens). Never in production; CI builds it once to run the test that guards the reuse. |
@@ -245,20 +245,25 @@ publish it until it does. To launch, in this order:
    and the tests, then deploys.
 4. **Smoke test** the public site: `pnpm --filter datatug-ai smoke https://datatug.ai`
    (pass `--indexable`; the script also checks the `datatug:demo` mode of the build).
-5. **Then** add the `push` trigger to `deploy-ai.yml` (as in `deploy-io.yml`) and the
-   smoke command to the deploy job: `smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.ai --indexable`.
+5. Keep the automatic main-push deployment in fallback and noindex mode until the
+   live demo claims are verified. Changing that default requires a separate review
+   of the build flags, guard and post-deploy smoke.
 
-To publish earlier, run the workflow with `demo_mode = fallback`: the page then says
-the live demo is in development everywhere.
+Until the live demo is ready, a push to `main` publishes the fallback build: the
+page says the live demo is in development everywhere. Manual fallback dispatch
+can redeploy the same mode.
 
 ## Deploy
 
 Deploys go through GitHub Actions, the same way as the rest of the fleet
 (`sneat-co/cicd` reusable `cf-deploy` workflow, org secret `CLOUDFLARE_API_TOKEN`):
-`.github/workflows/deploy-ai.yml`, **manual only** (`workflow_dispatch`), with three jobs:
-`guard` (refuses the live build without the confirmation), `verify` (type check, the
-build with the flags being deployed, `expect-build`, unit tests) and `deploy`, which
-needs both. The reusable workflow is pinned by commit SHA (`sneat-co/cicd` has no tags),
+`.github/workflows/deploy-ai.yml` deploys a fallback, noindex build on pushes to
+`main` that change the AI app, shared site kit, workspace dependencies or this
+workflow. Manual dispatch keeps the guarded live and indexable options. Its three jobs are:
+`guard` (refuses a manual live build without the confirmation), `verify` (type check,
+the build with the flags being deployed, `expect-build`, unit tests) and `deploy`, which
+needs both and checks the public site afterward. The project chat hand-off remains off
+until that route is ready. The reusable workflow is pinned by commit SHA (`sneat-co/cicd` has no tags),
 every job declares least-privilege `permissions`, and `.github/workflows/build.yml` runs
 `actionlint` over all workflows.
 
