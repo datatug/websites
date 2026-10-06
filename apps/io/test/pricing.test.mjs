@@ -418,11 +418,18 @@ test('/pricing: owner-only private, public editing and Pro protected access are 
     assert.match(card(page(), id), new RegExp(`<div class="plan-people"><dt>${heading}</dt>`), `${id} labels its project or people row correctly`);
   }
   const t = text(page());
-  assert.match(t, /Who counts These are the project-access rules\. Sharing, public-project editing, Business usage billing and administration are still coming: see Coming in each plan\./);
-  assert.match(t, /Owner All plans Can have unlimited private projects that only they can access/);
-  assert.match(t, /Public-project user All plans When public-project editing is available, there is no plan cap on editors\. Sneat Space permissions govern cloud project edits; GitHub permissions govern GitHub-hosted projects/);
-  assert.match(t, /Invited user Pro Counts toward the limit of 5 authenticated users per invite-only protected project, including the owner\. Sneat Space permissions govern who may edit and save\. Pro includes 5 such projects/);
-  assert.match(t, /Business active user Business Invitations are not seats/);
+  assert.match(t, /Who counts Users describe access; active users describe monthly Business usage/);
+  assert.match(t, /Users Project access People with access under the project’s permissions\. Public projects have no plan cap on users\. Pro allows 5 authenticated users per protected project, including the owner, whether active or not/);
+  assert.match(t, /Active users Business billing Distinct users with qualifying hosted activity in a month\. Access or an invitation alone does not make someone active/);
+  const included = PRICING.businessUsage.includedMau;
+  const allActive = businessUsageCents(included + 3);
+  const prepaid = businessUsageCents(included + 10 + 4, 10);
+  assert.match(t, new RegExp(`${included + 3} users have access\\. If ${included} are active this month, all are included and the extra charge is €0`));
+  assert.match(t, new RegExp(`If all ${included + 3} are active, ${allActive.overageUsers} extra × €20 = ${formatMoney(allActive.monthlyOverageCents)} monthly overage`));
+  assert.match(t, new RegExp(`${included} included \\+ 10 prepaid = ${prepaid.coveredUsers} covered each month\\. At ${included + 14} active users, ${prepaid.overageUsers} extra × €20 = ${formatMoney(prepaid.monthlyOverageCents)} monthly overage`));
+  assert.match(page(), /<figure class="usage-example" data-example="monthly-activity">/);
+  assert.match(page(), /<figure class="usage-example" data-example="prepaid-capacity">/);
+  assert.doesNotMatch(t, /\bcontributors?\b/i);
   assert.match(t, /How can people work on projects\? Every plan allows unlimited owner-only private projects and unlimited public projects, with no plan cap on public-project editors\. Pro adds 5 invite-only protected projects with up to 5 authenticated users each, including the owner; every user counts regardless of role\. Sneat Space permissions govern access, editing and saving in cloud projects; GitHub permissions govern GitHub-hosted projects\. Sharing is coming\. Pro's included AI is for the owner alone/);
   assert.doesNotMatch(t, /all 5, including you, can edit and save|all can edit and save/i);
   assert.doesNotMatch(t, /viewer/i);

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { PRICING } from '../../src/data/pricing.mjs';
-import { contactUrl, foundingCents, formatMoney, listCents } from '../../src/lib/pricing.mjs';
+import { businessUsageCents, contactUrl, foundingCents, formatMoney, listCents } from '../../src/lib/pricing.mjs';
 import { failOnConsoleErrors, overflowX } from './helpers';
 
 /**
@@ -104,6 +104,21 @@ test('pricing: unarmed Pro checkout and Business buy buttons stay unavailable', 
   else await expect(enterprise).toHaveAttribute('href', contact);
   await expect(page).toHaveURL(/\/pricing\/$/);
   await expect(page.locator('a[data-subscribe="available"]')).toHaveCount(0);
+});
+
+test('pricing: users and active-user illustrations explain access, overage and prepaid coverage', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 900 });
+  await page.goto('/pricing/');
+  const included = PRICING.businessUsage.includedMau;
+  const allActive = businessUsageCents(included + 3);
+  const prepaid = businessUsageCents(included + 14, 10);
+  const access = page.locator('[data-example="monthly-activity"]');
+  const capacity = page.locator('[data-example="prepaid-capacity"]');
+  await expect(access.locator('figcaption')).toContainText(`${included + 3} users have access. If ${included} are active this month, all are included and the extra charge is €0.`);
+  await expect(access.locator('figcaption')).toContainText(`${allActive.overageUsers} extra × €20 = ${formatMoney(allActive.monthlyOverageCents)} monthly overage on top of the Business base.`);
+  await expect(capacity.locator('figcaption')).toContainText(`${included} included + 10 prepaid = ${prepaid.coveredUsers} covered each month.`);
+  await expect(capacity.locator('figcaption')).toContainText(`${prepaid.overageUsers} extra × €20 = ${formatMoney(prepaid.monthlyOverageCents)} monthly overage on top of the Business base.`);
+  expect(await overflowX(page)).toBeLessThanOrEqual(0);
 });
 
 test('pricing: desktop uses a three-card comparison row and a full-width Enterprise row', async ({ page }) => {

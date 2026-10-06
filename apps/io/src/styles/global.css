@@ -353,6 +353,17 @@ pre.code code { color: inherit; }
 .who dt { font-weight: 700; margin-top: 0.6rem; }
 .who dd { margin: 0; color: var(--color-fg-muted); }
 .who-on { display: block; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-fg-muted); }
+.usage-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; max-width: 52rem; margin-top: 1.5rem; }
+.usage-example { min-width: 0; margin: 0; padding: 1rem; border: 1px solid var(--color-border); border-radius: 0.8rem; background: var(--color-bg-elev); }
+.usage-example h3 { margin: 0 0 0.8rem; font-size: 1rem; }
+.usage-example figcaption { margin-top: 0.75rem; color: var(--color-fg-muted); font-size: 0.85rem; line-height: 1.5; }
+.count-bar { display: flex; width: 100%; min-width: 0; gap: 0.2rem; }
+.count-segment { display: grid; place-items: center; min-width: 0; padding: 0.55rem 0.15rem; border-radius: 0.4rem; font-size: 0.72rem; font-weight: 700; text-align: center; white-space: nowrap; }
+.count-included { background: var(--color-accent); color: #fff; }
+.count-inactive { background: var(--color-chip-bg); color: var(--color-chip-fg); border: 1px solid var(--color-border); }
+.count-prepaid { background: var(--color-chip-bg); color: var(--color-chip-fg); border: 1px solid var(--color-accent); }
+.count-extra { background: var(--color-bg); color: var(--color-fg); border: 1px dashed var(--color-fg-muted); }
+@media (max-width: 699px) { .usage-examples { grid-template-columns: 1fr; } }
 .faq { display: grid; gap: 1.25rem; max-width: 52rem; }
 .faq-item h3 { font-size: 1.05rem; margin: 0 0 0.3rem; }
 .faq-item p { margin: 0; color: var(--color-fg-muted); }
