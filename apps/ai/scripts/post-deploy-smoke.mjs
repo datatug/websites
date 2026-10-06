@@ -5,6 +5,7 @@
 // --indexable  the build had PUBLIC_SITE_INDEXABLE=true (expect no noindex header)
 // --project    the build had PUBLIC_DEMO_PROJECT_LIVE=true (expect the demo project's start-chat page as the hand-off, not /demo)
 import { createSmoke } from '@sneat/astro/scripts/smoke.mjs';
+import { checkLocalized404 } from './check-localized-404.mjs';
 
 const args = process.argv.slice(2);
 const base = args.find((a) => !a.startsWith('--')) || 'https://datatug.ai';
@@ -29,8 +30,7 @@ await s.expectContains('/skills/', '/plugin install datatug@sneat-co');
 await s.expectContains('/ru/skills/', '/plugin install datatug@sneat-co');
 await s.expectRedirect('/en/', '/');
 await s.expectStatus('/definitely-not-a-page/', 404);
-await s.expectStatus('/ru/definitely-not-a-page/', 404);
-await s.expectContains('/ru/definitely-not-a-page/', 'Такой страницы здесь нет.');
+await checkLocalized404(fetch, base, { indexable });
 for (const p of ['/sitemap-index.xml', '/robots.txt', '/favicon.svg', '/og/en.png', '/og/ru.png']) await s.expectStatus(p, 200);
 
 // Headers are not covered by the shared helper.
