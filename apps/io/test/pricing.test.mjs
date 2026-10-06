@@ -311,7 +311,7 @@ test('/pricing: the list price is the main figure; while the offer is open the l
       const cents = foundingCents(planById(id), period);
       if (open) {
         assert.deepEqual(priceText(c, 'founding', period), { cents, shown: formatMoney(cents) }, `${id} ${period} launch price, exactly`);
-        assert.match(c, new RegExp(`class="launch-info-trigger"[^>]*>Launch price</button>[\\s\\S]*?<strong data-price="founding" data-period="${period}"`), `${id} ${period} launch line is labelled in the visible text`);
+        assert.match(c, new RegExp(`class="pricing-info-trigger"[^>]*>Launch price</button>[\\s\\S]*?<strong data-price="founding" data-period="${period}"`), `${id} ${period} launch line is labelled in the visible text`);
         assert.match(c, new RegExp(`aria-controls="launch-help-${id}-${period}" aria-expanded="false"`));
         assert.match(c, /<span class="price-badge">30% off for life<\/span>/);
         // the list price comes first and is the main figure: it is not struck through and is not in a screen-reader-only span

@@ -134,7 +134,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
             {plan.monthly !== null && plan.monthly > 0 && periods.map((period) => {
               const found = foundingCents(plan, period.id, pricing);
               return found !== null && <div class="price-founding" data-founding-line data-period={period.id}>
-                <div class="launch-panel-top"><span class="launch-info" data-launch-info><button type="button" class="launch-info-trigger" aria-label={`Launch price details for ${plan.name} ${period.id}`} aria-describedby={`launch-help-${plan.id}-${period.id}`} aria-controls={`launch-help-${plan.id}-${period.id}`} aria-expanded="false">Launch price</button><span class="launch-tooltip" role="tooltip" id={`launch-help-${plan.id}-${period.id}`}>{launchHelp}</span></span><span class="price-badge">{percent} off for life</span></div>
+                <div class="launch-panel-top"><span class="pricing-info" data-pricing-info><button type="button" class="pricing-info-trigger" aria-label={`Launch price details for ${plan.name} ${period.id}`} aria-describedby={`launch-help-${plan.id}-${period.id}`} aria-controls={`launch-help-${plan.id}-${period.id}`} aria-expanded="false">Launch price</button><span class="pricing-tooltip" role="tooltip" id={`launch-help-${plan.id}-${period.id}`}>{launchHelp}</span></span><span class="price-badge">{percent} off for life</span></div>
                 <p class="launch-panel-price"><strong data-price="founding" data-period={period.id} data-cents={found}>{formatMoney(found, pricing.currency)}</strong> {period.per}{plan.id === 'business' ? ' base' : ''}</p>
               </div>;
             })}
@@ -144,7 +144,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
             {plan.id === 'pro' || plan.id === 'business' ? <>
               <div class="plan-projects"><dt>Projects</dt><dd>{plan.projects}</dd></div>
               <div class="plan-users"><dt>Users</dt><dd>{plan.users}{plan.id === 'business' && <>
-                <span> <strong>+{formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)}/month</strong> per additional active user.</span>
+                <span class="active-user-line"><strong>+{formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)}/month</strong> per additional <span class="pricing-info" data-pricing-info><button type="button" class="pricing-info-trigger" aria-describedby="active-user-help" aria-controls="active-user-help" aria-expanded="false">active user</button><span class="pricing-tooltip" role="tooltip" id="active-user-help">A distinct user who uses hosted DataTug during the month. An invitation or project access alone does not count. Each active user counts once per month.</span></span>.</span>
                 <p>Save {prepaidSavingsPercent}% on extra active-user capacity: <strong>{formatMoney(prepaidMonthlyEquivalent * 100, pricing.currency)} per user/month</strong>, paid annually in advance. Unused monthly capacity does not roll over.</p>
               </>}</dd></div>
             </> : <div class="plan-projects"><dt>{plan.id === 'free' ? 'Projects' : 'Scope'}</dt><dd>{plan.people}</dd></div>}
@@ -236,8 +236,8 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
     cancelAnimationFrame(resizeFrame);
     resizeFrame = requestAnimationFrame(alignPlanSections);
   });
-  const closeLaunchHelp = () => {
-    for (const info of document.querySelectorAll<HTMLElement>('[data-launch-info]')) {
+  const closePricingHelp = () => {
+    for (const info of document.querySelectorAll<HTMLElement>('[data-pricing-info]')) {
       delete info.dataset.open;
       info.dataset.dismissed = 'true';
       info.querySelector('button')?.setAttribute('aria-expanded', 'false');
@@ -249,7 +249,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
     for (const input of document.querySelectorAll<HTMLInputElement>('[data-pricing] input[data-billing]')) {
       input.checked = input.value === selected.value;
     }
-    closeLaunchHelp();
+    closePricingHelp();
     alignPlanSections();
   });
   // A cancelled Pro checkout returns with its chosen period. Only this fixed
@@ -261,32 +261,32 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
   pricingRoot?.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const trigger = target.closest<HTMLButtonElement>('.launch-info-trigger');
+    const trigger = target.closest<HTMLButtonElement>('.pricing-info-trigger');
     if (!trigger) return;
-    const info = trigger.closest<HTMLElement>('[data-launch-info]');
+    const info = trigger.closest<HTMLElement>('[data-pricing-info]');
     if (!info) return;
     const wasOpen = info.dataset.open === 'true';
-    closeLaunchHelp();
+    closePricingHelp();
     if (wasOpen) return;
     delete info.dataset.dismissed;
     info.dataset.open = 'true';
     trigger.setAttribute('aria-expanded', 'true');
   });
   document.addEventListener('click', (event) => {
-    if (!(event.target instanceof Element) || event.target.closest('[data-launch-info]')) return;
-    closeLaunchHelp();
+    if (!(event.target instanceof Element) || event.target.closest('[data-pricing-info]')) return;
+    closePricingHelp();
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeLaunchHelp();
+    if (event.key === 'Escape') closePricingHelp();
   });
   pricingRoot?.addEventListener('pointerout', (event) => {
     if (!(event instanceof PointerEvent) || !(event.target instanceof Element)) return;
-    const info = event.target.closest<HTMLElement>('[data-launch-info]');
+    const info = event.target.closest<HTMLElement>('[data-pricing-info]');
     if (info && !info.contains(event.relatedTarget as Node) && !info.contains(document.activeElement)) delete info.dataset.dismissed;
   });
   pricingRoot?.addEventListener('focusout', (event) => {
     if (!(event instanceof FocusEvent) || !(event.target instanceof Element)) return;
-    const info = event.target.closest<HTMLElement>('[data-launch-info]');
+    const info = event.target.closest<HTMLElement>('[data-pricing-info]');
     if (info && !info.contains(event.relatedTarget as Node)) delete info.dataset.dismissed;
   });
 </script>

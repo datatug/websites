@@ -174,7 +174,7 @@ test('pricing, invitations on: the founder\'s sentences in the Invitations secti
 test('pricing, Launch price help opens by hover/focus and click, closes by Escape/outside click/period switch', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto('/directions/pricing/linked/');
-  const trigger = page.locator('article[data-plan="pro"] [data-period="monthly"] .launch-info-trigger');
+  const trigger = page.locator('article[data-plan="pro"] [data-period="monthly"] .pricing-info-trigger');
   const help = page.locator('#launch-help-pro-monthly');
   await expect(help).toBeHidden();
   await trigger.hover();
@@ -197,6 +197,54 @@ test('pricing, Launch price help opens by hover/focus and click, closes by Escap
   await page.locator('article[data-plan="business"] label[data-switch="yearly"]').click();
   await expect(help).toBeHidden();
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('pricing, active-user help shares the keyboard and pointer behavior and both triggers have dashed underlines', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/directions/pricing/linked/');
+  const trigger = page.locator('article[data-plan="business"] .plan-users .pricing-info-trigger');
+  const help = page.locator('#active-user-help');
+  const launchTrigger = page.locator('article[data-plan="pro"] [data-period="monthly"] .pricing-info-trigger');
+  for (const button of [trigger, launchTrigger]) {
+    expect(await button.evaluate((element) => getComputedStyle(element).textDecorationStyle)).toBe('dashed');
+  }
+  await expect(help).toBeHidden();
+  await trigger.hover();
+  await expect(help).toBeVisible();
+  await trigger.focus();
+  await expect(help).toBeVisible();
+  await expect(help).toHaveText('A distinct user who uses hosted DataTug during the month. An invitation or project access alone does not count. Each active user counts once per month.');
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(help).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await trigger.click();
+  await expect(help).toBeVisible();
+  await page.locator('article[data-plan="pro"] h3').click();
+  await expect(help).toBeHidden();
+  await trigger.click();
+  await expect(help).toBeVisible();
+  await page.locator('article[data-plan="pro"] label[data-switch="yearly"]').click();
+  await expect(help).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('pricing, active-user help stays within its card at narrow, wrap and desktop widths', async ({ page }) => {
+  for (const width of [320, 390, 699, 700, 744, 1039, 1040, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/directions/pricing/linked/');
+    const trigger = page.locator('article[data-plan="business"] .plan-users .pricing-info-trigger');
+    const help = page.locator('#active-user-help');
+    await trigger.hover();
+    await expect(help).toBeVisible();
+    const box = await help.boundingBox();
+    const card = await page.locator('article[data-plan="business"]').boundingBox();
+    expect(box!.x, `tooltip left at ${width}px`).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width, `tooltip right at ${width}px`).toBeLessThanOrEqual(width);
+    expect(box!.x, `tooltip inside card left at ${width}px`).toBeGreaterThanOrEqual(card!.x - 2);
+    expect(box!.x + box!.width, `tooltip inside card right at ${width}px`).toBeLessThanOrEqual(card!.x + card!.width + 2);
+  }
 });
 
 for (const state of Object.keys(PRICING_STATES)) {

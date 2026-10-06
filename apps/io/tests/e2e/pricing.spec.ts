@@ -78,7 +78,7 @@ test('pricing: while the offer is open the launch price is a visible, labelled l
       const line = card.locator(`[data-founding-line]:visible`);
       if (OPEN) {
         await expect(line).toHaveCount(1);
-        await expect(line.locator('.launch-info-trigger')).toHaveText('Launch price');
+        await expect(line.locator('.pricing-info-trigger')).toHaveText('Launch price');
         await expect(line.locator(`[data-price="founding"][data-period="${period}"]`)).toHaveText(formatMoney(foundingCents(plan, period)!));
         await expect(line).toContainText('30% off for life');
       } else {
