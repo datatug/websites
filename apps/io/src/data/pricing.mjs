@@ -27,7 +27,7 @@
  * }} Plan
  * @typedef {{ open: boolean, percentOff: number, places: number, planIds: string[] }} Founding
  * @typedef {{ open: boolean, firstFilledAt: string | null, coming: string, ask: string, give: string, giveAfterFirstFill: string, credit: string, noAdd: string, afterYears: string }} Invitations
- * @typedef {{ freePeople: number, freeContributors: number, proContributors: number }} Limits
+ * @typedef {{ proProtectedProjects: number, proProtectedUsers: number }} Limits
  * @typedef {{
  *   currency: string,
  *   yearlyMonthsBilled: number,
@@ -47,10 +47,9 @@
  * }} Pricing
  */
 
-/** Free private projects include the owner in their three users and permit one contributor. Pro permits five contributors per private project, including the owner; a separate Pro user cap has not been decided. */
-const FREE_PEOPLE = 3;
-const FREE_CONTRIBUTORS = 1;
-const PRO_CONTRIBUTORS = 5;
+/** Private projects are owner-only on every plan; Pro adds five invite-only protected projects with five users each, owner included. */
+const PRO_PROTECTED_PROJECTS = 5;
+const PRO_PROTECTED_USERS = 5;
 
 /**
  * AI questions a month, PROPOSED (the lead's numbers: half of the founder's ceiling of 50% of what a customer pays, taken
@@ -106,8 +105,8 @@ export const PRICING = {
   guaranteeDays: 30,
   returnDays: 90,
 
-  // The people limits the page states (see FREE_PEOPLE and PRO_CONTRIBUTORS above).
-  limits: { freePeople: FREE_PEOPLE, freeContributors: FREE_CONTRIBUTORS, proContributors: PRO_CONTRIBUTORS },
+  // Pro's protected-project limits; owner-only private and public project counts are unlimited on every plan.
+  limits: { proProtectedProjects: PRO_PROTECTED_PROJECTS, proProtectedUsers: PRO_PROTECTED_USERS },
 
   // VAT. WORKING DECISION (the founder's inclination and the lead's recommendation; he has not said "decided"): published
   // prices include VAT, and the page says so in one sentence, "Prices include VAT." While this is false the page says
@@ -154,25 +153,25 @@ export const PRICING = {
       id: 'free',
       name: 'Free',
       monthly: 0,
-      forWho: 'Trying DataTug, open data, very small teams.',
-      people: `Public projects: anyone. Private projects: ${FREE_CONTRIBUTORS} contributor, up to ${FREE_PEOPLE} users.`,
+      forWho: 'Trying DataTug, personal work and public projects.',
+      people: 'Unlimited private and public projects.',
       aiQuestions: AI_QUESTIONS.free,
       aiQuestionsFirstMonth: AI_QUESTIONS.freeFirstMonth,
       ai: `${OWN_KEY_TODAY} Coming: ${freeAllowance()}.`,
       works: WORKS_EVERYWHERE,
-      coming: [`Private projects shared with up to ${FREE_PEOPLE} users, including ${FREE_CONTRIBUTORS} contributor`, freeAllowance()],
+      coming: ['Public projects with unlimited editing users who can save changes', freeAllowance()],
     },
     {
       id: 'pro',
       name: 'Pro',
       monthly: 19,
       forWho: 'An individual professional, or a consultant who works with clients.',
-      people: `Up to ${PRO_CONTRIBUTORS} contributors per private project, including you. Contributors can differ by project. No limit on shared projects at the start.`,
+      people: `Unlimited private and public projects · ${PRO_PROTECTED_PROJECTS} protected projects · Up to ${PRO_PROTECTED_USERS} users per protected project.`,
       aiQuestions: AI_QUESTIONS.pro,
       ai: `${OWN_KEY_TODAY} Coming: ${thousands(AI_QUESTIONS.pro)} AI questions a month for you; the people you invite use the free allowance or their own key.`,
       works: WORKS_EVERYWHERE,
       coming: [
-        `Sharing a private project with up to ${PRO_CONTRIBUTORS} contributors, including you (Free: up to ${FREE_PEOPLE} users including ${FREE_CONTRIBUTORS} contributor)`,
+        `Invite up to ${PRO_PROTECTED_USERS - 1} others into each of ${PRO_PROTECTED_PROJECTS} protected projects; all ${PRO_PROTECTED_USERS}, including you, can edit and save`,
         `${thousands(AI_QUESTIONS.pro)} AI questions a month for you (Free: ${thousands(AI_QUESTIONS.freeFirstMonth)} in the month you start, then ${thousands(AI_QUESTIONS.free)})`,
       ],
     },

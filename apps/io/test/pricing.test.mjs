@@ -247,22 +247,20 @@ test('the invitations (the founder\'s answers 44 to 53): one flag; the sentences
   assert.match(inv.give, new RegExp(`Three at ${PRICING.founding.percentOff}% for three years`));
 });
 
-test('Free has one contributor among three users; Pro allows five contributors per private project without asserting a user cap', () => {
+test('every plan allows owner-only private and public projects; Pro adds five invite-only projects of five users', () => {
   const free = planById('free');
   const pro = planById('pro');
-  assert.equal(free.people, 'Public projects: anyone. Private projects: 1 contributor, up to 3 users.');
-  assert.ok(free.coming.includes('Private projects shared with up to 3 users, including 1 contributor'));
+  assert.equal(free.people, 'Unlimited private and public projects.');
+  assert.ok(free.coming.includes('Public projects with unlimited editing users who can save changes'));
   assert.doesNotMatch(free.coming.join(' | '), /cloud/i, 'cloud storage is not promised to Free');
   assert.doesNotMatch(pro.coming.join(' | '), /cloud projects/i, 'cloud projects with saved queries is an open question for the founder, not a Pro line');
-  assert.ok(pro.coming.some((c) => /Sharing a private project with up to 5 contributors, including you \(Free: up to 3 users including 1 contributor\)/.test(c)));
+  assert.ok(pro.coming.includes('Invite up to 4 others into each of 5 protected projects; all 5, including you, can edit and save'));
   assert.ok(pro.coming.some((c) => c === '500 AI questions a month for you (Free: 75 in the month you start, then 35)'));
   assert.ok(free.coming.includes('75 AI questions in the calendar month you start, then 35 a month'));
   for (const p of PRICING.plans) assert.ok(p.works.includes('The hosted web app at datatug.app'), `${p.id} lists the hosted app`);
-  assert.match(pro.people, /^Up to 5 contributors per private project, including you\. Contributors can differ by project\./);
-  assert.doesNotMatch(pro.people, /unlimited users|no limit on users|per account/i, 'a separate Pro user limit has not been decided');
-  assert.equal(PRICING.limits.freePeople, 3);
-  assert.equal(PRICING.limits.freeContributors, 1);
-  assert.equal(PRICING.limits.proContributors, 5);
+  assert.equal(pro.people, 'Unlimited private and public projects · 5 protected projects · Up to 5 users per protected project.');
+  assert.deepEqual(PRICING.limits, { proProtectedProjects: 5, proProtectedUsers: 5 });
+  assert.doesNotMatch(`${free.people} ${pro.people} ${free.coming.join(' ')} ${pro.coming.join(' ')}`, /3 users|5 contributors|unlimited protected projects/i);
 });
 
 test('/pricing: Free shows one period-neutral zero price; paid fixed plans show exact monthly and yearly list prices', opts, () => {
@@ -396,13 +394,18 @@ test('/pricing: the AI section gives the numbers, says the allowance is not buil
   assert.doesNotMatch(t, MODEL_NAMES, 'no model is named');
 });
 
-test('/pricing: "Who counts" explains user editing and contributor saves as coming', opts, () => {
+test('/pricing: owner-only private, public editing and Pro protected access are distinct and marked coming', opts, () => {
+  for (const id of IDS) {
+    const heading = id === 'free' || id === 'pro' ? 'Projects' : 'People';
+    assert.match(card(page(), id), new RegExp(`<div class="plan-people"><dt>${heading}</dt>`), `${id} labels its project or people row correctly`);
+  }
   const t = text(page());
-  assert.match(t, /Who counts These are the rules of the plans\. Sharing a project, team users and administration are not built yet: see Coming in each plan\./);
-  assert.match(t, /Invited contributor Pro Will contribute to one of the owner’s private projects\. Each project allows up to 5 contributors, including the owner\./);
-  assert.match(t, /User All plans Will run and edit queries, dashboards and more without saving changes back to the shared project/);
+  assert.match(t, /Who counts These are the project-access rules\. Sharing, public-project editing, team users and administration are still coming: see Coming in each plan\./);
+  assert.match(t, /Owner All plans Can have unlimited private projects that only they can access/);
+  assert.match(t, /Public-project user All plans When public-project editing is available, any authorized user can edit and save changes\. The number of users is unlimited/);
+  assert.match(t, /Invited user Pro Can edit and save in an invite-only protected project\. Pro includes 5 protected projects with up to 5 authenticated users each, including the owner/);
   assert.match(t, /Admin Team and above A contributor who will also manage people and billing/);
-  assert.match(t, /Everyone can run and edit queries, dashboards and more\. Contributors can save changes back to the shared project for everyone\. Pro allows up to 5 contributors in each private project, including the owner\. Other users do not count against the contributor limit and do not use the team’s included AI allowance/);
+  assert.match(t, /How can people work on projects\? Every plan allows unlimited private projects for the owner and unlimited public projects\. Public projects will allow unlimited authorized users to edit and save changes\. Pro adds 5 invite-only protected projects with up to 5 authenticated users each, including the owner; all can edit and save\. Sharing is coming\. Pro's included AI is for the owner alone/);
   assert.doesNotMatch(t, /viewer/i);
 });
 
@@ -410,7 +413,7 @@ test('/pricing: the guarantee runs from the day of paying and stays open until 3
   const t = text(page());
   assert.match(t, /Yes\. Ask within 30 days of your first payment and we refund what you have paid, on every plan and both billing periods\./);
   assert.doesNotMatch(t, /within 30 days of paying/);
-  assert.match(t, /while sharing with other people is not available in your plan the guarantee stays open: it ends 30 days after the day sharing is available\. A refund ends the subscription\./);
+  assert.match(t, /while sharing with other people is not available in your plan the guarantee stays open: it ends 30 days after the day sharing is available\. A full refund ends Pro access immediately\./);
   assert.doesNotMatch(t, /the 30 days start on the day it is/);
   assert.match(t, /What does “for life” mean\? A percentage off, such as the launch offer’s 30%, applies to the list price of your plan on the day of each charge, for as long as your account stays on Pro, Team, Business or Company\. It follows you when you change plan or billing period\. It ends when the subscription ends \(come back within 90 days and ask us, and it returns\)\./, 'the plans are named from the data; Free is not one of them');
   assert.equal(t.includes(PRICING.invitations.afterYears), PRICING.invitations.open, 'the sentence about the end of an invitation\'s years follows the invitations flag');
@@ -457,10 +460,10 @@ test('/pricing: invitations are behind one flag: a single sentence that they are
   assert.doesNotMatch(t, /\binvit\w*\b[^.]*\b(?:on \d{1,2} \w+|in (?:October|November|December|20\d\d)|by \d{1,2} \w+)/i, 'no date for invitations');
 });
 
-test('/pricing: early-access banner is absent and sharing a private project remains marked as coming', opts, () => {
+test('/pricing: early-access banner is absent and public editing remains marked as coming', opts, () => {
   const t = text(page());
   assert.doesNotMatch(page(), /data-early-access/);
-  assert.match(t, /private projects of up to 3 users including 1 contributor \(sharing a private project is coming\)/);
+  assert.match(t, /Public-project editing by unlimited authorized users is coming/);
 });
 
 test('/pricing: the rule about limits keeps what a paying customer bought and does not forbid changing a free allowance', opts, () => {
@@ -474,7 +477,7 @@ test('/pricing: "What is free" promises only what is free and the licence senten
   const html = page();
   const section = html.match(/<h2>What is free<\/h2>[\s\S]*?<\/section>/)?.[0] ?? assert.fail('no "What is free" section');
   assert.match(text(section), /The CLI is free and open source, and it stays that way/);
-  assert.match(text(section), /private projects of up to 3 users including 1 contributor/);
+  assert.match(text(section), /unlimited private projects for you and unlimited public projects/);
   assert.doesNotMatch(text(section), /source-available/);
   assert.doesNotMatch(text(html), /What stays free/);
   assert.match(text(html), /The web UI is source-available\. Its licence will be announced\./);

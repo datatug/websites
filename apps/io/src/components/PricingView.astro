@@ -38,10 +38,10 @@ const abovePro = joinNames(paidPlans(pricing).filter((p) => p.id !== 'pro').map(
 const limitsRule = 'The limits on this page are the limits you subscribe under; the product will start checking them. If we later add a limit that is not on this page, or lower one, it applies to new paying customers only: what you bought, you keep. A free allowance is not something you buy: it may change, and we say so before it does.';
 
 const who = [
-  { term: 'Owner', on: 'Pro', text: 'The person who pays. Their projects are theirs.' },
-  { term: 'Invited contributor', on: 'Pro', text: `Will contribute to one of the owner’s private projects. Each project allows up to ${limits.proContributors} contributors, including the owner. A free account everywhere else, with their own AI key or, once it is built, the free AI allowance.` },
-  { term: 'Contributor', on: 'All plans', text: 'Will run and edit queries, dashboards and more, and save changes for everyone in the shared project. Counts against the plan’s contributor limit where one is listed.' },
-  { term: 'User', on: 'All plans', text: 'Will run and edit queries, dashboards and more without saving changes back to the shared project. On team plans, this access alone does not include the team’s AI allowance.' },
+  { term: 'Owner', on: 'All plans', text: 'Can have unlimited private projects that only they can access.' },
+  { term: 'Public-project user', on: 'All plans', text: 'When public-project editing is available, any authorized user can edit and save changes. The number of users is unlimited.' },
+  { term: 'Invited user', on: 'Pro', text: `Can edit and save in an invite-only protected project. Pro includes ${limits.proProtectedProjects} protected projects with up to ${limits.proProtectedUsers} authenticated users each, including the owner. Included Pro AI remains for the owner alone.` },
+  { term: 'Contributor', on: 'Team and above', text: 'Can save changes to a shared team project. Team, Business and Company have their own contributor limits; those plans are not available to buy yet.' },
   { term: 'Admin', on: 'Team and above', text: 'A contributor who will also manage people and billing.' },
 ];
 
@@ -60,11 +60,11 @@ const questions = [
   },
   {
     q: 'Is there a money-back guarantee?',
-    a: `Yes. Ask within ${pricing.guaranteeDays} days of your first payment and we refund what you have paid, on every plan and both billing periods. Part of what the paid plans include is still being built, so while sharing with other people is not available in your plan the guarantee stays open: it ends ${pricing.guaranteeDays} days after the day sharing is available. A refund ends the subscription.`,
+    a: `Yes. Ask within ${pricing.guaranteeDays} days of your first payment and we refund what you have paid, on every plan and both billing periods. Part of what the paid plans include is still being built, so while sharing with other people is not available in your plan the guarantee stays open: it ends ${pricing.guaranteeDays} days after the day sharing is available. A full refund ends Pro access immediately.`,
   },
   {
-    q: 'Who counts as a contributor?',
-    a: `Everyone can run and edit queries, dashboards and more. Contributors can save changes back to the shared project for everyone. Pro allows up to ${limits.proContributors} contributors in each private project, including the owner. Other users do not count against the contributor limit and do not use the team’s included AI allowance.`,
+    q: 'How can people work on projects?',
+    a: `Every plan allows unlimited private projects for the owner and unlimited public projects. Public projects will allow unlimited authorized users to edit and save changes. Pro adds ${limits.proProtectedProjects} invite-only protected projects with up to ${limits.proProtectedUsers} authenticated users each, including the owner; all can edit and save. Sharing is coming. Pro's included AI is for the owner alone.`,
   },
 ];
 if (founding.open) questions.unshift({
@@ -123,7 +123,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
           </div>
 
           <dl class="plan-facts">
-            <div class="plan-people"><dt>People</dt><dd>{plan.people}</dd></div>
+            <div class="plan-people"><dt>{plan.id === 'free' || plan.id === 'pro' ? 'Projects' : 'People'}</dt><dd>{plan.people}</dd></div>
             <div class="plan-ai"><dt>AI</dt><dd>{plan.ai}</dd></div>
           </dl>
 
@@ -268,7 +268,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
 <Section band title="What is free">
   <ul class="plain-list">
     <li>The CLI is free and open source, and it stays that way. It is Apache 2.0, free for everyone, including commercial use.</li>
-    <li>The hosted web app is free for public projects and for private projects of up to {limits.freePeople} users including {limits.freeContributors} contributor (sharing a private project is coming).</li>
+    <li>The hosted web app includes unlimited private projects for you and unlimited public projects. Public-project editing by unlimited authorized users is coming.</li>
     <li>Your own AI key costs nothing from us, in every plan.</li>
   </ul>
 </Section>
@@ -288,7 +288,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
 </Section>
 
 <Section title="Who counts">
-  <p class="muted">These are the rules of the plans. Sharing a project, team users and administration are not built yet: see Coming in each plan.</p>
+  <p class="muted">These are the project-access rules. Sharing, public-project editing, team users and administration are still coming: see Coming in each plan.</p>
   <dl class="who">
     {who.map((w) => (
       <>
