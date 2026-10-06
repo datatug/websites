@@ -275,6 +275,7 @@ pre.code code { color: inherit; }
 .switch { display: inline-flex; flex-wrap: nowrap; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--color-border-2); border-radius: 9999px; background: var(--color-bg-elev); white-space: nowrap; }
 .switch label { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.45rem 0.6rem; border-radius: 9999px; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--color-fg-muted); white-space: nowrap; }
 .switch-note { font-size: 0.67rem; font-weight: 600; white-space: nowrap; }
+@media (max-width: 380px) { .switch label { padding-inline: 0.55rem; } }
 .plan:has([data-billing="monthly"]:checked) label[data-switch="monthly"],
 .plan:has([data-billing="yearly"]:checked) label[data-switch="yearly"] { background: var(--color-accent); color: #fff; }
 .plan:has([data-billing="monthly"]:focus-visible) label[data-switch="monthly"],

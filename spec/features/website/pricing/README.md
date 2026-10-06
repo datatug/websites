@@ -12,7 +12,7 @@ status: Draft
 
 ## Summary
 
-The public DataTug pricing page advertises Free, Pro, Business and Enterprise. It displays the new USD offer without changing the existing EUR Pro payment catalogue or subscribers. A purchase action must remain unavailable until its displayed currency and the server-frozen quote agree. Business purchase, usage billing and optional SSO setup are not available yet.
+The public DataTug pricing page advertises Free, Pro, Business and Enterprise in EUR, using the existing EUR Pro payment catalogue without changing existing subscriptions. A Pro purchase action requires an explicit deployment arm and an account-bound server-frozen quote in the displayed currency. Business purchase, usage billing and optional SSO setup are not available yet.
 
 ## Behavior
 
@@ -22,43 +22,43 @@ On desktop, Free, Pro and Business share the primary comparison row; Enterprise 
 
 | Plan/component | Display |
 |---|---|
-| Free | $0; exploration and personal use |
-| Pro base | $19/month or $190/year |
-| Business base | $99/month or $990/year, including seven monthly active users |
-| Business overage | $20 per additional active user per month, billed monthly |
-| Business prepaid capacity | $192 per additional user for a year ($16/month equivalent), covering one extra user in each of 12 months without banking unused capacity |
-| Optional Space SSO | $99/month per Space across the Sneat platform; setup is coming |
+| Free | €0; exploration and personal use |
+| Pro base | €19/month or €190/year |
+| Business base | €99/month or €990/year, including seven monthly active users |
+| Business overage | €20 per additional active user per month, billed monthly |
+| Business prepaid capacity | €192 per additional user for a year (€16/month equivalent), covering one extra user in each of 12 months without banking unused capacity |
+| Optional Space SSO | €99/month per Space across the Sneat platform; setup is coming |
 | Enterprise | Custom pricing by contact; no published fixed amount |
 
-Business with 7, 8 and 10 active users and no prepaid units has $0, $20 and $60 monthly overage respectively, on top of the $99 base. With ten prepaid units, 17 users are covered each month; 21 incurs $80 monthly overage, while 14 leaves three unused units that do not carry forward. The prepaid commitment is an annual purchase, not a monthly usage charge. Business billing and the exact qualifying activity contract are separate implementation work; this page does not claim they function today.
+Business with 7, 8 and 10 active users and no prepaid units has €0, €20 and €60 monthly overage respectively, on top of the €99 base. With ten prepaid units, 17 users are covered each month; 21 incurs €80 monthly overage, while 14 leaves three unused units that do not carry forward. The prepaid commitment is an annual purchase, not a monthly usage charge. Business billing and the exact qualifying activity contract are separate implementation work; this page does not claim they function today.
 
-A displayed Launch price is 30% off the Pro or Business **base** only: Pro $13.30/month or $133/year, Business $69.30/month or $693/year. The $20 usage rate, $192 prepaid rate and optional SSO are outside that discount. The interactive help and FAQ explain eligibility for the first 30 distinct active paying DataTug buyers, reopening below 30 and checkout confirmation; a static display flag is never an eligibility decision. Invitations remain behind their separate flag, with their sticky first-fill milestone. Annual billing's two-month saving also applies only to a base, never Business usage or prepaid capacity.
+A displayed Launch price is 30% off the Pro or Business **base** only: Pro €13.30/month or €133/year, Business €69.30/month or €693/year. The €20 usage rate, €192 prepaid rate and optional SSO are outside that discount. The interactive help and FAQ explain eligibility for the first 30 distinct active paying DataTug buyers, reopening below 30 and checkout confirmation; a static display flag is never an eligibility decision. Invitations remain behind their separate flag, with their sticky first-fill milestone. Annual billing's two-month saving also applies only to a base, never Business usage or prepaid capacity.
 
-Every plan retains unlimited owner-only private projects and unlimited public projects. Pro adds five invite-only protected projects with at most five authenticated users each, including the owner. Plan limits do not grant editing rights: Sneat Space permissions govern cloud projects and GitHub permissions govern GitHub-hosted projects. The CLI remains free and open source. Each card distinguishes what works today from what is planned; Enterprise has no speculative Coming list. Free and Pro retain their proposed hosted AI allowances, marked not built; the superseded Business allowance is not carried into this $99 plan. Customer-owned AI keys remain available. The page uses concise early-access wording and does not promise Enterprise capabilities or SSO setup that is not yet implemented.
+Every plan retains unlimited owner-only private projects and unlimited public projects. Pro adds five invite-only protected projects with at most five authenticated users each, including the owner. Plan limits do not grant editing rights: Sneat Space permissions govern cloud projects and GitHub permissions govern GitHub-hosted projects. The CLI remains free and open source. Each card distinguishes what works today from what is planned; Enterprise has no speculative Coming list. Free and Pro retain their proposed hosted AI allowances, marked not built; the superseded Business allowance is not carried into this €99 plan. Customer-owned AI keys remain available. The page uses concise early-access wording and does not promise Enterprise capabilities or SSO setup that is not yet implemented.
 
 The existing public Pro refund copy remains Pro-specific: ask within 30 days of first payment, with the sharing-delayed window and immediate Pro access end on a full refund. Business base, usage and prepaid-capacity refund terms are unapproved and appear before its checkout opens. The page no longer promises a blanket refund across plans or a 90-day restoration of a launch discount on a new purchase.
 
-The existing Pro Subscribe route and quote validator accept EUR. The pricing page now displays USD, so even a configured public arm or staged Pro address cannot create a payable Pro action. The route itself checks displayed currency before enabling. Business remains unavailable regardless of a staged address. The preview fixture includes a synthetic EUR Pro routing control to prove that the older rail can still accept a validated Pro address in isolation; it does not announce a new EUR offer. All actual subscribe addresses and contact destinations remain empty until their separate readiness gates are satisfied. Checkout keeps its signed-in, account-bound frozen quote, early-access acknowledgement and return-status protections.
+The existing Pro Subscribe route and quote validator accept EUR. The page displays EUR, but opening a payable Pro form still requires the separate deployment arm, complete trusted configuration and a valid EUR quote for the signed-in account. A different displayed currency fails closed against the EUR quote rail. Business remains unavailable regardless of a staged address. The preview fixture proves that a staged Pro address leads only to the existing account-bound route; it does not call a provider. When the live arm is enabled, Pro can use that route without a staged address. Actual subscribe addresses and contact destinations remain empty until their separate readiness gates are satisfied. Checkout keeps its signed-in, account-bound frozen quote, early-access acknowledgement and return-status protections.
 
-The VAT sentence remains behind its own flag. The terms and real provider journey, USD catalogue/quote rollout, Business MAU billing and optional Space SSO setup require separate review before activation.
+The VAT sentence remains behind its own flag. The terms and real provider journey, Business MAU billing and optional Space SSO setup require separate review before activation.
 
 ## Acceptance Criteria
 
-- [ ] Only Free, Pro, Business and Enterprise appear in that order, with amounts explicitly labelled USD and a 3+1 desktop layout; mobile stacks them without horizontal overflow.
+- [ ] Only Free, Pro, Business and Enterprise appear in that order, with amounts and billing explicitly labelled EUR and a 3+1 desktop layout; mobile stacks them without horizontal overflow.
 - [ ] Pro and Business native controls switch monthly/yearly base prices in both directions, synchronize with JavaScript, work locally without it, and do not shift the project/usage rows. Free and Enterprise have no controls.
-- [ ] The Business card separates seven included users, $20 monthly overage, $192 annual prepaid capacity and optional $99 monthly Space SSO. It does not imply prepaid units bank or monthly usage receives the annual-base discount.
-- [ ] Arithmetic with supplied configuration yields $99/$119/$159 for 7/8/10 users without prepay; ten prepaid units cover 17, leave no overage at 14 or 17 and charge $80 at 21. Invalid or overflowing inputs refuse.
+- [ ] The Business card separates seven included users, €20 monthly overage, €192 annual prepaid capacity and optional €99 monthly Space SSO. It does not imply prepaid units bank or monthly usage receives the annual-base discount.
+- [ ] Arithmetic with supplied configuration yields €99/€119/€159 for 7/8/10 users without prepay; ten prepaid units cover 17, leave no overage at 14 or 17 and charge €80 at 21. Invalid or overflowing inputs refuse.
 - [ ] Pro and Business launch panels show 30% off base prices in both periods; the help and FAQ explicitly exclude usage, prepaid capacity and SSO. Free and Enterprise have no launch panel.
 - [ ] Pro's five protected projects/five users, unlimited owner-only private/public project counts and Sneat Space/GitHub permission authorities remain clear. No removed contributor cap or old Business AI number appears.
-- [ ] The USD pricing page exposes no payable link even when staged addresses or the Pro deployment flag are present. The EUR-only quote validator and synthetic EUR Pro link remain unchanged; Business has no purchase route.
+- [ ] An unarmed production page exposes no payable link. A staged EUR Pro link reaches only the existing account-bound Subscribe route; its explicit arm and valid EUR quote remain required before a provider form can open. An alternate displayed currency fails closed. Business has no purchase route.
 - [ ] Works-today and planned copy distinguishes implemented capabilities without repeated Coming warnings. Enterprise has no speculative feature promise or Coming list, and absent contact destinations remain disabled.
 - [ ] Static, preview-state, keyboard, responsive and accessibility tests cover the page; preview routes and checkout pages remain excluded from the production sitemap.
 
 ## Open Questions
 
-- A reviewed USD Pro catalogue, tax/legal terms and quote journey are needed before Pro checkout can open under this USD display. Existing EUR subscriptions retain their own terms meanwhile.
+- Tax/legal terms, provider readiness and a verified EUR quote journey remain separate Pro checkout activation gates. Existing EUR subscriptions retain their own terms.
 - Business MAU qualification, invoice correction and prepaid purchase lifecycle need separate server/provider proof. This page does not settle them.
-- Optional SSO setup at Business signup or later Space settings is separate application work. Its $99 monthly price is approved. The DataTug launch discount excludes SSO; any separate SSO promotion remains undecided.
+- Optional SSO setup at Business signup or later Space settings is separate application work. Its €99 monthly price is approved. The DataTug launch discount excludes SSO; any separate SSO promotion remains undecided.
 - Enterprise and support contact destinations are not configured.
 
 ---

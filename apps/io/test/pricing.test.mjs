@@ -59,10 +59,10 @@ const IDS = ['free', 'pro', 'business', 'enterprise'];
 const PAID = ['pro', 'business'];
 const PERIODS = ['monthly', 'yearly'];
 
-test('the plans are Free, Pro, Business and Enterprise, in that order, with base prices in USD', () => {
+test('the plans are Free, Pro, Business and Enterprise, in that order, with base prices in EUR', () => {
   assert.deepEqual(PRICING.plans.map((p) => p.id), IDS);
   assert.deepEqual(PRICING.plans.map((p) => p.monthly), [0, 19, 99, null]);
-  assert.equal(PRICING.currency, '$');
+  assert.equal(PRICING.currency, '€');
   // yearly is ten monthly payments, "2 months free": derived, so a price is changed in one place
   assert.equal(PRICING.yearlyMonthsBilled, 10);
   assert.equal(monthsFree(), 2);
@@ -95,14 +95,14 @@ test('the Founding Customer price is 30% below the list price, computed from the
   assert.equal(foundingCents(pro, 'monthly', nine), 1330, 'a monthly price does not depend on the months billed');
 });
 
-test('USD display uses whole dollars without cents, two decimals when needed, and thousands separators', () => {
-  assert.equal(formatMoney(1900), '$19');
-  assert.equal(formatMoney(950), '$9.50');
-  assert.equal(formatMoney(1330), '$13.30');
-  assert.equal(formatMoney(6930), '$69.30');
-  assert.equal(formatMoney(199000), '$1,990');
-  assert.equal(formatMoney(199500), '$1,995');
-  assert.equal(formatMoney(0), '$0');
+test('EUR display uses whole euros without cents, two decimals when needed, and thousands separators', () => {
+  assert.equal(formatMoney(1900), '€19');
+  assert.equal(formatMoney(950), '€9.50');
+  assert.equal(formatMoney(1330), '€13.30');
+  assert.equal(formatMoney(6930), '€69.30');
+  assert.equal(formatMoney(199000), '€1,990');
+  assert.equal(formatMoney(199500), '€1,995');
+  assert.equal(formatMoney(0), '€0');
 });
 
 test('Business overage and annual prepaid capacity use the supplied configuration, never a volume tier', () => {
@@ -280,13 +280,13 @@ test('every plan allows owner-only private and public projects; Pro adds five in
 
 test('/pricing: Free shows one period-neutral zero price; paid fixed plans show exact monthly and yearly list prices', opts, () => {
   const html = page();
-  assert.match(text(html), /Prices shown in USD\./);
+  assert.match(text(html), /Prices and billing in EUR\./);
   for (const p of PRICING.plans) {
     const c = card(html, p.id);
     assert.match(c, new RegExp(`<h3 id="plan-${p.id}">${p.name}(?:<small[^>]*>Early access</small>)?</h3>`), `${p.id} name`);
     if (p.monthly === null) continue;
     if (p.id === 'free') {
-      assert.deepEqual(priceText(c, 'list', 'monthly'), { cents: 0, shown: '$0' });
+      assert.deepEqual(priceText(c, 'list', 'monthly'), { cents: 0, shown: '€0' });
       assert.equal(priceText(c, 'list', 'yearly'), null);
       continue;
     }
@@ -339,7 +339,7 @@ test('/pricing: the list price is the main figure; while the offer is open the l
   assert.doesNotMatch(text(main(html)), /\b20(?:2[5-9]|3\d)\b/, 'no closing date, no year: the offer has none');
 });
 
-test('/pricing: the USD display never exposes the EUR Pro rail or a Business purchase', opts, () => {
+test('/pricing: Pro checkout follows its explicit arm and Business purchase stays unavailable', opts, () => {
   const html = page();
   for (const id of PAID) {
     const c = card(html, id);

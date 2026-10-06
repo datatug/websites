@@ -18,13 +18,14 @@ const OPEN = PRICING.founding.open;
 test('pricing: Pro and Business start monthly and keyboard switching either synchronizes both', async ({ page }) => {
   const check = failOnConsoleErrors(page);
   await page.goto('/pricing/');
-  await expect(page.locator('h1')).toContainText('Free to explore');
+  await expect(page.locator('h1')).toHaveText('Start free. Build shared knowledge. Grow together.');
+  await expect(page.locator('.pricing-page')).toContainText('Explore on your own or collaborate in public for free. Upgrade for protected team projects.');
   const pro = page.locator('article[data-plan="pro"]');
   await expect(pro.locator('[data-price="list"][data-period="monthly"]')).toBeVisible();
   await expect(pro.locator('[data-price="list"][data-period="yearly"]')).toBeHidden();
   const cards = PAID;
   await expect(page.locator('article[data-plan="free"] [data-billing]')).toHaveCount(0);
-  await expect(page.locator('article[data-plan="free"] [data-price="list"]')).toHaveText('$0');
+  await expect(page.locator('article[data-plan="free"] [data-price="list"]')).toHaveText('€0');
   for (const id of cards) {
     await expect(page.locator(`#billing-${id}-monthly`)).toBeChecked();
     await expect(page.getByRole('group', { name: `Billing period for ${PRICING.plans.find((p) => p.id === id)!.name}` }).getByRole('radio')).toHaveCount(2);
@@ -36,7 +37,7 @@ test('pricing: Pro and Business start monthly and keyboard switching either sync
   await page.keyboard.press('ArrowRight');
   for (const id of cards) await expect(page.locator(`#billing-${id}-yearly`)).toBeChecked();
   await expect(pro.locator('[data-price="list"][data-period="yearly"]')).toBeVisible();
-  await expect(pro.locator('[data-price="list"][data-period="yearly"]')).toHaveText('$190');
+  await expect(pro.locator('[data-price="list"][data-period="yearly"]')).toHaveText('€190');
   if (OPEN) await expect(pro.locator('[data-price="founding"][data-period="yearly"]')).toHaveText(formatMoney(foundingCents(PRICING.plans.find((p) => p.id === 'pro')!, 'yearly')!));
   else await expect(pro.locator('[data-price="founding"]')).toHaveCount(0);
   await expect(pro.locator('[data-price="list"][data-period="monthly"]')).toBeHidden();
@@ -48,7 +49,7 @@ test('pricing: Pro and Business start monthly and keyboard switching either sync
   await page.locator('#billing-pro-yearly').focus();
   await page.keyboard.press('ArrowLeft');
   for (const id of cards) await expect(page.locator(`#billing-${id}-monthly`)).toBeChecked();
-  await expect(pro.locator('[data-price="list"][data-period="monthly"]')).toHaveText('$19');
+  await expect(pro.locator('[data-price="list"][data-period="monthly"]')).toHaveText('€19');
   if (OPEN) await expect(pro.locator('[data-price="founding"][data-period="monthly"]')).toHaveText(formatMoney(foundingCents(PRICING.plans.find((p) => p.id === 'pro')!, 'monthly')!));
   check();
 });
@@ -87,7 +88,7 @@ test('pricing: while the offer is open the launch price is a visible, labelled l
   }
 });
 
-test('pricing: USD checkout and Business buy buttons stay unavailable even if addresses are staged', async ({ page }) => {
+test('pricing: unarmed Pro checkout and Business buy buttons stay unavailable', async ({ page }) => {
   await page.goto('/pricing/');
   for (const period of PERIODS) {
     if (period === 'yearly') await page.locator('article[data-plan="pro"] label[data-switch="yearly"]').click();

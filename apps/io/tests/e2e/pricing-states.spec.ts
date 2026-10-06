@@ -14,32 +14,22 @@ test.skip(process.env.PREVIEW_ROUTES !== '1', 'needs a PREVIEW_ROUTES=1 build');
 const PAID = ['pro', 'business'];
 const PERIODS = ['monthly', 'yearly'] as const;
 
-test('pricing, staged USD addresses cannot open a payable Pro or Business link', async ({ page }) => {
+test('pricing, staged EUR Pro uses its account-bound route while Business stays unavailable', async ({ page }) => {
   await page.goto('/directions/pricing/linked/');
   for (const period of PERIODS) {
     if (period === 'yearly') await page.locator('article[data-plan="pro"] label[data-switch="yearly"]').click();
-    for (const id of PAID) {
-      const button = page.locator(`article[data-plan="${id}"] [data-subscribe][data-period="${period}"]`);
-      await expect(button).toBeVisible();
-      await expect(button).toHaveAttribute('data-subscribe', 'unavailable');
-      await expect(button).toBeDisabled();
-      await expect(button).not.toHaveAttribute('href', /.*/);
-    }
+    const pro = page.locator(`article[data-plan="pro"] [data-subscribe][data-period="${period}"]`);
+    await expect(pro).toBeVisible();
+    await expect(pro).toHaveAttribute('href', subscribeUrl('pro', period, PRICING_STATES.linked)!);
+    const business = page.locator(`article[data-plan="business"] [data-subscribe][data-period="${period}"]`);
+    await expect(business).toBeVisible();
+    await expect(business).toHaveAttribute('data-subscribe', 'unavailable');
+    await expect(business).toBeDisabled();
+    await expect(business).not.toHaveAttribute('href', /.*/);
   }
-  await expect(page.locator('a[data-subscribe="available"]')).toHaveCount(0);
+  await expect(page.locator('a[data-subscribe="available"]')).toHaveCount(2);
   await expect(page.locator('article[data-plan="enterprise"] [data-contact]')).toHaveAttribute('href', 'mailto:enterprise@example.test');
   await expect(page.locator('[data-support] a')).toHaveAttribute('href', 'mailto:support@example.test');
-});
-
-test('pricing, synthetic EUR preview permits only a validated Pro link', async ({ page }) => {
-  await page.goto('/directions/pricing/eur-link/');
-  for (const period of PERIODS) {
-    if (period === 'yearly') await page.locator('article[data-plan="pro"] label[data-switch="yearly"]').click();
-    const pro = page.locator(`article[data-plan="pro"] [data-subscribe][data-period="${period}"]`);
-    await expect(pro).toHaveAttribute('href', subscribeUrl('pro', period, PRICING_STATES['eur-link'])!);
-    const business = page.locator(`article[data-plan="business"] [data-subscribe][data-period="${period}"]`);
-    await expect(business).toBeDisabled();
-  }
 });
 
 test('pricing, changing any card synchronizes every card’s price, founding price and checkout period', async ({ page }) => {
@@ -71,7 +61,8 @@ test('pricing, changing any card synchronizes every card’s price, founding pri
     await expect(card.locator('[data-price="list"][data-period="yearly"]')).toBeVisible();
     await expect(card.locator('[data-price="list"][data-period="monthly"]')).toBeHidden();
     await expect(card.locator('[data-price="founding"][data-period="yearly"]')).toBeVisible();
-    await expect(card.locator('[data-subscribe][data-period="yearly"]')).toBeDisabled();
+    if (id === 'pro') await expect(card.locator('[data-subscribe][data-period="yearly"]')).toHaveAttribute('href', subscribeUrl('pro', 'yearly', PRICING_STATES.linked)!);
+    else await expect(card.locator('[data-subscribe][data-period="yearly"]')).toBeDisabled();
     await expect(card.locator('[data-subscribe][data-period="monthly"]')).toBeHidden();
   }
   await page.locator('article[data-plan="pro"] label[data-switch="monthly"]').click();
@@ -81,7 +72,8 @@ test('pricing, changing any card synchronizes every card’s price, founding pri
   for (const id of PAID) {
     const card = page.locator(`article[data-plan="${id}"]`);
     await expect(card.locator('[data-price="founding"][data-period="monthly"]')).toBeVisible();
-    await expect(card.locator('[data-subscribe][data-period="monthly"]')).toBeDisabled();
+    if (id === 'pro') await expect(card.locator('[data-subscribe][data-period="monthly"]')).toHaveAttribute('href', subscribeUrl('pro', 'monthly', PRICING_STATES.linked)!);
+    else await expect(card.locator('[data-subscribe][data-period="monthly"]')).toBeDisabled();
     await expect(card.locator('[data-subscribe][data-period="yearly"]')).toBeHidden();
   }
   for (const id of PAID) {
@@ -103,25 +95,37 @@ for (const width of [768, 1280]) {
         ':scope > .plan-works', ':scope > .plan-coming', ':scope > .plan-cta-slot',
       ];
       return cards.map((card) => ({
+        id: card.getAttribute('data-plan'),
         row: Math.round(card.getBoundingClientRect().top),
-        tops: selectors.map((selector) => card.querySelector(selector)!.getBoundingClientRect().top),
+        // Enterprise has no speculative Coming section and occupies its own row.
+        tops: selectors.map((selector) => card.querySelector(selector)?.getBoundingClientRect().top ?? null),
       }));
     });
     const assertAligned = async () => {
       const cards = await sectionTops();
+      expect(cards.map((card) => card.id)).toEqual(['free', 'pro', 'business', 'enterprise']);
+      for (const card of cards) {
+        expect(card.tops.slice(0, -2).every((top) => top !== null), `${card.id}: core sections exist`).toBe(true);
+        expect(card.tops.at(-1), `${card.id}: checkout/contact slot exists`).not.toBeNull();
+        if (card.id === 'enterprise') expect(card.tops.at(-2), 'Enterprise has no Coming section').toBeNull();
+        else expect(typeof card.tops.at(-2), `${card.id}: Coming section exists`).toBe('number');
+      }
       const rows = new Map<number, typeof cards>();
       for (const card of cards) rows.set(card.row, [...(rows.get(card.row) ?? []), card]);
+      expect([...rows.values()].map((row) => row.length), `layout rows at ${width}px`).toEqual(width === 768 ? [1, 1, 1, 1] : [3, 1]);
       for (const row of rows.values()) {
         if (row.length < 2) continue;
         for (let section = 0; section < row[0].tops.length; section++) {
           const tops = row.map((card) => card.tops[section]);
-          expect(Math.max(...tops) - Math.min(...tops), `section ${section} at ${width}px`).toBeLessThan(1.5);
+          expect(tops.every((top) => top !== null), `section ${section} exists across shared row`).toBe(true);
+          expect(Math.max(...tops as number[]) - Math.min(...tops as number[]), `section ${section} at ${width}px`).toBeLessThan(1.5);
         }
       }
     };
+    let lastAlignmentError: unknown;
     await expect.poll(async () => {
-      try { await assertAligned(); return true; } catch { return false; }
-    }).toBe(true);
+      try { await assertAligned(); return true; } catch (error) { lastAlignmentError = error; return false; }
+    }).toBe(true).catch(() => { throw lastAlignmentError; });
     await page.locator('article[data-plan="business"] label[data-switch="yearly"]').click();
     await assertAligned();
     await page.locator('article[data-plan="pro"] label[data-switch="monthly"]').click();
@@ -136,7 +140,8 @@ test('pricing, launch offer closed: the list price is the only price', async ({ 
   for (const id of PAID) {
     const card = page.locator(`article[data-plan="${id}"]`);
     await expect(card.locator('[data-price="list"][data-period="monthly"]')).toBeVisible();
-    await expect(card.locator('[data-subscribe][data-period="monthly"]')).toBeDisabled();
+    if (id === 'pro') await expect(card.locator('[data-subscribe][data-period="monthly"]')).toHaveAttribute('href', subscribeUrl('pro', 'monthly', PRICING_STATES.closed)!);
+    else await expect(card.locator('[data-subscribe][data-period="monthly"]')).toBeDisabled();
   }
 });
 

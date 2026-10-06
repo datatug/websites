@@ -4,7 +4,7 @@
  * the arithmetic in src/lib/pricing.mjs; change a price, the launch offer, the invitations flag or a subscribe address here and nowhere else.
  *
  * The policy behind it is DataTug's pricing policy in the private strategy repository (datatug/backstage). The public
- * initial draft wording was accepted by the founder on 2026-10-05; the four-plan USD strategy was supplied on 2026-10-06.
+ * initial draft wording was accepted by the founder on 2026-10-05; the four-plan strategy was supplied on 2026-10-06.
  *
  * No key, secret or account id belongs in this file. A plan is bought after signing in, through a payment form bound to the
  * buyer's account (the Subscribe page, a later task), so there is no payment link anywhere: the file holds one "subscribe
@@ -82,7 +82,7 @@ const OWN_KEY_TODAY = 'Your own key today.';
 
 /** @type {Pricing} */
 export const PRICING = {
-  currency: '$',
+  currency: '€',
 
   // Yearly billing costs this many monthly payments: "N months free" (12 less this). The yearly price of a plan and the
   // "2 months free" on the page are derived from it.
@@ -217,10 +217,10 @@ export const PRICING = {
 
   // The subscribe address of each paid plan and period: where the Subscribe button leads. A plan is bought after signing in,
   // through a payment form bound to the buyer's account, so these are addresses of that page, not payment links.
-  // An address alone cannot enable a card: this USD display refuses the existing EUR Pro rail and all Business purchases.
+  // An address alone cannot enable a live checkout: the Pro rail also requires its explicit deployment arm, and Business
+  // purchase remains unavailable.
   //
-  // BEFORE A USD PURCHASE ACTION CAN OPEN, its displayed currency must match a reviewed server-frozen quote. Also prove:
-  // all of these are true:
+  // BEFORE A PURCHASE ACTION CAN OPEN, its displayed currency must match a reviewed server-frozen quote. Also prove:
   //   1. the Subscribe page exists and has been walked end to end in the payment provider's test mode;
   //   2. the terms page is published, including the applicable base/usage/refund terms and automatic renewal;
   //   3. the founder has confirmed that published prices include VAT, so `vatIncluded` above is true, and the Irish VAT

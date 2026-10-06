@@ -43,47 +43,38 @@ test('a preview page is not indexable and not in the sitemap', opts, () => {
   assert.doesNotMatch(readFileSync(join(dist, 'sitemap-0.xml'), 'utf8'), /directions/);
 });
 
-test('staged USD addresses never open the old EUR Pro rail or unimplemented Business buy flow', opts, () => {
+test('staged EUR address links Pro to its account-bound route while Business remains unavailable', opts, () => {
   const html = state('linked');
   const pricing = PRICING_STATES.linked;
   assert.equal(pricing.founding.open, true, 'the fixture pins the launch offer open, whatever the real flag says');
   assert.equal(pricing.invitations.open, false, 'and the invitations flag off');
-  assert.equal(pricing.currency, '$');
+  assert.equal(pricing.currency, '€');
   for (const id of PAID) {
     const tags = subscribeTags(card(html, id));
     assert.equal(tags.length, 2, `${id}: one button per period`);
     for (const period of PERIODS) {
       const [tag] = tags.filter((t) => t.tag.includes(`data-period="${period}"`));
-      assert.equal(tag.name, 'button');
-      assert.match(tag.tag, /data-subscribe="unavailable"[^>]*disabled/);
-      assert.equal(href(tag.tag), null);
+      if (id === 'pro') {
+        assert.equal(tag.name, 'a');
+        assert.match(tag.tag, /data-subscribe="available"/);
+        assert.equal(href(tag.tag), subscribeUrl(id, period, pricing));
+      } else {
+        assert.equal(tag.name, 'button');
+        assert.match(tag.tag, /data-subscribe="unavailable"[^>]*disabled/);
+        assert.equal(href(tag.tag), null);
+      }
     }
   }
-  assert.doesNotMatch(html, /data-subscribe="available"/);
-  // Only the Free and contact links remain in the page's content.
+  // Only Pro's account-bound addresses, Free and contact links are present.
   const hrefs = [...main(html).matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1])).sort();
-  const expected = ['https://datatug.app', contactUrl(pricing), supportUrl(pricing)].sort();
-  assert.equal(expected.length, 3);
+  const expected = ['https://datatug.app', contactUrl(pricing), supportUrl(pricing), ...PERIODS.map((period) => subscribeUrl('pro', period, pricing))].sort();
+  assert.equal(expected.length, 5);
   assert.deepEqual(hrefs, expected);
   assert.doesNotMatch(html, /promo_code|payment[-_ ]?link/i);
   assert.equal(href(card(html, 'enterprise').match(/<a\b[^>]*data-contact[^>]*>/)[0]), contactUrl(pricing));
   assert.match(html, new RegExp(`<a href="${supportUrl(pricing)}">support@example.test</a>`), 'a way to ask for a refund is on the page');
   assert.match(text(html), /Tell us what your organisation needs and we will say what we can do\./);
   assert.match(text(html), /How do I ask for a refund or a plan change\? Write to support@example\.test ?\./);
-});
-
-test('a synthetic EUR display may link only Pro to its validated address', opts, () => {
-  const html = state('eur-link');
-  const pricing = PRICING_STATES['eur-link'];
-  assert.equal(pricing.currency, '€');
-  for (const period of PERIODS) {
-    const [pro] = subscribeTags(card(html, 'pro')).filter((t) => t.tag.includes(`data-period="${period}"`));
-    assert.equal(pro.name, 'a');
-    assert.equal(href(pro.tag), subscribeUrl('pro', period, pricing));
-    const [business] = subscribeTags(card(html, 'business')).filter((t) => t.tag.includes(`data-period="${period}"`));
-    assert.equal(business.name, 'button');
-    assert.equal(href(business.tag), null);
-  }
 });
 
 test('launch offer closed: no launch block, price or label; the list price is the only price; the rest of the cards is unchanged', opts, () => {
@@ -100,7 +91,7 @@ test('launch offer closed: no launch block, price or label; the list price is th
       assert.deepEqual(priceText(c, 'list', period), { cents, shown: formatMoney(cents) }, `${id} ${period}: the list price, exactly`);
       assert.equal(priceText(c, 'founding', period), null);
       const [tag] = subscribeTags(c).filter((t) => t.tag.includes(`data-period="${period}"`));
-      assert.equal(href(tag.tag), null, 'USD never opens the existing rail');
+      assert.equal(href(tag.tag), id === 'pro' ? subscribeUrl(id, period, pricing) : null);
     }
     // the card, less the launch lines, is the card of the open state
     const strip = (x) => x.replace(/<div class="price-founding"[\s\S]*?<\/p><\/div>/g, '');

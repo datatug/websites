@@ -36,7 +36,7 @@ export function foundingCents(plan, period, pricing = PRICING) {
   return list === null ? null : Math.round((list * (100 - founding.percentOff)) / 100);
 }
 
-/** "$19", "$9.50", "$1,990": whole units without cents, otherwise two decimals. @param {number} cents @param {string} [currency] */
+/** "€19", "€9.50", "€1,990": whole units without cents, otherwise two decimals. @param {number} cents @param {string} [currency] */
 export function formatMoney(cents, currency = PRICING.currency) {
   const units = Math.floor(cents / 100);
   const rest = cents % 100;

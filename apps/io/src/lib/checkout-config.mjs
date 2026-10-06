@@ -3,8 +3,8 @@
 import { PRICING } from '../data/pricing.mjs';
 export const PRO_PLANS = Object.freeze({ monthly: 'datatug-pro-monthly', yearly: 'datatug-pro-annual' });
 
-// The existing Pro catalogue and quote validator are EUR-only. The public
-// USD display cannot open that rail until a separately reviewed USD rollout.
+// The existing Pro catalogue and quote validator are EUR-only. The displayed
+// currency must agree before the explicit deployment arm can open that rail.
 export function checkoutConfig(env, displayedCurrency = PRICING.currency) {
   const apiOrigin = env.PUBLIC_DATATUG_API_ORIGIN ?? '';
   const planApiOrigin = env.PUBLIC_DATATUG_PLAN_API_ORIGIN ?? apiOrigin;
