@@ -336,6 +336,16 @@ pre.code code { color: inherit; }
 .price-founding .launch-panel-price { margin-top: 0.25rem; line-height: 1.3; }
 .price-founding strong { font-family: var(--font-display); font-size: 1.45rem; }
 .price-badge { display: inline-block; padding: 0.05rem 0.45rem; border-radius: 9999px; color: var(--color-ok); background: var(--color-ok-bg); font-size: 0.75rem; font-weight: 700; }
+/* The guarantee shares the Plans heading row and wraps without losing access. */
+.pricing-heading-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin-bottom: 1rem; }
+.pricing-heading-row h2 { margin-bottom: 0; }
+.pricing-guarantee { max-width: 100%; font-size: 0.95rem; }
+.pricing-guarantee .pricing-info-trigger { min-height: 2.75rem; text-align: left; }
+.pricing-guarantee .pricing-tooltip { left: auto; right: 0; width: min(24rem, calc(100vw - 3rem)); }
+@media (max-width: 540px) {
+  .pricing-guarantee { width: 100%; }
+  .pricing-guarantee .pricing-tooltip { left: 0; right: auto; }
+}
 .pricing-info { position: relative; display: inline-block; }
 .pricing-info-trigger { border: 0; padding: 0; background: none; color: var(--color-accent); font: inherit; font-weight: 700; text-decoration-line: underline; text-decoration-style: dashed; text-underline-offset: 0.15em; cursor: pointer; }
 .pricing-info-trigger:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; border-radius: 0.15rem; }
