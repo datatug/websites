@@ -125,6 +125,22 @@ test('test return never claims live Pro; live success requires this session to b
   assert.equal(liveStages.at(-1), 'pro'); assert.equal(planCalls, 0); liveFlow.dispose();
 });
 
+test('test return only calls a completed Pro session a test checkout', async () => {
+  for (const status of [
+    { status: 'open', mode: 'test', plan: 'datatug-pro-monthly', ready: true },
+    { status: 'expired', mode: 'test', plan: 'datatug-pro-monthly', ready: true },
+    { status: 'complete', mode: 'test', plan: 'datatug-team-monthly', ready: true },
+  ]) {
+    const auth = fakeAuth();
+    const stages = [];
+    const flow = createReturnFlow({ auth, api: { status: async () => status }, mode: 'test', sessionId: 'cs_test_one', render: (state) => stages.push(state.stage), wait: async () => {} });
+    flow.start(); auth.emit({ id: 'buyer', email: 'buyer@example.invalid' }); await flush();
+    assert.equal(stages.includes('test'), false);
+    assert.equal(stages.at(-1), status.plan === 'datatug-team-monthly' ? 'error' : 'pending');
+    flow.dispose();
+  }
+});
+
 test('a completed later purchase cannot become ready from an older Pro plan', async () => {
   const auth = fakeAuth();
   const stages = [];

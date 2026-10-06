@@ -99,9 +99,9 @@ export function createReturnFlow({ auth, api, mode, sessionId, render, wait = (m
         const status = await api.status(sessionId);
         if (!fresh(n)) return;
         if (status.mode !== mode) throw new Error('mode_mismatch');
-        if (mode === 'test') { render({ stage: 'test', user }); return; }
         if (status.status === 'expired') { render({ stage: 'pending', user, message: 'This payment session expired. Check your plan or return to pricing.' }); return; }
         if (status.plan !== 'datatug-pro-monthly' && status.plan !== 'datatug-pro-annual') throw new Error('unexpected_purchase_plan');
+        if (mode === 'test' && status.status === 'complete') { render({ stage: 'test', user }); return; }
         if (status.status === 'complete' && status.ready === true) { render({ stage: 'pro', user }); return; }
         if (attempt < 4) await wait(2000);
       }
