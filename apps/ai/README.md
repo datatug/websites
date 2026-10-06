@@ -34,7 +34,7 @@ All optional; copy `.env.example` to `.env` for local values.
 | variable | default | effect |
 | -------- | ------- | ------ |
 | `PUBLIC_DEMO_LIVE` | **off** | **Off (default):** use the labelled on-page prototype while the DataTug.app `/demo` route and claims remain unverified. Set `true` only after launch verification; the setting changes the copy, link and feature status together. |
-| `PUBLIC_DEMO_PROJECT_LIVE` | **off** (unset) | `true` or `1`: the live hand-off goes to the demo project's confirmation page, `${PUBLIC_DATATUG_APP_URL}/project/github.com/datatug/chinook-demo/start-chat#msg=<encoded question>&lang=<locale>` (the question and language after `#`, so they never reach a server; no `scenario`). Without JavaScript the form's textarea is `msg` and it submits `…/start-chat?msg=<question>&lang=<locale>` in the query, because a form cannot fill a fragment; the app accepts both. **When `PUBLIC_DEMO_LIVE=true` and this variable is unset, the verified live build still targets `/demo`**; CI preserves that hand-off contract (`handoff-unset`). With the default fallback mode, the call to action opens the labelled prototype. Only a deploy workflow sets it, after the app's demo is on in production. |
+| `PUBLIC_DEMO_PROJECT_LIVE` | **off** (unset) | `true` or `1`: the live hand-off goes to the demo project's confirmation page, `${PUBLIC_DATATUG_APP_URL}/project/github.com/datatug/datatug-demo-project/demo-project-1/start-chat#msg=<encoded question>&lang=<locale>` (the question and language after `#`, so they never reach a server; no `scenario`). Without JavaScript the form's textarea is `msg` and it submits `…/start-chat?msg=<question>&lang=<locale>` in the query, because a form cannot fill a fragment; the app accepts both. **When `PUBLIC_DEMO_LIVE=true` and this variable is unset, the verified live build still targets `/demo`**; CI preserves that hand-off contract (`handoff-unset`). With the default fallback mode, the call to action opens the labelled prototype. Only a deploy workflow sets it, after the app's demo is on in production. |
 | `PUBLIC_DATATUG_APP_URL` | `https://datatug.app` | where the hand-off goes (`http://localhost:4200` for a local web UI) |
 | `PUBLIC_SITE_INDEXABLE` | off | **Off:** `X-Robots-Tag: noindex` on every response and a robots meta tag. Set `true` in the launch build. |
 | `PREVIEW_ROUTES` | off | `1` also builds the component example `/kit/ask-io/` (the composer themed with datatug.io's tokens). Never in production; CI builds it once to run the test that guards the reuse. |
@@ -156,7 +156,7 @@ that depends on the live demo.
 - **Real:** the result grid and chart, the "what the real run did" panel and every
   number in the hero come from one recorded run of the demo
   (`packages/site-kit/src/demo/hero-demo-run.json`: the verbatim output of
-  `scripts/run-hero-demo.sh --json` in datatug/datatug-demo-projects, with its commit
+  `scripts/run-hero-demo.sh --json` in datatug/datatug-demo-project, with its commit
   and tool versions). The CLI executed one saved DTQL query joining Chinook invoices,
   a country-alias table and a World Bank population snapshot. No model was called.
   The **run time** in the hero is the measured median of seven timed runs of that

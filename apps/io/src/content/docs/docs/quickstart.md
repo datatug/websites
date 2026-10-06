@@ -16,15 +16,15 @@ datatug demo
 ```
 
 This clones/refreshes
-[`datatug-demo-projects`](https://github.com/datatug/datatug-demo-projects) into
+[`datatug-demo-project`](https://github.com/datatug/datatug-demo-project) into
 `~/datatug/`, downloads and verifies the Chinook SQLite fixture(s) it needs, registers
 `demo-project-1`, then serves it — equivalent to `datatug serve --project <dir> --as
 admin --role admin`. Run for real, it prints, then keeps running:
 
 ```
-Cloning/updating demo project repo from https://github.com/datatug/datatug-demo-projects.git ...
+Cloning/updating demo project repo from https://github.com/datatug/datatug-demo-project.git ...
 Downloading SQLite version of Chinook database...
-DataTug demo project is ready at ~/datatug/github.com/datatug/datatug-demo-projects/demo-project-1
+DataTug demo project is ready at ~/datatug/github.com/datatug/datatug-demo-project/demo-project-1
 serve: 1 access policy document(s) loaded; serving as principal &{ID:admin Roles:[admin] Groups:[]}
 DataTug agent API: http://localhost:8989/datatug
 DataTug web UI for this agent: https://datatug.app/store/http-localhost:8989
@@ -46,7 +46,7 @@ Re-running `datatug demo` later just fast-forwards the clone and re-verifies the
 SQLite file(s) already on disk — pass `--reset-db`/`--reset-project` to force a fresh
 download/clone instead. With this path, the SQLite fixture you'll query in step 3 is
 already at `~/datatug/dbs/chinook-local.sqlite`, and the project at
-`~/datatug/github.com/datatug/datatug-demo-projects/demo-project-1` — no separate
+`~/datatug/github.com/datatug/datatug-demo-project/demo-project-1` — no separate
 clone or download needed. Stop it with `Ctrl+C` before trying the manual path below on
 the same port.
 
@@ -56,14 +56,14 @@ Prefer to point `serve` at a project directory you control? Clone the demo proje
 yourself:
 
 ```bash
-git clone https://github.com/datatug/datatug-demo-projects
+git clone https://github.com/datatug/datatug-demo-project
 ```
 
 `demo-project-1` ships an access policy (`policies/customers.yaml`, see step 3), so
 `serve` refuses to start without a principal:
 
 ```bash
-datatug serve --project ./datatug-demo-projects/demo-project-1 --port 8989 \
+datatug serve --project ./datatug-demo-project/demo-project-1 --port 8989 \
   --as boss --role admin
 ```
 
@@ -107,7 +107,7 @@ As `admin`, every `Customer` column comes back, `Email` included:
 
 ```bash
 datatug query run --db sqlite://chinook.sqlite --from Customer \
-  --policies-dir datatug-demo-projects/demo-project-1/policies \
+  --policies-dir datatug-demo-project/demo-project-1/policies \
   --as boss --role admin --format json
 ```
 
@@ -116,7 +116,7 @@ output entirely — not blanked, absent:
 
 ```bash
 datatug query run --db sqlite://chinook.sqlite --from Customer \
-  --policies-dir datatug-demo-projects/demo-project-1/policies \
+  --policies-dir datatug-demo-project/demo-project-1/policies \
   --as agent --role support --format json
 ```
 
@@ -126,7 +126,7 @@ The demo also ships an inGitDB collection — support-ticket notes keyed by cust
 outside the SQL database entirely:
 
 ```bash
-datatug query run --db ingitdb://datatug-demo-projects/demo-project-1/data/ingitdb \
+datatug query run --db ingitdb://datatug-demo-project/demo-project-1/data/ingitdb \
   --from support-notes --no-policies
 ```
 

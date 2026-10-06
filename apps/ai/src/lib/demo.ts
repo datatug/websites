@@ -6,7 +6,7 @@
  *                           The fallback opens the AI prototype page and labels the live demo as in development.
  *                           Set to "true" or "1" only after launch verification. One switch drives status, copy and links.
  *   PUBLIC_DEMO_PROJECT_LIVE  off (unset): the hand-off is today's `/demo?scenario=…&q=…&lang=…`. "true" or "1":
- *                           the demo project's confirmation page, `/project/github.com/datatug/chinook-demo/start-chat#msg=…&lang=…`
+ *                           the demo project's confirmation page, `/project/github.com/datatug/datatug-demo-project/demo-project-1/start-chat#msg=…&lang=…`
  *                           (question and language after `#`; the no-JavaScript form sends them in the query instead).
  *                           Only a deploy workflow sets it.
  *   PUBLIC_SITE_INDEXABLE   "true" at launch. Until then every page says noindex (meta tag

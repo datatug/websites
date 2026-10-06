@@ -16,12 +16,12 @@ HTTP endpoint gets the same `dal.Query` model and the same access policies as SQ
 SQLite, Firestore or inGitDB. `datatug-cli` wires it in as `pkg/httpsource`, dispatched
 whenever a `--db` URL starts with `http://` or `https://` (merged
 [PR #196](https://github.com/datatug/datatug-cli/pull/196)). The demo knowledge project,
-[`demo-project-1`](https://github.com/datatug/datatug-demo-projects), ships two HTTP
+[`demo-project-1`](https://github.com/datatug/datatug-demo-project), ships two HTTP
 `QueryDef`s built on it — country facts and currency rates — both runnable today with
 `datatug query run`.
 
 Every command and error message on this page was actually run against
-[`datatug-demo-projects/demo-project-1`](https://github.com/datatug/datatug-demo-projects)
+[`datatug-demo-project/demo-project-1`](https://github.com/datatug/datatug-demo-project)
 on `datatug-cli` main (build `9cef1e2`, after [PR #204](https://github.com/datatug/datatug-cli/pull/204) landed).
 
 ## What an HTTP reference source is
@@ -78,7 +78,7 @@ a `$provenance` field on every row of `--format json`/`jsonl` output — wired i
 for both).
 
 The demo project ships one fixture per HTTP query, under
-[`fixtures/http/`](https://github.com/datatug/datatug-demo-projects/tree/main/demo-project-1/fixtures/http)
+[`fixtures/http/`](https://github.com/datatug/datatug-demo-project/tree/main/demo-project-1/fixtures/http)
 — `country-facts.json` (`name=Canada`) and `currency-rate.json` (`to=CAD`) — so the demo
 still answers with the network disabled. Neither HTTP query ships a `.query.dtql`
 sidecar (unlike `customer-invoices`), so a `query run -f` call needs a small ad hoc DTQL
@@ -173,7 +173,7 @@ source) and fails the France request closed, exactly as shown above.
 
 ### Country facts — CountriesNow
 
-- Query: [`queries/reference/country-facts`](https://github.com/datatug/datatug-demo-projects/tree/main/demo-project-1/queries/reference)
+- Query: [`queries/reference/country-facts`](https://github.com/datatug/datatug-demo-project/tree/main/demo-project-1/queries/reference)
 - `URLTemplate`: `https://countriesnow.space/api/v0.1/countries/currency/q?country={name}`
 - Parameter: `name` (query string)
 - The plan's original pick was REST Countries (`restcountries.com`); every route there
@@ -204,7 +204,7 @@ datatug query run --db http://demo-project-1 \
 
 ### Exchange rates — Frankfurter
 
-- Query: [`queries/reference/currency-rate`](https://github.com/datatug/datatug-demo-projects/tree/main/demo-project-1/queries/reference)
+- Query: [`queries/reference/currency-rate`](https://github.com/datatug/datatug-demo-project/tree/main/demo-project-1/queries/reference)
 - `URLTemplate`: `https://api.frankfurter.dev/v1/latest?from=USD&to={to}`
 - Parameter: `to` (query string)
 - The plan named `api.frankfurter.app`; that host now 301-redirects to

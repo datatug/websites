@@ -15,7 +15,7 @@
  * A second, independent build variable moves the live hand-off to the demo project's start-chat page:
  *
  *   PUBLIC_DEMO_PROJECT_LIVE  ("true" or "1"; unset by default, and only a deploy workflow sets it)
- *            ${appUrl}/project/github.com/datatug/chinook-demo/start-chat#msg=<encoded question>&lang=<locale>
+ *            ${appUrl}/project/github.com/datatug/datatug-demo-project/demo-project-1/start-chat#msg=<encoded question>&lang=<locale>
  *            The question and the language are in the FRAGMENT (founder ruling 2026-10-03): they never reach the
  *            app's server, its logs or a referrer. `start-chat` is the app's confirmation page: it shows the
  *            question and runs it only when the visitor presses Start. Without JavaScript the composer's form
@@ -107,7 +107,7 @@ export function scenarioOf(question: string, questions: Record<string, string>):
 }
 
 /** The demo project on GitHub, as it appears after `datatug.app/project/` (one constant for both apps). */
-export const DEMO_PROJECT = 'github.com/datatug/chinook-demo';
+export const DEMO_PROJECT = 'github.com/datatug/datatug-demo-project/demo-project-1';
 
 /** The path of the demo project's confirmation page on the app: it shows the question and runs it on Start. */
 export const DEMO_PROJECT_START_CHAT_PATH = `/project/${DEMO_PROJECT}/start-chat`;
@@ -120,7 +120,7 @@ export const DEMO_PROJECT_START_CHAT_PATH = `/project/${DEMO_PROJECT}/start-chat
 export const resolveProjectLive = resolveFlag;
 
 /**
- * The project hand-off: `${appUrl}/project/github.com/datatug/chinook-demo/start-chat#msg=<question>&lang=<locale>`.
+ * The project hand-off: `${appUrl}/project/github.com/datatug/datatug-demo-project/demo-project-1/start-chat#msg=<question>&lang=<locale>`.
  * The question and the language are written with URLSearchParams, the way the app reads them (a space is `+`, a literal
  * `+`, `&`, `#`, `%` and non-ASCII text are percent-encoded), and sit after `#` so they are never sent to a server.
  * The no-JavaScript form (textarea `msg`, hidden `lang`) submits the same two fields in the query instead:
