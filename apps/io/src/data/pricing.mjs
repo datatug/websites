@@ -159,7 +159,7 @@ export const PRICING = {
       aiQuestionsFirstMonth: AI_QUESTIONS.freeFirstMonth,
       ai: `${OWN_KEY_TODAY} Coming: ${freeAllowance()}.`,
       works: WORKS_EVERYWHERE,
-      coming: ['Public projects with unlimited editing users who can save changes', freeAllowance()],
+      coming: ['Public projects with no plan cap on editors; edit rights follow project permissions', freeAllowance()],
     },
     {
       id: 'pro',
@@ -171,7 +171,7 @@ export const PRICING = {
       ai: `${OWN_KEY_TODAY} Coming: ${thousands(AI_QUESTIONS.pro)} AI questions a month for you; the people you invite use the free allowance or their own key.`,
       works: WORKS_EVERYWHERE,
       coming: [
-        `Invite up to ${PRO_PROTECTED_USERS - 1} others into each of ${PRO_PROTECTED_PROJECTS} protected projects; all ${PRO_PROTECTED_USERS}, including you, can edit and save`,
+        `Invite up to ${PRO_PROTECTED_USERS - 1} others into each of ${PRO_PROTECTED_PROJECTS} protected projects; editing follows project permissions`,
         `${thousands(AI_QUESTIONS.pro)} AI questions a month for you (Free: ${thousands(AI_QUESTIONS.freeFirstMonth)} in the month you start, then ${thousands(AI_QUESTIONS.free)})`,
       ],
     },

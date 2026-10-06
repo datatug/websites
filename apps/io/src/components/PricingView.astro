@@ -39,8 +39,8 @@ const limitsRule = 'The limits on this page are the limits you subscribe under; 
 
 const who = [
   { term: 'Owner', on: 'All plans', text: 'Can have unlimited private projects that only they can access.' },
-  { term: 'Public-project user', on: 'All plans', text: 'When public-project editing is available, any authorized user can edit and save changes. The number of users is unlimited.' },
-  { term: 'Invited user', on: 'Pro', text: `Can edit and save in an invite-only protected project. Pro includes ${limits.proProtectedProjects} protected projects with up to ${limits.proProtectedUsers} authenticated users each, including the owner. Included Pro AI remains for the owner alone.` },
+  { term: 'Public-project user', on: 'All plans', text: 'When public-project editing is available, there is no plan cap on editors. Sneat Space permissions govern cloud project edits; GitHub permissions govern GitHub-hosted projects.' },
+  { term: 'Invited user', on: 'Pro', text: `Counts toward the limit of ${limits.proProtectedUsers} authenticated users per invite-only protected project, including the owner. Sneat Space permissions govern who may edit and save. Pro includes ${limits.proProtectedProjects} such projects; included Pro AI remains for the owner alone.` },
   { term: 'Contributor', on: 'Team and above', text: 'Can save changes to a shared team project. Team, Business and Company have their own contributor limits; those plans are not available to buy yet.' },
   { term: 'Admin', on: 'Team and above', text: 'A contributor who will also manage people and billing.' },
 ];
@@ -64,7 +64,7 @@ const questions = [
   },
   {
     q: 'How can people work on projects?',
-    a: `Every plan allows unlimited private projects for the owner and unlimited public projects. Public projects will allow unlimited authorized users to edit and save changes. Pro adds ${limits.proProtectedProjects} invite-only protected projects with up to ${limits.proProtectedUsers} authenticated users each, including the owner; all can edit and save. Sharing is coming. Pro's included AI is for the owner alone.`,
+    a: `Every plan allows unlimited private projects for the owner and unlimited public projects, with no plan cap on public-project editors. Pro adds ${limits.proProtectedProjects} invite-only protected projects with up to ${limits.proProtectedUsers} authenticated users each, including the owner; every user counts regardless of role. Sneat Space permissions govern access, editing and saving in cloud projects; GitHub permissions govern GitHub-hosted projects. Sharing is coming. Pro's included AI is for the owner alone.`,
   },
 ];
 if (founding.open) questions.unshift({

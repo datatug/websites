@@ -251,10 +251,10 @@ test('every plan allows owner-only private and public projects; Pro adds five in
   const free = planById('free');
   const pro = planById('pro');
   assert.equal(free.people, 'Unlimited private and public projects.');
-  assert.ok(free.coming.includes('Public projects with unlimited editing users who can save changes'));
+  assert.ok(free.coming.includes('Public projects with no plan cap on editors; edit rights follow project permissions'));
   assert.doesNotMatch(free.coming.join(' | '), /cloud/i, 'cloud storage is not promised to Free');
   assert.doesNotMatch(pro.coming.join(' | '), /cloud projects/i, 'cloud projects with saved queries is an open question for the founder, not a Pro line');
-  assert.ok(pro.coming.includes('Invite up to 4 others into each of 5 protected projects; all 5, including you, can edit and save'));
+  assert.ok(pro.coming.includes('Invite up to 4 others into each of 5 protected projects; editing follows project permissions'));
   assert.ok(pro.coming.some((c) => c === '500 AI questions a month for you (Free: 75 in the month you start, then 35)'));
   assert.ok(free.coming.includes('75 AI questions in the calendar month you start, then 35 a month'));
   for (const p of PRICING.plans) assert.ok(p.works.includes('The hosted web app at datatug.app'), `${p.id} lists the hosted app`);
@@ -402,10 +402,11 @@ test('/pricing: owner-only private, public editing and Pro protected access are 
   const t = text(page());
   assert.match(t, /Who counts These are the project-access rules\. Sharing, public-project editing, team users and administration are still coming: see Coming in each plan\./);
   assert.match(t, /Owner All plans Can have unlimited private projects that only they can access/);
-  assert.match(t, /Public-project user All plans When public-project editing is available, any authorized user can edit and save changes\. The number of users is unlimited/);
-  assert.match(t, /Invited user Pro Can edit and save in an invite-only protected project\. Pro includes 5 protected projects with up to 5 authenticated users each, including the owner/);
+  assert.match(t, /Public-project user All plans When public-project editing is available, there is no plan cap on editors\. Sneat Space permissions govern cloud project edits; GitHub permissions govern GitHub-hosted projects/);
+  assert.match(t, /Invited user Pro Counts toward the limit of 5 authenticated users per invite-only protected project, including the owner\. Sneat Space permissions govern who may edit and save\. Pro includes 5 such projects/);
   assert.match(t, /Admin Team and above A contributor who will also manage people and billing/);
-  assert.match(t, /How can people work on projects\? Every plan allows unlimited private projects for the owner and unlimited public projects\. Public projects will allow unlimited authorized users to edit and save changes\. Pro adds 5 invite-only protected projects with up to 5 authenticated users each, including the owner; all can edit and save\. Sharing is coming\. Pro's included AI is for the owner alone/);
+  assert.match(t, /How can people work on projects\? Every plan allows unlimited private projects for the owner and unlimited public projects, with no plan cap on public-project editors\. Pro adds 5 invite-only protected projects with up to 5 authenticated users each, including the owner; every user counts regardless of role\. Sneat Space permissions govern access, editing and saving in cloud projects; GitHub permissions govern GitHub-hosted projects\. Sharing is coming\. Pro's included AI is for the owner alone/);
+  assert.doesNotMatch(t, /all 5, including you, can edit and save|all can edit and save/i);
   assert.doesNotMatch(t, /viewer/i);
 });
 
