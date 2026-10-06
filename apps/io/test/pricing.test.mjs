@@ -254,7 +254,7 @@ test('every plan allows owner-only private and public projects; Pro adds five in
   assert.ok(free.coming.includes('Public projects with no plan cap on editors; edit rights follow project permissions'));
   assert.doesNotMatch(free.coming.join(' | '), /cloud/i, 'cloud storage is not promised to Free');
   assert.doesNotMatch(pro.coming.join(' | '), /cloud projects/i, 'cloud projects with saved queries is an open question for the founder, not a Pro line');
-  assert.ok(pro.coming.includes('Invite up to 4 others into each of 5 protected projects; up to 5 authenticated users count, including you, while Sneat Space permissions govern editing and saving'));
+  assert.ok(pro.coming.includes('Invite up to 4 others into each of 5 protected projects; editing follows project permissions'));
   assert.ok(pro.coming.some((c) => c === '500 AI questions a month for you (Free: 75 in the month you start, then 35)'));
   assert.ok(free.coming.includes('75 AI questions in the calendar month you start, then 35 a month'));
   for (const p of PRICING.plans) assert.ok(p.works.includes('The hosted web app at datatug.app'), `${p.id} lists the hosted app`);

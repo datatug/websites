@@ -171,7 +171,7 @@ export const PRICING = {
       ai: `${OWN_KEY_TODAY} Coming: ${thousands(AI_QUESTIONS.pro)} AI questions a month for you; the people you invite use the free allowance or their own key.`,
       works: WORKS_EVERYWHERE,
       coming: [
-        `Invite up to ${PRO_PROTECTED_USERS - 1} others into each of ${PRO_PROTECTED_PROJECTS} protected projects; up to ${PRO_PROTECTED_USERS} authenticated users count, including you, while Sneat Space permissions govern editing and saving`,
+        `Invite up to ${PRO_PROTECTED_USERS - 1} others into each of ${PRO_PROTECTED_PROJECTS} protected projects; editing follows project permissions`,
         `${thousands(AI_QUESTIONS.pro)} AI questions a month for you (Free: ${thousands(AI_QUESTIONS.freeFirstMonth)} in the month you start, then ${thousands(AI_QUESTIONS.free)})`,
       ],
     },
