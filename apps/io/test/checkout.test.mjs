@@ -20,12 +20,14 @@ test('Pro URLs and deploy arm reject higher plans, query-controlled mode/origin,
   for (const search of ['?plan=team&period=monthly', '?plan=pro&period=weekly', '?plan=pro&period=toString', '?plan=pro&period=__proto__', '?plan=pro&period=monthly&plan=team', '?plan=pro&period=monthly&period=yearly', '?plan=pro&period=monthly&mode=live', '?plan=pro&period=monthly&coupon=x', '?plan=pro&period=monthly&account=x']) assert.equal(selection(search), null);
   assert.deepEqual(returnSelection('?mode=test&session_id=cs_test_one'), { mode: 'test', sessionId: 'cs_test_one' });
   for (const search of ['?mode=live&session_id=x', '?mode=test&session_id=cs_bad%2Fpath', '?mode=live&session_id=cs_live_a&account=x', '?mode=live&mode=test&session_id=cs_live_a', '?mode=test&session_id=cs_live_a']) assert.equal(returnSelection(search), null);
-  assert.equal(checkoutConfig(configured).enabled, true);
-  assert.equal(checkoutConfig({ ...configured, PUBLIC_DATATUG_PLAN_API_ORIGIN: 'https://plan.example.invalid' }).planApiOrigin, 'https://plan.example.invalid');
-  assert.equal(checkoutConfig({ ...configured, PUBLIC_DATATUG_PLAN_API_ORIGIN: 'http://plan.example.invalid' }).enabled, false);
-  assert.equal(checkoutConfig({ ...configured, PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED: '' }).enabled, false);
-  assert.equal(checkoutConfig({ ...configured, PUBLIC_DATATUG_API_ORIGIN: 'https://api.example.invalid/path' }).enabled, false);
-  assert.equal(checkoutConfig({ ...configured, PUBLIC_DATATUG_FIREBASE_PROJECT_ID: 'other' }).enabled, false);
+  assert.equal(checkoutConfig(configured).enabled, false, 'the public USD display cannot arm the existing EUR checkout');
+  assert.equal(checkoutConfig(configured, '$').enabled, false);
+  assert.equal(checkoutConfig(configured, '€').enabled, true, 'the unchanged EUR rail still validates its complete configuration');
+  assert.equal(checkoutConfig({ ...configured, PUBLIC_DATATUG_PLAN_API_ORIGIN: 'https://plan.example.invalid' }, '€').planApiOrigin, 'https://plan.example.invalid');
+  assert.equal(checkoutConfig({ ...configured, PUBLIC_DATATUG_PLAN_API_ORIGIN: 'http://plan.example.invalid' }, '€').enabled, false);
+  assert.equal(checkoutConfig({ ...configured, PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED: '' }, '€').enabled, false);
+  assert.equal(checkoutConfig({ ...configured, PUBLIC_DATATUG_API_ORIGIN: 'https://api.example.invalid/path' }, '€').enabled, false);
+  assert.equal(checkoutConfig({ ...configured, PUBLIC_DATATUG_FIREBASE_PROJECT_ID: 'other' }, '€').enabled, false);
 });
 
 test('quote display faithfully describes invitation continuation and rejects malformed money', () => {

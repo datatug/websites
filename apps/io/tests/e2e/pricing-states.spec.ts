@@ -11,33 +11,44 @@ import { overflowX } from './helpers';
  */
 test.skip(process.env.PREVIEW_ROUTES !== '1', 'needs a PREVIEW_ROUTES=1 build');
 
-const PAID = ['pro', 'team', 'business', 'company'];
+const PAID = ['pro', 'business'];
 const PERIODS = ['monthly', 'yearly'] as const;
 
-test('pricing, addresses set: every Subscribe button is a link to its address, in the same tab', async ({ page }) => {
+test('pricing, staged USD addresses cannot open a payable Pro or Business link', async ({ page }) => {
   await page.goto('/directions/pricing/linked/');
   for (const period of PERIODS) {
     if (period === 'yearly') await page.locator('article[data-plan="pro"] label[data-switch="yearly"]').click();
     for (const id of PAID) {
       const button = page.locator(`article[data-plan="${id}"] [data-subscribe][data-period="${period}"]`);
       await expect(button).toBeVisible();
-      await expect(button).toHaveAttribute('data-subscribe', 'available');
-      await expect(button).toHaveAttribute('href', subscribeUrl(id, period, PRICING_STATES.linked)!);
-      await expect(button).toHaveAttribute('href', `/subscribe/?plan=${id}&period=${period}`);
-      await expect(button).not.toHaveAttribute('target', /.*/);
+      await expect(button).toHaveAttribute('data-subscribe', 'unavailable');
+      await expect(button).toBeDisabled();
+      await expect(button).not.toHaveAttribute('href', /.*/);
     }
   }
-  await expect(page.locator('[data-subscribe="unavailable"]')).toHaveCount(0);
+  await expect(page.locator('a[data-subscribe="available"]')).toHaveCount(0);
   await expect(page.locator('article[data-plan="enterprise"] [data-contact]')).toHaveAttribute('href', 'mailto:enterprise@example.test');
   await expect(page.locator('[data-support] a')).toHaveAttribute('href', 'mailto:support@example.test');
+});
+
+test('pricing, synthetic EUR preview permits only a validated Pro link', async ({ page }) => {
+  await page.goto('/directions/pricing/eur-link/');
+  for (const period of PERIODS) {
+    if (period === 'yearly') await page.locator('article[data-plan="pro"] label[data-switch="yearly"]').click();
+    const pro = page.locator(`article[data-plan="pro"] [data-subscribe][data-period="${period}"]`);
+    await expect(pro).toHaveAttribute('href', subscribeUrl('pro', period, PRICING_STATES['eur-link'])!);
+    const business = page.locator(`article[data-plan="business"] [data-subscribe][data-period="${period}"]`);
+    await expect(business).toBeDisabled();
+  }
 });
 
 test('pricing, changing any card synchronizes every card’s price, founding price and checkout period', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto('/directions/pricing/linked/');
   await page.evaluate(async () => { await document.fonts.ready; });
-  const cards = [...PAID, 'enterprise'];
+  const cards = PAID;
   await expect(page.locator('article[data-plan="free"] [data-billing]')).toHaveCount(0);
+  await expect(page.locator('article[data-plan="enterprise"] [data-billing]')).toHaveCount(0);
   const assertOneVisiblePricePerCard = async (period: typeof PERIODS[number]) => {
     for (const id of PAID) {
       const card = page.locator(`article[data-plan="${id}"]`);
@@ -51,7 +62,7 @@ test('pricing, changing any card synchronizes every card’s price, founding pri
   const peoplePositions = () => page.locator('article[data-plan] .plan-facts dt:first-child').evaluateAll((nodes) =>
     nodes.map((node) => Math.round(node.getBoundingClientRect().top + window.scrollY)));
   const before = await peoplePositions();
-  await page.locator('article[data-plan="team"] label[data-switch="yearly"]').click();
+  await page.locator('article[data-plan="business"] label[data-switch="yearly"]').click();
   expect(await peoplePositions()).toEqual(before);
   await assertOneVisiblePricePerCard('yearly');
   for (const id of cards) await expect(page.locator(`#billing-${id}-yearly`)).toBeChecked();
@@ -60,17 +71,17 @@ test('pricing, changing any card synchronizes every card’s price, founding pri
     await expect(card.locator('[data-price="list"][data-period="yearly"]')).toBeVisible();
     await expect(card.locator('[data-price="list"][data-period="monthly"]')).toBeHidden();
     await expect(card.locator('[data-price="founding"][data-period="yearly"]')).toBeVisible();
-    await expect(card.locator('[data-subscribe][data-period="yearly"]')).toHaveAttribute('href', subscribeUrl(id, 'yearly', PRICING_STATES.linked)!);
+    await expect(card.locator('[data-subscribe][data-period="yearly"]')).toBeDisabled();
     await expect(card.locator('[data-subscribe][data-period="monthly"]')).toBeHidden();
   }
-  await page.locator('article[data-plan="enterprise"] label[data-switch="monthly"]').click();
+  await page.locator('article[data-plan="pro"] label[data-switch="monthly"]').click();
   expect(await peoplePositions()).toEqual(before);
   await assertOneVisiblePricePerCard('monthly');
   for (const id of cards) await expect(page.locator(`#billing-${id}-monthly`)).toBeChecked();
   for (const id of PAID) {
     const card = page.locator(`article[data-plan="${id}"]`);
     await expect(card.locator('[data-price="founding"][data-period="monthly"]')).toBeVisible();
-    await expect(card.locator('[data-subscribe][data-period="monthly"]')).toHaveAttribute('href', subscribeUrl(id, 'monthly', PRICING_STATES.linked)!);
+    await expect(card.locator('[data-subscribe][data-period="monthly"]')).toBeDisabled();
     await expect(card.locator('[data-subscribe][data-period="yearly"]')).toBeHidden();
   }
   for (const id of PAID) {
@@ -87,7 +98,7 @@ for (const width of [768, 1280]) {
     const sectionTops = () => page.locator('article[data-plan]').evaluateAll((cards) => {
       const selectors = [
         ':scope > h3', ':scope > .plan-for', ':scope > .plan-billing',
-        ':scope > .plan-list-prices', ':scope > .plan-launch-prices',
+        ':scope > .plan-list-prices', ':scope > .plan-launch-prices', ':scope > .business-usage',
         ':scope > .plan-facts > .plan-people', ':scope > .plan-facts > .plan-ai',
         ':scope > .plan-works', ':scope > .plan-coming', ':scope > .plan-cta-slot',
       ];
@@ -111,9 +122,9 @@ for (const width of [768, 1280]) {
     await expect.poll(async () => {
       try { await assertAligned(); return true; } catch { return false; }
     }).toBe(true);
-    await page.locator('article[data-plan="team"] label[data-switch="yearly"]').click();
+    await page.locator('article[data-plan="business"] label[data-switch="yearly"]').click();
     await assertAligned();
-    await page.locator('article[data-plan="enterprise"] label[data-switch="monthly"]').click();
+    await page.locator('article[data-plan="pro"] label[data-switch="monthly"]').click();
     await assertAligned();
   });
 }
@@ -125,7 +136,7 @@ test('pricing, launch offer closed: the list price is the only price', async ({ 
   for (const id of PAID) {
     const card = page.locator(`article[data-plan="${id}"]`);
     await expect(card.locator('[data-price="list"][data-period="monthly"]')).toBeVisible();
-    expect(await card.locator('[data-subscribe][data-period="monthly"]').getAttribute('href')).toBe(subscribeUrl(id, 'monthly', PRICING_STATES.closed));
+    await expect(card.locator('[data-subscribe][data-period="monthly"]')).toBeDisabled();
   }
 });
 
@@ -174,7 +185,7 @@ test('pricing, Launch price help opens by hover/focus and click, closes by Escap
   await expect(help).toBeHidden();
   await trigger.click();
   await expect(help).toBeVisible();
-  await page.locator('article[data-plan="team"] h3').click();
+  await page.locator('article[data-plan="business"] h3').click();
   await expect(help).toBeHidden();
   await trigger.click();
   await expect(help).toBeVisible();

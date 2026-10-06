@@ -26,8 +26,10 @@ const OPEN_NO_INVITATIONS = { ...PRICING, founding: { ...PRICING.founding, open:
 
 /** @type {Record<string, Pricing>} */
 export const PRICING_STATES = {
-  // addresses set, launch offer open (pinned, so the one-line change that closes the real offer fails nothing here), invitations off: every paid button is a link to the Subscribe page
+  // USD addresses are deliberately staged: the cards must still refuse old EUR Pro checkout and unimplemented Business.
   linked: { ...OPEN_NO_INVITATIONS, subscribeAddresses, ...contacts },
+  // Synthetic routing control only: the old EUR Pro rail may use a validated Pro address, never Business.
+  'eur-link': { ...OPEN_NO_INVITATIONS, currency: '€', subscribeAddresses, ...contacts },
   // addresses set, launch offer closed: no launch block and no launch price
   closed: { ...PRICING, subscribeAddresses, founding: { ...PRICING.founding, open: false }, ...contacts },
   // the VAT flag on: the page says "Prices include VAT." and nothing else changes

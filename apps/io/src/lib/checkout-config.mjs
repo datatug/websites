@@ -1,8 +1,11 @@
 // Checkout is deliberately closed in every build unless deployment supplies all
 // public identities and an explicit arm. Query parameters never configure it.
+import { PRICING } from '../data/pricing.mjs';
 export const PRO_PLANS = Object.freeze({ monthly: 'datatug-pro-monthly', yearly: 'datatug-pro-annual' });
 
-export function checkoutConfig(env) {
+// The existing Pro catalogue and quote validator are EUR-only. The public
+// USD display cannot open that rail until a separately reviewed USD rollout.
+export function checkoutConfig(env, displayedCurrency = PRICING.currency) {
   const apiOrigin = env.PUBLIC_DATATUG_API_ORIGIN ?? '';
   const planApiOrigin = env.PUBLIC_DATATUG_PLAN_API_ORIGIN ?? apiOrigin;
   const auth = {
@@ -22,7 +25,7 @@ export function checkoutConfig(env) {
   }
   const safeOrigin = [api, planApi].every((url) => url.protocol === 'https:' && url.href === `${url.origin}/` && !url.username && !url.password);
   const validAuth = auth.apiKey && auth.authDomain === 'auth.sneat.co' && auth.projectId === 'sneat-eur3-1' && auth.appId;
-  const enabled = env.PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED === 'true' && safeOrigin && Boolean(validAuth) && (mode === 'live' || mode === 'test');
+  const enabled = displayedCurrency === '€' && env.PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED === 'true' && safeOrigin && Boolean(validAuth) && (mode === 'live' || mode === 'test');
   return enabled ? { enabled: true, apiOrigin: api.origin, planApiOrigin: planApi.origin, auth, mode } : { enabled: false };
 }
 
