@@ -128,7 +128,7 @@ test('page skeleton ids are all named in the dictionaries (locales cannot reorde
 });
 
 test('every feature referenced by the page skeleton exists in the shared status registry', () => {
-  const ids = [...DIFFERS.map((d) => d.feature), ...WAYS.flatMap((w) => w.features), ...CHANNELS.flatMap((c) => c.features), ...MODELS.flatMap((m) => m.features), ...HOMES.map((h) => h.feature), ...SAFETY, ...JOURNEY.map((j) => j.feature), ...TARGET_TRACE.map((t) => t.feature).filter(Boolean)];
+  const ids = [...DIFFERS.map((d) => d.feature), ...WAYS.flatMap((w) => w.features), ...CHANNELS.flatMap((c) => c.features), ...MODELS.flatMap((m) => m.features), ...SAFETY, ...JOURNEY.map((j) => j.feature), ...TARGET_TRACE.map((t) => t.feature).filter(Boolean)];
   for (const id of ids) assert.ok(id in FEATURES, `unknown feature ${id}`);
 });
 

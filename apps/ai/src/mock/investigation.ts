@@ -144,7 +144,6 @@ export const TARGET_TRACE: readonly TraceStep[] = [
     happened: true,
     state: 'done',
     provenance: ['verified', 'confirmed'],
-    feature: 'project-data-ingitdb',
     facts: [
       { k: 'mapping', v: 'country_aliases', mono: true },
       { k: 'resolved', v: `${C.aliases} / ${C.aliases}`, mono: true },

@@ -174,7 +174,7 @@ export const en = {
       },
       sources: {
         title: 'Finds population data outside Chinook.',
-        summary: 'Chinook has no population. OVDB Directory will find a source that does. In the real run the World Bank snapshot was already in the project.',
+        summary: 'Chinook has no population. Automatic discovery by DataTug through the existing OVDB Directory is planned. In the real run the World Bank snapshot was already in the project.',
       },
       mismatch: {
         title: 'The sources spell countries differently.',
@@ -512,8 +512,8 @@ export const en = {
     ],
     homesTitle: 'Where it lives',
     homes: {
-      ingitdb: { text: 'Human-readable files in Git: branchable, reviewable in a pull request, reproducible in CI. The demo already reads its country data from an inGitDB directory. Managing project data this way from inside DataTug is planned.' },
-      ovdb: { text: 'One way to reach very different sources. In the demo, OVDB serves the same two databases to the web app. Discovering sources through its Directory is planned.' },
+      ingitdb: { text: 'inGitDB is live today: human-readable files in Git that are branchable, reviewable in a pull request, and reproducible in CI. Managing project data this way from inside DataTug is planned.' },
+      ovdb: { text: 'OVDB and its public Directory are live today, providing a common way to discover and describe very different database sources. Automatic source discovery inside DataTug through the Directory is planned.' },
     },
   },
 
@@ -663,7 +663,7 @@ export const en = {
     id: 'status',
     title: 'What works today,',
     accent: 'and what is still ahead.',
-    lede: 'One list, kept in one place. Every status label on this page reads from it, so the page cannot disagree with itself.',
+    lede: 'This list tracks DataTug capability status. The availability of ecosystem projects is described separately.',
     legendTitle: 'What the labels mean',
     legend: {
       available: 'Shipped. You can use it today.',
