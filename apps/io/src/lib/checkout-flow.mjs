@@ -95,17 +95,14 @@ export function createReturnFlow({ auth, api, mode, sessionId, render, wait = (m
     const n = generation;
     try {
       render({ stage: 'checking', user });
-      const status = await api.status(sessionId);
-      if (!fresh(n)) return;
-      if (status.mode !== mode) throw new Error('mode_mismatch');
-      if (mode === 'test') { render({ stage: 'test', user }); return; }
-      if (status.status === 'expired') { render({ stage: 'pending', user, message: 'This payment session expired. Check your plan or return to pricing.' }); return; }
-      if (status.status !== 'complete') { render({ stage: 'pending', user, message: 'Payment has not been confirmed yet. Check again shortly.' }); return; }
-      if (status.plan !== 'datatug-pro-monthly' && status.plan !== 'datatug-pro-annual') throw new Error('unexpected_purchase_plan');
       for (let attempt = 0; attempt < 5 && fresh(n); attempt++) {
-        const plan = await api.plan();
+        const status = await api.status(sessionId);
         if (!fresh(n)) return;
-        if (plan.payer === 'personal' && typeof plan.accountId === 'string' && plan.accountId && plan.plan === 'pro' && plan.effectivePlan === 'pro' && plan.status === 'active') { render({ stage: 'pro', user }); return; }
+        if (status.mode !== mode) throw new Error('mode_mismatch');
+        if (mode === 'test') { render({ stage: 'test', user }); return; }
+        if (status.status === 'expired') { render({ stage: 'pending', user, message: 'This payment session expired. Check your plan or return to pricing.' }); return; }
+        if (status.plan !== 'datatug-pro-monthly' && status.plan !== 'datatug-pro-annual') throw new Error('unexpected_purchase_plan');
+        if (status.status === 'complete' && status.ready === true) { render({ stage: 'pro', user }); return; }
         if (attempt < 4) await wait(2000);
       }
       if (fresh(n)) render({ stage: 'pending', user, message: 'Payment is being processed. Your plan is not confirmed yet; check again shortly.' });

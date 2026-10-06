@@ -110,19 +110,89 @@ test('stale session response after buyer changes cannot render or mount old buye
   flow.dispose();
 });
 
-test('return never reads live plan for a test session; live success requires authoritative personal active Pro', async () => {
+test('test return never claims live Pro; live success requires this session to be ready', async () => {
   const auth = fakeAuth();
   const stages = [];
   let planCalls = 0;
-  const api = { status: async () => ({ status: 'complete', mode: 'test', plan: 'datatug-pro-monthly' }), plan: async () => { planCalls++; return { payer: 'personal', accountId: 'personal-buyer', plan: 'pro', effectivePlan: 'pro', status: 'active' }; } };
+  const api = { status: async () => ({ status: 'complete', mode: 'test', plan: 'datatug-pro-monthly', ready: true }), plan: async () => { planCalls++; return { payer: 'personal', accountId: 'personal-buyer', plan: 'pro', effectivePlan: 'pro', status: 'active' }; } };
   const testFlow = createReturnFlow({ auth, api, mode: 'test', sessionId: 'cs_test_one', render: (state) => stages.push(state.stage) });
   testFlow.start(); auth.emit({ id: 'buyer', email: 'buyer@example.invalid' }); await flush();
   assert.equal(stages.at(-1), 'test'); assert.equal(planCalls, 0); testFlow.dispose();
   const liveAuth = fakeAuth();
   const liveStages = [];
-  const liveFlow = createReturnFlow({ auth: liveAuth, api: { status: async () => ({ status: 'complete', mode: 'live', plan: 'datatug-pro-monthly' }), plan: async () => { planCalls++; return { payer: 'personal', accountId: 'personal-buyer', plan: 'pro', effectivePlan: 'pro', status: 'active' }; } }, mode: 'live', sessionId: 'cs_live_one', render: (state) => liveStages.push(state.stage) });
+  const liveFlow = createReturnFlow({ auth: liveAuth, api: { status: async () => ({ status: 'complete', mode: 'live', plan: 'datatug-pro-monthly', ready: true }), plan: async () => { planCalls++; return { payer: 'personal', accountId: 'personal-buyer', plan: 'pro', effectivePlan: 'pro', status: 'active' }; } }, mode: 'live', sessionId: 'cs_live_one', render: (state) => liveStages.push(state.stage) });
   liveFlow.start(); liveAuth.emit({ id: 'buyer', email: 'buyer@example.invalid' }); await flush();
-  assert.equal(liveStages.at(-1), 'pro'); assert.equal(planCalls, 1); liveFlow.dispose();
+  assert.equal(liveStages.at(-1), 'pro'); assert.equal(planCalls, 0); liveFlow.dispose();
+});
+
+test('a completed later purchase cannot become ready from an older Pro plan', async () => {
+  const auth = fakeAuth();
+  const stages = [];
+  let reads = 0;
+  let planReads = 0;
+  const flow = createReturnFlow({ auth, api: {
+    status: async () => { reads++; return { status: 'complete', mode: 'live', plan: 'datatug-pro-monthly', ready: false }; },
+    plan: async () => { planReads++; return { payer: 'personal', accountId: 'personal-buyer', plan: 'pro', effectivePlan: 'pro', status: 'active' }; },
+  }, mode: 'live', sessionId: 'cs_live_later', render: (state) => stages.push(state.stage), wait: async () => {} });
+  flow.start(); auth.emit({ id: 'buyer', email: 'buyer@example.invalid' }); await flush();
+  assert.equal(reads, 5);
+  assert.equal(stages.at(-1), 'pending');
+  assert.equal(stages.includes('pro'), false);
+  assert.equal(planReads, 0);
+  flow.dispose();
+});
+
+test('return polls one authenticated session until literal readiness and never trusts absent or string readiness', async () => {
+  for (const sequence of [[undefined, null, 'true', false, true], [false, false, false, false, false]]) {
+    const auth = fakeAuth();
+    const stages = [];
+    const ids = [];
+    const waits = [];
+    const flow = createReturnFlow({ auth, api: { status: async (id) => {
+      ids.push(id);
+      return { status: 'complete', mode: 'live', plan: 'datatug-pro-annual', ready: sequence[ids.length - 1] };
+    } }, mode: 'live', sessionId: 'cs_live_same', render: (state) => stages.push(state.stage), wait: async (ms) => { waits.push(ms); } });
+    flow.start(); auth.emit({ id: 'buyer', email: 'buyer@example.invalid' }); await flush();
+    assert.deepEqual(ids, Array(5).fill('cs_live_same'));
+    assert.deepEqual(waits, Array(4).fill(2000));
+    assert.equal(stages.at(-1), sequence.at(-1) === true ? 'pro' : 'pending');
+    flow.dispose();
+  }
+});
+
+test('return invalidates a delayed ready response on sign-out or disposal', async () => {
+  for (const cancel of ['sign-out', 'dispose']) {
+    const auth = fakeAuth();
+    const stages = [];
+    let release;
+    const pending = new Promise((resolve) => { release = resolve; });
+    const flow = createReturnFlow({ auth, api: { status: async () => pending }, mode: 'live', sessionId: 'cs_live_old', render: (state) => stages.push(state.stage) });
+    flow.start(); auth.emit({ id: 'old', email: 'old@example.invalid' }); await flush();
+    if (cancel === 'sign-out') auth.emit(null); else flow.dispose();
+    release({ status: 'complete', mode: 'live', plan: 'datatug-pro-monthly', ready: true });
+    await flush();
+    assert.equal(stages.includes('pro'), false);
+    if (cancel === 'sign-out') assert.equal(stages.at(-1), 'sign-in');
+    flow.dispose();
+  }
+});
+
+test('return refuses wrong mode or plan and never promotes an incomplete session', async () => {
+  for (const status of [
+    { status: 'complete', mode: 'test', plan: 'datatug-pro-monthly', ready: true },
+    { status: 'complete', mode: 'live', plan: 'datatug-team-monthly', ready: true },
+    { status: 'open', mode: 'live', plan: 'datatug-pro-monthly', ready: true },
+  ]) {
+    const auth = fakeAuth();
+    const stages = [];
+    let calls = 0;
+    const flow = createReturnFlow({ auth, api: { status: async () => { calls++; return status; } }, mode: 'live', sessionId: 'cs_live_one', render: (state) => stages.push(state.stage), wait: async () => {} });
+    flow.start(); auth.emit({ id: 'buyer', email: 'buyer@example.invalid' }); await flush();
+    assert.equal(stages.includes('pro'), false);
+    assert.equal(stages.at(-1), status.status === 'open' ? 'pending' : 'error');
+    assert.equal(calls, status.status === 'open' ? 5 : 1);
+    flow.dispose();
+  }
 });
 
 test('retryable API errors respect server Retry-After and use a safe fallback when absent or invalid', async () => {
@@ -169,14 +239,14 @@ test('unknown, foreign and pending return cannot claim Pro, with bounded polling
   const auth = fakeAuth();
   const states = [];
   let reads = 0;
-  const flow = createReturnFlow({ auth, api: { status: async () => ({ status: 'complete', mode: 'live', plan: 'datatug-pro-monthly' }), plan: async () => { reads++; return { payer: 'personal', accountId: 'personal-buyer', plan: 'free', effectivePlan: 'free', status: 'pending' }; } }, mode: 'live', sessionId: 'cs_live_one', render: (state) => states.push(state.stage), wait: async () => {} });
+  const flow = createReturnFlow({ auth, api: { status: async () => { reads++; return { status: 'complete', mode: 'live', plan: 'datatug-pro-monthly', ready: 'true' }; } }, mode: 'live', sessionId: 'cs_live_one', render: (state) => states.push(state.stage), wait: async () => {} });
   flow.start(); auth.emit({ id: 'buyer', email: 'buyer@example.invalid' }); await flush();
   assert.equal(reads, 5);
   assert.equal(states.at(-1), 'pending');
   assert.equal(states.includes('pro'), false);
   flow.dispose();
   const foreignAuth = fakeAuth();
-  const foreign = createReturnFlow({ auth: foreignAuth, api: { status: async () => { throw new CheckoutError('not_found', 404); }, plan: async () => { throw new Error('must not read'); } }, mode: 'live', sessionId: 'cs_live_foreign', render: (state) => states.push(state.stage) });
+  const foreign = createReturnFlow({ auth: foreignAuth, api: { status: async () => { throw new CheckoutError('not_found', 404); } }, mode: 'live', sessionId: 'cs_live_foreign', render: (state) => states.push(state.stage) });
   foreign.start(); foreignAuth.emit({ id: 'foreign', email: 'foreign@example.invalid' }); await flush();
   assert.equal(states.at(-1), 'error');
   assert.equal(states.includes('pro'), false);
