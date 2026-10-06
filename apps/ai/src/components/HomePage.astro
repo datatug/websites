@@ -8,6 +8,8 @@
  */
 import Page from '../layouts/Page.astro';
 import PlatformStrip from '@datatug/site-kit/components/PlatformStrip.astro';
+import PricingSummary from '@datatug/site-kit/components/PricingSummary.astro';
+import { PRICING } from '../../../../apps/io/src/data/pricing.mjs';
 import { dict } from '../i18n';
 import { APP_URL, DEMO_LIVE } from '../lib/demo';
 import { i18n } from '../i18n/config';
@@ -46,6 +48,7 @@ const mode = DEMO_LIVE ? 'live' : 'preview';
   <Hero locale={locale} />
   {/* What DataTug consists of, one line per part (the kit's strip, shared with datatug.io); "Three ways" below is the deeper how-to-use-it-with-AI section. */}
   <PlatformStrip site="ai" locale={locale} demoLive={DEMO_LIVE} appUrl={APP_URL} localeHref={(route) => i18n.localeHref(locale, route)} />
+  <PricingSummary pricing={PRICING} locale={locale} installHref="https://datatug.io/install/" />
   <Trace locale={locale} />
   <Result locale={locale} />
   <Ways locale={locale} />

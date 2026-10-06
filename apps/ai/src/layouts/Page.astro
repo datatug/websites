@@ -80,13 +80,13 @@ const jsonld = [
 
 <style is:global>
   /*
-   * datatug.ai's header has five items (the kit's four doors plus Skills), which do not fit beside the tools in
-   * Russian between 900px and about 1000px (the language switcher and theme toggle pushed out of the page, 74px of
-   * sideways scroll at 900px). So here the header folds into its menu below 1100px, the same width at which the
+   * datatug.ai's header has six items (the kit's five doors plus Skills), which do not fit beside the tools in
+   * Russian between 900px and about 1250px (the language switcher and theme toggle pushed out of the page, 74px of
+   * sideways scroll at 900px). So here the header folds into its menu below 1250px, the same width at which the
    * page's own layouts change, instead of the kit's 900px. The kit's rules (SiteHeader.astro) stay as they are, so
    * datatug.io's header is untouched; these only override them for a header that carries the Skills door.
    */
-  @media (min-width: 900px) and (max-width: 1099px) {
+  @media (min-width: 900px) and (max-width: 1249px) {
     .dt-header:has(.dt-doors [data-door='skills']) .dt-doors { display: none; }
     .dt-header:has(.dt-doors [data-door='skills']) .dt-menu-btn { display: inline-grid !important; }
     .dt-header:has(.dt-doors [data-door='skills']) .dt-mobile-menu[data-open='true'] { display: block !important; }

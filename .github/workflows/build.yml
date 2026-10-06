@@ -54,11 +54,10 @@ jobs:
       # unit tests of the kit, datatug.io and datatug.ai (the ai tests read the build above)
       - run: pnpm test
 
-  # The proof that landing the project start-chat hand-off changes nothing a visitor sees. datatug.io deploys on every push to
-  # main that touches apps/io or the kit, WITHOUT PUBLIC_DEMO_PROJECT_LIVE, and its Ask button links to
-  # datatug.app/demo?scenario=...&q=...&lang=.... This job builds that configuration (the variable explicitly empty, so
-  # an ambient value cannot leak in) and fails if the hand-off markup of datatug.io or datatug.ai differs from the one
-  # recorded in packages/site-kit/test/fixtures/handoff-unset (recorded from the build of main before the variable existed).
+  # The hand-off fixtures deliberately build with PUBLIC_DEMO_LIVE=true so they verify both live contracts.
+  # In this job the project flag stays unset, so the link targets the verified /demo URL; the ordinary build and fallback
+  # tests exercise the new default prototype link. The project flag is explicitly empty so ambient values cannot leak in.
+  # The recorded markup lives in packages/site-kit/test/fixtures/handoff-unset (the project flag is unset).
   # A deliberate change to the live hand-off re-records the fixtures in the same pull request:
   #   node packages/site-kit/scripts/handoff-markup.mjs record
   handoff-unset:
@@ -66,6 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
+      PUBLIC_DEMO_LIVE: "true"
       PUBLIC_DEMO_PROJECT_LIVE: ""
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,6 +85,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
+      PUBLIC_DEMO_LIVE: "true"
       PUBLIC_DEMO_PROJECT_LIVE: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -156,7 +157,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # the page as deployed: the demo on datatug.app described as live (the founder's ruling)
+          # the explicit live-contract build: the demo on datatug.app described as live only after verification
           - { name: "live demo", live: "true", project: "" }
           # the honest fallback a host gets when it says nothing: the Ask section links to the prototype
           - { name: "fallback", live: "false", project: "" }

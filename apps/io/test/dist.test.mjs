@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { SKILLS_MOVED_TO_AI } from '../redirects.mjs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
@@ -35,10 +36,20 @@ test('only checkout pages are noindex, and the sitemap excludes checkout and rev
   }
   const sitemap = html('sitemap-0.xml');
   assert.match(sitemap, /<loc>https:\/\/datatug\.io\/<\/loc>/);
-  assert.match(sitemap, /<loc>https:\/\/datatug\.io\/platform\/<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/datatug\.io\/ways-to-use\/<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/datatug\.io\/knowledge-graph\/<\/loc>/);
+  assert.doesNotMatch(sitemap, /https:\/\/datatug\.io\/(?:platform|knowledge-base|integrations)\//);
   assert.match(sitemap, /<loc>https:\/\/datatug\.io\/docs\/<\/loc>/);
   assert.doesNotMatch(sitemap, /directions|\/kit\/|\/subscribe\/|\/pricing\/return\//);
   assert.match(html('sitemap-index.xml'), /sitemap-0\.xml/);
+});
+
+test('retired landing pages are absent and their permanent redirects are emitted', opts, () => {
+  for (const route of ['apps/index.html', 'integrations/index.html', 'knowledge-base/index.html', 'platform/index.html']) assert.ok(!existsSync(join(dist, route)), `${route} must not shadow its redirect`);
+  const redirects = readFileSync(join(dist, '_redirects'), 'utf8');
+  for (const line of ['/apps /ways-to-use/ 301', '/integrations /ways-to-use/#integrations 301', '/knowledge-base /knowledge-graph/ 301', '/platform / 301']) assert.ok(redirects.includes(line), line);
+  assert.match(html('ways-to-use', 'index.html'), /Ways to use|Choose your way in/);
+  assert.match(html('knowledge-graph', 'index.html'), /ModelSpec|MeaningGraph/);
 });
 
 test('production checkout is closed and contains no fake adapter or checkout analytics', opts, () => {
@@ -163,13 +174,16 @@ test('the Claude Code skills docs page shows commands the plugin provides, and l
   assert.match(page, /href="https:\/\/datatug\.ai\/skills\/"/);
 });
 
-test('/ai/skills/ still exists, points to DataTug.ai, and the 301 to it is prepared but not on (no _redirects file)', opts, () => {
+test('/ai/skills/ still exists; structural redirects ship while its independent AI redirect stays off', opts, () => {
   const page = html('ai', 'skills', 'index.html');
   assert.match(page, /data-moved-notice[^>]*>This page now lives on DataTug\.ai: <a href="https:\/\/datatug\.ai\/skills\/"[^>]*>datatug\.ai\/skills<\/a>/);
   // the command that exists in the plugin (datatug/ai-plugin: skills/datatug-install), not the old /datatug:install
   assert.match(page, /\/datatug:datatug-install/);
   assert.doesNotMatch(page, /\/datatug:install/);
-  assert.ok(!existsSync(join(dist, '_redirects')), 'SKILLS_MOVED_TO_AI is false in redirects.mjs: nothing is redirected yet');
+  const redirects = readFileSync(join(dist, '_redirects'), 'utf8');
+  assert.match(redirects, /\/apps \/ways-to-use\/ 301/);
+  assert.doesNotMatch(redirects, /\/ai\/skills/);
+  assert.equal(SKILLS_MOVED_TO_AI, false);
   assert.match(html('sitemap.xml'), /<loc>https:\/\/datatug\.io\/ai\/skills\/<\/loc>/, 'while the page is live it is in the sitemap');
 });
 

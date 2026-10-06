@@ -22,7 +22,7 @@ const hidePrivateRoutesFromSitemap = {
   },
 };
 
-// The edge redirects (redirects.mjs): none while SKILLS_MOVED_TO_AI is false, so no _redirects file is written at all.
+// Structural route redirects always ship; only the separate AI skills redirect waits on SKILLS_MOVED_TO_AI.
 /** @type {import('astro').AstroIntegration} */
 const edgeRedirects = {
   name: 'datatug-edge-redirects',

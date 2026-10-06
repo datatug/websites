@@ -2,8 +2,8 @@ import { expect, type Page } from '@playwright/test';
 
 /** Same defaults the site uses (packages/site-kit/src/ask.ts). */
 export const APP_URL = (process.env.PUBLIC_DATATUG_APP_URL || 'https://datatug.app').replace(/\/+$/, '');
-/** The live hand-off is the default build (founder ruling); PUBLIC_DEMO_LIVE=false is the honest fallback. */
-export const LIVE = !['false', '0'].includes(process.env.PUBLIC_DEMO_LIVE ?? '');
+/** The fallback is default until the live app demo is verified; set true/1 for the launch mode. */
+export const LIVE = ['true', '1'].includes(process.env.PUBLIC_DEMO_LIVE ?? '');
 
 export const SCENARIOS = [
   { id: 'countries-music-per-capita', q: 'Which countries buy the most music relative to their population?', label: 'Sales per capita' },

@@ -94,10 +94,7 @@ Themable variables: `--ask-bg`, `--ask-ink`, `--ask-dim`, `--ask-rule`, `--ask-c
 
 1. **Set `PUBLIC_DEMO_LIVE` explicitly.** `resolveDemoLive(env)` returns the honest
    *fallback* (the prototype link, "the live demo is in development") when the variable is
-   unset or blank, and so does the component when `live` is omitted. Only datatug.ai opts
-   in to "live by default" (`resolveDemoLive(env, true)`), because its deploy workflow
-   makes someone confirm the demo first. A host that has not verified the demo must not
-   advertise it.
+   unset or blank, and so does the component when `live` is omitted. Both DataTug sites default to fallback mode until the DataTug.app demo route and its claims are verified. Set `PUBLIC_DEMO_LIVE=true` only for an explicitly verified live build.
 2. **Copy the `.dt-js-only` rule** (the scenario tabs need JavaScript and are hidden
    without it) and set the `js` class on `<html>` early (one inline line):
    `html:not(.js) .dt-js-only { display: none !important; }`. A host that loads the kit's
