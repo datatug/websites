@@ -2,14 +2,9 @@
  * Build-time switches for the page, read once.
  *
  *   PUBLIC_DATATUG_APP_URL  where the live hand-off goes (default https://datatug.app)
- *   PUBLIC_DEMO_LIVE        on by default: this site is designed for a working demo, so the
- *                           page describes the world in which DataTug.app /demo is live and
- *                           "Ask DataTug" hands off to it. The demo and what it delivers are then
- *                           "Available" everywhere on the page. "false" is the fallback for as
- *                           long as that route does not exist: every call to action opens the
- *                           on-page prototype and every label and sentence says the live demo is
- *                           in development. One switch drives the registry statuses, the copy and
- *                           the links, so the two modes cannot contradict themselves.
+ *   PUBLIC_DEMO_LIVE        off by default until the DataTug.app /demo route and its claims are verified.
+ *                           The fallback opens the AI prototype page and labels the live demo as in development.
+ *                           Set to "true" or "1" only after launch verification. One switch drives status, copy and links.
  *   PUBLIC_DEMO_PROJECT_LIVE  off (unset): the hand-off is today's `/demo?scenario=…&q=…&lang=…`. "true" or "1":
  *                           the demo project's confirmation page, `/project/github.com/datatug/chinook-demo/start-chat#msg=…&lang=…`
  *                           (question and language after `#`; the no-JavaScript form sends them in the query instead).
@@ -20,7 +15,7 @@
 import { resolveAppUrl, resolveDemoLive, resolveProjectLive, resolveFlag } from '@datatug/site-kit/ask';
 
 export const APP_URL = resolveAppUrl(import.meta.env.PUBLIC_DATATUG_APP_URL);
-export const DEMO_LIVE = resolveDemoLive(import.meta.env.PUBLIC_DEMO_LIVE, true);
+export const DEMO_LIVE = resolveDemoLive(import.meta.env.PUBLIC_DEMO_LIVE, false);
 /** The hand-off goes to the demo project's start-chat page on the app, not to /demo. Off unless a deploy sets PUBLIC_DEMO_PROJECT_LIVE to "true" or "1" (G-S1, then S-ON). */
 export const PROJECT_LIVE = resolveProjectLive(import.meta.env.PUBLIC_DEMO_PROJECT_LIVE);
 /** The mode as the built page names it (`<meta name="datatug:demo">`), so tests read the mode from the output, not from the environment. */

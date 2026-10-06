@@ -130,8 +130,8 @@ for (const theme of ['light', 'dark'] as const) {
 
 /** The header's Skills item: where it sits, what it says, how it links, and what is current. */
 const HEADER = [
-  { locale: 'en', home: '/', skills: '/skills/', label: 'Skills', doors: ['Platform', 'AI', 'Skills', 'App', 'Docs'] },
-  { locale: 'ru', home: '/ru/', skills: '/ru/skills/', label: 'Навыки', doors: ['Платформа', 'ИИ', 'Навыки', 'Приложение', 'Документация'] },
+  { locale: 'en', home: '/', skills: '/skills/', label: 'Skills', doors: ['Platform', 'AI', 'Skills', 'App', 'Docs', 'Pricing'] },
+  { locale: 'ru', home: '/ru/', skills: '/ru/skills/', label: 'Навыки', doors: ['Платформа', 'ИИ', 'Навыки', 'Приложение', 'Документация', 'Цены'] },
 ] as const;
 
 for (const { locale, home, skills, label, doors } of HEADER) {
@@ -147,6 +147,7 @@ for (const { locale, home, skills, label, doors } of HEADER) {
       await expect(nav.locator('a[data-door="ai"]')).toHaveAttribute('href', home);
       await expect(nav.locator('a[data-door="io"]')).toHaveAttribute('href', 'https://datatug.io');
       await expect(nav.locator('a[data-door="docs"]')).toHaveAttribute('href', 'https://datatug.io/docs/');
+      await expect(nav.locator('a[data-door="pricing"]')).toHaveAttribute('href', 'https://datatug.io/pricing/');
       // nothing in the header is a fragment link, so no item can be a dead anchor on the skills page
       const hrefs = await page.locator('.dt-header a').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
       expect(hrefs.filter((h) => h.startsWith('#'))).toEqual([]);
@@ -211,20 +212,20 @@ for (const { locale, home, skills, label, doors } of HEADER) {
 for (const theme of ['light', 'dark'] as const) {
   for (const { home, skills } of HEADER) {
     for (const from of [home, skills]) {
-      for (const width of [360, 390, 768, 899, 900, 950, 1000, 1099, 1100, 1280]) {
+      for (const width of [360, 390, 768, 899, 900, 950, 1000, 1099, 1100, 1249, 1250, 1280]) {
         test(`header: fits on one row, no horizontal overflow (${from}, ${theme}, ${width}px)`, async ({ browser }) => {
           const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
           const page = await ctx.newPage();
           await page.addInitScript((t) => localStorage.setItem('dt-theme', t), theme);
           await page.goto(from);
           expect(await overflowX(page)).toBeLessThanOrEqual(0);
-          // five items fit beside the tools only from 1100px (in Russian, not below ~1000px): below that the header is its menu
-          const wide = width >= 1100;
+          // Six items, including pricing, fit beside the tools from 1250px; the header folds to its menu below that.
+          const wide = width >= 1250;
           await expect(page.locator('nav.dt-doors')).toBeVisible({ visible: wide });
           await expect(page.locator('[data-menu-btn]')).toBeVisible({ visible: !wide });
           if (!wide) await page.locator('[data-menu-btn]').click();
           const links = page.locator(wide ? 'nav.dt-doors a' : 'nav.dt-mobile-menu a');
-          await expect(links).toHaveCount(5);
+          await expect(links).toHaveCount(6);
           const boxes = await links.evaluateAll((as) => as.map((a) => { const r = a.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right }; }));
           for (const b of boxes) {
             expect(b.right, 'link inside the viewport').toBeLessThanOrEqual(width);

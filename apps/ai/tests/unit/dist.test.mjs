@@ -360,7 +360,7 @@ test('header: Skills sits right after the AI door in the desktop and the mobile 
       const mobile = html.match(/<nav class="dt-mobile-menu"[\s\S]*?<\/nav>/)[0];
       for (const nav of [desktop, mobile]) {
         const items = [...nav.matchAll(/<a href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]]);
-        assert.equal(items.length, 5, `${file}: five items`);
+        assert.equal(items.length, 6, `${file}: six items including pricing`);
         assert.deepEqual(items[2], want[l][0], `${file}: Skills is third, after the AI door`);
         assert.equal(items[1][0], l === DEFAULT_LOCALE ? '/' : `/${l}/`, `${file}: AI door before it`);
       }

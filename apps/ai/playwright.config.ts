@@ -8,9 +8,9 @@ import { defineConfig, devices } from '@playwright/test';
  * The site has two build modes (PUBLIC_DEMO_LIVE). The suite reads the same
  * variable and asserts the behaviour of whichever mode was built; CI runs both.
  *
- *   pnpm test:e2e                           live hand-off mode (the default)
+ *   pnpm test:e2e                           fallback mode (the default)
  *   PUBLIC_DEMO_LIVE=false pnpm test:e2e    the fallback: on-page prototype
- *   PUBLIC_DEMO_PROJECT_LIVE=true pnpm test:e2e   the hand-off goes to the demo project's start-chat page (unset: /demo, as deployed)
+ *   PUBLIC_DEMO_LIVE=true PUBLIC_DEMO_PROJECT_LIVE=true pnpm test:e2e   the hand-off goes to the demo project's start-chat page (with live=true and project flag unset: /demo)
  *   PUBLIC_SITE_INDEXABLE=true pnpm test:e2e   the launch configuration (no noindex anywhere)
  *   PREVIEW_ROUTES=1 E2E_GREP=reusable pnpm test:e2e   the component examples (production builds omit them)
  *   E2E_BASE_URL=http://localhost:4331 pnpm test:e2e   use a server you started
