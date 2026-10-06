@@ -421,7 +421,7 @@ test('/pricing: Projects and Users rows distinguish Pro shared access from Busin
   }
   assert.match(card(page(), 'business'), /<dd>Unlimited projects\.<\/dd>/);
   assert.match(text(card(page(), 'business')), /Save 20% on extra active-user capacity: €16 per user\/month , paid annually in advance/);
-  assert.match(text(card(page(), 'business')), /Add-ons Optional SSO \(not yet available\): \+€99\/month per Space/);
+  assert.match(text(card(page(), 'business')), /Add-ons SSO: \+€99\/month per Space\. Works for all Sneat products\./);
   assert.doesNotMatch(text(page()), /€192|€1,920/);
   assert.doesNotMatch(main(page()), /plan-works|plan-coming|shared-works|Works today|<span class="chip chip-soon">Coming/);
   const t = text(page());

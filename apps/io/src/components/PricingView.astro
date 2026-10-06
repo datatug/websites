@@ -142,7 +142,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
           <div class="business-usage">
             {plan.id === 'business' && <>
               <h4>Add-ons</h4>
-              <p>Optional SSO (not yet available): <strong>+{formatMoney(spaceAddOns.ssoMonthly * 100, pricing.currency)}/month per Space</strong>, shared across Sneat products.</p>
+              <p>SSO: <strong>+{formatMoney(spaceAddOns.ssoMonthly * 100, pricing.currency)}/month per Space.</strong> Works for all Sneat products.</p>
             </>}
           </div>
           <div class="plan-cta-slot">{plan.id === 'free' ? (
