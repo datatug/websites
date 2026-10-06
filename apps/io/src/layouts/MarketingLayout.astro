@@ -7,12 +7,10 @@ interface Props {
   title: string;
   description?: string;
   noindex?: boolean;
-  analytics?: boolean;
 }
-const { title, description = 'Explore, share, and automate your data — for analysts, engineers, and AI agents. ModelSpec structure and shared meanings help people and AI understand data.', noindex = false, analytics = true } = Astro.props;
+const { title, description = 'Explore, share, and automate your data — for analysts, engineers, and AI agents. ModelSpec structure and shared meanings help people and AI understand data.', noindex = false } = Astro.props;
 const fullTitle = title === 'DataTug' ? title : `${title} — DataTug`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
-const isLocalhost = Astro.url.hostname === 'localhost' || Astro.url.hostname === '127.0.0.1';
 ---
 <!doctype html>
 <html lang="en">
@@ -22,7 +20,7 @@ const isLocalhost = Astro.url.hostname === 'localhost' || Astro.url.hostname ===
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    {!analytics && <meta name="referrer" content="no-referrer" />}
+    <meta name="referrer" content="no-referrer" />
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:title" content={fullTitle} />
@@ -33,17 +31,6 @@ const isLocalhost = Astro.url.hostname === 'localhost' || Astro.url.hostname ===
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" />
     <title>{fullTitle}</title>
-    {analytics && !isLocalhost && (
-      <>
-        <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-SNF2R7PDY7"></script>
-        <script is:inline>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){window.dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-SNF2R7PDY7');
-        </script>
-      </>
-    )}
   </head>
   <body>
     <Header />

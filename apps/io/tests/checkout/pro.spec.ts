@@ -15,9 +15,6 @@ test.beforeEach(async ({ page }) => {
   blocked.set(page, forbidden);
   await page.route('**/*', (route) => {
     if (new URL(route.request().url()).origin === 'http://127.0.0.1:4473') return route.continue();
-    // The existing marketing pricing page includes analytics. Abort it without
-    // treating it as checkout traffic; all auth/provider/API requests still fail.
-    if (new URL(route.request().url()).hostname === 'www.googletagmanager.com' && new URL(route.request().frame().url()).pathname === '/pricing/') return route.abort();
     forbidden.push(route.request().url());
     return route.abort();
   });
