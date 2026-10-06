@@ -3,7 +3,7 @@ import { checkoutConfig } from '../lib/checkout-config.mjs';
 const config = checkoutConfig(import.meta.env);
 ---
 <section class="return-shell" data-return-root data-config={JSON.stringify(config)}>
-  <p class="eyebrow">DataTug Pro</p><h1 data-title>Checking your subscription</h1>
+  <p class="eyebrow">DataTug Pro</p><p class="checkout-test" data-mode-badge hidden>Test mode — no live payment or live plan activation.</p><h1 data-title>Checking your subscription</h1>
   <div class="return-card">{import.meta.env.MODE === 'checkout-test' && <p>Local fake checkout fixture — no payment was made.</p>}<p role="status" aria-live="polite" data-status>Checking the return link…</p>
     <p data-account hidden></p>
     <div class="return-actions">
@@ -13,19 +13,21 @@ const config = checkoutConfig(import.meta.env);
       <a class="btn btn-primary" href="https://datatug.app" data-open-app hidden>Open DataTug</a>
     </div>
   </div>
-  <p><a href="/pricing/">Back to pricing</a></p>
+  <p><a data-back href="/pricing/">Back to pricing</a></p>
 </section>
 <script>
   import { checkoutApi } from '../lib/checkout-api.mjs';
-  import { returnSelection } from '../lib/checkout-config.mjs';
+  import { returnSelection, selectedCheckoutConfig, pricingReturnUrl } from '../lib/checkout-config.mjs';
   import { firebaseAuthAdapter } from '../lib/checkout-auth.mjs';
   import { createReturnFlow } from '../lib/checkout-flow.mjs';
   const root = document.querySelector<HTMLElement>('[data-return-root]');
   if (root) {
-    const config = JSON.parse(root.dataset.config ?? '{}');
+    const config = selectedCheckoutConfig(JSON.parse(root.dataset.config ?? '{}'), location.search, true);
     const chosen = returnSelection(location.search);
     const find = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`)!;
     const show = (name: string, visible: boolean) => { find(name).hidden = !visible; };
+    show('mode-badge', config.enabled && config.mode === 'test');
+    (find('back') as HTMLAnchorElement).href = pricingReturnUrl(null, chosen?.mode);
     let flow: ReturnType<typeof createReturnFlow> | null = null;
     if (!config.enabled || !chosen || chosen.mode !== config.mode) {
       find('status').textContent = 'This checkout return link is unavailable. Please check your plan after signing in.';
@@ -64,6 +66,7 @@ const config = checkoutConfig(import.meta.env);
 </script>
 <style>
   [hidden] { display: none !important; }
+  .checkout-test { font-weight: 700; }
   .return-shell { max-width: 42rem; margin: 2rem auto 5rem; padding: 0 1rem; }
   .return-shell h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); }
   .return-card { padding: 1.5rem; border: 1px solid var(--color-border); border-radius: .9rem; box-shadow: var(--shadow); background: var(--color-bg-elev); }
