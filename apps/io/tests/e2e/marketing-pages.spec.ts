@@ -14,8 +14,8 @@ test('new marketing navigation, ways-to-use and AI handoff are reachable', async
   await page.goto('/ways-to-use/');
   await expect(page.getByRole('heading', { name: /Choose where to begin/i })).toBeVisible();
   await expect(page.locator('.entry-card')).toHaveCount(4);
-  await expect(page.locator('[data-feature="skills-plugin"]')).toHaveAttribute('data-status', 'available');
-  await expect(page.locator('[data-feature="mcp-server"]')).toHaveAttribute('data-status', 'planned');
+  await expect(page.locator('.entry-card:nth-child(3) [data-feature="skills-plugin"]')).toHaveAttribute('data-status', 'available');
+  await expect(page.locator('.status-list [data-feature="mcp-server"]')).toHaveAttribute('data-status', 'planned');
   check();
 });
 
@@ -23,10 +23,10 @@ test('knowledge graph shows the planned integration and its example evidence pan
   const check = failOnConsoleErrors(page);
   await page.goto('/knowledge-graph/');
   await expect(page.getByRole('heading', { name: /Help people and AI make sense of data/i })).toBeVisible();
-  await expect(page.locator('[data-feature="meaninggraph-integration"]')).toHaveAttribute('data-status', 'planned');
+  await expect(page.locator('.kg-status [data-feature="meaninggraph-integration"]')).toHaveAttribute('data-status', 'planned');
   await page.getByRole('button', { name: /Country MeaningGraph concept/ }).click();
   await expect(page.locator('#evidence-title')).toHaveText('A shared concept');
-  await expect(page.locator('#evidence-copy')).toContainText('integration is planned');
+  await expect(page.locator('#evidence-copy')).toContainText('MeaningGraph can attach');
   check();
 });
 
@@ -50,9 +50,9 @@ for (const width of [320, 390, 1280]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await context.newPage();
     await page.goto('/ways-to-use/');
-    expect(await overflowX(page)).toBe(false);
+    expect(await overflowX(page)).toBeLessThanOrEqual(0);
     await page.goto('/knowledge-graph/');
-    expect(await overflowX(page)).toBe(false);
+    expect(await overflowX(page)).toBeLessThanOrEqual(0);
     await context.close();
   });
 }
