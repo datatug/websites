@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { PRICING } from '../src/data/pricing.mjs';
 import { PRICING_STATES } from '../src/data/pricing-fixtures.mjs';
-import { contactUrl, foundingCents, formatEuro, listCents, planById, subscribeUrl, supportUrl } from '../src/lib/pricing.mjs';
+import { contactUrl, foundingCents, formatMoney, listCents, planById, subscribeUrl, supportUrl } from '../src/lib/pricing.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
@@ -34,7 +34,7 @@ const href = (tag) => {
   const m = tag.match(/\shref="([^"]*)"/);
   return m ? decode(m[1]) : null;
 };
-const PAID = ['pro', 'team', 'business', 'company'];
+const PAID = ['pro', 'business'];
 const PERIODS = ['monthly', 'yearly'];
 const state = (name) => readFileSync(stateFile(name), 'utf8');
 
@@ -43,29 +43,32 @@ test('a preview page is not indexable and not in the sitemap', opts, () => {
   assert.doesNotMatch(readFileSync(join(dist, 'sitemap-0.xml'), 'utf8'), /directions/);
 });
 
-test('addresses set: every paid button is one link to exactly the address the data gives, in the same tab, with no promotion code', opts, () => {
+test('staged EUR address links Pro to its account-bound route while Business remains unavailable', opts, () => {
   const html = state('linked');
   const pricing = PRICING_STATES.linked;
   assert.equal(pricing.founding.open, true, 'the fixture pins the launch offer open, whatever the real flag says');
   assert.equal(pricing.invitations.open, false, 'and the invitations flag off');
+  assert.equal(pricing.currency, '€');
   for (const id of PAID) {
     const tags = subscribeTags(card(html, id));
     assert.equal(tags.length, 2, `${id}: one button per period`);
     for (const period of PERIODS) {
       const [tag] = tags.filter((t) => t.tag.includes(`data-period="${period}"`));
-      assert.equal(tag.name, 'a', `${id} ${period} is a link`);
-      assert.match(tag.tag, /data-subscribe="available"/);
-      const url = subscribeUrl(id, period, pricing);
-      assert.equal(url, `/subscribe/?plan=${id}&period=${period}`, `${id} ${period}: a path on this site`);
-      assert.equal(href(tag.tag), url);
-      assert.doesNotMatch(tag.tag, /target=/);
+      if (id === 'pro') {
+        assert.equal(tag.name, 'a');
+        assert.match(tag.tag, /data-subscribe="available"/);
+        assert.equal(href(tag.tag), subscribeUrl(id, period, pricing));
+      } else {
+        assert.equal(tag.name, 'button');
+        assert.match(tag.tag, /data-subscribe="unavailable"[^>]*disabled/);
+        assert.equal(href(tag.tag), null);
+      }
     }
   }
-  assert.doesNotMatch(html, /data-subscribe="unavailable"|Available at launch/, 'no disabled button is left');
-  // the links in the page's content are exactly: the eight subscribe addresses, the Free button, and the two contact addresses
+  // Only Pro's account-bound addresses, Free and contact links are present.
   const hrefs = [...main(html).matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1])).sort();
-  const expected = [...PAID.flatMap((id) => PERIODS.map((period) => subscribeUrl(id, period, pricing))), 'https://datatug.app', contactUrl(pricing), supportUrl(pricing)].sort();
-  assert.equal(expected.length, 11);
+  const expected = ['https://datatug.app', contactUrl(pricing), supportUrl(pricing), ...PERIODS.map((period) => subscribeUrl('pro', period, pricing))].sort();
+  assert.equal(expected.length, 5);
   assert.deepEqual(hrefs, expected);
   assert.doesNotMatch(html, /promo_code|payment[-_ ]?link/i);
   assert.equal(href(card(html, 'enterprise').match(/<a\b[^>]*data-contact[^>]*>/)[0]), contactUrl(pricing));
@@ -85,10 +88,10 @@ test('launch offer closed: no launch block, price or label; the list price is th
     const c = card(html, id);
     for (const period of PERIODS) {
       const cents = listCents(planById(id), period);
-      assert.deepEqual(priceText(c, 'list', period), { cents, shown: formatEuro(cents) }, `${id} ${period}: the list price, exactly`);
+      assert.deepEqual(priceText(c, 'list', period), { cents, shown: formatMoney(cents) }, `${id} ${period}: the list price, exactly`);
       assert.equal(priceText(c, 'founding', period), null);
       const [tag] = subscribeTags(c).filter((t) => t.tag.includes(`data-period="${period}"`));
-      assert.equal(href(tag.tag), subscribeUrl(id, period, pricing));
+      assert.equal(href(tag.tag), id === 'pro' ? subscribeUrl(id, period, pricing) : null);
     }
     // the card, less the launch lines, is the card of the open state
     const strip = (x) => x.replace(/<div class="price-founding"[\s\S]*?<\/p><\/div>/g, '');
@@ -118,12 +121,13 @@ test('VAT on: the page says "Prices include VAT." in its questions and says it n
 /** The invitations section as text, from its heading to the end of its section. */
 const invitationsSection = (html) => text(html.match(/<h2>Invitations<\/h2>[\s\S]*?<\/section>/)?.[0] ?? assert.fail('no Invitations section'));
 
-test('invitations off (the real flag and the linked page): one sentence that they are coming, no date, nothing for ever, and none of the sentences of the system', opts, () => {
+test('invitations off: no section or disabled placeholder appears', opts, () => {
   const html = state('linked');
   const t = text(html);
   const inv = PRICING_STATES.linked.invitations;
   assert.equal(inv.open, false);
-  assert.equal(invitationsSection(html).trim(), `Invitations ${inv.coming}`);
+  assert.doesNotMatch(html, /<section id="invitations"/);
+  assert.doesNotMatch(t, /\bcoming\b/i);
   for (const sentence of [inv.ask, inv.give, inv.giveAfterFirstFill, inv.credit, inv.noAdd, inv.afterYears]) assert.ok(!t.includes(sentence), `off: "${sentence}" is not on the page`);
   assert.doesNotMatch(t, /Came with an invitation/);
   assert.doesNotMatch(t, /\bforever\b|\bfor ever\b|10% to 50%/i);
@@ -143,15 +147,14 @@ test('invitations on before the first active count of 30: the three-year invitat
     'Invitations Know a DataTug customer? Ask them for an invitation: 50% off for a year, 40% off for two years or 30% off for three. Every paying customer has invitations to give: one at 50% for a year and two at 40% for two years from the first day. Three at 30% for three years open once DataTug reaches 30 active paying customers. When your friend stays, you get their first two months as credit. For a 40% invitation it is one month, for a 30% one half a month. Discounts do not add up: you always get the largest one you hold.',
   );
   assert.match(t, /Can I use an invitation and a launch discount\? Yes, if your checkout qualifies for both/);
-  assert.doesNotMatch(t, /Invitations are coming/);
+  assert.doesNotMatch(t, /\bcoming\b/i);
   assert.doesNotMatch(t, /\bforever\b|\bfor ever\b|10% to 50%/i, 'no invitation discount is for ever');
   // the answer about "for life" says what happens when an invitation's years end
   assert.match(t, /When the years of an invitation end, you pay the list price of the day, unless you hold a launch-offer place\./);
   // the invitations flag changes the invitations section and the two FAQ answers tied to it.
   const strip = (x) => x
     .replace(/<div class="faq-item"><h3>Can I use an invitation and a launch discount\?<\/h3>[\s\S]*?<\/div>/, '')
-    .replace(/<div data-invitations="open">[\s\S]*?<\/div>/, '')
-    .replace(/<p class="lede" data-invitations="coming">[\s\S]*?<\/p>/, '')
+    .replace(/<section id="invitations"[^>]*>[\s\S]*?<\/section>/, '')
     .replace(` ${pricing.invitations.afterYears}`, '');
   assert.equal(strip(main(html)), strip(main(state('linked'))));
 });

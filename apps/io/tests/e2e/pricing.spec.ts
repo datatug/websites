@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { PRICING } from '../../src/data/pricing.mjs';
-import { contactUrl, foundingCents, formatEuro, listCents, subscribeUrl } from '../../src/lib/pricing.mjs';
+import { businessUsageCents, contactUrl, foundingCents, formatMoney, listCents } from '../../src/lib/pricing.mjs';
 import { failOnConsoleErrors, overflowX } from './helpers';
 
 /**
@@ -11,33 +11,34 @@ import { failOnConsoleErrors, overflowX } from './helpers';
  * one-line change that closes the offer needs no test change. The states the real data does not have before launch
  * (addresses set, launch offer closed, VAT on, invitations on) are in pricing-states.spec.ts.
  */
-const PAID = ['pro', 'team', 'business', 'company'];
+const PAID = ['pro', 'business'];
 const PERIODS = ['monthly', 'yearly'] as const;
 const OPEN = PRICING.founding.open;
 
-test('pricing: every card starts monthly; keyboard switching on Team changes every card and switching Company changes them back', async ({ page }) => {
+test('pricing: Pro and Business start monthly and keyboard switching either synchronizes both', async ({ page }) => {
   const check = failOnConsoleErrors(page);
   await page.goto('/pricing/');
-  await expect(page.locator('h1')).toContainText('Free to start');
+  await expect(page.locator('h1')).toHaveText('Start free. Build shared knowledge. Grow together.');
+  await expect(page.locator('.pricing-page')).toContainText('Explore on your own or collaborate in public for free. Upgrade for shared team projects.');
   const pro = page.locator('article[data-plan="pro"]');
   await expect(pro.locator('[data-price="list"][data-period="monthly"]')).toBeVisible();
   await expect(pro.locator('[data-price="list"][data-period="yearly"]')).toBeHidden();
-  const cards = [...PAID, 'enterprise'];
+  const cards = PAID;
   await expect(page.locator('article[data-plan="free"] [data-billing]')).toHaveCount(0);
   await expect(page.locator('article[data-plan="free"] [data-price="list"]')).toHaveText('€0');
   for (const id of cards) {
     await expect(page.locator(`#billing-${id}-monthly`)).toBeChecked();
     await expect(page.getByRole('group', { name: `Billing period for ${PRICING.plans.find((p) => p.id === id)!.name}` }).getByRole('radio')).toHaveCount(2);
   }
-  await expect(page.locator('article[data-plan="free"] [data-months-free], article[data-plan="enterprise"] [data-months-free]')).toHaveCount(0);
+  await expect(page.locator('article[data-plan="free"] [data-months-free], article[data-plan="enterprise"] [data-months-free], article[data-plan="enterprise"] [data-billing]')).toHaveCount(0);
 
   // Tab to the switch, then the arrow key: a radio group's own keyboard behaviour
-  await page.locator('#billing-team-monthly').focus();
+  await page.locator('#billing-business-monthly').focus();
   await page.keyboard.press('ArrowRight');
   for (const id of cards) await expect(page.locator(`#billing-${id}-yearly`)).toBeChecked();
   await expect(pro.locator('[data-price="list"][data-period="yearly"]')).toBeVisible();
   await expect(pro.locator('[data-price="list"][data-period="yearly"]')).toHaveText('€190');
-  if (OPEN) await expect(pro.locator('[data-price="founding"][data-period="yearly"]')).toHaveText(formatEuro(foundingCents(PRICING.plans.find((p) => p.id === 'pro')!, 'yearly')!));
+  if (OPEN) await expect(pro.locator('[data-price="founding"][data-period="yearly"]')).toHaveText(formatMoney(foundingCents(PRICING.plans.find((p) => p.id === 'pro')!, 'yearly')!));
   else await expect(pro.locator('[data-price="founding"]')).toHaveCount(0);
   await expect(pro.locator('[data-price="list"][data-period="monthly"]')).toBeHidden();
   await expect(pro.locator('[data-months-free]')).toContainText('2 months free');
@@ -45,11 +46,11 @@ test('pricing: every card starts monthly; keyboard switching on Team changes eve
   await expect(pro.locator('[data-subscribe][data-period="yearly"]')).toBeVisible();
   await expect(pro.locator('[data-subscribe][data-period="monthly"]')).toBeHidden();
 
-  await page.locator('#billing-company-yearly').focus();
+  await page.locator('#billing-pro-yearly').focus();
   await page.keyboard.press('ArrowLeft');
   for (const id of cards) await expect(page.locator(`#billing-${id}-monthly`)).toBeChecked();
   await expect(pro.locator('[data-price="list"][data-period="monthly"]')).toHaveText('€19');
-  if (OPEN) await expect(pro.locator('[data-price="founding"][data-period="monthly"]')).toHaveText(formatEuro(foundingCents(PRICING.plans.find((p) => p.id === 'pro')!, 'monthly')!));
+  if (OPEN) await expect(pro.locator('[data-price="founding"][data-period="monthly"]')).toHaveText(formatMoney(foundingCents(PRICING.plans.find((p) => p.id === 'pro')!, 'monthly')!));
   check();
 });
 
@@ -57,10 +58,10 @@ test('pricing: without JavaScript, each native card switch still changes its own
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto('/pricing/');
-  await page.locator('article[data-plan="team"] label[data-switch="yearly"]').click();
-  await expect(page.locator('#billing-team-yearly')).toBeChecked();
-  await expect(page.locator('article[data-plan="team"] [data-price="list"][data-period="yearly"]')).toBeVisible();
-  await expect(page.locator('article[data-plan="team"] [data-subscribe][data-period="yearly"]')).toBeVisible();
+  await page.locator('article[data-plan="business"] label[data-switch="yearly"]').click();
+  await expect(page.locator('#billing-business-yearly')).toBeChecked();
+  await expect(page.locator('article[data-plan="business"] [data-price="list"][data-period="yearly"]')).toBeVisible();
+  await expect(page.locator('article[data-plan="business"] [data-subscribe][data-period="yearly"]')).toBeVisible();
   await expect(page.locator('#billing-pro-monthly')).toBeChecked();
   await expect(page.locator('article[data-plan="pro"] [data-price="list"][data-period="monthly"]')).toBeVisible();
   await ctx.close();
@@ -73,12 +74,12 @@ test('pricing: while the offer is open the launch price is a visible, labelled l
     for (const id of PAID) {
       const plan = PRICING.plans.find((p) => p.id === id)!;
       const card = page.locator(`article[data-plan="${id}"]`);
-      await expect(card.locator(`[data-price="list"][data-period="${period}"]`)).toHaveText(formatEuro(listCents(plan, period)!));
+      await expect(card.locator(`[data-price="list"][data-period="${period}"]`)).toHaveText(formatMoney(listCents(plan, period)!));
       const line = card.locator(`[data-founding-line]:visible`);
       if (OPEN) {
         await expect(line).toHaveCount(1);
-        await expect(line.locator('.launch-info-trigger')).toHaveText('Launch price');
-        await expect(line.locator(`[data-price="founding"][data-period="${period}"]`)).toHaveText(formatEuro(foundingCents(plan, period)!));
+        await expect(line.locator('.pricing-info-trigger')).toHaveText('Launch price');
+        await expect(line.locator(`[data-price="founding"][data-period="${period}"]`)).toHaveText(formatMoney(foundingCents(plan, period)!));
         await expect(line).toContainText('30% off for life');
       } else {
         await expect(line).toHaveCount(0);
@@ -87,30 +88,102 @@ test('pricing: while the offer is open the launch price is a visible, labelled l
   }
 });
 
-test('pricing: every Subscribe button follows the data: no address means a disabled button that goes nowhere, an address means a link to it', async ({ page }) => {
+test('pricing: unarmed Pro checkout and Business buy buttons stay unavailable', async ({ page }) => {
   await page.goto('/pricing/');
-  const none = PAID.flatMap((id) => PERIODS.map((period) => ({ id, period, url: subscribeUrl(id, period) }))).filter((b) => b.url === null);
   for (const period of PERIODS) {
     if (period === 'yearly') await page.locator('article[data-plan="pro"] label[data-switch="yearly"]').click();
     for (const id of PAID) {
-      const url = subscribeUrl(id, period);
       const button = page.locator(`article[data-plan="${id}"] [data-subscribe][data-period="${period}"]`);
-      if (url === null) {
-        await expect(button).toBeDisabled();
-        await expect(button).toContainText('available at launch', { ignoreCase: true });
-      } else {
-        await expect(button).toHaveAttribute('href', url);
-      }
+      await expect(button).toBeDisabled();
+      await expect(button).toContainText(id === 'business' ? 'Early access' : 'Subscribe unavailable');
     }
   }
   const enterprise = page.locator('article[data-plan="enterprise"] .plan-cta .btn');
   const contact = contactUrl();
   if (contact === null) await expect(enterprise).toBeDisabled();
   else await expect(enterprise).toHaveAttribute('href', contact);
-  if (none.length > 0) {
-    await page.locator('[data-subscribe="unavailable"]:visible').first().click({ force: true });
-    await expect(page).toHaveURL(/\/pricing\/$/);
-    expect(await page.locator('a[data-subscribe="available"]').count()).toBe(PAID.length * 2 - none.length);
+  await expect(page).toHaveURL(/\/pricing\/$/);
+  await expect(page.locator('a[data-subscribe="available"]')).toHaveCount(0);
+});
+
+test('pricing: users and active-user illustrations explain access, overage and prepaid coverage', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 900 });
+  await page.goto('/pricing/');
+  const included = PRICING.businessUsage.includedMau;
+  const allActive = businessUsageCents(included + 3);
+  const prepaid = businessUsageCents(included + 14, 10);
+  const access = page.locator('[data-example="monthly-activity"]');
+  const capacity = page.locator('[data-example="prepaid-capacity"]');
+  await expect(access.locator('figcaption')).toContainText(`${included + 3} users have access. If ${included} are active this month, all are included and the extra charge is €0.`);
+  await expect(access.locator('figcaption')).toContainText(`${allActive.overageUsers} extra × €20 = ${formatMoney(allActive.monthlyOverageCents)} monthly overage on top of the Business base.`);
+  await expect(capacity.locator('figcaption')).toContainText(`${included} included + 10 prepaid = ${prepaid.coveredUsers} covered each month.`);
+  await expect(capacity.locator('figcaption')).toContainText(`${prepaid.overageUsers} extra × €20 = ${formatMoney(prepaid.monthlyOverageCents)} monthly overage on top of the Business base.`);
+  expect(await overflowX(page)).toBeLessThanOrEqual(0);
+});
+
+test('pricing: desktop stacks Free and Enterprise beside full-height Pro and Business', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/pricing/');
+  await page.evaluate(async () => { await document.fonts.ready; });
+  const boxes = await Promise.all(['free', 'pro', 'business', 'enterprise'].map((id) => page.locator(`article[data-plan="${id}"]`).boundingBox()));
+  const [free, pro, business, enterprise] = boxes.map((box) => box!);
+  expect(Math.max(free.y, pro.y, business.y) - Math.min(free.y, pro.y, business.y)).toBeLessThan(2);
+  expect(free.height).toBeLessThan(Math.min(pro.height, business.height) - 10);
+  for (const slot of ['.plan-billing', '.plan-launch-prices', '.business-usage']) {
+    await expect(page.locator(`article[data-plan="free"] ${slot}`)).toBeHidden();
+  }
+  await expect(page.locator('article[data-plan="free"] .plan-title-row')).toContainText('Free€0');
+  await expect(page.locator('article[data-plan="free"] .plan-list-prices')).toHaveCount(0);
+  await expect(page.locator('article[data-plan="free"] .plan-projects dt')).toHaveText('Projects');
+  for (const id of ['pro', 'business']) {
+    await expect(page.locator(`article[data-plan="${id}"] .plan-projects dt`)).toHaveText('Projects');
+    await expect(page.locator(`article[data-plan="${id}"] .plan-users dt`)).toHaveText('Users');
+  }
+  await expect(page.locator('article[data-plan="business"] .plan-projects dd')).toHaveText('Unlimited projects.');
+  expect(enterprise.y).toBeGreaterThanOrEqual(free.y + free.height);
+  expect(Math.abs(enterprise.x - free.x)).toBeLessThan(2);
+  expect(Math.abs(enterprise.width - free.width)).toBeLessThan(2);
+  expect(pro.x).toBeGreaterThan(free.x + free.width - 2);
+  expect(business.x).toBeGreaterThan(pro.x + pro.width - 2);
+  const stackBottom = enterprise.y + enterprise.height;
+  expect(Math.abs(stackBottom - (pro.y + pro.height)), 'left stack matches Pro height').toBeLessThan(2);
+  expect(Math.abs(stackBottom - (business.y + business.height)), 'left stack matches Business height').toBeLessThan(2);
+  expect(await overflowX(page)).toBeLessThanOrEqual(0);
+});
+
+test('pricing: one-column cards retain Free, Pro, Business, Enterprise reading order', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/pricing/');
+  const cards = page.locator('article[data-plan]');
+  await expect(cards).toHaveCount(4);
+  expect(await cards.evaluateAll((items) => items.map((item) => item.getAttribute('data-plan')))).toEqual(['free', 'pro', 'business', 'enterprise']);
+  const boxes = await Promise.all([0, 1, 2, 3].map((index) => cards.nth(index).boundingBox()));
+  for (let index = 1; index < boxes.length; index++) expect(boxes[index]!.y).toBeGreaterThan(boxes[index - 1]!.y + boxes[index - 1]!.height - 2);
+});
+
+test('pricing: painted hero and Who counts images load beside text and stack on mobile', async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/pricing/');
+    const heroCopy = page.locator('.pricing-hero-copy');
+    const heroImage = page.locator('.pricing-hero-painting img');
+    const whoCopy = page.locator('.who-intro > div');
+    const whoImage = page.locator('.who-painting img');
+    await whoImage.scrollIntoViewIfNeeded();
+    for (const image of [heroImage, whoImage]) {
+      await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+      await expect(image).toHaveAttribute('width', '480');
+      await expect(image).toHaveAttribute('height', '320');
+    }
+    const [heroTextBox, heroArtBox, whoTextBox, whoArtBox] = await Promise.all([heroCopy, heroImage, whoCopy, whoImage].map((item) => item.boundingBox()));
+    if (width === 1280) {
+      expect(heroArtBox!.x).toBeGreaterThan(heroTextBox!.x + heroTextBox!.width - 2);
+      expect(whoArtBox!.x).toBeGreaterThan(whoTextBox!.x + whoTextBox!.width - 2);
+    } else {
+      expect(heroArtBox!.y).toBeGreaterThan(heroTextBox!.y + heroTextBox!.height - 2);
+      expect(whoArtBox!.y).toBeGreaterThan(whoTextBox!.y + whoTextBox!.height - 2);
+    }
+    expect(await overflowX(page)).toBeLessThanOrEqual(0);
   }
 });
 

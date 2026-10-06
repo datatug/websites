@@ -11,23 +11,23 @@ import { overflowX } from './helpers';
  */
 test.skip(process.env.PREVIEW_ROUTES !== '1', 'needs a PREVIEW_ROUTES=1 build');
 
-const PAID = ['pro', 'team', 'business', 'company'];
+const PAID = ['pro', 'business'];
 const PERIODS = ['monthly', 'yearly'] as const;
 
-test('pricing, addresses set: every Subscribe button is a link to its address, in the same tab', async ({ page }) => {
+test('pricing, staged EUR Pro uses its account-bound route while Business stays unavailable', async ({ page }) => {
   await page.goto('/directions/pricing/linked/');
   for (const period of PERIODS) {
     if (period === 'yearly') await page.locator('article[data-plan="pro"] label[data-switch="yearly"]').click();
-    for (const id of PAID) {
-      const button = page.locator(`article[data-plan="${id}"] [data-subscribe][data-period="${period}"]`);
-      await expect(button).toBeVisible();
-      await expect(button).toHaveAttribute('data-subscribe', 'available');
-      await expect(button).toHaveAttribute('href', subscribeUrl(id, period, PRICING_STATES.linked)!);
-      await expect(button).toHaveAttribute('href', `/subscribe/?plan=${id}&period=${period}`);
-      await expect(button).not.toHaveAttribute('target', /.*/);
-    }
+    const pro = page.locator(`article[data-plan="pro"] [data-subscribe][data-period="${period}"]`);
+    await expect(pro).toBeVisible();
+    await expect(pro).toHaveAttribute('href', subscribeUrl('pro', period, PRICING_STATES.linked)!);
+    const business = page.locator(`article[data-plan="business"] [data-subscribe][data-period="${period}"]`);
+    await expect(business).toBeVisible();
+    await expect(business).toHaveAttribute('data-subscribe', 'unavailable');
+    await expect(business).toBeDisabled();
+    await expect(business).not.toHaveAttribute('href', /.*/);
   }
-  await expect(page.locator('[data-subscribe="unavailable"]')).toHaveCount(0);
+  await expect(page.locator('a[data-subscribe="available"]')).toHaveCount(2);
   await expect(page.locator('article[data-plan="enterprise"] [data-contact]')).toHaveAttribute('href', 'mailto:enterprise@example.test');
   await expect(page.locator('[data-support] a')).toHaveAttribute('href', 'mailto:support@example.test');
 });
@@ -36,8 +36,9 @@ test('pricing, changing any card synchronizes every card’s price, founding pri
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto('/directions/pricing/linked/');
   await page.evaluate(async () => { await document.fonts.ready; });
-  const cards = [...PAID, 'enterprise'];
+  const cards = PAID;
   await expect(page.locator('article[data-plan="free"] [data-billing]')).toHaveCount(0);
+  await expect(page.locator('article[data-plan="enterprise"] [data-billing]')).toHaveCount(0);
   const assertOneVisiblePricePerCard = async (period: typeof PERIODS[number]) => {
     for (const id of PAID) {
       const card = page.locator(`article[data-plan="${id}"]`);
@@ -51,7 +52,7 @@ test('pricing, changing any card synchronizes every card’s price, founding pri
   const peoplePositions = () => page.locator('article[data-plan] .plan-facts dt:first-child').evaluateAll((nodes) =>
     nodes.map((node) => Math.round(node.getBoundingClientRect().top + window.scrollY)));
   const before = await peoplePositions();
-  await page.locator('article[data-plan="team"] label[data-switch="yearly"]').click();
+  await page.locator('article[data-plan="business"] label[data-switch="yearly"]').click();
   expect(await peoplePositions()).toEqual(before);
   await assertOneVisiblePricePerCard('yearly');
   for (const id of cards) await expect(page.locator(`#billing-${id}-yearly`)).toBeChecked();
@@ -60,17 +61,19 @@ test('pricing, changing any card synchronizes every card’s price, founding pri
     await expect(card.locator('[data-price="list"][data-period="yearly"]')).toBeVisible();
     await expect(card.locator('[data-price="list"][data-period="monthly"]')).toBeHidden();
     await expect(card.locator('[data-price="founding"][data-period="yearly"]')).toBeVisible();
-    await expect(card.locator('[data-subscribe][data-period="yearly"]')).toHaveAttribute('href', subscribeUrl(id, 'yearly', PRICING_STATES.linked)!);
+    if (id === 'pro') await expect(card.locator('[data-subscribe][data-period="yearly"]')).toHaveAttribute('href', subscribeUrl('pro', 'yearly', PRICING_STATES.linked)!);
+    else await expect(card.locator('[data-subscribe][data-period="yearly"]')).toBeDisabled();
     await expect(card.locator('[data-subscribe][data-period="monthly"]')).toBeHidden();
   }
-  await page.locator('article[data-plan="enterprise"] label[data-switch="monthly"]').click();
+  await page.locator('article[data-plan="pro"] label[data-switch="monthly"]').click();
   expect(await peoplePositions()).toEqual(before);
   await assertOneVisiblePricePerCard('monthly');
   for (const id of cards) await expect(page.locator(`#billing-${id}-monthly`)).toBeChecked();
   for (const id of PAID) {
     const card = page.locator(`article[data-plan="${id}"]`);
     await expect(card.locator('[data-price="founding"][data-period="monthly"]')).toBeVisible();
-    await expect(card.locator('[data-subscribe][data-period="monthly"]')).toHaveAttribute('href', subscribeUrl(id, 'monthly', PRICING_STATES.linked)!);
+    if (id === 'pro') await expect(card.locator('[data-subscribe][data-period="monthly"]')).toHaveAttribute('href', subscribeUrl('pro', 'monthly', PRICING_STATES.linked)!);
+    else await expect(card.locator('[data-subscribe][data-period="monthly"]')).toBeDisabled();
     await expect(card.locator('[data-subscribe][data-period="yearly"]')).toBeHidden();
   }
   for (const id of PAID) {
@@ -80,40 +83,52 @@ test('pricing, changing any card synchronizes every card’s price, founding pri
 });
 
 for (const width of [768, 1280]) {
-  test(`pricing, every card section shares a row position at ${width}px in both periods`, async ({ page }) => {
+  test(`pricing, Pro and Business align while Free and Enterprise stack at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/directions/pricing/linked/');
     await page.evaluate(async () => { await document.fonts.ready; });
     const sectionTops = () => page.locator('article[data-plan]').evaluateAll((cards) => {
       const selectors = [
-        ':scope > h3', ':scope > .plan-for', ':scope > .plan-billing',
+        ':scope > h3, :scope > .plan-title-row h3', ':scope > .plan-for', ':scope > .plan-billing',
         ':scope > .plan-list-prices', ':scope > .plan-launch-prices',
-        ':scope > .plan-facts > .plan-people', ':scope > .plan-facts > .plan-ai',
-        ':scope > .plan-works', ':scope > .plan-coming', ':scope > .plan-cta-slot',
+        ':scope > .plan-facts > .plan-projects', ':scope > .plan-facts > .plan-users',
+        ':scope > .plan-facts > .plan-ai', ':scope > .business-usage', ':scope > .plan-cta-slot',
       ];
       return cards.map((card) => ({
+        id: card.getAttribute('data-plan'),
         row: Math.round(card.getBoundingClientRect().top),
-        tops: selectors.map((selector) => card.querySelector(selector)!.getBoundingClientRect().top),
+        height: card.getBoundingClientRect().height,
+        tops: selectors.map((selector) => card.querySelector(selector)?.getBoundingClientRect().top ?? null),
       }));
     });
     const assertAligned = async () => {
       const cards = await sectionTops();
+      expect(cards.map((card) => card.id)).toEqual(['free', 'pro', 'business', 'enterprise']);
+      for (const card of cards) {
+        expect(card.tops[0], `${card.id}: heading exists`).not.toBeNull();
+        expect(card.tops.at(-1), `${card.id}: checkout/contact slot exists`).not.toBeNull();
+      }
       const rows = new Map<number, typeof cards>();
       for (const card of cards) rows.set(card.row, [...(rows.get(card.row) ?? []), card]);
-      for (const row of rows.values()) {
-        if (row.length < 2) continue;
-        for (let section = 0; section < row[0].tops.length; section++) {
-          const tops = row.map((card) => card.tops[section]);
-          expect(Math.max(...tops) - Math.min(...tops), `section ${section} at ${width}px`).toBeLessThan(1.5);
+      expect([...rows.values()].map((row) => row.length), `layout rows at ${width}px`).toEqual(width === 768 ? [1, 1, 1, 1] : [3, 1]);
+      if (width === 1280) {
+        const free = cards[0];
+        const paid = cards.slice(1, 3);
+        expect(free.height, 'Free occupies the first left-column row').toBeLessThan(Math.min(...paid.map((card) => card.height)) - 10);
+        for (let section = 0; section < paid[0].tops.length; section++) {
+          const tops = paid.map((card) => card.tops[section]);
+          expect(tops.every((top) => top !== null), `section ${section} exists on both paid cards`).toBe(true);
+          expect(Math.max(...tops as number[]) - Math.min(...tops as number[]), `paid section ${section} at ${width}px`).toBeLessThan(1.5);
         }
       }
     };
+    let lastAlignmentError: unknown;
     await expect.poll(async () => {
-      try { await assertAligned(); return true; } catch { return false; }
-    }).toBe(true);
-    await page.locator('article[data-plan="team"] label[data-switch="yearly"]').click();
+      try { await assertAligned(); return true; } catch (error) { lastAlignmentError = error; return false; }
+    }).toBe(true).catch(() => { throw lastAlignmentError; });
+    await page.locator('article[data-plan="business"] label[data-switch="yearly"]').click();
     await assertAligned();
-    await page.locator('article[data-plan="enterprise"] label[data-switch="monthly"]').click();
+    await page.locator('article[data-plan="pro"] label[data-switch="monthly"]').click();
     await assertAligned();
   });
 }
@@ -125,7 +140,8 @@ test('pricing, launch offer closed: the list price is the only price', async ({ 
   for (const id of PAID) {
     const card = page.locator(`article[data-plan="${id}"]`);
     await expect(card.locator('[data-price="list"][data-period="monthly"]')).toBeVisible();
-    expect(await card.locator('[data-subscribe][data-period="monthly"]').getAttribute('href')).toBe(subscribeUrl(id, 'monthly', PRICING_STATES.closed));
+    if (id === 'pro') await expect(card.locator('[data-subscribe][data-period="monthly"]')).toHaveAttribute('href', subscribeUrl('pro', 'monthly', PRICING_STATES.closed)!);
+    else await expect(card.locator('[data-subscribe][data-period="monthly"]')).toBeDisabled();
   }
 });
 
@@ -158,7 +174,7 @@ test('pricing, invitations on: the founder\'s sentences in the Invitations secti
 test('pricing, Launch price help opens by hover/focus and click, closes by Escape/outside click/period switch', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto('/directions/pricing/linked/');
-  const trigger = page.locator('article[data-plan="pro"] [data-period="monthly"] .launch-info-trigger');
+  const trigger = page.locator('article[data-plan="pro"] [data-period="monthly"] .pricing-info-trigger');
   const help = page.locator('#launch-help-pro-monthly');
   await expect(help).toBeHidden();
   await trigger.hover();
@@ -174,13 +190,61 @@ test('pricing, Launch price help opens by hover/focus and click, closes by Escap
   await expect(help).toBeHidden();
   await trigger.click();
   await expect(help).toBeVisible();
-  await page.locator('article[data-plan="team"] h3').click();
+  await page.locator('article[data-plan="business"] h3').click();
   await expect(help).toBeHidden();
   await trigger.click();
   await expect(help).toBeVisible();
   await page.locator('article[data-plan="business"] label[data-switch="yearly"]').click();
   await expect(help).toBeHidden();
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('pricing, active-user help shares the keyboard and pointer behavior and both triggers have dashed underlines', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/directions/pricing/linked/');
+  const trigger = page.locator('article[data-plan="business"] .plan-users .pricing-info-trigger');
+  const help = page.locator('#active-user-help');
+  const launchTrigger = page.locator('article[data-plan="pro"] [data-period="monthly"] .pricing-info-trigger');
+  for (const button of [trigger, launchTrigger]) {
+    expect(await button.evaluate((element) => getComputedStyle(element).textDecorationStyle)).toBe('dashed');
+  }
+  await expect(help).toBeHidden();
+  await trigger.hover();
+  await expect(help).toBeVisible();
+  await trigger.focus();
+  await expect(help).toBeVisible();
+  await expect(help).toHaveText('A distinct user who uses hosted DataTug during the month. An invitation or project access alone does not count. Each active user counts once per month.');
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(help).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await trigger.click();
+  await expect(help).toBeVisible();
+  await page.locator('article[data-plan="pro"] h3').click();
+  await expect(help).toBeHidden();
+  await trigger.click();
+  await expect(help).toBeVisible();
+  await page.locator('article[data-plan="pro"] label[data-switch="yearly"]').click();
+  await expect(help).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('pricing, active-user help stays within its card at narrow, wrap and desktop widths', async ({ page }) => {
+  for (const width of [320, 390, 699, 700, 744, 1039, 1040, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/directions/pricing/linked/');
+    const trigger = page.locator('article[data-plan="business"] .plan-users .pricing-info-trigger');
+    const help = page.locator('#active-user-help');
+    await trigger.hover();
+    await expect(help).toBeVisible();
+    const box = await help.boundingBox();
+    const card = await page.locator('article[data-plan="business"]').boundingBox();
+    expect(box!.x, `tooltip left at ${width}px`).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width, `tooltip right at ${width}px`).toBeLessThanOrEqual(width);
+    expect(box!.x, `tooltip inside card left at ${width}px`).toBeGreaterThanOrEqual(card!.x - 2);
+    expect(box!.x + box!.width, `tooltip inside card right at ${width}px`).toBeLessThanOrEqual(card!.x + card!.width + 2);
+  }
 });
 
 for (const state of Object.keys(PRICING_STATES)) {

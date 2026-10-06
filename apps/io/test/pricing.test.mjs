@@ -14,9 +14,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { PRICING } from '../src/data/pricing.mjs';
-import { contactUrl, foundingCents, formatEuro, joinNames, listCents, monthsFree, planById, pricingDescription, subscribeUrl, supportUrl } from '../src/lib/pricing.mjs';
+import { businessUsageCents, contactUrl, foundingCents, formatMoney, joinNames, listCents, monthsFree, planById, pricingDescription, subscribeUrl, supportUrl } from '../src/lib/pricing.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pagePath = join(root, 'dist', 'pricing', 'index.html');
@@ -38,7 +38,7 @@ const text = (html) =>
   ).replace(/\s+/g, ' ');
 /** The text of one price element of a card, exactly: kind is "list" or "founding". */
 const priceText = (c, kind, period) => {
-  const m = c.match(new RegExp(`<strong data-price="${kind}" data-period="${period}" data-cents="(\\d+)">([^<]*)</strong>`));
+  const m = c.match(new RegExp(`<strong\\b[^>]*data-price="${kind}" data-period="${period}" data-cents="(\\d+)"[^>]*>([^<]*)</strong>`));
   return m ? { cents: Number(m[1]), shown: m[2] } : null;
 };
 /** Every Subscribe button or link of a card: [tag, tagName]. */
@@ -55,26 +55,31 @@ const PROVIDERS = ['anthropic', 'deepseek', 'openai'];
 const providersIn = (s) => [...new Set([...s.matchAll(/openai|anthropic|deepseek/gi)].map((m) => m[0].toLowerCase()))].sort();
 const MODEL_NAMES = /claude|gpt|gemini|llama|mistral|\bjev\b|sonnet|haiku|opus|deepseek-|\bo[134]\b/i;
 
-const IDS = ['free', 'pro', 'team', 'business', 'company', 'enterprise'];
-const PAID = ['pro', 'team', 'business', 'company'];
+const IDS = ['free', 'pro', 'business', 'enterprise'];
+const PAID = ['pro', 'business'];
 const PERIODS = ['monthly', 'yearly'];
 
-test('the plans are Free, Pro, Team, Business, Company and Enterprise, in that order, with the policy\'s prices', () => {
+test('the plans are Free, Pro, Business and Enterprise, in that order, with base prices in EUR', () => {
   assert.deepEqual(PRICING.plans.map((p) => p.id), IDS);
-  assert.deepEqual(PRICING.plans.map((p) => p.monthly), [0, 19, 99, 199, 399, null]);
+  assert.deepEqual(PRICING.plans.map((p) => p.monthly), [0, 19, 99, null]);
+  assert.equal(PRICING.currency, '€');
   // yearly is ten monthly payments, "2 months free": derived, so a price is changed in one place
   assert.equal(PRICING.yearlyMonthsBilled, 10);
   assert.equal(monthsFree(), 2);
-  assert.deepEqual(PRICING.plans.map((p) => listCents(p, 'yearly')), [0, 19000, 99000, 199000, 399000, null]);
-  for (const p of PRICING.plans) for (const field of ['name', 'forWho', 'people', 'ai']) assert.ok(p[field], `${p.id} has ${field}`);
-  for (const p of PRICING.plans) assert.ok(p.works.length > 0 && p.coming.length > 0, `${p.id} says what works today and what is coming`);
+  assert.deepEqual(PRICING.plans.map((p) => listCents(p, 'yearly')), [0, 19000, 99000, null]);
+  for (const p of PRICING.plans) for (const field of ['name', 'forWho', 'ai']) assert.ok(p[field], `${p.id} has ${field}`);
+  for (const p of PRICING.plans) {
+    for (const field of p.id === 'pro' || p.id === 'business' ? ['projects', 'users'] : ['people']) assert.ok(p[field], `${p.id} has ${field}`);
+    assert.equal(p.works, undefined);
+    assert.equal(p.coming, undefined);
+  }
 });
 
 test('the Founding Customer price is 30% below the list price, computed from the data for covered plans', () => {
   assert.equal(PRICING.founding.percentOff, 30);
   assert.equal(PRICING.founding.places, 30);
   assert.deepEqual(PRICING.founding.planIds, PAID);
-  const expected = { pro: [1330, 13300], team: [6930, 69300], business: [13930, 139300], company: [27930, 279300] };
+  const expected = { pro: [1330, 13300], business: [6930, 69300] };
   for (const id of PAID) {
     const p = planById(id);
     assert.equal(foundingCents(p, 'monthly', OPEN), expected[id][0], `${id} monthly`);
@@ -94,14 +99,33 @@ test('the Founding Customer price is 30% below the list price, computed from the
   assert.equal(foundingCents(pro, 'monthly', nine), 1330, 'a monthly price does not depend on the months billed');
 });
 
-test('prices are written for people: whole euros without cents, the rest with two decimals, thousands separated', () => {
-  assert.equal(formatEuro(1900), '€19');
-  assert.equal(formatEuro(950), '€9.50');
-  assert.equal(formatEuro(1330), '€13.30');
-  assert.equal(formatEuro(139300), '€1,393');
-  assert.equal(formatEuro(199000), '€1,990');
-  assert.equal(formatEuro(199500), '€1,995');
-  assert.equal(formatEuro(0), '€0');
+test('EUR display uses whole euros without cents, two decimals when needed, and thousands separators', () => {
+  assert.equal(formatMoney(1900), '€19');
+  assert.equal(formatMoney(950), '€9.50');
+  assert.equal(formatMoney(1330), '€13.30');
+  assert.equal(formatMoney(6930), '€69.30');
+  assert.equal(formatMoney(199000), '€1,990');
+  assert.equal(formatMoney(199500), '€1,995');
+  assert.equal(formatMoney(0), '€0');
+});
+
+test('Business overage and annual prepaid capacity use the supplied configuration, never a volume tier', () => {
+  assert.deepEqual(PRICING.businessUsage, { includedMau: 7, additionalMonthly: 20, additionalAnnualPrepaid: 192 });
+  for (const [users, overage, cents] of [[7, 0, 0], [8, 1, 2000], [10, 3, 6000], [20, 13, 26000]]) {
+    assert.deepEqual(businessUsageCents(users), { coveredUsers: 7, overageUsers: overage, monthlyOverageCents: cents, annualPrepaidCents: 0 });
+  }
+  assert.equal(listCents(planById('business'), 'monthly') + businessUsageCents(10).monthlyOverageCents, 15900);
+  assert.equal(foundingCents(planById('business'), 'monthly') + businessUsageCents(10).monthlyOverageCents, 12930, 'launch discounts base only');
+  assert.equal(listCents(planById('business'), 'yearly'), 99000);
+  assert.equal(foundingCents(planById('business'), 'yearly'), 69300);
+  for (const [users, overage] of [[14, 0], [17, 0], [21, 4]]) assert.equal(businessUsageCents(users, 10).overageUsers, overage);
+  assert.equal(businessUsageCents(21, 10).monthlyOverageCents, 8000);
+  assert.equal(businessUsageCents(21, 10).annualPrepaidCents, 192000, 'ten annual commitments are charged separately');
+  const other = { ...PRICING, businessUsage: { includedMau: 2, additionalMonthly: 4, additionalAnnualPrepaid: 36 } };
+  assert.deepEqual(businessUsageCents(5, 1, other), { coveredUsers: 3, overageUsers: 2, monthlyOverageCents: 800, annualPrepaidCents: 3600 });
+  for (const [users, prepaid, config] of [[-1, 0, PRICING], [8.5, 0, PRICING], [8, -1, PRICING], [8, 0, { ...PRICING, businessUsage: { includedMau: -1, additionalMonthly: 20, additionalAnnualPrepaid: 192 } }], [Number.MAX_SAFE_INTEGER, 0, PRICING], [8, Number.MAX_SAFE_INTEGER, PRICING]]) {
+    assert.throws(() => businessUsageCents(users, prepaid, config), RangeError);
+  }
 });
 
 test('a subscribe address is used only when it is a path on this site or an https address on this site or datatug.app', () => {
@@ -147,18 +171,17 @@ test('a contact address is an https or mailto: address, or none', () => {
 
 test('the words on the page that come from the data are derived: months free, plan names, the description', () => {
   assert.equal(monthsFree({ ...PRICING, yearlyMonthsBilled: 9 }), 3);
-  assert.equal(joinNames(['Pro', 'Team', 'Business', 'Company']), 'Pro, Team, Business and Company');
+  assert.equal(joinNames(['Pro', 'Business']), 'Pro and Business');
   assert.equal(joinNames(['Pro']), 'Pro');
   assert.equal(joinNames([]), '');
-  assert.match(pricingDescription(OPEN), /Pro, Team, Business and Company plans, 2 months free on yearly billing, and Launch price at 30% off for life when eligible at checkout\./);
-  assert.doesNotMatch(pricingDescription({ ...PRICING, founding: { ...PRICING.founding, open: false } }), /30%|Launch price/);
-  assert.equal(joinNames(['Pro', 'Team', 'Business', 'Company'], 'or'), 'Pro, Team, Business or Company');
+  assert.match(pricingDescription(OPEN), /Pro and Business base plans, 2 months free yearly\. Business usage extra; 30% off eligible base subscriptions at checkout\./);
+  assert.doesNotMatch(pricingDescription({ ...PRICING, founding: { ...PRICING.founding, open: false } }), /30%|eligible base subscriptions/);
+  assert.equal(joinNames(['Pro', 'Business'], 'or'), 'Pro or Business');
   assert.match(pricingDescription({ ...PRICING, yearlyMonthsBilled: 9 }), /3 months free/);
 });
 
-// TRIPWIRE: delete this test on launch day, in the same change that sets the first subscribe address (see the checklist above
-// `subscribeAddresses` in src/data/pricing.mjs). It is the only test that pins the empty state; every other test follows the data.
-test('TRIPWIRE (delete on launch day): no subscribe address, Enterprise contact or support address is set in the repository yet', () => {
+// TRIPWIRE: review this when a currency-compatible purchase rail and real contact destinations are approved.
+test('TRIPWIRE: no subscribe address, Enterprise contact or support address is set in the repository yet', () => {
   for (const id of PAID) for (const period of PERIODS) assert.equal(subscribeUrl(id, period), null, `${id} ${period}`);
   assert.equal(PRICING.enterpriseContact, '');
   assert.equal(PRICING.supportContact, '');
@@ -169,7 +192,7 @@ const pricingSources = () => {
   const dirs = [join(root, 'src', 'data'), join(root, 'src', 'lib')];
   const files = dirs.flatMap((d) => readdirSync(d).map((n) => join(d, n)).filter((f) => statSync(f).isFile()));
   files.push(join(root, 'src', 'pages', 'pricing.astro'), join(root, 'src', 'components', 'PricingView.astro'));
-  return files.filter((f) => /pricing/i.test(f)).map((f) => [f, readFileSync(f, 'utf8')]);
+  return files.filter((f) => /pricing/i.test(basename(f))).map((f) => [f, readFileSync(f, 'utf8')]);
 };
 
 test('the pricing data, arithmetic and page hold no key, secret or account id', () => {
@@ -191,31 +214,25 @@ test('the data uses no word that promises unlimited AI', () => {
   assert.doesNotMatch(JSON.stringify({ plans: PRICING.plans.map(({ ai, aiQuestions, aiQuestionsFirstMonth }) => ({ ai, aiQuestions, aiQuestionsFirstMonth })), aiNotes: PRICING.aiNotes }), /unlimited/i);
 });
 
-test('no plan lists an AI allowance as working today: it is built nowhere, so it is only ever coming; your own key is what works', () => {
+test('no plan lists a hosted AI allowance as working today; the AI row keeps the own-key and planned distinction', () => {
   for (const p of PRICING.plans) {
-    assert.doesNotMatch(p.works.join(' | '), /allowance/i, `${p.id} works-today list claims an allowance`);
-    assert.match(p.ai, /^Your own key today\. Coming: /, `${p.id} AI line says own key today, allowance coming`);
-    assert.doesNotMatch(p.coming.join(' | '), /allowance in the web app/i, `${p.id}: nothing says the allowance exists elsewhere`);
-    assert.ok(p.works.some((w) => /own key/.test(w)), `${p.id} says AI with your own key works`);
+    assert.match(p.ai, /^Your own key today\./, `${p.id} AI line says own key today`);
+    assert.doesNotMatch(p.ai, /included today|allowance available today/i, `${p.id} must not promise a hosted allowance today`);
   }
 });
 
-test('the AI numbers are the lead\'s proposal: Free 75 in the calendar month a person starts and then 35 a month, Pro 500 for the owner, Team 3,000, Business 6,000 and Company 12,000 shared by the team; none is promised per contributor, and the withdrawn Free 50 is nowhere', () => {
-  assert.deepEqual(PRICING.plans.map((p) => p.aiQuestions), [35, 500, 3000, 6000, 12000, null], 'a monthly number; for Free, the number after the first month');
-  assert.deepEqual(PRICING.plans.map((p) => p.aiQuestionsFirstMonth ?? null), [75, null, null, null, null, null], 'only Free has a different first month');
+test('Free and Pro keep their proposed AI numbers; the superseded Business allowance is absent', () => {
+  assert.deepEqual(PRICING.plans.map((p) => p.aiQuestions), [35, 500, null, null]);
+  assert.deepEqual(PRICING.plans.map((p) => p.aiQuestionsFirstMonth ?? null), [75, null, null, null], 'only Free has a different first month');
   assert.doesNotMatch(JSON.stringify(planById('free')), /\b50\b/, 'Free has no 50');
   assert.doesNotMatch(JSON.stringify(PRICING.plans), /\b50 AI questions/, 'no plan says 50 AI questions');
   for (const p of PRICING.plans) {
-    assert.doesNotMatch(`${p.ai} | ${p.people} | ${p.coming.join(' | ')}`, /allowance for each|each contributor[^|]*(?:allowance|AI questions)|(?:allowance|AI questions)[^|]*each contributor|per contributor|per person/i, `${p.id} promises an allowance per contributor`);
+    assert.doesNotMatch(`${p.ai} | ${p.people ?? ''} | ${p.projects ?? ''} | ${p.users ?? ''}`, /allowance for each|each contributor[^|]*(?:allowance|AI questions)|(?:allowance|AI questions)[^|]*each contributor|per contributor|per person/i, `${p.id} promises an allowance per contributor`);
   }
-  assert.equal(planById('free').ai, 'Your own key today. Coming: 75 AI questions in the calendar month you start, then 35 a month.');
-  assert.equal(planById('pro').ai, 'Your own key today. Coming: 500 AI questions a month for you; the people you invite use the free allowance or their own key.');
-  for (const [id, n] of [['team', '3,000'], ['business', '6,000'], ['company', '12,000']]) {
-    const p = planById(id);
-    assert.equal(p.ai, `Your own key today. Coming: ${n} AI questions a month, shared by the team.`, `${id} AI line`);
-    assert.ok(p.coming.includes(`${n} AI questions a month, shared by the team`), `${id} lists the team allowance as coming`);
-    assert.ok(p.coming.includes('Each contributor with their own projects'), `${id} lists own projects as coming`);
-  }
+  assert.equal(planById('free').ai, 'Your own key today. Planned: 75 AI questions in the calendar month you start, then 35 a month.');
+  assert.equal(planById('pro').ai, 'Your own key today. Planned: 500 AI questions a month for you; invited people use their free allowance or own key.');
+  assert.equal(planById('business').ai, 'Your own key today. Included Business AI terms to be confirmed.');
+  assert.doesNotMatch(JSON.stringify(planById('business')), /6,000|6000/);
 });
 
 test('the AI notes (the founder\'s answer 40): three rules (a choice of DeepSeek, OpenAI or Anthropic, Anthropic counts 4, Free includes the fast models), your own key or endpoint never counted, a fair-use cost limit; exactly those three providers are named and no model', () => {
@@ -234,7 +251,7 @@ test('the AI notes (the founder\'s answer 40): three rules (a choice of DeepSeek
 test('the invitations (the founder\'s answers 44 to 53): one flag; the sentences say 50% for a year, 40% for two years and 30% for three, the credit, and that discounts do not add up; none says for ever; the launch offer is the only thing for life', () => {
   const inv = PRICING.invitations;
   assert.equal(typeof inv.open, 'boolean', 'one flag; it is OFF in this pull request (the server side is not merged), and no test pins that: turning it on needs no test change');
-  assert.equal(inv.coming, 'Invitations are coming: customers will be able to invite people to DataTug and give them a discount for a few years.');
+  assert.equal(inv.coming, undefined, 'disabled invitations have no visible placeholder copy');
   assert.equal(inv.ask, 'Know a DataTug customer? Ask them for an invitation: 50% off for a year, 40% off for two years or 30% off for three.');
   assert.equal(inv.firstFilledAt, null, 'the first-fill milestone is separate from current offer display');
   assert.equal(inv.give, 'Every paying customer has invitations to give: one at 50% for a year and two at 40% for two years from the first day. Three at 30% for three years open once DataTug reaches 30 active paying customers.');
@@ -250,33 +267,35 @@ test('the invitations (the founder\'s answers 44 to 53): one flag; the sentences
 test('every plan allows owner-only private and public projects; Pro adds five invite-only projects of five users', () => {
   const free = planById('free');
   const pro = planById('pro');
+  const business = planById('business');
   assert.equal(free.people, 'Unlimited private and public projects.');
-  assert.ok(free.coming.includes('Public projects with no plan cap on editors; edit rights follow project permissions'));
-  assert.doesNotMatch(free.coming.join(' | '), /cloud/i, 'cloud storage is not promised to Free');
-  assert.doesNotMatch(pro.coming.join(' | '), /cloud projects/i, 'cloud projects with saved queries is an open question for the founder, not a Pro line');
-  assert.ok(pro.coming.includes('Invite up to 4 others into each of 5 protected projects; editing follows project permissions'));
-  assert.ok(pro.coming.some((c) => c === '500 AI questions a month for you (Free: 75 in the month you start, then 35)'));
-  assert.ok(free.coming.includes('75 AI questions in the calendar month you start, then 35 a month'));
-  for (const p of PRICING.plans) assert.ok(p.works.includes('The hosted web app at datatug.app'), `${p.id} lists the hosted app`);
-  assert.equal(pro.people, 'Unlimited private and public projects · 5 protected projects · Up to 5 users per protected project.');
+  assert.equal(pro.projects, 'Unlimited private and public projects · 5 shared projects.');
+  assert.match(pro.users, /Up to 5 authenticated users per shared project, including the owner; editing follows project permissions\./);
+  assert.equal(business.projects, 'Unlimited projects.');
+  assert.match(business.users, /7 monthly active users included · Invite without a seat cap/);
+  assert.match(pro.ai, /Planned: 500 AI questions a month for you/);
+  assert.match(free.ai, /Planned: 75 AI questions in the calendar month you start, then 35 a month/);
   assert.deepEqual(PRICING.limits, { proProtectedProjects: 5, proProtectedUsers: 5 });
-  assert.doesNotMatch(`${free.people} ${pro.people} ${free.coming.join(' ')} ${pro.coming.join(' ')}`, /3 users|5 contributors|unlimited protected projects/i);
+  assert.doesNotMatch(`${free.people} ${pro.projects} ${pro.users} ${business.projects}`, /3 users|5 contributors|unlimited shared projects/i);
 });
 
 test('/pricing: Free shows one period-neutral zero price; paid fixed plans show exact monthly and yearly list prices', opts, () => {
   const html = page();
+  assert.match(text(html), /Prices and billing in EUR\./);
   for (const p of PRICING.plans) {
     const c = card(html, p.id);
-    assert.match(c, new RegExp(`<h3 id="plan-${p.id}">${p.name}</h3>`), `${p.id} name`);
+    assert.match(c, new RegExp(`<h3 id="plan-${p.id}">${p.name}(?:<small[^>]*>Early access</small>)?</h3>`), `${p.id} name`);
     if (p.monthly === null) continue;
     if (p.id === 'free') {
       assert.deepEqual(priceText(c, 'list', 'monthly'), { cents: 0, shown: '€0' });
       assert.equal(priceText(c, 'list', 'yearly'), null);
+      assert.match(c, /<div class="plan-title-row"><h3 id="plan-free">Free<\/h3><strong class="plan-free-price" data-price="list" data-period="monthly" data-cents="0">€0<\/strong><\/div>/);
+      assert.doesNotMatch(c, /class="plan-list-prices"/, 'Free has no duplicate price row');
       continue;
     }
     for (const period of PERIODS) {
       const cents = listCents(p, period);
-      assert.deepEqual(priceText(c, 'list', period), { cents, shown: formatEuro(cents) }, `${p.id} ${period} list price, exactly`);
+      assert.deepEqual(priceText(c, 'list', period), { cents, shown: formatMoney(cents) }, `${p.id} ${period} list price, exactly`);
     }
   }
   assert.match(html, /2 months free/);
@@ -291,8 +310,8 @@ test('/pricing: the list price is the main figure; while the offer is open the l
     for (const period of PERIODS) {
       const cents = foundingCents(planById(id), period);
       if (open) {
-        assert.deepEqual(priceText(c, 'founding', period), { cents, shown: formatEuro(cents) }, `${id} ${period} launch price, exactly`);
-        assert.match(c, new RegExp(`class="launch-info-trigger"[^>]*>Launch price</button>[\\s\\S]*?<strong data-price="founding" data-period="${period}"`), `${id} ${period} launch line is labelled in the visible text`);
+        assert.deepEqual(priceText(c, 'founding', period), { cents, shown: formatMoney(cents) }, `${id} ${period} launch price, exactly`);
+        assert.match(c, new RegExp(`class="pricing-info-trigger"[^>]*>Launch price</button>[\\s\\S]*?<strong data-price="founding" data-period="${period}"`), `${id} ${period} launch line is labelled in the visible text`);
         assert.match(c, new RegExp(`aria-controls="launch-help-${id}-${period}" aria-expanded="false"`));
         assert.match(c, /<span class="price-badge">30% off for life<\/span>/);
         // the list price comes first and is the main figure: it is not struck through and is not in a screen-reader-only span
@@ -304,13 +323,14 @@ test('/pricing: the list price is the main figure; while the offer is open the l
     assert.doesNotMatch(c, /<s[ >]|sr-only">(?:Launch|List) price/, `${id}: no strike-through, no hidden price label`);
   }
   for (const id of ['free', 'enterprise']) assert.doesNotMatch(card(html, id), /data-price="founding"/, `${id} has no launch price`);
-  assert.equal((html.match(/data-price="founding"/g) ?? []).length, open ? PAID.length * 2 : 0, 'only the four paid plans have a launch price, in two periods each, while the offer is open');
+  assert.equal((html.match(/data-price="founding"/g) ?? []).length, open ? PAID.length * 2 : 0, 'only Pro and Business bases have a launch price, in two periods each, while the offer is open');
   const t = text(html);
   if (open) {
     assert.doesNotMatch(html, /class="founding"|data-early-access/);
     assert.match(t, /30% off for first 30 customers\./);
     assert.match(t, /The offer is available while fewer than 30 DataTug customers have active paid plans, and reopens if that count falls\./);
-    assert.match(t, /An existing launch discount remains while a paid plan continues\./);
+    assert.match(t, /An existing launch discount on a Pro or Business base remains while a qualifying paid plan continues\./);
+    assert.match(t, /It does not discount Business usage, prepaid capacity or optional Space SSO\./);
     assert.match(t, /We confirm eligibility and the final price at checkout\./);
   } else {
     assert.doesNotMatch(t, /Who gets the launch price\?|fewer than 30 DataTug customers/);
@@ -322,7 +342,7 @@ test('/pricing: the list price is the main figure; while the offer is open the l
   assert.doesNotMatch(text(main(html)), /\b20(?:2[5-9]|3\d)\b/, 'no closing date, no year: the offer has none');
 });
 
-test('/pricing: every Subscribe button follows the data: no address means a disabled button that goes nowhere; an address means one link to exactly that address', opts, () => {
+test('/pricing: Pro checkout follows its explicit arm and Business purchase stays unavailable', opts, () => {
   const html = page();
   for (const id of PAID) {
     const c = card(html, id);
@@ -331,7 +351,7 @@ test('/pricing: every Subscribe button follows the data: no address means a disa
     for (const period of PERIODS) {
       const tag = tags.filter((t) => t.tag.includes(`data-period="${period}"`));
       assert.equal(tag.length, 1, `${id} ${period}: exactly one button`);
-      const url = subscribeUrl(id, period);
+      const url = id === 'pro' && PRICING.currency === '€' ? subscribeUrl(id, period) : null;
       if (url === null) {
         assert.equal(tag[0].name, 'button', `${id} ${period}: a button, not a link`);
         assert.match(tag[0].tag, /\bdisabled\b/);
@@ -349,15 +369,15 @@ test('/pricing: every Subscribe button follows the data: no address means a disa
   const [tag] = [...enterprise.matchAll(/<(?:a|button)\b[^>]*data-(?:subscribe|contact)[^>]*>/g)].map((m) => m[0]);
   if (contact === null) assert.match(tag, /^<button\b[^>]*disabled/, 'Enterprise: a disabled button');
   else assert.equal(href(tag), contact, 'Enterprise: the contact address');
-  const expected = PAID.flatMap((id) => PERIODS.map((period) => subscribeUrl(id, period))).filter(Boolean);
-  if (expected.length === 0) assert.match(text(html), /Available at launch/);
+  const expected = PRICING.currency === '€' ? PERIODS.map((period) => subscribeUrl('pro', period)).filter(Boolean) : [];
+  if (expected.length === 0) assert.match(text(html), /Subscribe unavailable/);
 });
 
 test('/pricing: the links in the page\'s content are exactly the set the data gives: the Subscribe addresses, the Free button, and the contact addresses when set; no payment link', opts, () => {
   const html = page();
   const hrefs = [...main(html).matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1]));
   const expected = [
-    ...PAID.flatMap((id) => PERIODS.map((period) => subscribeUrl(id, period))),
+    ...(PRICING.currency === '€' ? PERIODS.map((period) => subscribeUrl('pro', period)) : []),
     'https://datatug.app',
     contactUrl(),
     supportUrl(),
@@ -365,7 +385,7 @@ test('/pricing: the links in the page\'s content are exactly the set the data gi
   assert.deepEqual([...hrefs].sort(), [...expected].sort(), 'a link on the page is not in the set the data gives, or one the data gives is missing');
   // every Subscribe link carries the data's address, once each, and never leaves the hosts the data names
   const subscribe = [...html.matchAll(/<a\b[^>]*data-subscribe="available"[^>]*>/g)].map((m) => href(m[0]));
-  assert.deepEqual([...subscribe].sort(), PAID.flatMap((id) => PERIODS.map((period) => subscribeUrl(id, period))).filter(Boolean).sort());
+  assert.deepEqual([...subscribe].sort(), (PRICING.currency === '€' ? PERIODS.map((period) => subscribeUrl('pro', period)) : []).filter(Boolean).sort());
   for (const h of subscribe) assert.ok(!/^(?:https?:)?\/\//.test(h) || PRICING.subscribeHosts.includes(new URL(h, PRICING.siteOrigin).hostname), `${h} is on a host the data names`);
   // no payment link, promotion code or provider checkout address anywhere in the page's markup
   assert.doesNotMatch(html, /prefilled_promo_code|promo_code|payment[-_ ]?link/i);
@@ -374,18 +394,19 @@ test('/pricing: the links in the page\'s content are exactly the set the data gi
 test('/pricing: the AI section gives the numbers, says the allowance is not built, names the three providers and no model, and nothing on the page says it exists', opts, () => {
   const html = page();
   const t = text(html);
-  assert.match(t, /Every paid plan will include a monthly allowance of AI questions: Pro 500 for you, and Team 3,000, Business 6,000 and Company 12,000 shared by the team\. Free will have 75 in the calendar month you start, then 35 a month\. It is not built yet\. Today AI works with your own key, in the CLI and in the web app; that use is outside every allowance and has no limit from us\./);
+  assert.match(t, /Pro is planned to include 500 AI questions a month for its owner; Free is planned to have 75 in the calendar month you start, then 35 a month\. Business included-AI terms are still being set\. These hosted allowances are not built yet\./);
   const notes = html.match(/<ul class="plain-list" data-ai-notes>[\s\S]*?<\/ul>/)?.[0] ?? assert.fail('no AI notes under the AI section');
   assert.deepEqual([...notes.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => decode(m[1])), PRICING.aiNotes);
   assert.match(text(notes), /Choose your AI: DeepSeek, OpenAI or Anthropic\. A question to Anthropic's model counts as 4\. Free includes the fast models\. Use your own API key or your own endpoint: it is never counted and never limited\. Included AI is under a fair-use cost limit\./);
   assert.doesNotMatch(t, /At launch you choose|one fast model|runs on one/i);
   assert.doesNotMatch(t, /includes a monthly allowance|You get the full AI allowance|not in the web app yet|allowance in the web app/i);
-  assert.match(card(html, 'pro'), /Your own key today\. Coming: 500 AI questions a month for you/);
-  assert.match(text(card(html, 'free')), /Your own key today\. Coming: 75 AI questions in the calendar month you start, then 35 a month\./);
-  assert.match(text(card(html, 'pro')), /500 AI questions a month for you \(Free: 75 in the month you start, then 35\)/);
+  assert.match(card(html, 'pro'), /Your own key today\. Planned: 500 AI questions a month for you/);
+  assert.match(text(card(html, 'free')), /Your own key today\. Planned: 75 AI questions in the calendar month you start, then 35 a month\./);
+  assert.match(text(card(html, 'pro')), /invited people use their free allowance or own key/);
   assert.doesNotMatch(t, /first month/, 'Free\'s 75 is for the calendar month a person starts, not "the first month"');
   assert.doesNotMatch(t, /50 AI questions/, 'the withdrawn Free number is nowhere on the page');
-  for (const [id, n] of [['team', '3,000'], ['business', '6,000'], ['company', '12,000']]) assert.match(text(card(html, id)), new RegExp(`Coming: ${n} AI questions a month, shared by the team\\.`), id);
+  assert.match(text(card(html, 'business')), /Included Business AI terms to be confirmed/);
+  assert.doesNotMatch(t, /Business 6,000|Company 12,000|Team 3,000/);
   assert.doesNotMatch(t, /allowance for each contributor|each contributor with their own projects and the full AI allowance|is not set yet|per contributor/i);
   assert.match(html, /<h2>AI<\/h2>/, 'the section is titled AI, not "AI included", above a body that says it is not built');
   assert.doesNotMatch(t, /AI included/);
@@ -394,32 +415,66 @@ test('/pricing: the AI section gives the numbers, says the allowance is not buil
   assert.doesNotMatch(t, MODEL_NAMES, 'no model is named');
 });
 
-test('/pricing: owner-only private, public editing and Pro protected access are distinct and marked coming', opts, () => {
-  for (const id of IDS) {
-    const heading = id === 'free' || id === 'pro' ? 'Projects' : 'People';
-    assert.match(card(page(), id), new RegExp(`<div class="plan-people"><dt>${heading}</dt>`), `${id} labels its project or people row correctly`);
+test('/pricing: Projects and Users rows distinguish Pro shared access from Business usage', opts, () => {
+  assert.match(card(page(), 'free'), /<div class="plan-projects"><dt>Projects<\/dt>/);
+  for (const id of PAID) {
+    assert.match(card(page(), id), /<div class="plan-projects"><dt>Projects<\/dt>/);
+    assert.match(card(page(), id), /<div class="plan-users"><dt>Users<\/dt>/);
   }
+  assert.match(card(page(), 'business'), /<dd>Unlimited projects\.<\/dd>/);
+  assert.match(text(card(page(), 'business')), /Save 20% on extra active-user capacity: €16 per user\/month , paid annually in advance/);
+  assert.match(text(card(page(), 'business')), /Add-ons SSO: \+€99\/month\. Works for all Sneat products\./);
+  assert.match(card(page(), 'business'), /<p>SSO: <strong>\+€99\/month\.<\/strong><\/p>\s*<p>Works for all Sneat products\.<\/p>/);
+  assert.doesNotMatch(text(page()), /€192|€1,920/);
+  assert.doesNotMatch(main(page()), /plan-works|plan-coming|shared-works|Works today|<span class="chip chip-soon">Coming/);
   const t = text(page());
-  assert.match(t, /Who counts These are the project-access rules\. Sharing, public-project editing, team users and administration are still coming: see Coming in each plan\./);
-  assert.match(t, /Owner All plans Can have unlimited private projects that only they can access/);
-  assert.match(t, /Public-project user All plans When public-project editing is available, there is no plan cap on editors\. Sneat Space permissions govern cloud project edits; GitHub permissions govern GitHub-hosted projects/);
-  assert.match(t, /Invited user Pro Counts toward the limit of 5 authenticated users per invite-only protected project, including the owner\. Sneat Space permissions govern who may edit and save\. Pro includes 5 such projects/);
-  assert.match(t, /Admin Team and above A contributor who will also manage people and billing/);
-  assert.match(t, /How can people work on projects\? Every plan allows unlimited private projects for the owner and unlimited public projects, with no plan cap on public-project editors\. Pro adds 5 invite-only protected projects with up to 5 authenticated users each, including the owner; every user counts regardless of role\. Sneat Space permissions govern access, editing and saving in cloud projects; GitHub permissions govern GitHub-hosted projects\. Sharing is coming\. Pro's included AI is for the owner alone/);
+  assert.match(t, /Who counts Users describe access; active users describe monthly Business usage/);
+  assert.match(t, /Users Project access People with access under the project’s permissions\. Public projects have no plan cap on users\. Pro allows 5 authenticated users per shared project, including the owner, whether active or not/);
+  assert.match(t, /Active users Business billing Distinct users with qualifying hosted activity in a month\. Access or an invitation alone does not make someone active/);
+  const included = PRICING.businessUsage.includedMau;
+  const allActive = businessUsageCents(included + 3);
+  const prepaid = businessUsageCents(included + 10 + 4, 10);
+  assert.match(t, new RegExp(`${included + 3} users have access\\. If ${included} are active this month, all are included and the extra charge is €0`));
+  assert.match(t, new RegExp(`If all ${included + 3} are active, ${allActive.overageUsers} extra × €20 = ${formatMoney(allActive.monthlyOverageCents)} monthly overage`));
+  assert.match(t, new RegExp(`${included} included \\+ 10 prepaid = ${prepaid.coveredUsers} covered each month\\. At ${included + 14} active users, ${prepaid.overageUsers} extra × €20 = ${formatMoney(prepaid.monthlyOverageCents)} monthly overage`));
+  assert.match(page(), /<figure class="usage-example" data-example="monthly-activity">/);
+  assert.match(page(), /<figure class="usage-example" data-example="prepaid-capacity">/);
+  assert.doesNotMatch(t, /\bcontributors?\b/i);
+  assert.match(t, /How can people work on projects\? Every plan allows unlimited owner-only private projects and unlimited public projects, with no plan cap on public-project editors\. Pro adds 5 invite-only shared projects with up to 5 authenticated users each, including the owner; every user counts regardless of role\. Sneat Space permissions govern access, editing and saving in cloud projects; GitHub permissions govern GitHub-hosted projects\. Pro's included AI is for the owner alone/);
   assert.doesNotMatch(t, /all 5, including you, can edit and save|all can edit and save/i);
   assert.doesNotMatch(t, /viewer/i);
 });
 
-test('/pricing: the guarantee runs from the day of paying and stays open until 30 days after sharing is available; "for life" follows the policy\'s reading of "forever"', opts, () => {
+test('/pricing: responsive paintings accompany the hero and Who counts without replacing text examples', opts, () => {
+  const html = main(page());
+  for (const [name, placement, load] of [
+    ['pricing-shared-knowledge', 'pricing-hero-painting', 'eager'],
+    ['pricing-active-users-harbor', 'who-painting', 'lazy'],
+  ]) {
+    assert.match(html, new RegExp(`class="pricing-painting ${placement}"`));
+    assert.match(html, new RegExp(`${name}-480\\.avif 480w, /illustrations/${name}-960\\.avif 960w`));
+    assert.match(html, new RegExp(`${name}-480\\.webp 480w, /illustrations/${name}-960\\.webp 960w`));
+    assert.match(html, new RegExp(`${name}-480\\.webp" alt="[^"]+" width="480" height="320" loading="${load}"`));
+    assert.ok(existsSync(join(root, 'art', 'illustrations', `${name}.png`)), `${name} has its original painting`);
+    for (const width of [480, 960]) for (const format of ['avif', 'webp']) {
+      const asset = join(root, 'public', 'illustrations', `${name}-${width}.${format}`);
+      assert.ok(existsSync(asset), `${name} ${width} ${format} exists`);
+      assert.ok(statSync(asset).size < 150_000, `${name} ${width} ${format} stays small`);
+    }
+  }
+  assert.match(html, /data-example="monthly-activity"/);
+  assert.match(html, /data-example="prepaid-capacity"/);
+});
+
+test('/pricing: Pro refund copy is bounded and Business component terms remain open; launch price excludes add-ons', opts, () => {
   const t = text(page());
-  assert.match(t, /Yes\. Ask within 30 days of your first payment and we refund what you have paid, on every plan and both billing periods\./);
-  assert.doesNotMatch(t, /within 30 days of paying/);
-  assert.match(t, /while sharing with other people is not available in your plan the guarantee stays open: it ends 30 days after the day sharing is available\. A full refund ends Pro access immediately\./);
-  assert.doesNotMatch(t, /the 30 days start on the day it is/);
-  assert.match(t, /What does “for life” mean\? A percentage off, such as the launch offer’s 30%, applies to the list price of your plan on the day of each charge, for as long as your account stays on Pro, Team, Business or Company\. It follows you when you change plan or billing period\. It ends when the subscription ends \(come back within 90 days and ask us, and it returns\)\./, 'the plans are named from the data; Free is not one of them');
+  assert.match(t, /For Pro, ask within 30 days of your first payment for a refund\. While Pro sharing is unavailable, the guarantee stays open until 30 days after it becomes available\. A full Pro refund ends paid access immediately\./);
+  assert.match(t, /Business base, usage and prepaid-capacity refund terms will be confirmed before Business checkout opens\./);
+  assert.doesNotMatch(t, /on every plan and both billing periods|come back within 90 days/);
+  assert.match(t, /What does “for life” mean\? A percentage off, such as the launch offer’s 30%, applies to the base price of Pro or Business on the day of each charge while your qualifying paid plan continues\. Business usage, prepaid active-user capacity and optional Space SSO do not receive this discount\./);
   assert.equal(t.includes(PRICING.invitations.afterYears), PRICING.invitations.open, 'the sentence about the end of an invitation\'s years follows the invitations flag');
   assert.doesNotMatch(t, /plans with a published price/);
-  assert.match(t, /If we rename or replace a plan, your percentage moves to the plan that replaces it\. If we ever withdraw the hosted product, we give notice, and the percentage ends with the product\./);
+  assert.match(t, /If we rename or replace a plan, your percentage moves to its replacement\. If we withdraw the hosted product, we give notice, and the percentage ends with the product\./);
   assert.doesNotMatch(t, /cannot outlive a plan/);
   assert.match(t, /If a list price changes, we tell you before your next renewal/);
   assert.match(t, /If the list price rises, the same percentage comes off the new price\./);
@@ -438,22 +493,22 @@ test('/pricing: VAT is one sentence behind one flag: "Prices include VAT." when 
 
 test('/pricing: nothing is offered as available that is on honour or after launch: a change of plan is made by us, invitations and the guarantee refund are asked for', opts, () => {
   const t = text(page());
-  assert.match(t, /Can I change plan\? Yes\. At launch we make a change of plan for you: you ask, and say which plan and period you want\. A move to a higher plan takes effect at once, charged for the days that remain\. The exception is a move between Pro and Team, Business or Company: you subscribe to the new plan, and we end the old one \(a Pro at once, with the days you have not used refunded; a team plan at the end of the period you have paid for\)\. A move to a lower plan, or from yearly to monthly, takes effect at the end of the period you have paid for\. Changing it yourself in the product is coming\./);
+  assert.match(t, /Can I change plan\? For now, ask us to change your plan or billing period\. The Business purchase and usage-billing journey is not available yet\./);
   assert.doesNotMatch(t, /Switching from monthly to yearly takes effect at once/);
-  if (PRICING.founding.open) assert.match(t, /Your launch-offer percentage follows you to any plan it covers and to either period\./);
+  if (PRICING.founding.open) assert.match(t, /A qualifying launch percentage follows a covered base price, never Business usage, prepaid capacity or optional SSO\./);
   else assert.doesNotMatch(t, /launch-offer percentage/);
 });
 
-test('/pricing: invitations are behind one flag: a single sentence that they are coming (no date, nothing for ever) while it is off; the sentences of the system, and that discounts do not add up, when it is on (the on states are in pricing-states.test.mjs)', opts, () => {
+test('/pricing: invitations are behind one flag and have no disabled stub', opts, () => {
   const html = page();
   const t = text(html);
   const inv = PRICING.invitations;
-  const section = html.match(/<h2>Invitations<\/h2>[\s\S]*?<\/section>/)?.[0] ?? assert.fail('no Invitations section');
+  const section = html.match(/<h2>Invitations<\/h2>[\s\S]*?<\/section>/)?.[0];
   if (inv.open) {
+    assert.ok(section);
     assert.match(text(section), new RegExp(`${inv.ask.replace(/[?.]/g, '\\$&')} ${(inv.firstFilledAt ? inv.giveAfterFirstFill : inv.give).replace(/[?.;]/g, '\\$&')} ${inv.credit.replace(/[?.]/g, '\\$&')} ${inv.noAdd.replace(/[?.]/g, '\\$&')}`));
-    assert.doesNotMatch(t, /Invitations are coming/);
   } else {
-    assert.equal(text(section).trim(), `Invitations ${inv.coming}`);
+    assert.equal(section, undefined);
     for (const sentence of [inv.ask, inv.give, inv.giveAfterFirstFill, inv.credit, inv.noAdd, inv.afterYears]) assert.ok(!t.includes(sentence), `off: "${sentence}" is not on the page`);
     assert.doesNotMatch(t, /Came with an invitation/);
   }
@@ -461,10 +516,10 @@ test('/pricing: invitations are behind one flag: a single sentence that they are
   assert.doesNotMatch(t, /\binvit\w*\b[^.]*\b(?:on \d{1,2} \w+|in (?:October|November|December|20\d\d)|by \d{1,2} \w+)/i, 'no date for invitations');
 });
 
-test('/pricing: early-access banner is absent and public editing remains marked as coming', opts, () => {
+test('/pricing: early-access banner is absent and no coming copy is rendered', opts, () => {
   const t = text(page());
   assert.doesNotMatch(page(), /data-early-access/);
-  assert.match(t, /Public-project editing by unlimited authorized users is coming/);
+  assert.doesNotMatch(t, /\bcoming\b/i);
 });
 
 test('/pricing: the rule about limits keeps what a paying customer bought and does not forbid changing a free allowance', opts, () => {
@@ -474,36 +529,33 @@ test('/pricing: the rule about limits keeps what a paying customer bought and do
   assert.doesNotMatch(t, /If we ever add a limit, it applies to new customers only|we will publish it before it applies to anyone|is not set yet/);
 });
 
-test('/pricing: "What is free" promises only what is free and the licence sentence is not in it', opts, () => {
+test('/pricing: licence statements remain below the plan cards', opts, () => {
   const html = page();
-  const section = html.match(/<h2>What is free<\/h2>[\s\S]*?<\/section>/)?.[0] ?? assert.fail('no "What is free" section');
-  assert.match(text(section), /The CLI is free and open source, and it stays that way/);
-  assert.match(text(section), /unlimited private projects for you and unlimited public projects/);
-  assert.doesNotMatch(text(section), /source-available/);
-  assert.doesNotMatch(text(html), /What stays free/);
-  assert.match(text(html), /The web UI is source-available\. Its licence will be announced\./);
+  const section = html.match(/<h2>Limits and licence<\/h2>[\s\S]*?<\/section>/)?.[0] ?? assert.fail('no licence section');
+  assert.match(text(section), /The CLI, terminal app and skills are free and open source under Apache 2\.0, including commercial use/);
+  assert.match(text(section), /The web UI is source-available\. Its licence will be announced\./);
+  assert.doesNotMatch(text(html), /Works today|Included in every plan/);
 });
 
-test('/pricing: users are unlimited on team plans, while AI has no unlimited promise and old claims are gone', opts, () => {
+test('/pricing: Business invitations are not seats, while AI has no unlimited promise and old tiers are gone', opts, () => {
   const t = text(page());
-  for (const [id, count] of [['team', 7], ['business', 20], ['company', 50]]) {
-    assert.match(text(card(page(), id)), new RegExp(`Unlimited users · Up to ${count} contributors\\.`));
-  }
+  assert.match(text(card(page(), 'business')), /7 monthly active users included · Invite without a seat cap/);
+  assert.doesNotMatch(main(page()), /data-plan="team"|data-plan="company"|Up to \d+ contributors/);
   assert.doesNotMatch(text(page().match(/<h2>AI<\/h2>[\s\S]*?<\/section>/)?.[0] ?? assert.fail('no AI section')), /unlimited/i);
   assert.doesNotMatch(t, /No paid tier|rug-pull|free for personal use/i);
-  assert.match(t, /CLI is free and open source/);
+  assert.match(t, /CLI, terminal app and skills are free and open source/);
   assert.match(t, /bring your own key|your own key/i);
   assert.doesNotMatch(t, /forever|10% to 50%/i, 'the old invitations range is gone');
 });
 
-test('/pricing: each paid card has a unique native billing radio group defaulting monthly; Free has none', opts, () => {
+test('/pricing: Pro and Business have unique native billing groups; Free and Enterprise have none', opts, () => {
   const html = page();
-  for (const id of [...PAID, 'enterprise']) {
+  for (const id of PAID) {
     const c = card(html, id);
     assert.match(c, new RegExp(`<fieldset class="switch-group">\\s*<legend class="sr-only">Billing period for ${planById(id).name}<\\/legend>\\s*<input[^>]*type="radio"[^>]*name="billing-${id}"[^>]*id="billing-${id}-monthly"[^>]*data-billing="monthly"[^>]*checked[^>]*>\\s*<input[^>]*type="radio"[^>]*name="billing-${id}"[^>]*id="billing-${id}-yearly"[^>]*data-billing="yearly"`));
   }
   assert.doesNotMatch(card(html, 'free'), /class="switch-group"|data-months-free/);
-  assert.doesNotMatch(card(html, 'enterprise'), /data-months-free/);
+  assert.doesNotMatch(card(html, 'enterprise'), /class="switch-group"|data-months-free/);
   assert.match(html, /<title>Pricing — DataTug<\/title>/);
   const description = decode(html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? '');
   assert.equal(description, pricingDescription());

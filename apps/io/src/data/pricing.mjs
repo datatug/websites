@@ -4,7 +4,7 @@
  * the arithmetic in src/lib/pricing.mjs; change a price, the launch offer, the invitations flag or a subscribe address here and nowhere else.
  *
  * The policy behind it is DataTug's pricing policy in the private strategy repository (datatug/backstage). The public
- * draft wording was accepted by the founder on 2026-10-05 for independent review and landing (this site deploys on every push to main).
+ * initial draft wording was accepted by the founder on 2026-10-05; the four-plan strategy was supplied on 2026-10-06.
  *
  * No key, secret or account id belongs in this file. A plan is bought after signing in, through a payment form bound to the
  * buyer's account (the Subscribe page, a later task), so there is no payment link anywhere: the file holds one "subscribe
@@ -18,26 +18,27 @@
  *   name: string,
  *   monthly: number | null,
  *   forWho: string,
- *   people: string,
+ *   people?: string,
+ *   projects?: string,
+ *   users?: string,
  *   ai: string,
  *   aiQuestions: number | null,
  *   aiQuestionsFirstMonth?: number,
- *   works: string[],
- *   coming: string[],
  * }} Plan
  * @typedef {{ open: boolean, percentOff: number, places: number, planIds: string[] }} Founding
- * @typedef {{ open: boolean, firstFilledAt: string | null, coming: string, ask: string, give: string, giveAfterFirstFill: string, credit: string, noAdd: string, afterYears: string }} Invitations
+ * @typedef {{ open: boolean, firstFilledAt: string | null, ask: string, give: string, giveAfterFirstFill: string, credit: string, noAdd: string, afterYears: string }} Invitations
  * @typedef {{ proProtectedProjects: number, proProtectedUsers: number }} Limits
  * @typedef {{
  *   currency: string,
  *   yearlyMonthsBilled: number,
  *   guaranteeDays: number,
- *   returnDays: number,
  *   limits: Limits,
  *   vatIncluded: boolean,
  *   founding: Founding,
  *   invitations: Invitations,
  *   plans: Plan[],
+ *   businessUsage: { includedMau: number, additionalMonthly: number, additionalAnnualPrepaid: number },
+ *   spaceAddOns: { ssoMonthly: number },
  *   aiNotes: string[],
  *   siteOrigin: string,
  *   subscribeHosts: string[],
@@ -50,11 +51,11 @@
 /** Private projects are owner-only on every plan; Pro adds five invite-only protected projects with five users each, owner included. */
 const PRO_PROTECTED_PROJECTS = 5;
 const PRO_PROTECTED_USERS = 5;
+const SPACE_ADD_ONS = { ssoMonthly: 99 };
+const BUSINESS_USAGE = { includedMau: 7, additionalMonthly: 20, additionalAnnualPrepaid: 192 };
 
 /**
- * AI questions a month, PROPOSED (the lead's numbers: half of the founder's ceiling of 50% of what a customer pays, taken
- * against the least any customer pays). Pro's is for the owner alone; Team, Business and Company share theirs between the
- * whole team, so no sentence promises one per contributor. Nothing is built: every one of them is only ever "coming".
+ * Proposed AI questions a month for Free and Pro. Business's included AI terms are still to be set.
  *
  * Free has two numbers (the founder's answer 43: up to EUR 0.20 for a Free person in their first month and EUR 0.10 a month
  * after it, "configurable"; at about EUR 0.0027 a question that is 75 and 35, the lead's reading, PROPOSED): `free` is a month
@@ -64,32 +65,14 @@ const PRO_PROTECTED_USERS = 5;
  * may change, with notice. The numbers live on the server too and can be changed there without a deploy (answers 42 and 43), so
  * a change of either must be preceded by a merge of this page.
  */
-const AI_QUESTIONS = { free: 35, freeFirstMonth: 75, pro: 500, team: 3000, business: 6000, company: 12000 };
+const AI_QUESTIONS = { free: 35, freeFirstMonth: 75, pro: 500 };
 /** Free's allowance in one phrase, "75 AI questions in the calendar month you start, then 35 a month": the page and the plan lines derive it from the two numbers. */
 const freeAllowance = () => `${thousands(AI_QUESTIONS.freeFirstMonth)} AI questions in the calendar month you start, then ${thousands(AI_QUESTIONS.free)} a month`;
 /** 3000 becomes "3,000". @param {number} n */
 const thousands = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
-/** What works in every plan today, and what Free and the paid plans share: it is stated once and repeated per plan. */
-const WORKS_EVERYWHERE = [
-  'The CLI, the terminal app and the skills: free and open source',
-  'The hosted web app at datatug.app',
-  'AI with your own key, in the CLI and in the web app',
-];
-
 /** The AI line of every plan says the same two things in the same order: what works today (your own key) and what is coming (the allowance). No allowance is built anywhere: a paid plan gets no more AI than Free today. */
 const OWN_KEY_TODAY = 'Your own key today.';
-
-/** The allowance of a team plan, one for the whole team: it is shared, never one per contributor. @param {keyof typeof AI_QUESTIONS} id */
-const teamAllowance = (id) => `${thousands(AI_QUESTIONS[id])} AI questions a month, shared by the team`;
-
-/** What the team plans are waiting for: nothing about people in a team exists in the web app yet. @param {keyof typeof AI_QUESTIONS} id */
-const comingTeam = (id) => [
-  'Contributors and other users as separate kinds of person',
-  'Each contributor with their own projects',
-  teamAllowance(id),
-  'Shared administration of people and billing',
-];
 
 /** @type {Pricing} */
 export const PRICING = {
@@ -99,11 +82,15 @@ export const PRICING = {
   // "2 months free" on the page are derived from it.
   yearlyMonthsBilled: 10,
 
-  // The money-back guarantee asks within this many days of paying; while sharing is not available in a customer's plan the
-  // guarantee stays open until this many days after it is. A customer who stops and comes back within `returnDays` days
-  // has their percentage back.
+  // Business charges for actual monthly active users, not invitations or seats. Only the base gets the yearly
+  // two-month saving and launch discount; prepaid additional capacity is a separate annual commitment.
+  businessUsage: BUSINESS_USAGE,
+  // Optional Space-scoped SSO is approved, but its signup/settings activation is not available on this site.
+  spaceAddOns: SPACE_ADD_ONS,
+
+  // The existing Pro guarantee asks within this many days of paying; while Pro sharing is not available the
+  // guarantee stays open until this many days after it is. Business component refund terms are not yet approved.
   guaranteeDays: 30,
-  returnDays: 90,
 
   // Pro's protected-project limits; owner-only private and public project counts are unlimited on every plan.
   limits: { proProtectedProjects: PRO_PROTECTED_PROJECTS, proProtectedUsers: PRO_PROTECTED_USERS },
@@ -125,11 +112,11 @@ export const PRICING = {
     open: true,
     percentOff: 30,
     places: 30,
-    planIds: ['pro', 'team', 'business', 'company'],
+    planIds: ['pro', 'business'],
   },
 
   // Invitations, behind ONE flag. OFF in this pull request: the server side (the ledger, the discount at checkout) is not merged
-  // yet, so the page says only that invitations are coming, with no date. Turn `open` on the day the programme is live, and
+  // yet, so the invitation section is absent. Turn `open` on the day the programme is live, and
   // nothing else. The system (the founder's answers 44 to 53): every paying customer holds 1 invitation at 50% off for 1 year,
   // 2 at 40% off for 2 years and 3 at 30% off for 3 years; the 50% and 40% ones are open from the first day and the 30% ones open
   // permanently when the active paid-buyer count first reaches 30. The giver is credited two, one or half of the invited customer's monthly payment
@@ -139,7 +126,6 @@ export const PRICING = {
     open: false,
     // Preview value only until the server's sticky firstFilledAt is wired; closing/reopening the offer does not reset it.
     firstFilledAt: null,
-    coming: 'Invitations are coming: customers will be able to invite people to DataTug and give them a discount for a few years.',
     ask: 'Know a DataTug customer? Ask them for an invitation: 50% off for a year, 40% off for two years or 30% off for three.',
     give: 'Every paying customer has invitations to give: one at 50% for a year and two at 40% for two years from the first day. Three at 30% for three years open once DataTug reaches 30 active paying customers.',
     giveAfterFirstFill: 'Every paying customer has invitations to give: one at 50% for a year, two at 40% for two years and three at 30% for three years.',
@@ -153,72 +139,40 @@ export const PRICING = {
       id: 'free',
       name: 'Free',
       monthly: 0,
-      forWho: 'Trying DataTug, personal work and public projects.',
+      forWho: 'Explore, evaluate and use DataTug personally.',
       people: 'Unlimited private and public projects.',
       aiQuestions: AI_QUESTIONS.free,
       aiQuestionsFirstMonth: AI_QUESTIONS.freeFirstMonth,
-      ai: `${OWN_KEY_TODAY} Coming: ${freeAllowance()}.`,
-      works: WORKS_EVERYWHERE,
-      coming: ['Public projects with no plan cap on editors; edit rights follow project permissions', freeAllowance()],
+      ai: `${OWN_KEY_TODAY} Planned: ${freeAllowance()}.`,
     },
     {
       id: 'pro',
       name: 'Pro',
       monthly: 19,
-      forWho: 'An individual professional, or a consultant who works with clients.',
-      people: `Unlimited private and public projects · ${PRO_PROTECTED_PROJECTS} protected projects · Up to ${PRO_PROTECTED_USERS} users per protected project.`,
+      forWho: 'Individual professional use and client work.',
+      projects: `Unlimited private and public projects · ${PRO_PROTECTED_PROJECTS} shared projects.`,
+      users: `Up to ${PRO_PROTECTED_USERS} authenticated users per shared project, including the owner; editing follows project permissions.`,
       aiQuestions: AI_QUESTIONS.pro,
-      ai: `${OWN_KEY_TODAY} Coming: ${thousands(AI_QUESTIONS.pro)} AI questions a month for you; the people you invite use the free allowance or their own key.`,
-      works: WORKS_EVERYWHERE,
-      coming: [
-        `Invite up to ${PRO_PROTECTED_USERS - 1} others into each of ${PRO_PROTECTED_PROJECTS} protected projects; editing follows project permissions`,
-        `${thousands(AI_QUESTIONS.pro)} AI questions a month for you (Free: ${thousands(AI_QUESTIONS.freeFirstMonth)} in the month you start, then ${thousands(AI_QUESTIONS.free)})`,
-      ],
-    },
-    {
-      id: 'team',
-      name: 'Team',
-      monthly: 99,
-      forWho: 'A small team.',
-      people: 'Unlimited users · Up to 7 contributors.',
-      aiQuestions: AI_QUESTIONS.team,
-      ai: `${OWN_KEY_TODAY} Coming: ${teamAllowance('team')}.`,
-      works: WORKS_EVERYWHERE,
-      coming: comingTeam('team'),
+      ai: `${OWN_KEY_TODAY} Planned: ${thousands(AI_QUESTIONS.pro)} AI questions a month for you; invited people use their free allowance or own key.`,
     },
     {
       id: 'business',
       name: 'Business',
-      monthly: 199,
-      forWho: 'A department or a growing organisation.',
-      people: 'Unlimited users · Up to 20 contributors.',
-      aiQuestions: AI_QUESTIONS.business,
-      ai: `${OWN_KEY_TODAY} Coming: ${teamAllowance('business')}.`,
-      works: WORKS_EVERYWHERE,
-      coming: comingTeam('business'),
-    },
-    {
-      id: 'company',
-      name: 'Company',
-      monthly: 399,
-      forWho: 'An established organisation.',
-      people: 'Unlimited users · Up to 50 contributors.',
-      aiQuestions: AI_QUESTIONS.company,
-      ai: `${OWN_KEY_TODAY} Coming: ${teamAllowance('company')}.`,
-      works: WORKS_EVERYWHERE,
-      coming: comingTeam('company'),
+      monthly: 99,
+      forWho: 'Invite your team; pay for people who actively use DataTug.',
+      projects: 'Unlimited projects.',
+      users: `${BUSINESS_USAGE.includedMau} monthly active users included · Invite without a seat cap.`,
+      aiQuestions: null,
+      ai: `${OWN_KEY_TODAY} Included Business AI terms to be confirmed.`,
     },
     {
       id: 'enterprise',
       name: 'Enterprise',
       monthly: null,
-      forWho: 'Governance, security, deployment and support.',
+      forWho: 'Custom commercial, deployment, governance or support needs.',
       people: 'Custom.',
       aiQuestions: null,
-      ai: `${OWN_KEY_TODAY} Coming: custom, with controls.`,
-      works: WORKS_EVERYWHERE,
-      // Ends here until `enterpriseContact` is set: the page then adds "Tell us what your organisation needs ...".
-      coming: ['None of the Enterprise features is built yet.'],
+      ai: `${OWN_KEY_TODAY} Custom AI terms by agreement.`,
     },
   ],
 
@@ -244,13 +198,13 @@ export const PRICING = {
   subscribeHosts: ['datatug.io', 'datatug.app'],
 
   // The subscribe address of each paid plan and period: where the Subscribe button leads. A plan is bought after signing in,
-  // through a payment form bound to the buyer's account (the Subscribe page, PRICE-03, is not built here), so these are
-  // addresses of that page, not payment links. While one is empty the page shows "Available at launch" and the button does nothing.
+  // through a payment form bound to the buyer's account, so these are addresses of that page, not payment links.
+  // An address alone cannot enable a live checkout: the Pro rail also requires its explicit deployment arm, and Business
+  // purchase remains unavailable.
   //
-  // SETTING AN ADDRESS HERE MAKES A BUTTON LIVE, AND A LIVE BUTTON LEADS TO TAKING MONEY. Before the first address is set,
-  // all of these are true:
+  // BEFORE A PURCHASE ACTION CAN OPEN, its displayed currency must match a reviewed server-frozen quote. Also prove:
   //   1. the Subscribe page exists and has been walked end to end in the payment provider's test mode;
-  //   2. the terms page is published (it promises "for life", a guarantee and automatic renewal; today it is a placeholder);
+  //   2. the terms page is published, including the applicable base/usage/refund terms and automatic renewal;
   //   3. the founder has confirmed that published prices include VAT, so `vatIncluded` above is true, and the Irish VAT
   //      registration is added at the payment provider (a wrong choice costs a migration to new prices);
   //   4. `supportContact` below is set, so a customer can ask for a refund or a plan change, and so is `enterpriseContact`;
@@ -261,13 +215,11 @@ export const PRICING = {
   //      non-launch buyers, and count a buyer with multiple subscriptions only once. An old "n of 30" launch-grant
   //      ordinal cannot be treated as a live capacity count after the offer reopens.
   //      so the first paying customers do not arrive unannounced;
-  //   6. the founder's accepted draft wording and the "Works today" / "Coming" lists are still true.
-  // Then delete the tripwire test "no subscribe address is set in the repository" in test/pricing.test.mjs.
+  //   6. the founder's accepted draft wording and the page's capability descriptions are still true.
+  // Review the tripwire test "no subscribe address is set in the repository" only as part of that rollout.
   subscribeAddresses: {
     pro: { monthly: '', yearly: '' },
-    team: { monthly: '', yearly: '' },
     business: { monthly: '', yearly: '' },
-    company: { monthly: '', yearly: '' },
   },
 
   // Where Enterprise enquiries go: an https address or a mailto: address. Empty until the founder names one.

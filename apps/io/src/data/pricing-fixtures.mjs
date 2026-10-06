@@ -26,7 +26,7 @@ const OPEN_NO_INVITATIONS = { ...PRICING, founding: { ...PRICING.founding, open:
 
 /** @type {Record<string, Pricing>} */
 export const PRICING_STATES = {
-  // addresses set, launch offer open (pinned, so the one-line change that closes the real offer fails nothing here), invitations off: every paid button is a link to the Subscribe page
+  // Staged EUR Pro addresses demonstrate the existing validated route; Business purchase remains unavailable.
   linked: { ...OPEN_NO_INVITATIONS, subscribeAddresses, ...contacts },
   // addresses set, launch offer closed: no launch block and no launch price
   closed: { ...PRICING, subscribeAddresses, founding: { ...PRICING.founding, open: false }, ...contacts },

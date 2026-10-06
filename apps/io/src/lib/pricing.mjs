@@ -36,12 +36,32 @@ export function foundingCents(plan, period, pricing = PRICING) {
   return list === null ? null : Math.round((list * (100 - founding.percentOff)) / 100);
 }
 
-/** "€19", "€9.50", "€1,990": whole euros without cents, otherwise two decimals. @param {number} cents @param {string} [currency] */
-export function formatEuro(cents, currency = PRICING.currency) {
-  const euros = Math.floor(cents / 100);
+/** "€19", "€9.50", "€1,990": whole units without cents, otherwise two decimals. @param {number} cents @param {string} [currency] */
+export function formatMoney(cents, currency = PRICING.currency) {
+  const units = Math.floor(cents / 100);
   const rest = cents % 100;
-  const whole = String(euros).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const whole = String(units).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   return `${currency}${whole}${rest ? `.${String(rest).padStart(2, '0')}` : ''}`;
+}
+
+/** Illustrative Business charges, with annual prepaid capacity kept separate from monthly overage.
+ * @param {number} activeUsers @param {number} [prepaidUsers] @param {Pricing} [pricing]
+ */
+export function businessUsageCents(activeUsers, prepaidUsers = 0, pricing = PRICING) {
+  if (!Number.isSafeInteger(activeUsers) || activeUsers < 0 || !Number.isSafeInteger(prepaidUsers) || prepaidUsers < 0) throw new RangeError('invalid active or prepaid users');
+  const { includedMau, additionalMonthly, additionalAnnualPrepaid } = pricing.businessUsage;
+  if (![includedMau, additionalMonthly, additionalAnnualPrepaid].every((n) => Number.isSafeInteger(n) && n >= 0)) throw new RangeError('invalid Business usage configuration');
+  const coveredUsers = includedMau + prepaidUsers;
+  const overageUsers = Math.max(0, activeUsers - coveredUsers);
+  const monthlyOverageCents = overageUsers * additionalMonthly * 100;
+  const annualPrepaidCents = prepaidUsers * additionalAnnualPrepaid * 100;
+  if (![coveredUsers, overageUsers, monthlyOverageCents, annualPrepaidCents].every(Number.isSafeInteger)) throw new RangeError('Business usage calculation overflow');
+  return {
+    coveredUsers,
+    overageUsers,
+    monthlyOverageCents,
+    annualPrepaidCents,
+  };
 }
 
 /**
@@ -72,7 +92,7 @@ export function monthsFree(pricing = PRICING) {
   return 12 - pricing.yearlyMonthsBilled;
 }
 
-/** "Pro, Team, Business and Company" (or "... or Company" with word "or"). @param {string[]} names @param {'and' | 'or'} [word] */
+/** Join the names of the currently priced paid plans. @param {string[]} names @param {'and' | 'or'} [word] */
 export function joinNames(names, word = 'and') {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} ${word} ${names[names.length - 1]}` : (names[0] ?? '');
 }
@@ -85,8 +105,8 @@ export function paidPlans(pricing = PRICING) {
 /** The description of the page for search, built from the data so a changed plan, percentage or period shows in it. @param {Pricing} [pricing] */
 export function pricingDescription(pricing = PRICING) {
   const names = joinNames(paidPlans(pricing).map((p) => p.name));
-  const offer = pricing.founding.open ? `, and Launch price at ${pricing.founding.percentOff}% off for life when eligible at checkout` : '';
-  return `DataTug pricing: the CLI is free and open source. ${names} plans, ${monthsFree(pricing)} months free on yearly billing${offer}.`;
+  const offer = pricing.founding.open ? `; ${pricing.founding.percentOff}% off eligible base subscriptions at checkout` : '';
+  return `DataTug pricing: free, open-source CLI; ${names} base plans, ${monthsFree(pricing)} months free yearly. Business usage extra${offer}.`;
 }
 
 /** An https address (no login) or a mailto: address with someone in it, for a person to write to (Enterprise enquiries, refunds, plan changes), or null while none is set. @param {string} link */
