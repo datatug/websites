@@ -213,7 +213,7 @@ test('pricing, active-user help shares the keyboard and pointer behavior and bot
   await expect(help).toBeVisible();
   await trigger.focus();
   await expect(help).toBeVisible();
-  await expect(help).toHaveText('A distinct user who runs a query during the month, including a query executed locally in a shared cloud project. Browsing projects, queries, dashboards or account content does not count. Each active user counts once per month.');
+  await expect(help).toHaveText('An active user edits or executes a data query, including local execution in a shared cloud project. Loading table or dashboard data counts when it executes a query. Viewing metadata such as table/query lists, schemas and dashboard definitions is free. Each user counts once per Business billing month.');
   await trigger.click();
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Escape');

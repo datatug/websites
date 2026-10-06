@@ -430,8 +430,12 @@ test('/pricing: Projects and Users rows distinguish Pro shared access from Busin
   const t = text(page());
   assert.match(t, /Who counts Users describe access; active users describe monthly Business usage/);
   assert.match(t, /Users Project access People with access under the project’s permissions\. Public projects have no plan cap on users\. Pro allows 5 authenticated users per shared project, including the owner, whether active or not/);
-  assert.match(t, /Active users Business billing Distinct users who run a query during the month, including queries executed locally in a shared cloud project\./);
-  assert.match(t, /Browsing projects, queries, dashboards or account content does not count\./);
+  assert.match(t, /Active users Business billing Distinct users who edit or execute data queries, including local execution in a shared cloud project\./);
+  assert.match(t, /Actual query edits count before execution; opening or focusing the editor alone does not\./);
+  assert.match(t, /Loading table or dashboard data counts when it executes a query\./);
+  assert.match(t, /Viewing metadata such as table\/query lists, schemas and dashboard definitions is free\./);
+  assert.match(t, /Each user counts once per Business billing month\./);
+  assert.doesNotMatch(t, /Browsing projects, queries, dashboards or account content does not count/);
   assert.doesNotMatch(t, /exact qualifying activity.*still being completed/);
   const included = PRICING.businessUsage.includedMau;
   const allActive = businessUsageCents(included + 3);

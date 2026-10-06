@@ -38,7 +38,7 @@ const limitsRule = 'The limits on this page are the limits you subscribe under; 
 
 const who = [
   { term: 'Users', on: 'Project access', text: `People with access under the project’s permissions. Public projects have no plan cap on users. Pro allows ${limits.proProtectedUsers} authenticated users per shared project, including the owner, whether active or not. Sneat Space permissions govern cloud projects; GitHub permissions govern GitHub-hosted projects.` },
-  { term: 'Active users', on: 'Business billing', text: 'Distinct users who run a query during the month, including queries executed locally in a shared cloud project. Browsing projects, queries, dashboards or account content does not count. Each user counts once per month; access or an invitation alone does not make someone active.' },
+  { term: 'Active users', on: 'Business billing', text: 'Distinct users who edit or execute data queries, including local execution in a shared cloud project. Actual query edits count before execution; opening or focusing the editor alone does not. Loading table or dashboard data counts when it executes a query. Viewing metadata such as table/query lists, schemas and dashboard definitions is free. Each user counts once per Business billing month.' },
 ];
 const inactiveExample = 3;
 const prepaidExample = 10;
@@ -156,7 +156,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
             {plan.id === 'pro' || plan.id === 'business' ? <>
               <div class="plan-projects"><dt>Projects</dt><dd>{plan.projects}</dd></div>
               <div class="plan-users"><dt>Users</dt><dd>{plan.users}{plan.id === 'business' && <>
-                <span class="active-user-line"><strong>+{formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)}/month</strong> per additional <span class="pricing-info" data-pricing-info><button type="button" class="pricing-info-trigger" aria-describedby="active-user-help" aria-controls="active-user-help" aria-expanded="false">active user</button><span class="pricing-tooltip" role="tooltip" id="active-user-help">A distinct user who runs a query during the month, including a query executed locally in a shared cloud project. Browsing projects, queries, dashboards or account content does not count. Each active user counts once per month.</span></span>.</span>
+                <span class="active-user-line"><strong>+{formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)}/month</strong> per additional <span class="pricing-info" data-pricing-info><button type="button" class="pricing-info-trigger" aria-describedby="active-user-help" aria-controls="active-user-help" aria-expanded="false">active user</button><span class="pricing-tooltip" role="tooltip" id="active-user-help">An active user edits or executes a data query, including local execution in a shared cloud project. Loading table or dashboard data counts when it executes a query. Viewing metadata such as table/query lists, schemas and dashboard definitions is free. Each user counts once per Business billing month.</span></span>.</span>
                 <p>Save {prepaidSavingsPercent}% on extra active-user capacity: <strong>{formatMoney(prepaidMonthlyEquivalent * 100, pricing.currency)} per user/month</strong>, paid annually in advance. Unused monthly capacity does not roll over.</p>
               </>}</dd></div>
             </> : <div class="plan-projects"><dt>{plan.id === 'free' ? 'Projects' : 'Scope'}</dt><dd>{plan.people}</dd></div>}
