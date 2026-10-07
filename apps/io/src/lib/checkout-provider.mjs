@@ -34,7 +34,7 @@ function stageError(phase, error) {
   const code = stripeDiagnosticCode(error);
   // Never pass the provider exception itself, its message, or its stack to the
   // console. This event contains only fixed stages and a closed code allowlist.
-  console.warn('stripe_checkout_stage', { phase, code });
+  console.warn(`stripe_checkout_stage phase=${phase} code=${code}`);
   return new StripeCheckoutStageError(phase, code);
 }
 
