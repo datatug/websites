@@ -51,7 +51,7 @@ export function createStripeCheckoutAdapter(loadStripe) {
 
       let checkout;
       try {
-        checkout = await stripe.initEmbeddedCheckout({ fetchClientSecret: () => Promise.resolve(clientSecret) });
+        checkout = await stripe.createEmbeddedCheckoutPage({ fetchClientSecret: () => Promise.resolve(clientSecret) });
       } catch (error) {
         throw stageError('session_initialize', error);
       }

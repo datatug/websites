@@ -106,10 +106,10 @@ test('Stripe checkout diagnostics expose only a fixed stage and allowlisted code
   const cases = [
     ['loadStripe', async () => createStripeCheckoutAdapter(async () => { throw hostile('api_key_invalid'); })],
     ['session_initialize', async () => createStripeCheckoutAdapter(async () => ({
-      initEmbeddedCheckout: async () => { throw hostile('unlisted_provider_code'); },
+      createEmbeddedCheckoutPage: async () => { throw hostile('unlisted_provider_code'); },
     }))],
     ['element_mount', async () => createStripeCheckoutAdapter(async () => ({
-      initEmbeddedCheckout: async () => ({ mount: async () => { throw hostile('resource_missing'); }, destroy() {} }),
+      createEmbeddedCheckoutPage: async () => ({ mount: async () => { throw hostile('resource_missing'); }, destroy() {} }),
     }))],
   ];
 
@@ -155,7 +155,7 @@ test('Stripe stage failures keep the existing retry message and never render pro
   const originalWarn = console.warn;
   console.warn = (...args) => logs.push(args);
   const provider = createStripeCheckoutAdapter(async () => ({
-    initEmbeddedCheckout: async () => ({
+    createEmbeddedCheckoutPage: async () => ({
       mount: async () => { throw Object.assign(new Error('cs_test_secret should never appear'), { code: 'raw-secret-code' }); },
       destroy() {},
     }),
@@ -175,6 +175,47 @@ test('Stripe stage failures keep the existing retry message and never render pro
     assert.equal(states.at(-1).message, 'The payment form could not load. Retry this same selection.');
     assert.doesNotMatch(JSON.stringify(states), /cs_test_secret|raw-secret-code/);
     assert.deepEqual(logs, [['stripe_checkout_stage phase=element_mount code=unknown']]);
+  } finally {
+    flow.dispose();
+    console.warn = originalWarn;
+  }
+});
+
+test('latest Stripe embedded page retries the same frozen session without the obsolete method', async () => {
+  const auth = fakeAuth();
+  const states = [];
+  const secrets = [];
+  const element = {};
+  let mounts = 0;
+  let destroys = 0;
+  let attempt = 0;
+  const originalWarn = console.warn;
+  console.warn = () => {};
+  // The current SDK exposes only createEmbeddedCheckoutPage. Calling the
+  // removed initEmbeddedCheckout would fail before fetching a client secret.
+  const provider = createStripeCheckoutAdapter(async () => ({
+    createEmbeddedCheckoutPage: async ({ fetchClientSecret }) => {
+      secrets.push(await fetchClientSecret());
+      if (++attempt === 1) throw new Error('fixture initialization failure');
+      return { mount: (target) => { assert.equal(target, element); mounts++; }, destroy: () => { destroys++; } };
+    },
+  }));
+  const flow = createCheckoutFlow({ auth,
+    api: { config: async () => serverConfig, session: async () => quote() },
+    provider, selection: selection('?plan=pro&period=monthly'), mode: 'test',
+    render: (state) => states.push(state),
+  });
+  try {
+    flow.start(); auth.emit({ id: 'buyer' }); await flush();
+    await flow.acknowledge(element);
+    assert.equal(states.at(-1).stage, 'error');
+    await flow.load();
+    await flow.acknowledge(element);
+    assert.equal(states.at(-1).stage, 'payment');
+    assert.deepEqual(secrets, [quote().clientSecret, quote().clientSecret]);
+    assert.equal(mounts, 1);
+    auth.emit(null);
+    assert.equal(destroys, 1);
   } finally {
     flow.dispose();
     console.warn = originalWarn;
