@@ -3,6 +3,7 @@ import test from 'node:test';
 import { checkoutConfig, selection, returnSelection, checkoutChoice, selectedCheckoutConfig, pricingReturnUrl } from '../src/lib/checkout-config.mjs';
 import { CheckoutError, checkoutApi, discountDescription, validQuote } from '../src/lib/checkout-api.mjs';
 import { createCheckoutFlow, createReturnFlow } from '../src/lib/checkout-flow.mjs';
+import { createStripeCheckoutAdapter, StripeCheckoutStageError } from '../src/lib/checkout-provider.mjs';
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 const configured = { PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED: 'true', PUBLIC_DATATUG_API_ORIGIN: 'https://api.example.invalid', PUBLIC_DATATUG_CHECKOUT_MODE: 'test', PUBLIC_DATATUG_FIREBASE_API_KEY: 'public-test-key', PUBLIC_DATATUG_FIREBASE_AUTH_DOMAIN: 'auth.sneat.co', PUBLIC_DATATUG_FIREBASE_PROJECT_ID: 'sneat-eur3-1', PUBLIC_DATATUG_FIREBASE_APP_ID: 'public-app' };
@@ -90,6 +91,81 @@ test('one signed-in buyer sees frozen quote, acknowledgement mounts that exact s
   assert.equal(destroyed, 1);
   assert.equal(states.at(-1).stage, 'sign-in');
   flow.dispose();
+});
+
+test('Stripe checkout diagnostics expose only a fixed stage and allowlisted code', async () => {
+  const logs = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => logs.push(args);
+  const input = { publishableKey: 'pk_test_private_fixture', clientSecret: 'cs_test_secret_private_fixture', element: {} };
+  const hostile = (code) => Object.assign(new Error('secret-bearing provider message'), {
+    code,
+    stack: 'secret-bearing stack', request: { token: 'private-token' },
+    response: { client_secret: 'private-response-secret' }, url: 'https://private.invalid/session',
+  });
+  const cases = [
+    ['loadStripe', async () => createStripeCheckoutAdapter(async () => { throw hostile('api_key_invalid'); })],
+    ['session_initialize', async () => createStripeCheckoutAdapter(async () => ({
+      initEmbeddedCheckout: async () => { throw hostile('unlisted_provider_code'); },
+    }))],
+    ['element_mount', async () => createStripeCheckoutAdapter(async () => ({
+      initEmbeddedCheckout: async () => ({ mount: async () => { throw hostile('resource_missing'); }, destroy() {} }),
+    }))],
+  ];
+
+  try {
+    for (const [phase, makeAdapter] of cases) {
+      const before = logs.length;
+      const adapter = await makeAdapter();
+      await assert.rejects(adapter.mount(input), (error) => {
+        assert.ok(error instanceof StripeCheckoutStageError);
+        assert.equal(error.phase, phase);
+        assert.equal(error.code, phase === 'loadStripe' ? 'api_key_invalid' : phase === 'element_mount' ? 'resource_missing' : 'unknown');
+        assert.equal(error.message, 'Stripe checkout stage failed');
+        return true;
+      });
+      assert.deepEqual(logs.slice(before), [[
+        'stripe_checkout_stage',
+        { phase, code: phase === 'loadStripe' ? 'api_key_invalid' : phase === 'element_mount' ? 'resource_missing' : 'unknown' },
+      ]]);
+    }
+    assert.doesNotMatch(JSON.stringify(logs), /secret-bearing|private-token|client_secret|private\.invalid|pk_test_private|cs_test_secret/);
+  } finally {
+    console.warn = originalWarn;
+  }
+});
+
+test('Stripe stage failures keep the existing retry message and never render provider exception data', async () => {
+  const auth = fakeAuth();
+  const states = [];
+  const logs = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => logs.push(args);
+  const provider = createStripeCheckoutAdapter(async () => ({
+    initEmbeddedCheckout: async () => ({
+      mount: async () => { throw Object.assign(new Error('cs_test_secret should never appear'), { code: 'raw-secret-code' }); },
+      destroy() {},
+    }),
+  }));
+  const flow = createCheckoutFlow({
+    auth,
+    api: { config: async () => serverConfig, session: async () => quote() },
+    provider,
+    selection: selection('?plan=pro&period=monthly'),
+    mode: 'test',
+    render: (state) => states.push(state),
+  });
+  try {
+    flow.start(); auth.emit({ id: 'buyer', email: 'buyer@example.invalid' }); await flush();
+    await flow.acknowledge({});
+    assert.equal(states.at(-1).stage, 'error');
+    assert.equal(states.at(-1).message, 'The payment form could not load. Retry this same selection.');
+    assert.doesNotMatch(JSON.stringify(states), /cs_test_secret|raw-secret-code/);
+    assert.deepEqual(logs, [['stripe_checkout_stage', { phase: 'element_mount', code: 'unknown' }]]);
+  } finally {
+    flow.dispose();
+    console.warn = originalWarn;
+  }
 });
 
 test('stale session response after buyer changes cannot render or mount old buyer quote', async () => {
