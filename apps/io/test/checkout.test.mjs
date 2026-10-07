@@ -124,11 +124,24 @@ test('Stripe checkout diagnostics expose only a fixed stage and allowlisted code
         assert.equal(error.message, 'Stripe checkout stage failed');
         return true;
       });
-      assert.deepEqual(logs.slice(before), [[
-        'stripe_checkout_stage',
-        { phase, code: phase === 'loadStripe' ? 'api_key_invalid' : phase === 'element_mount' ? 'resource_missing' : 'unknown' },
-      ]]);
+      const code = phase === 'loadStripe' ? 'api_key_invalid' : phase === 'element_mount' ? 'resource_missing' : 'unknown';
+      assert.deepEqual(logs.slice(before), [[`stripe_checkout_stage phase=${phase} code=${code}`]]);
     }
+    let getterReads = 0;
+    const accessorError = hostile('unused');
+    Object.defineProperty(accessorError, 'code', { get() {
+      getterReads++;
+      throw new Error('private-token from getter');
+    } });
+    const accessorAdapter = createStripeCheckoutAdapter(async () => { throw accessorError; });
+    await assert.rejects(accessorAdapter.mount(input), (error) => {
+      assert.ok(error instanceof StripeCheckoutStageError);
+      assert.equal(error.phase, 'loadStripe');
+      assert.equal(error.code, 'unknown');
+      return true;
+    });
+    assert.equal(getterReads, 0, 'provider accessors must not execute while producing diagnostics');
+    assert.deepEqual(logs.at(-1), ['stripe_checkout_stage phase=loadStripe code=unknown']);
     assert.doesNotMatch(JSON.stringify(logs), /secret-bearing|private-token|client_secret|private\.invalid|pk_test_private|cs_test_secret/);
   } finally {
     console.warn = originalWarn;
@@ -161,7 +174,7 @@ test('Stripe stage failures keep the existing retry message and never render pro
     assert.equal(states.at(-1).stage, 'error');
     assert.equal(states.at(-1).message, 'The payment form could not load. Retry this same selection.');
     assert.doesNotMatch(JSON.stringify(states), /cs_test_secret|raw-secret-code/);
-    assert.deepEqual(logs, [['stripe_checkout_stage', { phase: 'element_mount', code: 'unknown' }]]);
+    assert.deepEqual(logs, [['stripe_checkout_stage phase=element_mount code=unknown']]);
   } finally {
     flow.dispose();
     console.warn = originalWarn;
