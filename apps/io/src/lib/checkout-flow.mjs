@@ -1,4 +1,5 @@
 import { CheckoutError, discountDescription, validQuote } from './checkout-api.mjs';
+import { StripeCheckoutStageError } from './checkout-provider.mjs';
 
 export function money(cents) {
   return new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(cents / 100);
@@ -62,8 +63,15 @@ export function createCheckoutFlow({ auth, api, provider, selection, mode, rende
       if (!fresh(n)) { candidate.destroy(); return; }
       embedded = candidate;
       render({ stage: 'payment', user, selection, mode });
-    } catch {
-      if (fresh(n)) render({ stage: 'error', user, selection, message: 'The payment form could not load. Retry this same selection.', retryAfter: null });
+    } catch (error) {
+      if (fresh(n)) {
+        const supportReference = mode === 'test'
+          && error instanceof StripeCheckoutStageError
+          && (error.phase === 'session_initialize' || error.phase === 'element_mount')
+          && /^cs_test_[A-Za-z0-9]+$/.test(quote.sessionId)
+          ? quote.sessionId : null;
+        render({ stage: 'error', user, selection, message: 'The payment form could not load. Retry this same selection.', retryAfter: null, supportReference });
+      }
     } finally { if (fresh(n)) busy = false; }
   }
 

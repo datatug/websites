@@ -181,6 +181,65 @@ test('Stripe stage failures keep the existing retry message and never render pro
   }
 });
 
+test('only current TEST initialize or mount failures expose the session support reference', async () => {
+  for (const phase of ['session_initialize', 'element_mount', 'loadStripe']) {
+    const auth = fakeAuth();
+    const states = [];
+    const flow = createCheckoutFlow({
+      auth,
+      api: { config: async () => serverConfig, session: async () => quote() },
+      provider: { mount: async () => { throw new StripeCheckoutStageError(phase, 'unknown'); } },
+      selection: selection('?plan=pro&period=monthly'), mode: 'test', render: (state) => states.push(state),
+    });
+    flow.start(); auth.emit({ id: 'buyer' }); await flush();
+    await flow.acknowledge({});
+    assert.equal(states.at(-1).stage, 'error');
+    assert.equal(states.at(-1).supportReference, phase === 'loadStripe' ? null : 'cs_test_one');
+    assert.doesNotMatch(JSON.stringify(states), /secret_fake/);
+    await flow.load();
+    assert.equal(states.at(-1).stage, 'quote');
+    assert.equal(states.at(-1).supportReference, undefined, 'retry clears the rendered reference');
+    auth.emit(null);
+    assert.equal(states.at(-1).stage, 'sign-in');
+    assert.equal(states.at(-1).supportReference, undefined, 'auth change clears the rendered reference');
+    flow.dispose();
+  }
+
+  const auth = fakeAuth();
+  const states = [];
+  const liveQuote = quote({ sessionId: 'cs_live_one', clientSecret: 'cs_live_one_secret_fake', mode: 'live' });
+  const flow = createCheckoutFlow({
+    auth,
+    api: { config: async () => ({ ...serverConfig, mode: 'live', publishableKey: 'pk_live_fake' }), session: async () => liveQuote },
+    provider: { mount: async () => { throw new StripeCheckoutStageError('element_mount', 'unknown'); } },
+    selection: selection('?plan=pro&period=monthly'), mode: 'live', render: (state) => states.push(state),
+  });
+  flow.start(); auth.emit({ id: 'buyer' }); await flush();
+  await flow.acknowledge({});
+  assert.equal(states.at(-1).stage, 'error');
+  assert.equal(states.at(-1).supportReference, null, 'LIVE session IDs are never exposed');
+  flow.dispose();
+});
+
+test('disposed checkout ignores a delayed TEST mount failure', async () => {
+  const auth = fakeAuth();
+  const states = [];
+  let rejectMount;
+  const mount = new Promise((_, reject) => { rejectMount = reject; });
+  const flow = createCheckoutFlow({
+    auth,
+    api: { config: async () => serverConfig, session: async () => quote() },
+    provider: { mount: async () => mount },
+    selection: selection('?plan=pro&period=monthly'), mode: 'test', render: (state) => states.push(state),
+  });
+  flow.start(); auth.emit({ id: 'buyer' }); await flush();
+  const pending = flow.acknowledge({});
+  flow.dispose();
+  rejectMount(new StripeCheckoutStageError('element_mount', 'unknown'));
+  await pending;
+  assert.equal(states.some((state) => state.supportReference), false);
+});
+
 test('stale session response after buyer changes cannot render or mount old buyer quote', async () => {
   const auth = fakeAuth();
   let release;

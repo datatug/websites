@@ -21,7 +21,7 @@ const config = checkoutConfig(import.meta.env);
       <button class="btn btn-primary" type="button" data-pay disabled>Continue to payment</button>
     </div>
     <div data-payment hidden><h2>Payment</h2><div data-embedded></div></div>
-    <div data-error hidden><p data-error-message></p><button class="btn btn-secondary" type="button" data-retry>Retry this selection</button> <a data-existing href="/pricing/return/" hidden>Check existing purchase</a></div>
+    <div data-error hidden><p data-error-message></p><p class="checkout-test" data-support-reference hidden></p><button class="btn btn-secondary" type="button" data-retry>Retry this selection</button> <a data-existing href="/pricing/return/" hidden>Check existing purchase</a></div>
   </div>
   <p class="checkout-back"><a data-back href="/pricing/">Back to pricing</a></p>
 </section>
@@ -49,6 +49,8 @@ const config = checkoutConfig(import.meta.env);
     else {
       const render = (state: any) => {
         if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+        find('support-reference').textContent = '';
+        show('support-reference', false);
         status.textContent = ({ 'sign-in': 'Sign in to see your Pro quote.', loading: 'Checking your Pro price…', quote: 'Review your price and early-access terms.', mounting: 'Loading the secure payment form…', payment: 'Enter payment details in the secure form.', error: 'Checkout needs your attention.' } as Record<string, string>)[state.stage] ?? '';
         show('account', Boolean(state.user)); show('signout', Boolean(state.user));
         find('account').textContent = state.user ? `Buying as ${state.user.email}` : '';
@@ -73,6 +75,10 @@ const config = checkoutConfig(import.meta.env);
         }
         if (state.stage === 'error') {
           find('error-message').textContent = state.message;
+          if (config.mode === 'test' && /^cs_test_[A-Za-z0-9]+$/.test(state.supportReference ?? '')) {
+            find('support-reference').textContent = `Test checkout reference: ${state.supportReference}`;
+            show('support-reference', true);
+          }
           const retry = find('retry') as HTMLButtonElement;
           const existing = find('existing') as HTMLAnchorElement;
           show('existing', state.code === 'already_subscribed');
@@ -105,7 +111,7 @@ const config = checkoutConfig(import.meta.env);
       find('retry').addEventListener('click', () => { void flow?.load(); });
       find('ack').addEventListener('change', () => { (find('pay') as HTMLButtonElement).disabled = !(find('ack') as HTMLInputElement).checked; });
       find('pay').addEventListener('click', () => { if ((find('ack') as HTMLInputElement).checked) void flow?.acknowledge(find('embedded')); });
-      window.addEventListener('pagehide', () => { if (retryTimer) clearTimeout(retryTimer); flow?.dispose(); }, { once: true });
+      window.addEventListener('pagehide', () => { if (retryTimer) clearTimeout(retryTimer); flow?.dispose(); find('support-reference').textContent = ''; show('support-reference', false); }, { once: true });
     }
   }
 </script>
