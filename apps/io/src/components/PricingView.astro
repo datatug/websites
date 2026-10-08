@@ -6,6 +6,7 @@
 import Section from './Section.astro';
 import { businessUsageCents, contactUrl, foundingCents, formatMoney, joinNames, listCents, monthsFree, paidPlans, subscribeUrl, supportUrl } from '../lib/pricing.mjs';
 import { checkoutConfig } from '../lib/checkout-config.mjs';
+import { proCheckoutUrl } from '../lib/checkout-handoff.mjs';
 import { PRICING } from '../data/pricing.mjs';
 
 interface Props {
@@ -189,7 +190,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
               // must not turn another currency or an unimplemented Business plan
               // into a payable action.
               const url = plan.id === 'pro' && pricing.currency === '€'
-                ? (proCheckoutEnabled ? `/subscribe/?plan=pro&period=${period.id}` : subscribeUrl(plan.id, period.id, pricing))
+                ? (proCheckoutEnabled ? proCheckoutUrl(period.id) : subscribeUrl(plan.id, period.id, pricing))
                 : null;
               return (
                 <div class="plan-cta" data-period={period.id}>
@@ -210,6 +211,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
 
 <script>
   import { checkoutChoice } from '../lib/checkout-config.mjs';
+  import { proCheckoutUrl } from '../lib/checkout-handoff.mjs';
   import { PRICING } from '../data/pricing.mjs';
   const checkoutChoiceForPage = checkoutChoice(location.search);
   const pageRoot = document.querySelector<HTMLElement>('.pricing-page');
@@ -219,7 +221,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
       const period = cta.dataset.period;
       const link = document.createElement('a');
       link.className = 'btn btn-primary';
-      link.href = `/subscribe/?plan=pro&period=${period}&checkout=test`;
+      link.href = proCheckoutUrl(period, true)!;
       link.dataset.subscribe = 'available'; link.dataset.plan = 'pro'; link.dataset.period = period;
       link.textContent = `Subscribe ${period === 'yearly' ? 'yearly' : 'monthly'} to Pro`;
       cta.replaceWith(link);

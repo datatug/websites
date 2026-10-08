@@ -12,7 +12,7 @@ import { PRICING } from './pricing.mjs';
 /** @typedef {import('./pricing.mjs').Pricing} Pricing */
 
 /** A subscribe address: a path on this site (the Subscribe page of a later task) that names the plan and the period. @param {string} id @param {'monthly' | 'yearly'} period */
-const address = (id, period) => `/subscribe/?plan=${id}&period=${period}`;
+const address = (id, period) => `https://datatug.app/subscribe?plan=${id}&period=${period}`;
 
 /** @type {Pricing['subscribeAddresses']} */
 const subscribeAddresses = Object.fromEntries(
