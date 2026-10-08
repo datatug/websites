@@ -1,6 +1,5 @@
 // The default rail requires its deployment arm. A URL may select only the fixed,
 // reviewed TEST profile; it cannot supply identities, origins or credentials.
-import { TEST_CHECKOUT_PROFILE } from './checkout-test-profile.mjs';
 import { PRICING } from '../data/pricing.mjs';
 export const PRO_PLANS = Object.freeze({ monthly: 'datatug-pro-monthly', yearly: 'datatug-pro-annual' });
 
@@ -56,12 +55,6 @@ export function checkoutChoice(search, returning = false) {
   if (returning && params.has('mode') && params.get('mode') !== 'test' && params.get('mode') !== 'live') return null;
   if (params.has('checkout') && params.has('mode') && params.get('mode') !== 'test') return null;
   return { test: params.get('checkout') === 'test' || (returning && params.get('mode') === 'test') };
-}
-
-export function selectedCheckoutConfig(defaultConfig, search, returning = false) {
-  const choice = checkoutChoice(search, returning);
-  if (!choice) return { enabled: false };
-  return choice.test ? TEST_CHECKOUT_PROFILE : defaultConfig;
 }
 
 export function pricingReturnUrl(period, mode) {

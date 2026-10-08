@@ -1,0 +1,27 @@
+---
+const { returning = false } = Astro.props;
+---
+<section data-checkout-handoff data-returning={returning ? 'true' : 'false'}>
+  <h1>Continue in DataTug</h1>
+  <p role="status" data-handoff-status>Opening checkout in your DataTug account…</p>
+  <p><a data-handoff-link href="https://datatug.app" rel="noreferrer">Continue to DataTug</a></p>
+  <p><a href="/pricing/">Back to pricing</a></p>
+</section>
+<script>
+  import { checkoutHandoff } from '../lib/checkout-handoff.mjs';
+  const root = document.querySelector<HTMLElement>('[data-checkout-handoff]');
+  if (root) {
+    const destination = checkoutHandoff(location.search, root.dataset.returning === 'true');
+    if (destination) {
+      (root.querySelector('[data-handoff-link]') as HTMLAnchorElement).href = destination;
+      // The browser cannot forward the old URL (including untrusted parameters)
+      // in Referer when moving to the signed-in app.
+      const policy = document.createElement('meta');
+      policy.name = 'referrer'; policy.content = 'no-referrer'; document.head.append(policy);
+      location.replace(destination);
+    } else {
+      root.querySelector('[data-handoff-status]')!.textContent = 'This checkout link is invalid. Choose a Pro plan on the pricing page.';
+    }
+  }
+</script>
+<style>section { max-width: 44rem; padding: 2rem 1rem; margin: auto; }</style>
