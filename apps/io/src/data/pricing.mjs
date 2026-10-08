@@ -222,9 +222,9 @@ export const PRICING = {
     business: { monthly: '', yearly: '' },
   },
 
-  // Where Enterprise enquiries go: an https address or a mailto: address. Empty until the founder names one.
-  enterpriseContact: '',
+  // Enterprise enquiries use the approved Sneat support mailbox.
+  enterpriseContact: 'mailto:support@sneat.co',
 
-  // Where a customer writes to ask for a refund or a plan change: an https address or a mailto: address. Empty until the founder names one.
-  supportContact: '',
+  // The approved support mailbox handles refunds and plan-change requests.
+  supportContact: 'mailto:support@sneat.co',
 };
