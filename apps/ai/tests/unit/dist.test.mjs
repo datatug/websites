@@ -367,3 +367,21 @@ test('header: Skills sits right after the AI door in the desktop and the mobile 
     }
   }
 });
+
+test('every link that means "open the app" goes to the app\'s own address, never to the bare datatug.app root (the landing)', opts, () => {
+  const MEANS_OPEN_APP = /sign in|get started|start free|try datatug|open datatug|open app|continue to datatug|^App$|^Приложение$|^Открыть DataTug/i;
+  const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]));
+  const seen = [];
+  for (const file of walk(dist).filter((f) => f.endsWith('.html'))) {
+    for (const m of readFileSync(file, 'utf8').matchAll(/<a\b[^>]*\shref="(https:\/\/datatug\.app[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)) {
+      const text = m[2].replace(/<span\b[^>]*aria-hidden="true"[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+      if (!MEANS_OPEN_APP.test(text) && text !== 'DataTug.app') continue;
+      const { pathname } = new URL(m[1]);
+      seen.push([file, text, pathname]);
+      assert.ok(pathname === '/home' || pathname === '/login', `${file.slice(dist.length)}: "${text}" goes to ${m[1]}, which is the landing, not the app`);
+    }
+  }
+  for (const word of ['App', 'Приложение', 'DataTug.app', 'Open DataTug ↗', 'Открыть DataTug ↗']) assert.ok(seen.some(([, text]) => text === word), `a link "${word}" was found`);
+  // the footer names the product's site, so it stays the origin
+  assert.match(page('en'), /<a href="https:\/\/datatug\.app">datatug\.app<\/a>/);
+});

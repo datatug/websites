@@ -27,8 +27,22 @@ export const DOORS = {
 /**
  * Where the sites send a person into the app. DataTug.app's start page is `/home` (the app's own address, not the landing
  * that owns `/`), and its sign-in page is `/login`: "Sign in" goes to the second, "Get started" and "Open app" to the first.
- * One constant each, so a change of either address is made here and nowhere else. Sites that let a build override the app's
- * address (PUBLIC_DATATUG_APP_URL, for the Ask hand-off) do not apply it to these two.
+ * One constant each, so a change of either address is made here and nowhere else. A site whose build overrides the app's
+ * origin (PUBLIC_DATATUG_APP_URL) takes the same two addresses on that origin through `appSignInUrl` / `appHomeUrl`; the
+ * landing, which is on datatug.app itself, uses the constants. Addresses the app serves for a hand-off (`/demo`, `/subscribe`,
+ * `/project/...`) are built from the origin alone and never use these.
  */
-export const APP_SIGN_IN_URL = `${DOORS.app}/login`;
-export const APP_HOME_URL = `${DOORS.app}/home`;
+export const APP_SIGN_IN_PATH = '/login';
+export const APP_HOME_PATH = '/home';
+export const APP_SIGN_IN_URL = `${DOORS.app}${APP_SIGN_IN_PATH}`;
+export const APP_HOME_URL = `${DOORS.app}${APP_HOME_PATH}`;
+
+/** The app's sign-in page on a given origin (default datatug.app); a trailing slash on the origin is ignored. */
+export function appSignInUrl(origin: string = DOORS.app): string {
+  return `${origin.replace(/\/+$/, '')}${APP_SIGN_IN_PATH}`;
+}
+
+/** The app's start page on a given origin (default datatug.app); a trailing slash on the origin is ignored. */
+export function appHomeUrl(origin: string = DOORS.app): string {
+  return `${origin.replace(/\/+$/, '')}${APP_HOME_PATH}`;
+}

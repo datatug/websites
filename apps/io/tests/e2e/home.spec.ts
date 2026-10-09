@@ -14,7 +14,7 @@ test('hero: the headline, the product window, the tug that tows it and the light
   await expect(page.locator('.hero-intro')).toContainText('explore, connect and analyse data across your sources');
   await expect(page.locator('.hero-intro')).not.toContainText('from any source');
   await expect(page.locator('.benefits li')).toHaveText(['Connect to anything', 'Join data in seconds', 'Visualise and explore', 'AI-powered insights', 'Open and extensible', 'Cloud or self-host']);
-  await expect(page.getByRole('link', { name: /Try DataTug free/ })).toHaveAttribute('href', 'https://datatug.app');
+  await expect(page.getByRole('link', { name: /Try DataTug free/ })).toHaveAttribute('href', `${APP_URL}/home`);
   await expect(page.locator('.hero-fine')).toContainText('No credit card required');
   // the painted pieces are decorative (alt="", hidden from assistive technology) and actually load
   await scrollThrough(page);

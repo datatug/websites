@@ -14,8 +14,14 @@
  * The same switches, with the same defaults, drive datatug.ai (apps/ai/src/lib/demo.ts).
  */
 import { resolveAppUrl, resolveDemoLive, resolveProjectLive } from '@datatug/site-kit/ask';
+import { appHomeUrl, appSignInUrl } from '@datatug/site-kit/ecosystem';
 
+/** The app's origin: what the hand-off addresses (`/demo`, `/project/...`) are built from. */
 export const APP_URL = resolveAppUrl(import.meta.env.PUBLIC_DATATUG_APP_URL);
+/** Where "Get started" and "Open the app" go: the app's start page on that origin. */
+export const APP_HOME_HREF = appHomeUrl(APP_URL);
+/** Where "Sign in" goes: the app's sign-in page on that origin. */
+export const APP_SIGN_IN_HREF = appSignInUrl(APP_URL);
 export const DEMO_LIVE = resolveDemoLive(import.meta.env.PUBLIC_DEMO_LIVE, false);
 /** The hand-off goes to the demo project's start-chat page on the app, not to /demo. Off unless a deploy sets PUBLIC_DEMO_PROJECT_LIVE to "true" or "1" (G-S1, then S-ON). */
 export const PROJECT_LIVE = resolveProjectLive(import.meta.env.PUBLIC_DEMO_PROJECT_LIVE);

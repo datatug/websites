@@ -15,6 +15,7 @@ import test from 'node:test';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { basename, join } from 'node:path';
+import { APP_HOME_URL } from '@datatug/site-kit/ecosystem';
 import { PRICING } from '../src/data/pricing.mjs';
 import { businessUsageCents, contactUrl, foundingCents, formatMoney, joinNames, listCents, monthsFree, planById, pricingDescription, subscribeUrl, supportUrl } from '../src/lib/pricing.mjs';
 import { deployedProCheckoutUrl } from '../src/lib/checkout-handoff.mjs';
@@ -383,7 +384,7 @@ test('/pricing: the links in the page\'s content are exactly the set the data gi
   const hrefs = [...main(html).matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1]));
   const expected = [
     ...(PRICING.currency === '€' ? PERIODS.map(proCheckoutLink) : []),
-    'https://datatug.app',
+    APP_HOME_URL,
     contactUrl(),
     supportUrl(),
   ].filter(Boolean);

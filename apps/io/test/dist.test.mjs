@@ -213,7 +213,7 @@ test('the home page carries the shared platform strip right after the hero: four
   }
   const links = [...strip.matchAll(/<a class="dt-platform__link" href="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(links, [links[0], '/apps/cli/', 'https://datatug.ai/skills/', '/ai/#three-ways']);
-  assert.match(links[0], /^https:\/\/[^/]+$/, 'DataTug.app');
+  assert.match(links[0], /^https:\/\/[^/]+\/home$/, 'DataTug.app: the app\'s start page, not the landing at the root');
   assert.deepEqual(strip.match(/\{[a-zA-Z]\w*\}/g), null, 'no unfilled placeholder');
   assert.ok(existsSync(join(dist, 'apps', 'cli', 'index.html')) && existsSync(join(dist, 'ai', 'index.html')), 'the pages the strip links to are built');
 });
@@ -267,4 +267,25 @@ test('the wording matches the products: a bare `datatug` starts the TUI, the plu
   assert.doesNotMatch(ai, /Codex or any coding agent/);
   assert.match(ai, /MCP web apps/);
   assert.doesNotMatch(ai, /MCP apps/);
+});
+
+test('every link that means "sign in" or "open the app" goes to the app\'s own address, never to the bare datatug.app root (the landing)', opts, () => {
+  // text a visitor reads as "sign in" or "open / start using the app", and the platform strip's app card, named DataTug.app
+  const MEANS_OPEN_APP = /sign in|get started|start free|try datatug|open datatug|open app|continue to datatug/i;
+  const seen = [];
+  for (const f of pages()) {
+    for (const m of html(f).matchAll(/<a\b[^>]*\shref="(https:\/\/datatug\.app[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)) {
+      const text = m[2].replace(/<span\b[^>]*aria-hidden="true"[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+      if (!MEANS_OPEN_APP.test(text) && text !== 'DataTug.app') continue;
+      const { pathname } = new URL(m[1]);
+      seen.push([f, text, pathname]);
+      assert.ok(pathname === '/home' || pathname === '/login', `${f}: "${text}" goes to ${m[1]}, which is the landing, not the app`);
+      if (/^sign in$/i.test(text)) assert.equal(pathname, '/login', `${f}: "Sign in" opens the sign-in page`);
+    }
+  }
+  assert.ok(seen.some(([, , p]) => p === '/login'), 'the header\'s "Sign in" was found');
+  assert.ok(seen.some(([f, text, p]) => f === 'index.html' && text === 'DataTug.app' && p === '/home'), 'the platform strip\'s app card was found');
+  assert.ok(seen.some(([f, text, p]) => f === 'index.html' && /Get started/.test(text) && p === '/home'), 'the home page\'s "Get started" was found');
+  // the address names the product's site (the footer) and the hand-off stay the origin
+  assert.match(html('index.html'), /<a href="https:\/\/datatug\.app">datatug\.app ↗<\/a>/);
 });
