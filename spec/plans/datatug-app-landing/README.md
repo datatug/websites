@@ -14,7 +14,7 @@ status: Executing
 
 Give DataTug.app a product landing at `/`, `/en/*` and `/ru/*` with the app on every other path, then move the product pages there from DataTug.io and give DataTug.io its platform home. The work is in `datatug/websites` (a new site `apps/app`, then `apps/io`), `datatug/datatug-apps` (the start page's address and the links to moved pages), the Cloudflare zone `datatug.app` (routes, zone rules, one DNS record), and two small follow-ups in `datatug/datatug` and `datatug/datatug-cli`. Russian versions of the inner pages and the fuller DataTug.io home are not in this plan.
 
-No Feature specs are written first. That is this session's reading of the founder's go-ahead of 2026-10-09 ("You can implement and deploy once ready - we can always correct or rollback if anything not right"), not something he said in those words; the same sentence, given before this plan was written, is what executing this plan rests on: he has not been asked to approve the plan document itself. The `website` feature specs of the pages that move or retire are brought up to date with the cutover (Task 12).
+The founder has not approved this plan document and has not been asked to. It is executed on his go-ahead of 2026-10-09, given before it was written: "You can implement and deploy once ready - we can always correct or rollback if anything not right". Writing no Feature specs first is this session's reading of that sentence, not his words. The `website` feature specs of the pages that move or retire are brought up to date with the cutover (Task 12).
 
 ## User journey
 
@@ -35,25 +35,25 @@ The whole journey is walked on the live domains at the end (Task 14). Steps 1, 2
 
 ## Approach
 
-The order follows "The order of going live" in the Idea: every step before the root is switched on changes nothing a current user sees, and the one step that cannot be rolled back (permanent redirects) comes last, after the founder has looked.
+The order follows "The order of going live" in the Idea: every step before the root is switched on changes nothing a current user sees, and the one step that cannot be rolled back (permanent redirects) comes last, after the founder has looked. That was the plan; the root went live early, see the founder's rulings below.
 
 - **Additive first.** The landing is a new site next to the two existing ones. `apps/io` and `apps/ai` are not edited until their own tasks, so datatug.io keeps working unchanged while the landing is built and judged on the real domain at `/en/`.
 - **The app before the root.** The app's start page gets its own address, and every "open the app" link points at it, before the root of datatug.app stops reaching the app.
 - **Pricing on its own.** The launch lane edits the pricing page and the app's checkout. Pricing moves in two short tasks, the site first and the app second, taken when no pricing pull request is open in either repository, and the page is never copied.
 - **Copies are compared before the original is deleted.** The home page and the inner pages exist in both sites between Task 1 and Task 12. The landing reads the same pricing data module as datatug.io, and Task 12 compares each copied page with its original before deleting the original.
-- **Roles.** Implementers (Sonnet) work each in a `wb` worktree and stop at an open pull request. An independent reviewer (Opus) reviews every pull request against its exact head. This session lands its own pull requests with `wb pr land`; the launch lane lands its own. Zone rules and DNS are applied by this session from the script of Task 7. `specscore` verbs are run in a clone whose remote is named `datatug/websites` (the older local clone still carries the repository's former name, and lint fails there by design).
+- **Roles.** Implementers (Sonnet) work each in a `wb` worktree and stop at an open pull request. An independent reviewer (Opus) reviews every pull request against its exact head. This session lands its own pull requests with `wb pr land`; the launch lane lands its own. Zone rules and DNS are applied by this session from the script of Task 7. `specscore` verbs are run in a clone of `datatug/websites` (the older local clone's `origin` still points at the former name `datatug/datatug-io`, and lint fails there by design).
 
-What the founder ruled after the plan was written, in his words (2026-10-09):
+What the founder said after the plan was written, in his words (2026-10-09), and what was done with each:
 
 - "I want / to be canonical page for /en/". The landing already built it that way: `/` and `/en/` are the same page and both name `/` as canonical.
-- "/en/ like fine and should be served on /". The bare `datatug.app/` was switched to the landing the same day (pull request 72), ahead of Tasks 5, 6 and 7. The cost of going early: until Task 6 lands, "Sign in" on datatug.io and datatug.ai opens the landing, one press away from the app; and until the zone rules exist, `datatug.app/?…` still opens the app.
-- "All main screen should be either /home or /main - not sure what's better". `/home` is kept (Task 2). Whether it is a convention for every app of the fleet is an open question below.
+- "/en/ like fine and should be served on /". The bare `datatug.app/` was switched to the landing the same day (pull request 72), ahead of Tasks 5, 6 and 7. The cost of going early: until Task 6 lands, "Sign in" on datatug.io and datatug.ai opens the landing, one press away from the app; until the zone rules exist, `datatug.app/?…` still opens the app; and until Task 5 lands, the landing's links to its inner pages (ways to use, the knowledge graph, the comparison, terms, privacy) leave the domain for datatug.io.
+- "All main screen should be either /home or /main - not sure what's better". `/home` is kept (Task 2): that is this session's choice between his two, recommended to him the same day and not yet answered. His sentence says "All main screen", so it may already be meant for every app; that is the open question below.
 
 Rolling back:
 
 - **Task 1:** remove the landing Worker's routes (this is required: reverting the pull request alone removes the deploy workflow and leaves the Worker and its routes live), then revert the pull request.
 - **Task 2:** the bare domain is the landing now, so Task 8 is rolled back first; then the "Open app" links of Tasks 1 and 6 are repointed to the bare domain; then revert.
-- **Task 8:** remove the line for `datatug.app/` from the routes in `apps/app/wrangler.jsonc` with a reviewed commit and let the deploy run (a route removed in the dashboard comes back at the next deploy, because the deploy applies the file); once a rewrite rule exists, switch it off as well. Switching a rule off needs the rule permission; if the founder created the rules by hand, only he can undo that part, so the permission is preferred.
+- **Task 8:** in one reviewed commit, remove the line for `datatug.app/` from the routes in `apps/app/wrangler.jsonc`, the smoke test's `--bare-root-is-landing` flag from the deploy workflow, and the two assertions in `apps/app/tests/unit/deploy.test.mjs` that pin that route and that flag (without them the verify job fails and nothing deploys); then let the deploy run. A route removed in the dashboard comes back at the next deploy, because the deploy applies the file. Once a zone rule for the root exists (the rewrite, or the fallback's redirect), switch it off as well; that needs the rule permission, and if the founder created the rules by hand, only he can undo that part, so the permission is preferred.
 - **Tasks 9, 10 and 12** ship temporary redirects: revert the app's pull request first, then the site's, and the old pages are back. For Task 9 also remove `/pricing` from the zone's redirect rule with the script. For Task 12, revert Task 13 first if it is live, or the pages are indexable on two domains.
 - **Task 15** is the one-way step.
 
@@ -67,11 +67,12 @@ Rolling back:
 **Depends-On:** —
 **Status:** complete
 **Implemented-by:** datatug/websites@311a3d3e
-**Note:** Landed and deployed 2026-10-09; live at datatug.app/en/ and /ru/. Review fixes follow in pull request 73.
-**Evidence:** https://github.com/datatug/websites/pull/71
+**Note:** Landed and deployed 2026-10-09 (pull request 71); live at datatug.app/en/ and /ru/. The review's fixes landed the same day in pull request 73.
+**Evidence:** https://github.com/datatug/websites/pull/71, https://github.com/datatug/websites/pull/73
 
 A new site `apps/app`: today's datatug.io home page in English (`/`, `/en/`) and Russian (`/ru/`), every other file under `/static/`, not indexed, with its own static Worker `datatug-app-landing` on the routes `/en/*`, `/ru/*`, `/static/*`, `/en`, `/ru`, `robots.txt` and the favicon (and, since pull request 72, the bare `/`), its CI jobs, its deploy workflow and a post-deploy smoke test. The page forwards an arrival at `/` that carries an unknown fragment to `/home`. Nothing under `apps/io` or `apps/ai` changes. Its review checks that the page reads prices from the same data module as datatug.io, not from a copy.
 
+**Annotation Amendment:** actor=claude-opus-5-5; at=2026-10-09T13:59:03Z; reason=Pull request 73 has landed since the note was written; before_sha256=7febce93a2a8c1f341f53fb6c16272ca5ae55476e932bc6bd6b0c0e3f5c3c37b
 ### Task 2: The app's start page at `/home`
 
 **Id:** task-2
@@ -146,11 +147,12 @@ A pull request, no live change: `apps/app/scripts/zone-rules.mjs` (show, apply, 
 **Repository:** datatug/websites
 **Depends-On:** 3, 4, 5, 6, 7
 **Status:** in_progress
-**Note:** The bare root is the landing since 2026-10-09 (exact route). The zone rules and the www record wait for the rule permission on the token.
 **Evidence:** https://github.com/datatug/websites/pull/72
+**Note:** The bare root is the landing since 2026-10-09 (exact route). The zone rules and the www record wait for Task 7's script and for the rule permission on the token.
 
 The first half is done: the bare `datatug.app/` has been the landing since 2026-10-09 on the exact route alone (pull request 72, at the founder's order, before Tasks 5, 6 and 7). What remains, in this order, once the founder has added the rule permission to the token (or created the rules by hand): run the probe; apply the rewrite if a rewritten path reaches the landing's route, otherwise the Idea's first fallback (the redirect for `/` with a query string), and tell the founder which one is live. Apply the other rules; create the `www` record only together with its redirect rule, never alone. Turn on the smoke test's remaining root checks and walk steps 5 and 6 of the journey signed in.
 
+**Annotation Amendment:** actor=claude-opus-5-5; at=2026-10-09T13:59:03Z; reason=The remainder also waits for Task 7's script, not only for the permission; before_sha256=fe4a75d1058610e321b69ab3b3ef1a59e83739dbab8ef91494afb87fb439099d
 ### Task 9: Move the pricing page
 
 **Id:** task-9
