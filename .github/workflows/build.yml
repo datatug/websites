@@ -223,6 +223,8 @@ jobs:
       - run: pnpm --filter datatug-app-landing exec playwright install --with-deps chromium
       # Build this configuration, prove it IS this configuration (read from the output), and run the unit tests that inspect the
       # build: they read the mode from the output, never from the environment.
+      # datatug.io's build too: the tests compare the five inner pages (words, links, colours of every link and button) with datatug.io's own
+      - run: pnpm --filter datatug-io build
       - run: pnpm --filter datatug-app-landing build
       - run: pnpm --filter datatug-app-landing expect-build ${{ matrix.mode }} ${{ matrix.index }} ${{ matrix.handoff }}
       - run: pnpm --filter datatug-app-landing test

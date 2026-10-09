@@ -15,7 +15,7 @@ interface Props {
   notFound?: boolean;
   /**
    * An inner page (ways to use, the knowledge graph, compare, terms, privacy): English only, so it names itself as canonical (`/en/<page>/`, the path it is
-   * built at), has no hreflang cluster (there is no Russian page to point at) and its header has no language switcher. See layouts/InnerLayout.astro.
+   * built at), has no hreflang cluster (there is no Russian page to point at) and its header's language switcher offers the Russian HOME page, not a Russian version of the page. See layouts/InnerLayout.astro.
    */
   inner?: boolean;
   /** The inner page's own entry in the header's navigation, marked as the current page. */
@@ -57,7 +57,7 @@ const noindex = notFound || !INDEXABLE;
     <meta name="theme-color" content="#ffffff" />
   </head>
   <body>
-    <Header locale={locale} switcher={!inner} current={current} />
+    <Header locale={locale} ownPath={inner ? Astro.url.pathname : undefined} current={current} />
     <main>
       <slot />
     </main>

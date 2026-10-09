@@ -420,7 +420,8 @@ test('each inner page names itself as canonical on https://datatug.app/en/<page>
     const own = `https://datatug.app/en/${page}/`;
     assert.deepEqual([...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]), [own], page);
     assert.match(html, new RegExp(`<meta property="og:url" content="${own}"`), page);
-    assert.doesNotMatch(html, /rel="alternate"|og:locale:alternate|hreflang="(?:ru|x-default)"/, `${page}: a Russian alternate that does not exist`);
+    // no <link rel="alternate" hreflang>: there is no Russian version of the page to name (the switcher's Russian entry is a link in the body, to the Russian HOME page)
+    assert.doesNotMatch(html, /<link[^>]*rel="alternate"|og:locale:alternate|<link[^>]*hreflang=/, `${page}: a Russian alternate that does not exist`);
     assert.doesNotMatch(html, /datatug\.io\/(?:ways-to-use|knowledge-graph|compare|terms|privacy)\//, `${page}: points at datatug.io's copy`);
   }
 });
@@ -432,13 +433,16 @@ test('each inner page is noindex exactly when the home pages are, and its referr
   }
 });
 
-test('the header of an inner page is the site\'s, without a language switcher; its own entry is marked as the current page', opts, () => {
+test('the header of an inner page is the site\'s; its switcher has two entries, this page in English and the Russian HOME page, and says so; its own entry is marked as the current page', opts, () => {
   for (const page of INNER_PAGES) {
     const html = innerHtml[page];
     assert.match(html, /<header class="site-header">/, page);
     assert.match(html, /<footer class="site-footer">/, page);
-    assert.doesNotMatch(html, /class="lang\b|lang-item|lang-trigger|hreflang=/, `${page}: a language switcher would offer a Russian page that does not exist`);
-    assert.doesNotMatch(html, /href="\/ru\//, `${page}: a link to a Russian page`);
+    const items = [...html.matchAll(/<a href="([^"]*)" hreflang="([^"]*)"[^>]*class="lang-item[^"]*"[^>]*>([^<]*)</g)].map((m) => `${m[2]} ${m[1]} ${m[3]}`);
+    assert.deepEqual(items, [`en /en/${page}/ English`, 'ru /ru/ Русский (главная)'], `${page}: the switcher must not offer a Russian version of the page, and says it opens the home page`);
+    assert.match(html, /aria-current="true"[^>]*>English</, page);
+    // the only link to a Russian page is that entry
+    assert.deepEqual(hrefs(html).filter((l) => l.startsWith('/ru')), ['/ru/'], page);
     const current = [...html.matchAll(/<a\b[^>]*\saria-current="page"[^>]*>/g)].map((m) => m[0].match(/href="([^"]*)"/)[1]);
     // only the two pages that have an entry in the navigation mark it; the main and the mobile navigation both do
     assert.deepEqual([...new Set(current)], page === 'ways-to-use' ? ['/en/ways-to-use/'] : page === 'knowledge-graph' ? ['/en/knowledge-graph/'] : [], page);
@@ -463,7 +467,7 @@ test('every link on an inner page is a full address or one of this site\'s own p
   for (const page of INNER_PAGES) {
     for (const l of hrefs(innerHtml[page])) {
       if (l.startsWith('#') || l.startsWith('mailto:')) continue;
-      if (l === '/' || OWN_PAGE.test(l)) continue;
+      if (l === '/' || l === '/ru/' || OWN_PAGE.test(l)) continue; // `/ru/`: the switcher's Russian entry, the Russian home page
       assert.match(l, /^https:\/\//, `${page}: ${l} is neither a full address nor this site's own page`);
     }
   }
@@ -495,19 +499,22 @@ test('an inner page loads its own images from /static/, runs no forwarder script
   assert.match(innerHtml['knowledge-graph'], /src="\/static\/illustrations\/p-harbour-graph-800\.webp"/);
 });
 
-test('the Russian home page links to the English inner pages and says so: hreflang="en" on the link and the mark «англ.» after its text', opts, () => {
+test('the Russian home page links to the English inner pages and says so: hreflang="en", the mark «(англ.)» hidden from assistive technology, and «(страница на английском)» in the link\'s name', opts, () => {
   const html = homes['/ru/'];
   const links = [...html.matchAll(/<a\b([^>]*\shref="(\/en\/[^"]*)"[^>]*)>([\s\S]*?)<\/a>/g)];
   assert.ok(links.length >= 9, `only ${links.length} links to the inner pages found on /ru/`);
   for (const [, attrs, href, text] of links) {
     assert.ok(OWN_PAGE.test(href), href);
     assert.match(attrs, /\shreflang="en"/, href);
-    assert.match(text, /<small class="en-only" title="Страница на английском">англ\.<\/small>/, href);
+    // a no-break space, the visible mark (not announced), and the same news in words for a screen reader (not shown)
+    assert.match(text, /\u00a0<span class="en-only" aria-hidden="true">\(англ\.\)<\/span><span class="sr-only"> \(страница на английском\)<\/span>(?: <span aria-hidden="true">→<\/span>)?$/, href);
+    assert.doesNotMatch(text, /title=/, `${href}: no tooltip on the inner element`);
   }
   // no link from /ru/ to an inner page lacks the mark, and no other link has it
   assert.equal(html.match(/class="en-only"/g).length, links.length);
+  assert.equal(html.match(/class="sr-only"/g).length, links.length);
   // the English home page is untouched by it
-  assert.doesNotMatch(homes['/en/'], /en-only|<a\b[^>]*\shref="\/en\/[^"]*"[^>]*\shreflang="en"/);
+  assert.doesNotMatch(homes['/en/'], /en-only|sr-only|<a\b[^>]*\shref="\/en\/[^"]*"[^>]*\shreflang="en"/);
   // and there is still no Russian inner page for the switcher to offer
   assert.doesNotMatch(html, /href="\/ru\/(?:ways-to-use|knowledge-graph|compare|terms|privacy)/);
 });

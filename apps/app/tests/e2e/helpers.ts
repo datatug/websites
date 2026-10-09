@@ -67,7 +67,7 @@ export const clippedInMain = (page: Page): Promise<ClipReport> =>
   page.evaluate(() => {
     const vw = document.documentElement.clientWidth;
     const main = document.querySelector('main')!;
-    const skip = '[role="img"], [aria-hidden="true"], .dt-ask__sr, [hidden], script, style, noscript';
+    const skip = '[role="img"], [aria-hidden="true"], .dt-ask__sr, .sr-only, [hidden], script, style, noscript';
     const found: { text: string; over: number; under: number }[] = [];
     const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {

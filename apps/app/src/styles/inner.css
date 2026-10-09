@@ -40,3 +40,19 @@
 .card.linked:hover { border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border)); transform: translateY(-3px); box-shadow: var(--shadow-lg); }
 .card-title { font-weight: 600; color: var(--color-fg); margin-bottom: 0.5rem; font-size: 1.05rem; }
 .card-body { font-size: 0.92rem; color: var(--color-fg-muted); line-height: 1.65; }
+
+/* ---- The two painted pages and this site's global.css: rules that must not depend on which stylesheet loads first ----
+   datatug.io loads global.css and then the page's stylesheet (the kit's styles/pages/*.css, shared with datatug.io), so where a rule of the page and a rule
+   of global.css have the same specificity and match the same element, the page's wins. Here Astro links the page's stylesheet BEFORE the layout's (the files
+   are split by which pages share them), so the same pairs resolved the other way. Nothing may rely on the order: each pair is settled below by giving the page's
+   side a higher specificity than global.css's, with the page's own values (tests/unit/inner-pages.test.mjs checks them against the kit's CSS, and
+   tests/e2e/inner-pages.spec.ts compares every link and button of the five pages, at rest, hovered and focused, with datatug.io's page). */
+
+/* 1. The tokens. The page's `:root` block sets --color-ok to its green for the "Available" dots; global.css's `:root` sets the darker green of the home page's chips. The page's value
+      is declared on the page's own root, which no `:root` rule can overrule. */
+.ways-page, .kg-page { --color-ok: #27875e; }
+
+/* 2. `a:hover` (global.css: 0,1,1) and the page's `.entry-body>a`, `.handoff-copy>a`, `.status-list>a` (0,1,1): these links keep their colour when hovered, as on datatug.io.
+      ("Read integration docs" is light blue on a dark panel; the dark hover blue made it unreadable.) */
+.ways-page .entry-body > a:hover, .ways-page .handoff-copy > a:hover { color: #164c9c; }
+.ways-page .status-list > a:hover { color: #a9dbff; }

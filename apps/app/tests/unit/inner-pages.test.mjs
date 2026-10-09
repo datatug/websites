@@ -137,3 +137,33 @@ for (const page of INNER_PAGES) {
     assert.deepEqual(mainImages(app), mainImages(io).map(mapped), 'images');
   });
 }
+
+// ---- the painted pages' styles and this site's global.css: nothing may depend on which stylesheet loads first ----
+
+const css = (p) => text(p);
+const tokens = (block) => Object.fromEntries([...block.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)].map((m) => [m[1], m[2].trim()]));
+
+test('where a page\'s token and global.css\'s differ, the page\'s value is declared on the page\'s own root in inner.css, so it does not depend on load order', () => {
+  const raw = tokens(css('apps/app/src/styles/global.css').match(/:root\s*\{([\s\S]*?)\n\}/)[1]);
+  // a token that points at another (`--color-border: var(--home-line)`) is compared by what it comes to
+  const global = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, v.replace(/^var\((--[\w-]+)\)$/, (_, n) => raw[n] ?? v)]));
+  const inner = css('apps/app/src/styles/inner.css');
+  const scoped = tokens(inner.match(/\.ways-page, \.kg-page\s*\{([^}]*)\}/)[1]);
+  for (const page of ['ways-to-use', 'knowledge-graph']) {
+    const kit = tokens(css(`packages/site-kit/src/styles/pages/${page}.css`).match(/:root\{([^}]*)\}/)[1]);
+    for (const [name, value] of Object.entries(kit)) {
+      if (name in global && global[name] !== value) assert.equal(scoped[name], value, `${page}: ${name} is ${value} in the page's CSS and ${global[name]} in global.css`);
+    }
+  }
+  assert.ok(Object.keys(scoped).includes('--color-ok'), 'the "Available" dots');
+});
+
+test('the links of ways to use keep their colour when hovered: the page\'s own colours, restated above the specificity of global.css\'s `a:hover`', () => {
+  const kit = css('packages/site-kit/src/styles/pages/ways-to-use.css');
+  const inner = css('apps/app/src/styles/inner.css');
+  const colourOf = (selector) => kit.match(new RegExp(`${selector.replace(/[.>]/g, '\\$&')}[^{]*\\{[^}]*?color:(#[0-9a-f]{3,6})`))?.[1];
+  assert.equal(inner.match(/\.ways-page \.entry-body > a:hover, \.ways-page \.handoff-copy > a:hover \{ color: (#[0-9a-f]+); \}/)?.[1], colourOf('.entry-body>a,.handoff-copy>a'));
+  assert.equal(inner.match(/\.ways-page \.status-list > a:hover \{ color: (#[0-9a-f]+); \}/)?.[1], colourOf('.status-list>a'));
+  assert.equal(colourOf('.entry-body>a,.handoff-copy>a'), '#164c9c');
+  assert.equal(colourOf('.status-list>a'), '#a9dbff');
+});
