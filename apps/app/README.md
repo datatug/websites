@@ -80,14 +80,19 @@ on the matching smoke flag in the same change.
 | `www` | redirect `www.datatug.app` to `datatug.app`, path and query string kept, **and** a proxied `www` DNS record; created and removed together | `--www` |
 
 ```bash
-node scripts/zone-rules.mjs show                 # what exists, what would be created, the difference  (--by-hand: the dashboard fields, no token needed)
-node scripts/zone-rules.mjs probe                # is a rewritten path matched against Worker routes? exit 0: apply `root`; exit 10: the landing did not answer within 180 s
-node scripts/zone-rules.mjs apply root locale-slash www [--dry-run]     # one group per run is safest; `pages` later, see its row; `root-fallback` instead of `root` if the probe says so
-node scripts/zone-rules.mjs remove www [--dry-run]
+node scripts/zone-rules.mjs show [--by-hand]     # what exists, what would be created, the difference (--by-hand: the dashboard fields, no token needed)
+node scripts/zone-rules.mjs probe [--dry-run]    # is a rewritten path matched against Worker routes? exit 0: apply `root`; exit 10: the landing did not answer within 180 s
+node scripts/zone-rules.mjs apply <group> [--dry-run]     # one group per run
+node scripts/zone-rules.mjs remove <group> [--dry-run]
 ```
 
-The probe's "no landing within 180 s" is a timer, not an observation (the app answers that path before any rule exists, and Cloudflare gives no bound for a rule reaching the edge):
-repeat it once before choosing `root-fallback`; `--probe-seconds N` changes the wait. Press Ctrl-C once and wait: the probe takes its rule out first.
+**The order of a first live run** (each step is read before the next is taken; the script has never run against the live zone, and none of this is automatic):
+
+1. `show`: expect "no ruleset for this phase yet" twice and the `www` record missing.
+2. `probe --dry-run`, then `probe`, then **`show` again**: it must not list `probe:rewrite` (the probe takes its rule out and reads the zone back, and says so; if it ever says the rule is still there, run `remove probe`). Press Ctrl-C once at most and wait; closing the terminal is the same as Ctrl-C. If the verdict is "the landing did not answer within 180 s", run the probe once more before choosing `root-fallback`: that verdict is a timer, not an observation (the app answers that path before any rule exists, and Cloudflare gives no bound for a rule reaching the edge). `--probe-seconds N` changes the wait.
+3. **One group per `apply`, each with `--dry-run` first**: `apply root --dry-run`, `apply root` (or `root-fallback` if the probe says so), then `locale-slash`, then `www`. After each, run the smoke test **by hand** with that group's flag (`node scripts/post-deploy-smoke.mjs https://datatug.app --bare-root-is-landing --root-is-landing --attempts 3`, with `--root-fallback`, `--locale-slash`, `--www` for the others, keeping the flags of the groups already applied), and only when it passes put the flag into `smoke-command` in `deploy-app.yml`, in the change that lands it. After `apply www`, `show` must say the `www:redirect` rule and the record are both there (or both missing: the script undoes a half).
+4. `pages` last, and only after the inner pages (Task 5 of the plan) are deployed: the script refuses before that (see its row).
+5. **After every `remove`, run `show`.** `remove` ends by reading the zone back and says what is there, and exits non-zero if a rule of the group is still in it, but the roll-back of the root is the one to look at yourself.
 
 The script marks its rules with the description prefix `datatug-app-zone-rules:` and touches no other rule or record; `apply` is idempotent; a refusal ("request is not
 authorized") names the token permission that is missing, and an invalid token is reported as such. A `www` DNS record's comment is within the Free plan's 100 characters, and the record is recognised by its comment's prefix only. All redirects are temporary (302), through one constant (`REDIRECT_STATUS`). Its tests run the real code against a
