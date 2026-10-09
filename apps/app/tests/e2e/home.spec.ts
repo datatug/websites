@@ -156,7 +156,7 @@ for (const lang of LANGS) {
       expect(await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['https://datatug.app/home', 'https://datatug.io/apps/cli/', lang === 'ru' ? 'https://datatug.ai/ru/skills/' : 'https://datatug.ai/skills/', 'https://datatug.io/ai/#three-ways']);
     });
 
-    test('header: the brand goes to this language\'s home page, "Sign in" to /login, "Get started" to /home; the two product pages are the site\'s own (English only), the others leave for datatug.io', async ({ page }) => {
+    test('header: the brand goes to this language\'s home page, "Sign in" to /login, "Get started" to /home; the product pages are the site\'s own (English only)', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(home);
       await expect(page.locator('.brand')).toHaveAttribute('href', lang === 'en' ? '/' : home); // English: the bare root, its canonical address
@@ -164,7 +164,7 @@ for (const lang of LANGS) {
       await expect(page.locator('.header-cta')).toHaveAttribute('href', 'https://datatug.app/home');
       await expect(page.locator('.header-cta')).toContainText(w.getStarted);
       const nav = await page.locator('.site-header .nav a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-      expect(nav).toEqual(['/en/ways-to-use/', '/en/knowledge-graph/', 'https://datatug.io/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/']);
+      expect(nav).toEqual(['/en/features/', '/en/ways-to-use/', '/en/knowledge-graph/', 'https://datatug.io/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/']);
     });
 
     test('header: on a phone the nav and the buttons fold into the menu, and the language switcher stays in view', async ({ page }) => {
@@ -177,7 +177,7 @@ for (const lang of LANGS) {
       const menu = await page.locator('.mobile-nav nav a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
       expect(menu).toContain('https://datatug.app/login');
       expect(menu).toContain('https://datatug.app/home');
-      expect(menu).toHaveLength(7);
+      expect(menu).toHaveLength(8);
     });
 
     // "Sign in" and "Get started" lead to different pages here (they did not on datatug.io), so at no width may the header lose either of them:

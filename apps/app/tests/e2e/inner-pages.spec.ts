@@ -71,7 +71,7 @@ for (const p of PAGES) {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(path(p.slug));
       const seen = await tabbedHrefs(page, 90);
-      const nav = ['/', '/en/ways-to-use/', '/en/knowledge-graph/', 'https://datatug.io/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/', path(p.slug), '/ru/', 'https://datatug.app/login', 'https://datatug.app/home'];
+      const nav = ['/', '/en/features/', '/en/ways-to-use/', '/en/knowledge-graph/', 'https://datatug.io/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/', path(p.slug), '/ru/', 'https://datatug.app/login', 'https://datatug.app/home'];
       // the brand, the navigation, the language switcher's two entries and the two buttons come first, in that order
       expect(seen.slice(0, nav.length)).toEqual(nav);
       // and the footer's links come after the page
@@ -86,9 +86,9 @@ for (const p of PAGES) {
       await expect(page.locator('.mobile-nav nav')).toBeVisible();
       await page.keyboard.press('Tab');
       const first = await page.evaluate(() => (document.activeElement as HTMLAnchorElement).getAttribute('href'));
-      expect(first).toBe('/en/ways-to-use/');
+      expect(first).toBe('/en/features/');
       await page.keyboard.press('Tab');
-      expect(await page.evaluate(() => (document.activeElement as HTMLAnchorElement).getAttribute('href'))).toBe('/en/knowledge-graph/');
+      expect(await page.evaluate(() => (document.activeElement as HTMLAnchorElement).getAttribute('href'))).toBe('/en/ways-to-use/');
     });
 
     test('links: each of this site\'s own pages a link names exists and is this site\'s, the others are full addresses', async ({ page, request }) => {
@@ -98,7 +98,7 @@ for (const p of PAGES) {
       for (const href of hrefs) {
         if (href.startsWith('#') || href.startsWith('mailto:')) continue;
         if (href.startsWith('/')) {
-          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s Russian home page)').toMatch(/^\/(?:ru\/|en\/(?:ways-to-use|knowledge-graph|compare|terms|privacy)\/(?:#[\w-]+)?)?$/);
+          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s Russian home page)').toMatch(/^\/(?:ru\/|en\/(?:features|ways-to-use|knowledge-graph|compare|terms|privacy)\/(?:#[\w-]+)?)?$/);
           const r = await request.get(href.replace(/#.*$/, ''));
           expect(r.status(), href).toBe(200);
           expect(await r.text(), href).not.toContain('sneat-datatug-root');
@@ -416,7 +416,7 @@ test('the Russian home page links to the English inner pages and marks every suc
     await expect(link.locator('.sr-only')).toHaveText('(страница на английском)');
   }
   // the accessible name of the link reads the label and then that the page is English (the visible mark is not announced twice)
-  const names: Record<string, string> = { '/en/ways-to-use/': 'Способы работы (страница на английском)', '/en/knowledge-graph/': 'Граф знаний (страница на английском)', '/en/compare/': 'Сравнение (страница на английском)', '/en/privacy/': 'Конфиденциальность (страница на английском)', '/en/terms/': 'Условия (страница на английском)' };
+  const names: Record<string, string> = { '/en/features/': 'Возможности (страница на английском)', '/en/ways-to-use/': 'Способы работы (страница на английском)', '/en/knowledge-graph/': 'Граф знаний (страница на английском)', '/en/compare/': 'Сравнение (страница на английском)', '/en/privacy/': 'Конфиденциальность (страница на английском)', '/en/terms/': 'Условия (страница на английском)' };
   for (const [href, name] of Object.entries(names)) {
     await expect(page.locator(`.site-footer a[href="${href}"]`)).toHaveAccessibleName(name);
   }
@@ -425,8 +425,8 @@ test('the Russian home page links to the English inner pages and marks every suc
   await page.locator('.mobile-nav summary').click();
   await expect(page.getByRole('link', { name: names['/en/ways-to-use/'], exact: true }).first()).toBeVisible();
   await expect(page.locator('.mobile-nav nav a[href="/en/ways-to-use/"]')).toHaveAccessibleName(names['/en/ways-to-use/']);
-  // and the accessibility tree at 1280px, where the bar shows the same name
-  await page.setViewportSize({ width: 1280, height: 900 });
+  // and the accessibility tree at 1440px, where the bar shows the same name
+  await page.setViewportSize({ width: 1440, height: 900 });
   await expect(page.locator('.site-header .nav a[href="/en/knowledge-graph/"]')).toHaveAccessibleName(names['/en/knowledge-graph/']);
   // the marked link in the header leads to the English page, whose switcher offers the way back to the Russian home page
   await page.locator('.site-header .nav a', { hasText: 'Способы работы' }).click();
@@ -435,7 +435,7 @@ test('the Russian home page links to the English inner pages and marks every suc
   await expect(page.locator('.site-header .lang-menu a[href="/ru/"]')).toHaveCount(1);
 });
 
-for (const width of [320, 360, 390, 768, 1024, 1100, 1101, 1180, 1200, 1201, 1280]) {
+for (const width of [320, 360, 390, 479, 480, 768, 1024, 1100, 1101, 1180, 1200, 1201, 1280, 1399, 1400]) {
   test(`the marks do not push the Russian home page sideways at ${width}px, and none is left alone on a line, with a wide font too`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await ctx.newPage();
@@ -463,10 +463,9 @@ for (const width of [320, 360, 390, 768, 1024, 1100, 1101, 1180, 1200, 1201, 128
   });
 }
 
-// The Russian header's bar (five labels, two with the mark, the switcher, two buttons) must fit with room to spare in any system font, or the menu button stays. Measured: the bar
-// has 39px to spare at 1201px with the wide font (104%), and nothing overflows with a font 10% wider than Verdana.
+// The Russian header's bar (six labels, three with the mark, the switcher, two buttons) must fit with room to spare in any system font, or the menu button stays.
 for (const adjust of [100, 104, 110]) {
-  test(`the Russian header: the menu button up to 1200px, a bar with room to spare above it, never sideways scroll (every font 1.${adjust - 100}x wide)`, async ({ browser }) => {
+  test(`the Russian header: the menu button up to 1399px, a bar with room to spare above it, never sideways scroll (every font 1.${adjust - 100}x wide)`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     await page.goto('/ru/');
@@ -474,11 +473,11 @@ for (const adjust of [100, 104, 110]) {
       await page.addStyleTag({ content: `@font-face { font-family: 'Wide'; src: local('Verdana'), local('DejaVu Sans'), local('Arial'); size-adjust: ${adjust}%; } @font-face { font-family: 'Wide'; font-weight: 700; src: local('Verdana Bold'), local('DejaVu Sans Bold'), local('Arial Bold'); size-adjust: ${adjust}%; } html, html *, html *::before, html *::after { font-family: 'Wide', sans-serif !important; }` });
       await page.evaluate(() => document.fonts.ready);
     }
-    for (const width of [1101, 1150, 1180, 1199, 1200, 1201, 1220, 1280, 1440]) {
+    for (const width of [1101, 1150, 1180, 1199, 1200, 1201, 1220, 1280, 1399, 1400, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await overflowX(page), `sideways scroll at ${width}px`).toBe(0);
       const bar = await page.locator('.site-header .nav').isVisible();
-      expect(bar, `the bar at ${width}px (shown above 1200px only)`).toBe(width > 1200);
+      expect(bar, `the bar at ${width}px (shown above 1399px only)`).toBe(width > 1399);
       if (!bar) {
         await expect(page.locator('.mobile-nav summary'), `a menu button at ${width}px`).toBeVisible();
         continue;
@@ -492,7 +491,7 @@ for (const adjust of [100, 104, 110]) {
       });
       expect(room.rows, `the bar wraps at ${width}px`).toBe(1);
       expect(Math.min(room.toBrand, room.toTools), `the bar touches the logo or the tools at ${width}px`).toBeGreaterThanOrEqual(16);
-      if (adjust <= 104 && width === 1201) expect(room.inside, `room left in the bar at ${width}px`).toBeGreaterThanOrEqual(20);
+      if (adjust <= 104 && width === 1400) expect(room.inside, `room left in the bar at ${width}px`).toBeGreaterThanOrEqual(20);
     }
     await ctx.close();
   });
