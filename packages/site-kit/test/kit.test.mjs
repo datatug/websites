@@ -364,14 +364,16 @@ test('platform strip: the statuses it shows are the registry\'s, checked against
 test('platform strip: where each part links, per site', async () => {
   const { platformHref } = await import('../src/platform.ts');
   const ru = (route) => `/ru${route}`;
-  // datatug.io: its own pages, DataTug.ai for the skills, the app at its address (overridable)
-  assert.equal(platformHref('io', 'app'), 'https://datatug.app');
-  assert.equal(platformHref('io', 'app', { appUrl: 'https://staging.example/' }), 'https://staging.example');
+  // datatug.io: its own pages, DataTug.ai for the skills, the app's start page (on an overridden origin when the build sets one)
+  assert.equal(platformHref('io', 'app'), 'https://datatug.app/home');
+  assert.equal(platformHref('io', 'app', { appUrl: 'https://staging.example/' }), 'https://staging.example/home');
+  assert.equal(platformHref('io', 'app', { appUrl: 'http://localhost:4200' }), 'http://localhost:4200/home');
   assert.equal(platformHref('io', 'terminal'), '/apps/cli/');
   assert.equal(platformHref('io', 'skills'), 'https://datatug.ai/skills/');
   assert.equal(platformHref('io', 'mcp-app'), '/ai/#three-ways');
   // datatug.ai: its skills page in the page's language, the terminal page on datatug.io, the first card of "Three ways"
-  assert.equal(platformHref('ai', 'app'), 'https://datatug.app');
+  assert.equal(platformHref('ai', 'app'), 'https://datatug.app/home');
+  assert.equal(platformHref('ai', 'app', { appUrl: 'https://staging.example' }), 'https://staging.example/home');
   assert.equal(platformHref('ai', 'terminal'), 'https://datatug.io/apps/cli/');
   assert.equal(platformHref('ai', 'skills'), '/skills/');
   assert.equal(platformHref('ai', 'skills', { localeHref: ru }), '/ru/skills/');
@@ -398,6 +400,20 @@ test('the app\'s addresses: sign-in and the start page are one constant each, ne
   assert.equal(APP_SIGN_IN_URL, 'https://datatug.app/login');
   assert.equal(APP_HOME_URL, 'https://datatug.app/home');
   assert.ok(APP_SIGN_IN_URL.startsWith(DOORS.app) && APP_HOME_URL.startsWith(DOORS.app));
+});
+
+test('the app\'s addresses on a build\'s own origin: the same two pages, whatever the trailing slash', async () => {
+  const { APP_SIGN_IN_URL, APP_HOME_URL, appHomeUrl, appSignInUrl } = await import('../src/ecosystem.ts');
+  assert.equal(appHomeUrl(), APP_HOME_URL);
+  assert.equal(appSignInUrl(), APP_SIGN_IN_URL);
+  assert.equal(appHomeUrl('http://localhost:4200'), 'http://localhost:4200/home');
+  assert.equal(appHomeUrl('https://staging.example///'), 'https://staging.example/home');
+  assert.equal(appSignInUrl('http://localhost:4200/'), 'http://localhost:4200/login');
+});
+
+test('the header\'s App door opens the start page on the build\'s app origin; the footer keeps naming the site by its origin', () => {
+  assert.match(read('src', 'components', 'SiteHeader.astro'), /label: s\.doors\.app, href: appHomeUrl\(appUrl\) \}/);
+  assert.match(read('src', 'components', 'SiteFooter.astro'), /<li><a href=\{appUrl\}>datatug\.app<\/a><\/li>/);
 });
 
 test('platform strip: the component states no status and no copy of its own; it reads the registry and the kit strings', () => {
@@ -440,9 +456,10 @@ test('optional words and addresses: a host can word the Ask note and the pricing
   assert.match(strip, /href=\{hrefs\?\.\[part\.id\] \?\? platformHref\(site, part\.id, \{ appUrl, localeHref \}\)\}/);
 });
 
-test('pricing summary: the app and pricing links default to what datatug.io and datatug.ai have always had, and a site on datatug.app can point them elsewhere', () => {
+test('pricing summary: the app and pricing links default to the app\'s start page and datatug.io\'s pages, and a site can point them elsewhere', () => {
   const src = read('src', 'components', 'PricingSummary.astro');
-  assert.match(src, /appHref = 'https:\/\/datatug\.app'/);
+  assert.match(src, /appHref = APP_HOME_URL/);
+  assert.doesNotMatch(src, /https:\/\/datatug\.app/, 'the app\'s address is the kit\'s constant, not typed here');
   assert.match(src, /pricingHref = 'https:\/\/datatug\.io\/pricing\/'/);
   assert.match(src, /installHref = 'https:\/\/datatug\.io\/install\/'/);
   assert.match(src, /actionsLabel = 'Pricing actions'/);

@@ -10,6 +10,8 @@ import test from 'node:test';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { parse as parseHtml } from 'parse5';
 import { SKILLS_MOVED_TO_AI } from '../redirects.mjs';
+import { appHomeUrl, appSignInUrl } from '@datatug/site-kit/ecosystem';
+import { resolveAppUrl } from '@datatug/site-kit/ask';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
@@ -18,6 +20,8 @@ const dist = join(root, 'dist');
 const built = existsSync(join(dist, 'index.html'));
 if (!built && process.env.CI) throw new Error('dist/ is missing: build the site before running the tests');
 const opts = { skip: built ? false : 'dist/ not built (run `pnpm build`)' };
+// The app's origin the way the build reads it (PUBLIC_DATATUG_APP_URL, else datatug.app), so these tests pass on a build made with the documented local override too.
+const APP_ORIGIN = resolveAppUrl(process.env.PUBLIC_DATATUG_APP_URL);
 
 const html = (...p) => readFileSync(join(dist, ...p), 'utf8');
 /** Every file under a directory, as paths relative to it. */
@@ -213,7 +217,7 @@ test('the home page carries the shared platform strip right after the hero: four
   }
   const links = [...strip.matchAll(/<a class="dt-platform__link" href="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(links, [links[0], '/apps/cli/', 'https://datatug.ai/skills/', '/ai/#three-ways']);
-  assert.match(links[0], /^https:\/\/[^/]+$/, 'DataTug.app');
+  assert.equal(links[0], appHomeUrl(APP_ORIGIN), 'DataTug.app: the app\'s start page, not the landing at the root');
   assert.deepEqual(strip.match(/\{[a-zA-Z]\w*\}/g), null, 'no unfilled placeholder');
   assert.ok(existsSync(join(dist, 'apps', 'cli', 'index.html')) && existsSync(join(dist, 'ai', 'index.html')), 'the pages the strip links to are built');
 });
@@ -267,4 +271,42 @@ test('the wording matches the products: a bare `datatug` starts the TUI, the plu
   assert.doesNotMatch(ai, /Codex or any coding agent/);
   assert.match(ai, /MCP web apps/);
   assert.doesNotMatch(ai, /MCP apps/);
+});
+
+/** Links that may point at the bare origin, because they NAME the site rather than open the app. Each is listed by page and text; `*` is every page (the footer). */
+const NAMES_THE_SITE = [
+  { page: '*', text: 'datatug.app ↗', why: 'the footer entry' },
+  { page: 'terms/index.html', text: 'datatug.app', why: 'the terms page says where the hosted service is' },
+];
+
+test('a link to the app\'s origin always has a path (/home, /login, /demo, /subscribe ...); only the listed links that name the site may point at the bare origin', opts, () => {
+  const origins = new Set(['https://datatug.app', APP_ORIGIN]); // the checkout pages keep production under an override
+  const bare = [];
+  const seen = { signIn: false, getStarted: false, card: false };
+  for (const f of pages()) {
+    for (const m of html(f).matchAll(/<a\b[^>]*\shref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)) {
+      let url;
+      try { url = new URL(m[1].replace(/&amp;/g, '&')); } catch { continue; }
+      if (!origins.has(url.origin)) continue;
+      const text = m[2].replace(/<span\b[^>]*aria-hidden="true"[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+      if (url.pathname === '/') {
+        if (!NAMES_THE_SITE.some((a) => (a.page === '*' || a.page === f) && a.text === text)) bare.push(`${f}: "${text}" -> ${m[1]}`);
+      }
+      if (f === 'index.html') {
+        if (text === 'Sign in') { assert.equal(m[1], appSignInUrl(APP_ORIGIN), '"Sign in" opens the sign-in page'); seen.signIn = true; }
+        if (/^Get started$/.test(text)) { assert.equal(m[1], appHomeUrl(APP_ORIGIN)); seen.getStarted = true; }
+        if (text === 'DataTug.app') { assert.equal(m[1], appHomeUrl(APP_ORIGIN)); seen.card = true; }
+      }
+    }
+  }
+  assert.deepEqual(bare, [], 'these links point at the bare origin, which is the landing: give each the app\'s page (appHomeUrl / appSignInUrl), or, if it names the site, list it in NAMES_THE_SITE');
+  assert.deepEqual(seen, { signIn: true, getStarted: true, card: true }, 'the header\'s two buttons and the platform strip\'s app card were found on the home page');
+});
+
+test('the header\'s menu has "Sign in" and "Get started" as two links, to the sign-in page and to the start page', opts, () => {
+  for (const f of pages()) {
+    const menu = html(f).match(/<details class="mobile-nav">[\s\S]*?<\/details>/)?.[0];
+    if (!menu) continue;
+    assert.ok(menu.includes(`<a href="${appSignInUrl(APP_ORIGIN)}">Sign in</a><a href="${appHomeUrl(APP_ORIGIN)}">Get started →</a>`), f);
+  }
 });

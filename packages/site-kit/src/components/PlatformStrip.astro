@@ -28,7 +28,7 @@ interface Props {
   locale?: string;
   /** The build's demo switch; the registry's statuses depend on it (see features.ts). */
   demoLive: boolean;
-  /** DataTug.app's address, when the site overrides the default (PUBLIC_DATATUG_APP_URL). */
+  /** DataTug.app's origin, when the site overrides the default (PUBLIC_DATATUG_APP_URL); the app card links to the start page on it. */
   appUrl?: string;
   /** Localises a route of the site (datatug.ai: `/skills/` becomes `/ru/skills/`). */
   localeHref?: (route: string) => string;

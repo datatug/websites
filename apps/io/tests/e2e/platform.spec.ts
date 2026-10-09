@@ -6,7 +6,7 @@ import { kitStrings } from '@datatug/site-kit/strings';
 import { APP_URL, LIVE, failOnConsoleErrors, overflowX } from './helpers';
 
 /** The platform strip right after the hero of the home page: the same component, words and statuses as on DataTug.ai. */
-const HREFS = { app: APP_URL, terminal: '/apps/cli/', skills: 'https://datatug.ai/skills/', 'mcp-app': '/ai/#three-ways' } as const;
+const HREFS = { app: `${APP_URL}/home`, terminal: '/apps/cli/', skills: 'https://datatug.ai/skills/', 'mcp-app': '/ai/#three-ways' } as const;
 
 test('home: the platform strip comes right after the hero; four parts in order, each with the registry\'s status', async ({ page }) => {
   const check = failOnConsoleErrors(page);

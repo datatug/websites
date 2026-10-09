@@ -1,10 +1,11 @@
 ---
+import { APP_HOME_URL } from '../ecosystem';
 /** Compact shared pricing invitation. Plan names come from the canonical DataTug.io pricing configuration. */
 interface Props {
   pricing: { currency: string; plans: { id: string; name: string; monthly: number | null }[] };
   locale?: string;
   installHref?: string;
-  /** "Open DataTug": the app. A site that is itself on datatug.app passes the app's start page; the default is the domain's root. */
+  /** "Open DataTug": the app's start page. A site whose build overrides the app's origin passes the start page on that origin (`appHomeUrl`). */
   appHref?: string;
   /** "See plans and pricing". The default is the page on datatug.io. */
   pricingHref?: string;
@@ -17,7 +18,7 @@ interface Props {
   /** How the Business plan's price is written, with `{price}`, `{base}`, `{month}` and `{usage}` standing for the amount (in `priceFormat`) and the words of `copy`. Default `{price} {base} {month} {usage}`: "€99 base / month + usage", as before. A language that does not say it in that order passes its own (Russian: `{price}{month} {usage}`). */
   businessFormat?: string;
 }
-const { pricing, locale = 'en', installHref = 'https://datatug.io/install/', appHref = 'https://datatug.app', pricingHref = 'https://datatug.io/pricing/', actionsLabel = 'Pricing actions', copy: copyOverride, priceFormat = '{currency}{amount}', businessFormat = '{price} {base} {month} {usage}' } = Astro.props;
+const { pricing, locale = 'en', installHref = 'https://datatug.io/install/', appHref = APP_HOME_URL, pricingHref = 'https://datatug.io/pricing/', actionsLabel = 'Pricing actions', copy: copyOverride, priceFormat = '{currency}{amount}', businessFormat = '{price} {base} {month} {usage}' } = Astro.props;
 const price = (amount: number) => priceFormat.replace('{currency}', pricing.currency).replace('{amount}', String(amount));
 const defaults = locale === 'ru'
   ? { kicker: 'Начните бесплатно', title: 'Исследуйте бесплатно. Облачные планы — по мере необходимости.', body: 'Начните бесплатно с локального CLI. Сравните облачные планы для индивидуальной работы и команд. Подключите своего AI-провайдера или выберите управляемый AI, если он доступен.', action: 'Тарифы и цены', trial: 'Открыть DataTug', local: 'Установить CLI', enterprise: 'По запросу', month: '/ мес.', business: 'база' , usage: '+ использование' }
