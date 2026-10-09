@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { basename, join } from 'node:path';
 import { PRICING } from '../src/data/pricing.mjs';
 import { businessUsageCents, contactUrl, foundingCents, formatMoney, joinNames, listCents, monthsFree, planById, pricingDescription, subscribeUrl, supportUrl } from '../src/lib/pricing.mjs';
+import { deployedProCheckoutUrl } from '../src/lib/checkout-handoff.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pagePath = join(root, 'dist', 'pricing', 'index.html');
@@ -58,6 +59,7 @@ const MODEL_NAMES = /claude|gpt|gemini|llama|mistral|\bjev\b|sonnet|haiku|opus|d
 const IDS = ['free', 'pro', 'business', 'enterprise'];
 const PAID = ['pro', 'business'];
 const PERIODS = ['monthly', 'yearly'];
+const proCheckoutLink = (period) => deployedProCheckoutUrl(process.env, period);
 
 test('the plans are Free, Pro, Business and Enterprise, in that order, with base prices in EUR', () => {
   assert.deepEqual(PRICING.plans.map((p) => p.id), IDS);
@@ -354,7 +356,7 @@ test('/pricing: Pro checkout follows its explicit arm and Business purchase stay
     for (const period of PERIODS) {
       const tag = tags.filter((t) => t.tag.includes(`data-period="${period}"`));
       assert.equal(tag.length, 1, `${id} ${period}: exactly one button`);
-      const url = id === 'pro' && PRICING.currency === '€' ? subscribeUrl(id, period) : null;
+      const url = id === 'pro' && PRICING.currency === '€' ? proCheckoutLink(period) : null;
       if (url === null) {
         assert.equal(tag[0].name, 'button', `${id} ${period}: a button, not a link`);
         assert.match(tag[0].tag, /\bdisabled\b/);
@@ -372,7 +374,7 @@ test('/pricing: Pro checkout follows its explicit arm and Business purchase stay
   const [tag] = [...enterprise.matchAll(/<(?:a|button)\b[^>]*data-(?:subscribe|contact)[^>]*>/g)].map((m) => m[0]);
   if (contact === null) assert.match(tag, /^<button\b[^>]*disabled/, 'Enterprise: a disabled button');
   else assert.equal(href(tag), contact, 'Enterprise: the contact address');
-  const expected = PRICING.currency === '€' ? PERIODS.map((period) => subscribeUrl('pro', period)).filter(Boolean) : [];
+  const expected = PRICING.currency === '€' ? PERIODS.map(proCheckoutLink).filter(Boolean) : [];
   if (expected.length === 0) assert.match(text(html), /Subscribe unavailable/);
 });
 
@@ -380,7 +382,7 @@ test('/pricing: the links in the page\'s content are exactly the set the data gi
   const html = page();
   const hrefs = [...main(html).matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1]));
   const expected = [
-    ...(PRICING.currency === '€' ? PERIODS.map((period) => subscribeUrl('pro', period)) : []),
+    ...(PRICING.currency === '€' ? PERIODS.map(proCheckoutLink) : []),
     'https://datatug.app',
     contactUrl(),
     supportUrl(),
@@ -388,7 +390,7 @@ test('/pricing: the links in the page\'s content are exactly the set the data gi
   assert.deepEqual([...hrefs].sort(), [...expected].sort(), 'a link on the page is not in the set the data gives, or one the data gives is missing');
   // every Subscribe link carries the data's address, once each, and never leaves the hosts the data names
   const subscribe = [...html.matchAll(/<a\b[^>]*data-subscribe="available"[^>]*>/g)].map((m) => href(m[0]));
-  assert.deepEqual([...subscribe].sort(), (PRICING.currency === '€' ? PERIODS.map((period) => subscribeUrl('pro', period)) : []).filter(Boolean).sort());
+  assert.deepEqual([...subscribe].sort(), (PRICING.currency === '€' ? PERIODS.map(proCheckoutLink) : []).filter(Boolean).sort());
   for (const h of subscribe) assert.ok(!/^(?:https?:)?\/\//.test(h) || PRICING.subscribeHosts.includes(new URL(h, PRICING.siteOrigin).hostname), `${h} is on a host the data names`);
   // no payment link, promotion code or provider checkout address anywhere in the page's markup
   assert.doesNotMatch(html, /prefilled_promo_code|promo_code|payment[-_ ]?link/i);
@@ -539,8 +541,9 @@ test('/pricing: early-access banner is absent and no coming copy is rendered', o
 
 test('/pricing: the rule about limits keeps what a paying customer bought and does not forbid changing a free allowance', opts, () => {
   const t = text(page());
-  const rule = 'The limits on this page are the limits you subscribe under; the product will start checking them. If we later add a limit that is not on this page, or lower one, it applies to new paying customers only: what you bought, you keep. A free allowance is not something you buy: it may change, and we say so before it does.';
+  const rule = 'Each plan includes the limits shown here. If we later add a limit that is not on this page, or lower one, it applies to new paying customers only: what you bought, you keep. A free allowance is not something you buy: it may change, and we say so before it does.';
   assert.equal(t.split(rule).length - 1, 2, 'the rule is stated in the limits section and in the price question');
+  assert.doesNotMatch(t, /the product will start checking them/);
   assert.doesNotMatch(t, /If we ever add a limit, it applies to new customers only|we will publish it before it applies to anyone|is not set yet/);
 });
 
