@@ -14,7 +14,7 @@ interface Props {
   /** A page that is not a page of the site (the 404s): noindex whatever the build says, and no canonical address or hreflang cluster. */
   notFound?: boolean;
   /**
-   * An inner page (ways to use, the knowledge graph, compare, terms, privacy): English only, so it names itself as canonical (`/en/<page>/`, the path it is
+   * An English inner page (including feature pages): it names itself as canonical (the path it is
    * built at), has no hreflang cluster (there is no Russian page to point at) and its header's language switcher offers the Russian HOME page, not a Russian version of the page. See layouts/InnerLayout.astro.
    */
   inner?: boolean;

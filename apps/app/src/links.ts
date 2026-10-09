@@ -8,7 +8,7 @@
  *
  * Four kinds:
  *   the app           datatug.app/login and datatug.app/home (the two constants live in the kit, next to DOORS.app)
- *   this site         the home page and the five inner pages (ways to use, the knowledge graph, compare, terms, privacy). They are the ONLY
+ *   this site         the home page, product feature pages, and the five existing inner pages. They are the ONLY
  *                     root-relative addresses here, because this Worker answers them (`/` and `/en/*`). The inner pages are English only: there
  *                     is no `/ru/<page>/`, so the Russian home page links to the English page too (and says so, components/EnOnly.astro).
  *   stays on .io      pages that stay on datatug.io for good: the documentation, the installer, the CLI page, the AI page, "built with"
