@@ -1,0 +1,200 @@
+/**
+ * English (default) dictionary of datatug.app's landing. Every string on the home page, the header, the footer and the
+ * not-found page lives in a locale file like this one; `Dict` (the type of this object) is what every other locale must
+ * satisfy. Components never contain copy. Copy shared with datatug.io and datatug.ai (the platform strip, status labels,
+ * the "Ask DataTug" composer, the pricing summary, country names) lives in @datatug/site-kit strings.
+ *
+ * The English text is datatug.io's home page word for word (apps/io/src/components/home): the headline, the checklist,
+ * the fine print under the buttons and the mock window's sidebar list were fixed by the founder on 2026-10-02, and only
+ * "from any source" in the intro became "across your sources". Do not reword it here without the same decision.
+ *
+ * Placeholders use {name}; counts that sit next to a noun carry their own plural forms ({n, plural, one {...} other {...}}).
+ * Names of data (the Chinook tables and columns, the query's keywords), products and commands are language-neutral and live
+ * in the components, not here.
+ */
+export const en = {
+  meta: {
+    title: 'DataTug: Any data. Your questions. Real answers.',
+    description: 'Any data. Your questions. Real answers. Explore, connect and analyse data with visual tools, DTQL and AI assistance.',
+    notFoundTitle: 'Page not found',
+    notFoundHeading: 'This page is not here.',
+    notFoundText: 'The link may be old, or the page may have moved. Everything starts on the home page.',
+    notFoundHome: 'Back to the DataTug home page',
+    notFoundApp: 'Open the app',
+  },
+
+  chrome: {
+    homeLabel: 'DataTug home',
+    tagline: 'Pull more from your data',
+    nav: { waysToUse: 'Ways to use', knowledgeGraph: 'Knowledge graph', pricing: 'Pricing', docs: 'Docs', github: 'GitHub ↗' },
+    mainNav: 'Main navigation',
+    mobileNav: 'Mobile navigation',
+    openMenu: 'Open menu',
+    signIn: 'Sign in',
+    getStarted: 'Get started',
+    language: 'Change language',
+  },
+
+  footer: {
+    datatug: { title: 'DataTug', waysToUse: 'Ways to use', knowledgeGraph: 'Knowledge graph', ai: 'AI and DataTug ↗', github: 'GitHub ↗' },
+    resources: { title: 'Resources', docs: 'Docs', install: 'Install CLI', compare: 'Compare', pricing: 'Pricing' },
+    ecosystem: { title: 'Ecosystem', builtWith: 'Built With', dalgo: 'DALgo ↗', app: 'Open app ↗', github: 'GitHub ↗' },
+    legal: { title: 'Legal', privacy: 'Privacy', terms: 'Terms' },
+    copyright: '© {year} DataTug. Open source. Built with care.',
+    poweredBy: { prefix: 'Powered by', name: 'DALgo', label: 'Powered by DALgo, the database abstraction layer for Go' },
+  },
+
+  home: {
+    hero: {
+      title: ['Any data.', 'Your questions.', 'Real answers.'],
+      intro: 'DataTug helps you explore, connect and analyse data across your sources using a powerful query language, visual tools and AI assistance.',
+      benefits: ['Connect to anything', 'Join data in seconds', 'Visualise and explore', 'AI-powered insights', 'Open and extensible', 'Cloud or self-host'],
+      tryFree: 'Try DataTug free',
+      seeHow: 'See how it works',
+      fine: ['No credit card required', 'Open source friendly', 'Works on your data'],
+      scribble: ['Any data.', 'Your journey. ↙'],
+      illustrationNote: 'Product illustration',
+    },
+
+    // The pictured product window in the hero: interface text is translated, data (Chinook's tables, columns and people) and code are not.
+    window: {
+      label: 'Illustration of DataTug with data sources, a query editor, results, AI assistant and chart',
+      workspace: 'My Workspace',
+      sources: {
+        title: 'Data Sources',
+        connect: 'Connect',
+        search: 'Search sources...',
+        local: 'Local',
+        cloud: 'Cloud',
+        apis: 'APIs',
+        files: 'CSV / Files',
+      },
+      tabs: ['Query', 'Results', 'Chart', 'AI Chat', 'Schema'],
+      run: 'Run',
+      // the comment on the first line of the query: it says what the question was
+      queryComment: 'Top customers by country with total spend',
+      resultTabs: ['Table', 'Chart', 'Summary', 'Insights'],
+      columns: ['#', 'Country', 'Invoices', 'Total Spend'],
+      foot: '{n, plural, one {{n} row} other {{n} rows}} in {s}s',
+      openTab: '↗ Open in new tab',
+      ai: {
+        title: '✦ AI Assistant',
+        question: 'Show me the top customers by country with total spend',
+        found: 'I found 10 countries. You can also:',
+        actions: ['Break down by city', 'Show monthly trend', 'Create a chart'],
+        followUp: 'Ask a follow-up...',
+        chartTabs: ['Bar', 'Pie', 'Map'],
+      },
+    },
+
+    sources: {
+      worksToday: 'Works today',
+      notYet: 'Not supported yet',
+      http: 'HTTP / REST APIs',
+    },
+
+    // the accessible name of the two links under the pricing summary (the kit's PricingSummary words them in English only)
+    pricingActions: 'Pricing actions',
+
+    ask: {
+      title: 'Ask it in plain words.',
+      text: 'Pick a question about the Chinook music store, or write your own. DataTug plans the query, runs it across sources and shows the evidence behind the answer.',
+      scribble: 'Pick a question ↝',
+    },
+
+    explore: {
+      title: 'Explore. Join. Discover.',
+      text: 'Visual tools, smart suggestions and a powerful query language (DTQL) make it easy to find relationships, join data and uncover insights — even across different systems.',
+      seeHow: 'See how it works',
+      joinScribble: ['Drag to join', 'or let DataTug', 'suggest it ↝'],
+      diagramLabel: 'Customer, Invoice and InvoiceLine data tables connected to Country, Track and Genre tables',
+      rows: '{n, plural, one {{shown} row} other {{shown} rows}}',
+      lift: {
+        title: 'Let DataTug do the heavy lifting',
+        items: ['Auto-suggest joins and lookups', 'Preview data and relationships', 'Switch between table, chart and details', 'Get AI-powered insights and next steps', 'Save, share and reuse queries'],
+      },
+      decisionScribble: ['From data', 'to decisions. ↶'],
+    },
+
+    features: [
+      { title: 'Connect', body: 'Databases, files, APIs and cloud services.' },
+      { title: 'Explore', body: 'Browse data, view schema and find relationships.' },
+      { title: 'Query', body: 'Visual builder or DTQL. Filter, join and aggregate.' },
+      { title: 'Analyse', body: 'Charts, summaries and outlier detection.' },
+      { title: 'AI Chat', body: 'Ask questions, get insights and generate queries.' },
+      { title: 'Share', body: 'Save, tag and collaborate with your team.' },
+    ],
+
+    builder: {
+      label: 'Illustration of the DataTug visual query builder with a data explorer, joined Customer and Invoice tables, results and context bag',
+      explorer: { title: 'Data explorer', search: 'Search tables...', tables: 'Tables' },
+      builder: {
+        title: 'Query builder',
+        joinType: 'Join type',
+        innerJoin: 'Inner join',
+        on: 'On',
+        addCondition: '＋ Add condition',
+        scribble: 'Build queries visually... ↘',
+        options: [
+          { label: 'Columns', value: '4 selected' },
+          { label: 'Filter', value: '0 conditions' },
+          { label: 'Group by', value: '1 column' },
+          { label: 'Sort', value: 'Total desc' },
+        ],
+        preview: 'Preview results',
+        runQuery: 'Run query',
+        save: 'Save',
+      },
+      output: { tabs: ['Results', 'Chart', 'Insights'], columns: ['#', 'Customer', 'Country', 'Total'], foot: '{n, plural, one {{n} row} other {{n} rows}} ({s}s)' },
+      context: {
+        title: 'Context bag',
+        items: ['Chinook (SQLite)', 'Customer (filtered)', 'Last 30 days invoices', 'High value customers', 'Join suggestion: Country'],
+        scribble: ['Keep what', 'matters ↶'],
+      },
+    },
+
+    aiInvite: {
+      eyebrow: 'AI and DataTug',
+      title: ['AI that can work with your data.', 'DataTug that works with AI.'],
+      text: 'Use available AI chat in DataTug, or give your coding agent DataTug through the Claude Code skills. Deeper shared-meaning integration is planned.',
+      link: 'This work matters enough to have its own home. Explore',
+      destination: 'DataTug.ai ↗',
+      seeAi: 'See AI with DataTug',
+      integrations: 'Agent integrations',
+      art: ['PEOPLE + AI', '↗ one shared map'],
+    },
+
+    incidentius: {
+      title: 'Incidents surface the truth. Preserve it.',
+      text: 'Incidents are high-pressure moments when important truths about systems and data surface. DataTug helps you investigate while one is happening. Incidentius keeps the incident, its evidence and the resolution, so what you learned is still there for the next one.',
+      visit: 'Visit Incidentius.com',
+      status: 'Where it stands',
+      rows: [
+        { what: 'Incidentius landing page', state: 'Live' },
+        { what: 'Incident workspace', state: 'In development' },
+        { what: 'DataTug integration', state: 'Planned' },
+      ],
+    },
+
+    proof: {
+      sources: { value: '5', label: 'Source types the CLI reads today' },
+      dtql: { value: '1', label: 'Portable query language, DTQL' },
+      licence: { value: 'Apache-2.0', label: 'Open-source CLI licence' },
+      quote: 'Bring scattered data together and turn questions into a clearer next step.',
+    },
+
+    closing: {
+      title: 'Ready to pull more from your data?',
+      text: 'Join people who explore, analyse and build with DataTug.',
+      getStarted: 'Get started free',
+      docs: 'View documentation',
+      local: 'Prefer local? Install the CLI →',
+      search: { label: 'Find public DataTug projects', badge: 'Not available yet', placeholder: 'Search public projects', button: 'Search →' },
+    },
+  },
+} as const;
+
+type Widen<T> = T extends string ? string : T extends readonly (infer U)[] ? readonly Widen<U>[] : T extends object ? { -readonly [K in keyof T]: Widen<T[K]> } : T;
+
+/** The shape every locale must satisfy. */
+export type Dict = Widen<typeof en>;

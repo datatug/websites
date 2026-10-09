@@ -1,0 +1,79 @@
+import { defineConfig } from 'astro/config';
+import { copyFileSync, writeFileSync } from 'node:fs';
+import { LOCALES } from './locales.mjs';
+
+const SITE = 'https://datatug.app';
+
+/**
+ * Indexing is OFF by default (step 1 of docs: the landing appears beside the app, nobody links to it): every page carries
+ * `<meta name="robots" content="noindex">` (src/layouts/Layout.astro) and every response `X-Robots-Tag: noindex` (the
+ * `_headers` file below). Set PUBLIC_SITE_INDEXABLE=true or 1 in the launch build to drop both. robots.txt never blocks
+ * crawling: a crawler that cannot fetch a page cannot see its noindex.
+ */
+const INDEXABLE = ['true', '1'].includes(process.env.PUBLIC_SITE_INDEXABLE ?? '');
+const APP_ORIGIN = new URL(process.env.PUBLIC_DATATUG_APP_URL?.trim() || SITE).origin;
+const CSP = [
+  "default-src 'self'",
+  // inline: the `js` class on <html> and the old-link forwarder on the home page; no third-party script is loaded
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  `form-action 'self' ${APP_ORIGIN}`,
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+].join('; ');
+
+/**
+ * The edge rules, written next to the pages (there is no worker script). dist/_headers for Workers Assets: security
+ * headers on every response, a long immutable cache for the content-hashed files in /static/_astro/, and, until
+ * launch, `X-Robots-Tag: noindex`. No HSTS: that is the zone's decision, and a browser cannot be told to forget it.
+ *
+ * Workers Assets serves the nearest 404.html up the tree. Astro writes /en/404/index.html and /ru/404/index.html, so each
+ * locale folder also gets its own 404.html and a miss under /ru/ gets the Russian page; a miss anywhere else (for example
+ * under /static/) gets the English 404.html at the root.
+ */
+const edgeRules = {
+  name: 'datatug-edge-rules',
+  hooks: {
+    'astro:build:done': ({ dir }) => {
+      for (const l of LOCALES) copyFileSync(new URL(`./${l}/404/index.html`, dir), new URL(`./${l}/404.html`, dir));
+      writeFileSync(
+        new URL('./_headers', dir),
+        [
+          '/*',
+          '  X-Content-Type-Options: nosniff',
+          '  X-Frame-Options: DENY',
+          // the same policy as the meta tag in src/layouts/Layout.astro: the app (same origin) gets the full address, every other site nothing
+          '  Referrer-Policy: same-origin',
+          '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()',
+          `  Content-Security-Policy: ${CSP}`,
+          ...(INDEXABLE ? [] : ['  X-Robots-Tag: noindex']),
+          '',
+          '/static/_astro/*',
+          '  Cache-Control: public, max-age=31536000, immutable',
+          '',
+          '/static/illustrations/*',
+          '  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000',
+          '',
+        ].join('\n'),
+      );
+    },
+  },
+};
+
+// https://astro.build/config
+export default defineConfig({
+  site: SITE,
+  trailingSlash: 'always',
+  // Every file that is not an HTML page is served from /static/ (public/static/ for the images, build.assets for the
+  // bundled scripts and styles): any other path on datatug.app is answered by the app, with status 200.
+  build: { format: 'directory', assets: 'static/_astro' },
+  server: { port: 4350 },
+  devToolbar: { enabled: false },
+  integrations: [edgeRules],
+  // The kit is consumed as source (no build step), so Vite must bundle it.
+  vite: { ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
+});

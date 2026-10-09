@@ -1,0 +1,31 @@
+---
+// "Ask it in plain words": the shared Ask DataTug composer from @datatug/site-kit
+// (the one datatug.ai uses in its hero), themed with datatug.io's palette. Its
+// scenario tabs, hand-off URL (`${PUBLIC_DATATUG_APP_URL}/demo?scenario=…&q=…&lang=<locale>`, or the demo project's `…/start-chat#msg=…&lang=<locale>` page once PUBLIC_DEMO_PROJECT_LIVE is set)
+// and no-JavaScript form fallback all come from the kit; this file only supplies
+// the section's heading, copy and placement, and maps the home page's palette
+// onto the composer's --ask-* variables. The answer preview card is left out:
+// this is a section of the page, not its hero, and the demo itself shows the answer.
+// Unless PUBLIC_DEMO_LIVE is set the button is a plain link to the AI page on datatug.io (lib/demo.ts: PREVIEW_HREF).
+import AskComposer from '@datatug/site-kit/components/AskComposer.astro';
+import { dict } from '../../i18n';
+import { APP_URL, DEMO_LIVE, PREVIEW_HREF, PROJECT_LIVE } from '../../lib/demo';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale).home.ask;
+---
+<section class="ask-section" id="ask" aria-labelledby="ask-title">
+  {/* The scenario tabs need JavaScript and stay hidden without it (html:not(.js) .dt-js-only in home-extras.css). */}
+  <script is:inline>document.documentElement.classList.add('js');</script>
+  <div class="home-wrap ask-grid">
+    <div class="ask-copy">
+      <h2 id="ask-title">{t.title}</h2>
+      <p>{t.text}</p>
+      <span class="scribble ask-scribble" aria-hidden="true">{t.scribble}</span>
+    </div>
+    <div class="ask-composer">
+      <AskComposer appUrl={APP_URL} live={DEMO_LIVE} projectLive={PROJECT_LIVE} previewHref={PREVIEW_HREF} locale={locale} id="app-ask" answer={false} />
+    </div>
+  </div>
+</section>

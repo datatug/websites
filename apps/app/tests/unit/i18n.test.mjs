@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { en } from '../../src/i18n/locales/en.ts';
+import { ru } from '../../src/i18n/locales/ru.ts';
+import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
+import { fmt, placeholdersOf, pluralCategories, pluralFormsOf } from '../../src/lib/format.ts';
+import { ru as kitRu } from '@datatug/site-kit/strings';
+
+const DICTS = { en, ru };
+
+/** Flatten to "path -> value" for leaves; arrays index by position. */
+function leaves(node, path = '', out = new Map()) {
+  if (typeof node === 'string' || typeof node === 'number') out.set(path, node);
+  else if (Array.isArray(node)) node.forEach((v, i) => leaves(v, `${path}[${i}]`, out));
+  else if (node && typeof node === 'object') for (const [k, v] of Object.entries(node)) leaves(v, path ? `${path}.${k}` : k, out);
+  return out;
+}
+const placeholders = (s) => placeholdersOf(String(s)).join(',');
+
+test('there is a dictionary for every configured locale, and English is the default', () => {
+  assert.deepEqual(Object.keys(DICTS).sort(), [...LOCALES].sort());
+  assert.equal(DEFAULT_LOCALE, 'en');
+  const files = readdirSync(fileURLToPath(new URL('../../src/i18n/locales/', import.meta.url))).filter((f) => f.endsWith('.ts')).map((f) => f.replace(/\.ts$/, ''));
+  assert.deepEqual(files.sort(), [...LOCALES].sort(), 'a dictionary file for a locale that is not listed (or the other way round)');
+});
+
+test('every locale has exactly the same keys, list lengths and placeholders as English', () => {
+  const a = leaves(en);
+  const b = leaves(ru);
+  assert.deepEqual([...b.keys()].sort(), [...a.keys()].sort());
+  for (const [k, v] of a) {
+    assert.equal(placeholders(b.get(k)), placeholders(v), `placeholder mismatch at ${k}`);
+    assert.ok(String(b.get(k)).trim().length > 0, `empty ru string at ${k}`);
+    assert.ok(String(v).trim().length > 0, `empty en string at ${k}`);
+  }
+});
+
+/**
+ * Product names, commands, the licence and symbols are the same in every language. A string is "neutral" when every word in it
+ * is one of these (so a Russian sentence that merely mentions DataTug is NOT neutral and must be Russian).
+ */
+const NEUTRAL_WORDS = new Set(['DataTug', 'DataTug.ai', 'DALgo', 'GitHub', 'Apache-2.0', 'API', 'DTQL', 'CLI', 'SQLite', 'Chinook', 'HTTP', 'REST', 'CSV', 'Customer', 'Country']);
+const isNeutral = (v) => v.split(/[^A-Za-z0-9.\-]+/).filter((w) => /[A-Za-z]/.test(w)).every((w) => NEUTRAL_WORDS.has(w));
+
+test('Russian copy is Russian: every prose string contains Cyrillic', () => {
+  let russian = 0;
+  for (const [k, v] of leaves(ru)) {
+    if (typeof v !== 'string') continue;
+    if (/[А-Яа-яЁё]/.test(v)) russian++;
+    else assert.ok(isNeutral(v), `ru string at ${k} is not Russian: ${v}`);
+  }
+  assert.ok(russian > 100, `only ${russian} Russian strings found`);
+});
+
+test('Russian wording: one word for "investigation" («исследование», never «расследование»), as on datatug.ai; skills are «навыки»', () => {
+  const all = [...leaves(ru).values()].filter((v) => typeof v === 'string').join('\n');
+  assert.doesNotMatch(all, /расследовани/i, 'use «исследование», not «расследование»');
+  assert.match(all, /навык/, 'the skills of Claude Code are «навыки», the word the skills page of datatug.ai uses');
+  assert.match(all, /ИИ/, 'AI is «ИИ» in prose');
+  assert.doesNotMatch(all, /\bAI\b/, 'AI is «ИИ» in Russian prose, never «AI»');
+});
+
+test('English is datatug.io\'s home page, word for word where the founder fixed the words (2026-10-02)', () => {
+  const h = en.home;
+  assert.deepEqual(h.hero.title, ['Any data.', 'Your questions.', 'Real answers.']);
+  assert.match(h.hero.intro, /explore, connect and analyse data across your sources/);
+  assert.doesNotMatch(h.hero.intro, /from any source/);
+  assert.deepEqual(h.hero.benefits, ['Connect to anything', 'Join data in seconds', 'Visualise and explore', 'AI-powered insights', 'Open and extensible', 'Cloud or self-host']);
+  assert.deepEqual(h.hero.fine, ['No credit card required', 'Open source friendly', 'Works on your data']);
+  assert.deepEqual(h.hero.illustrationNote, 'Product illustration');
+  assert.equal(h.ask.title, 'Ask it in plain words.');
+  assert.deepEqual(h.features.map((f) => f.title), ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share']);
+  assert.equal(h.incidentius.title, 'Incidents surface the truth. Preserve it.');
+  assert.deepEqual(h.incidentius.rows.map((r) => r.state), ['Live', 'In development', 'Planned']);
+  assert.deepEqual([h.sources.worksToday, h.sources.notYet], ['Works today', 'Not supported yet']);
+  assert.equal(h.proof.sources.label, 'Source types the CLI reads today');
+  assert.deepEqual(en.home.window.sources.files, 'CSV / Files');
+});
+
+test('the Russian headline says the same three things in the same order', () => {
+  assert.deepEqual(ru.home.hero.title, ['Любые данные.', 'Ваши вопросы.', 'Настоящие ответы.']);
+  assert.equal(ru.home.hero.benefits.length, en.home.hero.benefits.length);
+});
+
+test('plurals: every locale\'s forms cover what its language needs, and the pictured counts agree with their nouns', () => {
+  const plural = [...leaves(ru)].filter(([, v]) => typeof v === 'string' && pluralFormsOf(v).length);
+  assert.ok(plural.length >= 3, 'row counts of the pictured data');
+  for (const [dict, locale] of [[en, 'en'], [ru, 'ru']]) {
+    for (const [k, v] of leaves(dict)) {
+      if (typeof v !== 'string') continue;
+      for (const forms of pluralFormsOf(v)) for (const cat of pluralCategories(locale)) assert.ok(forms.includes(cat), `${locale} ${k}: no "${cat}" form`);
+    }
+  }
+  const rows = (d, n) => fmt(d.home.explore.rows, { n, shown: String(n) }, d === en ? 'en' : 'ru');
+  assert.deepEqual([21, 25, 214, 412, 3503].map((n) => rows(ru, n)), ['21 строка', '25 строк', '214 строк', '412 строк', '3503 строки']);
+  assert.deepEqual([1, 21, 214].map((n) => rows(en, n)), ['1 row', '21 rows', '214 rows']);
+  assert.equal(fmt(en.home.window.foot, { n: 10, s: '0.42' }, 'en'), '10 rows in 0.42s');
+  assert.equal(fmt(ru.home.window.foot, { n: 10, s: '0,42' }, 'ru'), '10 строк за 0,42 с');
+  assert.equal(fmt(en.home.builder.output.foot, { n: 100, s: '0.42' }, 'en'), '100 rows (0.42s)');
+});
+
+test('no markup and no address in a dictionary: components carry the markup, links.ts the destinations', () => {
+  for (const [name, d] of Object.entries(DICTS)) {
+    for (const [k, v] of leaves(d)) {
+      if (typeof v !== 'string') continue;
+      assert.doesNotMatch(v, /<[a-z/!]|&[a-z#0-9]+;/i, `${name} ${k}: markup in a dictionary string: ${v}`);
+      assert.doesNotMatch(v, /https?:\/\/|(^|\s)\/[a-z]/i, `${name} ${k}: an address in a dictionary string: ${v}`);
+    }
+  }
+});
+
+test('every country the pictured tables name has a Russian name in the kit (they are labels, so they follow the page\'s language)', () => {
+  for (const iso3 of ['USA', 'CAN', 'BRA', 'DEU', 'FRA', 'NLD']) assert.ok(kitRu.countries[iso3], iso3);
+});

@@ -8,21 +8,23 @@ The DataTug web sites, as one pnpm workspace:
 | ------- | ---- | ----- |
 | `apps/io` | [datatug.io](https://datatug.io): the canonical product and docs site (Astro + Starlight), install scripts under `public/install` | `pnpm dev:io` (http://localhost:4321) |
 | `apps/ai` | [datatug.ai](https://datatug.ai): AI + data + meaning, English and Russian, interactive islands | `pnpm dev:ai` (http://localhost:4331) |
+| `apps/app` | [datatug.app](https://datatug.app)'s landing: DataTug's home page in English and Russian, served on `/en/*`, `/ru/*` and `/static/*` beside the app (every other path is the app's); `noindex` for now | `pnpm dev:app` (http://localhost:4350) |
 | `packages/site-kit` | `@datatug/site-kit`: tokens (light and navy), fonts, shared Astro components, the reusable "Ask DataTug" composer, the recorded demo run, the feature-status registry, the AG Grid theme | |
 
 ```bash
 pnpm install       # once
 pnpm dev:io        # or: pnpm --filter datatug-io dev
 pnpm dev:ai        # or: pnpm --filter datatug-ai dev
-pnpm build         # builds both apps
-pnpm test          # unit tests of io, ai and the kit; add `pnpm --filter datatug-ai test:e2e` / `pnpm --filter datatug-io test:e2e` for the browser tests
+pnpm dev:app       # or: pnpm --filter datatug-app-landing dev
+pnpm build         # builds all three apps
+pnpm test          # unit tests of io, ai, the landing and the kit; add `pnpm --filter datatug-ai test:e2e` / `pnpm --filter datatug-io test:e2e` / `pnpm --filter datatug-app-landing test:e2e` for the browser tests
 ```
 
-See [apps/ai/README.md](apps/ai/README.md) and [packages/site-kit/README.md](packages/site-kit/README.md).
+See [apps/ai/README.md](apps/ai/README.md), [apps/app/README.md](apps/app/README.md) and [packages/site-kit/README.md](packages/site-kit/README.md).
 
 ### Deploys
 
-Both sites deploy to Cloudflare Workers static assets through GitHub Actions, using
+The three sites deploy to Cloudflare Workers static assets through GitHub Actions, using
 the fleet's reusable workflow (`sneat-co/cicd/.github/workflows/cf-deploy.yml`) and the
 org secret `CLOUDFLARE_API_TOKEN`. No deploy runs from a laptop or from Cloudflare's
 own Git integration.
@@ -33,8 +35,9 @@ own Git integration.
 | ---- | -------- | ---- |
 | datatug.io (`apps/io`, worker `datatug-io`) | `.github/workflows/deploy-io.yml` | every push to `main` that touches `apps/io`, `packages/site-kit` or the lockfile; or manually |
 | datatug.ai (`apps/ai`, worker `datatug-ai`) | `.github/workflows/deploy-ai.yml` | **manually only**, until launch (see [apps/ai/README.md](apps/ai/README.md#deploy)) |
+| datatug.app's landing (`apps/app`, worker `datatug-app-landing`, attached to the app's domain by path routes) | `.github/workflows/deploy-app.yml` | every push to `main` that touches `apps/app`, `packages/site-kit`, datatug.io's pricing data or the lockfile; or manually (see [apps/app/README.md](apps/app/README.md#deploy)) |
 
-`.github/workflows/build.yml` checks, builds and tests both sites and the kit on every
+`.github/workflows/build.yml` checks, builds and tests the three sites and the kit on every
 pull request and on `main`: type checks, builds, unit tests, `actionlint` over the
 workflows, and the browser tests against the built datatug.ai in five configurations
 (live demo, fallback, the indexable launch build, the hand-off to the project's start-chat page, and the component examples). The browser tests of
@@ -49,6 +52,8 @@ deploy workflows run check, build and test first and deploy only if they pass; d
 then runs a post-deploy smoke test (the page, the docs, the installer script byte for
 byte, a real 404). All third-party actions and the reusable deploy workflow are pinned by
 commit SHA, and every job declares least-privilege `permissions`.
+
+The landing of datatug.app (`apps/app/tests/e2e`: the home page in both languages, the language switcher, the old-link forwarder, no overflow at five widths in light and dark, axe, the headers, the 404 pages and the referrer policy) runs in the `e2e-app` job in four builds (fallback, live demo, the project chat, indexable); its hand-off markup is recorded with the other two sites' in `packages/site-kit/test/fixtures/handoff-unset`.
 
 The pricing page's launch states (subscribe addresses set; the Founding offer closed; the VAT flag on) are rendered by a preview-only route (`/directions/pricing/<state>/`, `PREVIEW_ROUTES=1` builds only) and tested by the `e2e datatug.io (pricing states)` job.
 

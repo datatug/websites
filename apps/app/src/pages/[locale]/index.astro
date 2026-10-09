@@ -1,0 +1,11 @@
+---
+import HomePage from '../../components/home/HomePage.astro';
+import { i18n } from '../../i18n/config';
+
+export function getStaticPaths() {
+  // Every locale is prefixed here, the default one too: /en/ and /ru/. (`/` is the same English page, pages/index.astro.)
+  return i18n.localeParams();
+}
+const { locale } = Astro.params;
+---
+<HomePage locale={locale as string} />

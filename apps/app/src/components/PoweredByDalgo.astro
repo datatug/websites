@@ -1,0 +1,31 @@
+---
+/**
+ * The "Powered by DALgo" credit: one link to dalgo.io, shown in the site footer. The visible text is short; the label says
+ * what DALgo is. It takes its colour from where it sits (the footer's muted text, the accent blue on hover and keyboard
+ * focus). Copied from datatug.io (apps/io/src/components/PoweredByDalgo.astro) with its words moved to the dictionaries.
+ */
+import { dict } from '../i18n';
+import { LINKS } from '../links';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale).footer.poweredBy;
+---
+<p class="powered-by">
+  <a
+    class="powered-by-dalgo"
+    data-powered-by="dalgo"
+    href={LINKS.dalgo}
+    aria-label={t.label}
+  >{t.prefix} <strong>{t.name}</strong><span aria-hidden="true"> ↗</span></a>
+</p>
+
+<style>
+  .powered-by { margin: 0; font-size: 0.78rem; }
+  .powered-by-dalgo { color: inherit; text-decoration: none; }
+  .powered-by-dalgo strong { font-weight: 700; color: var(--color-fg, var(--sl-color-white)); }
+  .powered-by-dalgo:hover,
+  .powered-by-dalgo:focus-visible { color: var(--color-accent, var(--sl-color-text-accent)); text-decoration: underline; text-underline-offset: 0.2em; }
+  .powered-by-dalgo:hover strong,
+  .powered-by-dalgo:focus-visible strong { color: inherit; }
+</style>

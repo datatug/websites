@@ -1,0 +1,79 @@
+name: Deploy datatug.app landing (Cloudflare)
+
+# Deploys the datatug.app landing (apps/app, Workers static assets, apps/app/wrangler.jsonc, worker `datatug-app-landing`) through
+# the fleet's reusable cf-deploy workflow (sneat-co/cicd), the same way datatug.io deploys, so every deploy is visible and auditable
+# in GitHub Actions.
+#
+# datatug.app is held by the app's own Worker (datatug/datatug-apps, worker `datatug-apps`). This Worker is attached to the same
+# zone by PATH routes (datatug.app/en/*, /ru/*, /static/*, /en, /ru, /robots.txt, /favicon.ico, /favicon.svg), which Cloudflare
+# answers before the Worker that holds the domain; every other path, the root included, is still the app. The wrangler config
+# creates those routes on the first deploy, so the first deploy is the moment the landing appears on /en/. Its pages are noindex
+# (a meta tag and X-Robots-Tag) until a build sets PUBLIC_SITE_INDEXABLE.
+#
+# Order of events on a push to main: verify (check, build, test) -> deploy -> post-deploy smoke (the landing's paths, a file under
+# /static/, robots.txt, a real 404, and that the app still answers /my and the sign-in helper; apps/app/scripts/post-deploy-smoke.mjs).
+# A broken build never reaches Cloudflare. The smoke test does NOT pass --root-is-landing yet: the root is served by a zone rule
+# the owner adds in a later step, and until then `/` is the app's.
+#
+# Auth is org level: the CLOUDFLARE_API_TOKEN secret. The account id is an identifier, not a secret; a CLOUDFLARE_ACCOUNT_ID
+# variable wins when one is defined, otherwise the literal below is used.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - apps/app/**
+      # the plans and prices the home page's pricing summary names are datatug.io's (apps/app/src/data/pricing.mjs re-exports them)
+      - apps/io/src/data/pricing.mjs
+      - packages/site-kit/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .github/workflows/deploy-app.yml
+
+# Nothing by default: each job asks for exactly what it needs.
+permissions: {}
+
+concurrency:
+  group: deploy-datatug-app-landing
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: check · build · test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with: { node-version: "24" }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @datatug/site-kit check
+      - run: pnpm --filter datatug-app-landing check
+      # The build being deployed (the same flags the deploy job passes), inspected as built.
+      - run: pnpm --filter datatug-app-landing build
+        env:
+          PUBLIC_DEMO_LIVE: 'false'
+          PUBLIC_DEMO_PROJECT_LIVE: 'false'
+          PUBLIC_SITE_INDEXABLE: 'false'
+      - run: pnpm --filter datatug-app-landing expect-build fallback noindex
+      - run: pnpm --filter datatug-app-landing test
+
+  deploy:
+    needs: verify
+    permissions:
+      contents: read
+    # Pinned by commit: sneat-co/cicd has no tags (see deploy-io.yml).
+    uses: sneat-co/cicd/.github/workflows/cf-deploy.yml@81b1c28fabd5d6cbf0976ef074261e7300b1c1c8 # main, 2026-09-18
+    with:
+      working-directory: apps/app
+      build-command: PUBLIC_DEMO_LIVE=false PUBLIC_DEMO_PROJECT_LIVE=false PUBLIC_SITE_INDEXABLE=false pnpm build
+      node-version: "24"
+      cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '01c8a86fc1064f063eb5dd9d101d7001' }}
+      smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.app
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

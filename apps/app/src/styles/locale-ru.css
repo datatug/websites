@@ -1,0 +1,26 @@
+/* The adjustments the Russian home page needs on top of the shared styles (home.css, home-extras.css), and only those. Russian
+   words are wider than the English ones, and the headline never wraps (`white-space: nowrap` in home.css): its longest line,
+   "Настоящие ответы.", is 17 characters to the English 15 and about 28% wider at the same size. It is set about 16% smaller, per
+   breakpoint, so that it keeps to its column as the English one does. */
+html[lang='ru'] .hero-copy h1 { font-size: clamp(35px, 3.35vw, 51px); }
+@media (max-width: 1180px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(29px, 3.35vw, 41px); } }
+/* one column: the headline has the whole width, so the English sizes fit */
+@media (max-width: 880px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(44px, 8vw, 66px); } }
+@media (max-width: 600px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(30px, 8.4vw, 44px); } }
+
+/* The header: five Russian nav labels and the switcher need about 70px more than the English ones. Below 950px (English folds at 850px) the nav and
+   the two buttons fold into the menu; the switcher stays. On a narrow phone the tagline under the name is set a little smaller to leave room for it. */
+@media (max-width: 950px) {
+  html[lang='ru'] .site-header .nav, html[lang='ru'] .header-actions { display: none; }
+  html[lang='ru'] .mobile-nav { display: block; }
+}
+@media (max-width: 400px) { html[lang='ru'] .brand small { font-size: 10px; } }
+
+/* The two checklists put their check mark in a ::before in the text's own line, so a line that wraps goes back under the mark. English items fit on a
+   line; Russian ones are longer, and a wrapped line should hang under its text, so the mark becomes a flex item of its own. */
+html[lang='ru'] .benefits li, html[lang='ru'] .lift-card li { display: flex; }
+
+/* The footer: «Конфиденциальность» is one word of 160 to 170px (it depends on the system font) and it sits in a two-column grid whose columns grow to fit
+   their widest word. Below 380px the two columns and their gap need more than the screen has, so the gap is halved, and below 360px the footer is one column. */
+@media (max-width: 379px) { html[lang='ru'] .footer-grid { column-gap: 1rem; } }
+@media (max-width: 359px) { html[lang='ru'] .footer-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,175 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PlatformStrip from '@datatug/site-kit/components/PlatformStrip.astro';
+import PricingSummary from '@datatug/site-kit/components/PricingSummary.astro';
+import { countryName } from '@datatug/site-kit/strings';
+import { PRICING } from '../../data/pricing.mjs';
+import { dict } from '../../i18n';
+import { fmt } from '../../lib/format';
+import { DEMO_LIVE } from '../../lib/demo';
+import { aiSite, LINKS } from '../../links';
+import Illo from './Illo.astro';
+import AskDemo from './AskDemo.astro';
+import Incidentius from './Incidentius.astro';
+import '../../styles/home.css';
+import '../../styles/home-extras.css';
+import '../../styles/ai-invite.css';
+
+/**
+ * datatug.io's home page (apps/io/src/components/home/HomePage.astro), same sections in the same order, with its words
+ * in the dictionaries (src/i18n/locales) and its destinations in links.ts. The page is shown at `/`, `/en/` and `/ru/`.
+ *
+ * Founder decisions, 2026-10-02 (answered through a question form): the headline, the checklist, the fine print under the
+ * buttons and the mock window's sidebar source list stay exactly as on the live datatug.io; only "from any source" in the
+ * intro became "across your sources". Painted capability icons are the default.
+ */
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale);
+const h = t.home;
+const nf = (digits?: number) => new Intl.NumberFormat(locale, digits === undefined ? {} : { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const n0 = nf();
+const n2 = nf(2);
+const seconds = nf(2).format(0.42);
+
+// Checked against datatug/datatug-cli origin/main (2b6df4c, 2026-09-30):
+// SQLite, SQL Server and Firestore have drivers and schema readers, inGitDB and
+// HTTP sources are dispatched by pkg/dbcopy; PostgreSQL parses but returns
+// "not yet wired"; the rest have no code there yet. Keep this list true.
+const worksToday = [
+  { name: 'SQLite', icon: 'sqlite' },
+  { name: 'SQL Server', letter: 'S', tone: 'green' },
+  { name: 'Firestore', letter: 'F', tone: 'orange' },
+  { name: 'inGitDB', letter: 'i', tone: 'navy' },
+  { name: h.sources.http, letter: 'R', tone: 'blue' },
+];
+const notYet = [
+  { name: 'PostgreSQL', icon: 'postgresql' },
+  { name: 'MySQL', icon: 'mysql' },
+  { name: 'BigQuery', icon: 'googlebigquery' },
+  { name: 'Snowflake', icon: 'snowflake' },
+  { name: 'Databricks', icon: 'databricks' },
+  { name: 'Airtable', icon: 'airtable' },
+  { name: 'Google Sheets', icon: 'googlesheets' },
+];
+const w = h.window;
+const sources = [
+  { name: w.sources.local, items: ['SQLite', 'PostgreSQL', 'MySQL', w.sources.files] },
+  { name: w.sources.cloud, items: ['BigQuery', 'Snowflake', 'SQL Server', 'Firestore'] },
+  { name: w.sources.apis, items: ['REST API', 'GraphQL', 'Airtable', 'Notion'] },
+];
+// The pictured data is the Chinook sample database: its tables, columns and people are data and keep their names in every
+// language; country names are shown as labels, so they follow the page's language, as on datatug.ai.
+const country = (iso3: string, name: string) => countryName(locale, { iso3, country: name });
+const tables = [
+  { name: 'Customer', rows: 214, fields: ['Id', 'Name', 'Email', 'Country'] },
+  { name: 'Invoice', rows: 412, fields: ['Id', 'CustomerId', 'InvoiceDate', 'Total'] },
+  { name: 'InvoiceLine', rows: 2240, fields: ['Id', 'InvoiceId', 'TrackId', 'UnitPrice'] },
+  { name: 'Country', rows: 21, fields: ['Code', 'Name', 'Region', 'Population'] },
+  { name: 'Track', rows: 3503, fields: ['Id', 'Name', 'AlbumId', 'GenreId'] },
+  { name: 'Genre', rows: 25, fields: ['Id', 'Name'] },
+];
+const results = [
+  { country: country('USA', 'USA'), invoices: 1204, total: 320421.18 },
+  { country: country('CAN', 'Canada'), invoices: 842, total: 189245.32 },
+  { country: country('BRA', 'Brazil'), invoices: 658, total: 140118.21 },
+  { country: country('DEU', 'Germany'), invoices: 512, total: 98431.77 },
+  { country: country('FRA', 'France'), invoices: 493, total: 87612.33 },
+];
+const chart = [
+  [country('USA', 'USA'), '100%', '320K'],
+  [country('CAN', 'Canada'), '69%', '189K'],
+  [country('BRA', 'Brazil'), '49%', '140K'],
+  [country('DEU', 'Germany'), '40%', '98K'],
+  [country('FRA', 'France'), '32%', '88K'],
+];
+const customers = [
+  { name: 'Helena Holý', country: country('USA', 'USA'), total: 312.4 },
+  { name: 'Luís Gonçalves', country: country('BRA', 'Brazil'), total: 283.1 },
+  { name: 'François Tremblay', country: country('CAN', 'Canada'), total: 267.55 },
+  { name: 'Astrid Gruber', country: country('DEU', 'Germany'), total: 245 },
+  { name: 'Daan Peeters', country: country('NLD', 'Netherlands'), total: 231.44 },
+];
+const explorerTables = ['Album', 'Artist', 'Customer', 'Employee', 'Genre', 'Invoice', 'InvoiceLine', 'MediaType', 'Playlist', 'Track'];
+const spotIcons = ['connect', 'explore', 'query', 'analyse', 'ai-chat', 'share'];
+const b = h.builder;
+---
+<Layout locale={locale} title={t.meta.title} description={t.meta.description}>
+  <div class="home-v2">
+  <section class="home-hero">
+    <div class="home-wrap hero-grid">
+    <div class="hero-copy">
+      <h1>{h.hero.title[0]}<br />{h.hero.title[1]}<br /><span>{h.hero.title[2]}</span></h1>
+      <p class="hero-intro">{h.hero.intro}</p>
+      <ul class="benefits">{h.hero.benefits.map((item) => <li>{item}</li>)}</ul>
+      <div class="home-actions"><a class="home-button primary" href={LINKS.getStarted}>{h.hero.tryFree} <span aria-hidden="true">→</span></a><a class="home-button secondary" href="#explore">{h.hero.seeHow} <span aria-hidden="true">↗</span></a></div>
+      <p class="hero-fine">{h.hero.fine[0]} <span>·</span> {h.hero.fine[1]} <span>·</span> {h.hero.fine[2]}</p>
+    </div>
+    <div class="hero-visual">
+      <span class="scribble hero-scribble" aria-hidden="true">{h.hero.scribble[0]}<br />{h.hero.scribble[1]}</span>
+      <div class="window-wrap">
+      <div class="app-window" role="img" aria-label={w.label}>
+        <div class="app-top"><strong><img src="/static/datatug-logo.png" alt="" /> DataTug</strong><span class="workspace">▣ &nbsp; {w.workspace} &nbsp;⌄</span><span class="app-top-tools">◉ &nbsp; ⓘ &nbsp; ◷</span></div>
+        <div class="app-content">
+          <aside class="app-sidebar"><strong>{w.sources.title}</strong><div class="add-source">＋ &nbsp; {w.sources.connect}</div><div class="search-source">⌕ &nbsp; {w.sources.search}</div>{sources.map((group) => <div class="source-group"><b>⌄ &nbsp; {group.name}</b>{group.items.map((item) => <span><i>▣</i>{item}</span>)}</div>)}</aside>
+          <div class="app-center"><div class="app-tabs"><b>{w.tabs[0]}</b><span>{w.tabs[1]}</span><span>{w.tabs[2]}</span><span>{w.tabs[3]}</span><span>{w.tabs[4]}</span><span class="mock-run">▷ &nbsp; {w.run}</span></div><div class="editor"><div class="numbers">1<br />2<br />3<br />4<br />5<br />6<br />7<br />8<br />9</div><code><span>{w.queryComment}</span><br />from <em>Invoices</em> as i<br /><em>join</em> Customer as c on i.CustomerId = c.Id<br /><em>join</em> Country as co on c.Country = co.Name<br /><em>select</em><br />&nbsp;&nbsp; co.Name as Country,<br />&nbsp;&nbsp; count(i.Id) as Invoices,<br />&nbsp;&nbsp; sum(i.Total) as TotalSpend<br /><em>group by</em> co.Name<br /><em>order by</em> TotalSpend desc<br /><em>limit</em> 10</code></div><div class="result-tabs"><b>{w.resultTabs[0]}</b><span>{w.resultTabs[1]}</span><span>{w.resultTabs[2]}</span><span>{w.resultTabs[3]}</span></div><table class="results"><thead><tr><th>{w.columns[0]}</th><th>{w.columns[1]}</th><th>{w.columns[2]}</th><th>{w.columns[3]}</th></tr></thead><tbody>{results.map((r, i) => <tr><td>{i + 1}</td><td>{r.country}</td><td>{n0.format(r.invoices)}</td><td>{n2.format(r.total)}</td></tr>)}</tbody></table><div class="result-foot">{fmt(w.foot, { n: 10, s: seconds }, locale)} <span>{w.openTab}</span></div></div>
+          <aside class="app-ai"><strong>{w.ai.title}</strong><div class="chat-bubble">{w.ai.question}</div><p>{w.ai.found}</p><span>▤ &nbsp; {w.ai.actions[0]}</span><span>⌕ &nbsp; {w.ai.actions[1]}</span><span>♧ &nbsp; {w.ai.actions[2]}</span><div class="follow-up">{w.ai.followUp} &nbsp; ➤</div><div class="chart-tabs">{w.ai.chartTabs[0]} &nbsp;&nbsp; {w.ai.chartTabs[1]} &nbsp;&nbsp; {w.ai.chartTabs[2]}</div>{chart.map(([name,width,total]) => <div class="chart-row"><span>{name}</span><i style={'width:' + width}></i><small>{total}</small></div>)}</aside>
+        </div>
+      </div>
+        {/* The tug tows the product window: line and cleat are anchored to the window's corner. */}
+        <svg class="tow-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M100 2 C 88 62, 44 96, 0 86" /></svg>
+        <span class="tow-cleat" aria-hidden="true"></span>
+        <Illo name="tug" class="tow-tug is-cut" w={210} h={140} widths={[110, 150, 210, 300, 420]} sizes="(max-width: 600px) 110px, (max-width: 880px) 150px, 210px" eager />
+      </div>
+      <p class="illustration-note">{h.hero.illustrationNote}</p>
+    </div>
+  </div>
+    <Illo name="waterline" class="waterline" w={1440} h={232} sizes="100vw" widths={[780, 1440, 2072]} eager />
+    <Illo name="lighthouse" class="waterline-lighthouse" w={96} h={96} widths={[96, 120, 192, 240]} sizes="96px" eager />
+  </section>
+
+  {/* What DataTug consists of: the kit's strip, shared with datatug.io and datatug.ai. Its look is mapped onto this palette in home-extras.css. On this site the app card opens the app's start page and the others leave for datatug.io and datatug.ai (the kit's platform.ts). */}
+  <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" />
+
+  <div class="integrations sources-strip"><div class="home-wrap integrations-inner">
+    <strong class="strip-label">{h.sources.worksToday}</strong>
+    {worksToday.map((item) => <span>{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + item.tone} aria-hidden="true">{item.letter}</b>}{item.name}</span>)}
+    <strong class="strip-label not-yet">{h.sources.notYet}</strong>
+    {notYet.map((item) => <span class="not-yet"><img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" />{item.name}</span>)}
+  </div></div>
+
+  <AskDemo locale={locale} />
+
+  <section class="explore-section" id="explore"><div class="home-wrap explore-grid"><div class="explore-copy"><h2>{h.explore.title}</h2><p>{h.explore.text}</p><a class="home-button secondary" href={LINKS.waysToUseUseCases}>{h.explore.seeHow} <span aria-hidden="true">→</span></a><span class="scribble join-scribble" aria-hidden="true">{h.explore.joinScribble[0]}<br />{h.explore.joinScribble[1]}<br />{h.explore.joinScribble[2]}</span></div><div class="schema-diagram" role="img" aria-label={h.explore.diagramLabel}>{tables.map((table, i) => <div class={'schema-card schema-' + i}><strong><span>▤</span> {table.name}</strong><small>{fmt(h.explore.rows, { n: table.rows, shown: n0.format(table.rows) }, locale)}</small>{table.fields.map((field) => <div>▫ &nbsp; {field}</div>)}<span class="more-fields">...</span></div>)}</div><div class="explore-aside"><div class="lift-card"><h3><span>💡</span> {h.explore.lift.title}</h3><ul>{h.explore.lift.items.map((item) => <li>{item}</li>)}</ul></div><span class="scribble decision-scribble" aria-hidden="true">{h.explore.decisionScribble[0]}<br />{h.explore.decisionScribble[1]}</span></div></div></section>
+
+  <section class="feature-section" id="capabilities"><div class="home-wrap feature-grid">{h.features.map((feature, i) => <div class="feature"><Illo name={'icon-' + spotIcons[i]} class="feature-spot" w={96} h={72} /><h3>{feature.title}</h3><p>{feature.body}</p></div>)}</div></section>
+
+  <section class="builder-section"><div class="home-wrap"><div class="builder-window" role="img" tabindex="0" aria-label={b.label}><div class="builder-col explorer-pane"><strong>▣ &nbsp; {b.explorer.title}</strong><div class="pane-search">⌕ &nbsp; {b.explorer.search}</div><b>⌄ &nbsp; Chinook (SQLite)</b><span>⌄ &nbsp; {b.explorer.tables}</span>{explorerTables.map((name) => <span class={name === 'Customer' ? 'selected' : ''}>▤ &nbsp; {name}</span>)}</div><div class="builder-col builder-pane"><strong>▥ &nbsp; {b.builder.title}</strong><div class="builder-canvas"><div class="mini-table"><b>▤ &nbsp; Customer</b><small>{fmt(h.explore.rows, { n: 214, shown: n0.format(214) }, locale)}</small></div><span class="join-line">⟷</span><div class="mini-table"><b>▤ &nbsp; Invoice</b><small>{fmt(h.explore.rows, { n: 412, shown: n0.format(412) }, locale)}</small></div><div class="join-dialog"><b>{b.builder.joinType}</b><div>{b.builder.innerJoin} &nbsp;⌄</div><b>{b.builder.on}</b><div>Customer.Id = Invoice.CustomerId</div><small>{b.builder.addCondition}</small></div><span class="scribble builder-scribble" aria-hidden="true">{b.builder.scribble}</span></div><div class="builder-options">{b.builder.options.map((o) => <span>{o.label}<br /><b>{o.value}</b></span>)}</div><div class="builder-buttons"><span>▷ &nbsp; {b.builder.preview}</span><b>{b.builder.runQuery} &nbsp; ↗</b><span>▣ &nbsp; {b.builder.save}</span></div></div><div class="builder-col output-pane"><strong>{b.output.tabs[0]} &nbsp;&nbsp; {b.output.tabs[1]} &nbsp;&nbsp; {b.output.tabs[2]}</strong><table class="results"><thead><tr><th>{b.output.columns[0]}</th><th>{b.output.columns[1]}</th><th>{b.output.columns[2]}</th><th>{b.output.columns[3]}</th></tr></thead><tbody>{customers.map((c, i) => <tr><td>{i + 1}</td><td>{c.name}</td><td>{c.country}</td><td>{n2.format(c.total)}</td></tr>)}</tbody></table><small>{fmt(b.output.foot, { n: 100, s: seconds }, locale)}</small></div><div class="builder-col context-pane"><strong>♧ &nbsp; {b.context.title} &nbsp;＋</strong>{b.context.items.map((item) => <span>▣ &nbsp; {item}</span>)}<span class="scribble context-scribble" aria-hidden="true">{b.context.scribble[0]}<br />{b.context.scribble[1]}</span></div></div><p class="illustration-note">{h.hero.illustrationNote}</p></div></section>
+
+  <section class="ai-invite"><div class="home-wrap ai-invite-grid"><div class="ai-invite-art"><img src="/static/illustrations/p-harbour-graph-800.webp" alt="" width="800" height="450" loading="lazy"/><span>{h.aiInvite.art[0]}<br/>{h.aiInvite.art[1]}</span></div><div><p class="ai-invite-eyebrow">{h.aiInvite.eyebrow}</p><h2>{h.aiInvite.title[0]}<br/><em>{h.aiInvite.title[1]}</em></h2><p>{h.aiInvite.text}</p><a class="ai-invite-link" href={aiSite(locale)}>{h.aiInvite.link} <span class="ai-invite-destination">{h.aiInvite.destination}</span></a><div><a href={LINKS.ai}>{h.aiInvite.seeAi}</a><a href={LINKS.waysToUseIntegrations}>{h.aiInvite.integrations}</a></div></div></div></section>
+
+  <PricingSummary pricing={PRICING} locale={locale} appHref={LINKS.openApp} pricingHref={LINKS.pricing} installHref={LINKS.install} actionsLabel={h.pricingActions} />
+
+  <Incidentius locale={locale} />
+
+  <section class="proof-strip"><div class="home-wrap"><div><strong>{h.proof.sources.value}</strong><span>{h.proof.sources.label}</span></div><div><strong>{h.proof.dtql.value}</strong><span>{h.proof.dtql.label}</span></div><div><strong>{h.proof.licence.value}</strong><span>{h.proof.licence.label}</span></div><blockquote>{h.proof.quote}</blockquote></div></section>
+
+  <section class="closing-section"><div class="home-wrap"><h2>{h.closing.title}</h2><p>{h.closing.text}</p><div class="home-actions"><a class="home-button primary" href={LINKS.getStarted}>{h.closing.getStarted} <span aria-hidden="true">→</span></a><a class="home-button secondary" href={LINKS.docs}>{h.closing.docs}</a></div><a class="local-install" href={LINKS.install}>{h.closing.local}</a><div class="project-search"><label for="project-query">{h.closing.search.label} <span>{h.closing.search.badge}</span></label><div><input id="project-query" type="search" placeholder={h.closing.search.placeholder} /><button type="button" disabled>{h.closing.search.button}</button></div></div></div></section>
+  </div>
+
+  {/* Old links. Released CLI versions wrote links like https://datatug.app/#project=github.com/owner/repo/path and
+      https://datatug.app/#some-project-id into users' README files, and they opened the app, which used to own `/`. The landing
+      owns `/` now, so an arrival AT `/` (exactly) with a fragment that names nothing on this page is forwarded to the app's start
+      page, `/home`, with the same fragment. A fragment that names a section of this page (#explore) scrolls as ever, and `/en/#x` and
+      `/ru/#x` are the landing's own addresses and never forward. Plain ES5, one statement per line: it runs before anything else paints. */}
+  <script is:inline>
+    (function () {
+      var hash = location.hash;
+      if (location.pathname !== '/' || hash.length < 2) return;
+      var id = hash.slice(1);
+      try { id = decodeURIComponent(id); } catch (e) { /* a malformed escape names nothing here either */ }
+      if (document.getElementById(id)) return;
+      location.replace('/home' + hash);
+    })();
+  </script>
+</Layout>

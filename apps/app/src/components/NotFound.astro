@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { dict } from '../i18n';
+import { i18n } from '../i18n/config';
+import { LINKS } from '../links';
+import '../styles/home.css';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale).meta;
+---
+<Layout locale={locale} title={t.notFoundTitle} description={t.notFoundText} notFound>
+  <section class="not-found">
+    <div class="container">
+      <h1>{t.notFoundHeading}</h1>
+      <p>{t.notFoundText}</p>
+      <div class="home-actions">
+        <a class="home-button primary" href={i18n.localeHref(locale, '/')}>{t.notFoundHome}</a>
+        <a class="home-button secondary" href={LINKS.openApp}>{t.notFoundApp} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style is:global>
+  /* The home page's button styles (home.css) are all a not-found page needs of it; the page itself is a quiet block on the site's white. */
+  .not-found { padding: 5rem 0 6rem; }
+  .not-found h1 { font-size: clamp(2rem, 4vw, 3rem); }
+  .not-found p { max-width: 36rem; margin: 0 0 1.75rem; color: var(--color-fg-muted); font-size: 1.05rem; }
+</style>

@@ -1,0 +1,140 @@
+/* datatug.app's landing: the pieces of datatug.io's global.css (apps/io/src/styles/global.css) that its home page uses, copied on purpose and
+   for now. Everything the home page does not use (pricing, tabs, cards, code frames, the docs hero) is left behind, as is the Starlight docs theme.
+   When the home page moves for good, this file and apps/io's can be reconciled. */
+:root {
+  /* One palette for the whole site: the home page's blue and white. The --home-* values are the
+     home page's own (home.css reads them too); the --color-* tokens below are what every inner
+     page, the header and the footer read. Light theme only (Starlight docs have their own, see docs.css). */
+  --home-navy: #102047;
+  --home-blue: #0865e9;
+  --home-soft: #f2f8ff;
+  --home-line: #d8e7fa;
+
+  --color-bg: #ffffff;        /* page, as on the home page */
+  --color-bg-elev: #ffffff;   /* surface (cards) */
+  --color-bg-band: var(--home-soft); /* alternating band, footer */
+  --color-fg: var(--home-navy); /* navy ink */
+  --color-fg-muted: #3c5888;  /* soft ink: the home page's secondary text */
+  --color-accent: #0d63e9;    /* the home page's primary button blue: links, buttons, accents */
+  --color-accent-strong: #084dbd; /* the button's hover blue */
+  --color-accent-bright: #7db4ff; /* fills, charts, glyphs on dark terminal surfaces */
+  --color-accent-2: #145abf;  /* the home headline's blue */
+  --color-border: var(--home-line);
+  --color-border-2: #b7d1ff;  /* the home page's secondary-button border */
+  --color-chip-fg: #51678a;   /* "not yet / planned" chips, as on the home page */
+  --color-chip-bg: #eef3fa;
+  --color-ok: #0b6b47;        /* "available / works today" chips, as on the home page */
+  --color-ok-bg: #e6f6ee;
+
+  --maxw: 72rem;
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --shadow: 0 1px 2px rgba(16,32,71,.05), 0 10px 30px -18px rgba(49,92,155,.28);
+  --shadow-lg: 0 2px 6px rgba(16,32,71,.06), 0 26px 54px -30px rgba(49,92,155,.4);
+
+  /* Sturdy, legible, utilitarian. Verdana-led system stack — no web fonts. */
+  --font-display: Verdana, Geneva, 'DejaVu Sans', Tahoma, system-ui, sans-serif;
+  --font-body: Verdana, Geneva, 'DejaVu Sans', Tahoma, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'DejaVu Sans Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  line-height: 1.6;
+  scroll-behavior: smooth;
+}
+body { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+a { color: var(--color-accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--color-accent-strong); }
+code, pre { font-family: var(--font-mono); }
+ul, ol { padding-left: 1.25rem; }
+img { max-width: 100%; height: auto; }
+::selection { background: color-mix(in srgb, var(--color-accent) 22%, transparent); }
+
+/* Typography */
+h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 4.6vw, 3.25rem);
+  line-height: 1.1;
+  margin: 0 0 1rem;
+  letter-spacing: -0.005em;
+}
+h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  line-height: 1.18;
+  margin: 0 0 1rem;
+  letter-spacing: -0.005em;
+}
+
+/* Layout */
+.container { max-width: var(--maxw); margin: 0 auto; padding: 0 1.5rem; }
+
+/* Header */
+.site-header {
+  position: sticky; top: 0; z-index: 10;
+  border-bottom: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  backdrop-filter: blur(10px) saturate(1.1);
+}
+.site-header .container { display: flex; align-items: center; gap: 1.5rem; padding-top: 0.9rem; padding-bottom: 0.9rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.55rem; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; color: var(--color-fg); text-decoration: none; letter-spacing: -0.01em; }
+.nav { display: none; flex: 1; gap: 1.15rem; font-size: 0.9rem; }
+@media (min-width: 860px) { .nav { display: flex; } }
+.nav a { color: var(--color-fg-muted); text-decoration: none; transition: color 0.15s var(--ease); }
+.nav a:hover { color: var(--color-fg); }
+.nav a.active { color: var(--color-accent); }
+
+/* Footer */
+.site-footer { border-top: 1px solid var(--color-border); margin-top: 4rem; padding: 3rem 0 2.5rem; font-size: 0.9rem; color: var(--color-fg-muted); background: var(--color-bg-band); }
+.footer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+@media (min-width: 768px) { .footer-grid { grid-template-columns: repeat(4, 1fr); } }
+.footer-grid h4 { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.74rem; font-weight: 700; color: var(--color-fg); margin: 0 0 0.65rem; }
+.footer-grid ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.footer-grid a { color: var(--color-fg-muted); text-decoration: none; overflow-wrap: break-word; }
+.footer-grid a:hover { color: var(--color-accent); }
+.footer-meta { margin-top: 2.25rem; font-size: 0.78rem; color: var(--color-fg-muted); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 1.5rem; }
+
+/* Reference-inspired shared navigation */
+.site-header { background: #fff; border-bottom-color: #e5eef9; backdrop-filter: none; }
+.site-header .container { max-width: 1510px; gap: clamp(16px,2.2vw,36px); padding-top: 8px; padding-bottom: 8px; }
+.brand { flex: none; gap: 9px; color: #102047; }
+.brand img { display: block; width: 58px; height: 42px; object-fit: contain; }
+.brand span { display: flex; flex-direction: column; }
+.brand strong { font-size: 24px; line-height: 1.1; letter-spacing: -.045em; }
+.brand small { font-size: 11px; line-height: 1.3; font-weight: 400; color: #577097; letter-spacing: 0; }
+.nav { justify-content: center; gap: clamp(10px,1.3vw,21px); font-size: 12px; }
+.nav a { color: #122549; white-space: nowrap; }
+.nav a.active,.nav a:hover { color: #0865e9; }
+.header-tools { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.header-signin,.header-cta { margin: 0; border: 1px solid #cbdcf5; border-radius: 7px; padding: 8px 14px; color: #15335f; font-size: 12px; text-decoration: none; white-space: nowrap; }
+.header-cta { background: #0d63e9; color: #fff; border-color: #0d63e9; display: inline-flex; gap: 15px; align-items: center; box-shadow: 0 5px 14px #0d63e92a; }
+.header-cta:hover { color: #fff; background: #084dbd; }
+.mobile-nav { display: none; position: relative; }
+.mobile-nav summary { list-style: none; cursor: pointer; color: #102047; font-size: 25px; }
+.mobile-nav summary::-webkit-details-marker { display: none; }
+.mobile-nav nav { position: absolute; top: 37px; right: 0; z-index: 20; width: 215px; background: white; border: 1px solid #d7e7fa; border-radius: 8px; padding: 8px; box-shadow: 0 10px 30px #123a6b2e; }
+.mobile-nav nav a { display: block; padding: 8px; text-decoration: none; color: #102047; }
+.mobile-nav nav a:hover { background: #f1f7ff; }
+@media (max-width: 1100px) { .header-actions { gap: 6px; }.header-signin { display: none; } }
+@media (max-width: 850px) { .site-header .nav,.header-actions { display: none; }.mobile-nav { display: block; } }
+
+/* Language switcher (@sneat/astro's LangSwitcher): its --lang-* contract and the tokens it falls back on, mapped onto this palette; sized like the
+   header's buttons. It stays in view when the nav and the buttons fold into the menu: a visitor on the wrong-language page is who needs it. */
+.site-header .lang { --lang-fg: #15335f; --lang-border: #cbdcf5; --lang-globe: #577097; --lang-fg-hover: #0865e9; --lang-border-hover: #0865e9; --lang-trigger-bg-hover: #f1f7ff; --color-text: var(--color-fg); --color-text-muted: var(--color-fg-muted); --color-text-faint: #577097; --color-soft: #f1f7ff; --color-surface: #fff; --radius: 8px; --radius-sm: 7px; }
+.site-header .header-tools .lang-trigger { font-size: 12px; padding: 8px 10px; border-radius: 7px; }
+.site-header .header-tools .lang-item { font-size: 12px; }
+/* With the switcher beside the menu button, a narrow header has no room for datatug.io's spacing and tagline: the name, the logo, the switcher and the
+   menu button need about 300px and nothing may push the page sideways, whatever the system font. Below 380px the spacing tightens; below 360px the
+   tagline under the name goes. (At 390px and wider the header is datatug.io's, plus the switcher.) */
+@media (max-width: 379px) { .site-header .container { padding-inline: 1rem; gap: 10px; } }
+@media (max-width: 359px) { .brand small { display: none; } }

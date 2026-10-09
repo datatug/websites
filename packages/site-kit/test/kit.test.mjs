@@ -376,6 +376,28 @@ test('platform strip: where each part links, per site', async () => {
   assert.equal(platformHref('ai', 'skills'), '/skills/');
   assert.equal(platformHref('ai', 'skills', { localeHref: ru }), '/ru/skills/');
   assert.equal(platformHref('ai', 'mcp-app', { localeHref: ru }), '#way-agent', 'an anchor on the page is not localised');
+  // datatug.app's landing: the app card opens the app's start page (the domain's root is the landing itself); everything else is another site
+  assert.equal(platformHref('app', 'app'), 'https://datatug.app/home');
+  assert.equal(platformHref('app', 'app', { appUrl: 'https://staging.example/' }), 'https://datatug.app/home', 'a build\'s app override does not move the start page');
+  assert.equal(platformHref('app', 'terminal'), 'https://datatug.io/apps/cli/');
+  assert.equal(platformHref('app', 'skills'), 'https://datatug.ai/skills/');
+  assert.equal(platformHref('app', 'mcp-app'), 'https://datatug.io/ai/#three-ways');
+});
+
+test('platform strip: every site links every part, and a site that is on datatug.app links nothing by a path the app would answer itself', async () => {
+  const { PLATFORM_LINKS, PLATFORM_PARTS, platformHref, platformWholeHref } = await import('../src/platform.ts');
+  assert.deepEqual(Object.keys(PLATFORM_LINKS).sort(), ['ai', 'app', 'io']);
+  for (const site of Object.keys(PLATFORM_LINKS)) assert.deepEqual(Object.keys(PLATFORM_LINKS[site]).sort(), PLATFORM_PARTS.map((p) => p.id).sort(), site);
+  // on datatug.app any other path is the app, which answers 200 for everything: a root-relative link would never show as broken
+  for (const p of PLATFORM_PARTS) assert.match(platformHref('app', p.id), /^https:\/\//, `app/${p.id}`);
+  assert.equal(platformWholeHref('app'), undefined, 'the "whole platform" line is datatug.ai\'s alone');
+});
+
+test('the app\'s addresses: sign-in and the start page are one constant each, next to the domain they belong to', async () => {
+  const { APP_SIGN_IN_URL, APP_HOME_URL, DOORS } = await import('../src/ecosystem.ts');
+  assert.equal(APP_SIGN_IN_URL, 'https://datatug.app/login');
+  assert.equal(APP_HOME_URL, 'https://datatug.app/home');
+  assert.ok(APP_SIGN_IN_URL.startsWith(DOORS.app) && APP_HOME_URL.startsWith(DOORS.app));
 });
 
 test('platform strip: the component states no status and no copy of its own; it reads the registry and the kit strings', () => {
@@ -403,4 +425,15 @@ test('platform strip: the intro\'s "whole platform" line names datatug.io in bot
   assert.match(src, /p\.whole\.label/);
   assert.match(src, /p\.whole\.link/);
   assert.doesNotMatch(src, /https:\/\/datatug\.io/, 'the address is DOORS.io in platform.ts, not typed in the component');
+});
+
+test('pricing summary: the app and pricing links default to what datatug.io and datatug.ai have always had, and a site on datatug.app can point them elsewhere', () => {
+  const src = read('src', 'components', 'PricingSummary.astro');
+  assert.match(src, /appHref = 'https:\/\/datatug\.app'/);
+  assert.match(src, /pricingHref = 'https:\/\/datatug\.io\/pricing\/'/);
+  assert.match(src, /installHref = 'https:\/\/datatug\.io\/install\/'/);
+  assert.match(src, /actionsLabel = 'Pricing actions'/);
+  assert.match(src, /<nav aria-label=\{actionsLabel\}>/);
+  assert.match(src, /<a href=\{appHref\}>/);
+  assert.match(src, /class="dt-price-summary__cta" href=\{pricingHref\}>/);
 });
