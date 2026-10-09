@@ -77,11 +77,11 @@ test('the root holds only the pages, the three static files the Worker routes by
 /** The root-relative addresses a page may use: this site's own, and the app's own routes (the app answers those paths itself). */
 const ALLOWED = /^\/(?:$|(?:en|ru)(?:[/?#]|$)|static\/|favicon\.(?:svg|ico)$|(?:home|login|demo|subscribe)(?:[/?#]|$)|project\/)/;
 
-/** Every address in `href`, `src`, `srcset`, `action`, `formaction`, `poster` and `data-*` attributes, and every CSS `url(…)`, with where it was found. */
+/** Every address in `href`, `xlink:href`, `src`, `srcset`, `imagesrcset`, `action`, `formaction`, `poster`, `content` and `data-*` attributes, and every CSS `url(…)`, with where it was found. */
 function addressesIn(name, text) {
   const out = [];
-  for (const m of text.matchAll(/\s(?:href|src|action|formaction|poster|data-[\w-]+)\s*=\s*"([^"]*)"/g)) out.push([name, m[1]]);
-  for (const m of text.matchAll(/\ssrcset\s*=\s*"([^"]*)"/g)) for (const part of m[1].split(',')) out.push([name, part.trim().split(/\s+/)[0]]);
+  for (const m of text.matchAll(/\s(?:href|xlink:href|src|action|formaction|poster|content|data-[\w-]+)\s*=\s*"([^"]*)"/g)) out.push([name, m[1]]);
+  for (const m of text.matchAll(/\s(?:image)?srcset\s*=\s*"([^"]*)"/g)) for (const part of m[1].split(',')) out.push([name, part.trim().split(/\s+/)[0]]);
   for (const m of text.matchAll(/url\(\s*(['"]?)([^)'"]*)\1\s*\)/g)) out.push([name, m[2]]);
   return out;
 }
@@ -106,6 +106,8 @@ test('the rule itself: it lets the allowed addresses through and stops every oth
   for (const ok of ['/', '/en/', '/ru/', '/en/404/', '/ru/#x', '/static/_astro/a.css', '/static/illustrations/tug-110.webp', '/favicon.svg', '/favicon.ico', '/home', '/login', '/demo?q=1', '/project/github.com/o/r', '/subscribe']) assert.ok(ALLOWED.test(ok), ok);
   for (const bad of ['/docs/', '/install/', '/pricing/', '/ai/', '/ways-to-use/#use-cases', '/_astro/a.css', '/illustrations/tug-110.webp', '/datatug-logo.png', '/enough', '/en-GB/', '/homes', '/login-help', '/sitemap-index.xml', '/robots.txt', '/my']) assert.ok(!ALLOWED.test(bad), bad);
   assert.deepEqual(addressesIn('p', '<a href="/docs/">x</a><img src="/a.png" srcset="/a-1.webp 1x, /a-2.webp 2x"><style>a{background:url(/b.png)}</style><form action="/q">'), [['p', '/docs/'], ['p', '/a.png'], ['p', '/q'], ['p', '/a-1.webp'], ['p', '/a-2.webp'], ['p', '/b.png']]);
+  // the attributes that can also carry a path: a meta tag's content, an SVG's xlink:href, a preload's imagesrcset
+  assert.deepEqual(addressesIn('p', '<meta property="og:image" content="/og.png"><use xlink:href="/sprite.svg#a"/><link rel="preload" imagesrcset="/i-1.webp 1x, /i-2.webp 2x">'), [['p', '/og.png'], ['p', '/sprite.svg#a'], ['p', '/i-1.webp'], ['p', '/i-2.webp']]);
 });
 
 test('every address of this site that a page names exists in the build', opts, () => {
@@ -216,6 +218,50 @@ test('the Russian page carries no English prose (labels, aria text, alt text and
   assert.match(html, /Настоящие ответы\./);
 });
 
+/**
+ * What the built Russian page may say in Latin letters, word by word: product, technology and data names, the language switcher's own labels and the plan names.
+ * The kit's strings (the platform strip, the Ask composer, the pricing summary, the status labels) are on the page too, and the dictionaries' test cannot see them:
+ * an English word that gets in through them (the pricing summary said «AI-провайдера» and «управляемый AI») is found here and nowhere else.
+ */
+const LATIN_ON_RU = new Set([
+  'DataTug', 'datatug', 'DataTug.ai', 'DataTug.app', 'DataTug.io', 'DALgo', 'GitHub', 'Incidentius', 'Incidentius.com', 'Claude', 'Code', 'Chinook', 'DTQL', 'CLI', 'MCP', 'API', 'HTTP', 'REST', 'CSV', 'SQL', 'Server', 'SQLite', 'PostgreSQL', 'MySQL', 'BigQuery',
+  'Snowflake', 'Databricks', 'Airtable', 'Google', 'Sheets', 'Firestore', 'GraphQL', 'Notion', 'inGitDB', 'Apache-2.0', 'Go', 'English', 'RU', 'Free', 'Pro', 'Business', 'Enterprise',
+  // the pictured data: Chinook's tables and columns, and people's names
+  'Customer', 'Invoice', 'InvoiceLine', 'Country', 'Track', 'Album', 'Artist', 'Genre', 'Playlist', 'Employee', 'MediaType', 'Id', 'Name', 'Email', 'Total', 'CustomerId', 'InvoiceDate', 'InvoiceId', 'TrackId', 'UnitPrice', 'AlbumId', 'GenreId', 'Code', 'Region', 'Population',
+  'Customer.Id', 'Invoice.CustomerId', 'Helena', 'Hol', 'Gruber', 'Astrid', 'Daan', 'Peeters', 'Tremblay', 'Fran', 'ois', 'Lu', 'Gon', 'alves',
+]);
+const latinWords = (html) => {
+  const meta = ['og:title', 'og:description', 'description'].map((prop) => html.match(new RegExp(`<meta[^>]+(?:property|name)="${prop}"[^>]+content="([^"]*)"`))?.[1] ?? '');
+  return [...new Set([...visibleText(html), ...meta].flatMap((t) => t.match(/[A-Za-z][A-Za-z0-9._-]*/g) ?? []).map((w) => w.replace(/[.-]+$/, '')))]
+    .filter((w) => w.length > 1);
+};
+
+test('the Russian page says «ИИ», never «AI», and every Latin word on it is a name: the built page, the kit\'s strings included', opts, () => {
+  const html = homes['/ru/'];
+  assert.deepEqual(latinWords(html).filter((w) => !LATIN_ON_RU.has(w)), [], 'a Latin word on /ru/ that is not a name (add it to the list only if it is one)');
+  assert.doesNotMatch(visibleText(html).join('\n'), /(?<![A-Za-z.])AI(?![A-Za-z])/, 'AI is «ИИ» in Russian prose');
+  // and the English page still says AI
+  assert.match(visibleText(homes['/en/']).join('\n'), /\bAI\b/);
+});
+
+test('the Russian Ask note and pricing summary are this site\'s own words, not the kit\'s: the button opens datatug.io\'s AI page, not a prototype "on the page"', opts, () => {
+  const html = homes['/ru/'];
+  const ruText = visibleText(html).join('\n');
+  assert.doesNotMatch(ruText, /здесь, на странице/);
+  assert.doesNotMatch(visibleText(homes['/en/']).join('\n'), /here, on the page|on the page/i);
+  if (!live) {
+    assert.ok(ruText.includes(ru.home.ask.previewNote), 'the note under the question');
+    assert.ok(visibleText(homes['/en/']).join('\n').includes(en.home.ask.previewNote));
+  }
+  assert.ok(ruText.includes(ru.home.pricing.body));
+  assert.ok(ruText.includes(ru.home.pricing.title));
+  // the currency follows the amount, as Russian writes it, and the English page is as it was
+  assert.match(html, /<b>Free<\/b> 0 €\/мес\./);
+  assert.match(html, /<b>Pro<\/b> \d+ €\/мес\./);
+  assert.match(homes['/en/'], /<b>Free<\/b> €0\/ month/);
+  assert.match(homes['/en/'], /<b>Pro<\/b> €\d+\/ month/);
+});
+
 test('the English page is the datatug.io home page: the headline and the intro the founder fixed', opts, () => {
   const html = homes['/en/'];
   assert.match(html, /<h1>Any data\.<br>Your questions\.<br><span>Real answers\.<\/span><\/h1>/);
@@ -255,6 +301,8 @@ test('every other link leaves for datatug.io, datatug.ai or another site by a fu
   assert.equal(card('terminal'), 'https://datatug.io/apps/cli/');
   assert.equal(card('skills'), 'https://datatug.ai/skills/');
   assert.equal(card('mcp-app'), 'https://datatug.io/ai/#three-ways');
+  // the Russian page sends the skills card to DataTug.ai's Russian skills page, as the footer sends the AI link to its Russian home
+  assert.equal(homes['/ru/'].match(/data-part="skills"[\s\S]*?<a class="dt-platform__link" href="([^"]*)"/)?.[1], 'https://datatug.ai/ru/skills/');
   assert.match(html, /data-platform="app"/);
   // the three that stay on datatug.io for good, and the ones that move here later
   for (const want of ['https://datatug.io/docs/', 'https://datatug.io/install/', 'https://datatug.io/ai/', 'https://datatug.io/built-with/', 'https://datatug.io/pricing/', 'https://datatug.io/ways-to-use/', 'https://datatug.io/ways-to-use/#use-cases', 'https://datatug.io/knowledge-graph/', 'https://datatug.io/compare/', 'https://datatug.io/terms/', 'https://datatug.io/privacy/', 'https://datatug.ai/']) assert.ok(hrefs(html).includes(want), want);

@@ -7,7 +7,7 @@ import { PRICING } from '../../data/pricing.mjs';
 import { dict } from '../../i18n';
 import { fmt } from '../../lib/format';
 import { DEMO_LIVE } from '../../lib/demo';
-import { aiSite, LINKS } from '../../links';
+import { aiSite, LINKS, skillsHref } from '../../links';
 import Illo from './Illo.astro';
 import AskDemo from './AskDemo.astro';
 import Incidentius from './Incidentius.astro';
@@ -129,7 +129,7 @@ const b = h.builder;
   </section>
 
   {/* What DataTug consists of: the kit's strip, shared with datatug.io and datatug.ai. Its look is mapped onto this palette in home-extras.css. On this site the app card opens the app's start page and the others leave for datatug.io and datatug.ai (the kit's platform.ts). */}
-  <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" />
+  <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ skills: skillsHref(locale) }} />
 
   <div class="integrations sources-strip"><div class="home-wrap integrations-inner">
     <strong class="strip-label">{h.sources.worksToday}</strong>
@@ -146,9 +146,9 @@ const b = h.builder;
 
   <section class="builder-section"><div class="home-wrap"><div class="builder-window" role="img" tabindex="0" aria-label={b.label}><div class="builder-col explorer-pane"><strong>▣ &nbsp; {b.explorer.title}</strong><div class="pane-search">⌕ &nbsp; {b.explorer.search}</div><b>⌄ &nbsp; Chinook (SQLite)</b><span>⌄ &nbsp; {b.explorer.tables}</span>{explorerTables.map((name) => <span class={name === 'Customer' ? 'selected' : ''}>▤ &nbsp; {name}</span>)}</div><div class="builder-col builder-pane"><strong>▥ &nbsp; {b.builder.title}</strong><div class="builder-canvas"><div class="mini-table"><b>▤ &nbsp; Customer</b><small>{fmt(h.explore.rows, { n: 214, shown: n0.format(214) }, locale)}</small></div><span class="join-line">⟷</span><div class="mini-table"><b>▤ &nbsp; Invoice</b><small>{fmt(h.explore.rows, { n: 412, shown: n0.format(412) }, locale)}</small></div><div class="join-dialog"><b>{b.builder.joinType}</b><div>{b.builder.innerJoin} &nbsp;⌄</div><b>{b.builder.on}</b><div>Customer.Id = Invoice.CustomerId</div><small>{b.builder.addCondition}</small></div><span class="scribble builder-scribble" aria-hidden="true">{b.builder.scribble}</span></div><div class="builder-options">{b.builder.options.map((o) => <span>{o.label}<br /><b>{o.value}</b></span>)}</div><div class="builder-buttons"><span>▷ &nbsp; {b.builder.preview}</span><b>{b.builder.runQuery} &nbsp; ↗</b><span>▣ &nbsp; {b.builder.save}</span></div></div><div class="builder-col output-pane"><strong>{b.output.tabs[0]} &nbsp;&nbsp; {b.output.tabs[1]} &nbsp;&nbsp; {b.output.tabs[2]}</strong><table class="results"><thead><tr><th>{b.output.columns[0]}</th><th>{b.output.columns[1]}</th><th>{b.output.columns[2]}</th><th>{b.output.columns[3]}</th></tr></thead><tbody>{customers.map((c, i) => <tr><td>{i + 1}</td><td>{c.name}</td><td>{c.country}</td><td>{n2.format(c.total)}</td></tr>)}</tbody></table><small>{fmt(b.output.foot, { n: 100, s: seconds }, locale)}</small></div><div class="builder-col context-pane"><strong>♧ &nbsp; {b.context.title} &nbsp;＋</strong>{b.context.items.map((item) => <span>▣ &nbsp; {item}</span>)}<span class="scribble context-scribble" aria-hidden="true">{b.context.scribble[0]}<br />{b.context.scribble[1]}</span></div></div><p class="illustration-note">{h.hero.illustrationNote}</p></div></section>
 
-  <section class="ai-invite"><div class="home-wrap ai-invite-grid"><div class="ai-invite-art"><img src="/static/illustrations/p-harbour-graph-800.webp" alt="" width="800" height="450" loading="lazy"/><span>{h.aiInvite.art[0]}<br/>{h.aiInvite.art[1]}</span></div><div><p class="ai-invite-eyebrow">{h.aiInvite.eyebrow}</p><h2>{h.aiInvite.title[0]}<br/><em>{h.aiInvite.title[1]}</em></h2><p>{h.aiInvite.text}</p><a class="ai-invite-link" href={aiSite(locale)}>{h.aiInvite.link} <span class="ai-invite-destination">{h.aiInvite.destination}</span></a><div><a href={LINKS.ai}>{h.aiInvite.seeAi}</a><a href={LINKS.waysToUseIntegrations}>{h.aiInvite.integrations}</a></div></div></div></section>
+  <section class="ai-invite"><div class="home-wrap ai-invite-grid"><div class="ai-invite-art"><img src="/static/illustrations/p-harbour-graph-800.webp" alt="" width="800" height="450" loading="lazy"/><span>{h.aiInvite.art[0]}<br/>{h.aiInvite.art[1]}</span></div><div><p class="ai-invite-eyebrow">{h.aiInvite.eyebrow}</p><h2>{h.aiInvite.title[0]}<br/>{' '}<em>{h.aiInvite.title[1]}</em></h2><p>{h.aiInvite.text}</p><a class="ai-invite-link" href={aiSite(locale)}>{h.aiInvite.link} <span class="ai-invite-destination">{h.aiInvite.destination}</span></a><div><a href={LINKS.ai}>{h.aiInvite.seeAi}</a><a href={LINKS.waysToUseIntegrations}>{h.aiInvite.integrations}</a></div></div></div></section>
 
-  <PricingSummary pricing={PRICING} locale={locale} appHref={LINKS.openApp} pricingHref={LINKS.pricing} installHref={LINKS.install} actionsLabel={h.pricingActions} />
+  <PricingSummary pricing={PRICING} locale={locale} appHref={LINKS.openApp} pricingHref={LINKS.pricing} installHref={LINKS.install} actionsLabel={h.pricingActions} copy={{ title: h.pricing.title, body: h.pricing.body, month: h.pricing.month }} priceFormat={h.pricing.priceFormat} />
 
   <Incidentius locale={locale} />
 
@@ -161,7 +161,8 @@ const b = h.builder;
       https://datatug.app/#some-project-id into users' README files, and they opened the app, which used to own `/`. The landing
       owns `/` now, so an arrival AT `/` (exactly) with a fragment that names nothing on this page is forwarded to the app's start
       page, `/home`, with the same fragment. A fragment that names a section of this page (#explore) scrolls as ever, and `/en/#x` and
-      `/ru/#x` are the landing's own addresses and never forward. Plain ES5, one statement per line: it runs before anything else paints. */}
+      `/ru/#x` are the landing's own addresses and never forward. Plain ES5, one statement per line. It sits at the end of <main>, so the first paint can happen
+      before it runs: an old link may show the landing for an instant before it moves on. */}
   <script is:inline>
     (function () {
       var hash = location.hash;

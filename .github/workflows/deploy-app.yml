@@ -11,9 +11,11 @@ name: Deploy datatug.app landing (Cloudflare)
 # (a meta tag and X-Robots-Tag) until a build sets PUBLIC_SITE_INDEXABLE.
 #
 # Order of events on a push to main: verify (check, build, test) -> deploy -> post-deploy smoke (the landing's paths, a file under
-# /static/, robots.txt, a real 404, and that the app still answers /my and the sign-in helper; apps/app/scripts/post-deploy-smoke.mjs).
-# A broken build never reaches Cloudflare. The smoke test does NOT pass --root-is-landing yet: the root is served by a zone rule
-# the owner adds in a later step, and until then `/` is the app's.
+# /static/, robots.txt, the favicons, real 404s, and that the app still answers /my, /home, /login and the sign-in helper;
+# apps/app/scripts/post-deploy-smoke.mjs). The smoke test WAITS: it repeats every check up to 13 times, 10 seconds apart, because the
+# routes of a first deploy take a while to reach the edge; it fails only if the last attempt fails.
+# A broken build never reaches Cloudflare. The smoke test passes --bare-root-is-landing (the bare `/` is the English home page, through the exact
+# route `datatug.app/`) and does NOT pass --root-is-landing: `/?utm_source=smoke` is still the app's until a zone rule exists.
 #
 # Auth is org level: the CLOUDFLARE_API_TOKEN secret. The account id is an identifier, not a secret; a CLOUDFLARE_ACCOUNT_ID
 # variable wins when one is defined, otherwise the literal below is used.
@@ -74,6 +76,6 @@ jobs:
       build-command: PUBLIC_DEMO_LIVE=false PUBLIC_DEMO_PROJECT_LIVE=false PUBLIC_SITE_INDEXABLE=false pnpm build
       node-version: "24"
       cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '01c8a86fc1064f063eb5dd9d101d7001' }}
-      smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.app
+      smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.app --bare-root-is-landing
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

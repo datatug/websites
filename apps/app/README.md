@@ -53,8 +53,8 @@ showing `/`), which the owner adds in a later step (the plan's step 3); then `/`
 
 * **Links into the app.** "Sign in" goes to `https://datatug.app/login`; "Get started", "Open app", the app card of the platform strip
   and the pricing summary's "Open DataTug" go to `https://datatug.app/home`, the app's start page. The two addresses are constants in the
-  kit (`packages/site-kit/src/ecosystem.ts`: `APP_SIGN_IN_URL`, `APP_HOME_URL`). Until the app's start page moves to `/home` (step 2), `/home` is
-  answered by the app's catch-all like any path.
+  kit (`packages/site-kit/src/ecosystem.ts`: `APP_SIGN_IN_URL`, `APP_HOME_URL`). `/home` is the app's start page (`datatug/datatug-apps#231`, merged); the
+  smoke test asks for it, and for `/login` and `/my`, after every deploy.
 * **Old links from the CLI.** Released CLI versions wrote links like `https://datatug.app/#project=github.com/owner/repo/path` and
   `https://datatug.app/#some-project-id` into users' README files, and those opened the app, which owned `/`. A small inline script on the
   home page (`HomePage.astro`) forwards an arrival at `/` (exactly) whose fragment names no element of the page to `/home` plus the same
@@ -92,9 +92,13 @@ written in the language's format (`1 204`, `320 421,18`); the data (Chinook's ta
 and product names keep the database's spelling. The one prose line inside the code, the comment that restates the question, is translated.
 
 `src/styles/locale-ru.css` holds the only adjustments Russian needs on top of the shared styles: the headline (which never wraps) is set
-smaller, the header folds into its menu at 950px instead of 850px, and the footer is one column below 360px (and its gap halves below 380px)
-because «Конфиденциальность» is a single word of 160 to 170px that the two-column grid must fit. Below 380px `global.css` also tightens the
-header's spacing, and below 360px it drops the tagline under the name: the switcher beside the menu button leaves a 320px header no spare room.
+smaller, the footer is one column below 360px (and its gap halves below 380px) because «Конфиденциальность» is a single word of 160 to 170px that
+the two-column grid must fit, the proof strip has two columns below 380px (the figure «Apache-2.0» and the labels need more than a third of a 320px
+screen), the six capability cards have two columns below 350px, and the note on the visual query builder is set smaller and lifted. The header, in both
+languages, folds the nav and the two buttons ("Sign in", "Get started") into its menu at 1100px and below (`global.css`): above it the bar has room, below
+it "Sign in" is in the menu, so there is no width at which it is missing (datatug.io hid it between 851 and 1100px; there both buttons lead to one page, here
+they do not). Below 380px `global.css` also tightens the header's spacing, and below 360px it drops the tagline under the name: the switcher beside the
+menu button leaves a 320px header no spare room.
 
 ## Run and test
 
@@ -111,9 +115,16 @@ PUBLIC_SITE_INDEXABLE=true pnpm --filter datatug-app-landing test:e2e           
 ```
 
 The unit tests that read `dist/` take the build mode from the output, never from the environment. The browser tests cover both languages:
-the home page renders, no horizontal overflow at 360, 390, 768, 1280 and 1440px in light and dark, **none at all** (no pixel of allowance) at 23 widths
+the home page renders, no horizontal overflow at 360, 390, 768, 1280 and 1440px in light and dark, **none at all** (no pixel of allowance) at 30 widths
 from 320px up where a layout changes, and none at the narrow widths with every font forced wider (DejaVu Sans, which is what a Linux runner falls
-back to when Verdana is missing, or Verdana, at 104%: the Mac's Verdana is a few percent narrower on Cyrillic and hides what CI shows), axe, the language switcher, the old-link forwarder, the headers, the 404 pages and the referrer. `wrangler dev` runs with
+back to when Verdana is missing, or Verdana, at 104%: the Mac's Verdana is a few percent narrower on Cyrillic and hides what CI shows), "Sign in" reachable at every width,
+axe, the language switcher, the old-link forwarder, the headers, the 404 pages and the referrer.
+
+**"No overflow" means two measurements, and the second one matters most.** `<main>` has `overflow: hidden` (`home.css`), so content that sticks out of the
+viewport *inside* it never scrolls the page: it is cut off, and `documentElement.scrollWidth` (the first measurement, which only sees the header and the
+footer) says 0. `expectNoClipping` (`tests/e2e/helpers.ts`) therefore also asserts that `<main>`'s content is no wider than `<main>` and that no text a visitor can
+read (the pictured interface and the decorative notes are skipped) ends past the viewport, and the failure names the text and by how many pixels. The Russian
+page was cut off at 320 to 360px for this reason while every test passed. `wrangler dev` runs with
 `--local-upstream landing.invalid`: the routes in `wrangler.jsonc` make it rewrite `datatug.app` in response headers to the local host,
 which would change the Content-Security-Policy under test.
 
@@ -139,17 +150,45 @@ the post-deploy smoke test. **The first deploy is what creates the routes** on t
 Worker routes on that zone (`CLOUDFLARE_API_TOKEN`); if it is refused the first deploy fails at that step.
 
 `scripts/post-deploy-smoke.mjs <origin>` checks both halves of the shared domain: `/en/` is HTML with the English headline and the `noindex`
-header, `/ru/` has Cyrillic text, `/en` redirects to `/en/`, a hashed file of the build under `/static/` is not HTML, `/robots.txt` is text,
-`/favicon.svg` an image, `/en/no-such-page/` a 404; and the app is still the app: `/my` has the app's root element
-(`<sneat-datatug-root>`) and `/__/firebase/init.json` is JSON. `--root-is-landing` additionally requires `/` and `/?utm_source=smoke` to be
-the English home page; the workflow does **not** pass it yet (the root is the app's until the zone rule exists). `--indexable` is for a
+header, `/ru/` has Cyrillic text, `/en` and `/ru` redirect to `/en/` and `/ru/`, a hashed file of the build under `/static/` is not HTML, `/robots.txt` is
+text, `/favicon.svg` and `/favicon.ico` are images, and a missing page under `/en/`, under `/ru/` (in Russian) and a missing file under `/static/` are 404s;
+and the app is still the app: `/my`, `/home` and `/login` have the app's root element (`<sneat-datatug-root>`), `/__/firebase/init.json` is JSON, and `/`
+is the app's (unless a root flag says otherwise). Those last checks tie this deploy to another repository (`datatug/datatug-apps`), and a failure says so. `--root-is-landing` requires `/` and
+`/?utm_source=smoke` to be the English home page instead; the workflow does **not** pass it (a query string on the root is still the app's until a zone rule
+exists), and **the change that adds the zone rule must add the flag to `smoke-command` in `deploy-app.yml`**, or the next deploy goes red. `--bare-root-is-landing`
+requires only the bare `/` to be the English home page, with the canonical address `https://datatug.app/` (what the exact route `datatug.app/` gives); the workflow
+passes it, and `/?utm_source=smoke` is then not looked at. `--indexable` is for a
 build that sets `PUBLIC_SITE_INDEXABLE`.
+
+**It waits.** The first deploy creates the Worker and its eight routes, and the smoke test starts a second later, before the routes have reached
+Cloudflare's edge: until they do, every landing path is answered by the app (the first deploy of this site failed exactly so, and passed when re-run minutes
+later). The whole set of checks is therefore repeated up to 13 times, 10 seconds apart (about two minutes: `--attempts N`, `--delay SECONDS`), and the run
+fails only if the last attempt fails; it prints `passed on attempt N of M`. A red job after two minutes means broken, not "not propagated yet".
+
+### Rolling back
+
+Reverting the pull request is **not** enough: the Worker and its routes stay in Cloudflare, so the landing keeps being served from the last deploy.
+To take the landing off datatug.app: **first remove the Worker's routes** (Cloudflare dashboard, zone datatug.app, Workers Routes: delete the eight routes of
+`datatug-app-landing`, or `wrangler delete --name datatug-app-landing`, which removes the Worker and its routes), after which every path is the app's again,
+exactly as before the first deploy; **then revert** the change in this repository (otherwise the next push to `main` that touches `apps/app` deploys it again
+and recreates the routes). Neither step touches the app, whose Worker (`datatug-apps`) never changed. Removing the routes is instant; nothing needs
+redeploying in the app.
+
+### What else deploys this site
+
+A merge to `main` that touches `packages/site-kit/**`, the lockfile, `package.json` or `pnpm-workspace.yaml` starts **three deploys**, `deploy-app`, `deploy-io`
+and `deploy-ai` (each lists those paths), because the kit is built into all three sites. A kit change must therefore be additive with defaults equal to today's
+output for the other two (that is how the optional props of `AskComposer`, `PricingSummary` and `PlatformStrip` were added; `handoff-markup.mjs check` compares
+the hand-off markup of all three). The datatug.ai rebuild also reads the latest CLI release for its version line, so it can show a newer version than the one
+on production without any change of its own.
 
 ## What is shared and what is copied
 
 * From `packages/site-kit` (as datatug.io does): the platform strip (`site="app"`: the app card opens `/home`, the other three leave for
   datatug.io and datatug.ai), the pricing summary, the Ask composer, the status pills, the Russian strings of all of them. Three optional
-  props were added to the pricing summary (`appHref`, `pricingHref`, `actionsLabel`), with defaults that leave datatug.io's and datatug.ai's built output byte for byte as it was.
+  props were added to the pricing summary (`appHref`, `pricingHref`, `actionsLabel`), then four more (`copy` and `priceFormat` on the summary, `previewNote` on the
+  Ask composer, `hrefs` on the platform strip), which this site uses to word the Russian page truthfully: the Ask note, «ИИ» for «AI», the currency after the
+  amount, the skills card to datatug.ai's Russian page), all with defaults that leave datatug.io's and datatug.ai's built output byte for byte as it was.
 * From `@sneat/astro`: the language switcher and the i18n helpers (`createI18n`, with the default locale prefixed).
 * Copied from `apps/io`: the home components and styles, the header and footer, the credit to DALgo, `global.css` (only the parts the home
   page uses), the illustrations and images the page shows (`public/static/`). datatug.io keeps its home page, untouched, until a later step.

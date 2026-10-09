@@ -53,6 +53,50 @@ export async function captureHandoff(page: Page, act: () => Promise<void>): Prom
 
 export const overflowX = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
+/**
+ * What the document's scroll width cannot see. `<main>` clips its sections (`overflow: hidden`, home.css), so content that sticks out of
+ * the viewport inside it never scrolls the page: it is just cut off. Two measures, both in pixels, both 0 on a sound page:
+ *   mainClip   how far `<main>`'s content is wider than `<main>` itself;
+ *   textOver   how far the right edge of the furthest-out text a visitor can read is past the viewport (and `textUnder`, the left edge before 0).
+ * Text that is not meant to be read in place is skipped: the pictured interface (`role="img"`: its text is a drawing, and the builder window
+ * scrolls sideways on purpose), decorative `aria-hidden` notes, the screen-reader-only descriptions, and anything not displayed. The `worst`
+ * list names the offenders (the text and by how many pixels), so a failure says what is cut.
+ */
+export type ClipReport = { mainClip: number; textOver: number; textUnder: number; worst: string[] };
+export const clippedInMain = (page: Page): Promise<ClipReport> =>
+  page.evaluate(() => {
+    const vw = document.documentElement.clientWidth;
+    const main = document.querySelector('main')!;
+    const skip = '[role="img"], [aria-hidden="true"], .dt-ask__sr, [hidden], script, style, noscript';
+    const found: { text: string; over: number; under: number }[] = [];
+    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = (node.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const el = node.parentElement;
+      if (!text || !el || el.closest(skip)) continue;
+      const style = getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) {
+        if (r.width === 0 || r.height === 0) continue;
+        found.push({ text: text.slice(0, 48), over: r.right - vw, under: -r.left });
+      }
+    }
+    const round = (n: number) => Math.max(0, Math.round(n));
+    const textOver = round(Math.max(0, ...found.map((f) => f.over)));
+    const textUnder = round(Math.max(0, ...found.map((f) => f.under)));
+    const worst = found.filter((f) => Math.round(f.over) > 0 || Math.round(f.under) > 0).sort((a, b) => b.over - a.over).slice(0, 6).map((f) => `"${f.text}" ${Math.round(Math.max(f.over, f.under))}px`);
+    return { mainClip: round(main.scrollWidth - main.clientWidth), textOver, textUnder, worst };
+  });
+
+/** The assertion every overflow test makes: nothing scrolls the page, and nothing inside `<main>` is cut off either. */
+export async function expectNoClipping(page: Page, what: string) {
+  expect(await overflowX(page), `the page scrolls sideways ${what}`).toBe(0);
+  const clip = await clippedInMain(page);
+  expect(clip, `content is cut off inside <main> ${what}: ${clip.worst.join('; ')}`).toMatchObject({ mainClip: 0, textOver: 0, textUnder: 0 });
+}
+
 /** Scroll the whole page once so lazy images load and nothing is measured half-loaded. */
 export const scrollThrough = (page: Page) =>
   page.evaluate(async () => {

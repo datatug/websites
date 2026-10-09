@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { APP_URL, HANDOFF_PARAMS, HANDOFF_PATH, HOME, LANGS, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, START_CHAT_PATH, captureHandoff, failOnConsoleErrors, handoffParams, handoffRaw, handoffUrl, overflowX, scrollThrough, type Lang } from './helpers';
+import { APP_URL, HANDOFF_PARAMS, HANDOFF_PATH, HOME, LANGS, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, START_CHAT_PATH, captureHandoff, expectNoClipping, failOnConsoleErrors, handoffParams, handoffRaw, handoffUrl, overflowX, scrollThrough, type Lang } from './helpers';
 
 const composer = '#ask [data-ask]';
 /** The scenario tab (a radio presented as a tab). */
@@ -9,7 +9,7 @@ const tab = (page: Page, id: string) => page.locator(`${composer} input[data-sce
 /** What each language's home page says in the places the tests pin. */
 const WORDS = {
   en: { h1: /Any data\.\s*Your questions\.\s*Real answers\./, intro: 'explore, connect and analyse data across your sources', tryFree: /Try DataTug free/, askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
-  ru: { h1: /Любые данные\.\s*Ваши вопросы\.\s*Настоящие ответы\./, intro: 'исследовать, соединять и анализировать данные во всех ваших источниках', tryFree: /Попробовать бесплатно/, askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
+  ru: { h1: /Любые данные\.\s*Ваши вопросы\.\s*Настоящие ответы\./, intro: 'исследовать, соединять и анализировать данные из всех ваших источников', tryFree: /Попробовать бесплатно/, askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
 } as const;
 
 /** Every font of the page replaced by DejaVu Sans (what a Linux runner falls back to) or Verdana, at 104%: wider on Cyrillic than either. */
@@ -158,7 +158,7 @@ for (const lang of LANGS) {
       await page.goto(home);
       const links = page.locator('.dt-platform [data-part-link]');
       await expect(links).toHaveCount(4);
-      expect(await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['https://datatug.app/home', 'https://datatug.io/apps/cli/', 'https://datatug.ai/skills/', 'https://datatug.io/ai/#three-ways']);
+      expect(await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['https://datatug.app/home', 'https://datatug.io/apps/cli/', lang === 'ru' ? 'https://datatug.ai/ru/skills/' : 'https://datatug.ai/skills/', 'https://datatug.io/ai/#three-ways']);
     });
 
     test('header: the brand goes to this language\'s home page, "Sign in" to /login, "Get started" to /home; the nav leaves for datatug.io', async ({ page }) => {
@@ -185,6 +185,36 @@ for (const lang of LANGS) {
       expect(menu).toHaveLength(7);
     });
 
+    // "Sign in" and "Get started" lead to different pages here (they did not on datatug.io), so at no width may the header lose either of them:
+    // they are in the bar when the bar has room, and in the menu when it does not. (They were missing from 851 to 1100px in English, 951 to 1100px in Russian.)
+    test('header: "Sign in" and "Get started" are reachable at every width, in the bar or in the menu', async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const page = await ctx.newPage();
+      await page.goto(home);
+      for (const width of [320, 360, 390, 600, 768, 850, 851, 859, 860, 900, 950, 951, 1000, 1024, 1099, 1100, 1101, 1180, 1280, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const [name, href] of [[w.signIn, 'https://datatug.app/login'], [w.getStarted, 'https://datatug.app/home']] as const) {
+          const bar = page.locator(`.header-actions a[href="${href}"]`);
+          const menu = page.locator(`.mobile-nav nav a[href="${href}"]`);
+          if (await bar.isVisible()) {
+            await expect(bar, `${name} in the bar at ${width}px`).toContainText(name);
+            continue;
+          }
+          const summary = page.locator('.mobile-nav summary');
+          await expect(summary, `neither "${name}" in the bar nor a menu to find it in at ${width}px`).toBeVisible();
+          if (!(await menu.isVisible())) await summary.click();
+          await expect(menu, `${name} in the menu at ${width}px`).toBeVisible();
+          await expect(menu).toContainText(name);
+          await summary.click();
+          await expect(menu).toBeHidden();
+        }
+        // and the page's own navigation is there too, as links, in one place or the other
+        const nav = page.locator('.site-header .nav');
+        if (!(await nav.isVisible())) await expect(page.locator('.mobile-nav summary'), `no nav and no menu at ${width}px`).toBeVisible();
+      }
+      await ctx.close();
+    });
+
     // datatug.io's pages have one palette: there is no dark theme, so "dark" is the visitor's OS preference and the page
     // must be exactly as sound under it (no overflow, nothing unreadable).
     for (const scheme of ['light', 'dark'] as const) {
@@ -196,6 +226,7 @@ for (const lang of LANGS) {
           await page.goto(home);
           await scrollThrough(page);
           expect(await overflowX(page), 'the page scrolls sideways').toBeLessThanOrEqual(0);
+          await expectNoClipping(page, `at ${width}px`);
           // nothing in the sections this page adds sticks out of the viewport either
           for (const sel of ['.site-header .container', '.home-hero .hero-copy', '.ask-section .home-wrap', '.incident-section .home-wrap', '.sources-strip .home-wrap', '#capabilities', '.site-footer .container']) {
             const box = (await page.locator(sel).first().boundingBox())!;
@@ -225,14 +256,16 @@ for (const lang of LANGS) {
       }
     }
 
-    // the widths between the layouts: the header folds at 850px in English and at 950px in Russian, the headline has its own sizes, and below 380px the
-    // header and the Russian footer tighten. No width is allowed a pixel of sideways scroll, 320px included.
+    // the widths between the layouts: the header folds into its menu at 1100px, the headline has its own sizes, and below 380px the header, the Russian
+    // footer and the Russian proof strip tighten, below 350px the Russian capability cards go to two columns. No width is allowed a pixel of sideways
+    // scroll, and none may cut anything off inside <main>, 320px included.
     test('no horizontal overflow at the widths where a layout changes', async ({ browser }) => {
-      for (const width of [320, 340, 345, 350, 359, 360, 375, 379, 380, 390, 600, 601, 850, 851, 880, 881, 950, 951, 1100, 1101, 1180, 1181, 1920]) {
+      for (const width of [320, 330, 340, 345, 349, 350, 359, 360, 370, 375, 378, 379, 380, 390, 600, 601, 850, 851, 880, 881, 950, 951, 1000, 1024, 1099, 1100, 1101, 1180, 1181, 1920]) {
         const ctx = await browser.newContext({ viewport: { width, height: 900 } });
         const page = await ctx.newPage();
         await page.goto(home);
-        expect(await overflowX(page), `the page scrolls sideways at ${width}px`).toBe(0);
+        await scrollThrough(page);
+        await expectNoClipping(page, `at ${width}px`);
         await ctx.close();
       }
     });
@@ -248,7 +281,7 @@ for (const lang of LANGS) {
           await page.goto(home);
           await page.addStyleTag({ content: WIDE_FONT });
           await page.evaluate(() => document.fonts.ready);
-          expect(await overflowX(page), `the page scrolls sideways at ${width}px with a wide font`).toBe(0);
+          await expectNoClipping(page, `at ${width}px with a wide font`);
           await ctx.close();
         }
       });
