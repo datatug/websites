@@ -47,6 +47,8 @@ After the proposal he added: "You can implement and deploy once ready - we can a
 
 **Whose words are whose.** The founder's words are the block quotations above, the answers column, that last sentence, and the short quotations below that are introduced as his. Everything else is the agent's proposal or reading, including the example sentences and any page copy shown in quotation marks.
 
+**What the status rests on.** This Idea is marked Approved on two of his sentences of 2026-10-09: "approved", his answer on the role split, and "You can implement and deploy once ready - we can always correct or rollback if anything not right". They are a go-ahead to build what he was shown. The parts marked here as the agent's (the name `/home`, moving pricing and the legal pages, the zone rules and their fallbacks, the amended criterion in `datatug/datatug`) stay open to his correction.
+
 ### What the three domains serve today (measured 2026-10-09)
 
 - **datatug.app** is the Angular and Ionic app of `datatug/datatug-apps`. Its Worker `datatug-apps` holds the domain and answers every path with the app's page and status 200, so `datatug.app/robots.txt` and `datatug.app/favicon.ico` are that HTML page, and a wrong address never answers "not found". One path is the exception: a Worker route `datatug.app/__/*` sends the sign-in helper paths to the Worker `sneat-firebase-auth-proxy` (read from the Cloudflare API). The page title is "DataTug.app" and there is no description. `www.datatug.app` does not resolve. The same Worker and bundle also serve `app.incidentius.com`.
@@ -126,7 +128,7 @@ Links inside a moved page to a page that stays (`/docs`, `/install/`, `/apps/cli
 
 ### One copy of each page
 
-From the cutover (step 4 below) on, a moved page is deleted from DataTug.io and its old address redirects to the new one; no page exists on two domains. Until then the pages on datatug.app are marked `noindex` and are not in a sitemap, so the datatug.io pages stay the only indexed copy. Two sites may each have a page on the same subject when each is written for its own audience, which is the case the founder named ("similar pages but with different content attacking different angles"). Example: "Ways to use" on DataTug.app describes the product's workspaces; the CLI page on DataTug.io tells a developer how to install and script it.
+From the cutover (step 5 below) on, a moved page is deleted from DataTug.io and its old address redirects to the new one; no page exists on two domains. Until then the pages on datatug.app are marked `noindex` and are not in a sitemap, so the datatug.io pages stay the only indexed copy. Two sites may each have a page on the same subject when each is written for its own audience, which is the case the founder named ("similar pages but with different content attacking different angles"). Example: "Ways to use" on DataTug.app describes the product's workspaces; the CLI page on DataTug.io tells a developer how to install and script it.
 
 ### Pricing, terms and privacy move to DataTug.app
 
@@ -166,7 +168,7 @@ What routes cannot do, zone rules do, because a rule matches a path whatever the
 |---|---|
 | Rewrite: path is `/` | Serves `/en/` and keeps the query string; the address bar still shows `datatug.app/` |
 | Redirect: path is `/en` or `/ru` | To the same path with a slash, query string kept |
-| Redirect: path is `/pricing`, `/terms`, `/privacy` or `/compare`, with or without the slash | To `/en/<page>/`, query string kept |
+| Redirect: path is `/terms`, `/privacy` or `/compare`, with or without the slash; `/pricing` is added when the pricing page moves (step 4) | To `/en/<page>/`, query string kept |
 | Redirect: host is `www.datatug.app` (with a proxied DNS record for `www`) | To the bare domain, path and query string kept |
 
 These rules are zone settings, not files of a deploy, so they are declared in a script in this repository (`apps/app/scripts/zone-rules.mjs`: show, apply, remove) and the landing's post-deploy smoke test requests `datatug.app/` and `datatug.app/?utm_source=x`, so a lost rule is noticed. Switching the rewrite rule off restores today's behaviour for `/`.
@@ -178,20 +180,23 @@ Two things about the rewrite rule are not established:
 
 The zone is on Cloudflare's Free plan, which allows ten rewrite rules and ten redirect rules; four are used.
 
-Fallbacks for the root, in order:
+If the rewrite does not reach the landing's route, the root is served in the first of these ways that is available:
 
-1. **A redirect rule that sends `/` to `/en/`,** query string kept (it must be switched on; it is off by default). Documented to work. The address bar then shows `datatug.app/en/`, so `/en/` becomes the canonical home page, and a redirect that targets `datatug.app/` takes two hops. This departs from the founder's "landing pages on /", so he chooses it knowingly.
-2. **No zone rule:** an exact route for the bare `datatug.app/`, and, in the app's page, a redirect to `/en/` for a full page load of `/` that arrives with a query string. It needs no rule permission and costs a change in the app.
-3. **A route for the whole domain** to a small Worker script that serves the landing's paths and passes every other request to the app. On the Workers Free plan every request to the app would then count against the account's daily limit of 100,000 requests, so this is not acceptable without a paid plan.
-4. **The single combined Worker** of alternative E.
+1. **An exact route for the bare `datatug.app/`, plus a redirect rule that acts only when `/` arrives with a query string** and sends it to `/en/` with the query string kept (keeping it must be switched on; it is off by default). Both parts are documented. `/` stays the home page and its canonical address, link previews of the bare address get the landing, and redirects to `datatug.app/` stay at one hop. Only an arrival with tracking parameters sees `/en/` in the address bar.
+2. **The exact route alone,** when no rule can be created. An arrival at `/` with a query string then reaches the app, which sends it on to `/home`: not the landing, and not broken. This needs no rule permission, so it is also what the root can run on while the permission is awaited.
+3. **A redirect inside the app's page** for a full page load of `/` with a query string, on the host `datatug.app` only (the page is shared with `app.incidentius.com` and local development). It costs a change in the app, and a client that runs no script (a link preview, the smoke test) still gets the app's page.
+
+Two more mechanisms would serve the root with any query string: a route for the whole domain to a small Worker script that passes application paths through, and the single combined Worker of alternative E. Both put a script in front of every request to the app. On the Workers Free plan, which is a separate subscription from the zone's plan and is assumed here, every one of those requests counts against the account's daily limit of 100,000, so both are ruled out unless the account has a paid Workers plan.
+
+Whatever serves the root, the landing forwards an old CLI link (`datatug.app/#…`) only when the page is shown at the path `/`, which holds for the rewrite and for the exact route.
 
 ### The order of going live
 
 1. **The landing appears beside the app.** Its Worker answers on `/en/*`, `/ru/*`, `/static/*`, `robots.txt` and the favicon, first with the home page, then with the inner pages other than pricing (ways to use, the knowledge graph, the comparison, terms, privacy). Every page is `noindex`. Nobody is linked to these addresses, so nothing a current user does changes, and the founder can judge each page on the real domain.
 2. **The app's start page moves to `/home`,** and the sites' "Sign in" and "Open app" links point at the app's own addresses.
-3. **The root is switched on:** the four zone rules above. This is the visible change, and by now every link on the home page except "Pricing" stays on the domain. Switching the rewrite rule off undoes it.
-4. **Pricing moves,** at a moment when no pricing pull request is open: the page goes live at `/en/pricing/`, the datatug.io page is deleted and redirected, and the app's links to it are repointed. Until then "Pricing" on the landing opens `datatug.io/pricing/`.
-5. **The cutover.** The landing becomes indexable and gets its sitemap and the `/.well-known/*` and `/sitemap*` routes, DataTug.io gets its new home, and the other moved pages are deleted there and redirected. The redirects of steps 4 and 5 ship as temporary ones (302) and become permanent (301) after the founder has looked at the result. Making them permanent is the one step here that cannot be rolled back: browsers and search engines remember it.
+3. **The root is switched on:** the zone rules above. This is the visible change. By now every product page the home page links to, except pricing, is on the domain; its links to the docs, the install page and the AI page go to DataTug.io by design, and so does the "Ask" button until the live demo is switched on. Switching the rewrite rule off (or removing the root's route) undoes it.
+4. **Pricing moves,** at a moment when no pricing pull request is open in either repository: the page goes live at `/en/pricing/`, the datatug.io page is deleted and redirected, the `/pricing` address joins the redirect rule, and then the app's links to it are repointed. Until then "Pricing" on the landing opens `datatug.io/pricing/`.
+5. **The cutover,** close behind step 4, so that the pricing page is not left without an indexed copy for long. DataTug.io gets its new home, the other moved pages are deleted there and redirected, and the landing becomes indexable and gets its sitemap and the `/.well-known/*` and `/sitemap*` routes. The redirects of steps 4 and 5 ship as temporary ones (302) and become permanent (301) after the founder has looked at the result. Making them permanent is the one step here that cannot be rolled back: browsers and search engines remember it.
 
 ## Alternatives Considered
 
@@ -211,7 +216,7 @@ One cutover in English, plus a Russian home page, live before the first public p
 
 It is done when all of these are true on the live domains:
 
-- `datatug.app`, `datatug.app/?utm_source=x` and `www.datatug.app` show the product landing, and the demo and the prices are reachable from it without leaving the domain;
+- `datatug.app`, `datatug.app/?utm_source=x` and `www.datatug.app` show the product landing, and the prices are reachable from it without leaving the domain. So is the demo, once the launch lane switches the live demo on; until then the "Ask" button opens the AI page on DataTug.io, as it does on datatug.io today;
 - "Sign in" on datatug.app, datatug.io and datatug.ai opens the app's sign-in page, and "Open app" opens `/home`;
 - a signed-in person who refreshes `/home`, or follows an old CLI link of the form `datatug.app/#project=…`, is in the app;
 - Subscribe on `datatug.app/en/pricing/` reaches `/subscribe`, a payment returns to `/pricing/return`, and "Back to pricing" in the app opens the datatug.app page;
@@ -248,7 +253,7 @@ Russian versions of the inner pages and the fuller DataTug.io home come after th
 | Should-be-true | The DataTug.io home page suits DataTug.app (founder: "I like current .io landing and I think it suits a lot to .app"). | He looks at `datatug.app/en/` in step 1. |
 | Should-be-true | Nothing depends on a full page load of `datatug.app/?…` reaching the app. | A search of the app, the CLI and the sites found none; the app's journey tests run against the new start address. |
 | Should-be-true | Services that hold a link to the legal pages on datatug.io accept a redirect or can be repointed. | Not checked. See the open question. |
-| Should-be-true | Search engines follow the redirects without a lasting loss. | No traffic numbers were available; the enhanced datatug.io home went live on 2026-10-02, a week before this Idea. Watch the search console after step 4. |
+| Should-be-true | Search engines follow the redirects without a lasting loss. | No traffic numbers were available; the enhanced datatug.io home went live on 2026-10-02, a week before this Idea. Watch the search console after step 5. |
 | Might-be-true | The Russian home page earns visits. | Not measured for now: the sites carry no analytics. |
 | Might-be-true | Developers use the new DataTug.io home rather than going straight to the docs. | Not measured for now, for the same reason. |
 
