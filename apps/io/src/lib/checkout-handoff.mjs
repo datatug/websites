@@ -20,3 +20,9 @@ export function checkoutHandoff(search, returning = false) {
 export function proCheckoutUrl(period, test = false) {
   return checkoutHandoff(`?plan=pro&period=${encodeURIComponent(period)}${test ? '&checkout=test' : ''}`);
 }
+
+/** The live website rail opens only when its deployment variable is exactly `1`. */
+export function deployedProCheckoutUrl(env, period) {
+  if (env?.PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED !== '1') return null;
+  return proCheckoutUrl(period);
+}
