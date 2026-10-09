@@ -1,0 +1,28 @@
+---
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import FeatureVisual from '../../../components/features/FeatureVisual.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { features, featureBySlug, type Feature } from '../../../content/features';
+import { featureHref, LINKS } from '../../../links';
+import { DEMO_LIVE } from '../../../lib/demo';
+import '../../../styles/features.css';
+
+export function getStaticPaths() {
+  return features.map((feature) => ({ params: { slug: feature.slug }, props: { feature } }));
+}
+
+interface Props { feature: Feature }
+const { feature } = Astro.props;
+const related = featureBySlug(feature.related)!;
+---
+<InnerLayout title={feature.title} description={feature.summary}>
+  <article class="features-page feature-detail">
+    <div class="container feature-detail__breadcrumb"><a href={LINKS.features}>Features</a><span aria-hidden="true">/</span><span>{feature.title}</span></div>
+    <header class="container feature-detail__hero"><p class="eyebrow">Feature {feature.number} / 05</p><h1>{feature.title}</h1><p class="features-lede">{feature.summary}</p>{feature.statusFeature && <p class="feature-availability"><span>{feature.statusTitle}</span><StatusPill feature={feature.statusFeature} demoLive={DEMO_LIVE} locale="en" /></p>}</header>
+    <div class="container feature-detail__layout">
+      <div class="feature-detail__story"><section aria-labelledby="problem"><h2 id="problem">The problem</h2><p class="feature-detail__question">{feature.question}</p><p>{feature.problem}</p></section><section aria-labelledby="workflow"><h2 id="workflow">A clearer workflow</h2><ol class="feature-steps">{feature.steps.map((step) => <li><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol></section><section class="feature-detail__outcome" aria-labelledby="outcome"><h2 id="outcome">What changes</h2><p>{feature.outcome}</p></section></div>
+      <aside class="feature-detail__visual"><FeatureVisual kind={feature.visual} /><p>{feature.note}</p></aside>
+    </div>
+    <nav class="container feature-detail__next" aria-label="More features"><div><span>Continue exploring</span><a href={featureHref(related.slug)}>{related.title} <span aria-hidden="true">→</span></a></div><a href={LINKS.features}>All features</a></nav>
+  </article>
+</InnerLayout>

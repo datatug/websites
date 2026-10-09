@@ -14,8 +14,8 @@ interface Props {
 }
 const { title, description } = Astro.props;
 // the page's own entry in the navigation: the last folder of its path (`/en/ways-to-use/`)
-const current = Astro.url.pathname.split('/').filter(Boolean).pop();
-if (!INNER_PAGES.includes(current as (typeof INNER_PAGES)[number])) throw new Error(`InnerLayout: ${Astro.url.pathname} is not one of the inner pages (${INNER_PAGES.join(', ')})`);
+const current = Astro.url.pathname.startsWith('/en/features/') ? 'features' : Astro.url.pathname.split('/').filter(Boolean).pop();
+if (current !== 'features' && !INNER_PAGES.includes(current as (typeof INNER_PAGES)[number])) throw new Error(`InnerLayout: ${Astro.url.pathname} is not one of the inner pages (${INNER_PAGES.join(', ')}, features)`);
 ---
 <Layout locale={DEFAULT_LOCALE} title={`${title} — DataTug`} description={description} inner current={current}>
   <slot />

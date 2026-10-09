@@ -15,7 +15,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
-import { INNER_PAGES } from '../../src/links.ts';
+import { INNER_PAGES, FEATURE_PAGES } from '../../src/links.ts';
 import { en } from '../../src/i18n/locales/en.ts';
 import { ru } from '../../src/i18n/locales/ru.ts';
 
@@ -61,9 +61,9 @@ test('every file that is not an HTML page is under /static/, except the few that
   assert.ok(!files().some((f) => f.startsWith('_astro/')), 'build.assets puts the bundle under /static/');
 });
 
-test('every HTML page is one the Worker has a route for: the home pages, the five English-only inner pages, the 404 pages, and nothing else', opts, () => {
+test('every HTML page is one the Worker has a route for: home, English pages, and 404', opts, () => {
   const pages = files().filter((f) => f.endsWith('.html')).sort();
-  const expected = ['404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`)].sort();
+  const expected = ['404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`)].sort();
   assert.deepEqual(pages, expected, 'there is no /ru/<page>/: the inner pages are English only');
 });
 
@@ -276,7 +276,7 @@ test('the English page is the datatug.io home page: the headline and the intro t
 
 const hrefs = (html) => [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => m[1]);
 /** One of this site's own inner pages, with or without a fragment. */
-const OWN_PAGE = new RegExp(`^/en/(?:${INNER_PAGES.join('|')})/(?:#[\\w-]+)?$`);
+const OWN_PAGE = new RegExp(`^/en/(?:(?:${INNER_PAGES.join('|')})|features(?:/(?:${FEATURE_PAGES.join('|')}))?)/(?:#[\\w-]+)?$`);
 
 test('the app\'s buttons: "Sign in" goes to /login; "Get started", "Open app" and the app card go to /home; no link goes to the bare domain', opts, () => {
   for (const url of Object.keys(homes)) {
@@ -310,7 +310,7 @@ test('every other link leaves for datatug.io, datatug.ai or another site by a fu
   assert.match(html, /data-platform="app"/);
   // the ones that stay on datatug.io for good, pricing (which moves later), and the five inner pages, which are this site's own now
   for (const want of ['https://datatug.io/docs/', 'https://datatug.io/install/', 'https://datatug.io/ai/', 'https://datatug.io/built-with/', 'https://datatug.io/pricing/', 'https://datatug.ai/']) assert.ok(hrefs(html).includes(want), want);
-  for (const want of ['/en/ways-to-use/', '/en/ways-to-use/#use-cases', '/en/ways-to-use/#integrations', '/en/knowledge-graph/', '/en/compare/', '/en/terms/', '/en/privacy/']) assert.ok(hrefs(html).includes(want), want);
+  for (const want of ['/en/features/', '/en/ways-to-use/', '/en/ways-to-use/#use-cases', '/en/ways-to-use/#integrations', '/en/knowledge-graph/', '/en/compare/', '/en/terms/', '/en/privacy/']) assert.ok(hrefs(html).includes(want), want);
   for (const moved of INNER_PAGES) assert.ok(!hrefs(html).some((l) => l.startsWith(`https://datatug.io/${moved}/`)), `${moved}: a link to datatug.io's copy`);
   assert.ok(hrefs(homes['/ru/']).includes('https://datatug.ai/ru/'), 'the Russian page points at DataTug.ai\'s Russian home');
 });
@@ -516,5 +516,28 @@ test('the Russian home page links to the English inner pages and says so: hrefla
   // the English home page is untouched by it
   assert.doesNotMatch(homes['/en/'], /en-only|sr-only|<a\b[^>]*\shref="\/en\/[^"]*"[^>]*\shreflang="en"/);
   // and there is still no Russian inner page for the switcher to offer
-  assert.doesNotMatch(html, /href="\/ru\/(?:ways-to-use|knowledge-graph|compare|terms|privacy)/);
+  assert.doesNotMatch(html, /href="\/ru\/(?:features|ways-to-use|knowledge-graph|compare|terms|privacy)/);
+});
+
+test('the feature journey links the homepage, index, and five detail pages; each detail explains a problem and its limits', opts, () => {
+  const index = read('en/features/index.html');
+  assert.ok(hrefs(homes['/en/']).includes('/en/features/'));
+  assert.ok(hrefs(homes['/ru/']).includes('/en/features/'));
+  assert.match(index, /<h1>Find the answer\. Keep the path\.<\/h1>/);
+  for (const slug of FEATURE_PAGES) {
+    const path = `/en/features/${slug}/`;
+    assert.ok(hrefs(index).includes(path), `${slug}: missing index link`);
+    const html = read(`en/features/${slug}/index.html`);
+    assert.match(html, /<h2 id="problem">The problem<\/h2>/, slug);
+    assert.match(html, /<h2 id="workflow">A clearer workflow<\/h2>/, slug);
+    assert.match(html, /<h2 id="outcome">What changes<\/h2>/, slug);
+    assert.ok(hrefs(html).includes('/en/features/'), `${slug}: missing return link`);
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://datatug.app${path}"`), slug);
+    assert.match(html, /class="feature-detail__visual"[\s\S]*?<p>[^<]+<\/p>/, `${slug}: no illustration or availability note`);
+  }
+  for (const [slug, capability] of [['work-across-sources', 'browser-cross-source'], ['investigate-production-issues', 'investigation-trace']]) {
+    for (const html of [index, read(`en/features/${slug}/index.html`)]) {
+      assert.match(html, new RegExp(`data-status="${live ? 'available' : 'in-development'}" data-feature="${capability}"`), `${slug}: status comes from the shared registry and demo switch`);
+    }
+  }
 });

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { INNER_PAGES, LINKS, aiSite } from '../../src/links.ts';
+import { INNER_PAGES, FEATURE_PAGES, LINKS, aiSite, featureHref } from '../../src/links.ts';
 import { APP_HOME_URL, APP_SIGN_IN_URL } from '@datatug/site-kit/ecosystem';
 
 test('the app: sign-in and the start page are the kit\'s two constants, and "Get started" and "Open app" are the same address', () => {
@@ -31,11 +31,16 @@ test('the home page and the five inner pages are this site\'s own, root-relative
   assert.equal(LINKS.waysToUseUseCases, '/en/ways-to-use/#use-cases');
   assert.equal(LINKS.waysToUseIntegrations, '/en/ways-to-use/#integrations');
   // and nothing else is built there: a page without a link here is a page nobody can reach
-  assert.deepEqual(readdirSync(new URL('../../src/pages/en/', import.meta.url)).map((f) => f.replace(/\.astro$/, '')).sort(), [...INNER_PAGES].sort());
+  assert.deepEqual(readdirSync(new URL('../../src/pages/en/', import.meta.url)).map((f) => f.replace(/\.astro$/, '')).sort(), [...INNER_PAGES, 'features'].sort());
+  assert.equal(LINKS.features, '/en/features/');
+  assert.ok(existsSync(new URL('../../src/pages/en/features/index.astro', import.meta.url)));
+  assert.ok(existsSync(new URL('../../src/pages/en/features/[slug].astro', import.meta.url)));
+  assert.equal(FEATURE_PAGES.length, 5);
+  for (const slug of FEATURE_PAGES) assert.equal(featureHref(slug), `/en/features/${slug}/`);
 });
 
 test('no destination is a path except this site\'s own pages: on datatug.app a path the landing does not own is answered by the app, so it would never show as broken', () => {
-  const ownPages = /^\/(?:en\/(?:ways-to-use|knowledge-graph|compare|terms|privacy)\/(?:#[\w-]+)?)?$/;
+  const ownPages = /^\/(?:en\/(?:features|ways-to-use|knowledge-graph|compare|terms|privacy)\/(?:#[\w-]+)?)?$/;
   for (const [key, value] of Object.entries(LINKS)) assert.match(value, value.startsWith('/') ? ownPages : /^https:\/\//, key);
   assert.equal(aiSite('en'), 'https://datatug.ai/');
   assert.equal(aiSite('ru'), 'https://datatug.ai/ru/');

@@ -17,6 +17,7 @@ const en = locale === 'en' ? undefined : 'en';
       <div>
         <h4>{t.datatug.title}</h4>
         <ul>
+          <li><a href={LINKS.features} hreflang={en}>{t.datatug.features}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.waysToUse} hreflang={en}>{t.datatug.waysToUse}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.knowledgeGraph} hreflang={en}>{t.datatug.knowledgeGraph}<EnOnly locale={locale} /></a></li>
           <li><a href={aiSite(locale)}>{t.datatug.ai}</a></li>

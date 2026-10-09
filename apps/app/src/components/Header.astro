@@ -26,6 +26,7 @@ const switcherI18n = ownPath === undefined ? i18n : {
 };
 // `own`: one of this site's English-only inner pages (the Russian page marks the link as English, components/EnOnly.astro); `page`: its folder name
 const nav = [
+  { href: LINKS.features, label: t.nav.features, own: true, page: 'features' },
   { href: LINKS.waysToUse, label: t.nav.waysToUse, own: true, page: 'ways-to-use' },
   { href: LINKS.knowledgeGraph, label: t.nav.knowledgeGraph, own: true, page: 'knowledge-graph' },
   { href: LINKS.pricing, label: t.nav.pricing },

@@ -15,6 +15,7 @@
  *   moves here later  pricing: on datatug.io today, `/en/pricing/` here at the cutover (a later step; do not repoint it before)
  */
 import { APP_HOME_URL, APP_SIGN_IN_URL, DOORS } from '@datatug/site-kit/ecosystem';
+import { features, type FeatureSlug } from './content/features.ts';
 
 const IO = DOORS.io;
 
@@ -33,6 +34,7 @@ export const LINKS = {
 
   // this site: the home page, and the inner pages (English only)
   home: '/',
+  features: '/en/features/',
   waysToUse: '/en/ways-to-use/',
   waysToUseUseCases: '/en/ways-to-use/#use-cases',
   waysToUseIntegrations: '/en/ways-to-use/#integrations',
@@ -52,6 +54,13 @@ export const LINKS = {
 
 /** The inner pages this site builds, at `/en/<page>/` (src/pages/en/<page>.astro). English only. */
 export const INNER_PAGES = ['ways-to-use', 'knowledge-graph', 'compare', 'terms', 'privacy'] as const;
+
+/** Product feature pages are English only, like the other inner pages. */
+export const FEATURE_PAGES = features.map((feature) => feature.slug);
+
+export function featureHref(slug: FeatureSlug): string {
+  return `${LINKS.features}${slug}/`;
+}
 
 /** DataTug.ai in the reader's language: it ships English at its root and Russian under /ru/. */
 export function aiSite(locale: string): string {
