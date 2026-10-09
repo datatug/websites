@@ -13,21 +13,21 @@
  *                 /ru/, a file of this build under /static/ is served with a type that is not HTML, robots.txt is text, both favicons
  *                 are images, and a missing page under /en/, under /ru/ (in Russian) and a missing file under /static/ are real 404s;
  *   the app       is still the app: /my, /home and /login are the app's page (its root element, <sneat-datatug-root>, which no page of the
- *                 landing has), /, until the zone rule exists (see --root-is-landing), is the app's too, and /__/firebase/init.json, the
+ *                 landing has), /, with neither root flag, is the app's too, and /__/firebase/init.json, the
  *                 sign-in helper that another Worker owns, is JSON. These checks tie this deploy to ANOTHER repository's output
  *                 (datatug/datatug-apps), and a failure says so: it means the app changed, or is down, not this site.
  *
- * Wait and retry. The first deploy creates the Worker and its eight routes, and the smoke test starts a second later, while the routes
+ * Wait and retry. The first deploy creates the Worker and its nine routes, and the smoke test starts a second later, while the routes
  * have not reached Cloudflare's edge: every landing path is still answered by the app (a re-run minutes later passes). So the whole
  * set of checks is repeated, 10 seconds apart, up to 13 times (about two minutes), and the run fails only if the LAST attempt fails;
  * it says which attempt passed. --attempts 1 is the old single pass.
  *
  * --bare-root-is-landing  requires the bare `/` (no query string) to be the English home page, with the canonical address `https://datatug.app/`, instead of
- *                     the app's. It is for the exact route `datatug.app/`, which matches the bare root only. The deploy workflow passes it.
- * --root-is-landing   requires `/` and `/?utm_source=smoke` to be the English home page (instead of the app's). The root is not a route of
- *                     this Worker (an exact `datatug.app/` would miss a query string): it is served by a zone rule that rewrites
- *                     `/` to `/en/`, which the owner adds in a later step. The deploy workflow does not pass this flag yet;
- *                     when the zone rule goes live, add it to `smoke-command` in the same change or the next deploy goes red on `/`.
+ *                     the app's. The bare root is an exact route of this Worker (`datatug.app/`), which matches the bare root only. The deploy
+ *                     workflow passes it. Without it (and without --root-is-landing) `/` is expected to be the app's.
+ * --root-is-landing   requires `/` and `/?utm_source=smoke` to be the English home page (instead of the app's). An exact route misses a query
+ *                     string, so the root with one still reaches the app until a zone rule covers it (a later step). The deploy workflow does
+ *                     not pass this flag; the change that adds the zone rule must add it to `smoke-command`, or the next deploy goes red.
  *                     (With the bare-root flag alone, `/?utm_source=smoke` is not looked at: it is still the app's.)
  * --indexable         the build had PUBLIC_SITE_INDEXABLE=true: expect no `noindex` (the default build says it everywhere).
  *
@@ -122,7 +122,7 @@ export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding
     // the exact route `datatug.app/` matches the bare root only: with a query string the app still answers
     await check('/', 'the English home page with the canonical address https://datatug.app/, not the app', (r) => english(r) || landingNotApp(r) || (CANONICAL_ROOT.test(r.body) ? '' : 'no <link rel="canonical" href="https://datatug.app/">'));
   } else {
-    await check('/', `the app's page (${APP_ROOT}>): until the zone rule exists the root is the app's; if it now rewrites / to /en/, pass --root-is-landing`, appPage, { note: APP_SIDE });
+    await check('/', `the app's page (${APP_ROOT}>): without a root flag the root is the app's; if this Worker serves it (the exact route datatug.app/), pass --bare-root-is-landing`, appPage, { note: APP_SIDE });
   }
   return failures;
 }

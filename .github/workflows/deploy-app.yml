@@ -5,9 +5,10 @@ name: Deploy datatug.app landing (Cloudflare)
 # in GitHub Actions.
 #
 # datatug.app is held by the app's own Worker (datatug/datatug-apps, worker `datatug-apps`). This Worker is attached to the same
-# zone by PATH routes (datatug.app/en/*, /ru/*, /static/*, /en, /ru, /robots.txt, /favicon.ico, /favicon.svg), which Cloudflare
-# answers before the Worker that holds the domain; every other path, the root included, is still the app. The wrangler config
-# creates those routes on the first deploy, so the first deploy is the moment the landing appears on /en/. Its pages are noindex
+# zone by PATH routes (datatug.app/ (the bare root only), /en/*, /ru/*, /static/*, /en, /ru, /robots.txt, /favicon.ico, /favicon.svg),
+# which Cloudflare answers before the Worker that holds the domain; every other path is still the app, and so is the root with a
+# query string (an exact route misses it) until a zone rule covers it. The wrangler config creates those routes on the first
+# deploy, so the first deploy is the moment the landing appears on /en/ and on the bare root. Its pages are noindex
 # (a meta tag and X-Robots-Tag) until a build sets PUBLIC_SITE_INDEXABLE.
 #
 # Order of events on a push to main: verify (check, build, test) -> deploy -> post-deploy smoke (the landing's paths, a file under
@@ -15,7 +16,8 @@ name: Deploy datatug.app landing (Cloudflare)
 # apps/app/scripts/post-deploy-smoke.mjs). The smoke test WAITS: it repeats every check up to 13 times, 10 seconds apart, because the
 # routes of a first deploy take a while to reach the edge; it fails only if the last attempt fails.
 # A broken build never reaches Cloudflare. The smoke test passes --bare-root-is-landing (the bare `/` is the English home page, through the exact
-# route `datatug.app/`) and does NOT pass --root-is-landing: `/?utm_source=smoke` is still the app's until a zone rule exists.
+# route `datatug.app/`) and does NOT pass --root-is-landing: `/?utm_source=smoke` is still the app's until a zone rule exists. To give the root back to the
+# app, remove the route, its entry in apps/app/tests/unit/deploy.test.mjs and this flag in one commit (see apps/app/README.md, "The root").
 #
 # Auth is org level: the CLOUDFLARE_API_TOKEN secret. The account id is an identifier, not a secret; a CLOUDFLARE_ACCOUNT_ID
 # variable wins when one is defined, otherwise the literal below is used.

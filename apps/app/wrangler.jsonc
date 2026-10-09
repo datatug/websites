@@ -14,8 +14,10 @@
   //   /                                exact route: the bare root is the English home page (dist/index.html). Founder,
   //                                    2026-10-09: "/en/ like fine and should be served on /". An exact route misses
   //                                    /?utm_source=...; that arrival still reaches the app (which opens /home) until a
-  //                                    zone rule covers it (spec/ideas/datatug-domain-roles.md). Remove this one route
-  //                                    and deploy to give the root back to the app.
+  //                                    zone rule covers it (spec/ideas/datatug-domain-roles.md). To give the root back to
+  //                                    the app, remove this route AND its entry in the pinned route list in
+  //                                    tests/unit/deploy.test.mjs in the same commit (otherwise the verify job fails
+  //                                    and nothing deploys), or revert the commit that added it; then deploy.
   // There is deliberately NO route for datatug.app/* (the whole domain).
   //
   // No *.workers.dev address and no preview URLs: the only public address is the domain.

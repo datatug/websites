@@ -2,7 +2,7 @@
 
 The landing page of [datatug.app](https://datatug.app): DataTug's home page, in English and Russian, served **beside the app** on a
 domain whose every other path belongs to the app. Package `datatug-app-landing`, Worker `datatug-app-landing`, static Astro output
-on Cloudflare Workers static assets. It is step 1 of the plan in `spec/ideas/datatug-domain-roles.md`: the landing appears on `/en/*`,
+on Cloudflare Workers static assets. It is step 1 of the plan in `spec/ideas/datatug-domain-roles.md`: the landing appears on the bare root, `/en/*`,
 `/ru/*` and `/static/*`, marked `noindex`, with the home page only. datatug.io and datatug.ai are not changed by it.
 
 The page is datatug.io's home page (`apps/io/src/components/home`): same sections, same order, same look. Its components and styles are
@@ -51,8 +51,10 @@ no query string. So `datatug.app/?utm_source=reddit` is not matched by the root'
 `datatug.app/*` would be the whole domain, the app's. A zone rule is to cover the root with a query string (the design and its fallbacks:
 `spec/ideas/datatug-domain-roles.md`); it needs a token with the rule permissions.
 
-To give the root back to the app: remove the `datatug.app/` entry from `wrangler.jsonc` and deploy. A route changed outside the
-configuration is overwritten by the next deploy.
+To give the root back to the app: remove the `datatug.app/` entry from `wrangler.jsonc` **and its entry in the pinned route list in
+`tests/unit/deploy.test.mjs`, in the same commit** (otherwise the verify job fails and nothing deploys), or revert the commit that added the route; then
+deploy. Also drop `--bare-root-is-landing` from `smoke-command` in `deploy-app.yml` in that commit, or the smoke test goes red on `/`. A route changed outside
+the configuration is overwritten by the next deploy.
 
 ### How the landing and the app work together
 
@@ -157,15 +159,15 @@ Worker routes on that zone (`CLOUDFLARE_API_TOKEN`); if it is refused the first 
 `scripts/post-deploy-smoke.mjs <origin>` checks both halves of the shared domain: `/en/` is HTML with the English headline and the `noindex`
 header, `/ru/` has Cyrillic text, `/en` and `/ru` redirect to `/en/` and `/ru/`, a hashed file of the build under `/static/` is not HTML, `/robots.txt` is
 text, `/favicon.svg` and `/favicon.ico` are images, and a missing page under `/en/`, under `/ru/` (in Russian) and a missing file under `/static/` are 404s;
-and the app is still the app: `/my`, `/home` and `/login` have the app's root element (`<sneat-datatug-root>`), `/__/firebase/init.json` is JSON, and `/`
-is the app's (unless a root flag says otherwise). Those last checks tie this deploy to another repository (`datatug/datatug-apps`), and a failure says so. `--root-is-landing` requires `/` and
-`/?utm_source=smoke` to be the English home page instead; the workflow does **not** pass it (a query string on the root is still the app's until a zone rule
-exists), and **the change that adds the zone rule must add the flag to `smoke-command` in `deploy-app.yml`**, or the next deploy goes red. `--bare-root-is-landing`
-requires only the bare `/` to be the English home page, with the canonical address `https://datatug.app/` (what the exact route `datatug.app/` gives); the workflow
-passes it, and `/?utm_source=smoke` is then not looked at. `--indexable` is for a
+and the app is still the app: `/my`, `/home` and `/login` have the app's root element (`<sneat-datatug-root>`), `/__/firebase/init.json` is JSON, and, with
+neither root flag, `/` is the app's. Those last checks tie this deploy to another repository (`datatug/datatug-apps`), and a failure says so. `--root-is-landing` requires `/` and
+`/?utm_source=smoke` to be the English home page instead; the workflow does **not** pass it, because the root with a query string is still the app's until a
+zone rule covers it (an exact route matches the bare root only), and **the change that adds the zone rule must add this flag to `smoke-command` in
+`deploy-app.yml`**, or the next deploy goes red. `--bare-root-is-landing` requires only the bare `/` to be the English home page, with the canonical address
+`https://datatug.app/` (what the exact route `datatug.app/` serves); the workflow passes it, and `/?utm_source=smoke` is then not looked at. `--indexable` is for a
 build that sets `PUBLIC_SITE_INDEXABLE`.
 
-**It waits.** The first deploy creates the Worker and its eight routes, and the smoke test starts a second later, before the routes have reached
+**It waits.** The first deploy creates the Worker and its nine routes, and the smoke test starts a second later, before the routes have reached
 Cloudflare's edge: until they do, every landing path is answered by the app (the first deploy of this site failed exactly so, and passed when re-run minutes
 later). The whole set of checks is therefore repeated up to 13 times, 10 seconds apart (about two minutes: `--attempts N`, `--delay SECONDS`), and the run
 fails only if the last attempt fails; it prints `passed on attempt N of M`. A red job after two minutes means broken, not "not propagated yet".
@@ -173,10 +175,11 @@ fails only if the last attempt fails; it prints `passed on attempt N of M`. A re
 ### Rolling back
 
 Reverting the pull request is **not** enough: the Worker and its routes stay in Cloudflare, so the landing keeps being served from the last deploy.
-To take the landing off datatug.app: **first remove the Worker's routes** (Cloudflare dashboard, zone datatug.app, Workers Routes: delete the eight routes of
+To take the landing off datatug.app: **first remove the Worker's routes** (Cloudflare dashboard, zone datatug.app, Workers Routes: delete the nine routes of
 `datatug-app-landing`, or `wrangler delete --name datatug-app-landing`, which removes the Worker and its routes), after which every path is the app's again,
 exactly as before the first deploy; **then revert** the change in this repository (otherwise the next push to `main` that touches `apps/app` deploys it again
-and recreates the routes). Neither step touches the app, whose Worker (`datatug-apps`) never changed. Removing the routes is instant; nothing needs
+and recreates the routes). Giving back only the root, and keeping the rest of the landing, is a different change: see "The root" (the route AND its entry in
+`tests/unit/deploy.test.mjs` go in one commit, or the commit that added them is reverted). Neither step touches the app, whose Worker (`datatug-apps`) never changed. Removing the routes is instant; nothing needs
 redeploying in the app.
 
 ### What else deploys this site
@@ -194,7 +197,7 @@ on production without any change of its own.
   props were added to the pricing summary (`appHref`, `pricingHref`, `actionsLabel`), then four more (`copy` and `priceFormat` on the summary, `previewNote` on the
   Ask composer, `hrefs` on the platform strip), which this site uses to word the Russian page truthfully: the Ask note, «ИИ» for «AI», the currency after the
   amount, the skills card to datatug.ai's Russian page), all with defaults that leave datatug.io's and datatug.ai's built output byte for byte as it was.
-* From `@sneat/astro`: the language switcher and the i18n helpers (`createI18n`, with the default locale prefixed).
+* From `@sneat/astro`: the language switcher and the i18n helpers (`createI18n`, with the default locale prefixed; `src/i18n/config.ts` wraps `localeHref` so that the English home page's address is `/`, its canonical address: the logo, the "English" entry of the switcher and the not-found page's home button lead there on English pages, and Russian stays `/ru/`).
 * Copied from `apps/io`: the home components and styles, the header and footer, the credit to DALgo, `global.css` (only the parts the home
   page uses), the illustrations and images the page shows (`public/static/`). datatug.io keeps its home page, untouched, until a later step.
 * **Not copied:** the plans and prices. `src/data/pricing.mjs` re-exports datatug.io's module (`apps/io/src/data/pricing.mjs`), the way
@@ -204,5 +207,5 @@ on production without any change of its own.
 
 ## Not here yet
 
-The inner pages (pricing, terms, privacy, compare, ways to use, the knowledge graph), the sitemap, the root rewrite rule, the `www` redirect, the
+The inner pages (pricing, terms, privacy, compare, ways to use, the knowledge graph), the sitemap, the zone rule for the root with a query string, the `www` redirect, the
 indexable build and any change on datatug.io or in the app: the later steps of `spec/ideas/datatug-domain-roles.md`.

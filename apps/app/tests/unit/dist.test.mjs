@@ -129,7 +129,7 @@ test('every page declares its language, and the English home page is one page at
   assert.match(homes['/'], /<html lang="en"/);
   assert.match(homes['/en/'], /<html lang="en"/);
   assert.match(homes['/ru/'], /<html lang="ru"/);
-  assert.equal(homes['/'], homes['/en/'], '/ and /en/ are the same page (the root is served by a rule that rewrites it to /en/)');
+  assert.equal(homes['/'], homes['/en/'], '/ and /en/ are the same page (the bare root is an exact route of the Worker that serves dist/index.html; /en/ is its own, identical page)');
   for (const l of LOCALES) {
     assert.match(read(`${l}/404/index.html`), new RegExp(`<html lang="${l}"`));
     assert.match(read(`${l}/404.html`), new RegExp(`<html lang="${l}"`));
@@ -157,7 +157,7 @@ test('the 404 pages are noindex whatever the build says, name no canonical addre
     assert.match(html, /<meta name="robots" content="noindex">/, f);
     assert.doesNotMatch(html, /rel="canonical"|rel="alternate"/, f);
     const l = f.startsWith('ru/') ? 'ru' : 'en';
-    assert.match(html, new RegExp(`<a class="home-button primary" href="/${l}/">`), `${f}: a link to the home page`);
+    assert.match(html, new RegExp(`<a class="home-button primary" href="${l === 'ru' ? '/ru/' : '/'}">`), `${f}: a link to the home page (English: the bare root)`);
     assert.match(html, /<a class="home-button secondary" href="https:\/\/datatug\.app\/home">/, `${f}: a link to the app`);
   }
   assert.equal(read('en/404.html'), read('en/404/index.html'));
@@ -294,7 +294,7 @@ test('every other link leaves for datatug.io, datatug.ai or another site by a fu
   const html = homes['/en/'];
   for (const l of hrefs(html)) {
     if (l.startsWith('#')) continue;
-    if (/^\/(en|ru)\/$/.test(l)) continue;
+    if (/^\/(?:(?:en|ru)\/)?$/.test(l)) continue; // this site's own home pages: `/` (the English one's canonical address), `/en/`, `/ru/`
     assert.match(l, /^https:\/\//, `a link that is neither a full address nor this site's own page: ${l}`);
   }
   const card = (id) => html.match(new RegExp(`data-part="${id}"[\\s\\S]*?<a class="dt-platform__link" href="([^"]*)"`))?.[1];
@@ -311,7 +311,10 @@ test('every other link leaves for datatug.io, datatug.ai or another site by a fu
 
 test('the language switcher: both languages are real links with hreflang, the current one marked, and it keeps the page', opts, () => {
   const sw = (html) => [...html.matchAll(/<a href="([^"]*)" hreflang="([^"]*)"[^>]*class="lang-item[^"]*"[^>]*>([^<]*)</g)].map((m) => `${m[2]} ${m[1]} ${m[3]}`);
-  for (const url of Object.keys(homes)) assert.deepEqual(sw(homes[url]), ['en /en/ English', 'ru /ru/ Русский'], url);
+  // the English entry is the bare root, the English home page's canonical address, on every home page (the logo goes there too, below)
+  for (const url of Object.keys(homes)) assert.deepEqual(sw(homes[url]), ['en / English', 'ru /ru/ Русский'], url);
+  for (const url of ['/', '/en/']) assert.match(homes[url], /<a href="\/" class="brand"/, `${url}: the logo leads to the canonical address`);
+  assert.match(homes['/ru/'], /<a href="\/ru\/" class="brand"/, 'the Russian logo leads to /ru/');
   assert.match(homes['/ru/'], /aria-current="true"[^>]*>Русский</);
   assert.match(homes['/en/'], /aria-current="true"[^>]*>English</);
   assert.deepEqual(sw(read('ru/404/index.html')), ['en /en/404/ English', 'ru /ru/404/ Русский']);

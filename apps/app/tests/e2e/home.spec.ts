@@ -164,7 +164,7 @@ for (const lang of LANGS) {
     test('header: the brand goes to this language\'s home page, "Sign in" to /login, "Get started" to /home; the nav leaves for datatug.io', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(home);
-      await expect(page.locator('.brand')).toHaveAttribute('href', home);
+      await expect(page.locator('.brand')).toHaveAttribute('href', lang === 'en' ? '/' : home); // English: the bare root, its canonical address
       await expect(page.getByRole('link', { name: w.signIn, exact: true }).first()).toHaveAttribute('href', 'https://datatug.app/login');
       await expect(page.locator('.header-cta')).toHaveAttribute('href', 'https://datatug.app/home');
       await expect(page.locator('.header-cta')).toContainText(w.getStarted);
@@ -295,7 +295,7 @@ test('language switcher: English to Russian and back keeps the visitor on the ho
   // every alternate is a real link in the page, whether the menu is open or not
   const items = page.locator('.site-header .lang-menu a');
   await expect(items).toHaveCount(2);
-  expect(await items.evaluateAll((els) => els.map((e) => [e.getAttribute('hreflang'), e.getAttribute('href')]))).toEqual([['en', '/en/'], ['ru', '/ru/']]);
+  expect(await items.evaluateAll((els) => els.map((e) => [e.getAttribute('hreflang'), e.getAttribute('href')]))).toEqual([['en', '/'], ['ru', '/ru/']]); // the English home page's address is the bare root, its canonical one
   await page.locator('.site-header .lang-trigger').click();
   await page.locator('.site-header .lang-menu a[hreflang="ru"]').click();
   await expect(page).toHaveURL(/\/ru\/$/);
@@ -304,7 +304,7 @@ test('language switcher: English to Russian and back keeps the visitor on the ho
   await expect(page.locator('.site-header .lang-trigger')).toContainText('Русский');
   await page.locator('.site-header .lang-trigger').click();
   await page.locator('.site-header .lang-menu a[hreflang="en"]').click();
-  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page).toHaveURL((u) => u.pathname === '/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('h1')).toContainText('Any data.');
 });
@@ -315,7 +315,7 @@ test('language switcher: by keyboard, and without JavaScript', async ({ page, br
   await expect(page.locator('.site-header .lang-menu a[hreflang="en"]')).toBeVisible();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page).toHaveURL((u) => u.pathname === '/');
   // a viewport tall enough that nothing scrolls: without JavaScript the page's smooth scroll never settles for Playwright's stability check
   const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 2600 } });
   const plain = await ctx.newPage();

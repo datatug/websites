@@ -8,7 +8,7 @@ The DataTug web sites, as one pnpm workspace:
 | ------- | ---- | ----- |
 | `apps/io` | [datatug.io](https://datatug.io): the canonical product and docs site (Astro + Starlight), install scripts under `public/install` | `pnpm dev:io` (http://localhost:4321) |
 | `apps/ai` | [datatug.ai](https://datatug.ai): AI + data + meaning, English and Russian, interactive islands | `pnpm dev:ai` (http://localhost:4331) |
-| `apps/app` | [datatug.app](https://datatug.app)'s landing: DataTug's home page in English and Russian, served on `/en/*`, `/ru/*` and `/static/*` beside the app (every other path is the app's); `noindex` for now | `pnpm dev:app` (http://localhost:4350) |
+| `apps/app` | [datatug.app](https://datatug.app)'s landing: DataTug's home page in English and Russian, served on the bare root, `/en/*`, `/ru/*` and `/static/*` beside the app (every other path, and the root with a query string, is the app's); `noindex` for now | `pnpm dev:app` (http://localhost:4350) |
 | `packages/site-kit` | `@datatug/site-kit`: tokens (light and navy), fonts, shared Astro components, the reusable "Ask DataTug" composer, the recorded demo run, the feature-status registry, the AG Grid theme | |
 
 ```bash
