@@ -48,3 +48,14 @@ html[lang='ru'] .benefits li, html[lang='ru'] .lift-card li { display: flex; }
    below 1180px the canvas is narrower than the line and the join dialog stands at its right, so the note wraps into the free corner under the two tables. */
 html[lang='ru'] .builder-scribble { font-size: 14px; bottom: 18px; left: 10px; transform: rotate(-5deg); transform-origin: left bottom; }
 @media (max-width: 1180px) { html[lang='ru'] .builder-scribble { width: 150px; bottom: 26px; text-align: left; } }
+
+/* The strip that links the sites: a card's name is a link in a row with its status pill, and the kit lets it break anywhere (`overflow-wrap: anywhere`), so
+   «Терминальное приложение» broke inside the word («Терминальн / ое / приложение / е») where the name's column is narrow: below 340px (a 320px screen) and
+   between 600 and 670px (two columns). It breaks between words only (and at the hyphen of «Веб-приложение»); «Терминальное» is about 135px in the card's
+   16px bold, 150px in a wider fallback font, which the name's column does not have below 400px and from 600 to 719px, so there the pill goes under the text,
+   as it already does on the card with two chips. */
+html[lang='ru'] .dt-platform__link { overflow-wrap: normal; }
+@media (max-width: 399px), (min-width: 600px) and (max-width: 719px) {
+  html[lang='ru'] .dt-platform__part { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'name' 'line' 'status'; }
+  html[lang='ru'] .dt-platform__status { justify-content: flex-start; }
+}

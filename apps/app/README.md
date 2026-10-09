@@ -51,10 +51,47 @@ no query string. So `datatug.app/?utm_source=reddit` is not matched by the root'
 `datatug.app/*` would be the whole domain, the app's. A zone rule is to cover the root with a query string (the design and its fallbacks:
 `spec/ideas/datatug-domain-roles.md`); it needs a token with the rule permissions.
 
-To give the root back to the app: remove the `datatug.app/` entry from `wrangler.jsonc` **and its entry in the pinned route list in
-`tests/unit/deploy.test.mjs`, in the same commit** (otherwise the verify job fails and nothing deploys), or revert the commit that added the route; then
-deploy. Also drop `--bare-root-is-landing` from `smoke-command` in `deploy-app.yml` in that commit, or the smoke test goes red on `/`. A route changed outside
-the configuration is overwritten by the next deploy.
+To give the root back to the app, **in one commit, two edits** (nothing else; `tests/unit/deploy.test.mjs` needs no edit, see below):
+
+1. remove the `datatug.app/` entry from `routes` in `wrangler.jsonc`;
+2. remove `--bare-root-is-landing` from `smoke-command` in `.github/workflows/deploy-app.yml`.
+
+Then merge: the deploy overwrites the zone's routes with the configured ones (Cloudflare's Wrangler docs: "If you change your routes in the dashboard, Wrangler will
+override them in the next deploy"), and the smoke test, which now expects the app on `/`, is red if the route survived. The unit tests check that the two agree
+instead of freezing one state: `tests/unit/deploy.test.mjs` pins the eight routes that are always there, accepts `datatug.app/` as present or absent, and requires
+`--bare-root-is-landing` in the smoke command exactly when the route is present (so the verify job fails if only one of the two edits is made). The query-string flags
+(`--root-is-landing`, `--root-fallback`, `--locale-slash`, `--pages-redirects`, `--www`) are allowed either way. If a zone rule also serves the root
+(`root` or `root-fallback`, see "Zone rules" below), remove it too (`node scripts/zone-rules.mjs remove root`, or `root-fallback`) and drop its smoke flag (`--root-is-landing` or
+`--root-fallback`) in that commit, or the smoke test goes red on `/?utm_source=smoke`. Or revert the commit that added the route. A route changed outside the
+configuration is overwritten by the next deploy.
+
+## Zone rules
+
+Cloudflare cannot match a query string in a Worker route, so what the routes cannot do is done by **zone rules**, declared in `scripts/zone-rules.mjs` (design and
+fallbacks: `spec/ideas/datatug-domain-roles.md`). Nothing runs them in CI; a person runs them with `CLOUDFLARE_API_TOKEN` in the environment, and the deploy workflow turns
+on the matching smoke flag in the same change.
+
+| Group | Rule | Smoke flag |
+| ----- | ---- | ---------- |
+| `root` | rewrite `datatug.app/` to `/en/`, query string kept, address bar unchanged | `--root-is-landing` |
+| `root-fallback` | redirect `/` with a query string to `/en/`, query string kept; used instead of `root` when the probe fails, never together | `--root-fallback` |
+| `locale-slash` | redirect `/en` and `/ru` to `/en/` and `/ru/`, query string kept | `--locale-slash` |
+| `pages` | redirect `/terms`, `/privacy`, `/compare` (with or without the slash) to `/en/<page>/`, query string kept; the list is `PAGES` in `scripts/zone-config.mjs` (add `'pricing'` there, one word, when the pricing page moves). **Apply it only after the inner pages are live** (Task 5 of the plan): today `/terms`, `/privacy` and `/compare` are the app's and answer 200, and `/en/<page>/` is a 404, so the script refuses (it requests each target and wants the landing's own page, status 200); the smoke flag checks the same | `--pages-redirects` |
+| `www` | redirect `www.datatug.app` to `datatug.app`, path and query string kept, **and** a proxied `www` DNS record; created and removed together | `--www` |
+
+```bash
+node scripts/zone-rules.mjs show                 # what exists, what would be created, the difference  (--by-hand: the dashboard fields, no token needed)
+node scripts/zone-rules.mjs probe                # is a rewritten path matched against Worker routes? exit 0: apply `root`; exit 10: the landing did not answer within 180 s
+node scripts/zone-rules.mjs apply root locale-slash www [--dry-run]     # one group per run is safest; `pages` later, see its row; `root-fallback` instead of `root` if the probe says so
+node scripts/zone-rules.mjs remove www [--dry-run]
+```
+
+The probe's "no landing within 180 s" is a timer, not an observation (the app answers that path before any rule exists, and Cloudflare gives no bound for a rule reaching the edge):
+repeat it once before choosing `root-fallback`; `--probe-seconds N` changes the wait. Press Ctrl-C once and wait: the probe takes its rule out first.
+
+The script marks its rules with the description prefix `datatug-app-zone-rules:` and touches no other rule or record; `apply` is idempotent; a refusal ("request is not
+authorized") names the token permission that is missing, and an invalid token is reported as such. A `www` DNS record's comment is within the Free plan's 100 characters, and the record is recognised by its comment's prefix only. All redirects are temporary (302), through one constant (`REDIRECT_STATUS`). Its tests run the real code against a
+fake Cloudflare (`tests/unit/zone-rules.test.mjs`). The script has never run against the live zone: its first live use is the probe.
 
 ### How the landing and the app work together
 
@@ -165,7 +202,12 @@ neither root flag, `/` is the app's. Those last checks tie this deploy to anothe
 zone rule covers it (an exact route matches the bare root only), and **the change that adds the zone rule must add this flag to `smoke-command` in
 `deploy-app.yml`**, or the next deploy goes red. `--bare-root-is-landing` requires only the bare `/` to be the English home page, with the canonical address
 `https://datatug.app/` (what the exact route `datatug.app/` serves); the workflow passes it, and `/?utm_source=smoke` is then not looked at. `--indexable` is for a
-build that sets `PUBLIC_SITE_INDEXABLE`.
+build that sets `PUBLIC_SITE_INDEXABLE`. The checks of the zone rules each have a flag of their own (`--root-fallback`, `--locale-slash`, `--pages-redirects`, `--www`, table in "Zone rules"); the
+workflow passes **none** of them until the rule exists, and the change that applies a rule adds its flag to `smoke-command`.
+
+**It has limits.** `--timeout SECONDS` bounds one request (default 15; it covers reading the body), and `--deadline SECONDS` bounds the whole run (default 600, well inside the
+deploy job's 20 minutes): when it passes, requests in flight are aborted, nothing further starts, the checks that have not passed (failed, or not reached) are printed and the exit
+code is non-zero. Without it a domain that hangs makes every pass slow, and the retries outlast the job, which then dies without saying which checks failed.
 
 **It waits.** The first deploy creates the Worker and its nine routes, and the smoke test starts a second later, before the routes have reached
 Cloudflare's edge: until they do, every landing path is answered by the app (the first deploy of this site failed exactly so, and passed when re-run minutes
@@ -178,8 +220,7 @@ Reverting the pull request is **not** enough: the Worker and its routes stay in 
 To take the landing off datatug.app: **first remove the Worker's routes** (Cloudflare dashboard, zone datatug.app, Workers Routes: delete the nine routes of
 `datatug-app-landing`, or `wrangler delete --name datatug-app-landing`, which removes the Worker and its routes), after which every path is the app's again,
 exactly as before the first deploy; **then revert** the change in this repository (otherwise the next push to `main` that touches `apps/app` deploys it again
-and recreates the routes). Giving back only the root, and keeping the rest of the landing, is a different change: see "The root" (the route AND its entry in
-`tests/unit/deploy.test.mjs` go in one commit, or the commit that added them is reverted). Neither step touches the app, whose Worker (`datatug-apps`) never changed. Removing the routes is instant; nothing needs
+and recreates the routes). Giving back only the root, and keeping the rest of the landing, is a different change: see "The root" (the route and the smoke flag go in one commit: two edits). Neither step touches the app, whose Worker (`datatug-apps`) never changed. Removing the routes is instant; nothing needs
 redeploying in the app.
 
 ### What else deploys this site
@@ -200,6 +241,14 @@ on production without any change of its own.
 * From `@sneat/astro`: the language switcher and the i18n helpers (`createI18n`, with the default locale prefixed; `src/i18n/config.ts` wraps `localeHref` so that the English home page's address is `/`, its canonical address: the logo, the "English" entry of the switcher and the not-found page's home button lead there on English pages, and Russian stays `/ru/`).
 * Copied from `apps/io`: the home components and styles, the header and footer, the credit to DALgo, `global.css` (only the parts the home
   page uses), the illustrations and images the page shows (`public/static/`). datatug.io keeps its home page, untouched, until a later step.
+* **The inner pages** (`src/pages/en/`: ways to use, the knowledge graph, compare, terms, privacy), English only, at `/en/<page>/`, in this site's layout, header and footer
+  (`src/layouts/InnerLayout.astro`). There is no `/ru/<page>/`: the Russian home page links to them marked «(англ.)» (`src/components/EnOnly.astro`), and the switcher on an
+  inner page offers English (the page) and «Русский (главная)» (the Russian home page). Four pages are ONE source with datatug.io: their body is a kit component
+  (`packages/site-kit/src/components/pages/`, the painted pages' CSS beside it in `styles/pages/`) that both sites import and give their own addresses; compare is a copy of
+  datatug.io's page (a scoped `<style>`: its hash comes from the file's path), held to it by `tests/unit/inner-pages.test.mjs`. Where a rule of the painted pages' CSS and one of
+  `global.css` have the same specificity, the page's side is restated above it in `src/styles/inner.css`, because Astro links the page's stylesheet before the layout's, the reverse of
+  datatug.io; `tests/e2e/inner-pages.spec.ts` compares every link, button and status pill of the five pages with datatug.io's build. The smoke test asks for each page; the
+  zone rules' `pages` group (`PAGES` in `scripts/zone-config.mjs`: terms, privacy, compare) now has its targets.
 * **Not copied:** the plans and prices. `src/data/pricing.mjs` re-exports datatug.io's module (`apps/io/src/data/pricing.mjs`), the way
   datatug.ai's home page imports it, so there is one source; a unit test pins that it is the same object.
 * Known: `favicon.svg` and `favicon.ico` are the ones datatug.io ships today (Astro's default mark). They are the files the routes serve; replace
@@ -207,5 +256,5 @@ on production without any change of its own.
 
 ## Not here yet
 
-The inner pages (pricing, terms, privacy, compare, ways to use, the knowledge graph), the sitemap, the zone rule for the root with a query string, the `www` redirect, the
+The pricing page and the Russian versions of the inner pages, the sitemap, the zone rules in the zone (the script exists; applying it is a later, live step), the
 indexable build and any change on datatug.io or in the app: the later steps of `spec/ideas/datatug-domain-roles.md`.

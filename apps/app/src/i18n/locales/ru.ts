@@ -97,12 +97,14 @@ export const ru: Dict = {
 
     pricingActions: 'Действия с тарифами',
 
-    // the pricing summary's own words, which the kit sets for datatug.ai: «ИИ», never «AI», in prose; the currency after the amount; «тарифы» as in the header
+    // the pricing summary's own words, which the kit sets for datatug.ai: «ИИ», never «AI», in prose; the currency after the amount; «тарифы» (never «планы») as in the title and the header
     pricing: {
       title: 'Исследуйте бесплатно. Облачные тарифы — по мере необходимости.',
-      body: 'Начните бесплатно с локального CLI. Сравните облачные планы для индивидуальной работы и команд. Подключите своего ИИ-провайдера или выберите управляемый ИИ, если он доступен.',
+      body: 'Начните бесплатно с локального CLI. Сравните облачные тарифы для индивидуальной работы и команд. Подключите своего ИИ-провайдера или выберите управляемый ИИ, если он доступен.',
       month: '/мес.',
       priceFormat: '{amount} {currency}',
+      // «99 €/мес. + использование»: the kit's order would read «99 € база /мес. + использование», with «база» (jargon) between the price and the period
+      businessFormat: '{price}{month} {usage}',
     },
 
     ask: {
