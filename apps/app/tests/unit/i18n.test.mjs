@@ -32,7 +32,8 @@ test('every locale has exactly the same keys, list lengths and placeholders as E
   const b = leaves(ru);
   assert.deepEqual([...b.keys()].sort(), [...a.keys()].sort());
   for (const [k, v] of a) {
-    assert.equal(placeholders(b.get(k)), placeholders(v), `placeholder mismatch at ${k}`);
+    // a pattern for the kit, in each language's own order: «{price}{month} {usage}» leaves out the English `{base}` on purpose
+    if (!k.endsWith('.businessFormat')) assert.equal(placeholders(b.get(k)), placeholders(v), `placeholder mismatch at ${k}`);
     assert.ok(String(b.get(k)).trim().length > 0, `empty ru string at ${k}`);
     assert.ok(String(v).trim().length > 0, `empty en string at ${k}`);
   }
@@ -49,7 +50,7 @@ test('Russian copy is Russian: every prose string contains Cyrillic', () => {
   let russian = 0;
   for (const [k, v] of leaves(ru)) {
     if (typeof v !== 'string') continue;
-    if (k.endsWith('.priceFormat')) continue; // a pattern for the kit (`{amount} {currency}`), not prose
+    if (k.endsWith('.priceFormat') || k.endsWith('.businessFormat')) continue; // patterns for the kit (`{amount} {currency}`), not prose
     if (/[А-Яа-яЁё]/.test(v)) russian++;
     else assert.ok(isNeutral(v), `ru string at ${k} is not Russian: ${v}`);
   }
@@ -124,4 +125,18 @@ test('the English pricing words are the kit\'s own (so passing them changes noth
   assert.match(ru.home.pricing.body, /ИИ-провайдера/);
   assert.match(ru.home.pricing.body, /управляемый ИИ/);
   assert.doesNotMatch(Object.values(ru.home.pricing).join(' '), /\bAI\b/);
+  // the English order is the kit's default (the kit's own words fill it), so the English page is unchanged
+  assert.ok(kit.includes(`businessFormat = '${en.home.pricing.businessFormat}'`), 'the English Business format is the kit\'s default');
+});
+
+test('the Russian pricing speaks of «тарифы» everywhere (title and body), and the Business chip reads «99 €/мес. + использование», without the kit\'s «база»', () => {
+  const { title, body, businessFormat, month, priceFormat } = ru.home.pricing;
+  assert.match(title, /Облачные тарифы/);
+  assert.match(body, /облачные тарифы/);
+  assert.doesNotMatch(`${title} ${body}`, /план/i, 'one word for one thing: тарифы, never планы');
+  assert.equal(businessFormat, '{price}{month} {usage}');
+  assert.doesNotMatch(businessFormat, /\{base\}/);
+  // what the kit makes of it (its Russian «+ использование», the page's month and price format)
+  const chip = businessFormat.replace('{price}', priceFormat.replace('{amount}', '99').replace('{currency}', '€')).replace('{month}', month).replace('{usage}', '+ использование');
+  assert.equal(chip, '99 €/мес. + использование');
 });

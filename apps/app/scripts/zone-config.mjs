@@ -1,0 +1,13 @@
+/**
+ * What the zone rules (scripts/zone-rules.mjs) and the smoke test (scripts/post-deploy-smoke.mjs) must agree on, in one place so that a
+ * rule and the check that notices its loss cannot drift apart. Plain data, no imports.
+ */
+export const APP_HOST = 'datatug.app';
+export const WWW_HOST = 'www.datatug.app';
+
+/**
+ * The pages of datatug.io that datatug.app redirects to `/en/<name>/`, with or without the trailing slash. ONE constant: the later task
+ * that moves the pricing page adds `'pricing'` here (one word); `apply pages` then creates its rule and the smoke test's `--pages-redirects`
+ * checks it, with no other change. (`/pricing/return` stays an application route: a rule matches the exact path only.)
+ */
+export const PAGES = ['terms', 'privacy', 'compare'];

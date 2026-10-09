@@ -16,8 +16,10 @@ name: Deploy datatug.app landing (Cloudflare)
 # apps/app/scripts/post-deploy-smoke.mjs). The smoke test WAITS: it repeats every check up to 13 times, 10 seconds apart, because the
 # routes of a first deploy take a while to reach the edge; it fails only if the last attempt fails.
 # A broken build never reaches Cloudflare. The smoke test passes --bare-root-is-landing (the bare `/` is the English home page, through the exact
-# route `datatug.app/`) and does NOT pass --root-is-landing: `/?utm_source=smoke` is still the app's until a zone rule exists. To give the root back to the
-# app, remove the route, its entry in apps/app/tests/unit/deploy.test.mjs and this flag in one commit (see apps/app/README.md, "The root").
+# route `datatug.app/`) and none of the flags for the zone rules (--root-is-landing, --root-fallback, --locale-slash, --pages-redirects, --www): no zone rule
+# exists yet, and the change that applies a rule (apps/app/scripts/zone-rules.mjs) adds its flag to smoke-command here. To give the root back to the app, in ONE
+# commit: remove the route `datatug.app/` from apps/app/wrangler.jsonc and `--bare-root-is-landing` from smoke-command below. Nothing else:
+# apps/app/tests/unit/deploy.test.mjs accepts the route present or absent and requires the flag exactly when the route is present (apps/app/README.md, "The root").
 #
 # Auth is org level: the CLOUDFLARE_API_TOKEN secret. The account id is an identifier, not a secret; a CLOUDFLARE_ACCOUNT_ID
 # variable wins when one is defined, otherwise the literal below is used.

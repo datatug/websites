@@ -3,7 +3,8 @@
  * Post-deploy smoke test for datatug.app's landing. Run by the deploy workflow after the worker is deployed; any mismatch
  * fails the job.
  *
- *   node scripts/post-deploy-smoke.mjs https://datatug.app [--root-is-landing] [--bare-root-is-landing] [--indexable] [--attempts N] [--delay SECONDS]
+ *   node scripts/post-deploy-smoke.mjs https://datatug.app [--bare-root-is-landing] [--root-is-landing | --root-fallback] [--locale-slash] [--pages-redirects] [--www]
+ *                                      [--indexable] [--attempts N] [--delay SECONDS] [--timeout SECONDS] [--deadline SECONDS]
  *
  * datatug.app is shared: this Worker answers a few paths (/en/*, /ru/*, /static/*, robots.txt and the favicons) and the app's
  * own Worker answers every other path, with a page and status 200 for any address it does not know. So the checks come in
@@ -29,16 +30,32 @@
  *                     string, so the root with one still reaches the app until a zone rule covers it (a later step). The deploy workflow does
  *                     not pass this flag; the change that adds the zone rule must add it to `smoke-command`, or the next deploy goes red.
  *                     (With the bare-root flag alone, `/?utm_source=smoke` is not looked at: it is still the app's.)
+ * The zone rules (scripts/zone-rules.mjs) are zone settings, not part of a deploy, so each of their checks is behind its own flag; the deploy
+ * workflow turns a flag on in the change that applies the rule, never before (a check for a rule that does not exist fails the deploy):
+ *
+ * --root-fallback     (rule group `root-fallback`) `/?utm_source=smoke` answers ONE redirect to `/en/?utm_source=smoke`, query string kept, and that
+ *                     address is the English home page. Use with --bare-root-is-landing (the bare root is the exact route's). Not with --root-is-landing.
+ * --locale-slash      (rule group `locale-slash`) `/en?x=1` and `/ru?x=1` redirect to `/en/?x=1` and `/ru/?x=1` (the exact routes cannot see a query string).
+ * --pages-redirects   (rule group `pages`) each of PAGES (zone-config.mjs: terms, privacy, compare, later pricing), with and without the slash, and with a query
+ *                     string, redirects to `/en/<page>/`, query string kept.
+ * --www               (rule group `www`) `www.datatug.app/home?utm_source=smoke` redirects to `https://datatug.app/home?utm_source=smoke`.
+ *
  * --indexable         the build had PUBLIC_SITE_INDEXABLE=true: expect no `noindex` (the default build says it everywhere).
+ *
+ * Limits. --timeout is for ONE request (default 15 s; it covers reading the body). --deadline is for the WHOLE run (default 600 s, well inside the deploy job's
+ * 20 minutes): without it a domain that hangs makes every pass slow and the retries outlast the job, which then dies without saying which checks failed.
+ * When the deadline hits, the run stops at once, prints the checks that have not passed (failed, or not reached) and exits non-zero.
  *
  * No dependencies: Node's fetch only.
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { PAGES, WWW_HOST } from './zone-config.mjs';
+import { LOCALES } from '../locales.mjs';
 
 /** The element the app's page is built around (read from the live page, 2026-10-09). Nothing on the landing has it. */
 export const APP_ROOT = '<sneat-datatug-root';
-const HEADLINE = /Any data\.[\s\S]{0,40}Your questions\.[\s\S]{0,40}Real answers\./;
+export const HEADLINE =/Any data\.[\s\S]{0,40}Your questions\.[\s\S]{0,40}Real answers\./;
 const CYRILLIC = /[А-Яа-яЁё]{4,}/;
 const CANONICAL_ROOT = /<link\b(?=[^>]*\brel="canonical")[^>]*\bhref="https:\/\/datatug\.app\/"/;
 
@@ -55,54 +72,75 @@ export function staticFileOfBuild(dist = fileURLToPath(new URL('../dist/', impor
 const APP_SIDE = ' (the app is datatug/datatug-apps: its page or its sign-in helper changed, or it is down; this site did not cause that)';
 
 /**
- * One pass of every check against a base URL; returns the failures (an empty list is a pass).
- * `staticFile` is the path of a file of this build under /static/.
+ * A signal that aborts after `ms` or when `deadlineSignal` does; `done()` clears the timer. (Not AbortSignal.timeout: Node keeps the process alive for
+ * a timeout signal that has a listener, so a successful run would sit there until its deadline had passed.)
  */
-export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding = false, indexable = false, staticFile = staticFileOfBuild(), timeoutMs = 15_000, log = console.log } = {}, fetchImpl = fetch) {
-  const failures = [];
-  const get = async (path, redirect = 'manual') => {
-    const res = await fetchImpl(new URL(path, base), { redirect, signal: AbortSignal.timeout(timeoutMs), headers: { 'user-agent': 'datatug-app-landing-deploy-smoke' } });
-    const type = res.headers.get('content-type') ?? '';
-    return { status: res.status, type, headers: res.headers, body: /^(text\/|application\/json)/i.test(type) ? await res.text() : (await res.arrayBuffer(), '') };
+function requestSignal(ms, deadlineSignal) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error(`no complete answer within ${Math.round(ms / 1000)}s (timed out)`)), ms);
+  const onDeadline = () => controller.abort(new Error('stopped by the overall deadline'));
+  if (deadlineSignal?.aborted) onDeadline();
+  else deadlineSignal?.addEventListener('abort', onDeadline, { once: true });
+  return {
+    signal: controller.signal,
+    done: () => {
+      clearTimeout(timer);
+      deadlineSignal?.removeEventListener('abort', onDeadline);
+    },
   };
-  /** One check: `test` returns an error message, or '' when the response is right. `note` is added to a failure. */
-  const check = async (path, expect, test, { redirect, note = '' } = {}) => {
+}
+
+/**
+ * One pass of every check against a base URL; returns the failures (an empty list is a pass).
+ * `staticFile` is the path of a file of this build under /static/. `deadlineSignal` aborts every request in flight when the run's overall deadline
+ * passes; checks not reached by then are reported as failures ("not checked before the deadline").
+ */
+export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding = false, rootFallback = false, localeSlash = false, pagesRedirects = false, www = false, wwwBase = `https://${WWW_HOST}`, indexable = false, staticFile = staticFileOfBuild(), timeoutMs = 15_000, deadlineSignal, log = console.log } = {}, fetchImpl = fetch) {
+  if (rootIsLanding && rootFallback) throw new Error('--root-is-landing and --root-fallback are alternatives (the rewrite, or the redirect that is the first fallback): pass one');
+  const failures = [];
+  /** Every check is declared first and run in order, so that a deadline can name the ones it never reached. */
+  const specs = [];
+  const get = async (path, redirect = 'manual', origin = base) => {
+    const { signal, done } = requestSignal(timeoutMs, deadlineSignal);
     try {
-      const r = await get(path, redirect);
-      const err = test(r);
-      if (err) failures.push(`${path}: expected ${expect}; got ${err}${note}`);
-      else log(`ok   ${path}`);
-    } catch (e) {
-      failures.push(`${path}: ${e instanceof Error ? e.message : e}${note}`);
+      const res = await fetchImpl(new URL(path, origin), { redirect, signal, headers: { 'user-agent': 'datatug-app-landing-deploy-smoke' } });
+      const type = res.headers.get('content-type') ?? '';
+      return { status: res.status, type, headers: res.headers, body: /^(text\/|application\/json)/i.test(type) ? await res.text() : (await res.arrayBuffer(), '') };
+    } finally {
+      done();
     }
   };
+  /** One check: `test` returns an error message, or '' when the response is right. `note` is added to a failure. */
+  const check = (path, expect, test, { redirect, note = '', origin } = {}) => specs.push({ path, expect, test, redirect, note, origin });
   const got = (r) => `status ${r.status}, type ${r.type}`;
   const noindex = (r) => /noindex/i.test(r.headers.get('x-robots-tag') ?? '');
   const robotsError = (r) => (indexable ? (noindex(r) ? 'an X-Robots-Tag noindex on an indexable build' : '') : noindex(r) ? '' : 'no X-Robots-Tag: noindex header');
   const english = (r) => (r.status === 200 && isHtml(r.type) && /<html[^>]*\blang="en"/.test(r.body) && HEADLINE.test(r.body) ? robotsError(r) : got(r) + ', or not the English home page');
   const landingNotApp = (r) => (r.body.includes(APP_ROOT) ? 'the app, not the landing' : '');
   const redirectsTo = (target) => (r) => (r.status >= 300 && r.status < 400 && new URL(r.headers.get('location') ?? '', base).pathname === target ? '' : `status ${r.status}, location ${r.headers.get('location')}`);
+  /** A redirect (any 3xx) whose Location, resolved against the request's address, is exactly `target` (path AND query string). */
+  const redirectsToExactly = (target, origin = base) => (r) => (r.status >= 300 && r.status < 400 && new URL(r.headers.get('location') ?? '', origin).href === new URL(target, base).href ? '' : `status ${r.status}, location ${r.headers.get('location')}`);
   const appPage = (r) => (r.status === 200 && isHtml(r.type) && r.body.includes(APP_ROOT) ? '' : got(r) + ', or not the app');
 
-  await check('/en/', 'the English home page (HTML, the headline, noindex)', english);
-  await check('/ru/', 'the Russian home page (HTML, lang="ru", Cyrillic text)', (r) =>
+  check('/en/', 'the English home page (HTML, the headline, noindex)', english);
+  check('/ru/', 'the Russian home page (HTML, lang="ru", Cyrillic text)', (r) =>
     r.status === 200 && isHtml(r.type) && /<html[^>]*\blang="ru"/.test(r.body) && CYRILLIC.test(r.body) ? robotsError(r) : got(r) + ', or not the Russian home page');
-  await check('/en', 'a redirect to /en/', redirectsTo('/en/'));
-  await check('/ru', 'a redirect to /ru/', redirectsTo('/ru/'));
-  if (staticFile) await check(staticFile, 'a file of this build, not HTML', (r) => (r.status === 200 && !isHtml(r.type) && r.type !== '' ? '' : got(r)));
+  check('/en', 'a redirect to /en/', redirectsTo('/en/'));
+  check('/ru', 'a redirect to /ru/', redirectsTo('/ru/'));
+  if (staticFile) check(staticFile, 'a file of this build, not HTML', (r) => (r.status === 200 && !isHtml(r.type) && r.type !== '' ? '' : got(r)));
   else failures.push('no file of this build under /static/ to ask for (is dist/ built?)');
-  await check('/robots.txt', 'text/plain with a User-agent line (not the app\'s page)', (r) => (r.status === 200 && /text\/plain/i.test(r.type) && /^User-agent:/m.test(r.body) ? '' : got(r)));
-  await check('/favicon.svg', 'an image', (r) => (r.status === 200 && /^image\//i.test(r.type) ? '' : got(r)));
-  await check('/favicon.ico', 'an image', (r) => (r.status === 200 && /^image\//i.test(r.type) ? '' : got(r)));
-  await check('/en/no-such-page/', 'a 404', (r) => (r.status === 404 ? '' : `status ${r.status} (a missing page must be a 404)`));
-  await check('/ru/no-such-page/', 'a 404 in Russian', (r) => (r.status === 404 && /<html[^>]*\blang="ru"/.test(r.body) ? '' : `status ${r.status} (a missing page under /ru/ must be a 404, in Russian)`));
-  await check('/static/no-such-file.png', 'a 404', (r) => (r.status === 404 ? '' : `status ${r.status} (a missing file under /static/ must be a 404, not the app's page)`));
+  check('/robots.txt', 'text/plain with a User-agent line (not the app\'s page)', (r) => (r.status === 200 && /text\/plain/i.test(r.type) && /^User-agent:/m.test(r.body) ? '' : got(r)));
+  check('/favicon.svg', 'an image', (r) => (r.status === 200 && /^image\//i.test(r.type) ? '' : got(r)));
+  check('/favicon.ico', 'an image', (r) => (r.status === 200 && /^image\//i.test(r.type) ? '' : got(r)));
+  check('/en/no-such-page/', 'a 404', (r) => (r.status === 404 ? '' : `status ${r.status} (a missing page must be a 404)`));
+  check('/ru/no-such-page/', 'a 404 in Russian', (r) => (r.status === 404 && /<html[^>]*\blang="ru"/.test(r.body) ? '' : `status ${r.status} (a missing page under /ru/ must be a 404, in Russian)`));
+  check('/static/no-such-file.png', 'a 404', (r) => (r.status === 404 ? '' : `status ${r.status} (a missing file under /static/ must be a 404, not the app's page)`));
 
   // the app is still the app: it answers every other path
-  await check('/my', `the app's page (${APP_ROOT}>)`, appPage, { note: APP_SIDE });
-  await check('/home', `the app's start page (${APP_ROOT}>)`, appPage, { note: APP_SIDE });
-  await check('/login', `the app's sign-in page (${APP_ROOT}>)`, appPage, { note: APP_SIDE });
-  await check(
+  check('/my', `the app's page (${APP_ROOT}>)`, appPage, { note: APP_SIDE });
+  check('/home', `the app's start page (${APP_ROOT}>)`, appPage, { note: APP_SIDE });
+  check('/login', `the app's sign-in page (${APP_ROOT}>)`, appPage, { note: APP_SIDE });
+  check(
     '/__/firebase/init.json',
     'JSON from the sign-in helper',
     (r) => {
@@ -117,35 +155,104 @@ export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding
   );
 
   if (rootIsLanding) {
-    for (const path of ['/', '/?utm_source=smoke']) await check(path, 'the English home page, not the app', (r) => english(r) || landingNotApp(r));
+    for (const path of ['/', '/?utm_source=smoke']) check(path, 'the English home page, not the app', (r) => english(r) || landingNotApp(r));
   } else if (bareRootIsLanding) {
-    // the exact route `datatug.app/` matches the bare root only: with a query string the app still answers
-    await check('/', 'the English home page with the canonical address https://datatug.app/, not the app', (r) => english(r) || landingNotApp(r) || (CANONICAL_ROOT.test(r.body) ? '' : 'no <link rel="canonical" href="https://datatug.app/">'));
+    // the exact route `datatug.app/` matches the bare root only: with a query string the app still answers (unless --root-fallback)
+    check('/', 'the English home page with the canonical address https://datatug.app/, not the app', (r) => english(r) || landingNotApp(r) || (CANONICAL_ROOT.test(r.body) ? '' : 'no <link rel="canonical" href="https://datatug.app/">'));
   } else {
-    await check('/', `the app's page (${APP_ROOT}>): without a root flag the root is the app's; if this Worker serves it (the exact route datatug.app/), pass --bare-root-is-landing`, appPage, { note: APP_SIDE });
+    check('/', `the app's page (${APP_ROOT}>): without a root flag the root is the app's; if this Worker serves it (the exact route datatug.app/), pass --bare-root-is-landing`, appPage, { note: APP_SIDE });
+  }
+
+  // ---- the zone rules, each behind its own flag ----
+  if (rootFallback) {
+    // the redirect rule of the group `root-fallback`: the root with a query string goes to /en/ with it, in ONE hop, and /en/ answers the page
+    check('/?utm_source=smoke', 'ONE redirect to /en/?utm_source=smoke (the root-fallback rule)', redirectsToExactly('/en/?utm_source=smoke'));
+    check('/en/?utm_source=smoke', 'the English home page, with the query string', english);
+  }
+  if (localeSlash) {
+    for (const l of LOCALES) check(`/${l}?x=1`, `a redirect to /${l}/?x=1 (the locale-slash rule)`, redirectsToExactly(`/${l}/?x=1`));
+  }
+  if (pagesRedirects) {
+    for (const name of PAGES) {
+      for (const from of [`/${name}`, `/${name}/`, `/${name}?x=1`, `/${name}/?x=1`]) {
+        const query = from.includes('?') ? '?x=1' : '';
+        check(from, `a redirect to /en/${name}/${query} (the pages rule)`, redirectsToExactly(`/en/${name}/${query}`));
+      }
+    }
+  }
+  if (www) {
+    // the rule of the group `www` and its proxied DNS record; the request goes to www.<domain>, the redirect must land on <base>
+    check('/home?utm_source=smoke', `a redirect to ${new URL('/home?utm_source=smoke', base).href} (the www rule and record)`, redirectsToExactly('/home?utm_source=smoke', wwwBase), { origin: wwwBase });
+  }
+
+  const expired = () => deadlineSignal?.aborted === true;
+  for (const spec of specs) {
+    const { path, expect, test, redirect, note, origin } = spec;
+    const shown = origin && origin !== base ? `${new URL(path, origin).host}${path}` : path;
+    if (expired()) {
+      failures.push(`${shown}: not checked before the overall deadline`);
+      continue;
+    }
+    try {
+      const r = await get(path, redirect, origin);
+      const err = test(r);
+      if (err) failures.push(`${shown}: expected ${expect}; got ${err}${note}`);
+      else log(`ok   ${shown}`);
+    } catch (e) {
+      failures.push(`${shown}: ${expired() ? 'stopped by the overall deadline' : e instanceof Error ? e.message : e}${note}`);
+    }
   }
   return failures;
 }
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** A wait that ends early (and leaves no timer behind) when `signal` aborts. */
+const wait = (ms, signal) =>
+  new Promise((resolve) => {
+    const timer = setTimeout(done, ms);
+    function done() {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', done);
+      resolve();
+    }
+    signal?.addEventListener('abort', done, { once: true });
+  });
 
 /**
  * Every check, repeated until a whole pass is clean: up to `attempts` passes, `delayMs` apart (13 and 10 s: about two minutes), because the routes of a
  * first deploy take a while to reach the edge. Fails only if the last attempt fails, with that attempt's failures; says which attempt passed.
+ *
+ * `deadlineMs` (default 600 s) bounds the WHOLE run: when it passes, requests in flight are aborted, no further check or wait starts, and the result is the
+ * checks that have not passed (those that failed in the last pass, and those it never reached), headed by one line that says the deadline was hit.
  */
-export async function smoke(base, { attempts = 13, delayMs = 10_000, sleep = wait, log = console.log, ...options } = {}, fetchImpl = fetch) {
+export async function smoke(base, { attempts = 13, delayMs = 10_000, deadlineMs = 600_000, sleep = wait, log = console.log, ...options } = {}, fetchImpl = fetch) {
+  // (a controller and a timer we clear, not AbortSignal.timeout: see requestSignal)
+  const deadline = new AbortController();
+  const deadlineTimer = setTimeout(() => deadline.abort(), deadlineMs);
+  const deadlineSignal = deadline.signal;
   let failures = [];
-  for (let attempt = 1; attempt <= attempts; attempt++) {
-    // only the last attempt's lines are worth reading in full; earlier ones say how many checks failed and what the first one was
-    failures = await smokeOnce(base, { ...options, log: attempt === attempts ? log : () => {} }, fetchImpl);
-    if (!failures.length) {
-      log(`passed on attempt ${attempt} of ${attempts}`);
-      return [];
+  let attempt = 0;
+  try {
+    while (attempt < attempts && !deadlineSignal.aborted) {
+      attempt++;
+      // only the last attempt's lines are worth reading in full; earlier ones say how many checks failed and what the first one was
+      failures = await smokeOnce(base, { ...options, deadlineSignal, log: attempt === attempts ? log : () => {} }, fetchImpl);
+      if (deadlineSignal.aborted) break;
+      if (!failures.length) {
+        log(`passed on attempt ${attempt} of ${attempts}`);
+        return [];
+      }
+      if (attempt < attempts) {
+        log(`attempt ${attempt} of ${attempts}: ${failures.length} check(s) failed (first: ${failures[0]}); trying again in ${Math.round(delayMs / 1000)}s`);
+        await sleep(delayMs, deadlineSignal);
+      }
     }
-    if (attempt < attempts) {
-      log(`attempt ${attempt} of ${attempts}: ${failures.length} check(s) failed (first: ${failures[0]}); trying again in ${Math.round(delayMs / 1000)}s`);
-      await sleep(delayMs);
-    }
+  } finally {
+    clearTimeout(deadlineTimer);
+  }
+  if (deadlineSignal.aborted) {
+    const header = `the overall deadline of ${deadlineMs / 1000}s was reached during attempt ${attempt} of ${attempts}; the checks that have not passed are listed below`;
+    log(header);
+    return [header, ...(failures.length ? failures : ['(no check had completed a pass)'])];
   }
   log(`failed on the last attempt (${attempts} of ${attempts})`);
   return failures;
@@ -153,14 +260,33 @@ export async function smoke(base, { attempts = 13, delayMs = 10_000, sleep = wai
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
+  const withValue = ['--attempts', '--delay', '--timeout', '--deadline'];
   const value = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined);
-  const base = args.find((a, i) => !a.startsWith('--') && !['--attempts', '--delay'].includes(args[i - 1])) ?? 'https://datatug.app';
+  const base = args.find((a, i) => !a.startsWith('--') && !withValue.includes(args[i - 1])) ?? 'https://datatug.app';
+  const seconds = (flag) => {
+    const n = Number(value(flag));
+    if (!(n > 0)) {
+      console.error(`${flag} needs a positive number of seconds`);
+      process.exit(2);
+    }
+    return n * 1000;
+  };
+  if (args.includes('--root-is-landing') && args.includes('--root-fallback')) {
+    console.error('--root-is-landing and --root-fallback are alternatives: pass one');
+    process.exit(2);
+  }
   const failures = await smoke(base, {
     rootIsLanding: args.includes('--root-is-landing'),
     bareRootIsLanding: args.includes('--bare-root-is-landing'),
+    rootFallback: args.includes('--root-fallback'),
+    localeSlash: args.includes('--locale-slash'),
+    pagesRedirects: args.includes('--pages-redirects'),
+    www: args.includes('--www'),
     indexable: args.includes('--indexable'),
     ...(value('--attempts') ? { attempts: Number(value('--attempts')) } : {}),
     ...(value('--delay') ? { delayMs: Number(value('--delay')) * 1000 } : {}),
+    ...(value('--timeout') ? { timeoutMs: seconds('--timeout') } : {}),
+    ...(value('--deadline') ? { deadlineMs: seconds('--deadline') } : {}),
   });
   for (const f of failures) console.error(`FAIL ${f}`);
   if (failures.length) process.exit(1);
