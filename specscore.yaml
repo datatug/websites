@@ -5,3 +5,8 @@ project:
     host: github.com
     org: datatug
     repo: websites
+
+# Plans live in this repository (founder decision 2026-09-11: every repository routes Plans to itself).
+# A clone whose origin remote still carries the old name datatug/datatug-io reports `plan-route-unresolved`;
+# work on specs in a clone of datatug/websites (on the founder's Mac: projects/github.com/datatug/websites).
+plans_repo: datatug/websites
