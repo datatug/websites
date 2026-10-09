@@ -59,7 +59,7 @@ Everything in this document that is not inside quotation marks is the agent's pr
 
 ### Other work in the same repositories
 
-Another session (the DataTug launch lane) lands work in this repository and in `datatug/datatug-apps`. On 2026-10-09 pull request 67 here edits the pricing page, and `datatug/datatug-apps` had seven merges to `main` that day.
+Another session (the DataTug launch lane) lands work in this repository and in `datatug/datatug-apps`. On 2026-10-09 it merged pull request 67 here, which changes the pricing page, and `datatug/datatug-apps` had seven merges to `main` that day.
 
 ## Recommended Direction
 
@@ -147,7 +147,7 @@ One change in `datatug/datatug-apps` is required first: the app's start page is 
 3. The route for `datatug.app/` is switched on. This is the one visible change. Removing that route undoes it.
 4. DataTug.io gets its new home; the moved pages are deleted there and redirected; links to them in the CLI, the app, the plugin and DataTug.ai are repointed.
 
-The pricing page moves after the pricing work that is open today (pull request 67) has landed, so that two sessions do not edit one page at the same time.
+The pricing page is being changed by the launch lane (pull request 67 merged on 2026-10-09). Its move is one short step taken when no pricing pull request is open, so that two sessions do not edit one page at the same time.
 
 ## Alternatives Considered
 
@@ -206,7 +206,7 @@ Russian versions of the inner pages and the fuller DataTug.io home come after th
 
 - **New Features this would create:** in this repository, `app-landing` (the DataTug.app landing site, its addresses and its Worker) and `io-platform-home` (the new DataTug.io home); in `datatug/datatug-apps`, a feature for the start page's own address and the reserved public paths.
 - **Existing Features affected:** under `website`: `home`, `pricing`, `compare`, `apps`, `privacy`, `terms`, `knowledge-base` and `ai` (each either moves to DataTug.app or is retired, as the table above says).
-- **Dependencies:** the start-page change in `datatug/datatug-apps` must be live before the root route is switched on; the pricing page moves after pull request 67 of this repository has landed; Worker routes on the datatug.app zone need a deploy token that may create them.
+- **Dependencies:** the start-page change in `datatug/datatug-apps` must be live before the root route is switched on; the pricing page moves only while no pricing pull request is open in this repository; Worker routes on the datatug.app zone need a deploy token that may create them.
 
 ## Open Questions
 
