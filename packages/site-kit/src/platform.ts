@@ -1,5 +1,5 @@
 import type { FeatureId } from './features';
-import { APP_HOME_URL, DOORS } from './ecosystem.ts';
+import { APP_HOME_URL, DOORS, appHomeUrl } from './ecosystem.ts';
 
 /**
  * What DataTug consists of, for the platform strip every DataTug site shows near the top
@@ -29,7 +29,7 @@ export type PlatformSite = 'io' | 'ai' | 'app';
  *   external  an address on another site, used as is
  *   route     a page of this site; the site localises it (datatug.ai: /skills/ is /ru/skills/ in Russian)
  *   anchor    a place on the page the strip is on
- *   app       DataTug.app, whose address a site may override (PUBLIC_DATATUG_APP_URL)
+ *   app       DataTug.app's start page; a site may override the app's origin (PUBLIC_DATATUG_APP_URL) and the page moves with it
  */
 export type PlatformLink = { kind: 'app' } | { kind: 'external'; url: string } | { kind: 'route'; path: string } | { kind: 'anchor'; hash: string };
 
@@ -68,7 +68,8 @@ export function platformHref(site: PlatformSite, id: PlatformPartId, opts: { app
   const link = PLATFORM_LINKS[site][id];
   switch (link.kind) {
     case 'app':
-      return (opts.appUrl ?? DOORS.app).replace(/\/+$/, '');
+      // the app's start page on the build's app origin (PUBLIC_DATATUG_APP_URL), not the origin itself: on datatug.app the root is the landing
+      return appHomeUrl(opts.appUrl);
     case 'external':
       return link.url;
     case 'anchor':

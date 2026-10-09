@@ -6,6 +6,7 @@ import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import PreviewSwitcher from './PreviewSwitcher.astro';
 import '../../styles/home.css';
 import '../../styles/home-extras.css';
+import { APP_HOME_HREF } from '../../lib/demo';
 
 const benefits = ['Connect to anything', 'Join data in seconds', 'Visualise and explore', 'AI-powered insights', 'Open and extensible', 'Cloud or self-host'];
 const integrations = ['SQLite', 'PostgreSQL', 'MySQL', 'SQL Server', 'BigQuery', 'Snowflake', 'Databricks', 'Airtable', 'Google Sheets', 'REST APIs'];
@@ -39,7 +40,7 @@ const chart = [['USA','100%','320K'],['Canada','69%','189K'],['Brazil','49%','14
       <h1>Any data.<br />Your questions.<br /><span>Real answers.</span></h1>
       <p class="hero-intro">DataTug helps you explore, connect and analyse data from any source using a powerful query language, visual tools and AI assistance.</p>
       <ul class="benefits">{benefits.map((item) => <li>{item}</li>)}</ul>
-      <div class="home-actions"><a class="home-button primary" href="https://datatug.app">Try DataTug free <span aria-hidden="true">→</span></a><a class="home-button secondary" href="#explore">See how it works <span aria-hidden="true">↗</span></a></div>
+      <div class="home-actions"><a class="home-button primary" href={APP_HOME_HREF}>Try DataTug free <span aria-hidden="true">→</span></a><a class="home-button secondary" href="#explore">See how it works <span aria-hidden="true">↗</span></a></div>
       <p class="hero-fine">No credit card required <span>·</span> Open source friendly <span>·</span> Works on your data</p>
     </div>
     <div class="hero-visual">
@@ -65,6 +66,6 @@ const chart = [['USA','100%','320K'],['Canada','69%','189K'],['Brazil','49%','14
 
   <section class="proof-strip"><div class="home-wrap"><div><strong>10+</strong><span>Data source types to explore</span></div><div><strong>1</strong><span>Portable query language</span></div><div><strong>∞</strong><span>Your use cases</span></div><blockquote>Bring scattered data together and turn questions into a clearer next step.</blockquote></div></section>
 
-  <section class="closing-section"><div class="home-wrap"><h2>Ready to pull more from your data?</h2><p>Join people who explore, analyse and build with DataTug.</p><div class="home-actions"><a class="home-button primary" href="https://datatug.app">Get started free <span aria-hidden="true">→</span></a><a class="home-button secondary" href="/docs">View documentation</a></div><a class="local-install" href="/install/">Prefer local? Install the CLI →</a><div class="project-search"><label for="project-query">Find public DataTug projects <span>Coming soon</span></label><div><input id="project-query" type="search" placeholder="Search public projects" /><button type="button" disabled>Search →</button></div></div></div></section>
+  <section class="closing-section"><div class="home-wrap"><h2>Ready to pull more from your data?</h2><p>Join people who explore, analyse and build with DataTug.</p><div class="home-actions"><a class="home-button primary" href={APP_HOME_HREF}>Get started free <span aria-hidden="true">→</span></a><a class="home-button secondary" href="/docs">View documentation</a></div><a class="local-install" href="/install/">Prefer local? Install the CLI →</a><div class="project-search"><label for="project-query">Find public DataTug projects <span>Coming soon</span></label><div><input id="project-query" type="search" placeholder="Search public projects" /><button type="button" disabled>Search →</button></div></div></div></section>
   <PreviewSwitcher current="before" />
 </MarketingLayout>

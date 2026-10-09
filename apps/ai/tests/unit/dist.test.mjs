@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
 import { DEMO_FEATURE_IDS, statusOf } from '@datatug/site-kit/features';
+import { appHomeUrl } from '@datatug/site-kit/ecosystem';
+import { resolveAppUrl } from '@datatug/site-kit/ask';
 
 const dist = fileURLToPath(new URL('../../dist/', import.meta.url));
 const built = existsSync(join(dist, 'index.html'));
@@ -366,4 +368,29 @@ test('header: Skills sits right after the AI door in the desktop and the mobile 
       }
     }
   }
+});
+
+// The app's origin the BUILD used, read from the built home page (the Ask composer writes it as `data-app-url`). The build takes PUBLIC_DATATUG_APP_URL from
+// the shell or from `.env` (README: copy `.env.example`); `node --test` sees only the shell, so reading the variable here would disagree with such a build.
+const APP_ORIGIN = resolveAppUrl((existsSync(join(dist, 'index.html')) ? readFileSync(join(dist, 'index.html'), 'utf8').match(/\sdata-app-url="([^"]*)"/)?.[1] : undefined) ?? process.env.PUBLIC_DATATUG_APP_URL);
+/** Links that may point at the bare origin, because they NAME the site rather than open the app. Each is listed by page text; the footer is on every page, in both languages. */
+const NAMES_THE_SITE = [{ text: 'datatug.app', why: 'the footer entry' }];
+
+test('a link to the app\'s origin always has a path (/home, /demo ...); only the listed links that name the site may point at the bare origin', opts, () => {
+  const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]));
+  const bare = [];
+  const seen = new Set();
+  for (const file of walk(dist).filter((f) => f.endsWith('.html'))) {
+    for (const m of readFileSync(file, 'utf8').matchAll(/<a\b[^>]*\shref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)) {
+      let url;
+      try { url = new URL(m[1].replace(/&amp;/g, '&')); } catch { continue; }
+      if (url.origin !== APP_ORIGIN) continue;
+      const text = m[2].replace(/<span\b[^>]*aria-hidden="true"[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+      if (url.pathname === '/') {
+        if (!NAMES_THE_SITE.some((a) => a.text === text)) bare.push(`${file.slice(dist.length)}: "${text}" -> ${m[1]}`);
+      } else if (url.pathname === '/home') seen.add(text);
+    }
+  }
+  assert.deepEqual(bare, [], 'these links point at the bare origin, which is the landing: give each the app\'s page (appHomeUrl), or, if it names the site, list it in NAMES_THE_SITE');
+  for (const word of ['App', 'Приложение', 'DataTug.app', 'Open DataTug ↗', 'Открыть DataTug ↗']) assert.ok(seen.has(word), `a link "${word}" to ${appHomeUrl(APP_ORIGIN)} was found`);
 });

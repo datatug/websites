@@ -15,7 +15,7 @@ import LangSwitcher from '@sneat/astro/components/LangSwitcher.astro';
 import LogoMark from './LogoMark.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import GithubStar from './GithubStar.astro';
-import { DOORS } from '../ecosystem';
+import { DOORS, appHomeUrl } from '../ecosystem';
 import { kitStrings } from '../strings';
 
 interface Props {
@@ -36,7 +36,7 @@ const doors: Door[] = [
   { id: 'io', label: s.doors.io, href: site === 'io' ? homeHref : DOORS.io },
   { id: 'ai', label: s.doors.ai, href: site === 'ai' ? homeHref : DOORS.ai },
   ...(skillsHref ? [{ id: 'skills', label: s.skills, href: skillsHref }] : []),
-  { id: 'app', label: s.doors.app, href: appUrl },
+  { id: 'app', label: s.doors.app, href: appHomeUrl(appUrl) },
   { id: 'docs', label: s.doors.docs, href: `${DOORS.io}/docs/` },
   { id: 'pricing', label: s.doors.pricing, href: `${DOORS.io}/pricing/` },
 ];

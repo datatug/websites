@@ -7,7 +7,7 @@ import { APP_URL, LIVE, failOnConsoleErrors, overflowX } from './helpers';
 
 /** The platform strip right under the hero: what DataTug consists of, one line and one registry status per part. */
 const LOCALES = [{ locale: 'en', path: '/', skills: '/skills/' }, { locale: 'ru', path: '/ru/', skills: '/ru/skills/' }] as const;
-const HREFS = (skills: string) => ({ app: APP_URL, terminal: 'https://datatug.io/apps/cli/', skills, 'mcp-app': '#way-agent' }) as const;
+const HREFS = (skills: string) => ({ app: `${APP_URL}/home`, terminal: 'https://datatug.io/apps/cli/', skills, 'mcp-app': '#way-agent' }) as const;
 
 for (const { locale, path, skills } of LOCALES) {
   test(`platform strip (${locale}): directly after the hero, before the trace; four parts in order, each with the registry's status`, async ({ page }) => {

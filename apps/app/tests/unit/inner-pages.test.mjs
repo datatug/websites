@@ -117,13 +117,12 @@ const mainImages = (html) => [...html.match(/<main>([\s\S]*)<\/main>/)[1].matchA
  * The INTENDED differences between the two sites, as the addresses a page links to: datatug.io's address -> this site's. Nothing in the words differs.
  *   - datatug.io's own paths (/docs/, /apps/cli/, /ai/, /pricing/) are full datatug.io addresses here: on datatug.app those paths are the app's;
  *   - the pages that moved are this site's own, English only (/en/<page>/); datatug.io's home page is the product's home page, which is `/` here;
- *   - "Open DataTug.app" and "Try DataTug" open the app's start page, not the landing at the domain's root;
  *   - the painted illustration is under /static/ here (every file that is not HTML is).
  */
 const ADDRESS_DIFFERENCES = {
   '/docs/': 'https://datatug.io/docs/', '/apps/cli/': 'https://datatug.io/apps/cli/', '/ai/': 'https://datatug.io/ai/', '/pricing/': 'https://datatug.io/pricing/',
   '/ways-to-use/': '/en/ways-to-use/', '/privacy/': '/en/privacy/', '/terms/': '/en/terms/',
-  'https://datatug.io/': '/', 'https://datatug.app': 'https://datatug.app/home',
+  'https://datatug.io/': '/',
   '/illustrations/p-harbour-graph-800.webp': '/static/illustrations/p-harbour-graph-800.webp',
 };
 
