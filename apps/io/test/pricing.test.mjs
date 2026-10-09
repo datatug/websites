@@ -180,11 +180,11 @@ test('the words on the page that come from the data are derived: months free, pl
   assert.match(pricingDescription({ ...PRICING, yearlyMonthsBilled: 9 }), /3 months free/);
 });
 
-// TRIPWIRE: review this when a currency-compatible purchase rail and real contact destinations are approved.
-test('TRIPWIRE: no subscribe address, Enterprise contact or support address is set in the repository yet', () => {
+// Contact approval does not activate an unreviewed purchase rail.
+test('purchase addresses remain closed while approved support contacts are available', () => {
   for (const id of PAID) for (const period of PERIODS) assert.equal(subscribeUrl(id, period), null, `${id} ${period}`);
-  assert.equal(PRICING.enterpriseContact, '');
-  assert.equal(PRICING.supportContact, '');
+  assert.equal(contactUrl(PRICING), 'mailto:support@sneat.co');
+  assert.equal(supportUrl(PRICING), 'mailto:support@sneat.co');
 });
 
 /** Every file that makes up the page's text and data, as [relative path, contents]. */
