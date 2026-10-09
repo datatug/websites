@@ -15,7 +15,7 @@ import LangSwitcher from '@sneat/astro/components/LangSwitcher.astro';
 import LogoMark from './LogoMark.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import GithubStar from './GithubStar.astro';
-import { DOORS, appHomeUrl } from '../ecosystem';
+import { DOORS, PRICING_URL, appHomeUrl } from '../ecosystem';
 import { kitStrings } from '../strings';
 
 interface Props {
@@ -38,7 +38,7 @@ const doors: Door[] = [
   ...(skillsHref ? [{ id: 'skills', label: s.skills, href: skillsHref }] : []),
   { id: 'app', label: s.doors.app, href: appHomeUrl(appUrl) },
   { id: 'docs', label: s.doors.docs, href: `${DOORS.io}/docs/` },
-  { id: 'pricing', label: s.doors.pricing, href: `${DOORS.io}/pricing/` },
+  { id: 'pricing', label: s.doors.pricing, href: PRICING_URL },
 ];
 /** The Skills item is the current page on the skills page; the site's own door is then only the section it sits in. */
 const current = (id: string) => (id === 'skills' ? (onSkills ? 'page' : undefined) : id === site ? (onSkills ? 'true' : 'page') : undefined);

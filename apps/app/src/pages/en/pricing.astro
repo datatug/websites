@@ -1,0 +1,13 @@
+---
+// /en/pricing/: the plans, the launch offer, what works today and what is coming. Moved from datatug.io (/pricing/) with its words, its states and its Subscribe
+// behaviour. Every price, plan and subscribe address comes from the kit's pricing/data.mjs (one place for the repository), every sum from pricing/lib.mjs, and the
+// markup is components/pricing/PricingView.astro (which takes the data as a prop so preview builds can render the states the real data does not have yet).
+// Feature: spec/features/website/pricing. The public wording is approved by the founder before it is merged (a merge publishes the site).
+import InnerLayout from '../../layouts/InnerLayout.astro';
+import PricingView from '../../components/pricing/PricingView.astro';
+import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
+import { pricingDescription } from '@datatug/site-kit/pricing/lib.mjs';
+---
+<InnerLayout title="Pricing" description={pricingDescription(PRICING)}>
+  <PricingView pricing={PRICING} />
+</InnerLayout>

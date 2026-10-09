@@ -3,12 +3,12 @@
  * The arithmetic of the pricing page, kept apart from the markup so the tests can read it without a build.
  * Money is whole cents (integers) throughout; a price is turned into text only at the last step.
  */
-import { PRICING } from '../data/pricing.mjs';
+import { PRICING } from './data.mjs';
 
-/** @typedef {import('../data/pricing.mjs').Plan} Plan */
-/** @typedef {import('../data/pricing.mjs').Period} Period */
-/** @typedef {import('../data/pricing.mjs').Founding} Founding */
-/** @typedef {import('../data/pricing.mjs').Pricing} Pricing */
+/** @typedef {import('./data.mjs').Plan} Plan */
+/** @typedef {import('./data.mjs').Period} Period */
+/** @typedef {import('./data.mjs').Founding} Founding */
+/** @typedef {import('./data.mjs').Pricing} Pricing */
 
 /** @param {string} id @param {Pricing} [pricing] @returns {Plan} */
 export function planById(id, pricing = PRICING) {

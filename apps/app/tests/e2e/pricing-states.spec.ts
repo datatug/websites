@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { PRICING_STATES } from '../../src/data/pricing-fixtures.mjs';
-import { subscribeUrl } from '../../src/lib/pricing.mjs';
+import { subscribeUrl } from '@datatug/site-kit/pricing/lib.mjs';
 import { overflowX } from './helpers';
 
 /**

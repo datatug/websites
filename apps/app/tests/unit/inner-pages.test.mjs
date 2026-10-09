@@ -1,6 +1,6 @@
 /**
  * One copy of the words. The five inner pages (ways to use, the knowledge graph, compare, terms, privacy) exist on datatug.io and, English only, here
- * (`/en/<page>/`). The founder prefers one copy of a page to two, so for each page:
+ * (`/en/<page>/`); the sixth, pricing, exists only here since 2026-10-09 (it moved: datatug.io/pricing/ is a redirect, so there is no copy of it to compare with). The founder prefers one copy of a page to two, so for each page:
  *
  *   ways-to-use, knowledge-graph, terms, privacy   ONE SOURCE. The page's body is a component of the kit (packages/site-kit/src/components/pages/), which both
  *                     sites import; each wraps it in its own layout and passes its own addresses. datatug.io's built pages were compared byte for byte, before and
@@ -9,14 +9,17 @@
  *                     a component of the kit would change datatug.io's built page, which this work may not do. So the file is copied and the two are held together
  *                     below: the data, the template and the style are equal text, and the intended differences are listed.
  *
- * The rendered check at the end compares what a visitor reads on each site, for all five pages. It needs datatug.io's build (CI builds all three sites
+ * The rendered check at the end compares what a visitor reads on each site, for the five pages datatug.io still has. It needs datatug.io's build (CI builds all three sites
  * before the tests, except in the app-only end-to-end jobs; locally, `pnpm --filter datatug-io build`) and is skipped without it.
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { INNER_PAGES } from '../../src/links.ts';
+import { INNER_PAGES as ALL_INNER_PAGES } from '../../src/links.ts';
+
+/** The five that datatug.io still has; pricing is only here. */
+const INNER_PAGES = ALL_INNER_PAGES.filter((p) => p !== 'pricing');
 
 const root = (p) => fileURLToPath(new URL(`../../../../${p}`, import.meta.url));
 const text = (p) => readFileSync(root(p), 'utf8');
@@ -115,12 +118,12 @@ const mainImages = (html) => [...html.match(/<main>([\s\S]*)<\/main>/)[1].matchA
 
 /**
  * The INTENDED differences between the two sites, as the addresses a page links to: datatug.io's address -> this site's. Nothing in the words differs.
- *   - datatug.io's own paths (/docs/, /apps/cli/, /ai/, /pricing/) are full datatug.io addresses here: on datatug.app those paths are the app's;
- *   - the pages that moved are this site's own, English only (/en/<page>/); datatug.io's home page is the product's home page, which is `/` here;
+ *   - datatug.io's own paths (/docs/, /apps/cli/, /ai/) are full datatug.io addresses here: on datatug.app those paths are the app's;
+ *   - the pages that moved are this site's own, English only (/en/<page>/); datatug.io's terms page links to the pricing page by its full datatug.app address, this site's to its own path; datatug.io's home page is the product's home page, which is `/` here;
  *   - the painted illustration is under /static/ here (every file that is not HTML is).
  */
 const ADDRESS_DIFFERENCES = {
-  '/docs/': 'https://datatug.io/docs/', '/apps/cli/': 'https://datatug.io/apps/cli/', '/ai/': 'https://datatug.io/ai/', '/pricing/': 'https://datatug.io/pricing/',
+  '/docs/': 'https://datatug.io/docs/', '/apps/cli/': 'https://datatug.io/apps/cli/', '/ai/': 'https://datatug.io/ai/', 'https://datatug.app/en/pricing/': '/en/pricing/',
   '/ways-to-use/': '/en/ways-to-use/', '/privacy/': '/en/privacy/', '/terms/': '/en/terms/',
   'https://datatug.io/': '/',
   '/illustrations/p-harbour-graph-800.webp': '/static/illustrations/p-harbour-graph-800.webp',
@@ -166,4 +169,46 @@ test('the links of ways to use keep their colour when hovered: the page\'s own c
   assert.equal(inner.match(/\.ways-page \.status-list > a:hover \{ color: (#[0-9a-f]+); \}/)?.[1], colourOf('.status-list>a'));
   assert.equal(colourOf('.entry-body>a,.handoff-copy>a'), '#164c9c');
   assert.equal(colourOf('.status-list>a'), '#a9dbff');
+});
+
+
+// ---- pricing: ONE source, moved here ----
+
+/** Every source file of the three sites and the kit (not dependencies, builds or caches). */
+function sources(dir = root('.'), out = []) {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (['node_modules', 'dist', '.astro', '.git', '.wrangler', 'test-results', 'spec', '.wb', '.wb-worklog'].includes(e.name)) continue;
+    const full = `${dir}/${e.name}`;
+    if (e.isDirectory()) sources(full, out);
+    else if (/\.(?:astro|ts|mjs|json|md|css)$/.test(e.name) && !/\.test\.mjs$|\.spec\.ts$/.test(e.name)) out.push(full);
+  }
+  return out;
+}
+
+test('pricing: exactly one copy of each price and of each address rule in the repository, in the kit; datatug.io has no pricing page, no data and no checkout logic of its own', () => {
+  const files = sources();
+  const where = (re) => files.filter((f) => re.test(readFileSync(f, 'utf8'))).map((f) => f.slice(root(".").length).replace(/^\//, ""));
+  assert.deepEqual(where(/^\s*monthly: (?:19|99),$/m), ['packages/site-kit/src/pricing/data.mjs'], 'the list prices of Pro and Business');
+  assert.deepEqual(where(/export const PRICING = \{/), ['packages/site-kit/src/pricing/data.mjs']);
+  assert.deepEqual(where(/datatug-pro-monthly/), ['packages/site-kit/src/pricing/checkout-config.mjs'], 'the plan names of the checkout');
+  assert.deepEqual(where(/PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED !== '1'/), ['packages/site-kit/src/pricing/checkout-handoff.mjs'], 'the arm: the exact value 1');
+  assert.deepEqual(where(/\/subscribe\?\$\{|'\/subscribe'/), ['packages/site-kit/src/pricing/checkout-handoff.mjs'], 'the address rule of the Subscribe button and the hand-off');
+  for (const gone of ['apps/io/src/pages/pricing.astro', 'apps/io/src/components/PricingView.astro', 'apps/io/src/data', 'apps/io/src/lib/pricing.mjs', 'apps/io/src/lib/checkout-config.mjs', 'apps/io/src/lib/checkout-handoff.mjs', 'apps/app/src/data/pricing.mjs']) {
+    assert.ok(!existsSync(root(gone)), `${gone} is gone`);
+  }
+  // the three sites read the prices from the kit
+  for (const [file, re] of [['apps/ai/src/components/HomePage.astro', /from '@datatug\/site-kit\/pricing\/data\.mjs'/], ['apps/io/src/components/home/HomePage.astro', /from '@datatug\/site-kit\/pricing\/data\.mjs'/], ['apps/app/src/components/home/HomePage.astro', /from '@datatug\/site-kit\/pricing\/data\.mjs'/], ['apps/app/src/pages/en/pricing.astro', /from '@datatug\/site-kit\/pricing\/data\.mjs'/]]) {
+    assert.match(text(file), re, file);
+  }
+  // and datatug.io\'s two hand-off pages use the kit\'s hand-off, with the fixed destination (no origin passed)
+  assert.match(text('apps/io/src/components/CheckoutHandoff.astro'), /import \{ checkoutHandoff \} from '@datatug\/site-kit\/pricing\/checkout-handoff\.mjs';/);
+  assert.match(text('apps/io/src/components/CheckoutHandoff.astro'), /checkoutHandoff\(location\.search, root\.dataset\.returning === 'true'\)/);
+});
+
+test('pricing: the page is a body component (the page\'s own markup, not a copy of anything) in a thin page file; the preview-state route sits beside it', () => {
+  const page = text('apps/app/src/pages/en/pricing.astro');
+  assert.match(page, /<PricingView pricing=\{PRICING\} \/>/);
+  assert.ok(page.length < 1800, 'a wrapper');
+  assert.ok(existsSync(root('apps/app/src/components/pricing/PricingView.astro')));
+  assert.match(text('apps/app/src/pages/directions/pricing/[state].astro'), /process\.env\.PREVIEW_ROUTES === '1'/);
 });

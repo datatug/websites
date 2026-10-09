@@ -37,6 +37,14 @@ export const APP_HOME_PATH = '/home';
 export const APP_SIGN_IN_URL = `${DOORS.app}${APP_SIGN_IN_PATH}`;
 export const APP_HOME_URL = `${DOORS.app}${APP_HOME_PATH}`;
 
+/**
+ * The pricing page: `/en/pricing/` on datatug.app (English only), since it moved there from datatug.io (`datatug.io/pricing/` is a temporary redirect to it, query
+ * string kept). One constant, so that the sites that link to the page (datatug.io's header and footer, datatug.ai's header and pricing summary, the kit's pricing
+ * summary) open it directly and a later change of the address is made here and nowhere else. The landing itself links to the path (`PRICING_PATH`): its own page.
+ */
+export const PRICING_PATH = '/en/pricing/';
+export const PRICING_URL = `${DOORS.app}${PRICING_PATH}`;
+
 /** The app's sign-in page on a given origin (default datatug.app); a trailing slash on the origin is ignored. */
 export function appSignInUrl(origin: string = DOORS.app): string {
   return `${origin.replace(/\/+$/, '')}${APP_SIGN_IN_PATH}`;

@@ -1,7 +1,8 @@
 ---
 import MarketingLayout from '../layouts/MarketingLayout.astro';
+import { PRICING_URL } from '@datatug/site-kit/ecosystem';
 import TermsBody from '@datatug/site-kit/components/pages/TermsBody.astro';
 ---
 <MarketingLayout title="Terms" description="Terms for the hosted DataTug service and Pro subscriptions.">
-  <TermsBody privacyHref="/privacy/" pricingHref="/pricing/" />
+  <TermsBody privacyHref="/privacy/" pricingHref={PRICING_URL} />
 </MarketingLayout>

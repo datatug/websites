@@ -5,8 +5,11 @@ name: Deploy datatug.io (Cloudflare)
 # datatug.app deploys, so every deploy is visible and auditable in GitHub Actions.
 #
 # Order of events on a push to main: verify (check, build, test) -> deploy ->
-# post-deploy smoke (the page, the docs, the installer script, a real 404; any
-# mismatch fails the job). A broken build never reaches Cloudflare.
+# post-deploy smoke (the page, the docs, the installer script, the pricing redirect, a real 404; any
+# mismatch fails the job).
+#
+# The pricing page moved to datatug.app on 2026-10-09, and its one build variable with it (PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED, from the repository variable
+# DATATUG_PRO_CHECKOUT_ENABLED): deploy-app.yml passes it now; this site's build has nothing that reads it. A broken build never reaches Cloudflare.
 #
 # The Cloudflare Workers Builds Git integration was disconnected on 2026-10-02; GitHub Actions is the only deploy path.
 #
@@ -35,8 +38,6 @@ jobs:
     name: check · build · test
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED: ${{ vars.DATATUG_PRO_CHECKOUT_ENABLED == '1' && '1' || '0' }}
     permissions:
       contents: read
     steps:
@@ -60,7 +61,7 @@ jobs:
     uses: sneat-co/cicd/.github/workflows/cf-deploy.yml@81b1c28fabd5d6cbf0976ef074261e7300b1c1c8 # main, 2026-09-18
     with:
       working-directory: apps/io
-      build-command: PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED=${{ vars.DATATUG_PRO_CHECKOUT_ENABLED == '1' && '1' || '0' }} pnpm build
+      build-command: pnpm build
       node-version: "24"
       cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '01c8a86fc1064f063eb5dd9d101d7001' }}
       smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.io

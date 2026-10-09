@@ -9,6 +9,8 @@ import { defineConfig, devices } from '@playwright/test';
  *   PUBLIC_DEMO_LIVE=true pnpm test:e2e                the live demo build (the Ask hand-off goes to datatug.app)
  *   PUBLIC_DEMO_LIVE=true PUBLIC_DEMO_PROJECT_LIVE=true pnpm test:e2e   the hand-off goes to the demo project's start-chat page
  *   PUBLIC_SITE_INDEXABLE=true pnpm test:e2e           the launch configuration (no noindex anywhere)
+ *   PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED=1 pnpm test:e2e   the pricing page with live Pro checkout armed (Pro's Subscribe is a link)
+ *   PREVIEW_ROUTES=1 pnpm test:e2e pricing-states      the pricing page in the states the real data does not have yet (/directions/pricing/<state>/)
  *   E2E_BASE_URL=http://localhost:4350 pnpm test:e2e   use a server you started (a built preview)
  */
 const PORT = Number(process.env.E2E_PORT ?? 4351);
@@ -43,6 +45,8 @@ export default defineConfig({
           PUBLIC_DEMO_LIVE: process.env.PUBLIC_DEMO_LIVE ?? '',
           PUBLIC_DEMO_PROJECT_LIVE: process.env.PUBLIC_DEMO_PROJECT_LIVE ?? '',
           PUBLIC_SITE_INDEXABLE: process.env.PUBLIC_SITE_INDEXABLE ?? '',
+          PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED: process.env.PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED ?? '',
+          PREVIEW_ROUTES: process.env.PREVIEW_ROUTES ?? '',
           WRANGLER_SEND_METRICS: 'false',
         },
       },

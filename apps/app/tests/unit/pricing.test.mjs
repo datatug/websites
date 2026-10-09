@@ -17,12 +17,13 @@ import { fileURLToPath } from 'node:url';
 import { basename, join } from 'node:path';
 import { appHomeUrl } from '@datatug/site-kit/ecosystem';
 import { builtAppOrigin } from './app-origin.mjs';
-import { PRICING } from '../src/data/pricing.mjs';
-import { businessUsageCents, contactUrl, foundingCents, formatMoney, joinNames, listCents, monthsFree, planById, pricingDescription, subscribeUrl, supportUrl } from '../src/lib/pricing.mjs';
-import { deployedProCheckoutUrl } from '../src/lib/checkout-handoff.mjs';
+import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
+import { businessUsageCents, contactUrl, foundingCents, formatMoney, joinNames, listCents, monthsFree, planById, pricingDescription, subscribeUrl, supportUrl } from '@datatug/site-kit/pricing/lib.mjs';
+import { deployedProCheckoutUrl } from '@datatug/site-kit/pricing/checkout-handoff.mjs';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
-const pagePath = join(root, 'dist', 'pricing', 'index.html');
+const root = fileURLToPath(new URL('../..', import.meta.url));
+const repo = fileURLToPath(new URL('../../../..', import.meta.url));
+const pagePath = join(root, 'dist', 'en', 'pricing', 'index.html');
 const built = existsSync(join(root, 'dist', 'index.html'));
 if (!built && process.env.CI) throw new Error('dist/ is missing: build the site before running the tests');
 const opts = { skip: built ? false : 'dist/ not built (run `pnpm build`)' };
@@ -134,7 +135,7 @@ test('Business overage and annual prepaid capacity use the supplied configuratio
 
 test('a subscribe address is used only when it is a path on this site or an https address on this site or datatug.app', () => {
   assert.deepEqual(PRICING.subscribeHosts, ['datatug.io', 'datatug.app']);
-  assert.equal(PRICING.siteOrigin, 'https://datatug.io');
+  assert.equal(PRICING.siteOrigin, 'https://datatug.app', 'the page is on datatug.app now; datatug.io stays an allowed host');
   const addresses = {
     pro: { monthly: '/subscribe/?plan=pro&period=monthly', yearly: 'https://datatug.app/subscribe/?plan=pro' },
     team: { monthly: 'https://datatug.io/subscribe/#team', yearly: 'http://datatug.io/subscribe/' },
@@ -193,10 +194,10 @@ test('purchase addresses remain closed while approved support contacts are avail
 
 /** Every file that makes up the page's text and data, as [relative path, contents]. */
 const pricingSources = () => {
-  const dirs = [join(root, 'src', 'data'), join(root, 'src', 'lib')];
+  const dirs = [join(repo, 'packages', 'site-kit', 'src', 'pricing'), join(root, 'src', 'data')];
   const files = dirs.flatMap((d) => readdirSync(d).map((n) => join(d, n)).filter((f) => statSync(f).isFile()));
-  files.push(join(root, 'src', 'pages', 'pricing.astro'), join(root, 'src', 'components', 'PricingView.astro'));
-  return files.filter((f) => /pricing/i.test(basename(f))).map((f) => [f, readFileSync(f, 'utf8')]);
+  files.push(join(root, 'src', 'pages', 'en', 'pricing.astro'), join(root, 'src', 'components', 'pricing', 'PricingView.astro'));
+  return files.map((f) => [f, readFileSync(f, 'utf8')]);
 };
 
 test('the pricing data, arithmetic and page hold no key, secret or account id', () => {
@@ -206,7 +207,7 @@ test('the pricing data, arithmetic and page hold no key, secret or account id', 
 });
 
 test('the launch checklist carries the founder\'s money-message requirement and the approved VAT-inclusive gross-price decision', () => {
-  const src = readFileSync(join(root, 'src', 'data', 'pricing.mjs'), 'utf8').replace(/\n\s*\/\/\s*/g, ' ');
+  const src = readFileSync(join(repo, 'packages', 'site-kit', 'src', 'pricing', 'data.mjs'), 'utf8').replace(/\n\s*\/\/\s*/g, ' ');
   assert.match(src, /a SneatBot message for every subscription, cancellation, refund and failed payment and its recovery, and for any other meaningful money event \(a change of plan or period, a dispute, a yearly renewal\), each naming the customer's number for DataTug and whether they hold a launch grant/);
   assert.equal(PRICING.vatIncluded, true);
   assert.match(src, /Advertised gross prices match the approved VAT-inclusive Stripe prices/);
@@ -466,12 +467,12 @@ test('/pricing: responsive paintings accompany the hero and Who counts without r
     ['pricing-active-users-harbor', 'who-painting', 'lazy'],
   ]) {
     assert.match(html, new RegExp(`class="pricing-painting ${placement}"`));
-    assert.match(html, new RegExp(`${name}-480\\.avif 480w, /illustrations/${name}-960\\.avif 960w`));
-    assert.match(html, new RegExp(`${name}-480\\.webp 480w, /illustrations/${name}-960\\.webp 960w`));
-    assert.match(html, new RegExp(`${name}-480\\.webp" alt="[^"]+" width="480" height="320" loading="${load}"`));
-    assert.ok(existsSync(join(root, 'art', 'illustrations', `${name}.png`)), `${name} has its original painting`);
+    assert.match(html, new RegExp(`/static/illustrations/${name}-480\\.avif 480w, /static/illustrations/${name}-960\\.avif 960w`));
+    assert.match(html, new RegExp(`/static/illustrations/${name}-480\\.webp 480w, /static/illustrations/${name}-960\\.webp 960w`));
+    assert.match(html, new RegExp(`/static/illustrations/${name}-480\\.webp" alt="[^"]+" width="480" height="320" loading="${load}"`));
+    assert.ok(existsSync(join(repo, 'apps', 'io', 'art', 'illustrations', `${name}.png`)), `${name} has its original painting`);
     for (const width of [480, 960]) for (const format of ['avif', 'webp']) {
-      const asset = join(root, 'public', 'illustrations', `${name}-${width}.${format}`);
+      const asset = join(root, 'public', 'static', 'illustrations', `${name}-${width}.${format}`);
       assert.ok(existsSync(asset), `${name} ${width} ${format} exists`);
       assert.ok(statSync(asset).size < 150_000, `${name} ${width} ${format} stays small`);
     }
@@ -580,6 +581,10 @@ test('/pricing: Pro and Business have unique native billing groups; Free and Ent
   const description = decode(html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? '');
   assert.equal(description, pricingDescription());
   assert.ok(description.length > 60 && description.length < 200, `description is ${description.length} characters`);
-  assert.doesNotMatch(html, /<meta name="robots"/);
+  // not indexed while the site-wide switch is off, and canonical at the page's own address; with the switch on (a launch build) there is no robots tag at all
+  const indexable = !/<meta name="robots"/.test(readFileSync(join(root, 'dist', 'en', 'index.html'), 'utf8'));
+  if (indexable) assert.doesNotMatch(html, /<meta name="robots"/);
+  else assert.match(html, /<meta name="robots" content="noindex">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/datatug\.app\/en\/pricing\/">/);
   assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, 'one h1');
 });

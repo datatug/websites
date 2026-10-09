@@ -1,19 +1,23 @@
 ---
-// The body of /pricing: the plans, the launch offer, and clear capability limits. It takes the pricing
-// data as a prop so the page renders the real data (src/data/pricing.mjs) and a preview-only route renders fixtures with
+// The body of /en/pricing/ (datatug.app): the plans, the launch offer, and clear capability limits. It takes the pricing
+// data as a prop so the page renders the real data (the kit's pricing/data.mjs) and a preview-only route renders fixtures with
 // subscribe addresses set, the launch offer closed, the VAT flag on and the invitations flag on, the states the real data does not have before launch.
 // Feature: spec/features/website/pricing. The founder accepted this draft for independent review and landing (a merge publishes the site).
-import Section from './Section.astro';
-import { businessUsageCents, contactUrl, foundingCents, formatMoney, joinNames, listCents, monthsFree, paidPlans, subscribeUrl, supportUrl } from '../lib/pricing.mjs';
-import { deployedProCheckoutUrl } from '../lib/checkout-handoff.mjs';
-import { APP_HOME_HREF } from '../lib/demo';
-import { PRICING } from '../data/pricing.mjs';
+// Moved here from datatug.io (apps/io/src/components/PricingView.astro) with the page; the words, the states and the Subscribe behaviour are those of the original.
+import '../../styles/pricing.css';
+import Section from '../inner/Section.astro';
+import { businessUsageCents, contactUrl, foundingCents, formatMoney, joinNames, listCents, monthsFree, paidPlans, subscribeUrl, supportUrl } from '@datatug/site-kit/pricing/lib.mjs';
+import { deployedProCheckoutUrl } from '@datatug/site-kit/pricing/checkout-handoff.mjs';
+import { appHomeUrl } from '@datatug/site-kit/ecosystem';
+import { APP_URL } from '../../lib/demo';
+import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
 
 interface Props {
-  pricing: import('../data/pricing.mjs').Pricing;
+  pricing: import('@datatug/site-kit/pricing/data.mjs').Pricing;
 }
 const { pricing } = Astro.props;
-const proCheckoutEnabled = pricing === PRICING && deployedProCheckoutUrl(import.meta.env, 'monthly') !== null;
+// The Subscribe address is the app's: https://datatug.app/subscribe?plan=pro&period=… unless the build overrides the app's origin (PUBLIC_DATATUG_APP_URL, local development).
+const proCheckoutEnabled = pricing === PRICING && deployedProCheckoutUrl(import.meta.env, 'monthly', APP_URL) !== null;
 const { founding, invitations, plans, limits, aiNotes, businessUsage, spaceAddOns } = pricing;
 
 const periods = [
@@ -97,9 +101,9 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
       <p class="lede">Explore on your own or collaborate in public for free. Upgrade for shared team projects.</p>
     </div>
     <picture class="pricing-painting pricing-hero-painting">
-      <source type="image/avif" srcset="/illustrations/pricing-shared-knowledge-480.avif 480w, /illustrations/pricing-shared-knowledge-960.avif 960w" sizes="(min-width: 800px) 40vw, calc(100vw - 3rem)" />
-      <source type="image/webp" srcset="/illustrations/pricing-shared-knowledge-480.webp 480w, /illustrations/pricing-shared-knowledge-960.webp 960w" sizes="(min-width: 800px) 40vw, calc(100vw - 3rem)" />
-      <img src="/illustrations/pricing-shared-knowledge-480.webp" alt="Three people exploring connected ideas in an illustrated knowledge book." width="480" height="320" loading="eager" decoding="async" fetchpriority="high" />
+      <source type="image/avif" srcset="/static/illustrations/pricing-shared-knowledge-480.avif 480w, /static/illustrations/pricing-shared-knowledge-960.avif 960w" sizes="(min-width: 800px) 40vw, calc(100vw - 3rem)" />
+      <source type="image/webp" srcset="/static/illustrations/pricing-shared-knowledge-480.webp 480w, /static/illustrations/pricing-shared-knowledge-960.webp 960w" sizes="(min-width: 800px) 40vw, calc(100vw - 3rem)" />
+      <img src="/static/illustrations/pricing-shared-knowledge-480.webp" alt="Three people exploring connected ideas in an illustrated knowledge book." width="480" height="320" loading="eager" decoding="async" fetchpriority="high" />
     </picture>
   </div>
 </section>
@@ -172,7 +176,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
             </>}
           </div>
           <div class="plan-cta-slot">{plan.id === 'free' ? (
-            <div class="plan-cta"><a class="btn btn-primary" href={APP_HOME_HREF}>Try DataTug free</a></div>
+            <div class="plan-cta"><a class="btn btn-primary" href={appHomeUrl(APP_URL)}>Try DataTug free</a></div>
           ) : plan.id === 'enterprise' ? (
             <div class="plan-cta">
               {enterpriseContact ? (
@@ -191,7 +195,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
               // into a payable action.
               const url = plan.id === 'pro' && pricing.currency === '€'
                 ? (pricing === PRICING
-                  ? (proCheckoutEnabled ? deployedProCheckoutUrl(import.meta.env, period.id) : null)
+                  ? (proCheckoutEnabled ? deployedProCheckoutUrl(import.meta.env, period.id, APP_URL) : null)
                   : subscribeUrl(plan.id, period.id, pricing))
                 : null;
               return (
@@ -212,18 +216,22 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
 </Section>
 
 <script>
-  import { checkoutChoice } from '../lib/checkout-config.mjs';
-  import { proCheckoutUrl } from '../lib/checkout-handoff.mjs';
-  import { PRICING } from '../data/pricing.mjs';
+  import { PRICING_PATH } from '@datatug/site-kit/ecosystem';
+  import { checkoutChoice } from '@datatug/site-kit/pricing/checkout-config.mjs';
+  import { proCheckoutUrl } from '@datatug/site-kit/pricing/checkout-handoff.mjs';
+  import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
+  // The app's origin, as the server-side half of the page reads it (lib/demo.ts APP_URL: PUBLIC_DATATUG_APP_URL, else datatug.app). Written out here and not imported: lib/demo pulls in the kit's ask.ts, a module the
+  // home page's composer script shares, and a module shared by two scripts splits the composer's script out of the home page's HTML (the hand-off markup check would fail).
+  const appOrigin = (import.meta.env.PUBLIC_DATATUG_APP_URL ?? '').trim() || undefined;
   const checkoutChoiceForPage = checkoutChoice(location.search);
   const pageRoot = document.querySelector<HTMLElement>('.pricing-page');
-  if (checkoutChoiceForPage?.test && pageRoot && ['/pricing', '/pricing/'].includes(location.pathname) && PRICING.currency === '€') {
+  if (checkoutChoiceForPage?.test && pageRoot && [PRICING_PATH, PRICING_PATH.slice(0, -1)].includes(location.pathname) && PRICING.currency === '€') {
     pageRoot.querySelector<HTMLElement>('[data-checkout-mode-badge]')!.hidden = false;
     for (const cta of pageRoot.querySelectorAll<HTMLElement>('[data-subscribe][data-plan="pro"]')) {
-      const period = cta.dataset.period;
+      const period = cta.dataset.period!;
       const link = document.createElement('a');
       link.className = 'btn btn-primary';
-      link.href = proCheckoutUrl(period, true)!;
+      link.href = proCheckoutUrl(period, true, appOrigin)!;
       link.dataset.subscribe = 'available'; link.dataset.plan = 'pro'; link.dataset.period = period;
       link.textContent = `Subscribe ${period === 'yearly' ? 'yearly' : 'monthly'} to Pro`;
       cta.replaceWith(link);
@@ -239,7 +247,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
   }
   // Keep both desktop and mobile Pricing navigation in the selected TEST journey.
   if (checkoutChoiceForPage?.test) {
-    for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href="/pricing/"], a[href="/pricing"]')) link.href = '/pricing/?checkout=test';
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(`a[href="${PRICING_PATH}"], a[href="${PRICING_PATH.slice(0, -1)}"]`)) link.href = `${PRICING_PATH}?checkout=test`;
   }
   // Pro and Business have native radio groups, so their base prices switch locally without JavaScript.
   // Synchronize them when JavaScript is available: one selection governs the visible base prices and checkout link.
@@ -365,9 +373,9 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
       </dl>
     </div>
     <picture class="pricing-painting who-painting">
-      <source type="image/avif" srcset="/illustrations/pricing-active-users-harbor-480.avif 480w, /illustrations/pricing-active-users-harbor-960.avif 960w" sizes="(min-width: 960px) 35vw, calc(100vw - 3rem)" />
-      <source type="image/webp" srcset="/illustrations/pricing-active-users-harbor-480.webp 480w, /illustrations/pricing-active-users-harbor-960.webp 960w" sizes="(min-width: 960px) 35vw, calc(100vw - 3rem)" />
-      <img src="/illustrations/pricing-active-users-harbor-480.webp" alt="Painted tugboats crossing a harbor, with some working and others at the quay." width="480" height="320" loading="lazy" decoding="async" />
+      <source type="image/avif" srcset="/static/illustrations/pricing-active-users-harbor-480.avif 480w, /static/illustrations/pricing-active-users-harbor-960.avif 960w" sizes="(min-width: 960px) 35vw, calc(100vw - 3rem)" />
+      <source type="image/webp" srcset="/static/illustrations/pricing-active-users-harbor-480.webp 480w, /static/illustrations/pricing-active-users-harbor-960.webp 960w" sizes="(min-width: 960px) 35vw, calc(100vw - 3rem)" />
+      <img src="/static/illustrations/pricing-active-users-harbor-480.webp" alt="Painted tugboats crossing a harbor, with some working and others at the quay." width="480" height="320" loading="lazy" decoding="async" />
     </picture>
   </div>
   <div class="usage-examples">

@@ -1,14 +1,16 @@
 ---
-import { APP_HOME_URL } from '../ecosystem';
-/** Compact shared pricing invitation. Plan names come from the canonical DataTug.io pricing configuration. */
+import { APP_HOME_URL, PRICING_URL } from '../ecosystem';
+/** Compact shared pricing invitation. Plan names come from the kit's pricing configuration (pricing/data.mjs). The slot `pricing-mark` is a host's mark on the link to the pricing page, set in the same run of text as its words (the landing's Russian page: «(англ.)», because the page is English only); without it the link is what it was. */
 interface Props {
   pricing: { currency: string; plans: { id: string; name: string; monthly: number | null }[] };
   locale?: string;
   installHref?: string;
   /** "Open DataTug": the app's start page. A site whose build overrides the app's origin passes the start page on that origin (`appHomeUrl`). */
   appHref?: string;
-  /** "See plans and pricing". The default is the page on datatug.io. */
+  /** "See plans and pricing". The default is the page on datatug.app (PRICING_URL). */
   pricingHref?: string;
+  /** The language of the page `pricingHref` opens, when it is not the page's own (the landing's Russian page links to the English-only pricing page: `en`). Omitted: no attribute. */
+  pricingHreflang?: string;
   /** The accessible name of the two links under the copy; a site in another language passes its own (the default is English). */
   actionsLabel?: string;
   /** Words of the host's own, over the kit's (datatug.ai's) for this locale: any of `kicker`, `title`, `body`, `action`, `trial`, `local`, `enterprise`, `month`, `business`, `usage`. Omitted: the kit's words, unchanged. */
@@ -18,18 +20,20 @@ interface Props {
   /** How the Business plan's price is written, with `{price}`, `{base}`, `{month}` and `{usage}` standing for the amount (in `priceFormat`) and the words of `copy`. Default `{price} {base} {month} {usage}`: "€99 base / month + usage", as before. A language that does not say it in that order passes its own (Russian: `{price}{month} {usage}`). */
   businessFormat?: string;
 }
-const { pricing, locale = 'en', installHref = 'https://datatug.io/install/', appHref = APP_HOME_URL, pricingHref = 'https://datatug.io/pricing/', actionsLabel = 'Pricing actions', copy: copyOverride, priceFormat = '{currency}{amount}', businessFormat = '{price} {base} {month} {usage}' } = Astro.props;
+const { pricing, locale = 'en', installHref = 'https://datatug.io/install/', appHref = APP_HOME_URL, pricingHref = PRICING_URL, pricingHreflang, actionsLabel = 'Pricing actions', copy: copyOverride, priceFormat = '{currency}{amount}', businessFormat = '{price} {base} {month} {usage}' } = Astro.props;
 const price = (amount: number) => priceFormat.replace('{currency}', pricing.currency).replace('{amount}', String(amount));
 const defaults = locale === 'ru'
   ? { kicker: 'Начните бесплатно', title: 'Исследуйте бесплатно. Облачные планы — по мере необходимости.', body: 'Начните бесплатно с локального CLI. Сравните облачные планы для индивидуальной работы и команд. Подключите своего AI-провайдера или выберите управляемый AI, если он доступен.', action: 'Тарифы и цены', trial: 'Открыть DataTug', local: 'Установить CLI', enterprise: 'По запросу', month: '/ мес.', business: 'база' , usage: '+ использование' }
   : { kicker: 'Start with the right fit', title: 'Explore for free. See cloud plans as your needs grow.', body: 'Start free with the local CLI. Compare cloud plans for individuals and teams. Bring your own AI provider or choose managed AI where available.', action: 'See plans and pricing', trial: 'Open DataTug', local: 'Install the CLI', enterprise: 'Custom', month: '/ month', business: 'base', usage: '+ usage' };
 const copy = { ...defaults, ...copyOverride };
+// the host's mark on the link (slot `pricing-mark`), when it passes one that is not empty: a host that passes none, or one that renders nothing in a language, gets the link it always had
+const mark = Astro.slots.has('pricing-mark') ? (await Astro.slots.render('pricing-mark')).replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, '') : ''; // (not String.trim: the mark begins with a no-break space, which trim() would take)
 const businessPrice = (amount: number) => businessFormat.replace('{price}', () => price(amount)).replace('{base}', () => copy.business).replace('{month}', () => copy.month).replace('{usage}', () => copy.usage);
 ---
 <section class="dt-price-summary" aria-labelledby="dt-price-summary-title">
   <div class="dt-price-summary__inner">
     <div class="dt-price-summary__copy"><p>{copy.kicker}</p><h2 id="dt-price-summary-title">{copy.title}</h2><div>{pricing.plans.map((plan) => <span><b>{plan.name}</b> {plan.monthly === null ? copy.enterprise : plan.id === 'business' ? businessPrice(plan.monthly) : `${price(plan.monthly)}${copy.month}`}</span>)}</div><small>{copy.body}</small><nav aria-label={actionsLabel}><a href={appHref}>{copy.trial} ↗</a><a href={installHref}>{copy.local} →</a></nav></div>
-    <a class="dt-price-summary__cta" href={pricingHref}>{copy.action}<span aria-hidden="true">↗</span></a>
+    <a class="dt-price-summary__cta" href={pricingHref} hreflang={pricingHreflang}>{mark ? <span class="dt-price-summary__cta-label">{copy.action}<Fragment set:html={mark} /></span> : copy.action}<span aria-hidden="true">↗</span></a>
   </div>
 </section>
 <style is:global>

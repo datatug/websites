@@ -1,16 +1,16 @@
 ---
 // The constant, not the build's app origin: the checkout's destination is fixed on production (lib/checkout-handoff.mjs), so its fallback link is too.
-import { APP_HOME_URL } from '@datatug/site-kit/ecosystem';
+import { APP_HOME_URL, PRICING_URL } from '@datatug/site-kit/ecosystem';
 const { returning = false } = Astro.props;
 ---
 <section data-checkout-handoff data-returning={returning ? 'true' : 'false'}>
   <h1>Continue in DataTug</h1>
   <p role="status" data-handoff-status>Opening checkout in your DataTug account…</p>
   <p><a data-handoff-link href={APP_HOME_URL} rel="noreferrer">Continue to DataTug</a></p>
-  <p><a href="/pricing/">Back to pricing</a></p>
+  <p><a href={PRICING_URL}>Back to pricing</a></p>
 </section>
 <script>
-  import { checkoutHandoff } from '../lib/checkout-handoff.mjs';
+  import { checkoutHandoff } from '@datatug/site-kit/pricing/checkout-handoff.mjs';
   const root = document.querySelector<HTMLElement>('[data-checkout-handoff]');
   if (root) {
     const destination = checkoutHandoff(location.search, root.dataset.returning === 'true');

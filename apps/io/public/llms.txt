@@ -16,7 +16,7 @@ The direct installers do not require Go. They select a published release asset a
 
 - Ways to use DataTug: https://datatug.io/ways-to-use/
 - Knowledge graph: https://datatug.io/knowledge-graph/
-- Pricing: https://datatug.io/pricing/
+- Pricing: https://datatug.app/en/pricing/
 - AI and DataTug: https://datatug.ai/
 
 ## Discovery

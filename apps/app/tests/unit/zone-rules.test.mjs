@@ -236,7 +236,7 @@ const writesOf = (cf) => cf.state.writes.map((w) => `${w.method} ${w.path.replac
 test('the declared rules: names, the locale list from locales.mjs, the pages constant, one status constant', () => {
   const rules = declaredRules();
   assert.deepEqual(rules.map((r) => r.key), ['root:rewrite', 'root-fallback:redirect', 'locale-slash:redirect', ...PAGES.map((p) => `pages:${p}`), 'www:redirect']);
-  assert.deepEqual(PAGES, ['terms', 'privacy', 'compare'], '/pricing is added by a later task');
+  assert.deepEqual(PAGES, ['terms', 'privacy', 'compare', 'pricing'], '/pricing joined with the move of the pricing page');
   const locale = rules.find((r) => r.key === 'locale-slash:redirect');
   for (const l of LOCALES) assert.ok(locale.expression.includes(`"/${l}"`));
   for (const r of rules.filter((x) => x.kind === 'redirect')) {
@@ -281,11 +281,11 @@ test('apply on an empty zone creates both entry-point rulesets, the rules and th
   const r = await run(cf, ['apply', ...ALL]);
   assert.equal(r.code, 0, r.all);
   assert.deepEqual(writesOf(cf).filter((w) => w === 'POST /rulesets'), ['POST /rulesets', 'POST /rulesets'], 'each phase\'s entry-point ruleset is created once, with the first group\'s rules in it');
-  assert.equal(writesOf(cf).filter((w) => /^POST \/rulesets\/.+\/rules$/.test(w)).length, 4, 'the other rules are added to it one by one');
+  assert.equal(writesOf(cf).filter((w) => /^POST \/rulesets\/.+\/rules$/.test(w)).length, 5, 'the other rules are added to it one by one');
   assert.deepEqual(cf.ours(T).map((x) => x.description.split(' ')[1]), ['root:rewrite']);
-  assert.deepEqual(cf.ours(R).map((x) => x.description.split(' ')[1]), ['locale-slash:redirect', 'pages:terms', 'pages:privacy', 'pages:compare', 'www:redirect']);
+  assert.deepEqual(cf.ours(R).map((x) => x.description.split(' ')[1]), ['locale-slash:redirect', 'pages:terms', 'pages:privacy', 'pages:compare', 'pages:pricing', 'www:redirect']);
   assert.deepEqual(cf.state.dns.map(({ type, name, content, proxied, ttl }) => ({ type, name, content, proxied, ttl })), [{ type: 'A', name: WWW_HOST, content: '192.0.2.0', proxied: true, ttl: 1 }]);
-  assert.match(r.out, /done: 7 created, 0 updated, 0 removed/);
+  assert.match(r.out, /done: 8 created, 0 updated, 0 removed/);
   assert.ok(!cf.state.writes.some((w) => w.method === 'PUT'), 'no whole-ruleset replacement');
 });
 
@@ -329,7 +329,7 @@ test('apply next to rules of others: they survive untouched and in place, ours g
   const snapshot = structuredClone([...cf.ruleset(R).rules, ...cf.ruleset(T).rules]);
   const r = await run(cf, ['apply', ...ALL]);
   assert.equal(r.code, 0, r.all);
-  assert.deepEqual(writesOf(cf).filter((w) => w.includes('rulesets')).map((w) => w.split(' ')[0]), Array(6).fill('POST'), 'each rule is added; no ruleset is created or replaced');
+  assert.deepEqual(writesOf(cf).filter((w) => w.includes('rulesets')).map((w) => w.split(' ')[0]), Array(7).fill('POST'), 'each rule is added; no ruleset is created or replaced');
   assert.deepEqual(cf.ruleset(R).rules.slice(0, 2).map((x) => x.description), ["someone else's rule 1", "someone else's rule 2"]);
   assert.deepEqual(cf.ruleset(T).rules[0].description, "someone else's rewrite 3");
   // a rule that only RESEMBLES ours (no prefix) is not ours
@@ -350,11 +350,11 @@ test('apply with a rule of ours that is no longer declared (a name dropped from 
   const cf = fakeCloudflare({ foreign: { [R]: [foreignRule(1)] } });
   await run(cf, ['apply', 'pages']);
   const stale = cf.ruleset(R).rules.find((x) => x.description.includes('pages:terms'));
-  stale.description = stale.description.replace('pages:terms', 'pages:pricing');
+  stale.description = stale.description.replace('pages:terms', 'pages:careers');
   cf.state.writes.length = 0;
   const r = await run(cf, ['apply', 'pages']);
   assert.equal(r.code, 0, r.all);
-  assert.ok(!cf.ruleset(R).rules.some((x) => x.description.includes('pages:pricing')));
+  assert.ok(!cf.ruleset(R).rules.some((x) => x.description.includes('pages:careers')));
   assert.ok(cf.ruleset(R).rules.some((x) => x.description.includes('pages:terms')), 'and the declared one is back');
   assert.ok(cf.ruleset(R).rules.some((x) => x.description === "someone else's rule 1"));
 });

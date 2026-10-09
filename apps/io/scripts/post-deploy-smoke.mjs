@@ -9,12 +9,11 @@
  * came back: the home page and the docs are HTML, the installer script is the
  * script in this repository (byte for byte: the one-line installer people pipe
  * into a shell must never be served stale or replaced by an HTML page), and a
- * missing path is a real 404. Pricing checkout controls must match this build,
- * including the deployment's Pro activation state.
+ * missing path is a real 404. The pricing page's old address must redirect (302, query string
+ * kept) to datatug.app/en/pricing/, and the two checkout hand-off pages must still be pages.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { parse } from 'parse5';
 
 const installer = (name) => readFileSync(fileURLToPath(new URL(`../public/install/${name}`, import.meta.url)), 'utf8');
 
@@ -30,40 +29,27 @@ export const CHECKS = [
   { path: '/no-such-page-smoke-check/', expect: 'a 404', test: (r) => (r.status === 404 ? '' : `status ${r.status} (a missing page must be a 404)`) },
 ];
 
-/** Extract only static checkout controls; ignore scripts, comments and unrelated links. */
-export function pricingCheckoutState(html) {
-  const controls = [];
-  function visit(node) {
-    const attrs = Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]));
-    if (['a', 'button'].includes(node.tagName) && attrs['data-subscribe'] && attrs['data-plan']) {
-      controls.push({ plan: attrs['data-plan'], period: attrs['data-period'] ?? '', tag: node.tagName, availability: attrs['data-subscribe'], href: attrs.href ?? '', disabled: Object.hasOwn(attrs, 'disabled') });
-    }
-    for (const child of node.childNodes ?? []) visit(child);
-  }
-  visit(parse(html));
-  return controls.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
-}
+/** The pricing page moved to datatug.app (/en/pricing/): its old address is a temporary redirect that keeps the query string (so ?checkout=test survives). */
+const PRICING_NOW = 'https://datatug.app/en/pricing/';
+const redirectsTo = (location) => (r) => (r.status === 302 && r.location === location ? '' : `status ${r.status}, location ${r.location ?? '(none)'}`);
+export const PRICING_CHECKS = [
+  { path: '/pricing/', expect: `a 302 to ${PRICING_NOW}`, redirect: 'manual', test: redirectsTo(PRICING_NOW) },
+  { path: '/pricing', expect: `a 302 to ${PRICING_NOW}`, redirect: 'manual', test: redirectsTo(PRICING_NOW) },
+  { path: '/pricing/?checkout=test', expect: `a 302 to ${PRICING_NOW}?checkout=test, query string kept`, redirect: 'manual', test: redirectsTo(`${PRICING_NOW}?checkout=test`) },
+  { path: '/pricing/?period=yearly&checkout=test', expect: `a 302 to ${PRICING_NOW}?period=yearly&checkout=test`, redirect: 'manual', test: redirectsTo(`${PRICING_NOW}?period=yearly&checkout=test`) },
+  // the two hand-off pages stay pages of this site (a forward to datatug.app with a closed allowlist of parameters), not redirects
+  { path: '/subscribe/', expect: 'the hand-off page (HTML, not a redirect)', test: (r) => (r.status === 200 && /text\/html/.test(r.type) && r.body.includes('data-checkout-handoff') ? '' : `status ${r.status}, type ${r.type}`) },
+  { path: '/pricing/return/', expect: 'the hand-off page (HTML, not a redirect)', test: (r) => (r.status === 200 && /text\/html/.test(r.type) && r.body.includes('data-checkout-handoff') ? '' : `status ${r.status}, type ${r.type}`) },
+];
 
 /** Run every check against a base URL; returns the failures (an empty list is a pass). */
-export async function smoke(base, fetchImpl = fetch, builtPricingHtml) {
+export async function smoke(base, fetchImpl = fetch) {
   const failures = [];
-  let expected;
-  try {
-    expected = pricingCheckoutState(builtPricingHtml ?? readFileSync(new URL('../dist/pricing/index.html', import.meta.url), 'utf8'));
-    if (expected.length !== 4 || ['pro', 'business'].some((plan) => ['monthly', 'yearly'].some((period) => expected.filter((c) => c.plan === plan && c.period === period).length !== 1))) throw new Error('expected exactly one Pro and Business control for each billing period');
-  } catch (e) {
-    failures.push(`/pricing/: invalid or missing local build: ${e.message}`);
-  }
-  const pricingCheck = {
-    path: '/pricing/',
-    expect: 'checkout controls matching the local build',
-    test: (r) => r.status !== 200 || !/text\/html/.test(r.type) ? `status ${r.status}, type ${r.type}` : JSON.stringify(pricingCheckoutState(r.body)) !== JSON.stringify(expected) ? 'checkout controls differ from the deployed build' : '',
-  };
-  for (const c of [...CHECKS, ...(expected ? [pricingCheck] : [])]) {
+  for (const c of [...CHECKS, ...PRICING_CHECKS]) {
     const url = new URL(c.path, base);
     try {
       const res = await fetchImpl(url, { redirect: 'manual', headers: { 'user-agent': 'datatug-io-deploy-smoke' } });
-      const r = { status: res.status, type: res.headers.get('content-type') ?? '', body: await res.text() };
+      const r = { status: res.status, type: res.headers.get('content-type') ?? '', location: res.headers.get('location') ?? undefined, body: await res.text() };
       const err = c.test(r);
       if (err) failures.push(`${c.path}: expected ${c.expect}; got ${err}`);
       else console.log(`ok   ${c.path}`);

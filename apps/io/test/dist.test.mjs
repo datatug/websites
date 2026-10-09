@@ -315,3 +315,24 @@ test('the header\'s menu has "Sign in" and "Get started" as two links, to the si
   }
   assert.ok(checked > 0, 'no page with the site header was found: this test checked nothing');
 });
+
+test('the pricing page moved to datatug.app: it is not built here, every link to it opens https://datatug.app/en/pricing/ directly, and the two hand-off pages stay', opts, () => {
+  const NEW = 'https://datatug.app/en/pricing/';
+  assert.equal(existsSync(join(dist, 'pricing', 'index.html')), false, 'no page at /pricing/');
+  assert.equal(existsSync(join(dist, 'directions', 'pricing')), false);
+  assert.ok(existsSync(join(dist, 'pricing', 'return', 'index.html')) && existsSync(join(dist, 'subscribe', 'index.html')), 'the hand-off pages stay');
+  const links = [];
+  for (const page of pages()) {
+    for (const m of html(page).matchAll(/<a\b[^>]*\shref="([^"]*)"/g)) if (/\/pricing(?:\/|$|\?)/.test(m[1]) && !/^\/pricing\/return/.test(m[1])) links.push([page, m[1]]);
+  }
+  assert.ok(links.length >= 5, `the header, the mobile menu, the footer, the home page's summary and the terms page: ${links.length} links found`);
+  for (const [page, href] of links) assert.equal(href, NEW, `${page}: ${href}`);
+  assert.match(html('subscribe', 'index.html'), new RegExp(`<a href="${NEW}"[^>]*>Back to pricing</a>`));
+  assert.match(html('pricing', 'return', 'index.html'), new RegExp(`<a href="${NEW}"[^>]*>Back to pricing</a>`));
+  // and the redirect rules are written next to the pages
+  assert.match(readFileSync(join(dist, '_redirects'), 'utf8'), /^\/pricing\/? https:\/\/datatug\.app\/en\/pricing\/ 302$/m);
+  // the sitemap and llms.txt do not list the old address
+  assert.doesNotMatch(readFileSync(join(dist, 'sitemap-0.xml'), 'utf8'), /\/pricing\//);
+  assert.doesNotMatch(readFileSync(join(root, 'public', 'sitemap.xml'), 'utf8'), /pricing/);
+  assert.match(readFileSync(join(root, 'public', 'llms.txt'), 'utf8'), /- Pricing: https:\/\/datatug\.app\/en\/pricing\/\n/);
+});

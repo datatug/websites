@@ -209,10 +209,13 @@ jobs:
           - { name: "live demo, project chat", mode: live, live: "true", project: "true", indexable: "false", index: noindex, handoff: project }
           # the configuration the cutover builds: indexable (no noindex anywhere)
           - { name: "indexable", mode: fallback, live: "false", project: "", indexable: "true", index: indexable, handoff: demo }
+          # the pricing page with live Pro checkout armed (PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED=1, the value deploy-app.yml builds when the repository variable DATATUG_PRO_CHECKOUT_ENABLED is 1): Pro's Subscribe is a link
+          - { name: "pro checkout armed", mode: fallback, live: "false", project: "", indexable: "false", index: noindex, handoff: demo, armed: "1" }
     env:
       PUBLIC_DEMO_LIVE: ${{ matrix.live }}
       PUBLIC_DEMO_PROJECT_LIVE: ${{ matrix.project }}
       PUBLIC_SITE_INDEXABLE: ${{ matrix.indexable }}
+      PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED: ${{ matrix.armed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -223,7 +226,7 @@ jobs:
       - run: pnpm --filter datatug-app-landing exec playwright install --with-deps chromium
       # Build this configuration, prove it IS this configuration (read from the output), and run the unit tests that inspect the
       # build: they read the mode from the output, never from the environment.
-      # datatug.io's build too: the tests compare the five inner pages (words, links, colours of every link and button) with datatug.io's own
+      # datatug.io's build too: the tests compare the five inner pages datatug.io still has (words, links, colours of every link and button) with datatug.io's own
       - run: pnpm --filter datatug-io build
       - run: pnpm --filter datatug-app-landing build
       - run: pnpm --filter datatug-app-landing expect-build ${{ matrix.mode }} ${{ matrix.index }} ${{ matrix.handoff }}
@@ -239,11 +242,11 @@ jobs:
           path: apps/app/test-results
           retention-days: 7
 
-  # /pricing in the states the real data does not have before launch (subscribe addresses set; the Founding offer closed; the VAT flag on),
+  # /en/pricing/ (datatug.app) in the states the real data does not have before launch (subscribe addresses set; the Founding offer closed; the VAT flag on; invitations on),
   # rendered by the preview-only route /directions/pricing/<state>/ that only a PREVIEW_ROUTES=1 build has. Unit and browser
-  # tests of those pages; the production build's own tests are in the e2e-io job.
-  e2e-io-pricing-states:
-    name: e2e datatug.io (pricing states)
+  # tests of those pages; the production build's own tests are in the e2e-app job. (The page and its tests were datatug.io's until 2026-10-09.)
+  e2e-app-pricing-states:
+    name: e2e datatug.app landing (pricing states)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -255,15 +258,15 @@ jobs:
         with: { node-version: "24" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter datatug-io exec playwright install --with-deps chromium
-      # Playwright builds datatug.io with the preview routes, serves it with wrangler dev and runs the pricing-states tests
+      - run: pnpm --filter datatug-app-landing exec playwright install --with-deps chromium
+      # Playwright builds the landing with the preview routes, serves it with wrangler dev and runs the pricing-states tests
       - name: Playwright
-        run: pnpm --filter datatug-io exec playwright test pricing-states
+        run: pnpm --filter datatug-app-landing exec playwright test pricing-states
       # the unit tests of the same pages, read from the build the Playwright step just made
-      - run: pnpm --filter datatug-io exec node --test test/pricing-states.test.mjs
+      - run: pnpm --filter datatug-app-landing exec node --test tests/unit/pricing-states.test.mjs
       - if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: playwright-io-pricing-states
-          path: apps/io/test-results
+          name: playwright-app-pricing-states
+          path: apps/app/test-results
           retention-days: 7

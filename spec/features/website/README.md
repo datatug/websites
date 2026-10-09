@@ -25,7 +25,7 @@ Marketing and documentation website at datatug.io. Parent of one subfeature per 
 | [integrations](integrations/README.md) | /integrations page. MCP server, JSON-RPC/HTTP API, function-calling, AI-coding-agent skills plugins. |
 | [compare](compare/README.md) | /compare page. Differentiation vs traditional BI, SQL assistants, ETL platforms, AI chat DB tools. |
 | [docs](docs/README.md) | /docs section powered by Astro Starlight. Install, quickstart, CLI reference, MCP setup, API reference, examples. |
-| [pricing](pricing/README.md) | /pricing page. The plans, the Founding Customer offer, what works today and what is coming, and a way to subscribe. |
+| [pricing](pricing/README.md) | /en/pricing/ page on datatug.app (moved from datatug.io's /pricing, 2026-10-09). The plans, the Founding Customer offer, what works today and what is coming, and a way to subscribe. |
 | [blog](blog/README.md) | /blog section. One launch post in v1; route reserved for future content cadence. |
 | [privacy](privacy/README.md) | /privacy policy. Required for App Store and Play Store listings. |
 | [terms](terms/README.md) | /terms of service. Required for store listings and any future paid tier. |

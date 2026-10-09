@@ -10,9 +10,10 @@
  * own Worker answers every other path, with a page and status 200 for any address it does not know. So the checks come in
  * two halves, and both must hold:
  *
- *   the landing   /en/ is the English home page (HTML, the headline, `noindex`), /ru/ the Russian one, each of the five English-only inner pages
- *                 (/en/ways-to-use/, /en/knowledge-graph/, /en/compare/, /en/terms/, /en/privacy/) is the landing's own page (HTML, its title, its own
- *                 canonical address, one h1, `noindex`) and not the app's, /en and /ru redirect to /en/ and
+ *   the landing   /en/ is the English home page (HTML, the headline, `noindex`), /ru/ the Russian one, each of the six English-only inner pages
+ *                 (/en/ways-to-use/, /en/knowledge-graph/, /en/pricing/, /en/compare/, /en/terms/, /en/privacy/) is the landing's own page (HTML, its title, its own
+ *                 canonical address, one h1, `noindex`) and not the app's, the pricing page's checkout controls (every Subscribe and Early access button: its tag, plan,
+ *                 period, availability, address, disabled or not) are those of THIS build, so the deploy's activation state (PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED) is what was built, /en and /ru redirect to /en/ and
  *                 /ru/, a file of this build under /static/ is served with a type that is not HTML, robots.txt is text, both favicons
  *                 are images, and a missing page under /en/, under /ru/ (in Russian) and a missing file under /static/ are real 404s;
  *   the app       is still the app: /my, /home and /login are the app's page (its root element, <sneat-datatug-root>, which no page of the
@@ -50,7 +51,7 @@
  *
  * No dependencies: Node's fetch only.
  */
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PAGES, WWW_HOST } from './zone-config.mjs';
 import { LOCALES } from '../locales.mjs';
@@ -63,6 +64,7 @@ const CYRILLIC = /[А-Яа-яЁё]{4,}/;
 export const INNER_PAGES = {
   'ways-to-use': 'Ways to use DataTug — DataTug',
   'knowledge-graph': 'Knowledge graph — DataTug',
+  pricing: 'Pricing — DataTug',
   compare: 'Compare — DataTug',
   terms: 'Terms — DataTug',
   privacy: 'Privacy — DataTug',
@@ -88,6 +90,31 @@ export function staticFileOfBuild(dist = fileURLToPath(new URL('../dist/', impor
   const css = existsSync(dir) ? readdirSync(dir).find((f) => f.endsWith('.css')) : undefined;
   return css ? `/static/_astro/${css}` : undefined;
 }
+
+/**
+ * The checkout controls of a pricing page: for each element that carries `data-subscribe` and `data-plan` (the Subscribe and Early access buttons, and Pro's links when the
+ * deployment arms them), its tag, plan, period, availability, address and whether it is disabled, sorted. Scripts, comments and every other link are ignored. (The same
+ * extraction datatug.io's smoke test made of its own page before the page moved; no parser: this script has no dependencies.)
+ */
+export function pricingCheckoutState(html) {
+  const controls = [];
+  for (const [, tag, attrText] of html.replace(/<!--[\s\S]*?-->|<script[\s\S]*?<\/script>/g, ' ').matchAll(/<(a|button)\b([^>]*)>/g)) {
+    const attrs = Object.fromEntries([...attrText.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map((m) => [m[1], m[2] ?? '']));
+    if (attrs['data-subscribe'] && attrs['data-plan']) {
+      controls.push({ plan: attrs['data-plan'], period: attrs['data-period'] ?? '', tag, availability: attrs['data-subscribe'], href: (attrs.href ?? '').replaceAll('&amp;', '&'), disabled: Object.hasOwn(attrs, 'disabled') });
+    }
+  }
+  return controls.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+}
+
+/** The controls of THIS build's pricing page (dist/en/pricing/index.html), or undefined without a build. */
+export function pricingControlsOfBuild(dist = fileURLToPath(new URL('../dist/', import.meta.url))) {
+  const file = `${dist}en/pricing/index.html`;
+  return existsSync(file) ? pricingCheckoutState(readFileSync(file, 'utf8')) : undefined;
+}
+
+/** A built pricing page has exactly one Pro and one Business control for each billing period (what the page is built with); anything else is no page to compare with. */
+const wellFormedControls = (c) => Array.isArray(c) && c.length === 4 && ['pro', 'business'].every((plan) => ['monthly', 'yearly'].every((period) => c.filter((x) => x.plan === plan && x.period === period).length === 1));
 
 /** What every failure of an app-side check adds: the app is another repository's. */
 const APP_SIDE = ' (the app is datatug/datatug-apps: its page or its sign-in helper changed, or it is down; this site did not cause that)';
@@ -116,7 +143,7 @@ function requestSignal(ms, deadlineSignal) {
  * `staticFile` is the path of a file of this build under /static/. `deadlineSignal` aborts every request in flight when the run's overall deadline
  * passes; checks not reached by then are reported as failures ("not checked before the deadline").
  */
-export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding = false, rootFallback = false, localeSlash = false, pagesRedirects = false, www = false, wwwBase = `https://${WWW_HOST}`, indexable = false, staticFile = staticFileOfBuild(), timeoutMs = 15_000, deadlineSignal, log = console.log } = {}, fetchImpl = fetch) {
+export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding = false, rootFallback = false, localeSlash = false, pagesRedirects = false, www = false, wwwBase = `https://${WWW_HOST}`, indexable = false, staticFile = staticFileOfBuild(), pricingControls = pricingControlsOfBuild(), timeoutMs = 15_000, deadlineSignal, log = console.log } = {}, fetchImpl = fetch) {
   if (rootIsLanding && rootFallback) throw new Error('--root-is-landing and --root-fallback are alternatives (the rewrite, or the redirect that is the first fallback): pass one');
   const failures = [];
   /** Every check is declared first and run in order, so that a deadline can name the ones it never reached. */
@@ -157,6 +184,10 @@ export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding
       return robotsError(r);
     });
   }
+  // the pricing page's checkout controls are the ones this build made: the activation state of Pro (the deployment variable) cannot differ between the build and the edge
+  if (wellFormedControls(pricingControls)) {
+    check('/en/pricing/', 'the checkout controls of the local build (Subscribe addresses, Early access, disabled or not)', (r) => landingPageError(r) || (JSON.stringify(pricingCheckoutState(r.body)) === JSON.stringify(pricingControls) ? '' : 'checkout controls differ from the deployed build'));
+  } else failures.push('/en/pricing/: no valid local build to compare the checkout controls with (is dist/ built, with exactly one Pro and one Business control for each billing period?)');
   check('/en', 'a redirect to /en/', redirectsTo('/en/'));
   check('/ru', 'a redirect to /ru/', redirectsTo('/ru/'));
   if (staticFile) check(staticFile, 'a file of this build, not HTML', (r) => (r.status === 200 && !isHtml(r.type) && r.type !== '' ? '' : got(r)));

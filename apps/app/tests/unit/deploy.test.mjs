@@ -108,3 +108,46 @@ test('build.yml checks, builds and tests the landing, records its hand-off marku
   assert.match(build, /e2e-app:\n\s+name: e2e datatug\.app landing/);
   for (const name of ['fallback', 'live demo', 'live demo, project chat', 'indexable']) assert.ok(build.includes(`name: "${name}"`), name);
 });
+
+// ---- the pricing page's build variable: moved with the page from datatug.io's deploy to this one ----
+
+/**
+ * What datatug.io's deploy passed its build before the page moved (origin/main 7a07eb58, .github/workflows/deploy-io.yml): ONE build variable,
+ *   PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED = ${{ vars.DATATUG_PRO_CHECKOUT_ENABLED == '1' && '1' || '0' }}
+ * in the verify job's env and in the deploy job's build-command, and the Cloudflare account id and API token. The live Pro Subscribe button opens only for the exact value '1'; the
+ * expression writes '1' only when the repository variable is exactly '1'. This test is the proof that this deploy passes the page the same variable, from the same repository variable,
+ * in the same words; the lead checks that the repository variable exists and what it holds (nothing in this repository can read it).
+ */
+const ARM_EXPRESSION = "${{ vars.DATATUG_PRO_CHECKOUT_ENABLED == '1' && '1' || '0' }}";
+const io = read('../../../../.github/workflows/deploy-io.yml');
+const uncommented = (text) => text.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
+const referenced = (text) => [...new Set([...uncommented(text).matchAll(/\b(vars|secrets)\.([A-Z][A-Z0-9_]*)/g)].map((m) => `${m[1]}.${m[2]}`))].sort();
+
+test('deploy-app.yml passes the pricing page the build variable datatug.io\'s deploy passed it: same name, same repository variable, same expression, in the verify job and in the deployed build', () => {
+  const text = uncommented(workflow);
+  assert.ok(text.includes(`PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED: ${ARM_EXPRESSION}\n`), 'the verify job\'s env');
+  const buildCommand = text.split('\n').find((l) => /^\s*build-command:/.test(l));
+  assert.ok(buildCommand.includes(`PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED=${ARM_EXPRESSION}`), 'the deployed build');
+  assert.equal(buildCommand.match(/PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED=/g).length, 1);
+  // and the build flags that were there stay as they were
+  assert.match(buildCommand, /PUBLIC_DEMO_LIVE=false PUBLIC_DEMO_PROJECT_LIVE=false PUBLIC_SITE_INDEXABLE=false /);
+  assert.match(buildCommand, / pnpm build$/);
+});
+
+test('the repository variables and secrets the two deploys name are the same set: the account id, the API token and the one pricing variable (nothing else is read)', () => {
+  const expected = ['secrets.CLOUDFLARE_API_TOKEN', 'vars.CLOUDFLARE_ACCOUNT_ID', 'vars.DATATUG_PRO_CHECKOUT_ENABLED'];
+  assert.deepEqual(referenced(workflow), expected, 'deploy-app.yml');
+  // datatug.io\'s deploy named the same three before the move; its build has nothing that reads the pricing variable now, so it names two
+  assert.deepEqual(referenced(io), ['secrets.CLOUDFLARE_API_TOKEN', 'vars.CLOUDFLARE_ACCOUNT_ID'], 'deploy-io.yml');
+  assert.ok(!uncommented(io).includes('PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED'), 'datatug.io\'s build no longer receives the pricing variable');
+});
+
+test('nothing but the pricing page reads the pricing variable, and it reads exactly PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED === \'1\' (the build variables the page can see are the one this deploy passes)', () => {
+  const read2 = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
+  const kit = read2('../../../../packages/site-kit/src/pricing/checkout-handoff.mjs');
+  assert.match(kit, /env\?\.PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED !== '1'/);
+  // the other PUBLIC_DATATUG_* names in the checkout configuration (API origin, Firebase) belong to a function nothing calls (checkoutConfig); no site build passes them
+  for (const name of ['PUBLIC_DATATUG_API_ORIGIN', 'PUBLIC_DATATUG_PLAN_API_ORIGIN', 'PUBLIC_DATATUG_FIREBASE_API_KEY', 'PUBLIC_DATATUG_CHECKOUT_MODE']) {
+    assert.ok(!uncommented(workflow).includes(name) && !uncommented(io).includes(name), name);
+  }
+});

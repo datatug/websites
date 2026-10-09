@@ -7,7 +7,7 @@
 interface Props {
   /** The privacy page. */
   privacyHref: string;
-  /** The pricing page (it stays on datatug.io for now). */
+  /** The pricing page (datatug.app/en/pricing/: `PRICING_URL` in the kit, or the landing\'s own path). */
   pricingHref: string;
 }
 const { privacyHref, pricingHref } = Astro.props;

@@ -147,7 +147,7 @@ for (const { locale, home, skills, label, doors } of HEADER) {
       await expect(nav.locator('a[data-door="ai"]')).toHaveAttribute('href', home);
       await expect(nav.locator('a[data-door="io"]')).toHaveAttribute('href', 'https://datatug.io');
       await expect(nav.locator('a[data-door="docs"]')).toHaveAttribute('href', 'https://datatug.io/docs/');
-      await expect(nav.locator('a[data-door="pricing"]')).toHaveAttribute('href', 'https://datatug.io/pricing/');
+      await expect(nav.locator('a[data-door="pricing"]')).toHaveAttribute('href', 'https://datatug.app/en/pricing/');
       // nothing in the header is a fragment link, so no item can be a dead anchor on the skills page
       const hrefs = await page.locator('.dt-header a').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
       expect(hrefs.filter((h) => h.startsWith('#'))).toEqual([]);

@@ -29,7 +29,7 @@ const en = locale === 'en' ? undefined : 'en';
           <li><a href={LINKS.docs}>{t.resources.docs}</a></li>
           <li><a href={LINKS.install}>{t.resources.install}</a></li>
           <li><a href={LINKS.compare} hreflang={en}>{t.resources.compare}<EnOnly locale={locale} /></a></li>
-          <li><a href={LINKS.pricing}>{t.resources.pricing}</a></li>
+          <li><a href={LINKS.pricing} hreflang={en}>{t.resources.pricing}<EnOnly locale={locale} /></a></li>
         </ul>
       </div>
       <div>
