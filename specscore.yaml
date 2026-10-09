@@ -5,3 +5,8 @@ project:
     host: github.com
     org: datatug
     repo: websites
+
+# Plans live in this repository (founder decision 2026-09-11: every repository routes Plans to itself).
+# The value is the name the clones' origin remote still carries; GitHub renamed the repository to
+# datatug/websites on 2026-10-02 and redirects the old name. Change both together.
+plans_repo: datatug/datatug-io

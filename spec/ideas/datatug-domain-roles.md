@@ -1,11 +1,11 @@
 ---
 format: https://specscore.md/idea-specification
-status: Draft
+status: Approved
 ---
 
 # Idea: DataTug Domain Roles
 
-**Status:** Draft
+**Status:** Approved
 **Date:** 2026-10-09
 **Owner:** alex
 **Promotes To:** —
@@ -89,7 +89,7 @@ Each domain can be named in one spoken sentence. The first is the founder's own,
 | `/en/<page>`, `/ru/<page>` | Every other public page, for example `/en/pricing/` |
 | `/static/*` | The landing's images, styles, scripts and fonts |
 | `/robots.txt`, `/sitemap*`, `/favicon.ico`, `/favicon.svg`, `/.well-known/*` | Themselves |
-| `/pricing`, `/terms`, `/privacy`, `/compare` | A redirect to the page under `/en/` (the addresses people know from datatug.io; `/pricing/return` stays an application route) |
+| `/pricing`, `/terms`, `/privacy`, `/compare`, each with or without a trailing slash | A redirect to the page under `/en/` (the addresses people know from datatug.io; `/pricing/return` stays an application route) |
 | Every other path | The app |
 
 `/en/` is the same page as `/` and names `/` as its canonical address. The locale list is explicit (`en`, `ru`), so `/my` stays an application route.
@@ -130,7 +130,7 @@ From the cutover (step 4 below) on, a moved page is deleted from DataTug.io and 
 
 ### Pricing, terms and privacy move to DataTug.app
 
-This is the agent's recommendation; the founder's answer was "I don't mind either." Today one purchase crosses two domains: the buyer reads prices on `datatug.io/pricing`, pays on `datatug.app/subscribe` and comes back to `datatug.app/pricing/return`. After the move the price, the payment and the return are on one domain, and the terms sit on the domain of the service they govern. The page moves as it is: no price and no wording changes here. The app's own links to the prices and the legal pages ("Plans and pricing", "Back to pricing", the terms and privacy links on the checkout page) move with it.
+This is the agent's recommendation; the founder's answer was "I don't mind either." Today one purchase crosses two domains: the buyer reads prices on `datatug.io/pricing`, pays on `datatug.app/subscribe` and comes back to `datatug.app/pricing/return`. After the move the price, the payment and the return are on one domain, and the terms sit on the domain of the service they govern. The page moves as it is: no price and no wording changes here. The app's own links to the prices and the legal pages ("Plans and pricing", "Back to pricing", the terms and privacy links on the checkout page) move with it. The app's list of sites a visitor of the demo page may be sent back to, which holds datatug.io and datatug.ai today, gains datatug.app.
 
 ### The new DataTug.io home
 
@@ -156,21 +156,42 @@ The landing is a third site in this repository, `apps/app`, deployed as its own 
 Cloudflare's rules shape the routes. A pattern may end in `*` and may not contain a query string; a pattern without `*` matches only the exact address with no query string. So:
 
 - `datatug.app/en/*`, `/ru/*`, `/static/*`, `/.well-known/*` and `/sitemap*` are wildcard routes and work with any query string;
-- `/robots.txt`, `/favicon.ico`, `/favicon.svg`, `/en`, `/ru` and the four redirect addresses are exact routes; with a query string they fall through to the app, which is acceptable for these;
-- the root cannot be a route. An exact `datatug.app/` would miss `datatug.app/?utm_source=reddit`, which is exactly the visitor this work is for, and `datatug.app/*` is the whole domain.
+- `/robots.txt`, `/favicon.ico` and `/favicon.svg` are exact routes; with a query string they fall through to the app, which is acceptable for these three;
+- the root cannot be a route. An exact `datatug.app/` would miss `datatug.app/?utm_source=reddit`, which is exactly the visitor this work is for, and `datatug.app/*` is the whole domain;
+- `/en` and `/ru` without the slash, and the four addresses people know from datatug.io (`/pricing`, `/terms`, `/privacy`, `/compare`, with or without the slash), cannot be wildcard routes either: `/pricing/*` would take the payment's return address `/pricing/return`, and an exact route misses `datatug.app/ru?utm_source=…`.
 
-The root is therefore served by one zone rule that rewrites the path `/` on the host `datatug.app` to `/en/` and keeps the query string. The visitor's address bar still shows `datatug.app/`, and the request matches the `/en/*` route. Switching the rule off restores today's behaviour for `/`. That a rewritten path is matched against Worker routes is an assumption to prove on the live zone with a throw-away path before the real rule (see the table below). If it fails, the fallbacks are, in order: a zone redirect rule that sends `/` to `/en/` (the address bar then shows `/en/`); a route for the whole domain to a small Worker script that serves the landing's paths and passes every other request to the app, which puts a script in front of every app request and makes it billable; and the single combined Worker of alternative E.
+What routes cannot do, zone rules do, because a rule matches a path whatever the query string:
 
-`www.datatug.app` gets a proxied DNS record and a zone redirect rule to the bare domain, as the fleet's hosting pattern prescribes.
+| Zone rule on the host `datatug.app` | What it does |
+|---|---|
+| Rewrite: path is `/` | Serves `/en/` and keeps the query string; the address bar still shows `datatug.app/` |
+| Redirect: path is `/en` or `/ru` | To the same path with a slash, query string kept |
+| Redirect: path is `/pricing`, `/terms`, `/privacy` or `/compare`, with or without the slash | To `/en/<page>/`, query string kept |
+| Redirect: host is `www.datatug.app` (with a proxied DNS record for `www`) | To the bare domain, path and query string kept |
+
+These rules are zone settings, not files of a deploy, so they are declared in a script in this repository (`apps/app/scripts/zone-rules.mjs`: show, apply, remove) and the landing's post-deploy smoke test requests `datatug.app/` and `datatug.app/?utm_source=x`, so a lost rule is noticed. Switching the rewrite rule off restores today's behaviour for `/`.
+
+Two things about the rewrite rule are not established:
+
+- **The documentation does not settle whether a rewritten path is matched against Worker routes.** The Rules pages say rewrites run before a Worker executes; the only page that orders routing against rules ("Page Rules with Workers") puts the routing decision first, and it is about Page Rules. It is proved on the live zone with a throw-away path before the real rule. If the app answers the probe, nothing breaks (the app goes on answering `/`), and the first fallback is taken.
+- **The token on the founder's machine may not create zone rules** (tried on 2026-10-09: "request is not authorized"; it may create Worker routes and DNS records). The founder is asked for one step: add the rule permissions to that token, or create the four rules by hand from the script's output.
+
+The zone is on Cloudflare's Free plan, which allows ten rewrite rules and ten redirect rules; four are used.
+
+Fallbacks for the root, in order:
+
+1. **A redirect rule that sends `/` to `/en/`,** query string kept (it must be switched on; it is off by default). Documented to work. The address bar then shows `datatug.app/en/`, so `/en/` becomes the canonical home page, and a redirect that targets `datatug.app/` takes two hops. This departs from the founder's "landing pages on /", so he chooses it knowingly.
+2. **No zone rule:** an exact route for the bare `datatug.app/`, and, in the app's page, a redirect to `/en/` for a full page load of `/` that arrives with a query string. It needs no rule permission and costs a change in the app.
+3. **A route for the whole domain** to a small Worker script that serves the landing's paths and passes every other request to the app. On the Workers Free plan every request to the app would then count against the account's daily limit of 100,000 requests, so this is not acceptable without a paid plan.
+4. **The single combined Worker** of alternative E.
 
 ### The order of going live
 
-1. **The landing appears beside the app.** Its Worker answers on `/en/*`, `/ru/*`, `/static/*`, `robots.txt` and the favicon. Its pages are `noindex`. Nobody is linked to these addresses, so nothing a current user does changes, and the home page can be judged on the real domain at `/en/`.
+1. **The landing appears beside the app.** Its Worker answers on `/en/*`, `/ru/*`, `/static/*`, `robots.txt` and the favicon, first with the home page, then with the inner pages other than pricing (ways to use, the knowledge graph, the comparison, terms, privacy). Every page is `noindex`. Nobody is linked to these addresses, so nothing a current user does changes, and the founder can judge each page on the real domain.
 2. **The app's start page moves to `/home`,** and the sites' "Sign in" and "Open app" links point at the app's own addresses.
-3. **The root is switched on:** the rewrite rule for `/`, and the `www` redirect. This is the visible change. Switching the rule off undoes it.
-4. **The cutover.** The product's inner pages go live on DataTug.app, the landing becomes indexable and gets its sitemap, DataTug.io gets its new home, and the moved pages are deleted there and redirected. The redirects ship as temporary ones (302) and become permanent (301) after the founder has looked at the result. Making them permanent is the one step here that cannot be rolled back: browsers and search engines remember it.
-
-The pricing page is being changed by the launch lane. Its move is one short step taken when no pricing pull request is open, so that two sessions do not edit one page at the same time.
+3. **The root is switched on:** the four zone rules above. This is the visible change, and by now every link on the home page except "Pricing" stays on the domain. Switching the rewrite rule off undoes it.
+4. **Pricing moves,** at a moment when no pricing pull request is open: the page goes live at `/en/pricing/`, the datatug.io page is deleted and redirected, and the app's links to it are repointed. Until then "Pricing" on the landing opens `datatug.io/pricing/`.
+5. **The cutover.** The landing becomes indexable and gets its sitemap and the `/.well-known/*` and `/sitemap*` routes, DataTug.io gets its new home, and the other moved pages are deleted there and redirected. The redirects of steps 4 and 5 ship as temporary ones (302) and become permanent (301) after the founder has looked at the result. Making them permanent is the one step here that cannot be rolled back: browsers and search engines remember it.
 
 ## Alternatives Considered
 
@@ -194,7 +215,8 @@ It is done when all of these are true on the live domains:
 - "Sign in" on datatug.app, datatug.io and datatug.ai opens the app's sign-in page, and "Open app" opens `/home`;
 - a signed-in person who refreshes `/home`, or follows an old CLI link of the form `datatug.app/#project=…`, is in the app;
 - Subscribe on `datatug.app/en/pricing/` reaches `/subscribe`, a payment returns to `/pricing/return`, and "Back to pricing" in the app opens the datatug.app page;
-- `datatug.app/robots.txt` is a robots file, `/my` and a project address open the app, and `/pricing`, `/terms` and `/privacy` redirect to their pages under `/en/`;
+- `datatug.app/robots.txt` is a robots file, `/my` and a project address open the app, and `/pricing`, `/terms`, `/privacy` and `/compare` (with or without a trailing slash) redirect to their pages under `/en/`;
+- the pages on datatug.app answer without `noindex`, and its sitemap lists them;
 - `datatug.app/ru/` shows the home page in Russian;
 - every moved DataTug.io address redirects to its new address with one hop, and no page exists on two domains;
 - `datatug.io` shows the platform home, and `datatug.io/install/get-cli` and `get-cli.ps1` return the same bytes as the files in this repository;
@@ -219,9 +241,9 @@ Russian versions of the inner pages and the fuller DataTug.io home come after th
 
 | Tier | Assumption | How to validate |
 |------|------------|-----------------|
-| Must-be-true | A zone rule that rewrites `/` to `/en/` is applied before Worker routes are matched, so the landing's `/en/*` route answers the root. | On the live zone, after step 1: a rule that rewrites a throw-away path to `/en/`, then a request for that path with and without a query string. If the app answers, take the next fallback named above. |
-| Must-be-true | The token used for deploys may create Worker routes on the datatug.app zone, and a token is available that may create the zone rules and the `www` record. | The token on the founder's machine lists Worker and DNS edit rights on the zone (read from the API). The CI token and the right to create rules are untested: the first deploy and the first rule show it. If either is refused, the founder is asked for that one permission with exact directions. |
-| Must-be-true | The app's start page can leave `/` without breaking the return from signing in, the GitHub callback, the checkout pages or the Incidentius profile's home. | The app's unit and journey tests, plus a signed-in walk on the live domain before step 3. Sign-in is a popup on its own domain, so it does not pass through `/`. |
+| Must-be-true | A zone rule that rewrites `/` to `/en/` is applied before Worker routes are matched, so the landing's `/en/*` route answers the root. The documentation does not say so. | On the live zone: a rule that rewrites a throw-away path to a path only a route answers, then a request for it with and without a query string. If the app answers, take the first fallback named above. |
+| Must-be-true | The token used for deploys may create Worker routes on the datatug.app zone, and a token is available that may create the zone rules and the `www` record. | The token on the founder's machine lists Worker and DNS edit rights on the zone (read from the API) and was refused when creating a rule (2026-10-09). The CI token's right to create routes is untested: the first deploy shows it. For each refusal the founder is asked for that one permission with exact directions. |
+| Must-be-true | The app's start page can leave `/` without breaking the return from signing in, the GitHub callback, the checkout pages or the Incidentius profile's home. | The app's unit and journey tests, plus a signed-in walk on the live domain before step 3. Sign-in is a popup, or a redirect that returns to the page it started from, and `/` is no longer a page of the app, so neither passes through `/`. |
 | Must-be-true | The install scripts are served byte for byte as before. | The post-deploy smoke test of datatug.io compares `get-cli` today; `get-cli.ps1` is added to it. |
 | Should-be-true | The DataTug.io home page suits DataTug.app (founder: "I like current .io landing and I think it suits a lot to .app"). | He looks at `datatug.app/en/` in step 1. |
 | Should-be-true | Nothing depends on a full page load of `datatug.app/?…` reaching the app. | A search of the app, the CLI and the sites found none; the app's journey tests run against the new start address. |
@@ -232,9 +254,9 @@ Russian versions of the inner pages and the fuller DataTug.io home come after th
 
 ## SpecScore Integration
 
-- **New Features this would create:** in this repository, `app-landing` (the DataTug.app landing site, its addresses and its Worker) and `io-platform-home` (the new DataTug.io home); in `datatug/datatug-apps`, the start page's address under the existing `product-profiles` feature.
-- **Existing Features affected:** under `website`: `home`, `pricing`, `compare`, `privacy`, `terms` and `knowledge-base` move to DataTug.app; of `apps`, the `web`, `ios` and `android` pages are retired and `cli` stays; `ai` stays.
-- **Dependencies:** the start-page change in `datatug/datatug-apps` must be live before the root is switched on; the pricing page moves only while no pricing pull request is open in this repository; Worker routes, the zone rules and the `www` record need a token that may create them.
+- **New Features this would create:** in this repository, `app-landing` (the DataTug.app landing site, its addresses, its Worker and the zone rules) and `io-platform-home` (the new DataTug.io home).
+- **Existing Features affected:** in this repository, under `website`: `home`, `pricing`, `compare`, `privacy`, `terms` and `knowledge-base` move to DataTug.app; of `apps`, the `web`, `ios` and `android` pages are retired and `cli` stays; `ai` stays. In `datatug/datatug`, the approved feature `product-profiles`: its criterion `hostname-selects-home` says a signed-in user who opens the application root on `datatug.app` lands on the workspace. It is amended: for the DataTug profile the application's start address is `/home`, and the root of `datatug.app` is the landing.
+- **Dependencies:** the start-page change in `datatug/datatug-apps` must be live before the root is switched on; the pricing page moves only while no pricing pull request is open in this repository; Worker routes need a deploy token that may create them, and the zone rules and the `www` record need a token with the rule permissions or a step by the founder.
 
 ## Open Questions
 
