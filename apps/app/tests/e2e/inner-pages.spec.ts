@@ -194,7 +194,9 @@ test('ways to use: four ways in with their honest statuses, the two jumps of the
   await scrollThrough(page);
   await expect.poll(() => page.locator('.ways-paint').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
   for (const id of ['use-cases', 'integrations']) {
-    await page.goto(`${path('ways-to-use')}#${id}`);
+    // from a blank page, so that the address is a fresh load (a same-page jump would be a smooth scroll that images loading above the target can cut short)
+    await page.goto('about:blank');
+    await page.goto(`${path('ways-to-use')}#${id}`, { waitUntil: 'load' });
     await expect(page.locator(`#${id}`)).toBeInViewport();
   }
   check();
