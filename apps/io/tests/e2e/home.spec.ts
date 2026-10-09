@@ -6,6 +6,47 @@ const composer = '#ask [data-ask]';
 /** The scenario tab (a radio presented as a tab). */
 const tab = (page: Page, id: string) => page.locator(`${composer} input[data-scenario="${id}"]`);
 
+// "Sign in" (/login) and "Get started" (/home) lead to different pages, so at no width may the header lose either of them: they are in the
+// bar when it has room and in the menu when it does not (the landing's rule, apps/app/tests/e2e/home.spec.ts), and a keyboard reaches them.
+test('header: "Sign in" and "Get started" are reachable at every width, in the bar or in the menu, by keyboard, with no sideways scroll', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  for (const width of [320, 360, 390, 600, 768, 850, 851, 859, 860, 900, 1000, 1024, 1099, 1100, 1101, 1180, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await overflowX(page), `sideways scroll at ${width}px`).toBeLessThanOrEqual(0);
+    for (const [name, href] of [['Sign in', `${APP_URL}/login`], ['Get started', `${APP_URL}/home`]] as const) {
+      const bar = page.locator(`.header-actions a[href="${href}"]`);
+      const menu = page.locator(`.mobile-nav nav a[href="${href}"]`);
+      let link = bar;
+      if (await bar.isVisible()) {
+        await expect(bar, `${name} in the bar at ${width}px`).toContainText(name);
+      } else {
+        const summary = page.locator('.mobile-nav summary');
+        await expect(summary, `neither "${name}" in the bar nor a menu to find it in at ${width}px`).toBeVisible();
+        await summary.focus();
+        await page.keyboard.press('Enter'); // opens the <details>
+        await expect(menu, `${name} in the menu at ${width}px`).toBeVisible();
+        await expect(menu).toContainText(name);
+        expect(await overflowX(page), `sideways scroll with the menu open at ${width}px`).toBeLessThanOrEqual(0);
+        link = menu;
+      }
+      // Tab from the brand until the link has focus: it is in the tab order, not hidden from the keyboard
+      await page.locator('.site-header .brand').focus();
+      let reached = false;
+      for (let i = 0; i < 20 && !reached; i++) {
+        await page.keyboard.press('Tab');
+        reached = await link.evaluate((el) => el === document.activeElement);
+      }
+      expect(reached, `${name} cannot be reached by keyboard at ${width}px`).toBe(true);
+      if (link === menu) await page.locator('.mobile-nav summary').click();
+    }
+    // the page's own navigation is in the bar or in the menu
+    if (!(await page.locator('.site-header .nav').isVisible())) await expect(page.locator('.mobile-nav summary'), `no nav and no menu at ${width}px`).toBeVisible();
+  }
+  await ctx.close();
+});
+
 test('hero: the headline, the product window, the tug that tows it and the lighthouse', async ({ page }) => {
   const check = failOnConsoleErrors(page);
   await page.goto('/');

@@ -9,7 +9,8 @@ import test from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { APP_HOME_URL } from '@datatug/site-kit/ecosystem';
+import { appHomeUrl } from '@datatug/site-kit/ecosystem';
+import { resolveAppUrl } from '@datatug/site-kit/ask';
 import { PRICING } from '../src/data/pricing.mjs';
 import { PRICING_STATES } from '../src/data/pricing-fixtures.mjs';
 import { contactUrl, foundingCents, formatMoney, listCents, planById, subscribeUrl, supportUrl } from '../src/lib/pricing.mjs';
@@ -68,7 +69,7 @@ test('staged EUR address links Pro to its account-bound route while Business rem
   }
   // Only Pro's account-bound addresses, Free and contact links are present.
   const hrefs = [...main(html).matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1])).sort();
-  const expected = [APP_HOME_URL, contactUrl(pricing), supportUrl(pricing), ...PERIODS.map((period) => subscribeUrl('pro', period, pricing))].sort();
+  const expected = [appHomeUrl(resolveAppUrl(process.env.PUBLIC_DATATUG_APP_URL)), contactUrl(pricing), supportUrl(pricing), ...PERIODS.map((period) => subscribeUrl('pro', period, pricing))].sort();
   assert.equal(expected.length, 5);
   assert.deepEqual(hrefs, expected);
   assert.doesNotMatch(html, /promo_code|payment[-_ ]?link/i);

@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
 import { DEMO_FEATURE_IDS, statusOf } from '@datatug/site-kit/features';
+import { appHomeUrl } from '@datatug/site-kit/ecosystem';
+import { resolveAppUrl } from '@datatug/site-kit/ask';
 
 const dist = fileURLToPath(new URL('../../dist/', import.meta.url));
 const built = existsSync(join(dist, 'index.html'));
@@ -368,20 +370,26 @@ test('header: Skills sits right after the AI door in the desktop and the mobile 
   }
 });
 
-test('every link that means "open the app" goes to the app\'s own address, never to the bare datatug.app root (the landing)', opts, () => {
-  const MEANS_OPEN_APP = /sign in|get started|start free|try datatug|open datatug|open app|continue to datatug|^App$|^Приложение$|^Открыть DataTug/i;
+// The app's origin the way the build reads it (PUBLIC_DATATUG_APP_URL, else datatug.app), so this test passes on a build made with the documented local override too.
+const APP_ORIGIN = resolveAppUrl(process.env.PUBLIC_DATATUG_APP_URL);
+/** Links that may point at the bare origin, because they NAME the site rather than open the app. Each is listed by page text; the footer is on every page, in both languages. */
+const NAMES_THE_SITE = [{ text: 'datatug.app', why: 'the footer entry' }];
+
+test('a link to the app\'s origin always has a path (/home, /demo ...); only the listed links that name the site may point at the bare origin', opts, () => {
   const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]));
-  const seen = [];
+  const bare = [];
+  const seen = new Set();
   for (const file of walk(dist).filter((f) => f.endsWith('.html'))) {
-    for (const m of readFileSync(file, 'utf8').matchAll(/<a\b[^>]*\shref="(https:\/\/datatug\.app[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)) {
+    for (const m of readFileSync(file, 'utf8').matchAll(/<a\b[^>]*\shref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)) {
+      let url;
+      try { url = new URL(m[1].replace(/&amp;/g, '&')); } catch { continue; }
+      if (url.origin !== APP_ORIGIN) continue;
       const text = m[2].replace(/<span\b[^>]*aria-hidden="true"[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-      if (!MEANS_OPEN_APP.test(text) && text !== 'DataTug.app') continue;
-      const { pathname } = new URL(m[1]);
-      seen.push([file, text, pathname]);
-      assert.ok(pathname === '/home' || pathname === '/login', `${file.slice(dist.length)}: "${text}" goes to ${m[1]}, which is the landing, not the app`);
+      if (url.pathname === '/') {
+        if (!NAMES_THE_SITE.some((a) => a.text === text)) bare.push(`${file.slice(dist.length)}: "${text}" -> ${m[1]}`);
+      } else if (url.pathname === '/home') seen.add(text);
     }
   }
-  for (const word of ['App', 'Приложение', 'DataTug.app', 'Open DataTug ↗', 'Открыть DataTug ↗']) assert.ok(seen.some(([, text]) => text === word), `a link "${word}" was found`);
-  // the footer names the product's site, so it stays the origin
-  assert.match(page('en'), /<a href="https:\/\/datatug\.app">datatug\.app<\/a>/);
+  assert.deepEqual(bare, [], 'these links point at the bare origin, which is the landing: give each the app\'s page (appHomeUrl), or, if it names the site, list it in NAMES_THE_SITE');
+  for (const word of ['App', 'Приложение', 'DataTug.app', 'Open DataTug ↗', 'Открыть DataTug ↗']) assert.ok(seen.has(word), `a link "${word}" to ${appHomeUrl(APP_ORIGIN)} was found`);
 });

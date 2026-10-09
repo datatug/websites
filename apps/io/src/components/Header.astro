@@ -14,7 +14,7 @@ const path = Astro.url.pathname;
     <a href="/" class="brand" aria-label="DataTug home"><img src="/datatug-logo.png" alt="" /><span><strong>DataTug</strong><small>Pull more from your data</small></span></a>
     <nav class="nav" aria-label="Main navigation">{nav.map((item) => <a href={item.href} class={path === item.href || path.startsWith(item.href) ? 'active' : ''} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined}>{item.label}</a>)}</nav>
     <div class="header-actions"><a class="header-signin" href={APP_SIGN_IN_HREF}>Sign in</a><a class="header-cta" href={APP_HOME_HREF}>Get started <span aria-hidden="true">→</span></a></div>
-    <details class="mobile-nav"><summary aria-label="Open menu">☰</summary><nav aria-label="Mobile navigation">{nav.map((item) => <a href={item.href}>{item.label}</a>)}<a href={APP_HOME_HREF}>Sign in / Get started →</a></nav></details>
+    <details class="mobile-nav"><summary aria-label="Open menu">☰</summary><nav aria-label="Mobile navigation">{nav.map((item) => <a href={item.href}>{item.label}</a>)}<a href={APP_SIGN_IN_HREF}>Sign in</a><a href={APP_HOME_HREF}>Get started →</a></nav></details>
   </div>
 </header>
 

@@ -29,7 +29,7 @@ export const DOORS = {
  * that owns `/`), and its sign-in page is `/login`: "Sign in" goes to the second, "Get started" and "Open app" to the first.
  * One constant each, so a change of either address is made here and nowhere else. A site whose build overrides the app's
  * origin (PUBLIC_DATATUG_APP_URL) takes the same two addresses on that origin through `appSignInUrl` / `appHomeUrl`; the
- * landing, which is on datatug.app itself, uses the constants. Addresses the app serves for a hand-off (`/demo`, `/subscribe`,
+ * landing, which is on datatug.app itself, and datatug.io's checkout pages, whose destination is fixed on production, use the constants. Addresses the app serves for a hand-off (`/demo`, `/subscribe`,
  * `/project/...`) are built from the origin alone and never use these.
  */
 export const APP_SIGN_IN_PATH = '/login';

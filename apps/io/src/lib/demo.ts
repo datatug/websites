@@ -1,7 +1,9 @@
 /**
  * Build-time switches for the "Ask it in plain words" section, read once.
  *
- *   PUBLIC_DATATUG_APP_URL  where the hand-off goes (default https://datatug.app)
+ *   PUBLIC_DATATUG_APP_URL  the app's origin (default https://datatug.app): where the hand-off goes, and the origin of the links
+ *                           that open the app (`<origin>/home`, `<origin>/login`). Footer and terms links, and the checkout
+ *                           pages, stay on production.
  *   PUBLIC_DEMO_LIVE        off by default until the DataTug.app /demo route and its claims are verified.
  *                           Set to "true" or "1" only after launch verification. "false" or "0" selects the
  *                           labelled on-site AI prototype. One switch controls status, copy and links.

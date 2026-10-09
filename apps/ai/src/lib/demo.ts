@@ -1,7 +1,9 @@
 /**
  * Build-time switches for the page, read once.
  *
- *   PUBLIC_DATATUG_APP_URL  where the live hand-off goes (default https://datatug.app)
+ *   PUBLIC_DATATUG_APP_URL  the app's origin (default https://datatug.app): where the live hand-off goes, and the origin of the links
+ *                           that open the app (`<origin>/home`: the header's App door, the platform strip, "Open DataTug"). The footer
+ *                           entry that names datatug.app stays the origin.
  *   PUBLIC_DEMO_LIVE        off by default until the DataTug.app /demo route and its claims are verified.
  *                           The fallback opens the AI prototype page and labels the live demo as in development.
  *                           Set to "true" or "1" only after launch verification. One switch drives status, copy and links.
