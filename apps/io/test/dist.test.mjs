@@ -11,7 +11,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { parse as parseHtml } from 'parse5';
 import { SKILLS_MOVED_TO_AI } from '../redirects.mjs';
 import { appHomeUrl, appSignInUrl } from '@datatug/site-kit/ecosystem';
-import { resolveAppUrl } from '@datatug/site-kit/ask';
+import { builtAppOrigin } from './app-origin.mjs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
@@ -20,8 +20,8 @@ const dist = join(root, 'dist');
 const built = existsSync(join(dist, 'index.html'));
 if (!built && process.env.CI) throw new Error('dist/ is missing: build the site before running the tests');
 const opts = { skip: built ? false : 'dist/ not built (run `pnpm build`)' };
-// The app's origin the way the build reads it (PUBLIC_DATATUG_APP_URL, else datatug.app), so these tests pass on a build made with the documented local override too.
-const APP_ORIGIN = resolveAppUrl(process.env.PUBLIC_DATATUG_APP_URL);
+// The app's origin the build used (see app-origin.mjs), so these tests pass on a build made with the documented local override too.
+const APP_ORIGIN = builtAppOrigin(dist);
 
 const html = (...p) => readFileSync(join(dist, ...p), 'utf8');
 /** Every file under a directory, as paths relative to it. */
@@ -304,9 +304,14 @@ test('a link to the app\'s origin always has a path (/home, /login, /demo, /subs
 });
 
 test('the header\'s menu has "Sign in" and "Get started" as two links, to the sign-in page and to the start page', opts, () => {
+  let checked = 0;
   for (const f of pages()) {
-    const menu = html(f).match(/<details class="mobile-nav">[\s\S]*?<\/details>/)?.[0];
-    if (!menu) continue;
+    const page = html(f);
+    if (!/<header\b[^>]*class="site-header"/.test(page)) continue; // the documentation has its own header
+    const menu = page.match(/<details\b[^>]*class="[^"]*\bmobile-nav\b[^"]*"[^>]*>[\s\S]*?<\/details>/)?.[0];
+    assert.ok(menu, `${f}: the site header has no menu`);
     assert.ok(menu.includes(`<a href="${appSignInUrl(APP_ORIGIN)}">Sign in</a><a href="${appHomeUrl(APP_ORIGIN)}">Get started →</a>`), f);
+    checked++;
   }
+  assert.ok(checked > 0, 'no page with the site header was found: this test checked nothing');
 });
