@@ -15,6 +15,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
+import { INNER_PAGES } from '../../src/links.ts';
 import { en } from '../../src/i18n/locales/en.ts';
 import { ru } from '../../src/i18n/locales/ru.ts';
 
@@ -60,10 +61,10 @@ test('every file that is not an HTML page is under /static/, except the few that
   assert.ok(!files().some((f) => f.startsWith('_astro/')), 'build.assets puts the bundle under /static/');
 });
 
-test('every HTML page is one the Worker has a route for: the home pages, the 404 pages, and nothing else', opts, () => {
+test('every HTML page is one the Worker has a route for: the home pages, the five English-only inner pages, the 404 pages, and nothing else', opts, () => {
   const pages = files().filter((f) => f.endsWith('.html')).sort();
-  const expected = ['404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`])].sort();
-  assert.deepEqual(pages, expected);
+  const expected = ['404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`)].sort();
+  assert.deepEqual(pages, expected, 'there is no /ru/<page>/: the inner pages are English only');
 });
 
 test('the root holds only the pages, the three static files the Worker routes by name, the edge rules and /static/ and the locale folders', opts, () => {
@@ -274,6 +275,8 @@ test('the English page is the datatug.io home page: the headline and the intro t
 // ---- 5. where the buttons and links go ----
 
 const hrefs = (html) => [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => m[1]);
+/** One of this site's own inner pages, with or without a fragment. */
+const OWN_PAGE = new RegExp(`^/en/(?:${INNER_PAGES.join('|')})/(?:#[\\w-]+)?$`);
 
 test('the app\'s buttons: "Sign in" goes to /login; "Get started", "Open app" and the app card go to /home; no link goes to the bare domain', opts, () => {
   for (const url of Object.keys(homes)) {
@@ -295,6 +298,7 @@ test('every other link leaves for datatug.io, datatug.ai or another site by a fu
   for (const l of hrefs(html)) {
     if (l.startsWith('#')) continue;
     if (/^\/(?:(?:en|ru)\/)?$/.test(l)) continue; // this site's own home pages: `/` (the English one's canonical address), `/en/`, `/ru/`
+    if (OWN_PAGE.test(l)) continue; // and its English-only inner pages
     assert.match(l, /^https:\/\//, `a link that is neither a full address nor this site's own page: ${l}`);
   }
   const card = (id) => html.match(new RegExp(`data-part="${id}"[\\s\\S]*?<a class="dt-platform__link" href="([^"]*)"`))?.[1];
@@ -304,8 +308,10 @@ test('every other link leaves for datatug.io, datatug.ai or another site by a fu
   // the Russian page sends the skills card to DataTug.ai's Russian skills page, as the footer sends the AI link to its Russian home
   assert.equal(homes['/ru/'].match(/data-part="skills"[\s\S]*?<a class="dt-platform__link" href="([^"]*)"/)?.[1], 'https://datatug.ai/ru/skills/');
   assert.match(html, /data-platform="app"/);
-  // the three that stay on datatug.io for good, and the ones that move here later
-  for (const want of ['https://datatug.io/docs/', 'https://datatug.io/install/', 'https://datatug.io/ai/', 'https://datatug.io/built-with/', 'https://datatug.io/pricing/', 'https://datatug.io/ways-to-use/', 'https://datatug.io/ways-to-use/#use-cases', 'https://datatug.io/knowledge-graph/', 'https://datatug.io/compare/', 'https://datatug.io/terms/', 'https://datatug.io/privacy/', 'https://datatug.ai/']) assert.ok(hrefs(html).includes(want), want);
+  // the ones that stay on datatug.io for good, pricing (which moves later), and the five inner pages, which are this site's own now
+  for (const want of ['https://datatug.io/docs/', 'https://datatug.io/install/', 'https://datatug.io/ai/', 'https://datatug.io/built-with/', 'https://datatug.io/pricing/', 'https://datatug.ai/']) assert.ok(hrefs(html).includes(want), want);
+  for (const want of ['/en/ways-to-use/', '/en/ways-to-use/#use-cases', '/en/ways-to-use/#integrations', '/en/knowledge-graph/', '/en/compare/', '/en/terms/', '/en/privacy/']) assert.ok(hrefs(html).includes(want), want);
+  for (const moved of INNER_PAGES) assert.ok(!hrefs(html).some((l) => l.startsWith(`https://datatug.io/${moved}/`)), `${moved}: a link to datatug.io's copy`);
   assert.ok(hrefs(homes['/ru/']).includes('https://datatug.ai/ru/'), 'the Russian page points at DataTug.ai\'s Russian home');
 });
 
@@ -379,4 +385,129 @@ test('only the files the page uses are shipped: every image under /static/ is re
   const unused = files().filter((f) => /^static\/(illustrations|integrations)\//.test(f) || /^static\/[^/]+\.png$/.test(f)).filter((f) => !text.includes(`/${f}`));
   assert.deepEqual(unused, []);
   assert.ok(statSync(join(dist, 'static/datatug-logo.png')).size > 0);
+});
+
+// ---- 9. the inner pages: ways to use, the knowledge graph, compare, terms, privacy (English only) ----
+
+const inner = (page) => `en/${page}/index.html`;
+const innerHtml = built ? Object.fromEntries(INNER_PAGES.map((p) => [p, read(inner(p))])) : {};
+/** The title and description datatug.io gives each page (apps/io/src/pages/<page>.astro): the page's name, then " — DataTug". */
+const INNER_HEAD = {
+  'ways-to-use': ['Ways to use DataTug', 'Explore DataTug in a browser, work from the terminal, use AI skills, or embed views in your tools.'],
+  'knowledge-graph': ['Knowledge graph', 'How DataTug is building connections between ModelSpec structure, MeaningGraph concepts, OVDB Directory instances and data inventory, so people and AI can understand data.'],
+  compare: ['Compare', 'An honest, sourced comparison of DataTug against internal-tool builders, database clients, data catalogs, semantic layers, BI, observability, AI data agents and API tools.'],
+  terms: ['Terms', 'Terms for the hosted DataTug service and Pro subscriptions.'],
+  privacy: ['Privacy', 'How the hosted DataTug service handles accounts, projects, payments and operational diagnostics.'],
+};
+const attr = (html, re) => html.match(re)?.[1];
+
+test('each inner page is English, titled and described as on datatug.io, and has exactly one h1', opts, () => {
+  for (const page of INNER_PAGES) {
+    const html = innerHtml[page];
+    const [name, description] = INNER_HEAD[page];
+    assert.match(html, /<html lang="en"/, page);
+    assert.equal(attr(html, /<title>([^<]*)<\/title>/), `${name} — DataTug`, page);
+    assert.equal(attr(html, /<meta name="description" content="([^"]*)"/)?.replaceAll('&#39;', "'"), description, page);
+    assert.equal(attr(html, /<meta property="og:title" content="([^"]*)"/), `${name} — DataTug`, page);
+    assert.equal(html.match(/<h1[\s>]/g)?.length, 1, `${page}: one h1`);
+    assert.match(html, /<main>/, page);
+  }
+});
+
+test('each inner page names itself as canonical on https://datatug.app/en/<page>/, with no hreflang cluster: there is no other language to point at', opts, () => {
+  for (const page of INNER_PAGES) {
+    const html = innerHtml[page];
+    const own = `https://datatug.app/en/${page}/`;
+    assert.deepEqual([...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]), [own], page);
+    assert.match(html, new RegExp(`<meta property="og:url" content="${own}"`), page);
+    assert.doesNotMatch(html, /rel="alternate"|og:locale:alternate|hreflang="(?:ru|x-default)"/, `${page}: a Russian alternate that does not exist`);
+    assert.doesNotMatch(html, /datatug\.io\/(?:ways-to-use|knowledge-graph|compare|terms|privacy)\//, `${page}: points at datatug.io's copy`);
+  }
+});
+
+test('each inner page is noindex exactly when the home pages are, and its referrer policy is the site\'s', opts, () => {
+  for (const page of INNER_PAGES) {
+    assert.equal(/<meta name="robots" content="noindex">/.test(innerHtml[page]), !indexable, `${page}: meta`);
+    assert.deepEqual([...innerHtml[page].matchAll(/<meta name="referrer" content="([^"]*)"/g)].map((m) => m[1]), ['same-origin'], page);
+  }
+});
+
+test('the header of an inner page is the site\'s, without a language switcher; its own entry is marked as the current page', opts, () => {
+  for (const page of INNER_PAGES) {
+    const html = innerHtml[page];
+    assert.match(html, /<header class="site-header">/, page);
+    assert.match(html, /<footer class="site-footer">/, page);
+    assert.doesNotMatch(html, /class="lang\b|lang-item|lang-trigger|hreflang=/, `${page}: a language switcher would offer a Russian page that does not exist`);
+    assert.doesNotMatch(html, /href="\/ru\//, `${page}: a link to a Russian page`);
+    const current = [...html.matchAll(/<a\b[^>]*\saria-current="page"[^>]*>/g)].map((m) => m[0].match(/href="([^"]*)"/)[1]);
+    // only the two pages that have an entry in the navigation mark it; the main and the mobile navigation both do
+    assert.deepEqual([...new Set(current)], page === 'ways-to-use' ? ['/en/ways-to-use/'] : page === 'knowledge-graph' ? ['/en/knowledge-graph/'] : [], page);
+  }
+});
+
+test('"Sign in", "Get started" and "Open app" on an inner page go where the home page\'s go; no link goes to the bare domain', opts, () => {
+  for (const page of INNER_PAGES) {
+    const html = innerHtml[page];
+    assert.match(html, /class="header-signin" href="https:\/\/datatug\.app\/login"/, page);
+    assert.match(html, /class="header-cta" href="https:\/\/datatug\.app\/home"/, page);
+    assert.ok(hrefs(html).includes('https://datatug.app/home'), `${page}: Open app (footer)`);
+    // the one exception: the terms say «the hosted service at datatug.app» and link that address, as datatug.io's terms do (the words are the legal text's, not ours to change)
+    for (const l of hrefs(html)) if (l.startsWith('https://datatug.app') && !(page === 'terms' && l === 'https://datatug.app/')) assert.match(l, /^https:\/\/datatug\.app\/(home|login)$/, `${page}: ${l}`);
+  }
+  // the page's own "Try DataTug" / "Open DataTug.app" buttons
+  assert.match(innerHtml['ways-to-use'], /<a class="ways-button" href="https:\/\/datatug\.app\/home">Try DataTug/);
+  assert.match(innerHtml['ways-to-use'], /<a href="https:\/\/datatug\.app\/home">Open DataTug\.app/);
+});
+
+test('every link on an inner page is a full address or one of this site\'s own pages; the ones that stay on datatug.io are full datatug.io addresses', opts, () => {
+  for (const page of INNER_PAGES) {
+    for (const l of hrefs(innerHtml[page])) {
+      if (l.startsWith('#') || l.startsWith('mailto:')) continue;
+      if (l === '/' || OWN_PAGE.test(l)) continue;
+      assert.match(l, /^https:\/\//, `${page}: ${l} is neither a full address nor this site's own page`);
+    }
+  }
+  const ways = hrefs(innerHtml['ways-to-use']);
+  for (const want of ['https://datatug.io/apps/cli/', 'https://datatug.io/ai/', 'https://datatug.io/docs/', 'https://datatug.ai/']) assert.ok(ways.includes(want), `ways-to-use: ${want}`);
+  assert.ok(hrefs(innerHtml.terms).includes('/en/privacy/') && hrefs(innerHtml.terms).includes('https://datatug.io/pricing/'), 'terms: the privacy page here, the pricing page on datatug.io');
+  assert.ok(hrefs(innerHtml.privacy).includes('/en/terms/'), 'privacy: the terms page here');
+  assert.ok(hrefs(innerHtml['knowledge-graph']).includes('/en/ways-to-use/'), 'the knowledge graph closes on "Ways to use", here');
+});
+
+test('every anchor an inner page links to exists on the page it is on: #use-cases and #integrations on ways to use, #graph-example on the knowledge graph', opts, () => {
+  const ways = innerHtml['ways-to-use'];
+  assert.match(ways, /<section class="scenario-band" id="use-cases"/);
+  assert.match(ways, /<section class="integrations-band" id="integrations"/);
+  assert.match(innerHtml['knowledge-graph'], /id="graph-example"/);
+  for (const page of INNER_PAGES) for (const l of hrefs(innerHtml[page])) if (l.startsWith('#')) assert.ok(innerHtml[page].includes(`id="${l.slice(1)}"`), `${page}: ${l}`);
+  // and the home page's two links into ways to use land on those ids
+  assert.ok(hrefs(homes['/en/']).includes('/en/ways-to-use/#use-cases') && hrefs(homes['/en/']).includes('/en/ways-to-use/#integrations'));
+});
+
+test('an inner page loads its own images from /static/, runs no forwarder script and leaves no placeholder behind', opts, () => {
+  for (const page of INNER_PAGES) {
+    const html = innerHtml[page];
+    assert.doesNotMatch(html, /var hash = location\.hash/, `${page}: the old-link forwarder belongs to the home pages`);
+    assert.deepEqual(visibleText(html).filter((t) => /\{[a-zA-Z]\w*\}/.test(t)), [], page);
+    for (const m of html.matchAll(/\ssrc="(\/[^"]*)"/g)) assert.match(m[1], /^\/static\//, `${page}: ${m[1]}`);
+  }
+  assert.match(innerHtml['ways-to-use'], /src="\/static\/illustrations\/p-harbour-graph-800\.webp"/);
+  assert.match(innerHtml['knowledge-graph'], /src="\/static\/illustrations\/p-harbour-graph-800\.webp"/);
+});
+
+test('the Russian home page links to the English inner pages and says so: hreflang="en" on the link and the mark «англ.» after its text', opts, () => {
+  const html = homes['/ru/'];
+  const links = [...html.matchAll(/<a\b([^>]*\shref="(\/en\/[^"]*)"[^>]*)>([\s\S]*?)<\/a>/g)];
+  assert.ok(links.length >= 9, `only ${links.length} links to the inner pages found on /ru/`);
+  for (const [, attrs, href, text] of links) {
+    assert.ok(OWN_PAGE.test(href), href);
+    assert.match(attrs, /\shreflang="en"/, href);
+    assert.match(text, /<small class="en-only" title="Страница на английском">англ\.<\/small>/, href);
+  }
+  // no link from /ru/ to an inner page lacks the mark, and no other link has it
+  assert.equal(html.match(/class="en-only"/g).length, links.length);
+  // the English home page is untouched by it
+  assert.doesNotMatch(homes['/en/'], /en-only|<a\b[^>]*\shref="\/en\/[^"]*"[^>]*\shreflang="en"/);
+  // and there is still no Russian inner page for the switcher to offer
+  assert.doesNotMatch(html, /href="\/ru\/(?:ways-to-use|knowledge-graph|compare|terms|privacy)/);
 });

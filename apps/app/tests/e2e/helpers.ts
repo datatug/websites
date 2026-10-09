@@ -106,3 +106,8 @@ export const scrollThrough = (page: Page) =>
     }
     scrollTo(0, 0);
   });
+
+/** Every font of the page replaced by DejaVu Sans (what a Linux runner falls back to) or Verdana, at 104%: wider on Cyrillic than either. */
+export const WIDE_FONT = `@font-face { font-family: 'Wide'; src: local('DejaVu Sans'), local('Verdana'), local('Arial'); size-adjust: 104%; }
+  @font-face { font-family: 'Wide'; font-weight: 700; src: local('DejaVu Sans Bold'), local('Verdana Bold'), local('Arial Bold'); size-adjust: 104%; }
+  html, html *, html *::before, html *::after { font-family: 'Wide', sans-serif !important; }`;

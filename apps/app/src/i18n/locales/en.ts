@@ -33,6 +33,9 @@ export const en = {
     signIn: 'Sign in',
     getStarted: 'Get started',
     language: 'Change language',
+    // the mark on a link from the Russian page to a page that exists in English only (components/EnOnly.astro); the English pages never show it
+    englishOnly: 'in English',
+    englishOnlyLabel: 'This page is in English',
   },
 
   footer: {

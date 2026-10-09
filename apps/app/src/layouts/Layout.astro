@@ -13,13 +13,20 @@ interface Props {
   description: string;
   /** A page that is not a page of the site (the 404s): noindex whatever the build says, and no canonical address or hreflang cluster. */
   notFound?: boolean;
+  /**
+   * An inner page (ways to use, the knowledge graph, compare, terms, privacy): English only, so it names itself as canonical (`/en/<page>/`, the path it is
+   * built at), has no hreflang cluster (there is no Russian page to point at) and its header has no language switcher. See layouts/InnerLayout.astro.
+   */
+  inner?: boolean;
+  /** The inner page's own entry in the header's navigation, marked as the current page. */
+  current?: string;
 }
-const { locale, title, description, notFound = false } = Astro.props;
+const { locale, title, description, notFound = false, inner = false, current } = Astro.props;
 const lang = i18n.langByCode(locale);
 // `@sneat/astro`'s SeoHead always writes the page's own path as canonical, but `/` and `/en/` are one page that names `/`:
 // the head is written here.
-const canonical = homeAddress(locale, Astro.site!);
-const alternates = homeAlternates(Astro.site!);
+const canonical = inner ? new URL(Astro.url.pathname, Astro.site!).href : homeAddress(locale, Astro.site!);
+const alternates = inner ? [] : homeAlternates(Astro.site!);
 const ogImage = new URL('/static/datatug-logo.png', Astro.site).href;
 const noindex = notFound || !INDEXABLE;
 ---
@@ -45,12 +52,12 @@ const noindex = notFound || !INDEXABLE;
     {!notFound && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content={lang.ogLocale} />
-    {!notFound && i18n.langs.filter((l) => l.code !== locale).map((l) => <meta property="og:locale:alternate" content={l.ogLocale} />)}
+    {!notFound && !inner && i18n.langs.filter((l) => l.code !== locale).map((l) => <meta property="og:locale:alternate" content={l.ogLocale} />)}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" />
   </head>
   <body>
-    <Header locale={locale} />
+    <Header locale={locale} switcher={!inner} current={current} />
     <main>
       <slot />
     </main>

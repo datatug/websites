@@ -12,6 +12,10 @@ html[lang='ru'] .hero-copy h1 { font-size: clamp(35px, 3.35vw, 51px); }
    above it. On a narrow phone the tagline under the name is set a little smaller to leave room for the switcher. */
 @media (max-width: 400px) { html[lang='ru'] .brand small { font-size: 10px; } }
 
+/* The two Russian nav links to English-only pages carry the mark «англ.» (components/EnOnly.astro), about 60px between them. Between 1101px, where the bar
+   comes back, and 1180px the bar was within 9px of full with a wide system font, so the gaps between the items tighten there. */
+@media (min-width: 1101px) and (max-width: 1180px) { html[lang='ru'] .nav { gap: 8px; } }
+
 /* The two checklists put their check mark in a ::before in the text's own line, so a line that wraps goes back under the mark. English items fit on a
    line; Russian ones are longer, and a wrapped line should hang under its text, so the mark becomes a flex item of its own. */
 html[lang='ru'] .benefits li, html[lang='ru'] .lift-card li { display: flex; }

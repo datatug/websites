@@ -1,0 +1,16 @@
+---
+/**
+ * The mark on a link from the Russian page to a page that exists in English only: the five inner pages (ways to use, the knowledge graph, compare, terms,
+ * privacy) have no `/ru/<page>/`. Before they were built here, the Russian page linked to datatug.io's English pages without saying so; now that the pages are
+ * this site's own, a reader who clicks «Способы работы» would otherwise find English with no warning. A small «англ.» after the link's text, with the same
+ * words as a tooltip, and `hreflang="en"` on the link itself (the caller sets it) for software.
+ *
+ * Renders nothing on the English pages, so their markup is what it was. The leading space is part of the mark: the caller writes none.
+ */
+import { dict } from '../i18n';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale).chrome;
+---
+{locale !== 'en' && <Fragment>{' '}<small class="en-only" title={t.englishOnlyLabel}>{t.englishOnly}</small></Fragment>}

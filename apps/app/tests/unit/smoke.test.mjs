@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import test from 'node:test';
-import { smoke, smokeOnce, staticFileOfBuild, APP_ROOT } from '../../scripts/post-deploy-smoke.mjs';
+import { smoke, smokeOnce, staticFileOfBuild, APP_ROOT, INNER_PAGES } from '../../scripts/post-deploy-smoke.mjs';
 
 const headline = '<h1>Any data.<br>Your questions.<br><span>Real answers.</span></h1>';
 const english = `<!doctype html><html lang="en"><head><link rel="canonical" href="https://datatug.app/"></head><body>${headline}</body></html>`;
 const russian = '<!doctype html><html lang="ru"><body><h1>Любые данные.</h1></body></html>';
 const appPage = `<!doctype html><html lang="en"><head><title>DataTug.app</title></head><body class="dark"><sneat-datatug-root></sneat-datatug-root></body></html>`;
 const NOINDEX = { 'x-robots-tag': 'noindex' };
+/** An inner page as the landing builds it: its title, its own canonical address and one h1. */
+const innerPage = (slug, title = INNER_PAGES[slug]) => `<!doctype html><html lang="en"><head><title>${title}</title><link rel="canonical" href="https://datatug.app/en/${slug}/"></head><body><header class="site-header"></header><main><h1>${title}</h1></main></body></html>`;
+const innerRoutes = Object.fromEntries(Object.keys(INNER_PAGES).map((slug) => [`/en/${slug}/`, [200, 'text/html', innerPage(slug), NOINDEX]]));
 
 /** A stand-in for datatug.app with the landing in front of the app; `overrides` break individual paths. */
 function site(overrides = {}, { root = 'app' } = {}) {
@@ -16,6 +19,7 @@ function site(overrides = {}, { root = 'app' } = {}) {
     '/?utm_source=smoke': root === 'landing' ? [200, 'text/html', english, NOINDEX] : [200, 'text/html', appPage, {}],
     '/en/': [200, 'text/html', english, NOINDEX],
     '/ru/': [200, 'text/html', russian, NOINDEX],
+    ...innerRoutes,
     '/en': [308, 'text/plain', '', { location: '/en/' }],
     '/ru': [308, 'text/plain', '', { location: '/ru/' }],
     '/static/_astro/app.css': [200, 'text/css', 'a{}', {}],
@@ -59,6 +63,14 @@ test('smoke fails on each kind of mismatch, and only on that one', async () => {
     '/en/ has no noindex header': { '/en/': [200, 'text/html', english, {}] },
     '/en/ lost its headline': { '/en/': [200, 'text/html', english.replace('Real answers.', ''), NOINDEX] },
     '/ru/ is English': { '/ru/': [200, 'text/html', english.replace('lang="en"', 'lang="ru"'), NOINDEX] },
+    'ways to use is the app (the Worker is not attached)': { '/en/ways-to-use/': [200, 'text/html', appPage, {}] },
+    'the knowledge graph is missing (a 404)': { '/en/knowledge-graph/': [404, 'text/html', english, NOINDEX] },
+    'compare is another page (the home page)': { '/en/compare/': [200, 'text/html', english, NOINDEX] },
+    'terms has no noindex header': { '/en/terms/': [200, 'text/html', innerPage('terms'), {}] },
+    'privacy names another canonical address': { '/en/privacy/': [200, 'text/html', innerPage('privacy').replace('/en/privacy/', '/privacy/'), NOINDEX] },
+    'terms has two h1': { '/en/terms/': [200, 'text/html', innerPage('terms').replace('</main>', '<h1>again</h1></main>'), NOINDEX] },
+    'privacy is in Russian': { '/en/privacy/': [200, 'text/html', innerPage('privacy').replace('lang="en"', 'lang="ru"'), NOINDEX] },
+    'a page is untitled': { '/en/compare/': [200, 'text/html', innerPage('compare', 'DataTug'), NOINDEX] },
     '/en does not redirect': { '/en': [200, 'text/html', appPage, {}] },
     '/en redirects elsewhere': { '/en': [308, 'text/plain', '', { location: '/ru/' }] },
     '/ru does not redirect (the app answers it)': { '/ru': [200, 'text/html', appPage, {}] },
@@ -99,15 +111,15 @@ test('--root-is-landing: / and /?utm_source=smoke must be the English home page,
 });
 
 test('--indexable expects the opposite: no noindex header anywhere', async () => {
-  assert.equal((await run({}, { indexable: true })).length, 2, '/en/ and /ru/ still say noindex');
-  const clean = { '/en/': [200, 'text/html', english, {}], '/ru/': [200, 'text/html', russian, {}], '/en/no-such-page/': [404, 'text/html', russian, {}] };
+  assert.equal((await run({}, { indexable: true })).length, 7, '/en/, /ru/ and the five inner pages still say noindex');
+  const clean = { '/en/': [200, 'text/html', english, {}], '/ru/': [200, 'text/html', russian, {}], '/en/no-such-page/': [404, 'text/html', russian, {}], ...Object.fromEntries(Object.keys(INNER_PAGES).map((slug) => [`/en/${slug}/`, [200, 'text/html', innerPage(slug), {}]])) };
   // (the 404 pages stay noindex on an indexable build too, but the smoke test does not look at them)
   assert.deepEqual(await run(clean, { indexable: true }), []);
 });
 
 test('smoke reports an unreachable site as failures, not as a crash', async () => {
   const failures = await smoke('http://127.0.0.1:1', options);
-  assert.equal(failures.length, 16);
+  assert.equal(failures.length, 21);
 });
 
 test('smoke names a file of the build under /static/, and fails if it has none to ask for', async () => {
@@ -132,7 +144,7 @@ test('a failure of an app-side check says that the app is another repository\'s'
 test('a fetch that hangs is a failure after the timeout, not a stuck job', async () => {
   const hang = (url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(new Error('timed out'))));
   const failures = await smokeOnce('http://127.0.0.1:1', { ...options, timeoutMs: 20 }, hang);
-  assert.equal(failures.length, 16);
+  assert.equal(failures.length, 21);
   assert.ok(failures.every((f) => /timed out/.test(f)));
 });
 
@@ -199,7 +211,7 @@ test('retry: it fails only when the LAST attempt fails, with that attempt\'s fai
 test('retry: the defaults are about two minutes (13 attempts, 10 seconds apart), and --attempts 1 is a single pass', async () => {
   const sleeps = [];
   const failures = await smoke('http://127.0.0.1:1', { staticFile: '/static/_astro/app.css', log: () => {}, sleep: async (ms) => sleeps.push(ms), timeoutMs: 50 });
-  assert.equal(failures.length, 16);
+  assert.equal(failures.length, 21);
   assert.equal(sleeps.length, 12);
   assert.ok(sleeps.every((ms) => ms === 10_000));
   assert.equal(sleeps.length * 10, 120, 'two minutes of waiting');

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { APP_URL, HANDOFF_PARAMS, HANDOFF_PATH, HOME, LANGS, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, START_CHAT_PATH, captureHandoff, expectNoClipping, failOnConsoleErrors, handoffParams, handoffRaw, handoffUrl, overflowX, scrollThrough, type Lang } from './helpers';
+import { APP_URL, WIDE_FONT, HANDOFF_PARAMS, HANDOFF_PATH, HOME, LANGS, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, START_CHAT_PATH, captureHandoff, expectNoClipping, failOnConsoleErrors, handoffParams, handoffRaw, handoffUrl, overflowX, scrollThrough, type Lang } from './helpers';
 
 const composer = '#ask [data-ask]';
 /** The scenario tab (a radio presented as a tab). */
@@ -11,11 +11,6 @@ const WORDS = {
   en: { h1: /Any data\.\s*Your questions\.\s*Real answers\./, intro: 'explore, connect and analyse data across your sources', tryFree: /Try DataTug free/, askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
   ru: { h1: /Любые данные\.\s*Ваши вопросы\.\s*Настоящие ответы\./, intro: 'исследовать, соединять и анализировать данные из всех ваших источников', tryFree: /Попробовать бесплатно/, askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
 } as const;
-
-/** Every font of the page replaced by DejaVu Sans (what a Linux runner falls back to) or Verdana, at 104%: wider on Cyrillic than either. */
-const WIDE_FONT = `@font-face { font-family: 'Wide'; src: local('DejaVu Sans'), local('Verdana'), local('Arial'); size-adjust: 104%; }
-  @font-face { font-family: 'Wide'; font-weight: 700; src: local('DejaVu Sans Bold'), local('Verdana Bold'), local('Arial Bold'); size-adjust: 104%; }
-  html, html *, html *::before, html *::after { font-family: 'Wide', sans-serif !important; }`;
 
 for (const lang of LANGS) {
   const w = WORDS[lang];
@@ -161,7 +156,7 @@ for (const lang of LANGS) {
       expect(await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['https://datatug.app/home', 'https://datatug.io/apps/cli/', lang === 'ru' ? 'https://datatug.ai/ru/skills/' : 'https://datatug.ai/skills/', 'https://datatug.io/ai/#three-ways']);
     });
 
-    test('header: the brand goes to this language\'s home page, "Sign in" to /login, "Get started" to /home; the nav leaves for datatug.io', async ({ page }) => {
+    test('header: the brand goes to this language\'s home page, "Sign in" to /login, "Get started" to /home; the two product pages are the site\'s own (English only), the others leave for datatug.io', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(home);
       await expect(page.locator('.brand')).toHaveAttribute('href', lang === 'en' ? '/' : home); // English: the bare root, its canonical address
@@ -169,7 +164,7 @@ for (const lang of LANGS) {
       await expect(page.locator('.header-cta')).toHaveAttribute('href', 'https://datatug.app/home');
       await expect(page.locator('.header-cta')).toContainText(w.getStarted);
       const nav = await page.locator('.site-header .nav a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-      expect(nav).toEqual(['https://datatug.io/ways-to-use/', 'https://datatug.io/knowledge-graph/', 'https://datatug.io/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/']);
+      expect(nav).toEqual(['/en/ways-to-use/', '/en/knowledge-graph/', 'https://datatug.io/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/']);
     });
 
     test('header: on a phone the nav and the buttons fold into the menu, and the language switcher stays in view', async ({ page }) => {

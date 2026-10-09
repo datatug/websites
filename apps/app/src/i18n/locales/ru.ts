@@ -34,6 +34,8 @@ export const ru: Dict = {
     signIn: 'Войти',
     getStarted: 'Начать',
     language: 'Сменить язык',
+    englishOnly: 'англ.',
+    englishOnlyLabel: 'Страница на английском',
   },
 
   footer: {

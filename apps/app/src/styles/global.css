@@ -141,3 +141,7 @@ h2 {
    tagline under the name goes. (At 390px and wider the header is datatug.io's, plus the switcher.) */
 @media (max-width: 379px) { .site-header .container { padding-inline: 1rem; gap: 10px; } }
 @media (max-width: 359px) { .brand small { display: none; } }
+
+/* The mark on a link from the Russian page to a page that exists in English only (components/EnOnly.astro): smaller and lighter than the link's text, in the link's own colour (so it reads
+   at the contrast the link has on any background), and never broken: if the line breaks, the whole mark moves to the next line. */
+.en-only { font-size: .78em; font-weight: 400; letter-spacing: 0; color: inherit; white-space: nowrap; }

@@ -1,0 +1,9 @@
+---
+import InnerLayout from '../../layouts/InnerLayout.astro';
+import KnowledgeGraphBody from '@datatug/site-kit/components/pages/KnowledgeGraphBody.astro';
+import { DEMO_LIVE } from '../../lib/demo';
+import { LINKS } from '../../links';
+---
+<InnerLayout title="Knowledge graph" description="How DataTug is building connections between ModelSpec structure, MeaningGraph concepts, OVDB Directory instances and data inventory, so people and AI can understand data.">
+ <KnowledgeGraphBody productHref={LINKS.home} waysToUseHref={LINKS.waysToUse} illustrations="/static/illustrations" demoLive={DEMO_LIVE} />
+</InnerLayout>

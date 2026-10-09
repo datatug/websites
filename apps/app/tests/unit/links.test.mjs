@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { LINKS, aiSite } from '../../src/links.ts';
+import { existsSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { INNER_PAGES, LINKS, aiSite } from '../../src/links.ts';
 import { APP_HOME_URL, APP_SIGN_IN_URL } from '@datatug/site-kit/ecosystem';
 
 test('the app: sign-in and the start page are the kit\'s two constants, and "Get started" and "Open app" are the same address', () => {
@@ -11,16 +13,30 @@ test('the app: sign-in and the start page are the kit\'s two constants, and "Get
   assert.equal(LINKS.openApp, APP_HOME_URL);
 });
 
-test('pages that stay on datatug.io for good, and pages that move here later, are full datatug.io addresses', () => {
+test('pages that stay on datatug.io for good, and pricing (which moves here later), are full datatug.io addresses', () => {
   const stay = { docs: 'docs/', install: 'install/', cli: 'apps/cli/', ai: 'ai/', builtWith: 'built-with/' };
-  const later = { pricing: 'pricing/', waysToUse: 'ways-to-use/', knowledgeGraph: 'knowledge-graph/', compare: 'compare/', terms: 'terms/', privacy: 'privacy/' };
+  const later = { pricing: 'pricing/' };
   for (const [key, path] of [...Object.entries(stay), ...Object.entries(later)]) assert.equal(LINKS[key], `https://datatug.io/${path}`, key);
-  assert.equal(LINKS.waysToUseUseCases, 'https://datatug.io/ways-to-use/#use-cases');
-  assert.equal(LINKS.waysToUseIntegrations, 'https://datatug.io/ways-to-use/#integrations');
 });
 
-test('no destination is a path: on datatug.app a path the landing does not own is answered by the app, so it would never show as broken', () => {
-  for (const [key, value] of Object.entries(LINKS)) assert.match(value, /^https:\/\//, key);
+test('the home page and the five inner pages are this site\'s own, root-relative, and each is built at the address the link names', () => {
+  assert.equal(LINKS.home, '/');
+  assert.deepEqual(INNER_PAGES, ['ways-to-use', 'knowledge-graph', 'compare', 'terms', 'privacy']);
+  const own = { waysToUse: 'ways-to-use', knowledgeGraph: 'knowledge-graph', compare: 'compare', terms: 'terms', privacy: 'privacy' };
+  for (const [key, page] of Object.entries(own)) {
+    assert.equal(LINKS[key], `/en/${page}/`, key);
+    assert.ok(INNER_PAGES.includes(page), page);
+    assert.ok(existsSync(fileURLToPath(new URL(`../../src/pages/en/${page}.astro`, import.meta.url))), `${page}: no page is built at ${LINKS[key]}`);
+  }
+  assert.equal(LINKS.waysToUseUseCases, '/en/ways-to-use/#use-cases');
+  assert.equal(LINKS.waysToUseIntegrations, '/en/ways-to-use/#integrations');
+  // and nothing else is built there: a page without a link here is a page nobody can reach
+  assert.deepEqual(readdirSync(new URL('../../src/pages/en/', import.meta.url)).map((f) => f.replace(/\.astro$/, '')).sort(), [...INNER_PAGES].sort());
+});
+
+test('no destination is a path except this site\'s own pages: on datatug.app a path the landing does not own is answered by the app, so it would never show as broken', () => {
+  const ownPages = /^\/(?:en\/(?:ways-to-use|knowledge-graph|compare|terms|privacy)\/(?:#[\w-]+)?)?$/;
+  for (const [key, value] of Object.entries(LINKS)) assert.match(value, value.startsWith('/') ? ownPages : /^https:\/\//, key);
   assert.equal(aiSite('en'), 'https://datatug.ai/');
   assert.equal(aiSite('ru'), 'https://datatug.ai/ru/');
 });
