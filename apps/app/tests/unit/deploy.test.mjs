@@ -22,12 +22,12 @@ test('the Worker is a static one named datatug-app-landing: assets from ./dist, 
 test('the routes are the landing\'s paths on the datatug.app zone, and nothing that would take a path of the app', () => {
   assert.deepEqual(
     wrangler.routes.map((r) => r.pattern).sort(),
-    ['datatug.app/en', 'datatug.app/en/*', 'datatug.app/favicon.ico', 'datatug.app/favicon.svg', 'datatug.app/robots.txt', 'datatug.app/ru', 'datatug.app/ru/*', 'datatug.app/static/*'],
+    ['datatug.app/', 'datatug.app/en', 'datatug.app/en/*', 'datatug.app/favicon.ico', 'datatug.app/favicon.svg', 'datatug.app/robots.txt', 'datatug.app/ru', 'datatug.app/ru/*', 'datatug.app/static/*'],
   );
   for (const r of wrangler.routes) assert.equal(r.zone_name, 'datatug.app', r.pattern);
   for (const r of wrangler.routes) assert.doesNotMatch(r.pattern, /\?/, 'a Cloudflare route may not contain a query string');
-  // the root is not a route: an exact `datatug.app/` misses `/?utm_source=…`, and `datatug.app/*` is the whole domain, the app's
-  assert.ok(!wrangler.routes.some((r) => r.pattern === 'datatug.app/' || r.pattern === 'datatug.app/*' || r.pattern === 'datatug.app'));
+  // the bare root is an exact route (it misses `/?utm_source=…`, which still reaches the app); `datatug.app/*` is the whole domain, the app's
+  assert.ok(!wrangler.routes.some((r) => r.pattern === 'datatug.app/*' || r.pattern === 'datatug.app'));
   assert.ok(!('custom_domain' in wrangler) && !wrangler.routes.some((r) => r.custom_domain), 'a custom domain would take the whole hostname from the app');
 });
 
