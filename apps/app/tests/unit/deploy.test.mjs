@@ -85,7 +85,13 @@ test('the smoke command agrees with the routes: the bare root is expected to be 
 test('the smoke command uses only flags the smoke test knows; the query-string root and the zone-rule flags are allowed with or without the root route, but the two root alternatives are not both', () => {
   const { flags, all } = smokeCommand();
   for (const f of flags) assert.ok([...SMOKE_FLAGS, ...SMOKE_VALUE_FLAGS].includes(f), `unknown smoke flag ${f}`);
-  for (const f of SMOKE_VALUE_FLAGS) if (flags.has(f)) assert.match(all[all.indexOf(f) + 1] ?? '', /^\d+(\.\d+)?$/, `${f} takes a number`);
+  // a number flag takes a POSITIVE number (`--attempts 0` would pass the smoke test without one request); --attempts and --delay are whole numbers
+  for (const f of SMOKE_VALUE_FLAGS) {
+    if (!flags.has(f)) continue;
+    const v = all[all.indexOf(f) + 1] ?? '';
+    const whole = f === '--attempts' || f === '--delay';
+    assert.match(v, whole ? /^[1-9]\d*$/ : /^(?=.*[1-9])\d+(\.\d+)?$/, `${f} takes a positive ${whole ? 'whole number' : 'number'}, got "${v}"`);
+  }
   assert.ok(!(flags.has('--root-is-landing') && flags.has('--root-fallback')), '--root-is-landing and --root-fallback are alternatives');
 });
 

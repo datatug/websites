@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import test from 'node:test';
-import { smoke, smokeOnce, staticFileOfBuild, APP_ROOT } from '../../scripts/post-deploy-smoke.mjs';
+import { smoke, smokeOnce, staticFileOfBuild, APP_ROOT, landingPageError, parseArgs } from '../../scripts/post-deploy-smoke.mjs';
 import { PAGES } from '../../scripts/zone-config.mjs';
 import { PAGES as RULE_PAGES } from '../../scripts/zone-rules.mjs';
 
@@ -244,6 +244,7 @@ function withRules() {
     '/home?utm_source=smoke': redirect('@BASE@/home?utm_source=smoke'),
   };
   for (const name of PAGES) {
+    routes[`/en/${name}/`] = [200, 'text/html', `<!doctype html><html lang="en"><body><h1>${name}</h1></body></html>`, NOINDEX]; // the landing's page the rule sends to
     for (const from of [`/${name}`, `/${name}/`]) routes[from] = redirect(`@BASE@/en/${name}/`);
     for (const from of [`/${name}?x=1`, `/${name}/?x=1`]) routes[from] = redirect(`@BASE@/en/${name}/?x=1`);
   }
@@ -315,6 +316,12 @@ test('--pages-redirects: every page, with and without the slash and with a query
     }
     const dropped = await runWith({ pagesRedirects: true }, { [`/${name}?x=1`]: redirect(`@BASE@/en/${name}/`) });
     assert.equal(dropped.length, 1, 'a query string that is dropped');
+    // the redirect is right but its target is not a page of the landing: a 404, or the app's page (it answers 200 on every path)
+    for (const [what, answer] of [['a 404', [404, 'text/html', english, NOINDEX]], ['the app\'s page with 200', [200, 'text/html', appPage, {}]], ['a 200 that is not HTML', [200, 'text/plain', 'x', {}]]]) {
+      const bad = await runWith({ pagesRedirects: true }, { [`/en/${name}/`]: answer });
+      assert.equal(bad.length, 1, `${name} target is ${what}: ${bad.join(' | ')}`);
+      assert.ok(bad[0].startsWith(`/en/${name}/:`));
+    }
   }
   assert.equal(PAGES.length * 4, (await runWith({ pagesRedirects: true }, Object.fromEntries(PAGES.flatMap((n) => [[`/${n}`, [200, 'text/html', appPage, {}]], [`/${n}/`, [200, 'text/html', appPage, {}]], [`/${n}?x=1`, [200, 'text/html', appPage, {}]], [`/${n}/?x=1`, [200, 'text/html', appPage, {}]]])))).length);
 });
@@ -406,6 +413,45 @@ test('a run that finishes inside the deadline is unaffected by it', async () => 
   const s = await site();
   try {
     assert.deepEqual(await smoke(s.base, { ...options, deadlineMs: 60_000 }), []);
+  } finally {
+    s.close();
+  }
+});
+
+
+test('landingPageError: a 200 alone proves nothing, because the app answers 200 on every path', () => {
+  const page = '<!doctype html><html lang="en"><body>Terms</body></html>';
+  assert.equal(landingPageError({ status: 200, type: 'text/html; charset=utf-8', body: page }), '');
+  assert.equal(landingPageError({ status: 200, type: 'text/html', body: '<html lang="ru"></html>' }), '');
+  assert.match(landingPageError({ status: 404, type: 'text/html', body: page }), /status 404/);
+  assert.match(landingPageError({ status: 200, type: 'text/html', body: appPage }), /app's page/);
+  assert.match(landingPageError({ status: 200, type: 'application/json', body: '{}' }), /not HTML/);
+  assert.match(landingPageError({ status: 200, type: 'text/html', body: '<html><body>x</body></html>' }), /not a page of the landing/);
+});
+
+test('the command line: every flag that takes a number takes a positive one (--attempts 0 or abc must not "pass" without one request)', () => {
+  assert.deepEqual(parseArgs([]).options.attempts, undefined);
+  const ok = parseArgs(['http://x', '--attempts', '3', '--delay', '2', '--timeout', '1.5', '--deadline', '90', '--www']);
+  assert.equal(ok.base, 'http://x');
+  assert.deepEqual([ok.options.attempts, ok.options.delayMs, ok.options.timeoutMs, ok.options.deadlineMs, ok.options.www], [3, 2000, 1500, 90_000, true]);
+  for (const bad of [['--attempts', '0'], ['--attempts', 'abc'], ['--attempts', '1.5'], ['--attempts', '-2'], ['--attempts'], ['--attempts', ''], ['--delay', '0'], ['--delay', 'x'], ['--delay', '0.5'], ['--timeout', '0'], ['--timeout', 'x'], ['--deadline', '0'], ['--deadline', '-1'], ['--deadline', 'Infinity'], ['--nope']]) {
+    assert.ok(parseArgs(['http://127.0.0.1:1', ...bad]).error, bad.join(' '));
+  }
+  assert.match(parseArgs(['--root-is-landing', '--root-fallback']).error, /alternatives/);
+  assert.equal(parseArgs(['--attempts', '1', 'http://y']).base, 'http://y', 'the address may come after a flag, and a flag\'s value is not the address');
+});
+
+test('nothing is left running: after smoke() resolves no timer of it is active (an uncleared per-request or deadline timer would show here)', async () => {
+  const count = () => process.getActiveResourcesInfo().filter((x) => x === 'Timeout').length;
+  const before = count();
+  const s = await site();
+  try {
+    assert.deepEqual(await smoke(s.base, { ...options, deadlineMs: 600_000, timeoutMs: 60_000 }), []);
+    assert.ok(count() <= before, `${count() - before} timer(s) left after a passing run`);
+    await smoke(s.base, { ...options, attempts: 2, delayMs: 10, deadlineMs: 600_000, timeoutMs: 60_000 }, (u, i) => fetch(new URL(new URL(u).pathname === '/robots.txt' ? '/nope' : u, s.base), i));
+    assert.ok(count() <= before, `${count() - before} timer(s) left after a failing run`);
+    await smoke('http://127.0.0.1:1', { ...options, deadlineMs: 100, timeoutMs: 60_000, log: () => {} }, hang);
+    assert.ok(count() <= before, `${count() - before} timer(s) left after a deadline`);
   } finally {
     s.close();
   }

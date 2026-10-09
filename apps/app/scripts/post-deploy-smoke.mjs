@@ -37,7 +37,7 @@
  *                     address is the English home page. Use with --bare-root-is-landing (the bare root is the exact route's). Not with --root-is-landing.
  * --locale-slash      (rule group `locale-slash`) `/en?x=1` and `/ru?x=1` redirect to `/en/?x=1` and `/ru/?x=1` (the exact routes cannot see a query string).
  * --pages-redirects   (rule group `pages`) each of PAGES (zone-config.mjs: terms, privacy, compare, later pricing), with and without the slash, and with a query
- *                     string, redirects to `/en/<page>/`, query string kept.
+ *                     string, redirects to `/en/<page>/`, query string kept, AND `/en/<page>/` is a page of the landing with status 200 (not the app's page).
  * --www               (rule group `www`) `www.datatug.app/home?utm_source=smoke` redirects to `https://datatug.app/home?utm_source=smoke`.
  *
  * --indexable         the build had PUBLIC_SITE_INDEXABLE=true: expect no `noindex` (the default build says it everywhere).
@@ -60,6 +60,17 @@ const CYRILLIC = /[А-Яа-яЁё]{4,}/;
 const CANONICAL_ROOT = /<link\b(?=[^>]*\brel="canonical")[^>]*\bhref="https:\/\/datatug\.app\/"/;
 
 const isHtml = (type) => /text\/html/i.test(type);
+
+/**
+ * Is this response a page of the LANDING? Status 200, HTML, and not the app's page: the app answers 200 with its root element on every path it
+ * does not know, so a 200 alone proves nothing (zone-rules.mjs uses this too, before it sends visitors to a page). Returns '' or what is wrong.
+ */
+export function landingPageError({ status, type = '', body = '' }) {
+  if (status !== 200) return `status ${status}`;
+  if (!isHtml(type)) return `type ${type || '(none)'}, not HTML`;
+  if (body.includes(APP_ROOT)) return 'the app\'s page, not a page of the landing';
+  return /<html[^>]*\blang="(en|ru)"/.test(body) ? '' : 'HTML that is not a page of the landing (no lang="en" or "ru")';
+}
 
 /** A file of this build under /static/, for the check that static files are served and are not HTML: a hashed stylesheet when dist/ exists. */
 export function staticFileOfBuild(dist = fileURLToPath(new URL('../dist/', import.meta.url))) {
@@ -178,6 +189,8 @@ export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding
         const query = from.includes('?') ? '?x=1' : '';
         check(from, `a redirect to /en/${name}/${query} (the pages rule)`, redirectsToExactly(`/en/${name}/${query}`));
       }
+      // and the target is a page that exists: the app answers 200 on every path, so only the landing's own page counts
+      check(`/en/${name}/`, 'a page of the landing (200, not the app\'s page): the target of the pages rule', (r) => landingPageError(r));
     }
   }
   if (www) {
@@ -258,36 +271,55 @@ export async function smoke(base, { attempts = 13, delayMs = 10_000, deadlineMs 
   return failures;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2);
-  const withValue = ['--attempts', '--delay', '--timeout', '--deadline'];
-  const value = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined);
-  const base = args.find((a, i) => !a.startsWith('--') && !withValue.includes(args[i - 1])) ?? 'https://datatug.app';
-  const seconds = (flag) => {
-    const n = Number(value(flag));
-    if (!(n > 0)) {
-      console.error(`${flag} needs a positive number of seconds`);
-      process.exit(2);
-    }
-    return n * 1000;
+/**
+ * The command line: `{ base, options }`, or `{ error }` (a usage error, exit 2). Every flag that takes a number takes a POSITIVE one: `--attempts 0` would
+ * otherwise "pass" without one request, and `--attempts abc` the same. --attempts and --delay are whole numbers; --timeout and --deadline are seconds.
+ */
+export function parseArgs(args) {
+  const valueFlags = { '--attempts': 'integer', '--delay': 'integer', '--timeout': 'number', '--deadline': 'number' };
+  const bool = ['--root-is-landing', '--bare-root-is-landing', '--root-fallback', '--locale-slash', '--pages-redirects', '--www', '--indexable'];
+  const nums = {};
+  const positional = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a in valueFlags) {
+      const raw = args[++i];
+      const n = Number(raw);
+      if (raw === undefined || raw.trim() === '' || !Number.isFinite(n) || n <= 0 || (valueFlags[a] === 'integer' && !Number.isInteger(n))) {
+        return { error: `${a} needs a positive ${valueFlags[a] === 'integer' ? 'whole number' : 'number of seconds'} (got ${raw === undefined ? 'nothing' : JSON.stringify(raw)})` };
+      }
+      nums[a] = n;
+    } else if (a.startsWith('--')) {
+      if (!bool.includes(a)) return { error: `unknown flag ${a}` };
+    } else positional.push(a);
+  }
+  if (args.includes('--root-is-landing') && args.includes('--root-fallback')) return { error: '--root-is-landing and --root-fallback are alternatives: pass one' };
+  return {
+    base: positional[0] ?? 'https://datatug.app',
+    options: {
+      rootIsLanding: args.includes('--root-is-landing'),
+      bareRootIsLanding: args.includes('--bare-root-is-landing'),
+      rootFallback: args.includes('--root-fallback'),
+      localeSlash: args.includes('--locale-slash'),
+      pagesRedirects: args.includes('--pages-redirects'),
+      www: args.includes('--www'),
+      indexable: args.includes('--indexable'),
+      ...('--attempts' in nums ? { attempts: nums['--attempts'] } : {}),
+      ...('--delay' in nums ? { delayMs: nums['--delay'] * 1000 } : {}),
+      ...('--timeout' in nums ? { timeoutMs: nums['--timeout'] * 1000 } : {}),
+      ...('--deadline' in nums ? { deadlineMs: nums['--deadline'] * 1000 } : {}),
+    },
   };
-  if (args.includes('--root-is-landing') && args.includes('--root-fallback')) {
-    console.error('--root-is-landing and --root-fallback are alternatives: pass one');
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const parsed = parseArgs(process.argv.slice(2));
+  if (parsed.error) {
+    console.error(parsed.error);
     process.exit(2);
   }
-  const failures = await smoke(base, {
-    rootIsLanding: args.includes('--root-is-landing'),
-    bareRootIsLanding: args.includes('--bare-root-is-landing'),
-    rootFallback: args.includes('--root-fallback'),
-    localeSlash: args.includes('--locale-slash'),
-    pagesRedirects: args.includes('--pages-redirects'),
-    www: args.includes('--www'),
-    indexable: args.includes('--indexable'),
-    ...(value('--attempts') ? { attempts: Number(value('--attempts')) } : {}),
-    ...(value('--delay') ? { delayMs: Number(value('--delay')) * 1000 } : {}),
-    ...(value('--timeout') ? { timeoutMs: seconds('--timeout') } : {}),
-    ...(value('--deadline') ? { deadlineMs: seconds('--deadline') } : {}),
-  });
+  const { base, options } = parsed;
+  const failures = await smoke(base, options);
   for (const f of failures) console.error(`FAIL ${f}`);
   if (failures.length) process.exit(1);
   console.log(`datatug.app landing smoke passed against ${base}`);

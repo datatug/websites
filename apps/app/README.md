@@ -76,18 +76,21 @@ on the matching smoke flag in the same change.
 | `root` | rewrite `datatug.app/` to `/en/`, query string kept, address bar unchanged | `--root-is-landing` |
 | `root-fallback` | redirect `/` with a query string to `/en/`, query string kept; used instead of `root` when the probe fails, never together | `--root-fallback` |
 | `locale-slash` | redirect `/en` and `/ru` to `/en/` and `/ru/`, query string kept | `--locale-slash` |
-| `pages` | redirect `/terms`, `/privacy`, `/compare` (with or without the slash) to `/en/<page>/`, query string kept; the list is `PAGES` in `scripts/zone-config.mjs` (add `'pricing'` there, one word, when the pricing page moves) | `--pages-redirects` |
+| `pages` | redirect `/terms`, `/privacy`, `/compare` (with or without the slash) to `/en/<page>/`, query string kept; the list is `PAGES` in `scripts/zone-config.mjs` (add `'pricing'` there, one word, when the pricing page moves). **Apply it only after the inner pages are live** (Task 5 of the plan): today `/terms`, `/privacy` and `/compare` are the app's and answer 200, and `/en/<page>/` is a 404, so the script refuses (it requests each target and wants the landing's own page, status 200); the smoke flag checks the same | `--pages-redirects` |
 | `www` | redirect `www.datatug.app` to `datatug.app`, path and query string kept, **and** a proxied `www` DNS record; created and removed together | `--www` |
 
 ```bash
 node scripts/zone-rules.mjs show                 # what exists, what would be created, the difference  (--by-hand: the dashboard fields, no token needed)
-node scripts/zone-rules.mjs probe                # is a rewritten path matched against Worker routes? exit 0: apply `root`; exit 10: apply `root-fallback`
-node scripts/zone-rules.mjs apply root locale-slash pages www [--dry-run]
+node scripts/zone-rules.mjs probe                # is a rewritten path matched against Worker routes? exit 0: apply `root`; exit 10: the landing did not answer within 180 s
+node scripts/zone-rules.mjs apply root locale-slash www [--dry-run]     # one group per run is safest; `pages` later, see its row; `root-fallback` instead of `root` if the probe says so
 node scripts/zone-rules.mjs remove www [--dry-run]
 ```
 
+The probe's "no landing within 180 s" is a timer, not an observation (the app answers that path before any rule exists, and Cloudflare gives no bound for a rule reaching the edge):
+repeat it once before choosing `root-fallback`; `--probe-seconds N` changes the wait. Press Ctrl-C once and wait: the probe takes its rule out first.
+
 The script marks its rules with the description prefix `datatug-app-zone-rules:` and touches no other rule or record; `apply` is idempotent; a refusal ("request is not
-authorized") names the token permission that is missing. All redirects are temporary (302), through one constant (`REDIRECT_STATUS`). Its tests run the real code against a
+authorized") names the token permission that is missing, and an invalid token is reported as such. A `www` DNS record's comment is within the Free plan's 100 characters, and the record is recognised by its comment's prefix only. All redirects are temporary (302), through one constant (`REDIRECT_STATUS`). Its tests run the real code against a
 fake Cloudflare (`tests/unit/zone-rules.test.mjs`). The script has never run against the live zone: its first live use is the probe.
 
 ### How the landing and the app work together

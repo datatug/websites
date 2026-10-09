@@ -15,8 +15,9 @@
  * and the old datatug.io addresses cannot be routes, and `www.datatug.app` does not resolve. A rule matches a path whatever the query
  * string. The design and the fallbacks: spec/ideas/datatug-domain-roles.md ("Cloudflare's rules shape the routes").
  *
- * Exit codes: 0 success; 1 an error (a refusal names the missing token permission); 2 wrong usage; 10 the probe found that the
- * app answered (apply `root-fallback`); 130 interrupted (the probe's rule is removed first).
+ * Exit codes: 0 success; 1 an error (a refusal names the missing token permission, an invalid token is said to be invalid); 2 wrong usage;
+ * 10 the landing did not answer the probe within its time, 180 s by default (apply `root-fallback`, after a second probe); 130 interrupted
+ * (the probe's rule is removed first; press Ctrl-C once).
  *
  * ---- What the Cloudflare documentation settles, and what it leaves open (page addresses next to the code they justify) ----
  *
@@ -41,8 +42,9 @@
  *   https://developers.cloudflare.com/rules/url-forwarding/single-redirects/settings/
  * Rewrite fields: `action_parameters.uri.path.value` (static); "If you are only rewriting the URI path ... omit the `query` parameter":
  *   https://developers.cloudflare.com/rules/transform/url-rewrite/reference/parameters/
- *   OPEN: that page does not say outright that the query string is then kept (it follows from the omission). The probe does not test it;
- *   the smoke test's `/?utm_source=smoke` check, once `--root-is-landing` is on, does.
+ *   OPEN: that page does not say outright that the query string is then kept (it follows from the omission). Nothing here tests it: the probe
+ *   does not, and neither does the smoke test (the landing is a static Worker, so a lost query string would look the same to it). It does not matter for
+ *   the page, which reads the address bar, and a rewrite does not change the address bar.
  * Order: Single Redirects run BEFORE URL Rewrite Rules (https://developers.cloudflare.com/rules/url-forwarding/ "Execution order"), so
  *   the redirect expressions see the original path, and a redirect and the root rewrite never act on the same request.
  * Expression fields: http.host, http.request.uri.path (no query string), http.request.uri.query (without the `?`):
@@ -57,10 +59,18 @@
  *   wording "Account > Transform Rules > Edit"; the API reference lists "Zone Transform Rules Write" - OPEN which a given token UI offers);
  *   DNS (Edit); Zone (Read) to find the zone.
  * Plan limits: Free allows 10 rewrite and 10 redirect rules; this script declares at most 1 and 7.
+ * Length limits the documentation states for what is written (asserted in the tests, and refused by the fake the way the API is documented to):
+ *   a DNS record's comment: 100 characters on the Free plan, 500 on the others (https://developers.cloudflare.com/dns/manage-dns-records/reference/record-attributes/);
+ *   a rule expression (and so a dynamic target): 4,096 characters (https://developers.cloudflare.com/ruleset-engine/rules-language/expressions/).
+ *   OPEN: no page states a limit for a rule's description or for a static target URL in Single Redirects (the 32 KB of the Bulk Redirects page is another
+ *   product's); `ref` is not used. The descriptions here are under 140 characters.
+ * Token or permission: the pages do not tabulate the generic API error codes. An invalid token was observed live (read-only call, 2026-10-09) to answer
+ *   HTTP 403 {"code":9109,"message":"Invalid access token"}; a token without the permission is "request is not authorized". The script tells them apart
+ *   by HTTP 401 or that code or message (see `invalidToken`), and otherwise reports a missing permission.
  */
 import { fileURLToPath } from 'node:url';
 import { LOCALES } from '../locales.mjs';
-import { APP_ROOT, HEADLINE } from './post-deploy-smoke.mjs';
+import { APP_ROOT, HEADLINE, landingPageError } from './post-deploy-smoke.mjs';
 import { APP_HOST, PAGES, WWW_HOST } from './zone-config.mjs';
 
 export const ZONE_NAME = 'datatug.app';
@@ -93,8 +103,10 @@ export const WWW_RECORD = {
   content: '192.0.2.0',
   proxied: true,
   ttl: 1,
-  comment: `${OWNER_PREFIX} www - originless record; the rule www:redirect sends it to ${APP_HOST}. Created and removed together.`,
+  comment: `${OWNER_PREFIX} www - originless; the rule www:redirect sends it to ${APP_HOST}`,
 };
+/** What the documentation states (see the header). The tests assert what the script writes against these, and the fake refuses past them. */
+export const LIMITS = { dnsCommentFree: 100, expression: 4096 };
 
 const q = (s) => JSON.stringify(s);
 const onHost = `http.host eq ${q(APP_HOST)}`;
@@ -153,6 +165,7 @@ class Interrupted extends Error {}
 
 /** A client for the API. `fetch` is a parameter so that tests run this code against a fake Cloudflare. */
 export function createClient({ token, fetch: fetchImpl = globalThis.fetch, dryRun = false, out = () => {}, timeoutMs = 30_000 }) {
+  // (the same classification, with the token redacted from whatever Cloudflare echoes)
   const redact = (text) => (token ? String(text).split(token).join('[token]') : String(text));
   async function request(method, path, { body, need, doing, allow404 = false } = {}) {
     if (dryRun && method !== 'GET') {
@@ -161,17 +174,21 @@ export function createClient({ token, fetch: fetchImpl = globalThis.fetch, dryRu
       return { success: true, result: { id: '(new-ruleset)', rules } };
     }
     let res;
+    let text;
+    const { signal, done } = timeoutSignal(timeoutMs);
     try {
       res = await fetchImpl(`${API_BASE}${path}`, {
         method,
         headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
         body: body === undefined ? undefined : JSON.stringify(body),
-        signal: AbortSignal.timeout(timeoutMs),
+        signal,
       });
+      text = await res.text();
     } catch (e) {
       throw new ZoneRulesError(redact(`${doing ?? `${method} ${path}`}: the request to Cloudflare failed (${e instanceof Error ? e.message : e})`));
+    } finally {
+      done();
     }
-    const text = await res.text();
     let json;
     try {
       json = text ? JSON.parse(text) : {};
@@ -182,7 +199,15 @@ export function createClient({ token, fetch: fetchImpl = globalThis.fetch, dryRu
     const errors = Array.isArray(json?.errors) ? json.errors : [];
     if (res.ok && json && json.success !== false) return json;
     const detail = errors.map((e) => `${e.message ?? e.code}`).join('; ') || `HTTP ${res.status}`;
-    if (res.status === 401 || res.status === 403 || /not authori[sz]ed|authentication error|permission/i.test(detail)) {
+    if (invalidToken(res.status, errors)) {
+      throw new ZoneRulesError(
+        redact(
+          `Cloudflare refused: "${detail}" (HTTP ${res.status}) while ${doing ?? `${method} ${path}`}.\n` +
+            'The API token is not valid (wrong, revoked or expired), which is not the same as a missing permission. Check CLOUDFLARE_API_TOKEN (Cloudflare dashboard > My Profile > API Tokens).',
+        ),
+      );
+    }
+    if (res.status === 403 || /not authori[sz]ed|authentication error|permission/i.test(detail)) {
       throw new ZoneRulesError(
         redact(
           `Cloudflare refused: "${detail}" (HTTP ${res.status}) while ${doing ?? `${method} ${path}`}.\n` +
@@ -193,7 +218,30 @@ export function createClient({ token, fetch: fetchImpl = globalThis.fetch, dryRu
     }
     throw new ZoneRulesError(redact(`Cloudflare answered ${res.status} (${detail}) while ${doing ?? `${method} ${path}`}`));
   }
-  return { request, redact, dryRun };
+  return { request, redact, dryRun, fetch: fetchImpl };
+}
+
+/** HTTP 401, or the code or message observed live for a token Cloudflare does not accept (see the header); anything else with 403 is a missing permission. */
+const invalidToken = (status, errors) => status === 401 || errors.some((e) => e.code === 9109 || /invalid (access |api )?token|token.*(expired|revoked)|unable to authenticate/i.test(String(e.message)));
+
+/**
+ * A signal that aborts after `ms` (and when `parent` does); `done()` clears the timer. Not AbortSignal.timeout: Node keeps the process alive
+ * for a timeout signal that has a listener. The timer is deliberately NOT unref'd: a forgotten `done()` shows in `process.getActiveResourcesInfo()`,
+ * which a test asserts (an unref'd timer would be invisible to it).
+ */
+export function timeoutSignal(ms, parent) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error(`no complete answer within ${Math.round(ms / 1000)}s (timed out)`)), ms);
+  const onParent = () => controller.abort(parent.reason);
+  if (parent?.aborted) onParent();
+  else parent?.addEventListener('abort', onParent, { once: true });
+  return {
+    signal: controller.signal,
+    done: () => {
+      clearTimeout(timer);
+      parent?.removeEventListener('abort', onParent);
+    },
+  };
 }
 
 const sleepFor = (ms, signal) =>
@@ -213,6 +261,8 @@ const sleepFor = (ms, signal) =>
 // ---------------------------------------------------------------------------------------------------------------------------------
 // the zone: reads are memoised per phase; every write goes through here, so a rule that is not ours is never named in a write
 
+/** A DNS record is ours when its comment starts with the prefix (the rest of the comment is for people). */
+const isOurRecord = (r) => typeof r.comment === 'string' && r.comment.startsWith(OWNER_PREFIX);
 const isOwned = (rule) => typeof rule.description === 'string' && rule.description.startsWith(OWNER_PREFIX);
 const keyOf = (rule) => rule.description.slice(OWNER_PREFIX.length).trim().split(/\s+/)[0];
 const groupOf = (key) => key.split(':')[0];
@@ -224,7 +274,8 @@ function contains(have, want) {
 }
 const sameRule = (existing, body) =>
   existing.description === body.description && existing.expression === body.expression && existing.action === body.action && existing.enabled !== false && contains(existing.action_parameters, body.action_parameters);
-const sameRecord = (existing, want) => existing.type === want.type && existing.content === want.content && existing.proxied === want.proxied && existing.comment === want.comment;
+// the comment only marks the record as ours (by its prefix); a tail someone cut or edited is not a difference
+const sameRecord = (existing, want) => existing.type === want.type && existing.content === want.content && existing.proxied === want.proxied;
 
 export class Zone {
   constructor(client, id) {
@@ -276,8 +327,10 @@ export class Zone {
   async deleteRule(phase, rule) {
     const entry = await this.entry(phase);
     if (!isOwned(rule)) throw new Error('refusing to delete a rule this script does not own'); // a guard against a bug, not an expected path
-    const json = await this.client.request('DELETE', `/zones/${this.id}/rulesets/${entry.id}/rules/${rule.id}`, { need: PERMISSION[phase], doing: `removing a rule of the ${phase} ruleset` });
-    this.adopt(entry, json);
+    // a 404 is "already gone" (someone removed it a moment ago): the rule is not there, which is what was asked for
+    const json = await this.client.request('DELETE', `/zones/${this.id}/rulesets/${entry.id}/rules/${rule.id}`, { need: PERMISSION[phase], doing: `removing a rule of the ${phase} ruleset`, allow404: true });
+    if (json) this.adopt(entry, json);
+    else entry.rules = entry.rules.filter((r) => r.id !== rule.id);
   }
   async record() {
     if (this.dns === undefined) {
@@ -288,26 +341,33 @@ export class Zone {
   }
 }
 
-/** The owned rules of a phase, with a refusal when two of them claim one key (a person copied a rule). */
-function ownedRules(entry) {
-  const owned = entry.rules.filter(isOwned);
+/** The rules of a phase that carry our prefix (more than one may claim a key: a person copied a rule; see `assertUniqueKeys`). */
+const ownedRules = (entry) => entry.rules.filter(isOwned);
+
+/** `apply` cannot tell which of two rules with one key to update, so it refuses; `remove` and the probe's clean-up delete every one of them. */
+function assertUniqueKeys(owned, groups) {
   const seen = new Set();
   for (const r of owned) {
     const k = keyOf(r);
-    if (seen.has(k)) throw new ZoneRulesError(`two rules in the zone carry the key ${k} (description prefix ${OWNER_PREFIX}); remove the duplicate by hand, then run again`);
+    if (seen.has(k)) throw new ZoneRulesError(`two rules in the zone carry the key ${k} (description prefix ${OWNER_PREFIX}); run \`remove ${groupOf(k)}\` (it deletes every rule that carries a key of the group), then \`apply ${groups.includes(groupOf(k)) ? groupOf(k) : groups[0]}\``);
     seen.add(k);
   }
-  return owned;
 }
 
 const phasesOf = (groups) => [...new Set(groups.flatMap((g) => (g === 'root' ? [PHASES.rewrite] : g === 'probe' ? [PHASES.rewrite] : [PHASES.redirect])))];
 
 /** What each rule of the groups needs: create / update / keep, and stale rules we own in those groups that are no longer declared. */
-async function planRules(zone, groups) {
+async function planRules(zone, groups, { removing = false } = {}) {
   const ops = [];
   const declared = declaredRules().filter((d) => groups.includes(d.group));
   for (const phase of phasesOf(groups)) {
     const owned = ownedRules(await zone.entry(phase));
+    if (removing) {
+      // every rule that carries a key of the groups, declared or not, duplicates included
+      for (const r of owned) if (groups.includes(groupOf(keyOf(r)))) ops.push({ phase, key: keyOf(r), existing: r, op: 'delete' });
+      continue;
+    }
+    assertUniqueKeys(owned.filter((r) => groups.includes(groupOf(keyOf(r)))), groups); // another group's duplicates (a probe's leftovers) do not stand in the way
     for (const d of declared.filter((x) => x.phase === phase)) {
       const existing = owned.find((r) => keyOf(r) === d.key);
       const body = ruleBody(d);
@@ -320,25 +380,25 @@ async function planRules(zone, groups) {
   return ops;
 }
 
-async function planRecord(zone, mode, log) {
+/** Only these record types on `www` stand in the way of a proxied A record (a TXT or MX on the name conflicts with nothing). */
+const CONFLICTING_TYPES = ['A', 'AAAA', 'CNAME'];
+
+async function planRecord(zone, mode) {
   const wantPresent = mode === 'apply';
   const records = await zone.record();
-  const owned = records.filter((r) => typeof r.comment === 'string' && r.comment.startsWith(OWNER_PREFIX));
-  const foreign = records.filter((r) => !owned.includes(r));
-  if (foreign.length && !wantPresent) {
-    log(`left alone: the record ${WWW_HOST} is not ours (${foreign[0].type} ${foreign[0].content})`);
-    return { op: 'keep' };
-  }
-  if (foreign.length) {
-    const f = foreign[0];
+  const owned = records.filter(isOurRecord);
+  // remove: our record goes whatever else is on the name (the rule goes too, and a proxied record without its rule is the one state to avoid)
+  if (!wantPresent) return { existing: owned[0], all: owned, op: owned.length ? 'delete' : 'keep' };
+  const conflicts = records.filter((r) => !owned.includes(r) && CONFLICTING_TYPES.includes(r.type));
+  if (conflicts.length) {
+    const f = conflicts[0];
     throw new ZoneRulesError(
       `the zone already has a record ${WWW_HOST} that this script does not own (${f.type} ${f.content}, ${f.proxied ? 'proxied' : 'DNS only'}); it is left alone and the group www is refused.\n` +
-        `Remove it, or give it the comment "${OWNER_PREFIX} www" if it is the originless record you want this script to manage.`,
+        `Remove it, or give it a comment that starts with "${OWNER_PREFIX}" if it is the originless record you want this script to manage.`,
     );
   }
   const existing = owned[0];
-  if (!wantPresent) return { existing, op: existing ? 'delete' : 'keep' };
-  return { existing, op: !existing ? 'create' : sameRecord(existing, WWW_RECORD) ? 'keep' : 'update' };
+  return { existing, all: owned, op: !existing ? 'create' : sameRecord(existing, WWW_RECORD) ? 'keep' : 'update' };
 }
 
 /** `root` and `root-fallback` are never applied together (the fallback is the second best, used only when the probe fails). */
@@ -375,10 +435,9 @@ async function runGroup(zone, group, mode, log) {
   const counts = { created: 0, updated: 0, removed: 0 };
   try {
     const steps = [];
-    const plan = await planRules(zone, [group]);
     // remove: every rule we own in the group goes, declared or not; apply: create, update or keep the declared ones, drop the stale ones
-    const ruleSteps = mode === 'remove' ? plan.filter((o) => o.existing).map((o) => ({ ...o, op: 'delete' })) : plan;
-    const dnsPlan = group === 'www' ? await planRecord(zone, mode, log) : undefined;
+    const ruleSteps = await planRules(zone, [group], { removing: mode === 'remove' });
+    const dnsPlan = group === 'www' ? await planRecord(zone, mode) : undefined;
 
     const doRules = async () => {
       for (const phase of [...new Set(ruleSteps.map((o) => o.phase))]) {
@@ -427,10 +486,13 @@ async function runGroup(zone, group, mode, log) {
         counts.updated++;
         undo.push({ label: `restore DNS ${WWW_HOST}`, run: () => zone.client.request('PATCH', `${dns}/${existing.id}`, { body: recordFields(existing), need, doing: `restoring the DNS record ${WWW_HOST}` }) });
       } else if (op === 'delete') {
-        await zone.client.request('DELETE', `${dns}/${existing.id}`, { need, doing: `removing the DNS record ${WWW_HOST}` });
-        log(`remove   DNS ${WWW_HOST}`);
-        counts.removed++;
-        undo.push({ label: `re-create DNS ${WWW_HOST}`, run: () => zone.client.request('POST', dns, { body: recordFields(existing), need, doing: `re-creating the DNS record ${WWW_HOST}` }) });
+        for (const record of dnsPlan.all) {
+          // a 404 is "already gone"
+          await zone.client.request('DELETE', `${dns}/${record.id}`, { need, doing: `removing the DNS record ${WWW_HOST}`, allow404: true });
+          log(`remove   DNS ${WWW_HOST}`);
+          counts.removed++;
+          undo.push({ label: `re-create DNS ${WWW_HOST}`, run: () => zone.client.request('POST', dns, { body: recordFields(record), need, doing: `re-creating the DNS record ${WWW_HOST}` }) });
+        }
       } else log(`unchanged DNS ${WWW_HOST}`);
     };
     // A proxied record without its rule turns "does not resolve" into an error page; a rule without its record does nothing.
@@ -458,8 +520,39 @@ async function runGroups(zone, groups, mode, log) {
   log(changed ? `done: ${total.created} created, ${total.updated} updated, ${total.removed} removed${zone.client.dryRun ? ' (dry run: nothing was changed)' : ''}` : mode === 'remove' ? 'no changes: none of these is in the zone' : 'no changes: everything is already as declared');
 }
 
+/**
+ * `pages` sends three addresses that work today (the app answers /terms, /privacy and /compare with status 200) to `/en/<page>/`, which is a 404
+ * until the landing has the page (Task 5 of the plan). So before a `pages` rule is created or changed, its target is requested, and the rule is
+ * refused unless the LANDING answers it with 200 (the app answers 200 on every path, so the page is told from the app's as the smoke test does).
+ */
+async function assertPageTargetsAreLive(zone, groups) {
+  if (!groups.includes('pages')) return;
+  const todo = (await planRules(zone, ['pages'])).filter((o) => o.op === 'create' || o.op === 'update');
+  const bad = [];
+  for (const o of todo) {
+    const url = o.body.action_parameters.from_value.target_url.value;
+    const { signal, done } = timeoutSignal(15_000);
+    try {
+      const res = await zone.client.fetch(url, { redirect: 'manual', signal, headers: { 'user-agent': 'datatug-app-zone-rules' } });
+      const error = landingPageError({ status: res.status, type: res.headers.get('content-type') ?? '', body: await res.text() });
+      if (error) bad.push(`${url}: ${error}`);
+    } catch (e) {
+      bad.push(`${url}: ${e instanceof Error ? e.message : e}`);
+    } finally {
+      done();
+    }
+  }
+  if (bad.length) {
+    throw new ZoneRulesError(
+      `\`pages\` is refused: its target is not a live page of the landing, and the rule would turn an address that works into a redirect to a missing page.\n  ${bad.join('\n  ')}\n` +
+        'Apply `pages` only after the inner pages (Task 5 of spec/plans/datatug-app-landing/README.md) are deployed and the smoke test passes with --pages-redirects ready to be switched on.',
+    );
+  }
+}
+
 export async function apply(zone, groups, log) {
   await assertRootExclusive(zone, groups);
+  await assertPageTargetsAreLive(zone, groups);
   await runGroups(zone, groups, 'apply', log);
 }
 export async function remove(zone, groups, log) {
@@ -491,19 +584,21 @@ export async function show(zone, log) {
       log(`  ${state} ${d.key}: ${d.summary}`);
       if (existing && state.startsWith('differs')) log(`             now:  ${existing.expression} -> ${JSON.stringify(existing.action_parameters)}${existing.enabled === false ? ' (switched off)' : ''}`);
     }
+    for (const k of new Set(owned.map(keyOf).filter((k, i, all) => all.indexOf(k) !== i))) log(`  DUPLICATE ${k}: more than one rule carries this key; \`remove ${groupOf(k)}\` deletes them all, then \`apply ${groupOf(k)}\` (apply refuses meanwhile)`);
     for (const r of owned.filter((r) => !declared.some((d) => d.key === keyOf(r)))) {
       stale++;
       log(`  stale     ${keyOf(r)}: ours, but no longer declared (apply/remove of its group deletes it)`);
     }
   }
   const records = await zone.record();
-  const ours = records.find((r) => typeof r.comment === 'string' && r.comment.startsWith(OWNER_PREFIX));
+  const ours = records.find(isOurRecord);
+  const conflicts = records.filter((r) => r !== ours && CONFLICTING_TYPES.includes(r.type));
   log('');
   if (ours) {
     const ok = sameRecord(ours, WWW_RECORD);
     if (!ok) update++;
-    log(`DNS ${WWW_HOST}: ${ok ? 'ok       ' : 'differs  '} ${ours.type} ${ours.content}, ${ours.proxied ? 'proxied' : 'DNS only'} (ours)`);
-  } else if (records.length) log(`DNS ${WWW_HOST}: a record of someone else (${records[0].type} ${records[0].content}); never touched, and the group www is refused while it exists`);
+    log(`DNS ${WWW_HOST}: ${ok ? 'ok       ' : 'differs  '} ${ours.type} ${ours.content}, ${ours.proxied ? 'proxied' : 'DNS only'} (ours)${conflicts.length ? `; also a record of someone else (${conflicts[0].type} ${conflicts[0].content}), never touched` : ''}`);
+  } else if (conflicts.length) log(`DNS ${WWW_HOST}: a record of someone else (${conflicts[0].type} ${conflicts[0].content}); never touched, and the group www is refused while it exists`);
   else {
     create++;
     log(`DNS ${WWW_HOST}: missing   (would create A ${WWW_RECORD.content}, proxied)`);
@@ -524,6 +619,7 @@ export function byHand() {
     `Give each rule the Rule name below EXACTLY, with its prefix "${OWNER_PREFIX}": the script then recognises the rule as its own and \`show\`, \`apply\` and \`remove\` manage it.`,
     'Group rules: `root` and `root-fallback` are alternatives (create one, never both); the `www` rule and the DNS record are created together, never one without the other.',
     'Redirect rules run before rewrite rules. Click "Deploy" on each rule.',
+    `The \`pages\` rules (${rules.map((r, i) => (r.group === 'pages' ? i + 1 : 0)).filter(Boolean).join(', ')} below) only once their targets are live pages of the landing: https://${APP_HOST}/en/<page>/ must answer 200 with the landing's page, because today /terms, /privacy and /compare are the app's and work.`,
     '',
   );
   rules.forEach((d, i) => {
@@ -566,15 +662,18 @@ export function byHand() {
 // the probe: "is a rewritten path matched against Worker routes?"
 
 export const PROBE_LANDING = 'the rewrite reaches the landing: apply `root`';
-export const PROBE_APP = 'the app answered: apply `root-fallback`';
+/** How long the probe waits for the landing, in seconds: Cloudflare gives no bound for a rule reaching the edge, so a negative verdict is a timer, not an observation. */
+export const PROBE_SECONDS = 180;
+export const probeAppLine = (seconds) => `the landing did not answer within ${seconds} s: apply \`root-fallback\``;
 
 /**
  * One temporary rewrite from a path nothing serves to `/en/`; then the path is requested until the landing answers. The app answers the path
- * BEFORE the rule has reached the edge too, so "the app answered" is only a verdict once `timeoutMs` has passed without the landing ever
- * answering; the landing answering ends the wait at once. The rule is removed whatever happened (finally), and a rule an earlier, killed probe
+ * BEFORE the rule has reached the edge too, so the negative verdict ("the landing did not answer within N s") is only given once `timeoutMs` has
+ * passed without the landing ever answering while the app did; the landing answering ends the wait at once. It is a timer, not an observation:
+ * repeat a negative probe once before choosing the fallback. The rule is removed whatever happened (finally), and a rule an earlier, killed probe
  * left is removed first.
  */
-export async function probe(zone, { fetch: fetchImpl, sleep = sleepFor, now = Date.now, log, signal, host = APP_HOST, timeoutMs = 60_000, intervalMs = 5_000, requestTimeoutMs = 10_000, random = () => Math.random().toString(36).slice(2, 10) }) {
+export async function probe(zone, { fetch: fetchImpl, sleep = sleepFor, now = Date.now, log, signal, host = APP_HOST, timeoutMs = PROBE_SECONDS * 1000, intervalMs = 5_000, requestTimeoutMs = 10_000, random = () => Math.random().toString(36).slice(2, 10) }) {
   const phase = PHASES.rewrite;
   const path = `/__zone-rule-probe-${random()}`;
   const key = 'probe:rewrite';
@@ -606,8 +705,15 @@ export async function probe(zone, { fetch: fetchImpl, sleep = sleepFor, now = Da
     for (;;) {
       if (signal?.aborted) throw new Interrupted('interrupted');
       try {
-        const res = await fetchImpl(url, { redirect: 'manual', signal: AbortSignal.timeout(requestTimeoutMs), headers: { 'user-agent': 'datatug-app-zone-rules-probe' } });
-        const text = await res.text();
+        // the interrupt aborts the request in flight too, so the rule is removed at once (and a second Ctrl-C finds the handler still installed)
+        const { signal: requestSignal, done } = timeoutSignal(requestTimeoutMs, signal);
+        let res, text;
+        try {
+          res = await fetchImpl(url, { redirect: 'manual', signal: requestSignal, headers: { 'user-agent': 'datatug-app-zone-rules-probe' } });
+          text = await res.text();
+        } finally {
+          done();
+        }
         const html = /text\/html/i.test(res.headers.get('content-type') ?? '');
         if (res.status === 200 && html && !text.includes(APP_ROOT) && HEADLINE.test(text) && /<html[^>]*\blang="en"/.test(text)) {
           verdict = 'landing';
@@ -618,7 +724,7 @@ export async function probe(zone, { fetch: fetchImpl, sleep = sleepFor, now = Da
           last = 'the app answered';
         } else last = `status ${res.status}, neither the landing nor the app`;
       } catch (e) {
-        if (e instanceof Interrupted) throw e;
+        if (e instanceof Interrupted || signal?.aborted) throw new Interrupted('interrupted');
         last = e instanceof Error ? e.message : String(e);
       }
       if (now() - start >= timeoutMs) break;
@@ -652,12 +758,12 @@ const USAGE = `usage: node scripts/zone-rules.mjs <command> [options]
   show [--by-hand]                 what this script owns in the zone, what it would create, the difference; --by-hand: the dashboard fields (no token needed)
   apply <group>... [--dry-run]     create or update the groups (idempotent)
   remove <group>... [--dry-run]    the reverse
-  probe [--dry-run] [--probe-seconds N]   is a rewritten path matched against Worker routes? (exit 0: apply root; 10: apply root-fallback)
+  probe [--dry-run] [--probe-seconds N]   is a rewritten path matched against Worker routes? (exit 0: apply root; 10: no landing within the time, apply root-fallback, after a second probe)
 groups: ${GROUPS.join(', ')}   (remove also takes: probe)
 needs CLOUDFLARE_API_TOKEN in the environment (except show --by-hand)`;
 
 /** Runs a command line; returns the exit code. Every dependency is a parameter. */
-export async function main(argv, { env = process.env, fetch: fetchImpl = globalThis.fetch, sleep = sleepFor, now = Date.now, out = console.log, err = console.error, signal, random } = {}) {
+export async function main(argv, { env = process.env, fetch: fetchImpl = globalThis.fetch, sleep = sleepFor, now = Date.now, out = console.log, err = console.error, signal, random, proc = process } = {}) {
   const token = env.CLOUDFLARE_API_TOKEN;
   const scrub = (s) => (token ? String(s).split(token).join('[token]') : String(s));
   const log = (s) => out(scrub(s));
@@ -695,12 +801,18 @@ export async function main(argv, { env = process.env, fetch: fetchImpl = globalT
     return 2;
   }
   const dryRun = flags.has('--dry-run');
+  // Interrupts matter for the probe only (it has a rule in the zone to take out); the other commands keep the default, so that Ctrl-C stops them.
+  // `on`, not `once`: after the first signal the handler stays, so a second Ctrl-C cannot kill the process while the rule is being removed.
   const controller = new AbortController();
-  const stop = () => controller.abort();
+  const stop = () => {
+    if (!controller.signal.aborted) fail('interrupted: removing the probe rule first (another Ctrl-C changes nothing; wait a few seconds)');
+    controller.abort();
+  };
   const sigSource = signal ?? controller.signal;
-  if (!signal) {
-    process.once('SIGINT', stop);
-    process.once('SIGTERM', stop);
+  const handlers = command === 'probe' && !signal;
+  if (handlers) {
+    proc.on('SIGINT', stop);
+    proc.on('SIGTERM', stop);
   }
   try {
     const client = createClient({ token, fetch: fetchImpl, dryRun, out: log });
@@ -712,7 +824,8 @@ export async function main(argv, { env = process.env, fetch: fetchImpl = globalT
       const verdict = await probe(zone, { fetch: fetchImpl, sleep, now, log, signal: sigSource, random, ...(probeSeconds ? { timeoutMs: probeSeconds * 1000 } : {}) });
       if (verdict === 'landing') log(PROBE_LANDING);
       else if (verdict === 'app') {
-        log(PROBE_APP);
+        log('(a rule can take longer than that to reach the edge: run the probe once more before choosing the fallback)');
+        log(probeAppLine(probeSeconds ?? PROBE_SECONDS));
         return 10;
       }
     }
@@ -725,9 +838,9 @@ export async function main(argv, { env = process.env, fetch: fetchImpl = globalT
     fail(`error: ${e instanceof Error ? e.message : e}`);
     return 1;
   } finally {
-    if (!signal) {
-      process.off('SIGINT', stop);
-      process.off('SIGTERM', stop);
+    if (handlers) {
+      proc.off('SIGINT', stop);
+      proc.off('SIGTERM', stop);
     }
   }
 }
