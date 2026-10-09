@@ -153,7 +153,12 @@ test('adding a page name (pricing) is covered by the same checks: the rules for 
 
 // ---- the four breakages the review tried: each must now fail ----
 
-const mutate = (key, change) => declaredRules().map((r) => (r.key === key ? change(structuredClone(r)) : structuredClone(r)));
+const mutate = (key, change) => {
+  const rules = declaredRules();
+  // a key that matches no rule would change nothing, and the test would pass with no assertion: refuse it here
+  if (!rules.some((r) => r.key === key)) throw new Error(`mutation of ${key}: no such rule`);
+  return rules.map((r) => (r.key === key ? change(structuredClone(r)) : structuredClone(r)));
+};
 const targetExpr = (r) => r.action_parameters.from_value.target_url;
 
 const MUTATIONS = {
@@ -172,13 +177,16 @@ const MUTATIONS = {
 
 for (const [name, make] of Object.entries(MUTATIONS)) {
   test(`mutation, caught: ${name}`, () => {
+    let looked = 0;
     for (const [cfgName, groups] of Object.entries(configs)) {
       const config = cfgName.startsWith('root-fallback') ? 'fallback' : 'root';
       const rules = rulesOf(groups, make());
       // a mutation of a group the configuration does not have changes nothing for it, so look at the configuration that has it
       if (JSON.stringify(rules) === JSON.stringify(rulesOf(groups))) continue;
+      looked++;
       assert.notDeepEqual(violations(rules, config), [], `${cfgName}: the mutation went unnoticed`);
     }
+    assert.ok(looked >= 1, 'the mutation changed no configuration, so nothing was asserted');
   });
 }
 
@@ -225,4 +233,29 @@ test('the probe\'s temporary rule matches its own random path on the apex and no
   for (const other of [{ host: WWW, path }, { host: 'app.incidentius.com', path }, ...APP_PATHS.map((p) => ({ host: APEX, path: p })), { host: APEX, path: '/' }, { host: APEX, path: `${path}x` }]) {
     assert.ok(!matches(created.expression, { ...other, query: '' }), `${other.host}${other.path}`);
   }
+});
+
+test('a mutation whose key matches no rule fails instead of passing with no assertion', () => {
+  assert.throws(() => mutate('no-such:rule', (r) => r), /no such rule/);
+});
+
+test('resolve() throws where it would otherwise guess: a rewrite with a query, two rewrites on one request, a redirect target with its own query string', () => {
+  const rules = declaredRules();
+  const root = rules.find((r) => r.key === 'root:rewrite');
+  const req = { host: APEX, path: '/', query: 'x=1' };
+  assert.equal(resolve([root], req).kind, 'rewrite');
+  const withQuery = structuredClone(root);
+  withQuery.action_parameters.uri.query = { value: '' };
+  assert.throws(() => resolve([withQuery], req), UnknownForm);
+  const dynamicPath = structuredClone(root);
+  dynamicPath.action_parameters.uri = { path: { expression: '"/en/"' } };
+  assert.throws(() => resolve([dynamicPath], req), UnknownForm);
+  const second = { ...structuredClone(root), key: 'root:second' };
+  assert.throws(() => resolve([root, second], req), /two rewrites match one request/);
+  const redirect = structuredClone(rules.find((r) => r.key === 'pages:terms'));
+  redirect.action_parameters.from_value.target_url.value = 'https://datatug.app/en/terms/?ref=1';
+  assert.throws(() => resolve([redirect], { host: APEX, path: '/terms', query: 'x=1' }), /already has a query string/);
+  // without preserve_query_string the target's own query is fine
+  redirect.action_parameters.from_value.preserve_query_string = false;
+  assert.equal(resolve([redirect], { host: APEX, path: '/terms', query: '' }).location, 'https://datatug.app/en/terms/?ref=1');
 });

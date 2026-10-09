@@ -163,11 +163,15 @@ export const ruleBody = (d) => ({ action: d.action, expression: d.expression, de
 export class ZoneRulesError extends Error {}
 class Interrupted extends Error {}
 
+const PLACEHOLDER = /\((?:dry-run|new-[\w-]+)\)/;
+
 /** A client for the API. `fetch` is a parameter so that tests run this code against a fake Cloudflare. */
 export function createClient({ token, fetch: fetchImpl = globalThis.fetch, dryRun = false, out = () => {}, timeoutMs = 30_000 }) {
   // (the same classification, with the token redacted from whatever Cloudflare echoes)
   const redact = (text) => (token ? String(text).split(token).join('[token]') : String(text));
   async function request(method, path, { body, need, doing, allow404 = false } = {}) {
+    // The placeholders of a dry run ('(dry-run)', '(new-ruleset)', '(new-rule-1)') stand for ids that do not exist; none may ever reach Cloudflare.
+    if (!dryRun && PLACEHOLDER.test(path)) throw new Error(`refusing to send a placeholder id to Cloudflare: ${method} ${path}`);
     if (dryRun && method !== 'GET') {
       out(`DRY RUN  ${method} ${path}${body === undefined ? '' : `\n${JSON.stringify(body, null, 2).replace(/^/gm, '           ')}`}`);
       const rules = body?.rules?.map((r, i) => ({ ...r, id: `(new-rule-${i + 1})` })) ?? [];
@@ -304,10 +308,20 @@ export class Zone {
       entry.rules = json.result.rules ?? entry.rules;
     }
   }
-  /** Adds rules to the end of the phase's ruleset (creating the entry-point ruleset, with these rules in it, when the phase has none). */
+  /** Reads the phase's entry point again, whatever was read before: "gone" and "there" are observations, not what an earlier answer said. */
+  async reread(phase) {
+    this.entries.delete(phase);
+    return this.entry(phase);
+  }
+  /**
+   * Adds rules to the end of the phase's ruleset (creating the entry-point ruleset, with these rules in it, when the phase has none). In a real run it
+   * returns the rule of Cloudflare's answer that is new and carries the description sent, and THROWS when the answer has none: a placeholder id would be
+   * deleted later as a 404 and read as "gone" (the review of pull request 77). Only a dry run, which sends nothing, returns placeholder ids.
+   */
   async createRules(phase, bodies) {
     const entry = await this.entry(phase);
     const need = PERMISSION[phase];
+    const before = new Set(entry.rules.map((r) => r.id));
     if (!entry.id) {
       const json = await this.client.request('POST', `/zones/${this.id}/rulesets`, { body: { name: 'default', description: '', kind: 'zone', phase, rules: bodies }, need, doing: `creating the ${phase} ruleset` });
       this.adopt(entry, json);
@@ -317,20 +331,44 @@ export class Zone {
         this.adopt(entry, json);
       }
     }
-    return bodies.map((b) => entry.rules.findLast((r) => r.description === b.description) ?? { id: '(dry-run)', ...b });
+    return bodies.map((b) => {
+      const made = entry.rules.findLast((r) => r.description === b.description && !before.has(r.id));
+      if (made) return made;
+      if (this.client.dryRun) return { id: '(dry-run)', ...b };
+      throw new ZoneRulesError(`Cloudflare's answer to the call that creates a rule of the ${phase} phase does not contain the rule (description "${b.description}"). It may or may not exist: run \`node scripts/zone-rules.mjs show\` and read it.`);
+    });
   }
   async updateRule(phase, existing, body) {
     const entry = await this.entry(phase);
     const json = await this.client.request('PATCH', `/zones/${this.id}/rulesets/${entry.id}/rules/${existing.id}`, { body, need: PERMISSION[phase], doing: `updating a rule of the ${phase} ruleset` });
     this.adopt(entry, json);
   }
+  /**
+   * Deletes one rule of ours. A 404 may mean "someone removed it a moment ago" or anything else the API means by it, so it is checked: the entry point is read
+   * again, and the rule counts as gone only when its id is absent from that read; otherwise this fails, loudly, saying the rule is still there.
+   */
   async deleteRule(phase, rule) {
     const entry = await this.entry(phase);
     if (!isOwned(rule)) throw new Error('refusing to delete a rule this script does not own'); // a guard against a bug, not an expected path
-    // a 404 is "already gone" (someone removed it a moment ago): the rule is not there, which is what was asked for
     const json = await this.client.request('DELETE', `/zones/${this.id}/rulesets/${entry.id}/rules/${rule.id}`, { need: PERMISSION[phase], doing: `removing a rule of the ${phase} ruleset`, allow404: true });
-    if (json) this.adopt(entry, json);
-    else entry.rules = entry.rules.filter((r) => r.id !== rule.id);
+    if (json) {
+      this.adopt(entry, json);
+      return;
+    }
+    const fresh = await this.reread(phase);
+    if (fresh.rules.some((r) => r.id === rule.id)) {
+      throw new ZoneRulesError(`removing the rule ${rule.id} (${keyOf(rule)}) of the ${phase} phase: Cloudflare answered 404, but the rule is STILL in the zone (read again just now). Nothing was removed.`);
+    }
+  }
+  /** Deletes a DNS record of ours, with the same care for a 404 as `deleteRule`. */
+  async deleteRecord(record) {
+    const need = PERMISSION.dns;
+    const json = await this.client.request('DELETE', `/zones/${this.id}/dns_records/${record.id}`, { need, doing: `removing the DNS record ${WWW_HOST}`, allow404: true });
+    if (json) return;
+    this.dns = undefined;
+    if ((await this.record()).some((r) => r.id === record.id)) {
+      throw new ZoneRulesError(`removing the DNS record ${WWW_HOST} (${record.id}): Cloudflare answered 404, but the record is STILL in the zone (read again just now). Nothing was removed.`);
+    }
   }
   async record() {
     if (this.dns === undefined) {
@@ -479,7 +517,7 @@ async function runGroup(zone, group, mode, log) {
         const json = await zone.client.request('POST', dns, { body: WWW_RECORD, need, doing: `creating the DNS record ${WWW_HOST}` });
         log(`create   DNS ${WWW_HOST}`);
         counts.created++;
-        undo.push({ label: `remove DNS ${WWW_HOST}`, run: () => zone.client.request('DELETE', `${dns}/${json.result.id}`, { need, doing: `removing the DNS record ${WWW_HOST}` }) });
+        undo.push({ label: `remove DNS ${WWW_HOST}`, run: () => zone.deleteRecord({ id: json.result.id }) });
       } else if (op === 'update') {
         await zone.client.request('PATCH', `${dns}/${existing.id}`, { body: WWW_RECORD, need, doing: `updating the DNS record ${WWW_HOST}` });
         log(`update   DNS ${WWW_HOST}`);
@@ -487,8 +525,7 @@ async function runGroup(zone, group, mode, log) {
         undo.push({ label: `restore DNS ${WWW_HOST}`, run: () => zone.client.request('PATCH', `${dns}/${existing.id}`, { body: recordFields(existing), need, doing: `restoring the DNS record ${WWW_HOST}` }) });
       } else if (op === 'delete') {
         for (const record of dnsPlan.all) {
-          // a 404 is "already gone"
-          await zone.client.request('DELETE', `${dns}/${record.id}`, { need, doing: `removing the DNS record ${WWW_HOST}`, allow404: true });
+          await zone.deleteRecord(record);
           log(`remove   DNS ${WWW_HOST}`);
           counts.removed++;
           undo.push({ label: `re-create DNS ${WWW_HOST}`, run: () => zone.client.request('POST', dns, { body: recordFields(record), need, doing: `re-creating the DNS record ${WWW_HOST}` }) });
@@ -555,8 +592,30 @@ export async function apply(zone, groups, log) {
   await assertPageTargetsAreLive(zone, groups);
   await runGroups(zone, groups, 'apply', log);
 }
+/**
+ * `remove` ends by READING the zone and saying what is actually there, so that "removed" is an observation: the entry points (and the `www` record) are read
+ * again, and if a rule of ours in these groups is still in them this fails (exit 1). Not in a dry run, which removed nothing.
+ */
+async function verifyRemoved(zone, groups, log) {
+  if (zone.client.dryRun) {
+    log('(dry run: nothing was removed, so nothing is read back)');
+    return;
+  }
+  const left = [];
+  for (const phase of phasesOf(groups)) {
+    for (const r of ownedRules(await zone.reread(phase))) if (groups.includes(groupOf(keyOf(r)))) left.push(`${keyOf(r)} (rule ${r.id})`);
+  }
+  if (groups.includes('www')) {
+    zone.dns = undefined;
+    for (const r of (await zone.record()).filter(isOurRecord)) left.push(`DNS ${WWW_HOST} (record ${r.id})`);
+  }
+  if (left.length) throw new ZoneRulesError(`read back after removing: STILL IN THE ZONE: ${left.join(', ')}. Run \`node scripts/zone-rules.mjs show\` and look.`);
+  log(`read back after removing: nothing of ${groups.join(', ')} is in the zone`);
+}
+
 export async function remove(zone, groups, log) {
   await runGroups(zone, groups, 'remove', log);
+  await verifyRemoved(zone, groups, log);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -693,7 +752,29 @@ export async function probe(zone, { fetch: fetchImpl, sleep = sleepFor, now = Da
     log(`DRY RUN  would then request https://${host}${path} every ${intervalMs / 1000}s for up to ${timeoutMs / 1000}s until the landing answers, and remove the rule`);
     return 'dry-run';
   }
-  const [rule] = await zone.createRules(phase, [body]);
+  let rule;
+  try {
+    [rule] = await zone.createRules(phase, [body]);
+  } catch (e) {
+    // The call may have been applied although its answer was lost (a dropped connection, a timeout): read the entry point once, remove any probe rule that is
+    // there, and if even that read fails say exactly what to run.
+    const base = e instanceof Error ? e.message : String(e);
+    let found;
+    try {
+      found = ownedRules(await zone.reread(phase)).filter((r) => keyOf(r) === key);
+    } catch (readError) {
+      throw new ZoneRulesError(`${base}\nA probe rule may have been created although this call failed, and the zone could not be read to look (${readError instanceof Error ? readError.message : readError}).\nRun \`node scripts/zone-rules.mjs remove probe\`, then \`node scripts/zone-rules.mjs show\`.`);
+    }
+    try {
+      for (const r of found) {
+        await zone.deleteRule(phase, r);
+        log(`removed a probe rule that the failed creating call had left in the zone (${r.id})`);
+      }
+    } catch (removeError) {
+      throw new ZoneRulesError(`${base}\nA probe rule was left in the zone and could not be removed (${removeError instanceof Error ? removeError.message : removeError}).\nRun \`node scripts/zone-rules.mjs remove probe\`, then \`node scripts/zone-rules.mjs show\`.`);
+    }
+    throw new ZoneRulesError(`${base}\n${found.length ? 'The probe rule it had created was removed.' : 'No probe rule is in the zone (read just now).'}`);
+  }
   log(`probe rule created (${rule.id}): ${path} -> /en/`);
   let verdict;
   let failure;
@@ -740,7 +821,9 @@ export async function probe(zone, { fetch: fetchImpl, sleep = sleepFor, now = Da
   let cleanup;
   try {
     await zone.deleteRule(phase, rule);
-    log(`probe rule removed (${rule.id})`);
+    const left = ownedRules(await zone.reread(phase)).filter((r) => keyOf(r) === key);
+    if (left.length) throw new ZoneRulesError(`read back after removing: the probe rule is STILL IN THE ZONE (${left.map((r) => r.id).join(', ')})`);
+    log(`probe rule removed (${rule.id}); read back: no probe rule is in the zone`);
   } catch (e) {
     cleanup = e;
   }
@@ -813,6 +896,7 @@ export async function main(argv, { env = process.env, fetch: fetchImpl = globalT
   if (handlers) {
     proc.on('SIGINT', stop);
     proc.on('SIGTERM', stop);
+    proc.on('SIGHUP', stop);
   }
   try {
     const client = createClient({ token, fetch: fetchImpl, dryRun, out: log });
@@ -841,6 +925,7 @@ export async function main(argv, { env = process.env, fetch: fetchImpl = globalT
     if (handlers) {
       proc.off('SIGINT', stop);
       proc.off('SIGTERM', stop);
+      proc.off('SIGHUP', stop);
     }
   }
 }

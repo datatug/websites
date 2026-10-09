@@ -89,7 +89,7 @@ function checkRule(phase, r, { whole = true } = {}) {
 function fakeCloudflare({ foreign = {}, dns = [], edge = { mode: 'landing', after: 1 }, echoToken = false, pagesLive = true } = {}) {
   let n = 0;
   const id = (p) => `${p}${++n}`;
-  const state = { rulesets: new Map(), dns: [...dns].map((r) => ({ id: id('dns'), ...r })), calls: [], writes: [], deny: [], fail: null, edgeRequests: 0, edge: { ...edge }, edgePaths: [], appPaths: new Set(), landingPaths: new Set(pagesLive ? PAGES.map((n) => `/en/${n}/`) : []) };
+  const state = { rulesets: new Map(), dns: [...dns].map((r) => ({ id: id('dns'), ...r })), calls: [], writes: [], deny: [], fail: null, edgeRequests: 0, edge: { ...edge }, edgePaths: [], edgeHeaders: [], appPaths: new Set(), landingPaths: new Set(pagesLive ? PAGES.map((n) => `/en/${n}/`) : []) };
   for (const [phase, rules] of Object.entries(foreign)) {
     state.rulesets.set(phase, { id: id('rs'), name: 'default', kind: 'zone', phase, version: '1', rules: rules.map((r) => ({ id: id('foreign'), ref: undefined, version: '1', enabled: true, ...r })) });
   }
@@ -125,7 +125,7 @@ function fakeCloudflare({ foreign = {}, dns = [], edge = { mode: 'landing', afte
       state.rulesets.set(body.phase, rs);
       return ok(view(rs));
     }
-    if ((m = path.match(/^\/client\/v4\/zones\/zone-1\/rulesets\/([\w-]+)(?:\/rules(?:\/([\w-]+))?)?$/))) {
+    if ((m = path.match(/^\/client\/v4\/zones\/zone-1\/rulesets\/([^/]+)(?:\/rules(?:\/([^/]+))?)?$/))) {
       const rs = [...state.rulesets.values()].find((x) => x.id === m[1]);
       if (!rs) return fail(404, 10003, 'ruleset not found');
       const isRules = path.includes('/rules');
@@ -181,6 +181,9 @@ function fakeCloudflare({ foreign = {}, dns = [], edge = { mode: 'landing', afte
     const headers = Object.fromEntries(Object.entries(init.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
     if (url.host === 'api.cloudflare.com') return api(init.method ?? 'GET', url, headers, init.body ? JSON.parse(init.body) : undefined);
     if (url.host === 'datatug.app') {
+      // the site is not Cloudflare's API: it must never be sent the token (or any credential)
+      state.edgeHeaders.push(headers);
+      if (headers.authorization || headers.cookie) throw new Error('a credential was sent to the site');
       state.edgeRequests++;
       state.edgePaths.push(url.pathname);
       if (state.appPaths.has(url.pathname)) return new Response(APP, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
@@ -782,14 +785,15 @@ test('remove www deletes OUR record whatever else is on the name; a 404 on a DEL
   // the rule is already gone (someone removed it in the dashboard a moment ago): the DELETE answers 404 and that is done, the record is not put back
   const c3 = fakeCloudflare();
   await run(c3, ['apply', 'www']);
-  c3.state.fail = (method, path) => (method === 'DELETE' && path.includes('/rules/') ? fail(404, 10003, 'rule not found') : undefined);
+  // (really gone: it vanishes from the zone, then the DELETE of the id answers 404, as the real API does for an id it cannot read)
+  c3.state.fail = (method, path) => (method === 'DELETE' && path.includes('/rules/') ? (c3.ruleset(R).rules.splice(0), fail(404, 10003, 'rule not found')) : undefined);
   const r3 = await run(c3, ['remove', 'www']);
   assert.equal(r3.code, 0, r3.all);
   assert.deepEqual(c3.state.dns, []);
   // and the record already gone
   const c4 = fakeCloudflare();
   await run(c4, ['apply', 'www']);
-  c4.state.fail = (method, path) => (method === 'DELETE' && path.includes('/dns_records/') ? fail(404, 81044, 'record not found') : undefined);
+  c4.state.fail = (method, path) => (method === 'DELETE' && path.includes('/dns_records/') ? (c4.state.dns.splice(0), fail(404, 81044, 'record not found')) : undefined);
   const r4 = await run(c4, ['remove', 'www']);
   assert.equal(r4.code, 0, r4.all);
   assert.deepEqual(c4.ours(R), []);
@@ -925,4 +929,237 @@ test('nothing is left running: after a command ends, no timer of the script is a
 
 test('ZoneRulesError is what a person sees: a message, never a stack', () => {
   assert.ok(new ZoneRulesError('x') instanceof Error);
+});
+
+
+// =================================================================================================================================
+// the second review of pull request 77: "removed" is an observation; a lost answer; the test gaps
+
+/** A DELETE that answers 404 for every id (as the real API does for an id it cannot read) while the rule stays in the zone. */
+const delete404 = (cf) => {
+  cf.state.fail = (method, path) => (method === 'DELETE' ? fail(404, 1000, 'not_found') : undefined);
+};
+
+test('a 404 on a DELETE is not believed: with every DELETE answering 404 and the rule still there, remove says so and exits non-zero (the roll-back of the root above all)', async () => {
+  const cf = fakeCloudflare();
+  await run(cf, ['apply', 'root']);
+  delete404(cf);
+  const r = await run(cf, ['remove', 'root']);
+  assert.equal(r.code, 1, r.all);
+  assert.match(r.err, /STILL in the zone/);
+  assert.doesNotMatch(r.out, /^remove /m, 'it did not print that it removed anything');
+  assert.doesNotMatch(r.out, /done:|read back after removing: nothing/);
+  assert.equal(cf.ours(T).length, 1, 'and indeed the rule is there');
+  // the same for the record of www
+  const c2 = fakeCloudflare();
+  await run(c2, ['apply', 'www']);
+  delete404(c2);
+  const r2 = await run(c2, ['remove', 'www']);
+  assert.equal(r2.code, 1, r2.all);
+  assert.match(r2.err, /STILL in the zone/);
+  assert.doesNotMatch(r2.out, /^remove /m);
+  assert.equal(c2.state.dns.length, 1);
+});
+
+test('the probe does not say "probe rule removed" over a rule that is still there (every DELETE answers 404)', async () => {
+  const cf = fakeCloudflare({ edge: { mode: 'landing', after: 1 } });
+  delete404(cf);
+  const r = await run(cf, ['probe']);
+  assert.equal(r.code, 1, r.all);
+  assert.doesNotMatch(r.out, /probe rule removed/);
+  assert.match(r.err, /THE PROBE RULE WAS NOT REMOVED/);
+  assert.match(r.err, /STILL in the zone/);
+  assert.match(r.err, /remove probe/);
+  assert.equal(cf.ours(T).length, 1);
+});
+
+test('a genuinely already-gone rule (it vanished, then the DELETE answers 404) is done: remove exits 0 and states what it read', async () => {
+  const cf = fakeCloudflare();
+  await run(cf, ['apply', 'root']);
+  cf.state.fail = (method, path) => (method === 'DELETE' ? (cf.ruleset(T).rules.splice(0), fail(404, 10003, 'rule not found')) : undefined);
+  const r = await run(cf, ['remove', 'root']);
+  assert.equal(r.code, 0, r.all);
+  assert.match(r.out, /read back after removing: nothing of root is in the zone/);
+  // and in the probe
+  const c2 = fakeCloudflare({ edge: { mode: 'landing', after: 1 } });
+  c2.state.fail = (method, path) => (method === 'DELETE' ? (c2.ruleset(T).rules.splice(0), fail(404, 10003, 'rule not found')) : undefined);
+  const p = await run(c2, ['probe']);
+  assert.equal(p.code, 0, p.all);
+  assert.match(p.out, /probe rule removed .*read back: no probe rule is in the zone/);
+});
+
+test('"removed" is read back: a DELETE that answers 200 over a rule that is still there is caught by the read after it', async () => {
+  const cf = fakeCloudflare();
+  await run(cf, ['apply', 'locale-slash']);
+  // the API says 200 with a ruleset that no longer lists the rule, but the rule stays
+  cf.state.fail = (method, path) => (method === 'DELETE' ? json(200, { success: true, errors: [], messages: [], result: { id: cf.ruleset(R).id, rules: [] } }) : undefined);
+  const r = await run(cf, ['remove', 'locale-slash']);
+  assert.equal(r.code, 1, r.all);
+  assert.match(r.err, /read back after removing: STILL IN THE ZONE: locale-slash:redirect/);
+  // an honest remove ends with the read
+  const ok = fakeCloudflare();
+  await run(ok, ['apply', 'locale-slash', 'www']);
+  const rm = await run(ok, ['remove', 'locale-slash', 'www']);
+  assert.equal(rm.code, 0, rm.all);
+  assert.match(rm.out, /read back after removing: nothing of locale-slash, www is in the zone/);
+  assert.equal(lastLine(rm.out), 'read back after removing: nothing of locale-slash, www is in the zone');
+  // a dry run removes nothing and does not pretend to have read anything
+  assert.match((await run(fakeCloudflare(), ['remove', 'www', '--dry-run'])).out, /dry run: nothing was removed/);
+});
+
+test('the created rule missing from Cloudflare\'s answer is an error, never a placeholder id; and a placeholder id cannot be sent', async () => {
+  // the creating call is applied, but the answer lacks the rule
+  const cf = fakeCloudflare();
+  cf.state.fail = null;
+  const real = cf.fetch;
+  const stripped = async (u, i) => {
+    const res = await real(u, i);
+    if (String(u).includes('/rulesets') && i?.method === 'POST') {
+      const body = await res.json();
+      body.result.rules = [];
+      return json(200, body);
+    }
+    return res;
+  };
+  const r = await run(cf, ['apply', 'root'], { fetch: stripped });
+  assert.equal(r.code, 1, r.all);
+  assert.match(r.err, /does not contain the rule/);
+  assert.ok(!cf.state.calls.some((c) => /\((dry-run|new-[\w-]+)\)/.test(c)), 'no placeholder id went into a request');
+  // a failed apply www whose rule was not in the answer does not claim to have undone it with a placeholder either
+  const c2 = fakeCloudflare();
+  const real2 = c2.fetch;
+  const r2 = await run(c2, ['apply', 'www'], { fetch: async (u, i) => { const res = await real2(u, i); if (String(u).includes('/rulesets') && i?.method === 'POST') { const b = await res.json(); b.result.rules = []; return json(200, b); } return res; } });
+  assert.equal(r2.code, 1);
+  assert.ok(!c2.state.calls.some((c) => /\((dry-run|new-[\w-]+)\)/.test(c)));
+  // the client itself refuses to send one, whatever the caller does
+  const client = createClient({ token: TOKEN, fetch: fakeCloudflare().fetch });
+  for (const bad of ['/zones/z/rulesets/rs/rules/(dry-run)', '/zones/z/rulesets/(new-ruleset)', '/zones/z/rulesets/rs/rules/(new-rule-1)']) {
+    await assert.rejects(() => client.request('DELETE', bad), /placeholder id/, bad);
+  }
+  // a dry run still uses them, and sends nothing
+  const dry = fakeCloudflare();
+  assert.equal((await run(dry, ['apply', 'root', '--dry-run'])).code, 0);
+  assert.deepEqual(dry.state.writes, []);
+});
+
+test('the fake answers 404 for an id it does not have, as the real API does', async () => {
+  const cf = fakeCloudflare({ foreign: { [R]: [foreignRule(1)] } });
+  const rs = cf.ruleset(R).id;
+  const del = (path) => cf.fetch(`https://api.cloudflare.com/client/v4/zones/zone-1${path}`, { method: 'DELETE', headers: { authorization: `Bearer ${TOKEN}` } });
+  assert.equal((await del(`/rulesets/${rs}/rules/(dry-run)`)).status, 404);
+  assert.equal((await del(`/rulesets/${rs}/rules/nope`)).status, 404);
+  assert.equal((await del('/rulesets/nope/rules/x')).status, 404);
+  assert.equal((await del('/dns_records/nope')).status, 404);
+});
+
+test('a lost answer to the creating call: the probe reads the entry point once and removes the rule it finds; a lost answer is not silent', async () => {
+  const cf = fakeCloudflare({ edge: { mode: 'landing', after: 1 } });
+  const real = cf.fetch;
+  // the POST is applied at Cloudflare, then the connection drops
+  const lost = async (u, i) => {
+    const res = await real(u, i);
+    if (String(u).includes('/rulesets') && i?.method === 'POST') throw new Error('socket hang up');
+    return res;
+  };
+  const r = await run(cf, ['probe'], { fetch: lost });
+  assert.equal(r.code, 1, r.all);
+  assert.match(r.err, /socket hang up/);
+  assert.match(r.out, /removed a probe rule that the failed creating call had left in the zone/);
+  assert.match(r.err, /The probe rule it had created was removed/);
+  assert.deepEqual(cf.ours(T), [], 'nothing is left');
+  // the call really failed (nothing applied): it says there is no probe rule
+  const c2 = fakeCloudflare();
+  c2.state.fail = (method, path) => (method === 'POST' ? fail(500, 1000, 'internal error') : undefined);
+  const r2 = await run(c2, ['probe']);
+  assert.equal(r2.code, 1);
+  assert.match(r2.err, /No probe rule is in the zone \(read just now\)/);
+  // applied, answer lost, and the read after it fails too: the exact command is printed
+  const c3 = fakeCloudflare({ edge: { mode: 'landing', after: 1 } });
+  const real3 = c3.fetch;
+  let lostOnce = false;
+  const lostAndBlind = async (u, i) => {
+    if (lostOnce && String(u).includes('/entrypoint')) throw new Error('network down');
+    const res = await real3(u, i);
+    if (String(u).includes('/rulesets') && i?.method === 'POST') {
+      lostOnce = true;
+      throw new Error('socket hang up');
+    }
+    return res;
+  };
+  const r3 = await run(c3, ['probe'], { fetch: lostAndBlind });
+  assert.equal(r3.code, 1);
+  assert.match(r3.err, /node scripts\/zone-rules\.mjs remove probe/);
+  assert.match(r3.err, /may have been created/);
+  assert.equal(c3.ours(T).length, 1, 'the rule is there, and the message says how to remove it');
+  // that command works
+  assert.equal((await run(c3, ['remove', 'probe'])).code, 0);
+  assert.deepEqual(c3.ours(T), []);
+});
+
+test('SIGHUP (closing the terminal) is handled like SIGINT and SIGTERM: the probe removes its rule', async () => {
+  await withProc(async (proc) => {
+    const cf = fakeCloudflare({ edge: { mode: 'app' } });
+    const hanging = (u, i) => (String(u).startsWith('https://datatug.app')
+      ? new Promise((_, reject) => { i.signal.addEventListener('abort', () => reject(new Error('aborted'))); setImmediate(() => { assert.equal(proc.listenerCount('SIGHUP'), 1); proc.emit('SIGHUP'); }); })
+      : cf.fetch(u, i));
+    const r = await run(cf, ['probe'], { fetch: hanging, proc });
+    assert.equal(r.code, 130, r.all);
+    assert.deepEqual(cf.ours(T), []);
+    assert.equal(proc.listenerCount('SIGHUP'), 0, 'taken off at the end');
+  });
+});
+
+test('the interrupt aborts the request in flight (not after its own timeout): it fails if the signal is not passed on', async () => {
+  await withProc(async (proc) => {
+    const cf = fakeCloudflare({ edge: { mode: 'app' } });
+    let abortedBy;
+    const hanging = (u, i) => {
+      if (!String(u).startsWith('https://datatug.app')) return cf.fetch(u, i);
+      return new Promise((_, reject) => {
+        i.signal.addEventListener('abort', () => { abortedBy = i.signal.reason; reject(new Error('aborted')); }, { once: true });
+        setImmediate(() => proc.emit('SIGINT'));
+      });
+    };
+    // the request's own timeout is 10 s; the interrupt must beat it by far, so a missing parent signal fails here instead of running 10 s slower
+    let timer;
+    const outcome = await Promise.race([
+      run(cf, ['probe'], { fetch: hanging, proc }),
+      new Promise((resolve) => { timer = setTimeout(() => resolve('TOO SLOW'), 2000); }),
+    ]);
+    clearTimeout(timer);
+    assert.notEqual(outcome, 'TOO SLOW', 'the interrupt did not abort the request in flight');
+    assert.equal(outcome.code, 130);
+    // aborted by the interrupt, not by the request's own timer
+    assert.ok(!/timed out/.test(String(abortedBy?.message)), String(abortedBy?.message));
+  });
+});
+
+test('the site is never sent a credential: the probe\'s requests carry only its user-agent', async () => {
+  const cf = fakeCloudflare({ edge: { mode: 'landing', after: 2 } });
+  const r = await run(cf, ['probe']);
+  assert.equal(r.code, 0, r.all);
+  assert.ok(cf.state.edgeHeaders.length >= 2);
+  for (const h of cf.state.edgeHeaders) {
+    assert.deepEqual(Object.keys(h).sort(), ['user-agent']);
+    assert.equal(h['user-agent'], 'datatug-app-zone-rules-probe');
+  }
+  // and the pages guard's requests to the site too
+  const c2 = fakeCloudflare();
+  await run(c2, ['apply', 'pages']);
+  for (const h of c2.state.edgeHeaders) assert.deepEqual(Object.keys(h).sort(), ['user-agent']);
+});
+
+test('the pages guard also covers a rule that would be UPDATED (a drifted rule), not only one to be created', async () => {
+  const cf = fakeCloudflare({ pagesLive: true });
+  await run(cf, ['apply', 'pages']);
+  // the rule drifts (someone changed its status code), and then the landing's pages go away
+  cf.ruleset(R).rules.find((r) => r.description.includes('pages:terms')).action_parameters.from_value.status_code = 301;
+  cf.state.landingPaths.clear();
+  cf.state.writes.length = 0;
+  const r = await run(cf, ['apply', 'pages']);
+  assert.equal(r.code, 1, r.all);
+  assert.match(r.err, /`pages` is refused/);
+  assert.match(r.err, /https:\/\/datatug\.app\/en\/terms\//);
+  assert.doesNotMatch(r.err, /en\/privacy/, 'only the rule that would change is asked about');
+  assert.deepEqual(cf.state.writes, []);
 });
