@@ -1,0 +1,64 @@
+import { expect, type Page } from '@playwright/test';
+import { en as kitEn, ru as kitRu } from '@datatug/site-kit/strings';
+
+/** Same defaults the site uses (packages/site-kit/src/ask.ts). */
+export const APP_URL = (process.env.PUBLIC_DATATUG_APP_URL || 'https://datatug.app').replace(/\/+$/, '');
+/** The fallback is the default until the live app demo is verified; set true/1 for the launch mode. */
+export const LIVE = ['true', '1'].includes(process.env.PUBLIC_DEMO_LIVE ?? '');
+/** The cutover configuration: indexable (no noindex header, no robots meta). Off until then. */
+export const INDEXABLE = ['true', '1'].includes(process.env.PUBLIC_SITE_INDEXABLE ?? '');
+/** PUBLIC_DEMO_PROJECT_LIVE: the hand-off goes to the demo project's start-chat page instead of /demo. */
+export const PROJECT_LIVE = ['true', '1'].includes(process.env.PUBLIC_DEMO_PROJECT_LIVE ?? '');
+
+export const LANGS = ['en', 'ru'] as const;
+export type Lang = (typeof LANGS)[number];
+/** The two home pages. (`/` is the English one too: tests/e2e/site.spec.ts.) */
+export const HOME: Record<Lang, string> = { en: '/en/', ru: '/ru/' };
+
+const IDS = ['countries-music-per-capita', 'jazz-artists', 'customer-artist-path'] as const;
+/** The three scenarios of the Ask section, in each language, as the kit words them. */
+export const SCENARIOS = (lang: Lang) => IDS.map((id) => ({ id, q: (lang === 'ru' ? kitRu : kitEn).ask.scenarios[id].q, label: (lang === 'ru' ? kitRu : kitEn).ask.scenarios[id].label }));
+
+export const START_CHAT_PATH = '/project/github.com/datatug/datatug-demo-project/demo-project-1/start-chat';
+/** Where the hand-off lands, without its query or fragment. */
+export const HANDOFF_PATH = PROJECT_LIVE ? START_CHAT_PATH : '/demo';
+/** The name of the question field of the form and of the address: `msg` in the project hand-off, `q` on /demo. */
+export const QUESTION_PARAM = PROJECT_LIVE ? 'msg' : 'q';
+/** The parameters of a hand-off, in the order the kit writes them: `scenario` exists only on /demo. */
+export const HANDOFF_PARAMS = PROJECT_LIVE ? ['msg', 'lang'] : ['scenario', 'q', 'lang'];
+/** The address the hand-off must produce for a tab (`custom` for edited text); the project hand-off has no scenario and puts the question after `#`. */
+export const handoffUrl = (id: string, q: string, lang: Lang) =>
+  PROJECT_LIVE ? `${APP_URL}${START_CHAT_PATH}#${new URLSearchParams({ msg: q, lang })}` : `${APP_URL}/demo?scenario=${encodeURIComponent(id)}&q=${encodeURIComponent(q)}&lang=${lang}`;
+/** Where the parameters of a captured hand-off are written (the no-JavaScript form cannot fill a fragment, so it uses the query). */
+export const handoffRaw = (url: URL, via: 'script' | 'form' = 'script') => (PROJECT_LIVE && via === 'script' ? url.hash : url.search).slice(1);
+export const handoffParams = (url: URL, via: 'script' | 'form' = 'script') => new URLSearchParams(handoffRaw(url, via));
+
+/** Fails the test on any console error or uncaught exception. Call before navigating. */
+export function failOnConsoleErrors(page: Page): () => void {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(String(e)));
+  return () => expect(errors, 'console errors').toEqual([]);
+}
+
+/** In live mode the call to action leaves for DataTug.app. Intercept that navigation (the app is not part of this test) and return the address it ended on, fragment included. */
+export async function captureHandoff(page: Page, act: () => Promise<void>): Promise<string> {
+  await page.route(`${APP_URL}/**`, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>demo stub</title>' }));
+  const req = page.waitForRequest((r) => r.url().startsWith(`${APP_URL}${HANDOFF_PATH}`));
+  await act();
+  await req;
+  await page.waitForURL((u) => u.href.startsWith(`${APP_URL}${HANDOFF_PATH}`));
+  return page.url();
+}
+
+export const overflowX = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/** Scroll the whole page once so lazy images load and nothing is measured half-loaded. */
+export const scrollThrough = (page: Page) =>
+  page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 700) {
+      scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 40));
+    }
+    scrollTo(0, 0);
+  });

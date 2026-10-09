@@ -1,0 +1,27 @@
+---
+// Incidentius on datatug.app: what it is for and how it relates to DataTug, with
+// its real status. Checked 2026-10-02: incidentius.com serves the landing page.
+import Illo from './Illo.astro';
+import { dict } from '../../i18n';
+import { LINKS } from '../../links';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale).home.incidentius;
+// only the first row is live; the order of the rows is the dictionary's, so a language cannot reorder them
+const status = t.rows.map((row, i) => ({ ...row, live: i === 0 }));
+---
+<section class="incident-section" aria-labelledby="incident-title">
+  <div class="home-wrap incident-grid">
+    <Illo name="logbook" class="incident-illo" w={240} h={160} widths={[240, 480]} />
+    <div class="incident-copy">
+      <h2 id="incident-title">{t.title}</h2>
+      <p>{t.text}</p>
+      <a class="home-button secondary" href={LINKS.incidentius}>{t.visit} <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="incident-status">
+      <h3>{t.status}</h3>
+      <ul>{status.map((s) => <li><span>{s.what}</span><b class={s.live ? 'live' : ''}>{s.state}</b></li>)}</ul>
+    </div>
+  </div>
+</section>

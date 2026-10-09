@@ -7,9 +7,11 @@
   "scripts": {
     "dev:io": "pnpm --filter datatug-io dev",
     "dev:ai": "pnpm --filter datatug-ai dev",
+    "dev:app": "pnpm --filter datatug-app-landing dev",
     "build": "pnpm -r --filter './apps/*' build",
     "build:io": "pnpm --filter datatug-io build",
     "build:ai": "pnpm --filter datatug-ai build",
+    "build:app": "pnpm --filter datatug-app-landing build",
     "test": "pnpm -r test",
     "check": "pnpm -r check"
   }

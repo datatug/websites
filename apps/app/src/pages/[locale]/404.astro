@@ -1,0 +1,10 @@
+---
+import NotFound from '../../components/NotFound.astro';
+import { i18n } from '../../i18n/config';
+
+export function getStaticPaths() {
+  return i18n.localeParams();
+}
+const { locale } = Astro.params;
+---
+<NotFound locale={locale as string} />

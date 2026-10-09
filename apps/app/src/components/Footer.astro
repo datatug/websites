@@ -1,0 +1,54 @@
+---
+import PoweredByDalgo from './PoweredByDalgo.astro';
+import { dict } from '../i18n';
+import { fmt } from '../lib/format';
+import { aiSite, LINKS } from '../links';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale).footer;
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h4>{t.datatug.title}</h4>
+        <ul>
+          <li><a href={LINKS.waysToUse}>{t.datatug.waysToUse}</a></li>
+          <li><a href={LINKS.knowledgeGraph}>{t.datatug.knowledgeGraph}</a></li>
+          <li><a href={aiSite(locale)}>{t.datatug.ai}</a></li>
+          <li><a href={LINKS.github}>{t.datatug.github}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>{t.resources.title}</h4>
+        <ul>
+          <li><a href={LINKS.docs}>{t.resources.docs}</a></li>
+          <li><a href={LINKS.install}>{t.resources.install}</a></li>
+          <li><a href={LINKS.compare}>{t.resources.compare}</a></li>
+          <li><a href={LINKS.pricing}>{t.resources.pricing}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>{t.ecosystem.title}</h4>
+        <ul>
+          <li><a href={LINKS.builtWith}>{t.ecosystem.builtWith}</a></li>
+          <li><a href={LINKS.dalgo}>{t.ecosystem.dalgo}</a></li>
+          <li><a href={LINKS.openApp}>{t.ecosystem.app}</a></li>
+          <li><a href={LINKS.github}>{t.ecosystem.github}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>{t.legal.title}</h4>
+        <ul>
+          <li><a href={LINKS.privacy}>{t.legal.privacy}</a></li>
+          <li><a href={LINKS.terms}>{t.legal.terms}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-meta container" style="padding:0">
+      <span>{fmt(t.copyright, { year: new Date().getFullYear() })}</span>
+      <PoweredByDalgo locale={locale} />
+    </div>
+  </div>
+</footer>

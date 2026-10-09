@@ -5,7 +5,7 @@
  * variable existed (the `/demo?scenario=…&q=…&lang=…` address, the textarea `q`).
  *
  *   node packages/site-kit/scripts/handoff-markup.mjs check [--mode unset|project]
- *       compares the built pages of apps/io and apps/ai (dist/) with the recorded markup in
+ *       compares the built pages of apps/io, apps/ai and apps/app (dist/) with the recorded markup in
  *       packages/site-kit/test/fixtures/handoff-unset/ and exits 1 on any difference.
  *       `--mode project` instead asserts the project shape (no recording: the new address): the question after `#` of
  *       `…/start-chat` in the links and the script, and the question in the query only in the no-JavaScript form.
@@ -32,6 +32,9 @@ export const PAGES = [
   { name: 'io', file: 'apps/io/dist/index.html' },
   { name: 'ai-en', file: 'apps/ai/dist/index.html' },
   { name: 'ai-ru', file: 'apps/ai/dist/ru/index.html' },
+  // datatug.app's landing: its home page in each language (`/` is the same markup as `/en/`)
+  { name: 'app-en', file: 'apps/app/dist/en/index.html' },
+  { name: 'app-ru', file: 'apps/app/dist/ru/index.html' },
 ];
 
 /** A start tag that takes part in the hand-off. */
@@ -63,7 +66,8 @@ function check(mode) {
       if (!/<textarea[^>]*name="msg"/.test(now)) problems.push(`${name}: the question field is not named msg`);
       const tags = now.split('\n').filter((l) => l.startsWith('tag:')).join('\n');
       if (/\/demo[?"]|scenario=|name="q"/.test(tags)) problems.push(`${name}: the old /demo hand-off is still in the markup:\n${tags}`);
-      if (name !== 'io' && !/^tag: <a (?=[^>]*data-start-cta)(?=[^>]*\/start-chat#msg=)/m.test(tags)) problems.push(`${name}: the closing call to action does not go to the project's start-chat page with the question after #`);
+      // datatug.io's home and datatug.app's have no closing call to action of this kind; datatug.ai's has
+      if (name.startsWith('ai') && !/^tag: <a (?=[^>]*data-start-cta)(?=[^>]*\/start-chat#msg=)/m.test(tags)) problems.push(`${name}: the closing call to action does not go to the project's start-chat page with the question after #`);
       if (!/^script: `\$\{…\}\/project\/github\.com\/datatug\/datatug-demo-project\/demo-project-1\/start-chat#\$\{…\}`$/m.test(now)) problems.push(`${name}: the composer script has no project start-chat builder (question after #)`);
       continue;
     }

@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+import '../styles/locale-ru.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { i18n } from '../i18n/config';
+import { INDEXABLE } from '../lib/demo';
+import { homeAddress, homeAlternates } from '../lib/seo';
+
+interface Props {
+  locale: string;
+  title: string;
+  description: string;
+  /** A page that is not a page of the site (the 404s): noindex whatever the build says, and no canonical address or hreflang cluster. */
+  notFound?: boolean;
+}
+const { locale, title, description, notFound = false } = Astro.props;
+const lang = i18n.langByCode(locale);
+// `@sneat/astro`'s SeoHead always writes the page's own path as canonical, but `/` and `/en/` are one page that names `/`:
+// the head is written here.
+const canonical = homeAddress(locale, Astro.site!);
+const alternates = homeAlternates(Astro.site!);
+const ogImage = new URL('/static/datatug-logo.png', Astro.site).href;
+const noindex = notFound || !INDEXABLE;
+---
+<!doctype html>
+<html lang={lang.tag}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {/* same-origin, not datatug.io's no-referrer: a visitor who goes from this page into the app (datatug.app/demo, /home) arrives with the landing's address
+        in document.referrer, which the app reads to offer a "back to the site" link; every other site gets no referrer at all. _headers says the same. */}
+    <meta name="referrer" content="same-origin" />
+    {!notFound && <link rel="canonical" href={canonical} />}
+    {!notFound && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:site_name" content="DataTug" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {!notFound && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={lang.ogLocale} />
+    {!notFound && i18n.langs.filter((l) => l.code !== locale).map((l) => <meta property="og:locale:alternate" content={l.ogLocale} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+  </head>
+  <body>
+    <Header locale={locale} />
+    <main>
+      <slot />
+    </main>
+    <Footer locale={locale} />
+  </body>
+</html>

@@ -1,10 +1,10 @@
 import type { FeatureId } from './features';
-import { DOORS } from './ecosystem.ts';
+import { APP_HOME_URL, DOORS } from './ecosystem.ts';
 
 /**
  * What DataTug consists of, for the platform strip every DataTug site shows near the top
  * (components/PlatformStrip.astro). One list, so the parts, their order, their links and their statuses cannot drift
- * between datatug.io and datatug.ai. The words are in strings.ts (`platform`); the statuses are the registry's
+ * between datatug.io, datatug.ai and datatug.app. The words are in strings.ts (`platform`); the statuses are the registry's
  * (features.ts): a part lists the registry features whose status it shows, and the strip renders each through
  * <StatusPill/>. A line of copy never states a status, so a registry change cannot leave a stale sentence behind.
  *
@@ -22,7 +22,7 @@ export const PLATFORM_PARTS = [
 ] as const satisfies readonly { id: PlatformPartId; features: readonly FeatureId[] }[];
 
 /** The sites that show the strip. */
-export type PlatformSite = 'io' | 'ai';
+export type PlatformSite = 'io' | 'ai' | 'app';
 
 /**
  * Where a part's link goes on each site:
@@ -50,6 +50,16 @@ export const PLATFORM_LINKS: Record<PlatformSite, Record<PlatformPartId, Platfor
     skills: { kind: 'route', path: '/skills/' },
     // the first card of "Three ways" (Ways.astro): inside your own agent
     'mcp-app': { kind: 'anchor', hash: '#way-agent' },
+  },
+  // datatug.app's landing: it owns `/`, `/en/*`, `/ru/*` and `/static/*`; any other path on the domain is the app, which answers
+  // every address with a page, so a link to a page of this site that is not built there would never show as broken.
+  // Hence full addresses for everything that is not the landing itself.
+  app: {
+    // the app's start page (`/home`), not the domain's root, which is the landing
+    app: { kind: 'external', url: APP_HOME_URL },
+    terminal: { kind: 'external', url: `${DOORS.io}/apps/cli/` },
+    skills: { kind: 'external', url: `${DOORS.ai}/skills/` },
+    'mcp-app': { kind: 'external', url: `${DOORS.io}/ai/#three-ways` },
   },
 };
 

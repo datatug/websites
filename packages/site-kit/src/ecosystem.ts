@@ -23,3 +23,12 @@ export const DOORS = {
   /** Default hosted app; sites override via PUBLIC_DATATUG_APP_URL. */
   app: 'https://datatug.app',
 } as const;
+
+/**
+ * Where the sites send a person into the app. DataTug.app's start page is `/home` (the app's own address, not the landing
+ * that owns `/`), and its sign-in page is `/login`: "Sign in" goes to the second, "Get started" and "Open app" to the first.
+ * One constant each, so a change of either address is made here and nowhere else. Sites that let a build override the app's
+ * address (PUBLIC_DATATUG_APP_URL, for the Ask hand-off) do not apply it to these two.
+ */
+export const APP_SIGN_IN_URL = `${DOORS.app}/login`;
+export const APP_HOME_URL = `${DOORS.app}/home`;

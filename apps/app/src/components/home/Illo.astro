@@ -1,0 +1,24 @@
+---
+// A decorative painted illustration: empty alt, hidden from assistive tech,
+// intrinsic width/height reserved so nothing shifts, AVIF with WebP fallback.
+// The files are copied from datatug.io's public/illustrations/ (made there by scripts/optimise-illustrations.mjs) into public/static/illustrations/:
+// every file that is not a page is served from /static/ on datatug.app.
+interface Props {
+  name: string;
+  w: number;
+  h: number;
+  class?: string;
+  /** Pixel widths that exist on disk. Defaults to 1x and 2x of `w`. */
+  widths?: number[];
+  sizes?: string;
+  /** Above the fold: decode eagerly. Everything else is lazy. */
+  eager?: boolean;
+}
+const { name, w, h, class: className, widths = [w, w * 2], sizes = w + 'px', eager = false } = Astro.props;
+const srcset = (ext: string) => widths.map((x) => `/static/illustrations/${name}-${x}.${ext} ${x}w`).join(', ');
+---
+<picture class:list={['illo', className]} aria-hidden="true">
+  <source type="image/avif" srcset={srcset('avif')} sizes={sizes} />
+  <source type="image/webp" srcset={srcset('webp')} sizes={sizes} />
+  <img src={`/static/illustrations/${name}-${widths[0]}.webp`} alt="" width={w} height={h} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+</picture>

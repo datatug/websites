@@ -1,6 +1,6 @@
 name: Build
 
-# Checks for both sites and the shared kit. Runs on pull requests and on main
+# Checks for the three sites (datatug.io, datatug.ai, datatug.app's landing) and the shared kit. Runs on pull requests and on main
 # (so a merge is verified once more before a deploy workflow picks it up).
 on:
   pull_request:
@@ -49,9 +49,11 @@ jobs:
       - run: pnpm --filter @datatug/site-kit check
       - run: pnpm --filter datatug-io check
       - run: pnpm --filter datatug-ai check
+      - run: pnpm --filter datatug-app-landing check
       - run: pnpm --filter datatug-io build
       - run: pnpm --filter datatug-ai build
-      # unit tests of the kit, datatug.io and datatug.ai (the ai tests read the build above)
+      - run: pnpm --filter datatug-app-landing build
+      # unit tests of the kit, datatug.io, datatug.ai and datatug.app's landing (the ai and app tests read the builds above)
       - run: pnpm test
 
   # The hand-off fixtures deliberately build with PUBLIC_DEMO_LIVE=true so they verify both live contracts.
@@ -76,6 +78,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter datatug-io build
       - run: pnpm --filter datatug-ai build
+      - run: pnpm --filter datatug-app-landing build
       - name: The unset build's hand-off markup equals the recorded one
         run: node packages/site-kit/scripts/handoff-markup.mjs check
 
@@ -96,11 +99,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter datatug-io build
       - run: pnpm --filter datatug-ai build
+      - run: pnpm --filter datatug-app-landing build
       - run: node packages/site-kit/scripts/handoff-markup.mjs check --mode project
       - run: pnpm --filter datatug-ai expect-build live noindex project
+      - run: pnpm --filter datatug-app-landing expect-build live noindex project
       # the unit tests that read the build output, in project mode
       - run: pnpm --filter datatug-io test
       - run: pnpm --filter datatug-ai test
+      - run: pnpm --filter datatug-app-landing test
 
   e2e:
     name: e2e (${{ matrix.name }})
@@ -185,6 +191,50 @@ jobs:
         with:
           name: playwright-io-${{ strategy.job-index }}
           path: apps/io/test-results
+          retention-days: 7
+
+  e2e-app:
+    name: e2e datatug.app landing (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the honest fallback a host gets when it says nothing: the Ask section links to the AI page on datatug.io
+          - { name: "fallback", mode: fallback, live: "false", project: "", indexable: "false", index: noindex, handoff: demo }
+          # the explicit live-contract build: the demo on datatug.app described as live only after verification
+          - { name: "live demo", mode: live, live: "true", project: "", indexable: "false", index: noindex, handoff: demo }
+          # the demo handing off to the demo project's start-chat page (PUBLIC_DEMO_PROJECT_LIVE, set by no workflow yet)
+          - { name: "live demo, project chat", mode: live, live: "true", project: "true", indexable: "false", index: noindex, handoff: project }
+          # the configuration the cutover builds: indexable (no noindex anywhere)
+          - { name: "indexable", mode: fallback, live: "false", project: "", indexable: "true", index: indexable, handoff: demo }
+    env:
+      PUBLIC_DEMO_LIVE: ${{ matrix.live }}
+      PUBLIC_DEMO_PROJECT_LIVE: ${{ matrix.project }}
+      PUBLIC_SITE_INDEXABLE: ${{ matrix.indexable }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with: { node-version: "24" }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter datatug-app-landing exec playwright install --with-deps chromium
+      # Build this configuration, prove it IS this configuration (read from the output), and run the unit tests that inspect the
+      # build: they read the mode from the output, never from the environment.
+      - run: pnpm --filter datatug-app-landing build
+      - run: pnpm --filter datatug-app-landing expect-build ${{ matrix.mode }} ${{ matrix.index }} ${{ matrix.handoff }}
+      - run: pnpm --filter datatug-app-landing test
+      # Playwright builds the same configuration again and serves it with wrangler dev (Workers Assets, headers, 404 pages), not the
+      # dev server: the home page in both languages, the switcher, the old-link forwarder, overflow at five widths in light and dark, axe.
+      - name: Playwright
+        run: pnpm --filter datatug-app-landing test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: playwright-app-${{ strategy.job-index }}
+          path: apps/app/test-results
           retention-days: 7
 
   # /pricing in the states the real data does not have before launch (subscribe addresses set; the Founding offer closed; the VAT flag on),

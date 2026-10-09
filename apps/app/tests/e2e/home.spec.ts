@@ -1,0 +1,326 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { APP_URL, HANDOFF_PARAMS, HANDOFF_PATH, HOME, LANGS, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, START_CHAT_PATH, captureHandoff, failOnConsoleErrors, handoffParams, handoffRaw, handoffUrl, overflowX, scrollThrough, type Lang } from './helpers';
+
+const composer = '#ask [data-ask]';
+/** The scenario tab (a radio presented as a tab). */
+const tab = (page: Page, id: string) => page.locator(`${composer} input[data-scenario="${id}"]`);
+
+/** What each language's home page says in the places the tests pin. */
+const WORDS = {
+  en: { h1: /Any data\.\s*Your questions\.\s*Real answers\./, intro: 'explore, connect and analyse data across your sources', tryFree: /Try DataTug free/, askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
+  ru: { h1: /Любые данные\.\s*Ваши вопросы\.\s*Настоящие ответы\./, intro: 'исследовать, соединять и анализировать данные во всех ваших источниках', tryFree: /Попробовать бесплатно/, askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
+} as const;
+
+for (const lang of LANGS) {
+  const w = WORDS[lang];
+  const home = HOME[lang];
+
+  test.describe(`home page, ${lang}`, () => {
+    test('hero: the headline, the product window, the tug that tows it and the lighthouse', async ({ page }) => {
+      const check = failOnConsoleErrors(page);
+      await page.goto(home);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('h1')).toHaveText(w.h1);
+      await expect(page.locator('.hero-intro')).toContainText(w.intro);
+      await expect(page.locator('.benefits li')).toHaveCount(6);
+      // "Try DataTug free" is a get-started button: it opens the app's start page, not the domain's root (which is this landing)
+      await expect(page.getByRole('link', { name: w.tryFree })).toHaveAttribute('href', 'https://datatug.app/home');
+      // the painted pieces are decorative (alt="", hidden from assistive technology) and actually load
+      await scrollThrough(page);
+      for (const sel of ['.tow-tug', '.waterline', '.waterline-lighthouse']) {
+        const art = page.locator(`.home-hero ${sel}`);
+        await expect(art, sel).toHaveAttribute('aria-hidden', 'true');
+        await expect(art.locator('img'), sel).toHaveAttribute('alt', '');
+        await expect.poll(() => art.locator('img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), sel).toBe(true);
+      }
+      await expect(page.locator('.app-window')).toHaveAttribute('role', 'img');
+      await expect(page.locator('.hero-visual .illustration-note')).toHaveText(w.note);
+      check();
+    });
+
+    test('hero: the headline stays in its column and clear of the product window, the tug sits under the window, at every layout', async ({ browser }) => {
+      for (const width of [390, 768, 881, 1000, 1180, 1280, 1440, 1920]) {
+        const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+        const page = await ctx.newPage();
+        await page.goto(home);
+        const win = (await page.locator('.app-window').boundingBox())!;
+        const tug = (await page.locator('.home-hero .tow-tug').boundingBox())!;
+        expect(tug.y, `tug is below the window at ${width}px`).toBeGreaterThan(win.y + win.height - 4);
+        expect(tug.x, `tug stays on screen at ${width}px`).toBeGreaterThanOrEqual(0);
+        if (width > 880) {
+          // the headline never wraps, so a wide language must be set smaller: its last line may not run under the window
+          const h1Right = await page.locator('.hero-copy h1').evaluate((h) => { const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().right; });
+          expect(h1Right, `the headline ends before the window at ${width}px`).toBeLessThan(win.x);
+        }
+        await ctx.close();
+      }
+    });
+
+    test('Ask section: the shared composer with its own ids, a title line with the scenario tabs, the question, then the button', async ({ page }) => {
+      const check = failOnConsoleErrors(page);
+      await page.goto(home);
+      await expect(page.locator('#ask-title')).toHaveText(w.askTitle);
+      await expect(page.locator(composer)).toHaveCount(1);
+      await expect(page.locator('#app-ask-q')).toHaveCount(1);
+      await expect(page.locator('[id^="io-ask"]')).toHaveCount(0);
+      const tabs = (await page.locator(`${composer} [data-ask-tabs]`).boundingBox())!;
+      const question = (await page.locator(`${composer} [data-ask-input]`).boundingBox())!;
+      const cta = page.locator(`${composer} [data-ask-cta]`);
+      const button = (await cta.boundingBox())!;
+      expect(tabs.y + tabs.height).toBeLessThanOrEqual(question.y + 1);
+      expect(question.y + question.height).toBeLessThanOrEqual(button.y + 1);
+      await expect(page.getByRole('radio')).toHaveCount(3);
+      await expect(page.locator(`${composer} [data-ask-input]`)).toHaveValue(SCENARIOS(lang)[0].q);
+      if (LIVE) {
+        await expect(page.locator(composer)).not.toContainText(lang === 'ru' ? 'в разработке' : 'in development');
+      } else {
+        // the fallback is a plain link to the AI page on datatug.io, as a full address (on datatug.app a path would be the app's)
+        await expect(cta).toHaveAttribute('href', 'https://datatug.io/ai/');
+        await expect(page.locator(composer)).toContainText(lang === 'ru' ? 'в разработке' : 'in development');
+      }
+      check();
+    });
+
+    for (const s of SCENARIOS(lang)) {
+      test(`Ask section hand-off, tab "${s.label}": datatug.app with the question and the language "${lang}"`, async ({ page }) => {
+        test.skip(!LIVE, 'the fallback build hands nothing off');
+        await page.goto(home);
+        await tab(page, s.id).click();
+        await expect(page.locator(`${composer} [data-ask-input]`)).toHaveValue(s.q);
+        expect(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click())).toBe(handoffUrl(s.id, s.q, lang));
+      });
+    }
+
+    test('Ask section hand-off: an edited question goes with the edited text and the page\'s language, also without JavaScript', async ({ page, browser }) => {
+      test.skip(!LIVE, 'the fallback build hands nothing off');
+      await page.goto(home);
+      await page.locator(`${composer} [data-ask-input]`).fill('Какие жанры лучше всего продаются в Канаде & Бразилии?');
+      const url = new URL(await captureHandoff(page, () => page.locator(`${composer} [data-ask-cta]`).click()));
+      expect(url.origin + url.pathname).toBe(`${APP_URL}${HANDOFF_PATH}`);
+      expect([...handoffParams(url).keys()]).toEqual(HANDOFF_PARAMS);
+      expect(handoffParams(url).get(QUESTION_PARAM)).toBe('Какие жанры лучше всего продаются в Канаде & Бразилии?');
+      expect(handoffParams(url).get('lang')).toBe(lang);
+      if (PROJECT_LIVE) expect(url.search, 'the question is after #, not in the query').toBe('');
+      expect(handoffRaw(url)).toContain(`${QUESTION_PARAM}=%D0%9A%D0%B0%D0%BA`);
+      // a viewport tall enough that nothing scrolls: without JavaScript the smooth scroll that follows typing never settles for Playwright's stability check
+      const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 2600 } });
+      const plain = await ctx.newPage();
+      await plain.goto(home);
+      const form = plain.locator(`${composer} form`);
+      await expect(form).toHaveAttribute('action', `${APP_URL}${HANDOFF_PATH}`);
+      await plain.locator(`${composer} [data-ask-input]`).fill('How many tracks are there?');
+      const viaForm = new URL(await captureHandoff(plain, () => form.locator('button[type="submit"]').click()));
+      expect(viaForm.searchParams.get(QUESTION_PARAM)).toBe('How many tracks are there?');
+      expect(viaForm.searchParams.get('lang')).toBe(lang);
+      await ctx.close();
+    });
+
+    test('Incidentius section: what it is for, its real status and the link', async ({ page }) => {
+      await page.goto(home);
+      const section = page.locator('.incident-section');
+      await expect(section.getByRole('heading', { level: 2 })).toHaveText(w.incident);
+      await expect(section.getByRole('link', { name: /Incidentius\.com/ })).toHaveAttribute('href', 'https://incidentius.com');
+      await expect(section.locator('.incident-status li')).toHaveCount(3);
+      await expect(section.locator('.incident-status b.live')).toHaveCount(1);
+      await expect(section.locator('picture.illo')).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    test('sources strip: two groups, what works today and what is not supported yet', async ({ page }) => {
+      await page.goto(home);
+      const strip = page.locator('.sources-strip');
+      await expect(strip.locator('.strip-label')).toHaveCount(2);
+      const items = await strip.locator('.integrations-inner > *').evaluateAll((els) => els.map((e) => ({ label: e.classList.contains('strip-label'), notYet: e.classList.contains('not-yet') })));
+      const split = items.findIndex((n) => n.label && n.notYet);
+      expect(split - 1).toBe(5);
+      expect(items.length - split - 1).toBe(7);
+      await expect(page.locator('.proof-strip')).toContainText('5');
+    });
+
+    test('the painted capability icons: six, decorative, loaded', async ({ page }) => {
+      await page.goto(home);
+      await scrollThrough(page);
+      const icons = page.locator('#capabilities .feature-spot');
+      await expect(icons).toHaveCount(6);
+      await expect(page.locator('#capabilities h3')).toHaveText([...w.capabilities]);
+      for (let i = 0; i < 6; i++) {
+        await expect(icons.nth(i)).toHaveAttribute('aria-hidden', 'true');
+        await expect.poll(() => icons.nth(i).locator('img').evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+      }
+    });
+
+    test('platform strip: the app card opens the app\'s start page; the terminal, the skills plugin and the MCP server link out to datatug.io and datatug.ai', async ({ page }) => {
+      await page.goto(home);
+      const links = page.locator('.dt-platform [data-part-link]');
+      await expect(links).toHaveCount(4);
+      expect(await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['https://datatug.app/home', 'https://datatug.io/apps/cli/', 'https://datatug.ai/skills/', 'https://datatug.io/ai/#three-ways']);
+    });
+
+    test('header: the brand goes to this language\'s home page, "Sign in" to /login, "Get started" to /home; the nav leaves for datatug.io', async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(home);
+      await expect(page.locator('.brand')).toHaveAttribute('href', home);
+      await expect(page.getByRole('link', { name: w.signIn, exact: true }).first()).toHaveAttribute('href', 'https://datatug.app/login');
+      await expect(page.locator('.header-cta')).toHaveAttribute('href', 'https://datatug.app/home');
+      await expect(page.locator('.header-cta')).toContainText(w.getStarted);
+      const nav = await page.locator('.site-header .nav a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+      expect(nav).toEqual(['https://datatug.io/ways-to-use/', 'https://datatug.io/knowledge-graph/', 'https://datatug.io/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/']);
+    });
+
+    test('header: on a phone the nav and the buttons fold into the menu, and the language switcher stays in view', async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 800 });
+      await page.goto(home);
+      await expect(page.locator('.site-header .nav')).toBeHidden();
+      await expect(page.locator('.header-actions')).toBeHidden();
+      await expect(page.locator('.site-header .lang-trigger')).toBeVisible();
+      await page.locator('.mobile-nav summary').click();
+      const menu = await page.locator('.mobile-nav nav a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+      expect(menu).toContain('https://datatug.app/login');
+      expect(menu).toContain('https://datatug.app/home');
+      expect(menu).toHaveLength(7);
+    });
+
+    // datatug.io's pages have one palette: there is no dark theme, so "dark" is the visitor's OS preference and the page
+    // must be exactly as sound under it (no overflow, nothing unreadable).
+    for (const scheme of ['light', 'dark'] as const) {
+      for (const width of [360, 390, 768, 1280, 1440]) {
+        test(`no horizontal overflow at ${width}px (${scheme})`, async ({ browser }) => {
+          const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme });
+          const page = await ctx.newPage();
+          const check = failOnConsoleErrors(page);
+          await page.goto(home);
+          await scrollThrough(page);
+          expect(await overflowX(page), 'the page scrolls sideways').toBeLessThanOrEqual(0);
+          // nothing in the sections this page adds sticks out of the viewport either
+          for (const sel of ['.site-header .container', '.home-hero .hero-copy', '.ask-section .home-wrap', '.incident-section .home-wrap', '.sources-strip .home-wrap', '#capabilities', '.site-footer .container']) {
+            const box = (await page.locator(sel).first().boundingBox())!;
+            expect(box.x, `${sel} left edge`).toBeGreaterThanOrEqual(-1);
+            expect(box.x + box.width, `${sel} right edge`).toBeLessThanOrEqual(width + 1);
+          }
+          const clipped = await page.locator(`${composer} [data-ask-input]`).evaluate((t: HTMLTextAreaElement) => t.scrollHeight - t.clientHeight);
+          expect(clipped, 'the question must wrap, never be cut off').toBeLessThanOrEqual(1);
+          check();
+          await ctx.close();
+        });
+      }
+
+      for (const width of [1280, 390]) {
+        test(`axe: no serious or critical violations (${scheme}, ${width}px)`, async ({ browser }) => {
+          const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: 'reduce' });
+          const page = await ctx.newPage();
+          await page.goto(home);
+          await scrollThrough(page);
+          // The product windows and the schema diagram are pictures of an interface (role="img" with a text alternative), drawn
+          // with deliberately faint secondary text: they are the one thing axe is told to skip. All real text is checked.
+          const results = await new AxeBuilder({ page }).exclude('[role="img"]').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+          const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+          expect(bad.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+          await ctx.close();
+        });
+      }
+    }
+
+    // the widths between the layouts: the header folds at 850px in English and at 950px in Russian, and the headline has its own sizes
+    test('no horizontal overflow at the widths where a layout changes', async ({ browser }) => {
+      for (const width of [320, 600, 601, 850, 851, 880, 881, 950, 951, 1100, 1101, 1180, 1181, 1920]) {
+        const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+        const page = await ctx.newPage();
+        await page.goto(home);
+        const over = await overflowX(page);
+        // 320px is below the five widths the site is held to: the Ask composer's Russian button is a pixel wider there
+        expect(over, `the page scrolls sideways at ${width}px`).toBeLessThanOrEqual(width === 320 ? 1 : 0);
+        await ctx.close();
+      }
+    });
+  });
+}
+
+test('language switcher: English to Russian and back keeps the visitor on the home page, with real links and the language declared', async ({ page }) => {
+  await page.goto('/en/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  // every alternate is a real link in the page, whether the menu is open or not
+  const items = page.locator('.site-header .lang-menu a');
+  await expect(items).toHaveCount(2);
+  expect(await items.evaluateAll((els) => els.map((e) => [e.getAttribute('hreflang'), e.getAttribute('href')]))).toEqual([['en', '/en/'], ['ru', '/ru/']]);
+  await page.locator('.site-header .lang-trigger').click();
+  await page.locator('.site-header .lang-menu a[hreflang="ru"]').click();
+  await expect(page).toHaveURL(/\/ru\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await expect(page.locator('h1')).toContainText('Любые данные.');
+  await expect(page.locator('.site-header .lang-trigger')).toContainText('Русский');
+  await page.locator('.site-header .lang-trigger').click();
+  await page.locator('.site-header .lang-menu a[hreflang="en"]').click();
+  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('h1')).toContainText('Any data.');
+});
+
+test('language switcher: by keyboard, and without JavaScript', async ({ page, browser }) => {
+  await page.goto('/ru/');
+  await page.locator('.site-header .lang-trigger').focus();
+  await expect(page.locator('.site-header .lang-menu a[hreflang="en"]')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/en\/$/);
+  // a viewport tall enough that nothing scrolls: without JavaScript the page's smooth scroll never settles for Playwright's stability check
+  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 2600 } });
+  const plain = await ctx.newPage();
+  await plain.goto('/en/');
+  await plain.locator('.site-header .lang-trigger').focus();
+  // forced: with JavaScript off Playwright's stability check (it waits for animation frames) never settles on an element that is fading in
+  await plain.locator('.site-header .lang-menu a[hreflang="ru"]').click({ force: true });
+  await expect(plain).toHaveURL(/\/ru\/$/);
+  await ctx.close();
+});
+
+test('language switcher: on a not-found page it leads to the other language\'s not-found page', async ({ page }) => {
+  await page.goto('/ru/net-takoj-stranicy/');
+  const items = page.locator('.site-header .lang-menu a');
+  expect(await items.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['/en/404/', '/ru/404/']);
+  await page.locator('.site-header .lang-trigger').click();
+  await items.first().click();
+  await expect(page).toHaveURL(/\/en\/404\/$/);
+  await expect(page.locator('h1')).toHaveText('This page is not here.');
+});
+
+test('the pictured product windows follow the language and keep their data', async ({ page }) => {
+  await page.goto('/ru/');
+  const win = page.locator('.app-window');
+  await expect(win).toContainText('Источники данных');
+  await expect(win).toContainText('Сумма покупок');
+  await expect(win).toContainText('США');
+  await expect(win.locator('code')).toContainText('join Customer as c on i.CustomerId = c.Id');
+  await expect(page.locator('.builder-window')).toContainText('Helena Holý');
+  await expect(page.locator('.builder-window')).toContainText('Customer.Id = Invoice.CustomerId');
+  await page.goto('/en/');
+  await expect(page.locator('.app-window')).toContainText('USA');
+  await expect(page.locator('.app-window')).toContainText('320,421.18');
+});
+
+// ---- the old links the CLI wrote into README files ----
+
+test('old CLI links: / with a fragment that names nothing on the page goes to the app\'s start page with the same fragment', async ({ page }) => {
+  for (const fragment of ['project=github.com/owner/repo/path', 'some-project-id']) {
+    await page.goto(`/#${fragment}`);
+    await page.waitForURL((u) => u.pathname === '/home');
+    expect(new URL(page.url()).hash).toBe(`#${fragment}`);
+  }
+});
+
+test('old CLI links: a fragment that names a section of the page scrolls to it and does not forward', async ({ page }) => {
+  await page.goto('/#explore');
+  await page.waitForTimeout(500);
+  expect(new URL(page.url()).pathname).toBe('/');
+  expect(new URL(page.url()).hash).toBe('#explore');
+  await expect(page.locator('#explore h2')).toBeInViewport();
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(300);
+});
+
+test('old CLI links: /en/#x and /ru/#x are the landing\'s own addresses and never forward; neither does / with no fragment', async ({ page }) => {
+  for (const url of ['/en/#project=github.com/owner/repo/path', '/ru/#some-project-id', '/en/#nothing-here', '/']) {
+    await page.goto(url);
+    await page.waitForTimeout(400);
+    expect(new URL(page.url()).pathname, url).toBe(url.split('#')[0]);
+    await expect(page.locator('h1')).toBeVisible();
+  }
+});

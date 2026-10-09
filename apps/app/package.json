@@ -1,0 +1,33 @@
+{
+  "name": "datatug-app-landing",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "datatug.app's landing: DataTug's home page in English and Russian, served beside the app on /en/*, /ru/* and /static/*. Static Astro site served by Cloudflare Workers static assets.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev --port 4350",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview --port 4350",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "expect-build": "node scripts/expect-build.mjs",
+    "smoke": "node scripts/post-deploy-smoke.mjs",
+    "serve:edge": "wrangler dev --port 4351 --local-upstream landing.invalid"
+  },
+  "dependencies": {
+    "@datatug/site-kit": "workspace:*",
+    "@sneat/astro": "^0.3.1",
+    "astro": "^7.3.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "^1.63.0",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.145.0"
+  }
+}

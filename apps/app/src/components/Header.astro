@@ -1,0 +1,28 @@
+---
+import LangSwitcher from '@sneat/astro/components/LangSwitcher.astro';
+import { i18n } from '../i18n/config';
+import { dict } from '../i18n';
+import { LINKS } from '../links';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale).chrome;
+const nav = [
+  { href: LINKS.waysToUse, label: t.nav.waysToUse },
+  { href: LINKS.knowledgeGraph, label: t.nav.knowledgeGraph },
+  { href: LINKS.pricing, label: t.nav.pricing },
+  { href: LINKS.docs, label: t.nav.docs },
+  { href: LINKS.github, label: t.nav.github, external: true },
+];
+---
+<header class="site-header">
+  <div class="container">
+    <a href={i18n.localeHref(locale, '/')} class="brand" aria-label={t.homeLabel}><img src="/static/datatug-logo.png" alt="" /><span><strong>DataTug</strong><small>{t.tagline}</small></span></a>
+    <nav class="nav" aria-label={t.mainNav}>{nav.map((item) => <a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined}>{item.label}</a>)}</nav>
+    <div class="header-tools">
+      <LangSwitcher i18n={i18n} locale={locale} label={t.language} />
+      <div class="header-actions"><a class="header-signin" href={LINKS.signIn}>{t.signIn}</a><a class="header-cta" href={LINKS.getStarted}>{t.getStarted} <span aria-hidden="true">→</span></a></div>
+      <details class="mobile-nav"><summary aria-label={t.openMenu}>☰</summary><nav aria-label={t.mobileNav}>{nav.map((item) => <a href={item.href}>{item.label}</a>)}<a href={LINKS.signIn}>{t.signIn}</a><a href={LINKS.getStarted}>{t.getStarted} →</a></nav></details>
+    </div>
+  </div>
+</header>
