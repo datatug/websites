@@ -56,9 +56,15 @@ interface Props {
   layout?: 'split' | 'stack';
   /** Render the answer preview card (default). A host that shows the answer elsewhere turns it off. */
   answer?: boolean;
+  /**
+   * The sentence under the question while the demo is not live (`live` off). The default is the kit's own, which says the prototype opens
+   * "here, on the page" (true on datatug.ai). A host whose button leads somewhere else (datatug.app's landing: the AI page on datatug.io)
+   * passes the sentence that is true for it. Unused when `live`.
+   */
+  previewNote?: string;
   class?: string;
 }
-const { appUrl, live = false, projectLive = false, previewHref, locale = 'en', id = 'ask', layout = 'split', answer = true, class: cls } = Astro.props;
+const { appUrl, live = false, projectLive = false, previewHref, locale = 'en', id = 'ask', layout = 'split', answer = true, previewNote, class: cls } = Astro.props;
 const k = kitStrings(locale);
 const a = k.ask;
 const mode = live ? a.live : a.preview;
@@ -101,7 +107,7 @@ const maxJ = Math.max(...JAZZ_ROWS.map((r) => r.customers));
     <p class="dt-ask__error" role="alert" data-ask-error hidden>{a.empty}</p>
 
     <div class="dt-ask__foot">
-      {!live && <p class="dt-ask__note" id={`${id}-note`} data-ask-note>{mode.note}</p>}
+      {!live && <p class="dt-ask__note" id={`${id}-note`} data-ask-note>{previewNote ?? mode.note}</p>}
       {
         live ? (
           <button type="submit" class="dt-ask__cta" data-ask-cta data-href={target.href} title={mode.note}>
