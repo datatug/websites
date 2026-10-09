@@ -1,0 +1,25 @@
+---
+import type { Feature } from '../../content/features';
+
+interface Props { kind: Feature['visual']; compact?: boolean }
+const { kind, compact = false } = Astro.props;
+---
+<div class:list={['feature-visual', `feature-visual--${kind}`, { 'feature-visual--compact': compact }]} aria-hidden="true">
+  <div class="feature-visual__top"><span></span><span></span><span></span><strong>DataTug / Demo project</strong></div>
+  {kind === 'schema' && <div class="feature-visual__body">
+    <div class="feature-visual__side"><b>Data explorer</b><span>⌕ &nbsp; Search tables</span><em>Chinook / SQLite</em><strong>Customer</strong><span>Invoice</span><span>InvoiceLine</span></div>
+    <div class="feature-visual__main"><small>SCHEMA · CUSTOMER</small><h4>Customer</h4><div class="feature-visual__fields"><span>Id <i>primary key</i></span><span>FirstName</span><span>LastName</span><span>Email</span></div><div class="feature-visual__relation">Customer.Id <b>→</b> Invoice.CustomerId</div></div>
+  </div>}
+  {kind === 'records' && <div class="feature-visual__body">
+    <div class="feature-visual__main feature-visual__main--wide"><small>INVESTIGATION · CUSTOMER #42</small><h4>One customer, related records</h4><div class="feature-visual__record"><b>Customer</b><span>Id 42</span><span>Helena Holý</span></div><div class="feature-visual__connector">↓ CustomerId</div><div class="feature-visual__record feature-visual__record--row"><b>Invoice</b><span>#318 · €72.40</span><span>#341 · €18.90</span></div><div class="feature-visual__connector">↓ InvoiceId</div><div class="feature-visual__record feature-visual__record--row"><b>InvoiceLine</b><span>Track · Quantity · Price</span></div></div>
+  </div>}
+  {kind === 'sources' && <div class="feature-visual__body">
+    <div class="feature-visual__main feature-visual__main--wide"><small>PROJECT · DATA SOURCES</small><h4>Where does the answer live?</h4><div class="feature-visual__source"><b>▤ &nbsp; Orders</b><span>SQLite · customer_id</span></div><div class="feature-visual__source"><b>◇ &nbsp; Support events</b><span>HTTP API · customer_id</span></div><div class="feature-visual__source"><b>▣ &nbsp; Export</b><span>File · occurred_at</span></div><div class="feature-visual__hint">Map IDs and time windows before combining evidence</div></div>
+  </div>}
+  {kind === 'debug' && <div class="feature-visual__body">
+    <div class="feature-visual__main feature-visual__main--wide"><small>INVESTIGATION · PAYMENT FAILED</small><h4>Start with the symptom</h4><div class="feature-visual__timeline"><span><b>01</b> Error at 14:32 UTC</span><span><b>02</b> Order #318 → Customer #42</span><span><b>03</b> Payments around the event</span><span><b>04</b> Save the evidence query</span></div></div>
+  </div>}
+  {kind === 'knowledge' && <div class="feature-visual__body">
+    <div class="feature-visual__main feature-visual__main--wide"><small>PROJECT · SAVED QUERY</small><h4>Customer order history</h4><p class="feature-visual__description">Use Customer.Id = Invoice.CustomerId. Include failed payments separately; an invoice is not proof of a completed payment.</p><div class="feature-visual__code">from Invoice as i<br />join Customer as c on i.CustomerId = c.Id<br />where c.Id = :customerId</div><div class="feature-visual__hint">Saved with the project · ready to review and reuse</div></div>
+  </div>}
+</div>

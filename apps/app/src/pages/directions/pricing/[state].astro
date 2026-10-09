@@ -14,6 +14,6 @@ export function getStaticPaths() {
 const { state } = Astro.params;
 const pricing = PRICING_STATES[state!];
 ---
-<Layout locale={DEFAULT_LOCALE} title={`Pricing (${state}) — DataTug`} description={pricingDescription(pricing)} inner>
+<Layout locale={DEFAULT_LOCALE} title={`Pricing (${state}) — DataTug`} description={pricingDescription(pricing)} inner referrer="no-referrer">
   <PricingView pricing={pricing} />
 </Layout>

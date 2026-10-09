@@ -8,16 +8,17 @@ html[lang='ru'] .hero-copy h1 { font-size: clamp(35px, 3.35vw, 51px); }
 @media (max-width: 880px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(44px, 8vw, 66px); } }
 @media (max-width: 600px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(26px, 8.4vw, 44px); } }
 
-/* The header folds into its menu at 1100px in English and at 1260px in Russian (the rule below), which leaves the five Russian nav labels, the switcher and the two buttons room
+/* The header folds into its menu at 1100px in English and at 1279px in Russian (the rule below), which leaves the six Russian nav labels, the switcher and the two buttons room
    above it. On a narrow phone the tagline under the name is set a little smaller to leave room for the switcher. */
 @media (max-width: 400px) { html[lang='ru'] .brand small { font-size: 10px; } }
 
-/* The bar of the Russian header (five labels, THREE of them carrying the mark «(англ.)» since the pricing page joined the English-only pages, the switcher and two buttons) has to fit with
-   room to spare, in any system font. Measured with every font forced to Verdana's metrics at 104% (the tests' wide font), the space left inside the navigation is 53px at 1260px and 35px
-   at 1240px (it was 39px at 1200px before the third mark, which costs about 45px); with a font 10% wider than Verdana, 8px at 1260px and none at 1240px, and the page scrolls sideways
-   below 1240px. With Verdana itself there are 88px at 1260px. So the Russian page keeps the menu button, as the English one does below 1100px, up to 1260px (it was 1200px), and the bar is
-   never cramped. */
-@media (max-width: 1260px) {
+/* The bar of the Russian header (six labels, three of them English-only pages carrying the compact mark «EN» in the bar, the switcher and two buttons) has to fit with room to spare, in any
+   system font. Measured on the built page with the real marks (Verdana 100%, the tests' wide font 104%, a font 110% wide): with Verdana the bar fits, with 52px to spare, from 1262px;
+   at 104% the navigation has 20px to spare from 1266px; at 110% the page stops scrolling sideways from 1270px (the entries then fill the navigation, and the gaps to the logo and the
+   switcher stay 28px). The bar is shown from 1280px: ten pixels above the narrowest of those, which leaves 33px at 104% and 68px with Verdana at 1280px, so a laptop at 1280 or 1366px
+   sees the bar. (It was 1200px with two long marks and five entries; the feature link made it 1399px with long marks; the compact mark in the bar brought it to 1279px.) The menu and the footer
+   keep the long mark «(англ.)». */
+@media (max-width: 1279px) {
   html[lang='ru'] .site-header .nav, html[lang='ru'] .header-actions { display: none; }
   html[lang='ru'] .mobile-nav { display: block; }
 }
@@ -30,10 +31,8 @@ html[lang='ru'] .mobile-nav nav { width: 250px; }
    line; Russian ones are longer, and a wrapped line should hang under its text, so the mark becomes a flex item of its own. */
 html[lang='ru'] .benefits li, html[lang='ru'] .lift-card li { display: flex; }
 
-/* The footer: «Конфиденциальность» is one word of 160 to 170px (it depends on the system font) and it sits in a two-column grid whose columns grow to fit
-   their widest word. Below 380px the two columns and their gap need more than the screen has, so the gap is halved, and from 360px down the footer is one column (it was 359px: «Конфиденциальность (англ.)» is one unbreakable run, and with a wide system font it was 2px too wide for two columns at exactly 360px). */
-@media (max-width: 379px) { html[lang='ru'] .footer-grid { column-gap: 1rem; } }
-@media (max-width: 360px) { html[lang='ru'] .footer-grid { grid-template-columns: minmax(0, 1fr); } }
+/* The English-only marks keep the last word of each link together. With the feature link added, the two Russian footer columns exceed a narrow phone's width. */
+@media (max-width: 479px) { html[lang='ru'] .footer-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* The proof strip: three figures side by side from 380px up. Below that the Russian labels («Открытая лицензия CLI», «Типов источников, которые CLI читает
    уже сейчас») and the figure «Apache-2.0» (a single unbreakable word) need more than a third of a 320px screen each, and <main> clips what sticks out.

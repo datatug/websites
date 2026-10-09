@@ -26,7 +26,7 @@ export const en = {
   chrome: {
     homeLabel: 'DataTug home',
     tagline: 'Pull more from your data',
-    nav: { waysToUse: 'Ways to use', knowledgeGraph: 'Knowledge graph', pricing: 'Pricing', docs: 'Docs', github: 'GitHub ↗' },
+    nav: { features: 'Features', waysToUse: 'Ways to use', knowledgeGraph: 'Knowledge graph', pricing: 'Pricing', docs: 'Docs', github: 'GitHub ↗' },
     mainNav: 'Main navigation',
     mobileNav: 'Mobile navigation',
     openMenu: 'Open menu',
@@ -37,11 +37,12 @@ export const en = {
     // on an inner page (English only) the switcher's Russian entry opens the Russian home page, and says so
     homeInRussian: 'Русский (главная)',
     englishOnly: '(in English)',
+    englishOnlyCompact: 'EN',
     englishOnlyLabel: '(page in English)',
   },
 
   footer: {
-    datatug: { title: 'DataTug', waysToUse: 'Ways to use', knowledgeGraph: 'Knowledge graph', ai: 'AI and DataTug ↗', github: 'GitHub ↗' },
+    datatug: { title: 'DataTug', features: 'Features', waysToUse: 'Ways to use', knowledgeGraph: 'Knowledge graph', ai: 'AI and DataTug ↗', github: 'GitHub ↗' },
     resources: { title: 'Resources', docs: 'Docs', install: 'Install CLI', compare: 'Compare', pricing: 'Pricing' },
     ecosystem: { title: 'Ecosystem', builtWith: 'Built With', dalgo: 'DALgo ↗', app: 'Open app ↗', github: 'GitHub ↗' },
     legal: { title: 'Legal', privacy: 'Privacy', terms: 'Terms' },
@@ -142,6 +143,7 @@ export const en = {
       { title: 'AI Chat', body: 'Ask questions, get insights and generate queries.' },
       { title: 'Share', body: 'Save, tag and collaborate with your team.' },
     ],
+    featuresLink: 'Explore all features',
 
     builder: {
       label: 'Illustration of the DataTug visual query builder with a data explorer, joined Customer and Invoice tables, results and context bag',

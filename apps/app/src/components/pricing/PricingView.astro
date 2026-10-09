@@ -201,7 +201,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
               return (
                 <div class="plan-cta" data-period={period.id}>
                   {url ? (
-                    <a class="btn btn-primary" href={url} data-subscribe="available" data-plan={plan.id} data-period={period.id} >Subscribe {period.button}<span class="sr-only"> to {plan.name}</span></a>
+                    <a class="btn btn-primary" href={url} rel="noreferrer" data-subscribe="available" data-plan={plan.id} data-period={period.id} >Subscribe {period.button}<span class="sr-only"> to {plan.name}</span></a>
                   ) : (
                     <button type="button" class="btn btn-soon" data-subscribe="unavailable" data-plan={plan.id} data-period={period.id} disabled aria-label={`${plan.name}, ${period.button}: checkout unavailable`}>{plan.id === 'business' ? 'Early access' : 'Subscribe unavailable'}</button>
                   )}
@@ -231,6 +231,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
       const period = cta.dataset.period!;
       const link = document.createElement('a');
       link.className = 'btn btn-primary';
+      link.rel = 'noreferrer';
       link.href = proCheckoutUrl(period, true, appOrigin)!;
       link.dataset.subscribe = 'available'; link.dataset.plan = 'pro'; link.dataset.period = period;
       link.textContent = `Subscribe ${period === 'yearly' ? 'yearly' : 'monthly'} to Pro`;

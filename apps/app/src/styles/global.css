@@ -148,6 +148,9 @@ h2 {
 /* The mark on a link from the Russian page to a page that exists in English only (components/EnOnly.astro): «(англ.)», smaller and lighter than the link's text, in the link's own
    colour (so it reads at the contrast the link has on any background) and never broken: the no-break space before it ties it to the link's last word. */
 .en-only { font-size: .78em; font-weight: 400; letter-spacing: 0; color: inherit; white-space: nowrap; }
+/* In the header's bar only (components/EnOnly.astro `compact`): a small «EN» raised after the entry's last letter, in the link's own colour; it takes about a third of the room «(англ.)» does,
+   which the Russian bar (six entries) cannot spare. `line-height: 0` keeps the raised letters from making the line taller. */
+.en-only--compact { font-size: .62em; font-weight: 700; letter-spacing: .04em; vertical-align: super; line-height: 0; margin-left: .18em; }
 /* On the pricing summary's button (the kit's inline-flex link, whose rule `.dt-price-summary__cta span` sets every span in it to 1.15rem, for the arrow): the label and its mark are ONE run of text,
    in the button's own size, with the mark at the size every other mark has. */
 .dt-price-summary__cta .dt-price-summary__cta-label { font-size: inherit; }

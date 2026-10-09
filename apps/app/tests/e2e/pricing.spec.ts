@@ -166,6 +166,83 @@ test('pricing: Pro\'s Subscribe follows the build\'s arm (today\'s address when 
   await expect(page.locator('article[data-plan="business"] a')).toHaveCount(0);
 });
 
+// ---- no referrer on the way to the checkout ----
+// Production's pricing page (datatug.io, `<meta name="referrer" content="no-referrer">`) sent no Referer when Subscribe was clicked. The landing's own policy is `same-origin`, and Subscribe is
+// now a same-origin navigation (datatug.app to datatug.app/subscribe), so without the page's own policy the app would receive the page's full address with whatever its query string holds.
+// The page is served to the browser AS https://datatug.app/en/pricing/ (the built site, with its real headers, fetched from the test server), so that origins and the policy behave as they will; every
+// request to the app's own paths is answered by a stub and recorded: nothing reaches the app.
+const SERVER = process.env.E2E_BASE_URL ?? `http://localhost:${process.env.E2E_PORT ?? 4351}`;
+async function servedAsProduction(page: import('@playwright/test').Page) {
+  const seen: { path: string; referer: string | null }[] = [];
+  await page.route('https://datatug.app/**', async (route) => {
+    const url = new URL(route.request().url());
+    if (['/subscribe', '/home', '/login'].includes(url.pathname)) {
+      seen.push({ path: url.pathname + url.search, referer: route.request().headers()['referer'] ?? null });
+      await route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>app stub</title><h1>app stub</h1>' });
+      return;
+    }
+    await route.fulfill({ response: await route.fetch({ url: `${SERVER}${url.pathname}${url.search}` }) });
+  });
+  return seen;
+}
+
+test.describe('no referrer', () => {
+  test('control: a link on another page of the site (policy same-origin) to the app sends the page\'s address, so this harness would see a Referer', async ({ page }) => {
+    const seen = await servedAsProduction(page);
+    await page.goto('https://datatug.app/en/terms/?probe=1');
+    await page.locator('.site-footer a', { hasText: 'Open app' }).click();
+    await page.waitForURL('https://datatug.app/home');
+    expect(seen).toEqual([{ path: '/home', referer: 'https://datatug.app/en/terms/?probe=1' }]);
+    expect(await page.evaluate(() => document.referrer)).toBe('https://datatug.app/en/terms/?probe=1');
+  });
+
+  test('the page declares no-referrer, as datatug.io\'s did, and every Subscribe link says so too', async ({ page }) => {
+    await page.goto(`${PAGE}?checkout=test`);
+    await expect(page.locator('meta[name="referrer"]')).toHaveAttribute('content', 'no-referrer');
+    await expect(page.locator('meta[name="referrer"]')).toHaveCount(1);
+    const links = page.locator('a[data-subscribe="available"]');
+    expect(await links.count()).toBeGreaterThanOrEqual(2);
+    for (const rel of await links.evaluateAll((els) => els.map((e) => e.getAttribute('rel')))) expect(rel).toBe('noreferrer');
+  });
+
+  for (const period of PERIODS) {
+    test(`a click on the server-built Subscribe link (${period}) sends no Referer and leaves document.referrer empty`, async ({ page }) => {
+      test.skip(!ARMED, 'the server-built link exists only in a build armed for live Pro checkout (PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED=1)');
+      const seen = await servedAsProduction(page);
+      await page.goto('https://datatug.app/en/pricing/?period=yearly&probe=secret-in-the-query');
+      await page.locator(`article[data-plan="pro"] label[data-switch="${period}"]`).click();
+      const link = page.locator(`article[data-plan="pro"] a[data-subscribe][data-period="${period}"]`);
+      await expect(link).toHaveAttribute('rel', 'noreferrer');
+      await link.click();
+      await page.waitForURL(TODAY.armed[period]);
+      expect(seen).toEqual([{ path: `/subscribe?plan=pro&period=${period}`, referer: null }]);
+      expect(await page.evaluate(() => document.referrer)).toBe('');
+    });
+  }
+
+  for (const period of PERIODS) {
+    test(`a click on the script-built Subscribe link on the TEST rail (${period}) sends no Referer and leaves document.referrer empty`, async ({ page }) => {
+      const seen = await servedAsProduction(page);
+      await page.goto('https://datatug.app/en/pricing/?checkout=test&probe=secret-in-the-query');
+      await page.locator(`article[data-plan="pro"] label[data-switch="${period}"]`).click();
+      const link = page.locator(`article[data-plan="pro"] a[data-subscribe][data-period="${period}"]`);
+      await expect(link).toHaveAttribute('rel', 'noreferrer');
+      await link.click();
+      await page.waitForURL(TODAY.test[period]);
+      expect(seen).toEqual([{ path: `/subscribe?plan=pro&period=${period}&checkout=test`, referer: null }]);
+      expect(await page.evaluate(() => document.referrer)).toBe('');
+    });
+  }
+
+  test('"Try DataTug free" sends no Referer either (the page\'s own policy, not the link\'s)', async ({ page }) => {
+    const seen = await servedAsProduction(page);
+    await page.goto('https://datatug.app/en/pricing/?probe=1');
+    await page.locator('article[data-plan="free"] a.btn').click();
+    await page.waitForURL('https://datatug.app/home');
+    expect(seen).toEqual([{ path: '/home', referer: null }]);
+  });
+});
+
 // ---- the explicit TEST rail (?checkout=test), moved with the page from datatug.io's checkout tests (tests/checkout/pro.spec.ts there) ----
 // Subscribe leaves for https://datatug.app/subscribe; the app is not part of this test, so that navigation is intercepted and the address it ends on is what is checked.
 

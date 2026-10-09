@@ -8,12 +8,13 @@
  *
  * Four kinds:
  *   the app           datatug.app/login and datatug.app/home (the two constants live in the kit, next to DOORS.app)
- *   this site         the home page and the six inner pages (ways to use, the knowledge graph, pricing, compare, terms, privacy). They are the ONLY
+ *   this site         the home page, the feature pages and the six inner pages (ways to use, the knowledge graph, pricing, compare, terms, privacy). They are the ONLY
  *                     root-relative addresses here, because this Worker answers them (`/` and `/en/*`). The inner pages are English only: there
  *                     is no `/ru/<page>/`, so the Russian home page links to the English page too (and says so, components/EnOnly.astro).
  *   stays on .io      pages that stay on datatug.io for good: the documentation, the installer, the CLI page, the AI page, "built with"
  */
 import { APP_HOME_URL, APP_SIGN_IN_URL, DOORS, PRICING_PATH } from '@datatug/site-kit/ecosystem';
+import { features, type FeatureSlug } from './content/features.ts';
 
 const IO = DOORS.io;
 
@@ -32,6 +33,7 @@ export const LINKS = {
 
   // this site: the home page, and the inner pages (English only)
   home: '/',
+  features: '/en/features/',
   waysToUse: '/en/ways-to-use/',
   waysToUseUseCases: '/en/ways-to-use/#use-cases',
   waysToUseIntegrations: '/en/ways-to-use/#integrations',
@@ -50,6 +52,13 @@ export const LINKS = {
 
 /** The inner pages this site builds, at `/en/<page>/` (src/pages/en/<page>.astro). English only. */
 export const INNER_PAGES = ['ways-to-use', 'knowledge-graph', 'pricing', 'compare', 'terms', 'privacy'] as const;
+
+/** Product feature pages are English only, like the other inner pages. */
+export const FEATURE_PAGES = features.map((feature) => feature.slug);
+
+export function featureHref(slug: FeatureSlug): string {
+  return `${LINKS.features}${slug}/`;
+}
 
 /** DataTug.ai in the reader's language: it ships English at its root and Russian under /ru/. */
 export function aiSite(locale: string): string {

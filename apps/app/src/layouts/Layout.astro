@@ -14,14 +14,16 @@ interface Props {
   /** A page that is not a page of the site (the 404s): noindex whatever the build says, and no canonical address or hreflang cluster. */
   notFound?: boolean;
   /**
-   * An inner page (ways to use, the knowledge graph, compare, terms, privacy): English only, so it names itself as canonical (`/en/<page>/`, the path it is
+   * An English inner page (including feature pages): it names itself as canonical (the path it is
    * built at), has no hreflang cluster (there is no Russian page to point at) and its header's language switcher offers the Russian HOME page, not a Russian version of the page. See layouts/InnerLayout.astro.
    */
   inner?: boolean;
   /** The inner page's own entry in the header's navigation, marked as the current page. */
   current?: string;
+  /** The page's referrer policy: the site's `same-origin`, or `no-referrer`. The pricing page sends none, as it did on datatug.io: Subscribe leaves for the app's checkout, and the address of the page (with whatever its query string holds) is not the app's business. */
+  referrer?: 'same-origin' | 'no-referrer';
 }
-const { locale, title, description, notFound = false, inner = false, current } = Astro.props;
+const { locale, title, description, notFound = false, inner = false, current, referrer = 'same-origin' } = Astro.props;
 const lang = i18n.langByCode(locale);
 // `@sneat/astro`'s SeoHead always writes the page's own path as canonical, but `/` and `/en/` are one page that names `/`:
 // the head is written here.
@@ -41,7 +43,7 @@ const noindex = notFound || !INDEXABLE;
     {noindex && <meta name="robots" content="noindex" />}
     {/* same-origin, not datatug.io's no-referrer: a visitor who goes from this page into the app (datatug.app/demo, /home) arrives with the landing's address
         in document.referrer, which the app reads to offer a "back to the site" link; every other site gets no referrer at all. _headers says the same. */}
-    <meta name="referrer" content="same-origin" />
+    <meta name="referrer" content={referrer} />
     {!notFound && <link rel="canonical" href={canonical} />}
     {!notFound && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

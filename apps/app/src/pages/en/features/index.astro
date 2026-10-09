@@ -1,0 +1,28 @@
+---
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import FeatureVisual from '../../../components/features/FeatureVisual.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { features } from '../../../content/features';
+import { featureHref, LINKS } from '../../../links';
+import { DEMO_LIVE } from '../../../lib/demo';
+import '../../../styles/features.css';
+---
+<InnerLayout title="Features" description="Explore how DataTug helps you find data, follow related records, work across sources, investigate issues, and preserve what your team learns.">
+  <div class="features-page">
+    <section class="features-hero container">
+      <p class="eyebrow">Explore DataTug</p>
+      <h1>Find the answer. Keep the path.</h1>
+      <p class="features-lede">From the first look at an unfamiliar database to the next person who needs the same answer, each feature starts with a real investigation problem.</p>
+      <div class="features-hero__actions"><a class="features-button features-button--primary" href={LINKS.openApp}>Open DataTug <span aria-hidden="true">→</span></a><a class="features-button" href={LINKS.waysToUse}>Ways to use DataTug</a></div>
+    </section>
+    <section class="features-list" aria-label="Feature list">
+      <div class="container features-list__inner">
+        {features.map((feature) => <article class="features-card">
+          <div class="features-card__copy"><span class="features-card__number">{feature.number} / 05</span><h2><a href={featureHref(feature.slug)}>{feature.title}</a></h2>{feature.statusFeature && <p class="feature-availability"><span>{feature.statusTitle}</span><StatusPill feature={feature.statusFeature} demoLive={DEMO_LIVE} locale="en" /></p>}<p class="features-card__question">{feature.question}</p><p>{feature.summary}</p><a class="features-card__link" href={featureHref(feature.slug)} aria-label={`Explore ${feature.title}`}>Explore feature <span aria-hidden="true">→</span></a></div>
+          <div class="features-card__visual"><FeatureVisual kind={feature.visual} compact /><p class="features-card__caption">Interface illustration</p></div>
+        </article>)}
+      </div>
+    </section>
+    <section class="features-close container"><h2>Bring a real question.</h2><p>Start with a source or a project, and follow the evidence from there.</p><a class="features-button features-button--primary" href={LINKS.openApp}>Open DataTug <span aria-hidden="true">→</span></a></section>
+  </div>
+</InnerLayout>

@@ -8,12 +8,21 @@
  * «Способы работы (страница на английском)». The caller also sets `hreflang="en"` on the link. A no-break space ties the mark to the last word of the link's text,
  * so the mark is never left alone on a line (it is part of the mark: the caller writes no space).
  *
+ * In the header's bar (`compact`) the visible part is a small raised «EN» (no space before it: it hangs on the entry's last letter), with the same hidden words, so the link's name is the same.
+ * The menu, the footer and the links in the page keep «(англ.)».
+ *
  * Renders nothing on the English pages, so their markup is what it was.
  */
 import { dict } from '../i18n';
 
-interface Props { locale: string }
-const { locale } = Astro.props;
+interface Props {
+  locale: string;
+  /** The bar of the header only: a small raised «EN» in place of «(англ.)», because the Russian bar has no room for the long mark on six entries. Not announced; the same hidden words. */
+  compact?: boolean;
+}
+const { locale, compact = false } = Astro.props;
 const t = dict(locale).chrome;
 ---
-{locale !== 'en' && <Fragment>{'\u00a0'}<span class="en-only" aria-hidden="true">{t.englishOnly}</span><span class="sr-only"> {t.englishOnlyLabel}</span></Fragment>}
+{locale !== 'en' && (compact
+  ? <Fragment><span class="en-only en-only--compact" aria-hidden="true">{t.englishOnlyCompact}</span><span class="sr-only"> {t.englishOnlyLabel}</span></Fragment>
+  : <Fragment>{'\u00a0'}<span class="en-only" aria-hidden="true">{t.englishOnly}</span><span class="sr-only"> {t.englishOnlyLabel}</span></Fragment>)}

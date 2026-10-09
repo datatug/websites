@@ -8,6 +8,6 @@ import PricingView from '../../components/pricing/PricingView.astro';
 import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
 import { pricingDescription } from '@datatug/site-kit/pricing/lib.mjs';
 ---
-<InnerLayout title="Pricing" description={pricingDescription(PRICING)}>
+<InnerLayout title="Pricing" description={pricingDescription(PRICING)} referrer="no-referrer">
   <PricingView pricing={PRICING} />
 </InnerLayout>

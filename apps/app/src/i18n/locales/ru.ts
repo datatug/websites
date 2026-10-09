@@ -27,7 +27,7 @@ export const ru: Dict = {
   chrome: {
     homeLabel: 'DataTug: главная',
     tagline: 'Больше от ваших данных',
-    nav: { waysToUse: 'Способы работы', knowledgeGraph: 'Граф знаний', pricing: 'Тарифы', docs: 'Документация', github: 'GitHub ↗' },
+    nav: { features: 'Возможности', waysToUse: 'Способы работы', knowledgeGraph: 'Граф знаний', pricing: 'Тарифы', docs: 'Документация', github: 'GitHub ↗' },
     mainNav: 'Основная навигация',
     mobileNav: 'Мобильная навигация',
     openMenu: 'Открыть меню',
@@ -36,11 +36,12 @@ export const ru: Dict = {
     language: 'Сменить язык',
     homeInRussian: 'Русский (главная)',
     englishOnly: '(англ.)',
+    englishOnlyCompact: 'EN',
     englishOnlyLabel: '(страница на английском)',
   },
 
   footer: {
-    datatug: { title: 'DataTug', waysToUse: 'Способы работы', knowledgeGraph: 'Граф знаний', ai: 'ИИ и DataTug ↗', github: 'GitHub ↗' },
+    datatug: { title: 'DataTug', features: 'Возможности', waysToUse: 'Способы работы', knowledgeGraph: 'Граф знаний', ai: 'ИИ и DataTug ↗', github: 'GitHub ↗' },
     resources: { title: 'Ресурсы', docs: 'Документация', install: 'Установить CLI', compare: 'Сравнение', pricing: 'Тарифы' },
     ecosystem: { title: 'Экосистема', builtWith: 'На чём построен DataTug', dalgo: 'DALgo ↗', app: 'Открыть приложение ↗', github: 'GitHub ↗' },
     legal: { title: 'Правовая информация', privacy: 'Конфиденциальность', terms: 'Условия' },
@@ -137,6 +138,7 @@ export const ru: Dict = {
       { title: 'ИИ-чат', body: 'Задавайте вопросы, получайте выводы и создавайте запросы.' },
       { title: 'Общий доступ', body: 'Сохраняйте, помечайте тегами и работайте вместе с командой.' },
     ],
+    featuresLink: 'Все возможности',
 
     builder: {
       label: 'Иллюстрация визуального конструктора запросов DataTug: обозреватель данных, соединённые таблицы Customer и Invoice, результаты и контекст',
