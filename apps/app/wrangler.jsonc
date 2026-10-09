@@ -11,13 +11,18 @@
   //   /en/*  /ru/*  /static/*         wildcard routes: any query string
   //   /en  /ru                         exact routes: redirect to /en/ and /ru/ (with a query string they fall to the app)
   //   /robots.txt  /favicon.ico  /favicon.svg
-  // There is deliberately NO route for datatug.app/ (an exact route misses /?utm_source=...) and none for datatug.app/*
-  // (the whole domain). The root is served by a zone rule that rewrites / to /en/, which the owner adds later.
+  //   /                                exact route: the bare root is the English home page (dist/index.html). Founder,
+  //                                    2026-10-09: "/en/ like fine and should be served on /". An exact route misses
+  //                                    /?utm_source=...; that arrival still reaches the app (which opens /home) until a
+  //                                    zone rule covers it (spec/ideas/datatug-domain-roles.md). Remove this one route
+  //                                    and deploy to give the root back to the app.
+  // There is deliberately NO route for datatug.app/* (the whole domain).
   //
   // No *.workers.dev address and no preview URLs: the only public address is the domain.
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
+    { "pattern": "datatug.app/", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/en/*", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/ru/*", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/static/*", "zone_name": "datatug.app" },
