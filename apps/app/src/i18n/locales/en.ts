@@ -96,10 +96,21 @@ export const en = {
     // the accessible name of the two links under the pricing summary (the kit's PricingSummary words them in English only)
     pricingActions: 'Pricing actions',
 
+    // the pricing summary's words, as the kit sets them in English (datatug.io, datatug.ai): the same here, so that the Russian dictionary can have its own;
+    // a unit test pins that these are the kit's. `priceFormat` places the currency sign.
+    pricing: {
+      title: 'Explore for free. See cloud plans as your needs grow.',
+      body: 'Start free with the local CLI. Compare cloud plans for individuals and teams. Bring your own AI provider or choose managed AI where available.',
+      month: '/ month',
+      priceFormat: '{currency}{amount}',
+    },
+
     ask: {
       title: 'Ask it in plain words.',
       text: 'Pick a question about the Chinook music store, or write your own. DataTug plans the query, runs it across sources and shows the evidence behind the answer.',
       scribble: 'Pick a question ↝',
+      // the sentence under the question while the live demo is not on: on this site the button opens datatug.io's AI page (the kit's own note says the prototype is on the page)
+      previewNote: 'The live demo in DataTug.app is in development. For now the button opens the AI page on DataTug.io.',
     },
 
     explore: {

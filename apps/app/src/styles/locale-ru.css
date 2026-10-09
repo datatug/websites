@@ -6,14 +6,10 @@ html[lang='ru'] .hero-copy h1 { font-size: clamp(35px, 3.35vw, 51px); }
 @media (max-width: 1180px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(29px, 3.35vw, 41px); } }
 /* one column: the headline has the whole width, so the English sizes fit */
 @media (max-width: 880px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(44px, 8vw, 66px); } }
-@media (max-width: 600px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(30px, 8.4vw, 44px); } }
+@media (max-width: 600px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(26px, 8.4vw, 44px); } }
 
-/* The header: five Russian nav labels and the switcher need about 70px more than the English ones. Below 950px (English folds at 850px) the nav and
-   the two buttons fold into the menu; the switcher stays. On a narrow phone the tagline under the name is set a little smaller to leave room for it. */
-@media (max-width: 950px) {
-  html[lang='ru'] .site-header .nav, html[lang='ru'] .header-actions { display: none; }
-  html[lang='ru'] .mobile-nav { display: block; }
-}
+/* The header folds into its menu at 1100px in both languages (global.css), which leaves the five Russian nav labels, the switcher and the two buttons room
+   above it. On a narrow phone the tagline under the name is set a little smaller to leave room for the switcher. */
 @media (max-width: 400px) { html[lang='ru'] .brand small { font-size: 10px; } }
 
 /* The two checklists put their check mark in a ::before in the text's own line, so a line that wraps goes back under the mark. English items fit on a
@@ -24,3 +20,22 @@ html[lang='ru'] .benefits li, html[lang='ru'] .lift-card li { display: flex; }
    their widest word. Below 380px the two columns and their gap need more than the screen has, so the gap is halved, and below 360px the footer is one column. */
 @media (max-width: 379px) { html[lang='ru'] .footer-grid { column-gap: 1rem; } }
 @media (max-width: 359px) { html[lang='ru'] .footer-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* The proof strip: three figures side by side from 380px up. Below that the Russian labels («Открытая лицензия CLI», «Типов источников, которые CLI читает
+   уже сейчас») and the figure «Apache-2.0» (a single unbreakable word) need more than a third of a 320px screen each, and <main> clips what sticks out.
+   Two columns for the first two figures, the licence on a row of its own, and a smaller figure. */
+@media (max-width: 379px) {
+  html[lang='ru'] .proof-strip .home-wrap { grid-template-columns: 1fr 1fr; }
+  html[lang='ru'] .proof-strip .home-wrap > :nth-child(3) { grid-column: 1 / -1; border: 0; }
+  html[lang='ru'] .home-v2 .proof-strip strong { font-size: 21px; }
+}
+
+/* The six capability cards: three columns, whose widths are the widest word of each column. «Исследование» and «Подключение» (13px, bold) and «Визуальный»
+   need about 295px together with the gaps, and a 320px screen has 288px. Two columns below 350px. */
+@media (max-width: 349px) { html[lang='ru'] .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* The hand-written note on the visual query builder: «Собирайте запросы визуально... ↘» is a third longer than the English line and the note is turned by 10°,
+   which dropped its left end onto the label «Столбцы» below the canvas (768px) and onto the boxes (1280px). Set a little smaller, turned less and lifted;
+   below 1180px the canvas is narrower than the line and the join dialog stands at its right, so the note wraps into the free corner under the two tables. */
+html[lang='ru'] .builder-scribble { font-size: 14px; bottom: 18px; left: 10px; transform: rotate(-5deg); transform-origin: left bottom; }
+@media (max-width: 1180px) { html[lang='ru'] .builder-scribble { width: 150px; bottom: 26px; text-align: left; } }

@@ -154,7 +154,8 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
   .hero-copy h1 { font-size: clamp(38px,4vw,49px); }
   .app-content { grid-template-columns: 118px minmax(0,1fr) 160px; }
   .app-tabs span:nth-of-type(n+3) { display: none; }
-  .explore-grid { grid-template-columns: 24% 45% 31%; gap: 15px; }
+  /* fr, not %: three percentages that add up to 100% plus two 15px gaps are 30px wider than the row, and <main> clips that (881 to 1180px). */
+  .explore-grid { grid-template-columns: minmax(0, .24fr) minmax(0, .45fr) minmax(0, .31fr); gap: 15px; }
   .lift-card { padding: 16px; }
 }
 @media (max-width: 880px) {

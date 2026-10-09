@@ -7,6 +7,7 @@ import { ru } from '../../src/i18n/locales/ru.ts';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
 import { fmt, placeholdersOf, pluralCategories, pluralFormsOf } from '../../src/lib/format.ts';
 import { ru as kitRu } from '@datatug/site-kit/strings';
+import { readFileSync } from 'node:fs';
 
 const DICTS = { en, ru };
 
@@ -48,6 +49,7 @@ test('Russian copy is Russian: every prose string contains Cyrillic', () => {
   let russian = 0;
   for (const [k, v] of leaves(ru)) {
     if (typeof v !== 'string') continue;
+    if (k.endsWith('.priceFormat')) continue; // a pattern for the kit (`{amount} {currency}`), not prose
     if (/[А-Яа-яЁё]/.test(v)) russian++;
     else assert.ok(isNeutral(v), `ru string at ${k} is not Russian: ${v}`);
   }
@@ -113,4 +115,13 @@ test('no markup and no address in a dictionary: components carry the markup, lin
 
 test('every country the pictured tables name has a Russian name in the kit (they are labels, so they follow the page\'s language)', () => {
   for (const iso3 of ['USA', 'CAN', 'BRA', 'DEU', 'FRA', 'NLD']) assert.ok(kitRu.countries[iso3], iso3);
+});
+
+test('the English pricing words are the kit\'s own (so passing them changes nothing on the English page), and the Russian ones differ from the kit\'s where the review faulted them', () => {
+  const kit = readFileSync(fileURLToPath(new URL('../../../../packages/site-kit/src/components/PricingSummary.astro', import.meta.url)), 'utf8');
+  for (const key of ['title', 'body', 'month']) assert.ok(kit.includes(`${key}: '${en.home.pricing[key]}'`), `the kit's English ${key} is no longer "${en.home.pricing[key]}": change the English dictionary with it`);
+  assert.equal(en.home.pricing.priceFormat, '{currency}{amount}');
+  assert.match(ru.home.pricing.body, /ИИ-провайдера/);
+  assert.match(ru.home.pricing.body, /управляемый ИИ/);
+  assert.doesNotMatch(Object.values(ru.home.pricing).join(' '), /\bAI\b/);
 });

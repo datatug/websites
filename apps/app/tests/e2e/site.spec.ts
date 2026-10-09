@@ -92,12 +92,12 @@ test('referrer: a same-origin visit (the app, on datatug.app) carries the landin
     return route.fulfill({ status: 200, contentType: 'text/html', body: '<title>stub</title>' });
   });
   // a same-origin navigation (the language switcher): document.referrer is the page it came from
-  for (const [from, to] of [['/en/', '/ru/'], ['/ru/', '/en/']] as const) {
+  for (const [from, to] of [['/en/', '/ru/'], ['/ru/', '/']] as const) {
     await page.goto(from);
     const here = page.url();
     await page.locator('.site-header .lang-trigger').click();
     await page.locator(`.site-header .lang-menu a[href="${to}"]`).click();
-    await expect(page).toHaveURL(new RegExp(`${to}$`));
+    await expect(page).toHaveURL((u) => u.pathname === to);
     expect(await page.evaluate(() => document.referrer), `${from} to ${to}`).toBe(here);
   }
   // Here the landing is on localhost, so datatug.app is another origin and, like datatug.io, gets nothing. On datatug.app itself the app's

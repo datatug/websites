@@ -65,6 +65,10 @@
 /* The composer is the kit's (@datatug/site-kit AskComposer): the inverse of the page, navy on
    this light section, as on datatug.ai. Only its --ask-* variables are set here. */
 html:not(.js) .dt-js-only { display: none !important; }
+/* The kit's button keeps its label on one line (flex: none; white-space: nowrap). A longer label (the Russian «Посмотреть, как отвечает DataTug» is
+   about 270px) then sticks out of a 320px phone's box and is clipped by <main>. Here the button may shrink to its box and wrap; it looks the same wherever the label fits. */
+.ask-composer .dt-ask__cta { flex: 0 1 auto; max-width: 100%; white-space: normal; text-align: start; line-height: 1.2; padding-block: 0.5rem; }
+.ask-composer .dt-ask__cta svg { flex: none; }
 .ask-composer { min-width: 0; --ask-bg: var(--home-navy); --ask-ink: #fff; --ask-dim: #b9cbee; --ask-rule: rgba(216, 231, 250, .3); --ask-chip: rgba(255, 255, 255, .09); --ask-go: #0d63e9; --ask-glow: 0 0 0 5px #e9f3ff, 0 16px 34px #315c9b33; --ask-radius: 12px; --font-sans: var(--font-body); }
 
 /* ---- platform strip (the kit's PlatformStrip, shared with datatug.ai) ----

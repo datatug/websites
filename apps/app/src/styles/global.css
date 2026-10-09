@@ -88,7 +88,7 @@ h2 {
 .site-header .container { display: flex; align-items: center; gap: 1.5rem; padding-top: 0.9rem; padding-bottom: 0.9rem; }
 .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; color: var(--color-fg); text-decoration: none; letter-spacing: -0.01em; }
 .nav { display: none; flex: 1; gap: 1.15rem; font-size: 0.9rem; }
-@media (min-width: 860px) { .nav { display: flex; } }
+@media (min-width: 1101px) { .nav { display: flex; } }
 .nav a { color: var(--color-fg-muted); text-decoration: none; transition: color 0.15s var(--ease); }
 .nav a:hover { color: var(--color-fg); }
 .nav a.active { color: var(--color-accent); }
@@ -125,8 +125,11 @@ h2 {
 .mobile-nav nav { position: absolute; top: 37px; right: 0; z-index: 20; width: 215px; background: white; border: 1px solid #d7e7fa; border-radius: 8px; padding: 8px; box-shadow: 0 10px 30px #123a6b2e; }
 .mobile-nav nav a { display: block; padding: 8px; text-decoration: none; color: #102047; }
 .mobile-nav nav a:hover { background: #f1f7ff; }
-@media (max-width: 1100px) { .header-actions { gap: 6px; }.header-signin { display: none; } }
-@media (max-width: 850px) { .site-header .nav,.header-actions { display: none; }.mobile-nav { display: block; } }
+/* One fold, at 1100px, for both languages: below it the nav and the two buttons ("Sign in", "Get started") are in the menu, which is always there when the bar
+   cannot hold them. (datatug.io hid only "Sign in" between 851 and 1100px and kept the bar, which is fine where both buttons lead to the same page; here
+   they do not, and a visitor on an iPad in landscape, 1024px, had no way to sign in. The nav itself did not appear until 860px, so 851 to 859px had neither
+   bar nor menu.) */
+@media (max-width: 1100px) { .site-header .nav,.header-actions { display: none; }.mobile-nav { display: block; } }
 
 /* Language switcher (@sneat/astro's LangSwitcher): its --lang-* contract and the tokens it falls back on, mapped onto this palette; sized like the
    header's buttons. It stays in view when the nav and the buttons fold into the menu: a visitor on the wrong-language page is who needs it. */
