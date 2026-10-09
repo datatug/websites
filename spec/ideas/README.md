@@ -12,7 +12,7 @@ Pre-spec one-pagers. Each Idea is a lint-clean problem-direction-MVP one-pager t
 
 | Idea | Status | Date | Owner | Promotes To |
 |------|--------|------|-------|-------------|
-| [datatug-io-website-structure](datatug-io-website-structure.md) | Approved | 2026-05-15 | alex | — |
+| [datatug-domain-roles](datatug-domain-roles.md) | Draft | 2026-10-09 | alex | — |
 
 ## Open Questions
 

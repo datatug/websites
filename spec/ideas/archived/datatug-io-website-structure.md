@@ -1,11 +1,13 @@
 ---
 format: https://specscore.md/idea-specification
-status: Approved
+status: Stale
 ---
 
 # Idea: DataTug.io Website Structure
 
-**Status:** Approved
+**Status:** Stale
+**Archived:** true
+**Archive Note:** Superseded by datatug-domain-roles on 2026-10-09: the founder revisited the .io/.app split that this idea assumed durable.
 **Date:** 2026-05-15
 **Owner:** alex
 **Promotes To:** —
