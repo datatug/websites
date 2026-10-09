@@ -157,11 +157,20 @@ export function resolve(rules, request) {
     if (!matches(r.expression, request)) continue;
     const from = r.action_parameters.from_value;
     const base = from.target_url.value ?? evaluateValue(from.target_url.expression, request);
+    // preserve_query_string appends the request's query to the target; a target with one of its own would be a second `?` (not modelled: say so)
+    if (from.preserve_query_string && base.includes('?')) throw new UnknownForm(`${r.key}: the target ${base} already has a query string and the rule preserves the request's`);
     const location = from.preserve_query_string && request.query ? `${base}?${request.query}` : base;
     return { kind: 'redirect', location, status: from.status_code, rule: r };
   }
-  for (const r of rules.filter((x) => x.kind === 'rewrite')) {
-    if (matches(r.expression, request)) return { kind: 'rewrite', path: r.action_parameters.uri.path.value, rule: r };
+  const rewrites = rules.filter((r) => r.kind === 'rewrite' && matches(r.expression, request));
+  // Cloudflare lets the LAST matching rewrite win; the declarations have one rewrite and no overlap, so two matching is a mistake, not something to guess at
+  if (rewrites.length > 1) throw new UnknownForm(`two rewrites match one request (${rewrites.map((r) => r.key).join(', ')}): ${request.host}${request.path}`);
+  if (rewrites.length) {
+    const uri = rewrites[0].action_parameters.uri;
+    if (!uri || 'query' in uri || Object.keys(uri).some((k) => k !== 'path') || typeof uri.path?.value !== 'string') {
+      throw new UnknownForm(`${rewrites[0].key}: only a static uri.path.value is modelled (the query string stays); got ${JSON.stringify(uri)}`);
+    }
+    return { kind: 'rewrite', path: uri.path.value, rule: rewrites[0] };
   }
   return { kind: 'none' };
 }
