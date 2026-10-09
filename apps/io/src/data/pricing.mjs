@@ -95,11 +95,8 @@ export const PRICING = {
   // Pro's protected-project limits; owner-only private and public project counts are unlimited on every plan.
   limits: { proProtectedProjects: PRO_PROTECTED_PROJECTS, proProtectedUsers: PRO_PROTECTED_USERS },
 
-  // VAT. WORKING DECISION (the founder's inclination and the lead's recommendation; he has not said "decided"): published
-  // prices include VAT, and the page says so in one sentence, "Prices include VAT." While this is false the page says
-  // nothing about VAT. Turn it on, and nothing else, the day he says "decided" (that is before launch day: the tripwire test
-  // does not pin it); a wrong choice later costs a migration to new prices.
-  vatIncluded: false,
+  // Advertised gross prices match the approved VAT-inclusive Stripe prices.
+  vatIncluded: true,
 
   // Founding Customer pricing: 30% off for the life of a qualifying paid subscription. The founder's later answer (lead decision
   // 25) reopens new checkout claims whenever fewer than 30 distinct DataTug buyers have active paid plans, including invited and
@@ -185,7 +182,7 @@ export const PRICING = {
     'Choose your AI: DeepSeek, OpenAI or Anthropic.',
     "A question to Anthropic's model counts as 4.",
     'Free includes the fast models.',
-    'Use your own API key or your own endpoint: it is never counted and never limited.',
+    'Using your own API key or endpoint does not count against hosted AI allowances. Project access rules still apply.',
     'Included AI is under a fair-use cost limit.',
   ],
 

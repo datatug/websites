@@ -2,12 +2,12 @@
  * The pricing page (spec/features/website/pricing): the plan data, the arithmetic of the launch-offer price and of the Subscribe
  * buttons, and the page a production build publishes. The data tests need no build; the page tests read dist/ (built
  * by `pnpm build` first; in CI the build always runs before the tests, so a missing dist/ fails there and skips here).
- * The states the real data does not have before launch (subscribe addresses set, launch offer closed, VAT on, invitations on) are in pricing-states.test.mjs.
+ * The alternate states (subscribe addresses set, launch offer closed, VAT off, invitations on) are in pricing-states.test.mjs.
  *
  * The page tests FOLLOW THE DATA: a button is checked against what subscribeUrl() says for it, the launch offer against
  * `PRICING.founding.open`, the invitations against `PRICING.invitations.open` and VAT against `PRICING.vatIncluded`, so setting a
- * subscribe address, changing the draft display flag, turning invitations on or turning VAT on needs no
- * test change (VAT is not in the tripwire: it goes on the day he says "decided", which is before launch day). Only the one
+ * subscribe address, changing the draft display flag, turning invitations on or changing VAT disclosure needs no
+ * test change. Only the one
  * tripwire test below fails on launch day, on purpose, and is deleted then.
  */
 import assert from 'node:assert/strict';
@@ -201,9 +201,11 @@ test('the pricing data, arithmetic and page hold no key, secret or account id', 
   for (const [file, raw] of sources) assert.doesNotMatch(raw, /\b(?:sk|pk|rk)_(?:live|test)_|whsec_|\bacct_[A-Za-z0-9]/, file);
 });
 
-test('the launch checklist above the subscribe addresses carries the founder\'s money-message requirement in full, and VAT as his working decision', () => {
+test('the launch checklist carries the founder\'s money-message requirement and the approved VAT-inclusive gross-price decision', () => {
   const src = readFileSync(join(root, 'src', 'data', 'pricing.mjs'), 'utf8').replace(/\n\s*\/\/\s*/g, ' ');
   assert.match(src, /a SneatBot message for every subscription, cancellation, refund and failed payment and its recovery, and for any other meaningful money event \(a change of plan or period, a dispute, a yearly renewal\), each naming the customer's number for DataTug and whether they hold a launch grant/);
+  assert.equal(PRICING.vatIncluded, true);
+  assert.match(src, /Advertised gross prices match the approved VAT-inclusive Stripe prices/);
   assert.match(src, /the founder has confirmed that published prices include VAT, so `vatIncluded` above is true/);
   assert.match(src, /the Subscribe page exists and has been walked end to end/);
   assert.match(src, /Count distinct active paying buyers in the programme's own record, including invited and non-launch buyers/);
@@ -235,14 +237,15 @@ test('Free and Pro keep their proposed AI numbers; the superseded Business allow
   assert.doesNotMatch(JSON.stringify(planById('business')), /6,000|6000/);
 });
 
-test('the AI notes (the founder\'s answer 40): three rules (a choice of DeepSeek, OpenAI or Anthropic, Anthropic counts 4, Free includes the fast models), your own key or endpoint never counted, a fair-use cost limit; exactly those three providers are named and no model', () => {
+test('the AI notes: three provider and model rules, own-key use outside hosted allowances subject to project access, and a fair-use cost limit', () => {
   assert.deepEqual(PRICING.aiNotes, [
     'Choose your AI: DeepSeek, OpenAI or Anthropic.',
     'A question to Anthropic\'s model counts as 4.',
     'Free includes the fast models.',
-    'Use your own API key or your own endpoint: it is never counted and never limited.',
+    'Using your own API key or endpoint does not count against hosted AI allowances. Project access rules still apply.',
     'Included AI is under a fair-use cost limit.',
   ]);
+  assert.doesNotMatch(JSON.stringify(PRICING.aiNotes), /never limited/i);
   assert.deepEqual(providersIn(JSON.stringify(PRICING)), PROVIDERS, 'exactly the three providers are named');
   assert.doesNotMatch(JSON.stringify(PRICING), MODEL_NAMES, 'no model is named');
   assert.doesNotMatch(JSON.stringify(PRICING.aiNotes), /one fast model|At launch/, 'the earlier one-model wording and the "At launch" prefixes are gone');
@@ -395,9 +398,10 @@ test('/pricing: the AI section gives the numbers, says the allowance is not buil
   const html = page();
   const t = text(html);
   assert.match(t, /Pro is planned to include 500 AI questions a month for its owner; Free is planned to have 75 in the calendar month you start, then 35 a month\. Business included-AI terms are still being set\. These hosted allowances are not built yet\./);
+  assert.match(t, /Shared projects covered by an ended subscription become read-only and cannot use AI\. Free personal and public projects retain their Free limits\./);
   const notes = html.match(/<ul class="plain-list" data-ai-notes>[\s\S]*?<\/ul>/)?.[0] ?? assert.fail('no AI notes under the AI section');
   assert.deepEqual([...notes.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => decode(m[1])), PRICING.aiNotes);
-  assert.match(text(notes), /Choose your AI: DeepSeek, OpenAI or Anthropic\. A question to Anthropic's model counts as 4\. Free includes the fast models\. Use your own API key or your own endpoint: it is never counted and never limited\. Included AI is under a fair-use cost limit\./);
+  assert.match(text(notes), /Choose your AI: DeepSeek, OpenAI or Anthropic\. A question to Anthropic's model counts as 4\. Free includes the fast models\. Using your own API key or endpoint does not count against hosted AI allowances\. Project access rules still apply\. Included AI is under a fair-use cost limit\./);
   assert.doesNotMatch(t, /At launch you choose|one fast model|runs on one/i);
   assert.doesNotMatch(t, /includes a monthly allowance|You get the full AI allowance|not in the web app yet|allowance in the web app/i);
   assert.match(card(html, 'pro'), /Your own key today\. Planned: 500 AI questions a month for you/);
@@ -429,7 +433,7 @@ test('/pricing: Projects and Users rows distinguish Pro shared access from Busin
   assert.doesNotMatch(main(page()), /plan-works|plan-coming|shared-works|Works today|<span class="chip chip-soon">Coming/);
   const t = text(page());
   assert.match(t, /Who counts Users describe access; active users describe monthly Business usage/);
-  assert.match(t, /Users Project access People with access under the project’s permissions\. Public projects have no plan cap on users\. Pro allows 5 authenticated users per shared project, including the owner, whether active or not/);
+  assert.match(t, /Users Project access People with access under the project’s permissions\. Public projects have no plan cap on users\. Pro allows 5 authenticated users per shared project, including the owner, whether active or not\. Sneat Space permissions govern cloud projects\. GitHub-hosted writes require both GitHub permissions and DataTug Space and service checks\./);
   assert.match(t, /Active users Business billing Distinct users who edit or execute data queries, including local execution in a shared cloud project\./);
   assert.match(t, /Actual query edits count before execution; opening or focusing the editor alone does not\./);
   assert.match(t, /Loading table or dashboard data counts when it executes a query\./);
@@ -446,7 +450,7 @@ test('/pricing: Projects and Users rows distinguish Pro shared access from Busin
   assert.match(page(), /<figure class="usage-example" data-example="monthly-activity">/);
   assert.match(page(), /<figure class="usage-example" data-example="prepaid-capacity">/);
   assert.doesNotMatch(t, /\bcontributors?\b/i);
-  assert.match(t, /How can people work on projects\? Every plan allows unlimited owner-only private projects and unlimited public projects, with no plan cap on public-project editors\. Pro adds 5 invite-only shared projects with up to 5 authenticated users each, including the owner; every user counts regardless of role\. Sneat Space permissions govern access, editing and saving in cloud projects; GitHub permissions govern GitHub-hosted projects\. Pro's included AI is for the owner alone/);
+  assert.match(t, /How can people work on projects\? Every plan allows unlimited owner-only private projects and unlimited public projects, with no plan cap on public-project editors\. Pro adds 5 invite-only shared projects with up to 5 authenticated users each, including the owner; every user counts regardless of role\. Sneat Space permissions govern access, editing and saving in cloud projects\. GitHub-hosted writes require both GitHub permissions and DataTug Space and service checks\. Pro's included AI is for the owner alone/);
   assert.doesNotMatch(t, /all 5, including you, can edit and save|all can edit and save/i);
   assert.doesNotMatch(t, /viewer/i);
 });
@@ -492,7 +496,7 @@ test('/pricing: approved first-base guarantee and annual unused-term refund excl
   assert.doesNotMatch(t, /you pay the same percentage of the new price/);
 });
 
-test('/pricing: VAT is one sentence behind one flag: "Prices include VAT." when it is on, nothing about VAT when it is off (the on state is in pricing-states.test.mjs)', opts, () => {
+test('/pricing: VAT is one sentence behind one flag: "Prices include VAT." when it is on, nothing about VAT when it is off', opts, () => {
   const t = text(page());
   if (PRICING.vatIncluded) {
     assert.match(t, /What about VAT\? Prices include VAT\./);
