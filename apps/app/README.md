@@ -144,7 +144,9 @@ and product names keep the database's spelling. The one prose line inside the co
 smaller, the footer is one column below 360px (and its gap halves below 380px) because «Конфиденциальность» is a single word of 160 to 170px that
 the two-column grid must fit, the proof strip has two columns below 380px (the figure «Apache-2.0» and the labels need more than a third of a 320px
 screen), the six capability cards have two columns below 350px, and the note on the visual query builder is set smaller and lifted. The header, in both
-languages, folds the nav and the two buttons ("Sign in", "Get started") into its menu at 1100px and below (`global.css`): above it the bar has room, below
+languages, folds the nav and the two buttons ("Sign in", "Get started") into its menu at 1100px and below in English (`global.css`) and at 1279px and below in Russian
+(`locale-ru.css`, whose six longer labels need the room; the three English-only pages carry a small raised «EN» in the bar, and «(англ.)» in the menu and the footer, where there is room
+for it; the width is measured in the comment of the rule): above it the bar has room, below
 it "Sign in" is in the menu, so there is no width at which it is missing (datatug.io hid it between 851 and 1100px; there both buttons lead to one page, here
 they do not). Below 380px `global.css` also tightens the header's spacing, and below 360px it drops the tagline under the name: the switcher beside the
 menu button leaves a 320px header no spare room.
@@ -189,7 +191,7 @@ All optional; the defaults are what production uses before the cutover.
 | `PUBLIC_DEMO_PROJECT_LIVE` | `true` or `1` (with the above): the hand-off goes to the demo project's `…/start-chat#msg=…&lang=…` page instead of `/demo`. Only a deploy workflow sets it. |
 | `PUBLIC_DATATUG_APP_URL` | where the hand-off goes (default `https://datatug.app`; `http://localhost:4200` for a local app). It does not move "Sign in" or "Get started". |
 | `PUBLIC_SITE_INDEXABLE` | `true` or `1`: drop `noindex` (meta tag and header). Default off. |
-| `PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED` | exactly `1`: Pro's Subscribe on `/en/pricing/` is a link to `https://datatug.app/subscribe?plan=pro&period=…` (live checkout). Anything else: a disabled button. The deploy workflow sets it from the repository variable `DATATUG_PRO_CHECKOUT_ENABLED` (`1` only when that is exactly `1`); `PUBLIC_DATATUG_APP_URL` replaces the origin for local development. `?checkout=test` on the page (the test rail) needs neither. |
+| `PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED` | exactly `1`: Pro's Subscribe on `/en/pricing/` is a link to `https://datatug.app/subscribe?plan=pro&period=…` (live checkout). Anything else: a disabled button. The deploy workflow sets it from the repository variable `DATATUG_PRO_CHECKOUT_ENABLED` (`1` only when that is exactly `1`; the verify job FAILS first unless the variable is exactly `0` or `1`, and writes what the build holds to the job summary: `scripts/checkout-state.mjs`); `PUBLIC_DATATUG_APP_URL` replaces the origin for local development (no workflow sets it). `?checkout=test` on the page (the test rail) needs neither. |
 
 ## Deploy
 
@@ -197,6 +199,9 @@ All optional; the defaults are what production uses before the cutover.
 fleet's reusable `cf-deploy` workflow (`sneat-co/cicd`, pinned by commit, the same one datatug.io uses) with `working-directory: apps/app`, then
 the post-deploy smoke test. **The first deploy is what creates the routes** on the datatug.app zone, so it needs a token that may edit
 Worker routes on that zone (`CLOUDFLARE_API_TOKEN`); if it is refused the first deploy fails at that step.
+
+The same variable is told to the smoke test as `--pro-checkout open|closed` (`deploy-app.yml` computes it from the variable): the deployed pricing page fails the deploy when Pro's Subscribe is in the other state, even if the page and the local build agree with each other.
+datatug.io's deploy (`deploy-io.yml`) has a **gate** in front of it: it deploys only once `https://datatug.app/en/pricing/` is this site's pricing page with Pro's Subscribe in the state that variable asks for, because it redirects `/pricing/` there (`apps/io/scripts/await-landing-pricing.mjs`; it waits up to 10 minutes). The reading of the page is one module for both (`packages/site-kit/src/pricing/landing-page.mjs`).
 
 `scripts/post-deploy-smoke.mjs <origin>` checks both halves of the shared domain: `/en/` is HTML with the English headline and the `noindex`
 header, `/ru/` has Cyrillic text, `/en` and `/ru` redirect to `/en/` and `/ru/`, a hashed file of the build under `/static/` is not HTML, `/robots.txt` is

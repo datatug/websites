@@ -4,12 +4,23 @@ name: Deploy datatug.io (Cloudflare)
 # through the fleet's reusable cf-deploy workflow (sneat-co/cicd), the same way
 # datatug.app deploys, so every deploy is visible and auditable in GitHub Actions.
 #
-# Order of events on a push to main: verify (check, build, test) -> deploy ->
-# post-deploy smoke (the page, the docs, the installer script, the pricing redirect, a real 404; any
-# mismatch fails the job).
+# Order of events on a push to main: verify (check, build, test) -> gate (wait for the
+# landing's pricing page, below) -> deploy -> post-deploy smoke (the page, the docs, the
+# installer script, the pricing redirect FOLLOWED to the landing's pricing page, a real 404;
+# any mismatch fails the job).
 #
 # The pricing page moved to datatug.app on 2026-10-09, and its one build variable with it (PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED, from the repository variable
 # DATATUG_PRO_CHECKOUT_ENABLED): deploy-app.yml passes it now; this site's build has nothing that reads it. A broken build never reaches Cloudflare.
+#
+# Why the gate: this deploy turns datatug.io/pricing/ into a redirect to https://datatug.app/en/pricing/, a page that ANOTHER workflow (deploy-app.yml) deploys, and
+# a push can start both at the same time. The landing takes minutes (up to about 3 after its own verify job); until it is done that address is the APP's page
+# (the app answers 200 on every path it does not know) or the landing built before this change, and the live Pro checkout (real payments) would be sent to it.
+# The reusable deploy below cannot wait for that and cannot be told to, so a job of its own runs between verify and deploy and `deploy` needs it: while the gate
+# has not passed, nothing is deployed and datatug.io keeps serving the pricing page it serves now. It passes only when the address answers with the landing's pricing page
+# AND Pro's Subscribe is in the state this deployment expects (a link to the checkout when the repository variable is 1, none when it is 0), so a landing that is up
+# but was built with the other state does not pass either. The variable is read there as the EXPECTATION only (an environment variable of that one step): this site's
+# build and the reusable deploy never see it. It must be exactly 0 or 1 (unset fails: deploy-app.yml refuses the same values). The gate retries for 10 minutes, every
+# 15 seconds (apps/io/scripts/await-landing-pricing.mjs), and fails after that: run this workflow again once the landing is deployed.
 #
 # The Cloudflare Workers Builds Git integration was disconnected on 2026-10-02; GitHub Actions is the only deploy path.
 #
@@ -51,8 +62,27 @@ jobs:
       - run: pnpm --filter datatug-io build
       - run: pnpm --filter datatug-io test
 
-  deploy:
+  # See "Why the gate" above. No install: the script imports nothing but the site kit's source files.
+  gate:
+    name: the landing's pricing page is live
     needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with: { node-version: "24" }
+      - name: Wait for https://datatug.app/en/pricing/ to be the landing's pricing page in the expected checkout state
+        run: node apps/io/scripts/await-landing-pricing.mjs
+        env:
+          # the expectation only; the build of this site does not read it
+          DATATUG_PRO_CHECKOUT_ENABLED: ${{ vars.DATATUG_PRO_CHECKOUT_ENABLED }}
+
+  deploy:
+    needs: [verify, gate]
     permissions:
       contents: read
     # Pinned by commit: sneat-co/cicd has no tags, and a floating ref would let a change there ship to our domain unreviewed.

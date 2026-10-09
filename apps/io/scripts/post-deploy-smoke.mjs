@@ -10,10 +10,13 @@
  * script in this repository (byte for byte: the one-line installer people pipe
  * into a shell must never be served stale or replaced by an HTML page), and a
  * missing path is a real 404. The pricing page's old address must redirect (302, query string
- * kept) to datatug.app/en/pricing/, and the two checkout hand-off pages must still be pages.
+ * kept) to datatug.app/en/pricing/, the redirect is FOLLOWED and what it leads to must be the landing's pricing page (not the app's page, which answers 200 on
+ * every path it does not know), and the two checkout hand-off pages must still be pages. (Pro's Subscribe state is checked before the deploy, by the gate:
+ * await-landing-pricing.mjs; this test has no expectation of it.)
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { pricingPageProblem } from '../../../packages/site-kit/src/pricing/landing-page.mjs';
 
 const installer = (name) => readFileSync(fileURLToPath(new URL(`../public/install/${name}`, import.meta.url)), 'utf8');
 
@@ -33,10 +36,10 @@ export const CHECKS = [
 const PRICING_NOW = 'https://datatug.app/en/pricing/';
 const redirectsTo = (location) => (r) => (r.status === 302 && r.location === location ? '' : `status ${r.status}, location ${r.location ?? '(none)'}`);
 export const PRICING_CHECKS = [
-  { path: '/pricing/', expect: `a 302 to ${PRICING_NOW}`, redirect: 'manual', test: redirectsTo(PRICING_NOW) },
-  { path: '/pricing', expect: `a 302 to ${PRICING_NOW}`, redirect: 'manual', test: redirectsTo(PRICING_NOW) },
-  { path: '/pricing/?checkout=test', expect: `a 302 to ${PRICING_NOW}?checkout=test, query string kept`, redirect: 'manual', test: redirectsTo(`${PRICING_NOW}?checkout=test`) },
-  { path: '/pricing/?period=yearly&checkout=test', expect: `a 302 to ${PRICING_NOW}?period=yearly&checkout=test`, redirect: 'manual', test: redirectsTo(`${PRICING_NOW}?period=yearly&checkout=test`) },
+  { path: '/pricing/', expect: `a 302 to ${PRICING_NOW}`, follow: true, test: redirectsTo(PRICING_NOW) },
+  { path: '/pricing', expect: `a 302 to ${PRICING_NOW}`, follow: true, test: redirectsTo(PRICING_NOW) },
+  { path: '/pricing/?checkout=test', expect: `a 302 to ${PRICING_NOW}?checkout=test, query string kept`, follow: true, test: redirectsTo(`${PRICING_NOW}?checkout=test`) },
+  { path: '/pricing/?period=yearly&checkout=test', expect: `a 302 to ${PRICING_NOW}?period=yearly&checkout=test`, follow: true, test: redirectsTo(`${PRICING_NOW}?period=yearly&checkout=test`) },
   // the two hand-off pages stay pages of this site (a forward to datatug.app with a closed allowlist of parameters), not redirects
   { path: '/subscribe/', expect: 'the hand-off page (HTML, not a redirect)', test: (r) => (r.status === 200 && /text\/html/.test(r.type) && r.body.includes('data-checkout-handoff') ? '' : `status ${r.status}, type ${r.type}`) },
   { path: '/pricing/return/', expect: 'the hand-off page (HTML, not a redirect)', test: (r) => (r.status === 200 && /text\/html/.test(r.type) && r.body.includes('data-checkout-handoff') ? '' : `status ${r.status}, type ${r.type}`) },
@@ -52,7 +55,14 @@ export async function smoke(base, fetchImpl = fetch) {
       const r = { status: res.status, type: res.headers.get('content-type') ?? '', location: res.headers.get('location') ?? undefined, body: await res.text() };
       const err = c.test(r);
       if (err) failures.push(`${c.path}: expected ${c.expect}; got ${err}`);
-      else console.log(`ok   ${c.path}`);
+      else if (c.follow) {
+        // follow the redirect (one hop, by hand: the answer must be the page itself) and check that what it leads to is the landing's pricing page
+        const target = new URL(r.location);
+        const res2 = await fetchImpl(target, { redirect: 'manual', headers: { 'user-agent': 'datatug-io-deploy-smoke' } });
+        const problem = pricingPageProblem({ status: res2.status, type: res2.headers.get('content-type') ?? '', body: await res2.text() });
+        if (problem) failures.push(`${c.path}: redirects to ${target}, which is not the landing's pricing page: ${problem}`);
+        else console.log(`ok   ${c.path} -> ${target}`);
+      } else console.log(`ok   ${c.path}`);
     } catch (e) {
       failures.push(`${c.path}: ${e instanceof Error ? e.message : e}`);
     }

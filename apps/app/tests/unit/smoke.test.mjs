@@ -523,3 +523,34 @@ test('pricing: a local build that has no valid pricing controls (no dist/, or no
   const built = pricingControlsOfBuild();
   if (built) assert.equal(built.length, 4);
 });
+
+// ---- the state the deploy meant: --pro-checkout open|closed, from the same repository variable the build is made from ----
+
+test('--pro-checkout: the deployed page\'s Pro Subscribe must be in the state the deploy expects, even when the page and the local build agree with each other', async () => {
+  const armed = pricingCheckoutState(pricingPage(true));
+  const edge = { '/en/pricing/': [200, 'text/html', pricingPage(true), NOINDEX] };
+  assert.deepEqual(await run(edge, { pricingControls: armed, proCheckout: 'open' }), []);
+  assert.deepEqual(await run({}, { pricingControls: PRICING_CONTROLS, proCheckout: 'closed' }), []);
+  // build and edge agree (both open), the variable says closed; both closed, the variable says open: a checkout that is live must not close unnoticed, nor open unasked
+  const open = await run(edge, { pricingControls: armed, proCheckout: 'closed' });
+  assert.equal(open.length, 1);
+  assert.match(open[0], /^\/en\/pricing\/: .*Pro monthly is open .* expected closed/);
+  const closed = await run({}, { pricingControls: PRICING_CONTROLS, proCheckout: 'open' });
+  assert.equal(closed.length, 1);
+  assert.match(closed[0], /^\/en\/pricing\/: .*Pro monthly is unavailable, expected a link to https:\/\/datatug\.app\/subscribe\?plan=pro&period=monthly/);
+  // the address must be the exact one
+  const elsewhere = { '/en/pricing/': [200, 'text/html', pricingPage(true).replaceAll('https://datatug.app/subscribe', 'https://example.com/subscribe'), NOINDEX] };
+  assert.equal((await run(elsewhere, { pricingControls: armed, proCheckout: 'open' })).length, 1);
+  // without the flag, only the build's controls are compared (as before)
+  assert.deepEqual(await run(edge, { pricingControls: armed }), []);
+});
+
+test('--pro-checkout is open or closed and nothing else; it appears in the options only when given', () => {
+  assert.deepEqual(parseArgs(['https://datatug.app', '--pro-checkout', 'open']).options.proCheckout, 'open');
+  assert.deepEqual(parseArgs(['--pro-checkout', 'closed', 'https://x']).options.proCheckout, 'closed');
+  assert.equal(parseArgs(['https://x']).options.proCheckout, undefined);
+  assert.equal('proCheckout' in parseArgs(['https://x']).options, false);
+  for (const bad of [['--pro-checkout'], ['--pro-checkout', ''], ['--pro-checkout', '1'], ['--pro-checkout', 'true'], ['--pro-checkout', 'OPEN'], ['--pro-checkout', '--www']]) {
+    assert.match(parseArgs(['https://x', ...bad]).error, /--pro-checkout needs open or closed/, bad.join(' '));
+  }
+});

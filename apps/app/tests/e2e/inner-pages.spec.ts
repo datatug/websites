@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { INDEXABLE, WIDE_FONT, expectNoClipping, failOnConsoleErrors, overflowX, scrollThrough } from './helpers';
+import { INDEXABLE, WIDE_FONT, expectNoClipping, type KnownClip, failOnConsoleErrors, overflowX, scrollThrough } from './helpers';
 
 // The six English-only inner pages: /en/ways-to-use/, /en/knowledge-graph/, /en/pricing/, /en/compare/, /en/terms/, /en/privacy/. The same pages as datatug.io's (pricing: as datatug.io's was before it moved), in the landing's
 // layout, header and footer. Built once, titled, one h1, nothing cut off at four widths and with a wide font, no console error, reachable by keyboard.
@@ -19,6 +19,19 @@ const PAGES = [
 ] as const;
 const path = (slug: string) => `/en/${slug}/`;
 const WIDTHS = [320, 390, 768, 1280];
+
+/**
+ * KNOWN DEFECT of the pricing page, older than the move: at 320px the monthly/yearly switch is 308px wide (`white-space: nowrap`, "Yearly (2 months free on base)"), and the page scrolls
+ * sideways, with "(2 months free on base)" cut off; with a font 4% wider the same at 320px, and at 360px the page scrolls 8px. Measured on this build, and the same on datatug.io's page on origin/main (7a07eb58),
+ * where it was never tested at 320px or with a wide font. The page moved as it was; it is fixed with the pricing work (a switch that wraps), and then these bounds are removed.
+ * Until then they are UPPER BOUNDS: the test fails when the page gets worse than this, and when a width not listed here scrolls at all. Every other page: nothing may scroll or be cut.
+ */
+const PRICING_KNOWN_CLIP: Record<string, KnownClip> = {
+  '320': { overflow: 37, mainClip: 37, textOver: 24 },
+  '320 wide font': { overflow: 48, mainClip: 48, textOver: 34 },
+  '360 wide font': { overflow: 8, mainClip: 8 },
+};
+const knownClip = (slug: string, width: number, wide = false): KnownClip => (slug === 'pricing' ? PRICING_KNOWN_CLIP[`${width}${wide ? ' wide font' : ''}`] ?? {} : {});
 
 for (const p of PAGES) {
   test.describe(`${p.slug}`, () => {
@@ -39,17 +52,15 @@ for (const p of PAGES) {
       check();
     });
 
-    // The pricing page is held to the widths datatug.io's tests held it to (360 and up). At 320px its monthly/yearly switch is 308px wide (`white-space: nowrap`, "Yearly (2 months free on base)")
-    // and the page scrolls 37px sideways: so it did on datatug.io before it moved (measured on origin/main's build), and the page moves as it is.
-    for (const width of WIDTHS.filter((w) => p.slug !== 'pricing' || w >= 360)) {
+    // (the pricing page is held to its known bound at 320px: PRICING_KNOWN_CLIP above)
+    for (const width of WIDTHS) {
       test(`no sideways scroll and no clipped text at ${width}px`, async ({ browser }) => {
         const ctx = await browser.newContext({ viewport: { width, height: 900 } });
         const page = await ctx.newPage();
         const check = failOnConsoleErrors(page);
         await page.goto(path(p.slug));
         await scrollThrough(page);
-        expect(await overflowX(page)).toBe(0);
-        await expectNoClipping(page, `on ${p.slug} at ${width}px`);
+        await expectNoClipping(page, `on ${p.slug} at ${width}px`, knownClip(p.slug, width));
         check();
         await ctx.close();
       });
@@ -58,15 +69,15 @@ for (const p of PAGES) {
     // The site sets Verdana first and falls back to DejaVu Sans where Verdana is missing (a Linux runner): a layout that fits one system font to the pixel fails on
     // another, so the narrow widths are also held with every font forced a little wider than either (the same stylesheet as the home page's test).
     test('no clipped text at the narrow widths with a wide system font forced', async ({ browser }) => {
-      // (not the pricing page: datatug.io's tests never forced a wider font on it, and with one 4% wider its switch is 8px too wide at 360px, as it is on origin/main's build)
-      for (const width of [320, 360, 390].filter(() => p.slug !== 'pricing')) {
+      // (the pricing page is held to its known bound: PRICING_KNOWN_CLIP above)
+      for (const width of [320, 360, 390]) {
         const ctx = await browser.newContext({ viewport: { width, height: 900 } });
         const page = await ctx.newPage();
         await page.goto(path(p.slug));
         await page.addStyleTag({ content: WIDE_FONT });
         await page.evaluate(() => document.fonts.ready);
         await scrollThrough(page);
-        await expectNoClipping(page, `on ${p.slug} at ${width}px with a wide font`);
+        await expectNoClipping(page, `on ${p.slug} at ${width}px with a wide font`, knownClip(p.slug, width, true));
         await ctx.close();
       }
     });
@@ -416,7 +427,10 @@ test('the Russian home page links to the English inner pages and marks every suc
   expect(await marked.count()).toBeGreaterThanOrEqual(9);
   for (const link of await marked.all()) {
     await expect(link).toHaveAttribute('hreflang', 'en');
-    await expect(link.locator('.en-only')).toHaveText('(англ.)');
+    // the header BAR carries the compact raised «EN»; the menu, the footer and the body keep «(англ.)»
+    const inBar = (await link.evaluate((el) => el.closest('.site-header .nav') !== null)) as boolean;
+    await expect(link.locator('.en-only')).toHaveText(inBar ? 'EN' : '(англ.)');
+    await expect(link.locator('.en-only')).toHaveClass(inBar ? /en-only--compact/ : /^en-only$/);
     await expect(link.locator('.en-only')).toHaveAttribute('aria-hidden', 'true');
     await expect(link.locator('.en-only')).not.toHaveAttribute('title', /.+/);
     await expect(link.locator('.sr-only')).toHaveText('(страница на английском)');

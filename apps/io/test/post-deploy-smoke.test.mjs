@@ -4,10 +4,29 @@ import http from 'node:http';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { smoke } from '../scripts/post-deploy-smoke.mjs';
+import { landingPricing } from './landing-fixture.mjs';
 
 const installer = readFileSync(fileURLToPath(new URL('../public/install/get-cli', import.meta.url)), 'utf8');
 const handoff = '<!doctype html><html><head><title>Continue to DataTug</title></head><body><section data-checkout-handoff></section></body></html>';
 const page = '<!doctype html><html><head><title>DataTug</title></head><body>DataTug</body></html>';
+
+const appPage = '<!doctype html><html lang="en"><head><title>DataTug</title></head><body><sneat-datatug-root></sneat-datatug-root></body></html>';
+
+/**
+ * The network of the smoke test: the stand-in site for datatug.io's host, and a stand-in for datatug.app (where the redirect leads), which answers `landing` for the pricing page.
+ * Nothing leaves the machine. `seen` records what was asked of datatug.app.
+ */
+function network(landing = () => [200, 'text/html; charset=utf-8', landingPricing({ pro: 'open' })]) {
+  const seen = [];
+  const fetchImpl = async (url, init) => {
+    const u = new URL(url);
+    if (u.hostname !== 'datatug.app') return fetch(url, init);
+    seen.push({ url: String(url), redirect: init?.redirect });
+    const [status, type, body] = landing(u);
+    return new Response(body, { status, headers: { 'content-type': type } });
+  };
+  return { fetchImpl, seen };
+}
 
 /** A stand-in for the deployed site; `overrides` break individual paths. */
 function site(overrides = {}) {
@@ -33,7 +52,7 @@ function site(overrides = {}) {
 test('smoke passes against a site that serves the page, the docs, the installer and a real 404', async () => {
   const s = await site();
   try {
-    assert.deepEqual(await smoke(s.base, fetch), []);
+    assert.deepEqual(await smoke(s.base, network().fetchImpl), []);
   } finally {
     s.close();
   }
@@ -50,7 +69,7 @@ test('smoke fails on each kind of mismatch', async () => {
   for (const [name, overrides] of Object.entries(cases)) {
     const s = await site(overrides);
     try {
-      const failures = await smoke(s.base, fetch);
+      const failures = await smoke(s.base, network().fetchImpl);
       assert.equal(failures.length, 1, `${name}: ${failures.join(' | ')}`);
     } finally {
       s.close();
@@ -59,7 +78,7 @@ test('smoke fails on each kind of mismatch', async () => {
 });
 
 test('smoke reports an unreachable site as a failure', async () => {
-  const failures = await smoke('http://127.0.0.1:1', fetch);
+  const failures = await smoke('http://127.0.0.1:1', network().fetchImpl);
   assert.equal(failures.length, 10);
 });
 
@@ -78,10 +97,73 @@ test('the pricing redirect is checked: a permanent redirect, a lost query string
   for (const [name, overrides] of Object.entries(cases)) {
     const s = await site(overrides);
     try {
-      const failures = await smoke(s.base, fetch);
+      const failures = await smoke(s.base, network().fetchImpl);
       assert.equal(failures.length, 1, `${name}: ${failures.join(' | ')}`);
     } finally {
       s.close();
     }
+  }
+});
+
+test('the redirect is followed: the four old addresses of the pricing page are each asked for at the landing, which must answer with its pricing page', async () => {
+  const s = await site();
+  const n = network();
+  try {
+    assert.deepEqual(await smoke(s.base, n.fetchImpl), []);
+    assert.deepEqual(n.seen.map((x) => x.url), [
+      'https://datatug.app/en/pricing/',
+      'https://datatug.app/en/pricing/',
+      'https://datatug.app/en/pricing/?checkout=test',
+      'https://datatug.app/en/pricing/?period=yearly&checkout=test',
+    ]);
+    assert.ok(n.seen.every((x) => x.redirect === 'manual'), 'one hop, by hand');
+  } finally {
+    s.close();
+  }
+});
+
+test('the landing\'s pricing page is accepted whatever its checkout state: the state is the gate\'s check, before the deploy', async () => {
+  for (const pro of ['open', 'closed']) {
+    const s = await site();
+    try {
+      assert.deepEqual(await smoke(s.base, network(() => [200, 'text/html', landingPricing({ pro })]).fetchImpl), [], pro);
+    } finally {
+      s.close();
+    }
+  }
+});
+
+test('a redirect that leads to anything but the landing\'s pricing page fails, once for each of the four addresses', async () => {
+  const cases = {
+    'the app\'s page (the app answers 200 on every path it does not know)': () => [200, 'text/html', appPage],
+    'a 404': () => [404, 'text/html', 'not found'],
+    'another page of the landing': () => [200, 'text/html', landingPricing({ title: 'Terms — DataTug' })],
+    'a redirect again': () => [302, 'text/html', ''],
+    'not HTML': () => [200, 'application/json', '{}'],
+  };
+  for (const [name, landing] of Object.entries(cases)) {
+    const s = await site();
+    try {
+      const failures = await smoke(s.base, network(landing).fetchImpl);
+      assert.equal(failures.length, 4, `${name}: ${failures.join(' | ')}`);
+      assert.match(failures[0], /redirects to https:\/\/datatug\.app\/en\/pricing\/, which is not the landing's pricing page/, name);
+    } finally {
+      s.close();
+    }
+  }
+});
+
+test('a request to datatug.app that fails is a failure of the check, not a crash', async () => {
+  const s = await site();
+  try {
+    const fetchImpl = async (url, init) => {
+      if (new URL(url).hostname === 'datatug.app') throw new Error('getaddrinfo ENOTFOUND datatug.app');
+      return fetch(url, init);
+    };
+    const failures = await smoke(s.base, fetchImpl);
+    assert.equal(failures.length, 4);
+    assert.match(failures[0], /ENOTFOUND/);
+  } finally {
+    s.close();
   }
 });
