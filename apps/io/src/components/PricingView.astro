@@ -38,7 +38,7 @@ const freeAi = `${(freePlan?.aiQuestionsFirstMonth ?? 0).toLocaleString('en-US')
 const limitsRule = 'The limits on this page are the limits you subscribe under; the product will start checking them. If we later add a limit that is not on this page, or lower one, it applies to new paying customers only: what you bought, you keep. A free allowance is not something you buy: it may change, and we say so before it does.';
 
 const who = [
-  { term: 'Users', on: 'Project access', text: `People with access under the project’s permissions. Public projects have no plan cap on users. Pro allows ${limits.proProtectedUsers} authenticated users per shared project, including the owner, whether active or not. Sneat Space permissions govern cloud projects; GitHub permissions govern GitHub-hosted projects.` },
+  { term: 'Users', on: 'Project access', text: `People with access under the project’s permissions. Public projects have no plan cap on users. Pro allows ${limits.proProtectedUsers} authenticated users per shared project, including the owner, whether active or not. Sneat Space permissions govern cloud projects. GitHub-hosted writes require both GitHub permissions and DataTug Space and service checks.` },
   { term: 'Active users', on: 'Business billing', text: 'Distinct users who edit or execute data queries, including local execution in a shared cloud project. Actual query edits count before execution; opening or focusing the editor alone does not. Loading table or dashboard data counts when it executes a query. Viewing metadata such as table/query lists, schemas and dashboard definitions is free. Each user counts once per Business billing month.' },
 ];
 const inactiveExample = 3;
@@ -74,7 +74,7 @@ const questions = [
   },
   {
     q: 'How can people work on projects?',
-    a: `Every plan allows unlimited owner-only private projects and unlimited public projects, with no plan cap on public-project editors. Pro adds ${limits.proProtectedProjects} invite-only shared projects with up to ${limits.proProtectedUsers} authenticated users each, including the owner; every user counts regardless of role. Sneat Space permissions govern access, editing and saving in cloud projects; GitHub permissions govern GitHub-hosted projects. Pro's included AI is for the owner alone.`,
+    a: `Every plan allows unlimited owner-only private projects and unlimited public projects, with no plan cap on public-project editors. Pro adds ${limits.proProtectedProjects} invite-only shared projects with up to ${limits.proProtectedUsers} authenticated users each, including the owner; every user counts regardless of role. Sneat Space permissions govern access, editing and saving in cloud projects. GitHub-hosted writes require both GitHub permissions and DataTug Space and service checks. Pro's included AI is for the owner alone.`,
   },
 ];
 if (founding.open) questions.unshift({
@@ -85,7 +85,7 @@ if (invitations.open && founding.open) questions.splice(1, 0, {
   q: 'Can I use an invitation and a launch discount?',
   a: `Yes, if your checkout qualifies for both. The largest active discount applies first; you keep the ${percent} launch discount after an invitation's years end while your paid plan continues.`,
 });
-// VAT: one sentence, behind one flag in the data (off until the founder confirms it).
+// Keep the VAT disclosure consistent with the approved gross prices.
 if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices include VAT.' });
 ---
 <div class="pricing-page">
@@ -343,7 +343,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
 </Section>
 
 <Section band title="AI" id="ai">
-  <p class="lede">Pro is planned to include {ai('pro')} AI questions a month for its owner; Free is planned to have {freeAi}. Business included-AI terms are still being set. These hosted allowances are not built yet. Today AI works with your own key, in the CLI and in the web app; that use is outside every allowance and has no limit from us.</p>
+  <p class="lede">Pro is planned to include {ai('pro')} AI questions a month for its owner; Free is planned to have {freeAi}. Business included-AI terms are still being set. These hosted allowances are not built yet. Today AI works with your own key, in the CLI and in the web app; that use does not count against hosted AI allowances. Shared projects covered by an ended subscription become read-only and cannot use AI. Free personal and public projects retain their Free limits.</p>
   <ul class="plain-list" data-ai-notes>
     {aiNotes.map((note) => <li>{note}</li>)}
   </ul>

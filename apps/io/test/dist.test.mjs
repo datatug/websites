@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { parse as parseHtml } from 'parse5';
 import { SKILLS_MOVED_TO_AI } from '../redirects.mjs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -22,6 +23,65 @@ const html = (...p) => readFileSync(join(dist, ...p), 'utf8');
 /** Every file under a directory, as paths relative to it. */
 const walk = (dir, base = dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n), base) : [join(dir, n).slice(base.length + 1)]));
 const pages = () => (built ? walk(dist).filter((f) => f.endsWith('.html') && !f.startsWith('pagefind/')) : []);
+
+const analyticsSignature = /googletagmanager|google-analytics|gtag\s*\(|posthog|app\.posthog|session[_-]?recording|firebase-analytics|firebase\/analytics|firebase\.analytics\s*\(|\bgetAnalytics\b|\blogEvent\s*\(/i;
+
+function javascriptHasAnalytics(source) {
+  // Built code is scanned conservatively; comments and string literals can contain loader URLs.
+  return analyticsSignature.test(source);
+}
+
+function attributeValue(element, name) {
+  return element.attrs.find((attribute) => attribute.name === name)?.value;
+}
+
+function executableScript(element) {
+  const type = (attributeValue(element, 'type') ?? '').split(';', 1)[0].trim().toLowerCase();
+  return type === '' || type === 'module' || /^(?:text|application)\/(?:javascript|ecmascript)$/.test(type);
+}
+
+function htmlHasAnalytics(markup) {
+  const resourceAttributes = {
+    iframe: ['src'], img: ['src', 'srcset'], link: ['href'],
+    source: ['src', 'srcset'], video: ['src', 'poster'], audio: ['src'],
+    embed: ['src'], object: ['data'], track: ['src'],
+  };
+  function containsAnalytics(node) {
+    const tag = node.tagName;
+    if (tag === 'script' && executableScript(node)) {
+      const src = attributeValue(node, 'src');
+      const code = (node.childNodes ?? []).map((child) => child.value ?? '').join('');
+      if (analyticsSignature.test(src ?? '') || (src === undefined && javascriptHasAnalytics(code))) return true;
+    } else if (resourceAttributes[tag]) {
+      for (const name of resourceAttributes[tag]) {
+        if (analyticsSignature.test(attributeValue(node, name) ?? '')) return true;
+      }
+    }
+    return (node.childNodes ?? []).some(containsAnalytics);
+  }
+  return containsAnalytics(parseHtml(markup));
+}
+
+test('analytics detection ignores legal prose and HTML comments but catches loads and executable capture', () => {
+  assert.equal(htmlHasAnalytics('<p>Google Analytics and PostHog session recording are disabled.</p>'), false);
+  assert.equal(htmlHasAnalytics('<!-- <script src="https://www.googletagmanager.com/gtag/js"></script> -->'), false);
+  assert.equal(htmlHasAnalytics('<script type="application/json">{"note":"PostHog is disabled"}</script>'), false);
+  assert.equal(htmlHasAnalytics('<script type="application/json" src="https://www.googletagmanager.com/gtag/js"></script>'), false);
+  assert.equal(htmlHasAnalytics('<script async src="https://www.googletagmanager.com/gtag/js"></script>'), true);
+  assert.equal(htmlHasAnalytics('<script src="https://www&#46;googletagmanager&#46;com/gtag/js"></script>'), true);
+  assert.equal(htmlHasAnalytics('<script data-note="memo src=\'https://example.com\'" src="https://www.googletagmanager.com/gtag/js"></script>'), true);
+  assert.equal(htmlHasAnalytics('<script data-note=">" src="https://www.googletagmanager.com/gtag/js"></script>'), true);
+  assert.equal(htmlHasAnalytics('<script data-note="fake type=\'application/json\'">window.posthog.capture("pageview")</script>'), true);
+  assert.equal(htmlHasAnalytics('<link rel="preconnect" href="https://us.i.posthog.com">'), true);
+  assert.equal(htmlHasAnalytics('<link data-note="fake href=\'https://example.com\'" href="https://us.i.posthog.com">'), true);
+  assert.equal(htmlHasAnalytics('<img src="https://www.google-analytics.com/collect">'), true);
+  assert.equal(htmlHasAnalytics('<script>const opening = "<!--"; posthog.capture("pageview"); const closing = "-->";</script>'), true);
+  assert.equal(htmlHasAnalytics('<script>gtag("config", "G-TEST")</script>'), true);
+  assert.equal(htmlHasAnalytics('<script>window.posthog.capture("pageview")</script>'), true);
+  assert.equal(htmlHasAnalytics('<script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-analytics.js"></script>'), true);
+  assert.equal(htmlHasAnalytics('<script type="module">import { getAnalytics, logEvent } from "firebase/analytics";</script>'), true);
+  assert.equal(htmlHasAnalytics('<script>getAnalytics(app); logEvent(analytics, "page_view");</script>'), true);
+});
 
 test('a production build has no review pages: no /directions/, no component examples, no preview switcher', opts, () => {
   assert.deepEqual(walk(dist).filter((f) => /^(directions|kit)\//.test(f)), []);
@@ -54,7 +114,10 @@ test('retired landing pages are absent and their permanent redirects are emitted
 
 test('production pages load no analytics before consent is implemented', opts, () => {
   for (const f of pages()) {
-    assert.doesNotMatch(html(f), /googletagmanager|gtag\(|posthog|app\.posthog|session_recording/i, f);
+    assert.equal(htmlHasAnalytics(html(f)), false, f);
+  }
+  for (const f of walk(dist).filter((path) => path.endsWith('.js'))) {
+    assert.equal(javascriptHasAnalytics(readFileSync(join(dist, f), 'utf8')), false, f);
   }
 });
 
