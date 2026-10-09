@@ -12,6 +12,11 @@ const WORDS = {
   ru: { h1: /Любые данные\.\s*Ваши вопросы\.\s*Настоящие ответы\./, intro: 'исследовать, соединять и анализировать данные во всех ваших источниках', tryFree: /Попробовать бесплатно/, askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
 } as const;
 
+/** Every font of the page replaced by DejaVu Sans (what a Linux runner falls back to) or Verdana, at 104%: wider on Cyrillic than either. */
+const WIDE_FONT = `@font-face { font-family: 'Wide'; src: local('DejaVu Sans'), local('Verdana'), local('Arial'); size-adjust: 104%; }
+  @font-face { font-family: 'Wide'; font-weight: 700; src: local('DejaVu Sans Bold'), local('Verdana Bold'), local('Arial Bold'); size-adjust: 104%; }
+  html, html *, html *::before, html *::after { font-family: 'Wide', sans-serif !important; }`;
+
 for (const lang of LANGS) {
   const w = WORDS[lang];
   const home = HOME[lang];
@@ -220,18 +225,34 @@ for (const lang of LANGS) {
       }
     }
 
-    // the widths between the layouts: the header folds at 850px in English and at 950px in Russian, and the headline has its own sizes
+    // the widths between the layouts: the header folds at 850px in English and at 950px in Russian, the headline has its own sizes, and below 380px the
+    // header and the Russian footer tighten. No width is allowed a pixel of sideways scroll, 320px included.
     test('no horizontal overflow at the widths where a layout changes', async ({ browser }) => {
-      for (const width of [320, 600, 601, 850, 851, 880, 881, 950, 951, 1100, 1101, 1180, 1181, 1920]) {
+      for (const width of [320, 340, 345, 350, 359, 360, 375, 379, 380, 390, 600, 601, 850, 851, 880, 881, 950, 951, 1100, 1101, 1180, 1181, 1920]) {
         const ctx = await browser.newContext({ viewport: { width, height: 900 } });
         const page = await ctx.newPage();
         await page.goto(home);
-        const over = await overflowX(page);
-        // 320px is below the five widths the site is held to: the Ask composer's Russian button is a pixel wider there
-        expect(over, `the page scrolls sideways at ${width}px`).toBeLessThanOrEqual(width === 320 ? 1 : 0);
+        expect(await overflowX(page), `the page scrolls sideways at ${width}px`).toBe(0);
         await ctx.close();
       }
     });
+
+    // The site sets Verdana first and falls back to DejaVu Sans where Verdana is missing, which is what a Linux machine (and CI) has: a few percent
+    // wider on Cyrillic than the Mac's Verdana. A layout that fits one system font to the pixel fails on another, so the narrow widths are also
+    // held with every font forced a little wider than either (the system's DejaVu Sans or Verdana at 104%, through size-adjust), light and dark.
+    for (const scheme of ['light', 'dark'] as const) {
+      test(`no horizontal overflow at the narrow widths with a wide system font forced (${scheme})`, async ({ browser }) => {
+        for (const width of [320, 345, 350, 360, 375, 390]) {
+          const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme });
+          const page = await ctx.newPage();
+          await page.goto(home);
+          await page.addStyleTag({ content: WIDE_FONT });
+          await page.evaluate(() => document.fonts.ready);
+          expect(await overflowX(page), `the page scrolls sideways at ${width}px with a wide font`).toBe(0);
+          await ctx.close();
+        }
+      });
+    }
   });
 }
 

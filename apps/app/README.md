@@ -92,7 +92,9 @@ written in the language's format (`1 204`, `320 421,18`); the data (Chinook's ta
 and product names keep the database's spelling. The one prose line inside the code, the comment that restates the question, is translated.
 
 `src/styles/locale-ru.css` holds the only adjustments Russian needs on top of the shared styles: the headline (which never wraps) is set
-smaller, and the header folds into its menu at 950px instead of 850px.
+smaller, the header folds into its menu at 950px instead of 850px, and the footer is one column below 360px (and its gap halves below 380px)
+because «Конфиденциальность» is a single word of 160 to 170px that the two-column grid must fit. Below 380px `global.css` also tightens the
+header's spacing, and below 360px it drops the tagline under the name: the switcher beside the menu button leaves a 320px header no spare room.
 
 ## Run and test
 
@@ -109,8 +111,9 @@ PUBLIC_SITE_INDEXABLE=true pnpm --filter datatug-app-landing test:e2e           
 ```
 
 The unit tests that read `dist/` take the build mode from the output, never from the environment. The browser tests cover both languages:
-the home page renders, no horizontal overflow at 360, 390, 768, 1280 and 1440px in light and dark (and at the widths where a layout
-changes), axe, the language switcher, the old-link forwarder, the headers, the 404 pages and the referrer. `wrangler dev` runs with
+the home page renders, no horizontal overflow at 360, 390, 768, 1280 and 1440px in light and dark, **none at all** (no pixel of allowance) at 23 widths
+from 320px up where a layout changes, and none at the narrow widths with every font forced wider (DejaVu Sans, which is what a Linux runner falls
+back to when Verdana is missing, or Verdana, at 104%: the Mac's Verdana is a few percent narrower on Cyrillic and hides what CI shows), axe, the language switcher, the old-link forwarder, the headers, the 404 pages and the referrer. `wrangler dev` runs with
 `--local-upstream landing.invalid`: the routes in `wrangler.jsonc` make it rewrite `datatug.app` in response headers to the local host,
 which would change the Content-Security-Policy under test.
 
