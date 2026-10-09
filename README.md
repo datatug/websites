@@ -121,7 +121,7 @@ The build emits 23 static pages (16 marketing routes + 6 docs pages + 404 + site
 
 The site's information architecture is defined as SpecScore artifacts:
 
-- `spec/ideas/datatug-io-website-structure.md` — the approved Idea (HMW, Recommended Direction, MVP scope, alternatives, assumptions).
+- `spec/ideas/datatug-domain-roles.md` — the Idea that gives each DataTug domain its job (it supersedes `spec/ideas/archived/datatug-io-website-structure.md`, the first structure of datatug.io).
 - `spec/features/website/` — parent Feature, one subfeature per root-level page (`home`, `ai` → `skills`, `platform`, `apps` → `cli`/`web`/`ios`/`android`, `integrations`, `compare`, `docs`, `pricing`, `built-with`, `blog`, `privacy`, `terms`).
 - `specscore.yaml` — project root config.
 
