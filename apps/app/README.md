@@ -18,7 +18,7 @@ holds the domain.
 | ------- | ---------- |
 | `/en/` | the English home page |
 | `/ru/` | the Russian home page |
-| `/` | the same English home page (`dist/index.html`). **Not served by this Worker**: see "Why the root is not a route" |
+| `/` | the same English home page (`dist/index.html`), served by an exact route for the bare root; with a query string the root still reaches the app. See "The root" |
 | `/en/404/`, `/ru/404/`, `404.html` | the not-found page in the site's style, with a link to the home page and to the app |
 | `/static/*` | every file that is not an HTML page: the bundled scripts and styles (`build.assets: static/_astro`), the illustrations, the logo |
 | `/robots.txt`, `/favicon.ico`, `/favicon.svg` | themselves, at the root |
@@ -41,13 +41,18 @@ datatug.app/robots.txt   datatug.app/favicon.ico   datatug.app/favicon.svg
 `html_handling: auto-trailing-slash`, `not_found_handling: 404-page` (a miss under `/ru/` gets the Russian 404, anywhere else the English
 one: `astro.config.mjs` copies each locale's 404 page to `<locale>/404.html`), `workers_dev: false`, `preview_urls: false`, no script.
 
-### Why the root is not a route
+### The root
+
+Founder, 2026-10-09: "/en/ like fine and should be served on /". The bare `datatug.app/` is an exact route of this Worker and serves
+`dist/index.html`, the English home page; `/` and `/en/` are one page, and it names `https://datatug.app/` as its canonical address on both.
 
 A Cloudflare route pattern may end in `*` and may not contain a query string; a pattern without `*` matches only the exact address with
-no query string. So an exact `datatug.app/` would miss `datatug.app/?utm_source=reddit`, exactly the visitor this page is for, and
-`datatug.app/*` is the whole domain, the app's. The root is meant to be served by **a zone rule that rewrites `/` to `/en/`** (the address bar keeps
-showing `/`), which the owner adds in a later step (the plan's step 3); then `/` and `/en/` are one page. The English home page names
-`https://datatug.app/` as its canonical address on both. Until the rule exists `/` is the app's, and nothing links here.
+no query string. So `datatug.app/?utm_source=reddit` is not matched by the root's route and still reaches the app, which opens `/home`;
+`datatug.app/*` would be the whole domain, the app's. A zone rule is to cover the root with a query string (the design and its fallbacks:
+`spec/ideas/datatug-domain-roles.md`); it needs a token with the rule permissions.
+
+To give the root back to the app: remove the `datatug.app/` entry from `wrangler.jsonc` and deploy. A route changed outside the
+configuration is overwritten by the next deploy.
 
 ### How the landing and the app work together
 
