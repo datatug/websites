@@ -148,7 +148,7 @@ const b = h.builder;
 
   <section class="ai-invite"><div class="home-wrap ai-invite-grid"><div class="ai-invite-art"><img src="/static/illustrations/p-harbour-graph-800.webp" alt="" width="800" height="450" loading="lazy"/><span>{h.aiInvite.art[0]}<br/>{h.aiInvite.art[1]}</span></div><div><p class="ai-invite-eyebrow">{h.aiInvite.eyebrow}</p><h2>{h.aiInvite.title[0]}<br/>{' '}<em>{h.aiInvite.title[1]}</em></h2><p>{h.aiInvite.text}</p><a class="ai-invite-link" href={aiSite(locale)}>{h.aiInvite.link} <span class="ai-invite-destination">{h.aiInvite.destination}</span></a><div><a href={LINKS.ai}>{h.aiInvite.seeAi}</a><a href={LINKS.waysToUseIntegrations}>{h.aiInvite.integrations}</a></div></div></div></section>
 
-  <PricingSummary pricing={PRICING} locale={locale} appHref={LINKS.openApp} pricingHref={LINKS.pricing} installHref={LINKS.install} actionsLabel={h.pricingActions} copy={{ title: h.pricing.title, body: h.pricing.body, month: h.pricing.month }} priceFormat={h.pricing.priceFormat} />
+  <PricingSummary pricing={PRICING} locale={locale} appHref={LINKS.openApp} pricingHref={LINKS.pricing} installHref={LINKS.install} actionsLabel={h.pricingActions} copy={{ title: h.pricing.title, body: h.pricing.body, month: h.pricing.month }} priceFormat={h.pricing.priceFormat} businessFormat={h.pricing.businessFormat} />
 
   <Incidentius locale={locale} />
 

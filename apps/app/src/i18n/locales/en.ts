@@ -103,6 +103,8 @@ export const en = {
       body: 'Start free with the local CLI. Compare cloud plans for individuals and teams. Bring your own AI provider or choose managed AI where available.',
       month: '/ month',
       priceFormat: '{currency}{amount}',
+      // how the Business plan's price is put together (the kit's default, so the English page is unchanged); Russian orders it differently
+      businessFormat: '{price} {base} {month} {usage}',
     },
 
     ask: {

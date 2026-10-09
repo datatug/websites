@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import test from 'node:test';
-import { smoke, smokeOnce, staticFileOfBuild, APP_ROOT } from '../../scripts/post-deploy-smoke.mjs';
+import { smoke, smokeOnce, staticFileOfBuild, APP_ROOT, landingPageError, parseArgs } from '../../scripts/post-deploy-smoke.mjs';
+import { PAGES } from '../../scripts/zone-config.mjs';
+import { PAGES as RULE_PAGES } from '../../scripts/zone-rules.mjs';
 
 const headline = '<h1>Any data.<br>Your questions.<br><span>Real answers.</span></h1>';
 const english = `<!doctype html><html lang="en"><head><link rel="canonical" href="https://datatug.app/"></head><body>${headline}</body></html>`;
@@ -33,7 +35,9 @@ function site(overrides = {}, { root = 'app' } = {}) {
   };
   const server = http.createServer((req, res) => {
     const [status, type, body, headers] = routes[req.url] ?? [200, 'text/html', appPage, {}]; // anything unknown is the app, as on the real domain
-    res.writeHead(status, { 'content-type': type, ...headers }).end(body);
+    const origin = `http://${req.headers.host}`;
+    const resolved = Object.fromEntries(Object.entries(headers).map(([k, v]) => [k, String(v).replace('@BASE@', origin)]));
+    res.writeHead(status, { 'content-type': type, ...resolved }).end(body);
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ base: `http://127.0.0.1:${server.address().port}`, close: () => server.close() })));
 }
@@ -115,7 +119,7 @@ test('smoke names a file of the build under /static/, and fails if it has none t
   assert.equal(staticFileOfBuild('/nonexistent/dist/'), undefined);
   const s = await site();
   try {
-    const failures = await smoke(s.base, { staticFile: null });
+    const failures = await smoke(s.base, { staticFile: null, attempts: 1, log: () => {} });
     assert.deepEqual(failures, ['no file of this build under /static/ to ask for (is dist/ built?)']);
   } finally {
     s.close();
@@ -224,4 +228,231 @@ test('--bare-root-is-landing: the bare / must be the English home page with the 
   assert.equal(wrong.length, 1);
   // --root-is-landing is unchanged: it still wants the query-string root too
   assert.equal((await run({ '/?utm_source=smoke': [200, 'text/html', appPage, {}] }, { rootIsLanding: true }, { root: 'landing' })).length, 1);
+});
+
+
+// ---- the zone rules' checks, each behind its own flag ----
+
+const redirect = (location) => [302, 'text/plain', '', { location }];
+/** The routes a domain with every zone rule applied adds (the app answers everything else). */
+function withRules() {
+  const routes = {
+    '/?utm_source=smoke': redirect('@BASE@/en/?utm_source=smoke'),
+    '/en/?utm_source=smoke': [200, 'text/html', english, NOINDEX],
+    '/en?x=1': redirect('@BASE@/en/?x=1'),
+    '/ru?x=1': redirect('@BASE@/ru/?x=1'),
+    '/home?utm_source=smoke': redirect('@BASE@/home?utm_source=smoke'),
+  };
+  for (const name of PAGES) {
+    routes[`/en/${name}/`] = [200, 'text/html', `<!doctype html><html lang="en"><body><h1>${name}</h1></body></html>`, NOINDEX]; // the landing's page the rule sends to
+    for (const from of [`/${name}`, `/${name}/`]) routes[from] = redirect(`@BASE@/en/${name}/`);
+    for (const from of [`/${name}?x=1`, `/${name}/?x=1`]) routes[from] = redirect(`@BASE@/en/${name}/?x=1`);
+  }
+  return routes;
+}
+const flagged = (extra = {}, siteOpts = { root: 'landing' }) => ({ overrides: { ...withRules(), ...extra }, siteOpts });
+async function runWith(flags, extra = {}) {
+  const { overrides, siteOpts } = flagged(extra);
+  const s = await site(overrides, siteOpts);
+  try {
+    return await smoke(s.base, { ...options, wwwBase: s.base, bareRootIsLanding: true, ...flags });
+  } finally {
+    s.close();
+  }
+}
+
+test('the zone-rule flags are off by default: a domain without the rules passes, and the checks are not even asked for', async () => {
+  const asked = [];
+  const s = await site({}, { root: 'landing' });
+  try {
+    const failures = await smoke(s.base, { ...options, bareRootIsLanding: true }, (u, i) => (asked.push(new URL(u).pathname + new URL(u).search), fetch(u, i)));
+    assert.deepEqual(failures, []);
+  } finally {
+    s.close();
+  }
+  for (const p of ['/en?x=1', '/terms', '/?utm_source=smoke', '/home?utm_source=smoke']) assert.ok(!asked.includes(p), p);
+});
+
+test('--root-fallback: /?utm_source=smoke redirects ONCE to /en/ with the query string, which is the home page', async () => {
+  assert.deepEqual(await runWith({ rootFallback: true }), []);
+  const cases = {
+    'the app still answers the root with a query string (the rule is missing)': { '/?utm_source=smoke': [200, 'text/html', appPage, {}] },
+    'the query string is dropped': { '/?utm_source=smoke': redirect('@BASE@/en/') },
+    'it redirects to the wrong page': { '/?utm_source=smoke': redirect('@BASE@/ru/?utm_source=smoke') },
+    'it takes two hops (via /en?utm_source)': { '/?utm_source=smoke': redirect('@BASE@/en?utm_source=smoke') },
+    '/en/ with the query string is not the home page': { '/en/?utm_source=smoke': [200, 'text/html', appPage, {}] },
+  };
+  for (const [name, extra] of Object.entries(cases)) {
+    const failures = await runWith({ rootFallback: true }, extra);
+    assert.equal(failures.length, 1, `${name}: ${failures.join(' | ')}`);
+  }
+});
+
+test('--root-fallback and --root-is-landing are alternatives and are refused together', async () => {
+  await assert.rejects(() => smokeOnce('http://127.0.0.1:1', { ...options, rootIsLanding: true, rootFallback: true }), /alternatives/);
+});
+
+test('--locale-slash: /en?x=1 and /ru?x=1 redirect to the slash form with the query string kept', async () => {
+  assert.deepEqual(await runWith({ localeSlash: true }), []);
+  const cases = {
+    '/en?x=1 is answered by the app (no rule)': { '/en?x=1': [200, 'text/html', appPage, {}] },
+    '/en?x=1 loses its query string': { '/en?x=1': redirect('@BASE@/en/') },
+    '/ru?x=1 goes to /en/': { '/ru?x=1': redirect('@BASE@/en/?x=1') },
+  };
+  for (const [name, extra] of Object.entries(cases)) {
+    const failures = await runWith({ localeSlash: true }, extra);
+    assert.equal(failures.length, 1, `${name}: ${failures.join(' | ')}`);
+  }
+});
+
+test('--pages-redirects: every page, with and without the slash and with a query string, redirects to /en/<page>/ (the list is the one constant)', async () => {
+  assert.equal(RULE_PAGES, PAGES, 'the rules and the smoke test read one constant');
+  assert.deepEqual(await runWith({ pagesRedirects: true }), []);
+  for (const name of PAGES) {
+    for (const from of [`/${name}`, `/${name}/`, `/${name}?x=1`, `/${name}/?x=1`]) {
+      const failures = await runWith({ pagesRedirects: true }, { [from]: [200, 'text/html', appPage, {}] });
+      assert.equal(failures.length, 1, `${from}: ${failures.join(' | ')}`);
+      assert.ok(failures[0].startsWith(`${from}:`));
+    }
+    const dropped = await runWith({ pagesRedirects: true }, { [`/${name}?x=1`]: redirect(`@BASE@/en/${name}/`) });
+    assert.equal(dropped.length, 1, 'a query string that is dropped');
+    // the redirect is right but its target is not a page of the landing: a 404, or the app's page (it answers 200 on every path)
+    for (const [what, answer] of [['a 404', [404, 'text/html', english, NOINDEX]], ['the app\'s page with 200', [200, 'text/html', appPage, {}]], ['a 200 that is not HTML', [200, 'text/plain', 'x', {}]]]) {
+      const bad = await runWith({ pagesRedirects: true }, { [`/en/${name}/`]: answer });
+      assert.equal(bad.length, 1, `${name} target is ${what}: ${bad.join(' | ')}`);
+      assert.ok(bad[0].startsWith(`/en/${name}/:`));
+    }
+  }
+  assert.equal(PAGES.length * 4, (await runWith({ pagesRedirects: true }, Object.fromEntries(PAGES.flatMap((n) => [[`/${n}`, [200, 'text/html', appPage, {}]], [`/${n}/`, [200, 'text/html', appPage, {}]], [`/${n}?x=1`, [200, 'text/html', appPage, {}]], [`/${n}/?x=1`, [200, 'text/html', appPage, {}]]])))).length);
+});
+
+test('--www: www.<domain>/home?utm_source=smoke redirects to the bare domain with path and query string; no answer, or the wrong place, fails', async () => {
+  assert.deepEqual(await runWith({ www: true }), []);
+  const cases = {
+    'www answers with the app (no redirect)': { '/home?utm_source=smoke': [200, 'text/html', appPage, {}] },
+    'the query string is dropped': { '/home?utm_source=smoke': redirect('@BASE@/home') },
+    'the path is dropped': { '/home?utm_source=smoke': redirect('@BASE@/?utm_source=smoke') },
+    'it redirects to www again': { '/home?utm_source=smoke': redirect('http://www.example.test/home?utm_source=smoke') },
+  };
+  for (const [name, extra] of Object.entries(cases)) {
+    const failures = await runWith({ www: true }, extra);
+    assert.equal(failures.length, 1, `${name}: ${failures.join(' | ')}`);
+  }
+  // "does not resolve" is a failure, not a crash
+  const { overrides, siteOpts } = flagged();
+  const s = await site(overrides, siteOpts);
+  try {
+    const noWww = (u, i) => (new URL(u).host.startsWith('www.') ? Promise.reject(new TypeError('fetch failed')) : fetch(u, i));
+    const failures = await smoke(s.base, { ...options, bareRootIsLanding: true, www: true, wwwBase: 'https://www.datatug.app' }, noWww);
+    assert.equal(failures.length, 1);
+    assert.match(failures[0], /^www\.datatug\.app\/home\?utm_source=smoke: fetch failed/);
+  } finally {
+    s.close();
+  }
+});
+
+// ---- limits: one request, and the whole run ----
+
+/** A fetch that never answers until it is aborted. */
+const hang = (url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(new Error('This operation was aborted'))));
+
+test('a request is cut at --timeout even when the server sends the headers and then stalls the body', async () => {
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'text/html' });
+    res.write('<html');
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const t = Date.now();
+    const failures = await smokeOnce(`http://127.0.0.1:${server.address().port}`, { ...options, timeoutMs: 80 });
+    assert.equal(failures.length, 16, 'every check failed, none hung');
+    assert.ok(Date.now() - t < 8_000, `took ${Date.now() - t} ms`);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});
+
+test('the overall deadline: a domain that hangs ends the run at the deadline, naming every check that has not passed', async () => {
+  const t = Date.now();
+  const lines = [];
+  const failures = await smoke('http://127.0.0.1:1', { staticFile: '/static/_astro/app.css', attempts: 13, delayMs: 10_000, timeoutMs: 60_000, deadlineMs: 150, log: (l) => lines.push(l) }, hang);
+  assert.ok(Date.now() - t < 5_000, `took ${Date.now() - t} ms, the per-request timeout was a minute`);
+  assert.match(failures[0], /overall deadline of 0\.15s was reached during attempt 1 of 13/);
+  const named = failures.slice(1);
+  assert.equal(named.length, 16, 'all sixteen checks are named');
+  for (const p of ['/en/', '/ru/', '/my', '/home', '/login', '/__/firebase/init.json', '/robots.txt']) assert.ok(named.some((f) => f.startsWith(`${p}:`)), p);
+  assert.ok(named.some((f) => /stopped by the overall deadline/.test(f)), 'the one in flight');
+  assert.ok(named.some((f) => /not checked before the overall deadline/.test(f)), 'the ones never reached');
+  assert.ok(lines.some((l) => /overall deadline/.test(l)));
+});
+
+test('the overall deadline: checks that passed are not listed, those that did not pass or were not reached are', async () => {
+  const s = await site();
+  try {
+    let n = 0;
+    const slowAfter = (u, i) => (++n > 4 ? hang(u, i) : fetch(u, i));
+    const failures = await smoke(s.base, { ...options, deadlineMs: 300, timeoutMs: 60_000 }, slowAfter);
+    assert.match(failures[0], /deadline/);
+    assert.equal(failures.length, 1 + (16 - 4), 'the four that passed are not named');
+    assert.ok(!failures.some((f) => f.startsWith('/en/:') || f.startsWith('/ru/:') || f.startsWith('/en:') || f.startsWith('/ru:')));
+  } finally {
+    s.close();
+  }
+});
+
+test('the overall deadline also cuts the wait between attempts', async () => {
+  const t = Date.now();
+  const failures = await smoke('http://127.0.0.1:1', { staticFile: '/static/_astro/app.css', attempts: 13, delayMs: 60_000, timeoutMs: 200, deadlineMs: 400, log: () => {} }); // (the real wait: it must end with the deadline)
+  assert.ok(Date.now() - t < 10_000, `took ${Date.now() - t} ms`);
+  assert.match(failures[0], /overall deadline/);
+  assert.ok(failures.length > 1);
+});
+
+test('a run that finishes inside the deadline is unaffected by it', async () => {
+  const s = await site();
+  try {
+    assert.deepEqual(await smoke(s.base, { ...options, deadlineMs: 60_000 }), []);
+  } finally {
+    s.close();
+  }
+});
+
+
+test('landingPageError: a 200 alone proves nothing, because the app answers 200 on every path', () => {
+  const page = '<!doctype html><html lang="en"><body>Terms</body></html>';
+  assert.equal(landingPageError({ status: 200, type: 'text/html; charset=utf-8', body: page }), '');
+  assert.equal(landingPageError({ status: 200, type: 'text/html', body: '<html lang="ru"></html>' }), '');
+  assert.match(landingPageError({ status: 404, type: 'text/html', body: page }), /status 404/);
+  assert.match(landingPageError({ status: 200, type: 'text/html', body: appPage }), /app's page/);
+  assert.match(landingPageError({ status: 200, type: 'application/json', body: '{}' }), /not HTML/);
+  assert.match(landingPageError({ status: 200, type: 'text/html', body: '<html><body>x</body></html>' }), /not a page of the landing/);
+});
+
+test('the command line: every flag that takes a number takes a positive one (--attempts 0 or abc must not "pass" without one request)', () => {
+  assert.deepEqual(parseArgs([]).options.attempts, undefined);
+  const ok = parseArgs(['http://x', '--attempts', '3', '--delay', '2', '--timeout', '1.5', '--deadline', '90', '--www']);
+  assert.equal(ok.base, 'http://x');
+  assert.deepEqual([ok.options.attempts, ok.options.delayMs, ok.options.timeoutMs, ok.options.deadlineMs, ok.options.www], [3, 2000, 1500, 90_000, true]);
+  for (const bad of [['--attempts', '0'], ['--attempts', 'abc'], ['--attempts', '1.5'], ['--attempts', '-2'], ['--attempts'], ['--attempts', ''], ['--delay', '0'], ['--delay', 'x'], ['--delay', '0.5'], ['--timeout', '0'], ['--timeout', 'x'], ['--deadline', '0'], ['--deadline', '-1'], ['--deadline', 'Infinity'], ['--nope']]) {
+    assert.ok(parseArgs(['http://127.0.0.1:1', ...bad]).error, bad.join(' '));
+  }
+  assert.match(parseArgs(['--root-is-landing', '--root-fallback']).error, /alternatives/);
+  assert.equal(parseArgs(['--attempts', '1', 'http://y']).base, 'http://y', 'the address may come after a flag, and a flag\'s value is not the address');
+});
+
+test('nothing is left running: after smoke() resolves no timer of it is active (an uncleared per-request or deadline timer would show here)', async () => {
+  const count = () => process.getActiveResourcesInfo().filter((x) => x === 'Timeout').length;
+  const before = count();
+  const s = await site();
+  try {
+    assert.deepEqual(await smoke(s.base, { ...options, deadlineMs: 600_000, timeoutMs: 60_000 }), []);
+    assert.ok(count() <= before, `${count() - before} timer(s) left after a passing run`);
+    await smoke(s.base, { ...options, attempts: 2, delayMs: 10, deadlineMs: 600_000, timeoutMs: 60_000 }, (u, i) => fetch(new URL(new URL(u).pathname === '/robots.txt' ? '/nope' : u, s.base), i));
+    assert.ok(count() <= before, `${count() - before} timer(s) left after a failing run`);
+    await smoke('http://127.0.0.1:1', { ...options, deadlineMs: 100, timeoutMs: 60_000, log: () => {} }, hang);
+    assert.ok(count() <= before, `${count() - before} timer(s) left after a deadline`);
+  } finally {
+    s.close();
+  }
 });
