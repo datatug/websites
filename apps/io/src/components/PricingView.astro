@@ -6,6 +6,7 @@
 import Section from './Section.astro';
 import { businessUsageCents, contactUrl, foundingCents, formatMoney, joinNames, listCents, monthsFree, paidPlans, subscribeUrl, supportUrl } from '../lib/pricing.mjs';
 import { deployedProCheckoutUrl } from '../lib/checkout-handoff.mjs';
+import { APP_HOME_HREF } from '../lib/demo';
 import { PRICING } from '../data/pricing.mjs';
 
 interface Props {
@@ -171,7 +172,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
             </>}
           </div>
           <div class="plan-cta-slot">{plan.id === 'free' ? (
-            <div class="plan-cta"><a class="btn btn-primary" href="https://datatug.app">Try DataTug free</a></div>
+            <div class="plan-cta"><a class="btn btn-primary" href={APP_HOME_HREF}>Try DataTug free</a></div>
           ) : plan.id === 'enterprise' ? (
             <div class="plan-cta">
               {enterpriseContact ? (

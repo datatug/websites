@@ -3,7 +3,7 @@ import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import PlatformStrip from '@datatug/site-kit/components/PlatformStrip.astro';
 import PricingSummary from '@datatug/site-kit/components/PricingSummary.astro';
 import { PRICING } from '../../data/pricing.mjs';
-import { APP_URL, DEMO_LIVE } from '../../lib/demo';
+import { APP_HOME_HREF, APP_URL, DEMO_LIVE } from '../../lib/demo';
 import Illo from './Illo.astro';
 import AskDemo from './AskDemo.astro';
 import Incidentius from './Incidentius.astro';
@@ -72,7 +72,7 @@ const preview = process.env.PREVIEW_ROUTES === '1';
       <h1>Any data.<br />Your questions.<br /><span>Real answers.</span></h1>
       <p class="hero-intro">DataTug helps you explore, connect and analyse data across your sources using a powerful query language, visual tools and AI assistance.</p>
       <ul class="benefits">{benefits.map((item) => <li>{item}</li>)}</ul>
-      <div class="home-actions"><a class="home-button primary" href="https://datatug.app">Try DataTug free <span aria-hidden="true">→</span></a><a class="home-button secondary" href="#explore">See how it works <span aria-hidden="true">↗</span></a></div>
+      <div class="home-actions"><a class="home-button primary" href={APP_HOME_HREF}>Try DataTug free <span aria-hidden="true">→</span></a><a class="home-button secondary" href="#explore">See how it works <span aria-hidden="true">↗</span></a></div>
       <p class="hero-fine">No credit card required <span>·</span> Open source friendly <span>·</span> Works on your data</p>
     </div>
     <div class="hero-visual">
@@ -118,13 +118,13 @@ const preview = process.env.PREVIEW_ROUTES === '1';
 
   <section class="ai-invite"><div class="home-wrap ai-invite-grid"><div class="ai-invite-art"><img src="/illustrations/p-harbour-graph-800.webp" alt="" width="800" height="450" loading="lazy"/><span>PEOPLE + AI<br/>↗ one shared map</span></div><div><p class="ai-invite-eyebrow">AI and DataTug</p><h2>AI that can work with your data.<br/><em>DataTug that works with AI.</em></h2><p>Use available AI chat in DataTug, or give your coding agent DataTug through the Claude Code skills. Deeper shared-meaning integration is planned.</p><a class="ai-invite-link" href="https://datatug.ai/">This work matters enough to have its own home. Explore <span class="ai-invite-destination">DataTug.ai ↗</span></a><div><a href="/ai/">See AI with DataTug</a><a href="/ways-to-use/#integrations">Agent integrations</a></div></div></div></section>
 
-  <PricingSummary pricing={PRICING} />
+  <PricingSummary pricing={PRICING} appHref={APP_HOME_HREF} />
 
   <Incidentius />
 
   <section class="proof-strip"><div class="home-wrap"><div><strong>5</strong><span>Source types the CLI reads today</span></div><div><strong>1</strong><span>Portable query language, DTQL</span></div><div><strong>Apache-2.0</strong><span>Open-source CLI licence</span></div><blockquote>Bring scattered data together and turn questions into a clearer next step.</blockquote></div></section>
 
-  <section class="closing-section"><div class="home-wrap"><h2>Ready to pull more from your data?</h2><p>Join people who explore, analyse and build with DataTug.</p><div class="home-actions"><a class="home-button primary" href="https://datatug.app">Get started free <span aria-hidden="true">→</span></a><a class="home-button secondary" href="/docs">View documentation</a></div><a class="local-install" href="/install/">Prefer local? Install the CLI →</a><div class="project-search"><label for="project-query">Find public DataTug projects <span>Not available yet</span></label><div><input id="project-query" type="search" placeholder="Search public projects" /><button type="button" disabled>Search →</button></div></div></div></section>
+  <section class="closing-section"><div class="home-wrap"><h2>Ready to pull more from your data?</h2><p>Join people who explore, analyse and build with DataTug.</p><div class="home-actions"><a class="home-button primary" href={APP_HOME_HREF}>Get started free <span aria-hidden="true">→</span></a><a class="home-button secondary" href="/docs">View documentation</a></div><a class="local-install" href="/install/">Prefer local? Install the CLI →</a><div class="project-search"><label for="project-query">Find public DataTug projects <span>Not available yet</span></label><div><input id="project-query" type="search" placeholder="Search public projects" /><button type="button" disabled>Search →</button></div></div></div></section>
   </div>
   {preview && <PreviewSwitcher current="after" />}
 </MarketingLayout>
