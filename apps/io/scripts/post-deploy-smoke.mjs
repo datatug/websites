@@ -9,10 +9,12 @@
  * came back: the home page and the docs are HTML, the installer script is the
  * script in this repository (byte for byte: the one-line installer people pipe
  * into a shell must never be served stale or replaced by an HTML page), and a
- * missing path is a real 404. No dependencies: Node's fetch only.
+ * missing path is a real 404. Pricing checkout controls must match this build,
+ * including the deployment's Pro activation state.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'parse5';
 
 const installer = (name) => readFileSync(fileURLToPath(new URL(`../public/install/${name}`, import.meta.url)), 'utf8');
 
@@ -28,10 +30,36 @@ export const CHECKS = [
   { path: '/no-such-page-smoke-check/', expect: 'a 404', test: (r) => (r.status === 404 ? '' : `status ${r.status} (a missing page must be a 404)`) },
 ];
 
+/** Extract only static checkout controls; ignore scripts, comments and unrelated links. */
+export function pricingCheckoutState(html) {
+  const controls = [];
+  function visit(node) {
+    const attrs = Object.fromEntries((node.attrs ?? []).map(({ name, value }) => [name, value]));
+    if (['a', 'button'].includes(node.tagName) && attrs['data-subscribe'] && attrs['data-plan']) {
+      controls.push({ plan: attrs['data-plan'], period: attrs['data-period'] ?? '', tag: node.tagName, availability: attrs['data-subscribe'], href: attrs.href ?? '', disabled: Object.hasOwn(attrs, 'disabled') });
+    }
+    for (const child of node.childNodes ?? []) visit(child);
+  }
+  visit(parse(html));
+  return controls.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+}
+
 /** Run every check against a base URL; returns the failures (an empty list is a pass). */
-export async function smoke(base, fetchImpl = fetch) {
+export async function smoke(base, fetchImpl = fetch, builtPricingHtml) {
   const failures = [];
-  for (const c of CHECKS) {
+  let expected;
+  try {
+    expected = pricingCheckoutState(builtPricingHtml ?? readFileSync(new URL('../dist/pricing/index.html', import.meta.url), 'utf8'));
+    if (expected.length !== 4 || ['pro', 'business'].some((plan) => ['monthly', 'yearly'].some((period) => expected.filter((c) => c.plan === plan && c.period === period).length !== 1))) throw new Error('expected exactly one Pro and Business control for each billing period');
+  } catch (e) {
+    failures.push(`/pricing/: invalid or missing local build: ${e.message}`);
+  }
+  const pricingCheck = {
+    path: '/pricing/',
+    expect: 'checkout controls matching the local build',
+    test: (r) => r.status !== 200 || !/text\/html/.test(r.type) ? `status ${r.status}, type ${r.type}` : JSON.stringify(pricingCheckoutState(r.body)) !== JSON.stringify(expected) ? 'checkout controls differ from the deployed build' : '',
+  };
+  for (const c of [...CHECKS, ...(expected ? [pricingCheck] : [])]) {
     const url = new URL(c.path, base);
     try {
       const res = await fetchImpl(url, { redirect: 'manual', headers: { 'user-agent': 'datatug-io-deploy-smoke' } });
