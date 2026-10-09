@@ -11,15 +11,21 @@ interface Props {
   pricingHref?: string;
   /** The accessible name of the two links under the copy; a site in another language passes its own (the default is English). */
   actionsLabel?: string;
+  /** Words of the host's own, over the kit's (datatug.ai's) for this locale: any of `kicker`, `title`, `body`, `action`, `trial`, `local`, `enterprise`, `month`, `business`, `usage`. Omitted: the kit's words, unchanged. */
+  copy?: Partial<Record<'kicker' | 'title' | 'body' | 'action' | 'trial' | 'local' | 'enterprise' | 'month' | 'business' | 'usage', string>>;
+  /** How an amount is written next to its currency sign: `{currency}` and `{amount}` placeholders. Default `{currency}{amount}` (€49); Russian writes `{amount} {currency}` (49 €). */
+  priceFormat?: string;
 }
-const { pricing, locale = 'en', installHref = 'https://datatug.io/install/', appHref = APP_HOME_URL, pricingHref = 'https://datatug.io/pricing/', actionsLabel = 'Pricing actions' } = Astro.props;
-const copy = locale === 'ru'
+const { pricing, locale = 'en', installHref = 'https://datatug.io/install/', appHref = APP_HOME_URL, pricingHref = 'https://datatug.io/pricing/', actionsLabel = 'Pricing actions', copy: copyOverride, priceFormat = '{currency}{amount}' } = Astro.props;
+const price = (amount: number) => priceFormat.replace('{currency}', pricing.currency).replace('{amount}', String(amount));
+const defaults = locale === 'ru'
   ? { kicker: 'Начните бесплатно', title: 'Исследуйте бесплатно. Облачные планы — по мере необходимости.', body: 'Начните бесплатно с локального CLI. Сравните облачные планы для индивидуальной работы и команд. Подключите своего AI-провайдера или выберите управляемый AI, если он доступен.', action: 'Тарифы и цены', trial: 'Открыть DataTug', local: 'Установить CLI', enterprise: 'По запросу', month: '/ мес.', business: 'база' , usage: '+ использование' }
   : { kicker: 'Start with the right fit', title: 'Explore for free. See cloud plans as your needs grow.', body: 'Start free with the local CLI. Compare cloud plans for individuals and teams. Bring your own AI provider or choose managed AI where available.', action: 'See plans and pricing', trial: 'Open DataTug', local: 'Install the CLI', enterprise: 'Custom', month: '/ month', business: 'base', usage: '+ usage' };
+const copy = { ...defaults, ...copyOverride };
 ---
 <section class="dt-price-summary" aria-labelledby="dt-price-summary-title">
   <div class="dt-price-summary__inner">
-    <div class="dt-price-summary__copy"><p>{copy.kicker}</p><h2 id="dt-price-summary-title">{copy.title}</h2><div>{pricing.plans.map((plan) => <span><b>{plan.name}</b> {plan.monthly === null ? copy.enterprise : `${pricing.currency}${plan.monthly}${plan.id === 'business' ? ` ${copy.business} ${copy.month} ${copy.usage}` : `${copy.month}`}`}</span>)}</div><small>{copy.body}</small><nav aria-label={actionsLabel}><a href={appHref}>{copy.trial} ↗</a><a href={installHref}>{copy.local} →</a></nav></div>
+    <div class="dt-price-summary__copy"><p>{copy.kicker}</p><h2 id="dt-price-summary-title">{copy.title}</h2><div>{pricing.plans.map((plan) => <span><b>{plan.name}</b> {plan.monthly === null ? copy.enterprise : `${price(plan.monthly)}${plan.id === 'business' ? ` ${copy.business} ${copy.month} ${copy.usage}` : `${copy.month}`}`}</span>)}</div><small>{copy.body}</small><nav aria-label={actionsLabel}><a href={appHref}>{copy.trial} ↗</a><a href={installHref}>{copy.local} →</a></nav></div>
     <a class="dt-price-summary__cta" href={pricingHref}>{copy.action}<span aria-hidden="true">↗</span></a>
   </div>
 </section>

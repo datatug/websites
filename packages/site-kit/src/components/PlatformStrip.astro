@@ -19,7 +19,7 @@
  *   narrow      one compact card per part, the same shape
  */
 import StatusPill from './StatusPill.astro';
-import { PLATFORM_PARTS, platformHref, platformWholeHref, type PlatformSite } from '../platform';
+import { PLATFORM_PARTS, platformHref, platformWholeHref, type PlatformPartId, type PlatformSite } from '../platform';
 import { kitStrings } from '../strings';
 
 interface Props {
@@ -32,11 +32,13 @@ interface Props {
   appUrl?: string;
   /** Localises a route of the site (datatug.ai: `/skills/` becomes `/ru/skills/`). */
   localeHref?: (route: string) => string;
+  /** An address of a part's link, over `platform.ts`'s: for a site whose link to another site's page should follow its own language (datatug.app's Russian page sends the skills card to datatug.ai's Russian skills page). Omitted: platform.ts's. */
+  hrefs?: Partial<Record<PlatformPartId, string>>;
   /** The class that gives the content its width: `dt-container` on datatug.ai, `home-wrap` on datatug.io. */
   containerClass?: string;
   id?: string;
 }
-const { site, locale, demoLive, appUrl, localeHref, containerClass = 'dt-container', id } = Astro.props;
+const { site, locale, demoLive, appUrl, localeHref, hrefs, containerClass = 'dt-container', id } = Astro.props;
 const p = kitStrings(locale ?? Astro.currentLocale).platform;
 const sectionId = id ?? p.id;
 // the intro's last line, an explicit address: only where there is somewhere else to go (datatug.ai)
@@ -69,7 +71,7 @@ const ICONS: Record<string, string> = {
             <li class:list={['dt-platform__part', multi && 'dt-platform__part--multi']} data-part={part.id}>
               <h3 class="dt-platform__name">
                 <svg class="dt-platform__icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICONS[part.id]} />
-                <a class="dt-platform__link" href={platformHref(site, part.id, { appUrl, localeHref })} data-part-link>{t.name}<span class="dt-platform__go" aria-hidden="true">→</span></a>
+                <a class="dt-platform__link" href={hrefs?.[part.id] ?? platformHref(site, part.id, { appUrl, localeHref })} data-part-link>{t.name}<span class="dt-platform__go" aria-hidden="true">→</span></a>
               </h3>
               <p class="dt-platform__line">{t.line}</p>
               <ul class="dt-platform__status" aria-label={p.statusLabel}>

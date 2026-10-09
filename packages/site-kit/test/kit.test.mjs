@@ -443,6 +443,19 @@ test('platform strip: the intro\'s "whole platform" line names datatug.io in bot
   assert.doesNotMatch(src, /https:\/\/datatug\.io/, 'the address is DOORS.io in platform.ts, not typed in the component');
 });
 
+test('optional words and addresses: a host can word the Ask note and the pricing summary and address the platform strip\'s cards; with none passed the kit says what it always said', () => {
+  const ask = read('src', 'components', 'AskComposer.astro');
+  assert.match(ask, /previewNote\?: string;/);
+  assert.match(ask, /\{!live && <p class="dt-ask__note" id=\{`\$\{id\}-note`\} data-ask-note>\{previewNote \?\? mode\.note\}<\/p>\}/, 'the note is the host\'s when it passes one, else the kit\'s string');
+  assert.doesNotMatch(ask, /previewNote[^\n]*=\s*['"]/, 'no default of its own: the kit\'s strings are the default');
+  const pricing = read('src', 'components', 'PricingSummary.astro');
+  assert.match(pricing, /priceFormat = '\{currency\}\{amount\}'/, 'default: the currency sign first, as datatug.io and datatug.ai write it');
+  assert.match(pricing, /const copy = \{ \.\.\.defaults, \.\.\.copyOverride \};/);
+  assert.doesNotMatch(pricing, /copy: copyOverride = /, 'no default override');
+  const strip = read('src', 'components', 'PlatformStrip.astro');
+  assert.match(strip, /href=\{hrefs\?\.\[part\.id\] \?\? platformHref\(site, part\.id, \{ appUrl, localeHref \}\)\}/);
+});
+
 test('pricing summary: the app and pricing links default to the app\'s start page and datatug.io\'s pages, and a site can point them elsewhere', () => {
   const src = read('src', 'components', 'PricingSummary.astro');
   assert.match(src, /appHref = APP_HOME_URL/);

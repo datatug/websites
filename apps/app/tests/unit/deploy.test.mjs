@@ -56,8 +56,8 @@ test('deploy-app.yml: a verify job (check, build, test) and then the same pinned
   assert.equal(pin(workflow), pin(io), 'the same commit deploy-io.yml uses');
   assert.match(workflow, /working-directory: apps\/app\n/);
   assert.match(workflow, /needs: verify/);
-  assert.match(workflow, /smoke-command: node scripts\/post-deploy-smoke\.mjs https:\/\/datatug\.app\n/);
-  assert.doesNotMatch(workflow.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n'), /--root-is-landing/, 'the root is switched on in a later step');
+  assert.match(workflow, /smoke-command: node scripts\/post-deploy-smoke\.mjs https:\/\/datatug\.app --bare-root-is-landing\n/);
+  assert.doesNotMatch(workflow.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n'), /(^|\s)--root-is-landing(\s|$)/m, 'the query-string root (--root-is-landing) is switched on when a zone rule exists');
 });
 
 test('every action in the workflows is pinned by commit, and every job has least-privilege permissions', () => {
