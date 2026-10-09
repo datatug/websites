@@ -370,8 +370,9 @@ test('header: Skills sits right after the AI door in the desktop and the mobile 
   }
 });
 
-// The app's origin the way the build reads it (PUBLIC_DATATUG_APP_URL, else datatug.app), so this test passes on a build made with the documented local override too.
-const APP_ORIGIN = resolveAppUrl(process.env.PUBLIC_DATATUG_APP_URL);
+// The app's origin the BUILD used, read from the built home page (the Ask composer writes it as `data-app-url`). The build takes PUBLIC_DATATUG_APP_URL from
+// the shell or from `.env` (README: copy `.env.example`); `node --test` sees only the shell, so reading the variable here would disagree with such a build.
+const APP_ORIGIN = resolveAppUrl((existsSync(join(dist, 'index.html')) ? readFileSync(join(dist, 'index.html'), 'utf8').match(/\sdata-app-url="([^"]*)"/)?.[1] : undefined) ?? process.env.PUBLIC_DATATUG_APP_URL);
 /** Links that may point at the bare origin, because they NAME the site rather than open the app. Each is listed by page text; the footer is on every page, in both languages. */
 const NAMES_THE_SITE = [{ text: 'datatug.app', why: 'the footer entry' }];
 
