@@ -2,14 +2,32 @@
 import LangSwitcher from '@sneat/astro/components/LangSwitcher.astro';
 import { i18n } from '../i18n/config';
 import { dict } from '../i18n';
+import EnOnly from './EnOnly.astro';
 import { LINKS } from '../links';
 
-interface Props { locale: string }
-const { locale } = Astro.props;
+interface Props {
+  locale: string;
+  /**
+   * The address of an inner page, when the header is on one. The inner pages exist in English only, so their switcher has two entries that do not pretend
+   * otherwise: English, which is this page, and «Русский (главная)», which opens the Russian HOME page (there is no Russian version of the page).
+   */
+  ownPath?: string;
+  /** The inner page being shown (its folder name, "ways-to-use"), marked as the current one in the navigation. */
+  current?: string;
+}
+const { locale, ownPath, current } = Astro.props;
 const t = dict(locale).chrome;
+// The inner pages' switcher: the same component, with the Russian entry's address and name replaced. Its text names what it opens, so a reader and a screen reader are not
+// told it is this page in Russian.
+const switcherI18n = ownPath === undefined ? i18n : {
+  ...i18n,
+  langs: i18n.langs.map((l) => (l.code === 'ru' ? { ...l, label: t.homeInRussian } : l)),
+  localeHref: (code: string) => (code === 'ru' ? i18n.localeHref('ru', '/') : ownPath),
+};
+// `own`: one of this site's English-only inner pages (the Russian page marks the link as English, components/EnOnly.astro); `page`: its folder name
 const nav = [
-  { href: LINKS.waysToUse, label: t.nav.waysToUse },
-  { href: LINKS.knowledgeGraph, label: t.nav.knowledgeGraph },
+  { href: LINKS.waysToUse, label: t.nav.waysToUse, own: true, page: 'ways-to-use' },
+  { href: LINKS.knowledgeGraph, label: t.nav.knowledgeGraph, own: true, page: 'knowledge-graph' },
   { href: LINKS.pricing, label: t.nav.pricing },
   { href: LINKS.docs, label: t.nav.docs },
   { href: LINKS.github, label: t.nav.github, external: true },
@@ -18,11 +36,11 @@ const nav = [
 <header class="site-header">
   <div class="container">
     <a href={i18n.localeHref(locale, '/')} class="brand" aria-label={t.homeLabel}><img src="/static/datatug-logo.png" alt="" /><span><strong>DataTug</strong><small>{t.tagline}</small></span></a>
-    <nav class="nav" aria-label={t.mainNav}>{nav.map((item) => <a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined}>{item.label}</a>)}</nav>
+    <nav class="nav" aria-label={t.mainNav}>{nav.map((item) => <a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} hreflang={item.own && locale !== 'en' ? 'en' : undefined} class={item.page && item.page === current ? 'active' : undefined} aria-current={item.page && item.page === current ? 'page' : undefined}>{item.label}{item.own && <EnOnly locale={locale} />}</a>)}</nav>
     <div class="header-tools">
-      <LangSwitcher i18n={i18n} locale={locale} label={t.language} />
+      <LangSwitcher i18n={switcherI18n} locale={locale} label={t.language} />
       <div class="header-actions"><a class="header-signin" href={LINKS.signIn}>{t.signIn}</a><a class="header-cta" href={LINKS.getStarted}>{t.getStarted} <span aria-hidden="true">→</span></a></div>
-      <details class="mobile-nav"><summary aria-label={t.openMenu}>☰</summary><nav aria-label={t.mobileNav}>{nav.map((item) => <a href={item.href}>{item.label}</a>)}<a href={LINKS.signIn}>{t.signIn}</a><a href={LINKS.getStarted}>{t.getStarted} →</a></nav></details>
+      <details class="mobile-nav"><summary aria-label={t.openMenu}>☰</summary><nav aria-label={t.mobileNav}>{nav.map((item) => <a href={item.href} hreflang={item.own && locale !== 'en' ? 'en' : undefined} aria-current={item.page && item.page === current ? 'page' : undefined}>{item.label}{item.own && <EnOnly locale={locale} />}</a>)}<a href={LINKS.signIn}>{t.signIn}</a><a href={LINKS.getStarted}>{t.getStarted} →</a></nav></details>
     </div>
   </div>
 </header>

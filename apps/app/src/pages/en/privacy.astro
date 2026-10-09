@@ -1,0 +1,8 @@
+---
+import InnerLayout from '../../layouts/InnerLayout.astro';
+import PrivacyBody from '@datatug/site-kit/components/pages/PrivacyBody.astro';
+import { LINKS } from '../../links';
+---
+<InnerLayout title="Privacy" description="How the hosted DataTug service handles accounts, projects, payments and operational diagnostics.">
+  <PrivacyBody termsHref={LINKS.terms} />
+</InnerLayout>

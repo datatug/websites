@@ -1,0 +1,19 @@
+---
+/**
+ * The mark on a link from the Russian page to a page that exists in English only: the five inner pages (ways to use, the knowledge graph, compare, terms,
+ * privacy) have no `/ru/<page>/`. A reader who clicks «Способы работы» would otherwise find English with no warning.
+ *
+ * Two parts. The visible one is «(англ.)» in brackets, the Russian convention for a link to a source in English, set smaller and hidden from assistive
+ * technology; the other is the same news in words for a screen reader, «(страница на английском)», visually hidden, so the link's name reads
+ * «Способы работы (страница на английском)». The caller also sets `hreflang="en"` on the link. A no-break space ties the mark to the last word of the link's text,
+ * so the mark is never left alone on a line (it is part of the mark: the caller writes no space).
+ *
+ * Renders nothing on the English pages, so their markup is what it was.
+ */
+import { dict } from '../i18n';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale).chrome;
+---
+{locale !== 'en' && <Fragment>{'\u00a0'}<span class="en-only" aria-hidden="true">{t.englishOnly}</span><span class="sr-only"> {t.englishOnlyLabel}</span></Fragment>}

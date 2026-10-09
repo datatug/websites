@@ -10,7 +10,9 @@
  * own Worker answers every other path, with a page and status 200 for any address it does not know. So the checks come in
  * two halves, and both must hold:
  *
- *   the landing   /en/ is the English home page (HTML, the headline, `noindex`), /ru/ the Russian one, /en and /ru redirect to /en/ and
+ *   the landing   /en/ is the English home page (HTML, the headline, `noindex`), /ru/ the Russian one, each of the five English-only inner pages
+ *                 (/en/ways-to-use/, /en/knowledge-graph/, /en/compare/, /en/terms/, /en/privacy/) is the landing's own page (HTML, its title, its own
+ *                 canonical address, one h1, `noindex`) and not the app's, /en and /ru redirect to /en/ and
  *                 /ru/, a file of this build under /static/ is served with a type that is not HTML, robots.txt is text, both favicons
  *                 are images, and a missing page under /en/, under /ru/ (in Russian) and a missing file under /static/ are real 404s;
  *   the app       is still the app: /my, /home and /login are the app's page (its root element, <sneat-datatug-root>, which no page of the
@@ -57,6 +59,14 @@ import { LOCALES } from '../locales.mjs';
 export const APP_ROOT = '<sneat-datatug-root';
 export const HEADLINE =/Any data\.[\s\S]{0,40}Your questions\.[\s\S]{0,40}Real answers\./;
 const CYRILLIC = /[А-Яа-яЁё]{4,}/;
+/** The inner pages, built at `/en/<page>/` (src/pages/en), and the title of each: the page's name, then " — DataTug" (datatug.io's, apps/io/src/pages/<page>.astro). */
+export const INNER_PAGES = {
+  'ways-to-use': 'Ways to use DataTug — DataTug',
+  'knowledge-graph': 'Knowledge graph — DataTug',
+  compare: 'Compare — DataTug',
+  terms: 'Terms — DataTug',
+  privacy: 'Privacy — DataTug',
+};
 const CANONICAL_ROOT = /<link\b(?=[^>]*\brel="canonical")[^>]*\bhref="https:\/\/datatug\.app\/"/;
 
 const isHtml = (type) => /text\/html/i.test(type);
@@ -136,6 +146,17 @@ export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding
   check('/en/', 'the English home page (HTML, the headline, noindex)', english);
   check('/ru/', 'the Russian home page (HTML, lang="ru", Cyrillic text)', (r) =>
     r.status === 200 && isHtml(r.type) && /<html[^>]*\blang="ru"/.test(r.body) && CYRILLIC.test(r.body) ? robotsError(r) : got(r) + ', or not the Russian home page');
+  // the inner pages: the landing's own, English, with their own title and canonical address; the app answers every path this Worker does not, with a page and status 200
+  for (const [slug, title] of Object.entries(INNER_PAGES)) {
+    check(`/en/${slug}/`, `the landing's ${slug} page (HTML, lang="en", <title>${title}</title>, canonical https://datatug.app/en/${slug}/, one h1, noindex), not the app's`, (r) => {
+      const notLanding = landingPageError(r);
+      if (notLanding) return notLanding;
+      if (!/<html[^>]*\blang="en"/.test(r.body) || !r.body.includes(`<title>${title}</title>`)) return `not the page "${title}"`;
+      if (!new RegExp(`<link\\b(?=[^>]*\\brel="canonical")[^>]*\\bhref="https://datatug\\.app/en/${slug}/"`).test(r.body)) return `no <link rel="canonical" href="https://datatug.app/en/${slug}/">`;
+      if (r.body.match(/<h1[\s>]/g)?.length !== 1) return 'not exactly one h1';
+      return robotsError(r);
+    });
+  }
   check('/en', 'a redirect to /en/', redirectsTo('/en/'));
   check('/ru', 'a redirect to /ru/', redirectsTo('/ru/'));
   if (staticFile) check(staticFile, 'a file of this build, not HTML', (r) => (r.status === 200 && !isHtml(r.type) && r.type !== '' ? '' : got(r)));

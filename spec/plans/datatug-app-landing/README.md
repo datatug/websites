@@ -116,7 +116,7 @@ After Tasks 1 and 2 are deployed (the page's "Open app" needs `/home`): confirm 
 **Source:** idea:datatug-domain-roles
 **Repository:** datatug/websites
 **Depends-On:** 1, 2
-**Status:** planning
+**Status:** in_progress
 
 "Ways to use", the knowledge graph, the comparison, terms and privacy are built at `/en/<page>/` in `apps/app`, not indexed, from the datatug.io pages, and the landing's links to them stay on the domain. Links from them to pages that stay on datatug.io are full addresses. The datatug.io pages are untouched until Task 12. The founder is shown the pages on the real domain when they are deployed.
 

@@ -6,11 +6,13 @@
  * (`/en/*`, `/ru/*`, `/static/*`, `robots.txt` and the favicons) is answered by the app with status 200, so a root-relative
  * link to a page that is not built here would never show up as broken. tests/unit/dist.test.mjs fails on one.
  *
- * Three kinds:
+ * Four kinds:
  *   the app           datatug.app/login and datatug.app/home (the two constants live in the kit, next to DOORS.app)
+ *   this site         the home page and the five inner pages (ways to use, the knowledge graph, compare, terms, privacy). They are the ONLY
+ *                     root-relative addresses here, because this Worker answers them (`/` and `/en/*`). The inner pages are English only: there
+ *                     is no `/ru/<page>/`, so the Russian home page links to the English page too (and says so, components/EnOnly.astro).
  *   stays on .io      pages that stay on datatug.io for good: the documentation, the installer, the CLI page, the AI page, "built with"
- *   moves here later  pages the product's cutover will bring to datatug.app (pricing, ways to use, the knowledge graph, compare,
- *                     terms, privacy). They are on datatug.io today; at the cutover each becomes `/en/<page>/` here.
+ *   moves here later  pricing: on datatug.io today, `/en/pricing/` here at the cutover (a later step; do not repoint it before)
  */
 import { APP_HOME_URL, APP_SIGN_IN_URL, DOORS } from '@datatug/site-kit/ecosystem';
 
@@ -29,21 +31,27 @@ export const LINKS = {
   ai: `${IO}/ai/`,
   builtWith: `${IO}/built-with/`,
 
+  // this site: the home page, and the inner pages (English only)
+  home: '/',
+  waysToUse: '/en/ways-to-use/',
+  waysToUseUseCases: '/en/ways-to-use/#use-cases',
+  waysToUseIntegrations: '/en/ways-to-use/#integrations',
+  knowledgeGraph: '/en/knowledge-graph/',
+  compare: '/en/compare/',
+  terms: '/en/terms/',
+  privacy: '/en/privacy/',
+
   // will move here later; on datatug.io for now
   pricing: `${IO}/pricing/`,
-  waysToUse: `${IO}/ways-to-use/`,
-  waysToUseUseCases: `${IO}/ways-to-use/#use-cases`,
-  waysToUseIntegrations: `${IO}/ways-to-use/#integrations`,
-  knowledgeGraph: `${IO}/knowledge-graph/`,
-  compare: `${IO}/compare/`,
-  terms: `${IO}/terms/`,
-  privacy: `${IO}/privacy/`,
 
   // other sites
   github: 'https://github.com/datatug/',
   dalgo: 'https://dalgo.io',
   incidentius: 'https://incidentius.com',
 } as const;
+
+/** The inner pages this site builds, at `/en/<page>/` (src/pages/en/<page>.astro). English only. */
+export const INNER_PAGES = ['ways-to-use', 'knowledge-graph', 'compare', 'terms', 'privacy'] as const;
 
 /** DataTug.ai in the reader's language: it ships English at its root and Russian under /ru/. */
 export function aiSite(locale: string): string {

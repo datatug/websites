@@ -1,0 +1,8 @@
+---
+import InnerLayout from '../../layouts/InnerLayout.astro';
+import TermsBody from '@datatug/site-kit/components/pages/TermsBody.astro';
+import { LINKS } from '../../links';
+---
+<InnerLayout title="Terms" description="Terms for the hosted DataTug service and Pro subscriptions.">
+  <TermsBody privacyHref={LINKS.privacy} pricingHref={LINKS.pricing} />
+</InnerLayout>

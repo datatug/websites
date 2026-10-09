@@ -1,4 +1,5 @@
 ---
+import EnOnly from './EnOnly.astro';
 import PoweredByDalgo from './PoweredByDalgo.astro';
 import { dict } from '../i18n';
 import { fmt } from '../lib/format';
@@ -7,6 +8,8 @@ import { aiSite, LINKS } from '../links';
 interface Props { locale: string }
 const { locale } = Astro.props;
 const t = dict(locale).footer;
+// the hreflang of a link to one of this site's English-only inner pages: on the Russian page it says the destination is English (and EnOnly says so aloud)
+const en = locale === 'en' ? undefined : 'en';
 ---
 <footer class="site-footer">
   <div class="container">
@@ -14,8 +17,8 @@ const t = dict(locale).footer;
       <div>
         <h4>{t.datatug.title}</h4>
         <ul>
-          <li><a href={LINKS.waysToUse}>{t.datatug.waysToUse}</a></li>
-          <li><a href={LINKS.knowledgeGraph}>{t.datatug.knowledgeGraph}</a></li>
+          <li><a href={LINKS.waysToUse} hreflang={en}>{t.datatug.waysToUse}<EnOnly locale={locale} /></a></li>
+          <li><a href={LINKS.knowledgeGraph} hreflang={en}>{t.datatug.knowledgeGraph}<EnOnly locale={locale} /></a></li>
           <li><a href={aiSite(locale)}>{t.datatug.ai}</a></li>
           <li><a href={LINKS.github}>{t.datatug.github}</a></li>
         </ul>
@@ -25,7 +28,7 @@ const t = dict(locale).footer;
         <ul>
           <li><a href={LINKS.docs}>{t.resources.docs}</a></li>
           <li><a href={LINKS.install}>{t.resources.install}</a></li>
-          <li><a href={LINKS.compare}>{t.resources.compare}</a></li>
+          <li><a href={LINKS.compare} hreflang={en}>{t.resources.compare}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.pricing}>{t.resources.pricing}</a></li>
         </ul>
       </div>
@@ -41,8 +44,8 @@ const t = dict(locale).footer;
       <div>
         <h4>{t.legal.title}</h4>
         <ul>
-          <li><a href={LINKS.privacy}>{t.legal.privacy}</a></li>
-          <li><a href={LINKS.terms}>{t.legal.terms}</a></li>
+          <li><a href={LINKS.privacy} hreflang={en}>{t.legal.privacy}<EnOnly locale={locale} /></a></li>
+          <li><a href={LINKS.terms} hreflang={en}>{t.legal.terms}<EnOnly locale={locale} /></a></li>
         </ul>
       </div>
     </div>

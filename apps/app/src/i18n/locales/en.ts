@@ -33,6 +33,11 @@ export const en = {
     signIn: 'Sign in',
     getStarted: 'Get started',
     language: 'Change language',
+    // the mark on a link from the Russian page to a page that exists in English only (components/EnOnly.astro); the English pages never show it
+    // on an inner page (English only) the switcher's Russian entry opens the Russian home page, and says so
+    homeInRussian: 'Русский (главная)',
+    englishOnly: '(in English)',
+    englishOnlyLabel: '(page in English)',
   },
 
   footer: {

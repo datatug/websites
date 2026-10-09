@@ -246,6 +246,14 @@ on production without any change of its own.
 * From `@sneat/astro`: the language switcher and the i18n helpers (`createI18n`, with the default locale prefixed; `src/i18n/config.ts` wraps `localeHref` so that the English home page's address is `/`, its canonical address: the logo, the "English" entry of the switcher and the not-found page's home button lead there on English pages, and Russian stays `/ru/`).
 * Copied from `apps/io`: the home components and styles, the header and footer, the credit to DALgo, `global.css` (only the parts the home
   page uses), the illustrations and images the page shows (`public/static/`). datatug.io keeps its home page, untouched, until a later step.
+* **The inner pages** (`src/pages/en/`: ways to use, the knowledge graph, compare, terms, privacy), English only, at `/en/<page>/`, in this site's layout, header and footer
+  (`src/layouts/InnerLayout.astro`). There is no `/ru/<page>/`: the Russian home page links to them marked «(англ.)» (`src/components/EnOnly.astro`), and the switcher on an
+  inner page offers English (the page) and «Русский (главная)» (the Russian home page). Four pages are ONE source with datatug.io: their body is a kit component
+  (`packages/site-kit/src/components/pages/`, the painted pages' CSS beside it in `styles/pages/`) that both sites import and give their own addresses; compare is a copy of
+  datatug.io's page (a scoped `<style>`: its hash comes from the file's path), held to it by `tests/unit/inner-pages.test.mjs`. Where a rule of the painted pages' CSS and one of
+  `global.css` have the same specificity, the page's side is restated above it in `src/styles/inner.css`, because Astro links the page's stylesheet before the layout's, the reverse of
+  datatug.io; `tests/e2e/inner-pages.spec.ts` compares every link, button and status pill of the five pages with datatug.io's build. The smoke test asks for each page; the
+  zone rules' `pages` group (`PAGES` in `scripts/zone-config.mjs`: terms, privacy, compare) now has its targets.
 * **Not copied:** the plans and prices. `src/data/pricing.mjs` re-exports datatug.io's module (`apps/io/src/data/pricing.mjs`), the way
   datatug.ai's home page imports it, so there is one source; a unit test pins that it is the same object.
 * Known: `favicon.svg` and `favicon.ico` are the ones datatug.io ships today (Astro's default mark). They are the files the routes serve; replace
@@ -253,5 +261,5 @@ on production without any change of its own.
 
 ## Not here yet
 
-The inner pages (pricing, terms, privacy, compare, ways to use, the knowledge graph), the sitemap, the zone rules in the zone (the script exists; applying it is a later, live step), the
+The pricing page and the Russian versions of the inner pages, the sitemap, the zone rules in the zone (the script exists; applying it is a later, live step), the
 indexable build and any change on datatug.io or in the app: the later steps of `spec/ideas/datatug-domain-roles.md`.
