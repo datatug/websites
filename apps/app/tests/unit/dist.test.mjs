@@ -16,6 +16,8 @@ import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
 import { INNER_PAGES, FEATURE_PAGES } from '../../src/links.ts';
+import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
+import { pricingDescription } from '@datatug/site-kit/pricing/lib.mjs';
 import { en } from '../../src/i18n/locales/en.ts';
 import { ru } from '../../src/i18n/locales/ru.ts';
 
@@ -176,10 +178,13 @@ test('indexing is off by default: the meta tag, the header and robots.txt tell o
   for (const url of Object.keys(homes)) assert.doesNotMatch(homes[url], /rel="sitemap"/);
 });
 
-test('the referrer policy is same-origin on every page and in _headers: the app gets the landing\'s address, every other site gets none', opts, () => {
+// The pricing page (and its preview states) is the one exception: datatug.io's page declared no-referrer, and its Subscribe links lead to the app, now a same-origin navigation.
+const PRICING_PAGE = /^(?:en\/pricing\/|directions\/pricing\/[^/]+\/)index\.html$/;
+test('the referrer policy is same-origin on every page and in _headers (the app gets the landing\'s address, every other site gets none), except the pricing page, which sends none at all', opts, () => {
   const pages = files().filter((f) => f.endsWith('.html'));
   assert.ok(pages.length >= 8);
-  for (const f of pages) assert.deepEqual([...read(f).matchAll(/<meta name="referrer" content="([^"]*)"/g)].map((m) => m[1]), ['same-origin'], f);
+  for (const f of pages) assert.deepEqual([...read(f).matchAll(/<meta name="referrer" content="([^"]*)"/g)].map((m) => m[1]), [PRICING_PAGE.test(f) ? 'no-referrer' : 'same-origin'], f);
+  assert.ok(pages.some((f) => PRICING_PAGE.test(f)), 'the pricing page is among the pages');
   assert.match(read('_headers'), /^ {2}Referrer-Policy: same-origin$/m, 'the header agrees with the meta tag');
 });
 
@@ -226,7 +231,7 @@ test('the Russian page carries no English prose (labels, aria text, alt text and
  */
 const LATIN_ON_RU = new Set([
   'DataTug', 'datatug', 'DataTug.ai', 'DataTug.app', 'DataTug.io', 'DALgo', 'GitHub', 'Incidentius', 'Incidentius.com', 'Claude', 'Code', 'Chinook', 'DTQL', 'CLI', 'MCP', 'API', 'HTTP', 'REST', 'CSV', 'SQL', 'Server', 'SQLite', 'PostgreSQL', 'MySQL', 'BigQuery',
-  'Snowflake', 'Databricks', 'Airtable', 'Google', 'Sheets', 'Firestore', 'GraphQL', 'Notion', 'inGitDB', 'Apache-2.0', 'Go', 'English', 'RU', 'Free', 'Pro', 'Business', 'Enterprise',
+  'Snowflake', 'Databricks', 'Airtable', 'Google', 'Sheets', 'Firestore', 'GraphQL', 'Notion', 'inGitDB', 'Apache-2.0', 'Go', 'English', 'EN', 'RU', 'Free', 'Pro', 'Business', 'Enterprise',
   // the pictured data: Chinook's tables and columns, and people's names
   'Customer', 'Invoice', 'InvoiceLine', 'Country', 'Track', 'Album', 'Artist', 'Genre', 'Playlist', 'Employee', 'MediaType', 'Id', 'Name', 'Email', 'Total', 'CustomerId', 'InvoiceDate', 'InvoiceId', 'TrackId', 'UnitPrice', 'AlbumId', 'GenreId', 'Code', 'Region', 'Population',
   'Customer.Id', 'Invoice.CustomerId', 'Helena', 'Hol', 'Gruber', 'Astrid', 'Daan', 'Peeters', 'Tremblay', 'Fran', 'ois', 'Lu', 'Gon', 'alves',
@@ -308,9 +313,10 @@ test('every other link leaves for datatug.io, datatug.ai or another site by a fu
   // the Russian page sends the skills card to DataTug.ai's Russian skills page, as the footer sends the AI link to its Russian home
   assert.equal(homes['/ru/'].match(/data-part="skills"[\s\S]*?<a class="dt-platform__link" href="([^"]*)"/)?.[1], 'https://datatug.ai/ru/skills/');
   assert.match(html, /data-platform="app"/);
-  // the ones that stay on datatug.io for good, pricing (which moves later), and the five inner pages, which are this site's own now
-  for (const want of ['https://datatug.io/docs/', 'https://datatug.io/install/', 'https://datatug.io/ai/', 'https://datatug.io/built-with/', 'https://datatug.io/pricing/', 'https://datatug.ai/']) assert.ok(hrefs(html).includes(want), want);
-  for (const want of ['/en/features/', '/en/ways-to-use/', '/en/ways-to-use/#use-cases', '/en/ways-to-use/#integrations', '/en/knowledge-graph/', '/en/compare/', '/en/terms/', '/en/privacy/']) assert.ok(hrefs(html).includes(want), want);
+  // the ones that stay on datatug.io for good, and the feature pages and six inner pages (pricing among them since it moved), which are this site's own now
+  for (const want of ['https://datatug.io/docs/', 'https://datatug.io/install/', 'https://datatug.io/ai/', 'https://datatug.io/built-with/', 'https://datatug.ai/']) assert.ok(hrefs(html).includes(want), want);
+  for (const want of ['/en/features/', '/en/ways-to-use/', '/en/ways-to-use/#use-cases', '/en/ways-to-use/#integrations', '/en/knowledge-graph/', '/en/pricing/', '/en/compare/', '/en/terms/', '/en/privacy/']) assert.ok(hrefs(html).includes(want), want);
+  assert.ok(!hrefs(html).some((l) => /datatug\.io\/pricing/.test(l)), 'a link to the old pricing address');
   for (const moved of INNER_PAGES) assert.ok(!hrefs(html).some((l) => l.startsWith(`https://datatug.io/${moved}/`)), `${moved}: a link to datatug.io's copy`);
   assert.ok(hrefs(homes['/ru/']).includes('https://datatug.ai/ru/'), 'the Russian page points at DataTug.ai\'s Russian home');
 });
@@ -395,6 +401,7 @@ const innerHtml = built ? Object.fromEntries(INNER_PAGES.map((p) => [p, read(inn
 const INNER_HEAD = {
   'ways-to-use': ['Ways to use DataTug', 'Explore DataTug in a browser, work from the terminal, use AI skills, or embed views in your tools.'],
   'knowledge-graph': ['Knowledge graph', 'How DataTug is building connections between ModelSpec structure, MeaningGraph concepts, OVDB Directory instances and data inventory, so people and AI can understand data.'],
+  pricing: ['Pricing', pricingDescription(PRICING)],
   compare: ['Compare', 'An honest, sourced comparison of DataTug against internal-tool builders, database clients, data catalogs, semantic layers, BI, observability, AI data agents and API tools.'],
   terms: ['Terms', 'Terms for the hosted DataTug service and Pro subscriptions.'],
   privacy: ['Privacy', 'How the hosted DataTug service handles accounts, projects, payments and operational diagnostics.'],
@@ -422,14 +429,14 @@ test('each inner page names itself as canonical on https://datatug.app/en/<page>
     assert.match(html, new RegExp(`<meta property="og:url" content="${own}"`), page);
     // no <link rel="alternate" hreflang>: there is no Russian version of the page to name (the switcher's Russian entry is a link in the body, to the Russian HOME page)
     assert.doesNotMatch(html, /<link[^>]*rel="alternate"|og:locale:alternate|<link[^>]*hreflang=/, `${page}: a Russian alternate that does not exist`);
-    assert.doesNotMatch(html, /datatug\.io\/(?:ways-to-use|knowledge-graph|compare|terms|privacy)\//, `${page}: points at datatug.io's copy`);
+    assert.doesNotMatch(html, /datatug\.io\/(?:ways-to-use|knowledge-graph|pricing|compare|terms|privacy)\//, `${page}: points at datatug.io's copy`);
   }
 });
 
-test('each inner page is noindex exactly when the home pages are, and its referrer policy is the site\'s', opts, () => {
+test('each inner page is noindex exactly when the home pages are, and its referrer policy is the site\'s (pricing: none at all, as datatug.io\'s page declared)', opts, () => {
   for (const page of INNER_PAGES) {
     assert.equal(/<meta name="robots" content="noindex">/.test(innerHtml[page]), !indexable, `${page}: meta`);
-    assert.deepEqual([...innerHtml[page].matchAll(/<meta name="referrer" content="([^"]*)"/g)].map((m) => m[1]), ['same-origin'], page);
+    assert.deepEqual([...innerHtml[page].matchAll(/<meta name="referrer" content="([^"]*)"/g)].map((m) => m[1]), [page === 'pricing' ? 'no-referrer' : 'same-origin'], page);
   }
 });
 
@@ -444,8 +451,8 @@ test('the header of an inner page is the site\'s; its switcher has two entries, 
     // the only link to a Russian page is that entry
     assert.deepEqual(hrefs(html).filter((l) => l.startsWith('/ru')), ['/ru/'], page);
     const current = [...html.matchAll(/<a\b[^>]*\saria-current="page"[^>]*>/g)].map((m) => m[0].match(/href="([^"]*)"/)[1]);
-    // only the two pages that have an entry in the navigation mark it; the main and the mobile navigation both do
-    assert.deepEqual([...new Set(current)], page === 'ways-to-use' ? ['/en/ways-to-use/'] : page === 'knowledge-graph' ? ['/en/knowledge-graph/'] : [], page);
+    // only the three pages that have an entry in the navigation mark it; the main and the mobile navigation both do
+    assert.deepEqual([...new Set(current)], ['ways-to-use', 'knowledge-graph', 'pricing'].includes(page) ? [`/en/${page}/`] : [], page);
   }
 });
 
@@ -456,7 +463,8 @@ test('"Sign in", "Get started" and "Open app" on an inner page go where the home
     assert.match(html, /class="header-cta" href="https:\/\/datatug\.app\/home"/, page);
     assert.ok(hrefs(html).includes('https://datatug.app/home'), `${page}: Open app (footer)`);
     // the one exception: the terms say «the hosted service at datatug.app» and link that address, as datatug.io's terms do (the words are the legal text's, not ours to change)
-    for (const l of hrefs(html)) if (l.startsWith('https://datatug.app') && !(page === 'terms' && l === 'https://datatug.app/')) assert.match(l, /^https:\/\/datatug\.app\/(home|login)$/, `${page}: ${l}`);
+    // (and the pricing page's two Subscribe links to the app's /subscribe, in a build armed for live Pro checkout: exactly today's addresses)
+    for (const l of hrefs(html)) if (l.startsWith('https://datatug.app') && !(page === 'terms' && l === 'https://datatug.app/')) assert.match(l, page === 'pricing' ? /^https:\/\/datatug\.app\/(home|login|subscribe\?plan=pro&(?:amp;)?period=(monthly|yearly))$/ : /^https:\/\/datatug\.app\/(home|login)$/, `${page}: ${l}`);
   }
   // the page's own "Try DataTug" / "Open DataTug.app" buttons
   assert.match(innerHtml['ways-to-use'], /<a class="ways-button" href="https:\/\/datatug\.app\/home">Try DataTug/);
@@ -473,7 +481,7 @@ test('every link on an inner page is a full address or one of this site\'s own p
   }
   const ways = hrefs(innerHtml['ways-to-use']);
   for (const want of ['https://datatug.io/apps/cli/', 'https://datatug.io/ai/', 'https://datatug.io/docs/', 'https://datatug.ai/']) assert.ok(ways.includes(want), `ways-to-use: ${want}`);
-  assert.ok(hrefs(innerHtml.terms).includes('/en/privacy/') && hrefs(innerHtml.terms).includes('https://datatug.io/pricing/'), 'terms: the privacy page here, the pricing page on datatug.io');
+  assert.ok(hrefs(innerHtml.terms).includes('/en/privacy/') && hrefs(innerHtml.terms).includes('/en/pricing/'), 'terms: the privacy page and the pricing page, both here');
   assert.ok(hrefs(innerHtml.privacy).includes('/en/terms/'), 'privacy: the terms page here');
   assert.ok(hrefs(innerHtml['knowledge-graph']).includes('/en/ways-to-use/'), 'the knowledge graph closes on "Ways to use", here');
 });
@@ -506,17 +514,33 @@ test('the Russian home page links to the English inner pages and says so: hrefla
   for (const [, attrs, href, text] of links) {
     assert.ok(OWN_PAGE.test(href), href);
     assert.match(attrs, /\shreflang="en"/, href);
-    // a no-break space, the visible mark (not announced), and the same news in words for a screen reader (not shown)
-    assert.match(text, /\u00a0<span class="en-only" aria-hidden="true">\(англ\.\)<\/span><span class="sr-only"> \(страница на английском\)<\/span>(?: <span aria-hidden="true">→<\/span>)?$/, href);
+    // the visible mark (not announced) and the same news in words for a screen reader (not shown): the long mark «(англ.)» after a no-break space, or, in the header bar only, the compact raised «EN»
+    assert.match(text, /(?:\u00a0<span class="en-only" aria-hidden="true">\(англ\.\)<\/span>|<span class="en-only en-only--compact" aria-hidden="true">EN<\/span>)<span class="sr-only"> \(страница на английском\)<\/span>(?:<\/span>)?(?: ?<span aria-hidden="true">[→↗]<\/span>)?$/, href);
     assert.doesNotMatch(text, /title=/, `${href}: no tooltip on the inner element`);
   }
   // no link from /ru/ to an inner page lacks the mark, and no other link has it
-  assert.equal(html.match(/class="en-only"/g).length, links.length);
+  assert.equal(html.match(/class="en-only(?: en-only--compact)?"/g).length, links.length);
   assert.equal(html.match(/class="sr-only"/g).length, links.length);
+  // the compact mark is the header BAR's alone (the entries of `.nav`: features, ways to use, knowledge graph, pricing); the menu behind the button and the footer keep «(англ.)»
+  const bar = html.match(/<nav[^>]*class="nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
+  assert.ok(bar.length > 0, 'the header bar');
+  assert.doesNotMatch(bar, /\(англ\.\)/, 'no long mark in the bar');
+  assert.equal(bar.match(/en-only--compact/g)?.length, bar.match(/hreflang="en"/g)?.length, 'every English-only entry of the bar carries the compact mark');
+  assert.equal(html.match(/en-only--compact/g).length, bar.match(/en-only--compact/g).length, 'the compact mark appears nowhere but in the bar');
   // the English home page is untouched by it
   assert.doesNotMatch(homes['/en/'], /en-only|sr-only|<a\b[^>]*\shref="\/en\/[^"]*"[^>]*\shreflang="en"/);
   // and there is still no Russian inner page for the switcher to offer
-  assert.doesNotMatch(html, /href="\/ru\/(?:features|ways-to-use|knowledge-graph|compare|terms|privacy)/);
+  assert.doesNotMatch(html, /href="\/ru\/(?:features|ways-to-use|knowledge-graph|pricing|compare|terms|privacy)/);
+});
+
+test('the home pages keep the composer\'s script inline, as before the pricing page joined this site: no module is shared between that script and the pricing page\'s (the hand-off markup check reads the inline script)', opts, () => {
+  for (const url of ['/en/', '/ru/']) {
+    const h = homes[url];
+    assert.match(h, /<script type="module">[^<]*\/demo\?scenario=/, `${url}: the composer\'s script is inline`);
+    assert.doesNotMatch(h, /<script[^>]*src="[^"]*AskComposer[^"]*"/, url);
+  }
+  const shared = readdirSync(join(dist, 'static', '_astro')).filter((f) => /^ask\..*\.js$/.test(f));
+  assert.deepEqual(shared, [], 'a chunk shared by two scripts');
 });
 
 test('the feature journey links the homepage, index, and five detail pages; each detail explains a problem and its limits', opts, () => {

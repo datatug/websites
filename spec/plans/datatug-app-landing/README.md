@@ -48,6 +48,7 @@ What the founder said after the plan was written, in his words (2026-10-09), and
 - "I want / to be canonical page for /en/". The landing already built it that way: `/` and `/en/` are the same page and both name `/` as canonical.
 - "/en/ like fine and should be served on /". The bare `datatug.app/` was switched to the landing the same day (pull request 72), ahead of Tasks 5, 6 and 7. The cost of going early: until Task 6 lands, "Sign in" on datatug.io and datatug.ai opens the landing, one press away from the app; until the zone rules exist, `datatug.app/?…` still opens the app; and until Task 5 lands, the landing's links to its inner pages (ways to use, the knowledge graph, the comparison, terms, privacy) leave the domain for datatug.io.
 - "All main screen should be either /home or /main - not sure what's better". `/home` is kept (Task 2): that is this session's choice between his two, recommended to him the same day and not yet answered. His sentence says "All main screen", so it may already be meant for every app; that is the open question below.
+- "Yes to move - I think it's more logical to be in app domain". His answer, after being asked whether pricing should be on the .app domain or on both, to the recommendation to move it. Task 9 does it: the page, its prices and its checkout hand-off are on `datatug.app/en/pricing/`, so a purchase no longer crosses two domains. The two hand-off pages on datatug.io (`/subscribe`, `/pricing/return`) are not turned into redirects, which differs from this plan's Task 9 text: they already forward to datatug.app with a closed list of parameters, and a plain redirect would be weaker.
 
 Rolling back:
 
@@ -116,7 +117,10 @@ After Tasks 1 and 2 are deployed (the page's "Open app" needs `/home`): confirm 
 **Source:** idea:datatug-domain-roles
 **Repository:** datatug/websites
 **Depends-On:** 1, 2
-**Status:** in_progress
+**Status:** complete
+**Implemented-by:** datatug/websites@7a07eb58
+**Note:** Landed and deployed 2026-10-09; the five pages checked in a browser on datatug.app at 390 and 1280px.
+**Evidence:** https://github.com/datatug/websites/pull/78
 
 "Ways to use", the knowledge graph, the comparison, terms and privacy are built at `/en/<page>/` in `apps/app`, not indexed, from the datatug.io pages, and the landing's links to them stay on the domain. Links from them to pages that stay on datatug.io are full addresses. The datatug.io pages are untouched until Task 12. The founder is shown the pages on the real domain when they are deployed.
 
@@ -126,7 +130,10 @@ After Tasks 1 and 2 are deployed (the page's "Open app" needs `/home`): confirm 
 **Source:** idea:datatug-domain-roles
 **Repository:** datatug/websites
 **Depends-On:** 1, 2
-**Status:** in_progress
+**Status:** complete
+**Implemented-by:** datatug/websites@71f85a8d
+**Note:** Landed and deployed 2026-10-09; Sign in and Get started pressed on live datatug.io and datatug.ai end on datatug.app/login and /home.
+**Evidence:** https://github.com/datatug/websites/pull/74, https://github.com/datatug/websites/pull/76
 
 Once `/home` is live: "Sign in" on datatug.io and datatug.ai goes to `datatug.app/login`, and "Get started", "Open app" and the kit's app address go to `datatug.app/home`, through the two constants Task 1 adds to `packages/site-kit`. Addresses the app itself serves (the demo and checkout hand-offs) keep the bare origin, so the pinned hand-off fixtures must not change; the tests that assert the old link address are updated in the same pull request. Pull request 74.
 
@@ -136,7 +143,10 @@ Once `/home` is live: "Sign in" on datatug.io and datatug.ai goes to `datatug.ap
 **Source:** idea:datatug-domain-roles
 **Repository:** datatug/websites
 **Depends-On:** 1
-**Status:** in_progress
+**Status:** complete
+**Implemented-by:** datatug/websites@42dbc088
+**Note:** The script is on main and has not been run against the zone; four minor reporting points are in issue 80.
+**Evidence:** https://github.com/datatug/websites/pull/77, https://github.com/datatug/websites/pull/79, https://github.com/datatug/websites/issues/80
 
 A pull request, no live change: `apps/app/scripts/zone-rules.mjs` (show, apply, remove, and a probe on a throw-away path) declares the zone rules of the Idea and the `www` DNS record, with the `/pricing` address left out until Task 9. The route for the bare `datatug.app/` is not part of the script: it is one line in `apps/app/wrangler.jsonc` (live since pull request 72), and turning it on or off is a reviewed commit followed by the deploy, because the deploy applies the file and undoes a route changed anywhere else. The smoke test's root checks cover the rewrite and the Idea's first two fallbacks, and each check of a zone rule (the root fallback, the locale slash, the pages, `www`) is behind a flag of its own that the deploy workflow turns on only in the change that applies the rule; none is on yet. The smoke test also gains an overall deadline, so a domain that hangs fails the job with the list of checks that did not pass.
 
@@ -159,7 +169,8 @@ The first half is done: the bare `datatug.app/` has been the landing since 2026-
 **Source:** idea:datatug-domain-roles
 **Repository:** datatug/websites
 **Depends-On:** 5, 8
-**Status:** planning
+**Status:** in_progress
+**Note:** Deviation from this task's text, decided by the lead for safety: datatug.io/subscribe and datatug.io/pricing/return are NOT redirected; they stay the hand-off pages with their closed allowlist of parameters, and only their "Back to pricing" link changes to the datatug.app page. datatug.io/pricing is a temporary redirect (302) to datatug.app/en/pricing/ with the query string kept.
 
 Taken only while no pricing pull request is open in `datatug/websites` or on the checkout files of `datatug/datatug-apps`. The pricing page, its data, its checkout hand-off and its tests move to `apps/app` at `/en/pricing/` (the data module goes to `packages/site-kit`, because `apps/ai` imports it); `datatug.io/pricing` redirects there, and `datatug.io/subscribe` and `/pricing/return` redirect to the same paths on datatug.app with the query string kept, all as temporary redirects. The `/pricing` address joins the zone's redirect rule. The app's existing links to `datatug.io/pricing/` keep working through the redirect.
 

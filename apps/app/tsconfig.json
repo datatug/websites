@@ -1,5 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
+  // the kit's pricing modules are JavaScript (.mjs, typed by JSDoc) that Node tests import directly: read their types through the package, as for a .ts file
+  "compilerOptions": { "maxNodeModuleJsDepth": 1 },
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist", "tests/e2e"]
 }

@@ -29,7 +29,7 @@ const nav = [
   { href: LINKS.features, label: t.nav.features, own: true, page: 'features' },
   { href: LINKS.waysToUse, label: t.nav.waysToUse, own: true, page: 'ways-to-use' },
   { href: LINKS.knowledgeGraph, label: t.nav.knowledgeGraph, own: true, page: 'knowledge-graph' },
-  { href: LINKS.pricing, label: t.nav.pricing },
+  { href: LINKS.pricing, label: t.nav.pricing, own: true, page: 'pricing' },
   { href: LINKS.docs, label: t.nav.docs },
   { href: LINKS.github, label: t.nav.github, external: true },
 ];
@@ -37,7 +37,7 @@ const nav = [
 <header class="site-header">
   <div class="container">
     <a href={i18n.localeHref(locale, '/')} class="brand" aria-label={t.homeLabel}><img src="/static/datatug-logo.png" alt="" /><span><strong>DataTug</strong><small>{t.tagline}</small></span></a>
-    <nav class="nav" aria-label={t.mainNav}>{nav.map((item) => <a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} hreflang={item.own && locale !== 'en' ? 'en' : undefined} class={item.page && item.page === current ? 'active' : undefined} aria-current={item.page && item.page === current ? 'page' : undefined}>{item.label}{item.own && <EnOnly locale={locale} />}</a>)}</nav>
+    <nav class="nav" aria-label={t.mainNav}>{nav.map((item) => <a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} hreflang={item.own && locale !== 'en' ? 'en' : undefined} class={item.page && item.page === current ? 'active' : undefined} aria-current={item.page && item.page === current ? 'page' : undefined}>{item.label}{item.own && <EnOnly locale={locale} compact />}</a>)}</nav>
     <div class="header-tools">
       <LangSwitcher i18n={switcherI18n} locale={locale} label={t.language} />
       <div class="header-actions"><a class="header-signin" href={LINKS.signIn}>{t.signIn}</a><a class="header-cta" href={LINKS.getStarted}>{t.getStarted} <span aria-hidden="true">→</span></a></div>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkoutChoice } from '../src/lib/checkout-config.mjs';
-import { checkoutHandoff, deployedProCheckoutUrl, proCheckoutUrl } from '../src/lib/checkout-handoff.mjs';
+import { checkoutChoice } from '@datatug/site-kit/pricing/checkout-config.mjs';
+import { checkoutHandoff, deployedProCheckoutUrl, proCheckoutUrl } from '@datatug/site-kit/pricing/checkout-handoff.mjs';
 
 test('Pro periods and explicit TEST selection hand off to the app', () => {
   assert.equal(proCheckoutUrl('monthly'), 'https://datatug.app/subscribe?plan=pro&period=monthly');

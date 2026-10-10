@@ -35,7 +35,7 @@ own Git integration.
 | ---- | -------- | ---- |
 | datatug.io (`apps/io`, worker `datatug-io`) | `.github/workflows/deploy-io.yml` | every push to `main` that touches `apps/io`, `packages/site-kit` or the lockfile; or manually |
 | datatug.ai (`apps/ai`, worker `datatug-ai`) | `.github/workflows/deploy-ai.yml` | **manually only**, until launch (see [apps/ai/README.md](apps/ai/README.md#deploy)) |
-| datatug.app's landing (`apps/app`, worker `datatug-app-landing`, attached to the app's domain by path routes) | `.github/workflows/deploy-app.yml` | every push to `main` that touches `apps/app`, `packages/site-kit`, datatug.io's pricing data or the lockfile; or manually (see [apps/app/README.md](apps/app/README.md#deploy)) |
+| datatug.app's landing (`apps/app`, worker `datatug-app-landing`, attached to the app's domain by path routes) | `.github/workflows/deploy-app.yml` | every push to `main` that touches `apps/app`, `packages/site-kit` (the pricing data and the checkout rules are in it) or the lockfile; or manually (see [apps/app/README.md](apps/app/README.md#deploy)) |
 
 `.github/workflows/build.yml` checks, builds and tests the three sites and the kit on every
 pull request and on `main`: type checks, builds, unit tests, `actionlint` over the
@@ -55,7 +55,7 @@ commit SHA, and every job declares least-privilege `permissions`.
 
 The landing of datatug.app (`apps/app/tests/e2e`: the home page in both languages, the language switcher, the old-link forwarder, no overflow at five widths in light and dark, axe, the headers, the 404 pages and the referrer policy) runs in the `e2e-app` job in four builds (fallback, live demo, the project chat, indexable); its hand-off markup is recorded with the other two sites' in `packages/site-kit/test/fixtures/handoff-unset`.
 
-The pricing page's launch states (subscribe addresses set; the Founding offer closed; the VAT flag on) are rendered by a preview-only route (`/directions/pricing/<state>/`, `PREVIEW_ROUTES=1` builds only) and tested by the `e2e datatug.io (pricing states)` job.
+The pricing page's launch states (subscribe addresses set; the Founding offer closed; the VAT flag on) are rendered by a preview-only route (`/directions/pricing/<state>/`, `PREVIEW_ROUTES=1` builds only) and tested by the `e2e datatug.app landing (pricing states)` job (the page moved to datatug.app on 2026-10-09; `datatug.io/pricing/` is a temporary redirect to `https://datatug.app/en/pricing/`).
 
 `datatug.io` is documented below (everything under "Quick start" and later now
 lives in `apps/io`; commands run with `pnpm --filter datatug-io <script>`).
@@ -98,7 +98,7 @@ The build emits 23 static pages (16 marketing routes + 6 docs pages + 404 + site
 - `/apps` + `/apps/cli` (TUI vs CLI-with-params, install snippets, command cards), `/apps/web` (datatug.app handoff), `/apps/ios`, `/apps/android` (coming-soon stubs).
 - `/integrations` — MCP, JSON-RPC/HTTP, function-calling, AI-coding-agent skills plugins.
 - `/compare` — Four-row differentiation table (vs BI, SQL assistants, ETL, AI chat DB tools).
-- `/pricing` — the plans (Free, Pro, Team, Business, Company, Enterprise), the Founding Customer offer and the Subscribe buttons; the CLI is free and open source. Prices and subscribe addresses: `apps/io/src/data/pricing.mjs`.
+- `/pricing` — the plans (Free, Pro, Team, Business, Company, Enterprise), the Founding Customer offer and the Subscribe buttons; the CLI is free and open source. Moved to `https://datatug.app/en/pricing/` on 2026-10-09 (`apps/app`); `/pricing` here redirects there (302, query string kept). Prices and subscribe addresses: `packages/site-kit/src/pricing/data.mjs`.
 - `/built-with` — Cards with `we built this` badges for inGitDB, DALgo, SpecScore, Synchestra.
 - `/blog` — Reserved route; one launch post in v1.
 - `/privacy`, `/terms` — Legal placeholders required by App Store / Play Store listings.

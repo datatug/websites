@@ -6,8 +6,8 @@ export const APP_HOST = 'datatug.app';
 export const WWW_HOST = 'www.datatug.app';
 
 /**
- * The pages of datatug.io that datatug.app redirects to `/en/<name>/`, with or without the trailing slash. ONE constant: the later task
- * that moves the pricing page adds `'pricing'` here (one word); `apply pages` then creates its rule and the smoke test's `--pages-redirects`
+ * The pages of datatug.io that datatug.app redirects to `/en/<name>/`, with or without the trailing slash. ONE constant: `'pricing'` joined
+ * it when the pricing page moved here (2026-10-09, one word); `apply pages` then creates its rule and the smoke test's `--pages-redirects`
  * checks it, with no other change. (`/pricing/return` stays an application route: a rule matches the exact path only.)
  */
-export const PAGES = ['terms', 'privacy', 'compare'];
+export const PAGES = ['terms', 'privacy', 'compare', 'pricing'];

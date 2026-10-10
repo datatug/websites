@@ -1,0 +1,19 @@
+---
+// Review-only: the pricing page in the states the real data does not have before launch (subscribe addresses set; the VAT flag on; the Founding
+// offer closed). Nothing is built here unless PREVIEW_ROUTES=1, so production has no such route (tests/unit/dist.test.mjs checks it);
+// the preview build of the pricing-states CI job renders it and the tests read it. Not indexable. (Moved with the page from datatug.io.)
+import Layout from '../../../layouts/Layout.astro';
+import { DEFAULT_LOCALE } from '../../../i18n/config';
+import PricingView from '../../../components/pricing/PricingView.astro';
+import { PRICING_STATES } from '../../../data/pricing-fixtures.mjs';
+import { pricingDescription } from '@datatug/site-kit/pricing/lib.mjs';
+
+export function getStaticPaths() {
+  return process.env.PREVIEW_ROUTES === '1' ? Object.keys(PRICING_STATES).map((state) => ({ params: { state } })) : [];
+}
+const { state } = Astro.params;
+const pricing = PRICING_STATES[state!];
+---
+<Layout locale={DEFAULT_LOCALE} title={`Pricing (${state}) — DataTug`} description={pricingDescription(pricing)} inner referrer="no-referrer">
+  <PricingView pricing={pricing} />
+</Layout>

@@ -37,6 +37,7 @@ export const en = {
     // on an inner page (English only) the switcher's Russian entry opens the Russian home page, and says so
     homeInRussian: 'Русский (главная)',
     englishOnly: '(in English)',
+    englishOnlyCompact: 'EN',
     englishOnlyLabel: '(page in English)',
   },
 

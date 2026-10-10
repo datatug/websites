@@ -36,6 +36,7 @@ export const ru: Dict = {
     language: 'Сменить язык',
     homeInRussian: 'Русский (главная)',
     englishOnly: '(англ.)',
+    englishOnlyCompact: 'EN',
     englishOnlyLabel: '(страница на английском)',
   },
 

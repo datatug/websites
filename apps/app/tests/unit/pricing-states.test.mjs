@@ -6,16 +6,16 @@
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { appHomeUrl } from '@datatug/site-kit/ecosystem';
 import { builtAppOrigin } from './app-origin.mjs';
-import { PRICING } from '../src/data/pricing.mjs';
-import { PRICING_STATES } from '../src/data/pricing-fixtures.mjs';
-import { contactUrl, foundingCents, formatMoney, listCents, planById, subscribeUrl, supportUrl } from '../src/lib/pricing.mjs';
+import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
+import { PRICING_STATES } from '../../src/data/pricing-fixtures.mjs';
+import { contactUrl, foundingCents, formatMoney, listCents, planById, subscribeUrl, supportUrl } from '@datatug/site-kit/pricing/lib.mjs';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
+const root = fileURLToPath(new URL('../..', import.meta.url));
 const dist = join(root, 'dist');
 const stateFile = (state) => join(dist, 'directions', 'pricing', state, 'index.html');
 const present = existsSync(stateFile('linked'));
@@ -41,8 +41,10 @@ const PERIODS = ['monthly', 'yearly'];
 const state = (name) => readFileSync(stateFile(name), 'utf8');
 
 test('a preview page is not indexable and not in the sitemap', opts, () => {
-  for (const s of Object.keys(PRICING_STATES)) assert.match(state(s), /<meta name="robots" content="noindex, nofollow"/, s);
-  assert.doesNotMatch(readFileSync(join(dist, 'sitemap-0.xml'), 'utf8'), /directions/);
+  // the landing says noindex on every page until a build is made indexable (PUBLIC_SITE_INDEXABLE); a preview build is never deployed, and it has no sitemap to be left out of (the landing emits none yet)
+  const indexable = !/<meta name="robots" content="noindex"/.test(readFileSync(join(dist, 'en', 'index.html'), 'utf8'));
+  for (const s of Object.keys(PRICING_STATES)) if (!indexable) assert.match(state(s), /<meta name="robots" content="noindex"/, s);
+  for (const f of readdirSync(dist).filter((f) => /^sitemap.*\.xml$/.test(f))) assert.doesNotMatch(readFileSync(join(dist, f), 'utf8'), /directions/, f);
 });
 
 test('staged EUR address links Pro to its account-bound route while Business remains unavailable', opts, () => {
@@ -114,7 +116,7 @@ test('VAT on: the page says "Prices include VAT." in its questions and says it n
   // the flag changes the questions and nothing else: the page's content, less the VAT question, is the content of the production page of this same build, less its VAT question if its flag is on
   const vatQuestion = '<div class="faq-item"><h3>What about VAT?</h3><p>Prices include VAT.</p></div>';
   assert.equal(main(html).split(vatQuestion).length - 1, 1, 'the VAT question is in the page once');
-  const production = readFileSync(join(dist, 'pricing', 'index.html'), 'utf8');
+  const production = readFileSync(join(dist, 'en', 'pricing', 'index.html'), 'utf8');
   assert.ok(main(production).length > 10000, 'the production page is built in this preview build');
   assert.equal(main(html).replace(vatQuestion, ''), main(production).replace(vatQuestion, ''));
   assert.doesNotMatch(main(html).replace(vatQuestion, ''), /VAT/);

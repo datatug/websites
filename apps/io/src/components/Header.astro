@@ -1,9 +1,10 @@
 ---
+import { PRICING_URL } from '@datatug/site-kit/ecosystem';
 import { APP_HOME_HREF, APP_SIGN_IN_HREF } from '../lib/demo';
 const nav = [
   { href: '/ways-to-use/', label: 'Ways to use' },
   { href: '/knowledge-graph/', label: 'Knowledge graph' },
-  { href: '/pricing/', label: 'Pricing' },
+  { href: PRICING_URL, label: 'Pricing' },
   { href: '/docs/', label: 'Docs' },
   { href: 'https://github.com/datatug/', label: 'GitHub ↗', external: true },
 ];
@@ -19,8 +20,10 @@ const path = Astro.url.pathname;
 </header>
 
 <script>
-  import { checkoutChoice } from '../lib/checkout-config.mjs';
+  import { PRICING_URL } from '@datatug/site-kit/ecosystem';
+  import { checkoutChoice } from '@datatug/site-kit/pricing/checkout-config.mjs';
+  // the explicit TEST journey keeps its selector on the way to the pricing page, which is on datatug.app now
   if (checkoutChoice(location.search, location.pathname.startsWith('/pricing/return'))?.test) {
-    for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href="/pricing/"], a[href="/pricing"]')) link.href = '/pricing/?checkout=test';
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(`a[href="${PRICING_URL}"]`)) link.href = `${PRICING_URL}?checkout=test`;
   }
 </script>

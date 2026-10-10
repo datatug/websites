@@ -1,6 +1,7 @@
 // The default rail requires its deployment arm. A URL may select only the fixed,
 // reviewed TEST profile; it cannot supply identities, origins or credentials.
-import { PRICING } from '../data/pricing.mjs';
+import { PRICING_PATH } from '../ecosystem.ts';
+import { PRICING } from './data.mjs';
 export const PRO_PLANS = Object.freeze({ monthly: 'datatug-pro-monthly', yearly: 'datatug-pro-annual' });
 
 // The existing Pro catalogue and quote validator are EUR-only. The displayed
@@ -61,5 +62,5 @@ export function pricingReturnUrl(period, mode) {
   const params = new URLSearchParams();
   if (period === 'monthly' || period === 'yearly') params.set('period', period);
   if (mode === 'test') params.set('checkout', 'test');
-  return '/pricing/' + (params.size ? `?${params}` : '');
+  return PRICING_PATH + (params.size ? `?${params}` : '');
 }

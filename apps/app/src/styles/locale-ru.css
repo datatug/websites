@@ -8,15 +8,24 @@ html[lang='ru'] .hero-copy h1 { font-size: clamp(35px, 3.35vw, 51px); }
 @media (max-width: 880px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(44px, 8vw, 66px); } }
 @media (max-width: 600px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(26px, 8.4vw, 44px); } }
 
-/* The header folds into its menu at 1100px in English and at 1399px in Russian (the rule below), which leaves the six Russian nav labels, the switcher and the two buttons room
+/* The header folds into its menu at 1100px in English and at 1279px in Russian (the rule below), which leaves the six Russian nav labels, the switcher and the two buttons room
    above it. On a narrow phone the tagline under the name is set a little smaller to leave room for the switcher. */
 @media (max-width: 400px) { html[lang='ru'] .brand small { font-size: 10px; } }
 
-/* The extra English-only feature link needs more width in the Russian bar. Keep the menu until all six labels, the switcher and both buttons fit with room to spare. */
-@media (max-width: 1399px) {
+/* The bar of the Russian header (six labels, three of them English-only pages carrying the compact mark «EN» in the bar, the switcher and two buttons) has to fit with room to spare, in any
+   system font. Measured on the built page with the real marks (Verdana 100%, the tests' wide font 104%, a font 110% wide): with Verdana the bar fits, with 52px to spare, from 1262px;
+   at 104% the navigation has 20px to spare from 1266px; at 110% the page stops scrolling sideways from 1270px (the entries then fill the navigation, and the gaps to the logo and the
+   switcher stay 28px). The bar is shown from 1280px: ten pixels above the narrowest of those, which leaves 33px at 104% and 68px with Verdana at 1280px, so a laptop at 1280 or 1366px
+   sees the bar. (It was 1200px with two long marks and five entries; the feature link made it 1399px with long marks; the compact mark in the bar brought it to 1279px.) The menu and the footer
+   keep the long mark «(англ.)». */
+@media (max-width: 1279px) {
   html[lang='ru'] .site-header .nav, html[lang='ru'] .header-actions { display: none; }
   html[lang='ru'] .mobile-nav { display: block; }
 }
+
+/* The menu behind the button: 215px wide in English; Russian entries are longer, and three of them carry the mark «(англ.)» («Способы работы (англ.)» wrapped to two lines). 250px holds
+   the longest on one line, in Verdana and in a font 10% wider (tests/e2e/inner-pages.spec.ts); it is right-aligned under the button and a 320px screen is 70px wider. */
+html[lang='ru'] .mobile-nav nav { width: 250px; }
 
 /* The two checklists put their check mark in a ::before in the text's own line, so a line that wraps goes back under the mark. English items fit on a
    line; Russian ones are longer, and a wrapped line should hang under its text, so the mark becomes a flex item of its own. */

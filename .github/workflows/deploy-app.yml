@@ -11,6 +11,14 @@ name: Deploy datatug.app landing (Cloudflare)
 # deploy, so the first deploy is the moment the landing appears on /en/ and on the bare root. Its pages are noindex
 # (a meta tag and X-Robots-Tag) until a build sets PUBLIC_SITE_INDEXABLE.
 #
+# The pricing page (/en/pricing/) moved here from datatug.io on 2026-10-09 and takes ONE build variable, the one datatug.io's deploy passed it: PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED,
+# from the repository variable DATATUG_PRO_CHECKOUT_ENABLED (exactly '1' arms the live Pro Subscribe button, anything else builds it closed; there is no secret). It is
+# passed to the verify job and to the deploy job's build in the same words, so what is tested is what is deployed (apps/app/tests/unit/deploy.test.mjs pins the two
+# expressions and the set). The variable is a switch for real payments, so it is never left to a default: the verify job FAILS, before anything is built, unless it is exactly
+# 0 or 1 (unset included: the expression would build 'closed' and a live checkout would close without anyone deciding it), and, after the build, writes to the job summary
+# what the built pricing page holds and fails if that is not the state the variable asks for (apps/app/scripts/checkout-state.mjs). The post-deploy smoke test is told the
+# state too (--pro-checkout, from the same variable) and fails when the deployed page's Pro Subscribe is in another one, besides comparing the page's controls with the local build.
+#
 # Order of events on a push to main: verify (check, build, test) -> deploy -> post-deploy smoke (the landing's paths, a file under
 # /static/, robots.txt, the favicons, real 404s, and that the app still answers /my, /home, /login and the sign-in helper;
 # apps/app/scripts/post-deploy-smoke.mjs). The smoke test WAITS: it repeats every check up to 13 times, 10 seconds apart, because the
@@ -29,8 +37,6 @@ on:
     branches: [main]
     paths:
       - apps/app/**
-      # the plans and prices the home page's pricing summary names are datatug.io's (apps/app/src/data/pricing.mjs re-exports them)
-      - apps/io/src/data/pricing.mjs
       - packages/site-kit/**
       - package.json
       - pnpm-lock.yaml
@@ -49,6 +55,8 @@ jobs:
     name: check · build · test
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED: ${{ vars.DATATUG_PRO_CHECKOUT_ENABLED == '1' && '1' || '0' }}
     permissions:
       contents: read
     steps:
@@ -56,6 +64,11 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with: { node-version: "24" }
+      # First, before anything is installed or built: the switch for live payments must be 0 or 1.
+      - name: DATATUG_PRO_CHECKOUT_ENABLED must be exactly 0 or 1
+        run: node apps/app/scripts/checkout-state.mjs expect
+        env:
+          DATATUG_PRO_CHECKOUT_ENABLED: ${{ vars.DATATUG_PRO_CHECKOUT_ENABLED }}
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @datatug/site-kit check
@@ -67,6 +80,11 @@ jobs:
           PUBLIC_DEMO_PROJECT_LIVE: 'false'
           PUBLIC_SITE_INDEXABLE: 'false'
       - run: pnpm --filter datatug-app-landing expect-build fallback noindex
+      # What the build holds, in the job summary, and a failure if it is not the state the variable asks for.
+      - name: The built pricing page has Pro checkout in the state the variable asks for
+        run: node apps/app/scripts/checkout-state.mjs built
+        env:
+          DATATUG_PRO_CHECKOUT_ENABLED: ${{ vars.DATATUG_PRO_CHECKOUT_ENABLED }}
       - run: pnpm --filter datatug-app-landing test
 
   deploy:
@@ -77,9 +95,9 @@ jobs:
     uses: sneat-co/cicd/.github/workflows/cf-deploy.yml@81b1c28fabd5d6cbf0976ef074261e7300b1c1c8 # main, 2026-09-18
     with:
       working-directory: apps/app
-      build-command: PUBLIC_DEMO_LIVE=false PUBLIC_DEMO_PROJECT_LIVE=false PUBLIC_SITE_INDEXABLE=false pnpm build
+      build-command: PUBLIC_DEMO_LIVE=false PUBLIC_DEMO_PROJECT_LIVE=false PUBLIC_SITE_INDEXABLE=false PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED=${{ vars.DATATUG_PRO_CHECKOUT_ENABLED == '1' && '1' || '0' }} pnpm build
       node-version: "24"
       cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '01c8a86fc1064f063eb5dd9d101d7001' }}
-      smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.app --bare-root-is-landing
+      smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.app --bare-root-is-landing --pro-checkout ${{ vars.DATATUG_PRO_CHECKOUT_ENABLED == '1' && 'open' || 'closed' }}
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

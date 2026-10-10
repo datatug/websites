@@ -37,7 +37,10 @@ const TABLE = [
   ['/terms?x=1', APEX, LANDING('/en/terms/?x=1')],
   ['/privacy', APEX, LANDING('/en/privacy/')],
   ['/compare', APEX, LANDING('/en/compare/')],
-  ['/pricing', APEX, NONE],
+  ['/pricing', APEX, LANDING('/en/pricing/')],
+  ['/pricing/', APEX, LANDING('/en/pricing/')],
+  ['/pricing?x=1', APEX, LANDING('/en/pricing/?x=1')],
+  ['/pricing/?checkout=test', APEX, LANDING('/en/pricing/?checkout=test')],
   ['/pricing/return?session=abc', APEX, NONE],
   ['/subscribe?plan=pro', APEX, NONE],
   ['/home', APEX, NONE],
@@ -61,7 +64,7 @@ const TABLE = [
 const expectation = (entry, which) => (entry && 'kind' in entry ? entry : entry[which]);
 
 /** The paths of the app (and of the sign-in proxy) that no rule may touch, with and without a query string. */
-const APP_PATHS = ['/home', '/login', '/my', '/project/github.com/o/r', '/demo', '/subscribe', '/pricing', '/pricing/return', '/incidents', '/__/auth/handler', '/__/firebase/init.json', '/__/anything'];
+const APP_PATHS = ['/home', '/login', '/my', '/project/github.com/o/r', '/demo', '/subscribe', '/pricing/return', '/pricing/return/', '/incidents', '/__/auth/handler', '/__/firebase/init.json', '/__/anything'];
 const HOSTS = [APEX, WWW, 'app.incidentius.com', 'other.datatug.app', 'incidentius.com'];
 const PATHS = [...new Set([...TABLE.map(([a]) => a.split('?')[0]), ...APP_PATHS, '/en/', '/ru/', '/en/terms/', '/en/privacy/', '/en/compare/', '/en/pricing/', '/x'])];
 const QUERIES = ['', 'x=1'];
@@ -136,19 +139,18 @@ test('the table covers every address the review named', () => {
   for (const n of PAGES) assert.ok(TABLE.some(([a, h]) => h === APEX && a === `/${n}`), `/${n}`);
 });
 
-test('adding a page name (pricing) is covered by the same checks: the rules for it are right too', () => {
+test('pricing is one of the pages (zone-config.mjs): /pricing goes to /en/pricing/ with its query string kept, and /pricing/return is still the app\'s', () => {
+  assert.ok(PAGES.includes('pricing'));
   const rules = declaredRules();
-  const pricing = {
-    ...rules.find((r) => r.key === 'pages:terms'),
-    key: 'pages:pricing',
-    expression: rules.find((r) => r.key === 'pages:terms').expression.replace(/terms/g, 'pricing'),
-    action_parameters: structuredClone(rules.find((r) => r.key === 'pages:terms').action_parameters),
-  };
-  pricing.action_parameters.from_value.target_url.value = 'https://datatug.app/en/pricing/';
-  const all = [...rules, pricing];
-  const want = (a) => resolve(rulesOf(configs['root (the rewrite)'], all), at(a, APEX));
+  const rule = rules.find((r) => r.key === 'pages:pricing');
+  assert.ok(rule, 'the rule exists');
+  assert.equal(rule.action_parameters.from_value.target_url.value, 'https://datatug.app/en/pricing/');
+  const want = (a) => resolve(rulesOf(configs['root (the rewrite)'], rules), at(a, APEX));
   assert.equal(want('/pricing?x=1').location, 'https://datatug.app/en/pricing/?x=1');
-  assert.equal(want('/pricing/return?session=abc').kind, 'none', '/pricing/return stays the app\'s');
+  assert.equal(want('/pricing/?checkout=test').location, 'https://datatug.app/en/pricing/?checkout=test');
+  for (const kept of ['/pricing/return', '/pricing/return?mode=test&session_id=cs_test_a', '/pricing/return/', '/pricing/return/?mode=live', '/pricing/anything', '/pricing.html', '/pricingx']) assert.equal(want(kept).kind, 'none', `${kept} stays the app's`);
+  assert.equal(rule.action_parameters.from_value.status_code, 302, 'a temporary redirect');
+  assert.equal(rule.action_parameters.from_value.preserve_query_string, true);
 });
 
 // ---- the four breakages the review tried: each must now fail ----

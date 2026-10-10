@@ -16,18 +16,16 @@ test('invalid or Business links do not enter app checkout', async ({ page }) => 
   expect(handoffs.get(page)).toEqual([]);
 });
 
-test('explicit TEST pricing links preserve Pro period and keep Business closed', async ({ page }) => {
-  await page.goto('/pricing/?checkout=test');
-  const pro = page.locator('article[data-plan="pro"]');
-  await expect(pro.locator('a[data-subscribe][data-period="monthly"]')).toHaveAttribute('href', 'https://datatug.app/subscribe?plan=pro&period=monthly&checkout=test');
-  await expect(page.locator('article[data-plan="business"] button[data-subscribe="unavailable"][data-period="monthly"]')).toBeDisabled();
-  await pro.locator('label[data-switch="yearly"]').click();
-  await pro.locator('a[data-subscribe][data-period="yearly"]').click();
-  await expect(page).toHaveURL('https://datatug.app/subscribe?plan=pro&period=yearly&checkout=test');
-});
-
 test('legacy paid returns preserve session/mode and discard sensitive or arbitrary parameters', async ({ page }) => {
   await page.goto('/pricing/return/?mode=test&session_id=cs_test_existing&token=must-not-forward&client_secret=must-not-forward&origin=https://evil.invalid');
   await expect(page).toHaveURL('https://datatug.app/pricing/return?mode=test&session_id=cs_test_existing');
   expect(handoffs.get(page)).toEqual(['https://datatug.app/pricing/return?mode=test&session_id=cs_test_existing']);
+});
+
+test('"Back to pricing" opens the pricing page on datatug.app, and keeps the explicit TEST selector when the address carries it', async ({ page }) => {
+  await page.goto('/subscribe/?plan=business&period=yearly');
+  await expect(page.getByRole('link', { name: 'Back to pricing' })).toHaveAttribute('href', 'https://datatug.app/en/pricing/');
+  await page.goto('/subscribe/?plan=business&period=yearly&checkout=test');
+  await expect(page.getByRole('link', { name: 'Back to pricing' })).toHaveAttribute('href', 'https://datatug.app/en/pricing/?checkout=test');
+  await expect(page.getByRole('link', { name: 'Pricing', exact: true }).first()).toHaveAttribute('href', 'https://datatug.app/en/pricing/?checkout=test');
 });

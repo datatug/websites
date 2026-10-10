@@ -1,14 +1,14 @@
 // @ts-check
 /**
- * Everything the /pricing page says about money, in ONE place. The page (src/pages/pricing.astro) renders this file and
- * the arithmetic in src/lib/pricing.mjs; change a price, the launch offer, the invitations flag or a subscribe address here and nowhere else.
+ * Everything the /pricing page says about money, in ONE place. The page (apps/app/src/pages/en/pricing.astro, datatug.app/en/pricing/) renders this file and
+ * the arithmetic in ./lib.mjs (datatug.ai's and the landing's home pages read the prices from here too); change a price, the launch offer, the invitations flag or a subscribe address here and nowhere else.
  *
  * The policy behind it is DataTug's pricing policy in the private strategy repository (datatug/backstage). The public
  * initial draft wording was accepted by the founder on 2026-10-05; the four-plan strategy was supplied on 2026-10-06.
  *
  * No key, secret or account id belongs in this file. A plan is bought after signing in, through a payment form bound to the
  * buyer's account (the Subscribe page, a later task), so there is no payment link anywhere: the file holds one "subscribe
- * address" per plan and period, an address on this site or on datatug.app.
+ * address" per plan and period, an address on datatug.app (this site's own origin since the page moved there; the address `siteOrigin` below is resolved against).
  */
 
 /**
@@ -186,10 +186,10 @@ export const PRICING = {
     'Included AI is under a fair-use cost limit.',
   ],
 
-  // The address of this site, which a subscribe address on this site is resolved against.
-  siteOrigin: 'https://datatug.io',
+  // The address of this site (datatug.app since the page moved from datatug.io, 2026-10-09), which a subscribe address on this site is resolved against.
+  siteOrigin: 'https://datatug.app',
 
-  // The only hosts an absolute subscribe address may be on: this site's own and datatug.app. An address on any other host
+  // The only hosts an absolute subscribe address may be on: datatug.app and datatug.io (the page's old home, unchanged by the move). An address on any other host
   // is no address, so a mistyped or wrong one never becomes a live Subscribe button. (A path on this site, starting with
   // one "/", is always allowed.)
   subscribeHosts: ['datatug.io', 'datatug.app'],

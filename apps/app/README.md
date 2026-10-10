@@ -76,7 +76,7 @@ on the matching smoke flag in the same change.
 | `root` | rewrite `datatug.app/` to `/en/`, query string kept, address bar unchanged | `--root-is-landing` |
 | `root-fallback` | redirect `/` with a query string to `/en/`, query string kept; used instead of `root` when the probe fails, never together | `--root-fallback` |
 | `locale-slash` | redirect `/en` and `/ru` to `/en/` and `/ru/`, query string kept | `--locale-slash` |
-| `pages` | redirect `/terms`, `/privacy`, `/compare` (with or without the slash) to `/en/<page>/`, query string kept; the list is `PAGES` in `scripts/zone-config.mjs` (add `'pricing'` there, one word, when the pricing page moves). **Apply it only after the inner pages are live** (Task 5 of the plan): today `/terms`, `/privacy` and `/compare` are the app's and answer 200, and `/en/<page>/` is a 404, so the script refuses (it requests each target and wants the landing's own page, status 200); the smoke flag checks the same | `--pages-redirects` |
+| `pages` | redirect `/terms`, `/privacy`, `/compare`, `/pricing` (with or without the slash) to `/en/<page>/`, query string kept; the list is `PAGES` in `scripts/zone-config.mjs` (`'pricing'` joined it when the pricing page moved here; `/pricing/return` stays the app's, because a rule matches the exact path only). **Apply it only after the inner pages are live** (Task 5 of the plan): today `/terms`, `/privacy` and `/compare` are the app's and answer 200, and `/en/<page>/` is a 404, so the script refuses (it requests each target and wants the landing's own page, status 200); the smoke flag checks the same | `--pages-redirects` |
 | `www` | redirect `www.datatug.app` to `datatug.app`, path and query string kept, **and** a proxied `www` DNS record; created and removed together | `--www` |
 
 ```bash
@@ -144,7 +144,9 @@ and product names keep the database's spelling. The one prose line inside the co
 smaller, the footer is one column below 360px (and its gap halves below 380px) because «Конфиденциальность» is a single word of 160 to 170px that
 the two-column grid must fit, the proof strip has two columns below 380px (the figure «Apache-2.0» and the labels need more than a third of a 320px
 screen), the six capability cards have two columns below 350px, and the note on the visual query builder is set smaller and lifted. The header, in both
-languages, folds the nav and the two buttons ("Sign in", "Get started") into its menu at 1100px and below (`global.css`): above it the bar has room, below
+languages, folds the nav and the two buttons ("Sign in", "Get started") into its menu at 1100px and below in English (`global.css`) and at 1279px and below in Russian
+(`locale-ru.css`, whose six longer labels need the room; the three English-only pages carry a small raised «EN» in the bar, and «(англ.)» in the menu and the footer, where there is room
+for it; the width is measured in the comment of the rule): above it the bar has room, below
 it "Sign in" is in the menu, so there is no width at which it is missing (datatug.io hid it between 851 and 1100px; there both buttons lead to one page, here
 they do not). Below 380px `global.css` also tightens the header's spacing, and below 360px it drops the tagline under the name: the switcher beside the
 menu button leaves a 320px header no spare room.
@@ -189,14 +191,17 @@ All optional; the defaults are what production uses before the cutover.
 | `PUBLIC_DEMO_PROJECT_LIVE` | `true` or `1` (with the above): the hand-off goes to the demo project's `…/start-chat#msg=…&lang=…` page instead of `/demo`. Only a deploy workflow sets it. |
 | `PUBLIC_DATATUG_APP_URL` | where the hand-off goes (default `https://datatug.app`; `http://localhost:4200` for a local app). It does not move "Sign in" or "Get started". |
 | `PUBLIC_SITE_INDEXABLE` | `true` or `1`: drop `noindex` (meta tag and header). Default off. |
+| `PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED` | exactly `1`: Pro's Subscribe on `/en/pricing/` is a link to `https://datatug.app/subscribe?plan=pro&period=…` (live checkout). Anything else: a disabled button. The deploy workflow sets it from the repository variable `DATATUG_PRO_CHECKOUT_ENABLED` (`1` only when that is exactly `1`; the verify job FAILS first unless the variable is exactly `0` or `1`, and writes what the build holds to the job summary: `scripts/checkout-state.mjs`); `PUBLIC_DATATUG_APP_URL` replaces the origin for local development (no workflow sets it). `?checkout=test` on the page (the test rail) needs neither. |
 
 ## Deploy
 
-`.github/workflows/deploy-app.yml` deploys on every push to `main` that touches `apps/app`, `packages/site-kit`, datatug.io's pricing data
-(`apps/io/src/data/pricing.mjs`, see below), the lockfile or the workflow, or manually. It runs check, build and test first, then the
+`.github/workflows/deploy-app.yml` deploys on every push to `main` that touches `apps/app`, `packages/site-kit` (the pricing data and its checkout rules are in it), the lockfile or the workflow, or manually. It runs check, build and test first, then the
 fleet's reusable `cf-deploy` workflow (`sneat-co/cicd`, pinned by commit, the same one datatug.io uses) with `working-directory: apps/app`, then
 the post-deploy smoke test. **The first deploy is what creates the routes** on the datatug.app zone, so it needs a token that may edit
 Worker routes on that zone (`CLOUDFLARE_API_TOKEN`); if it is refused the first deploy fails at that step.
+
+The same variable is told to the smoke test as `--pro-checkout open|closed` (`deploy-app.yml` computes it from the variable): the deployed pricing page fails the deploy when Pro's Subscribe is in the other state, even if the page and the local build agree with each other.
+datatug.io's deploy (`deploy-io.yml`) has a **gate** in front of it: it deploys only once `https://datatug.app/en/pricing/` is this site's pricing page with Pro's Subscribe in the state that variable asks for, because it redirects `/pricing/` there (`apps/io/scripts/await-landing-pricing.mjs`; it waits up to 10 minutes). The reading of the page is one module for both (`packages/site-kit/src/pricing/landing-page.mjs`).
 
 `scripts/post-deploy-smoke.mjs <origin>` checks both halves of the shared domain: `/en/` is HTML with the English headline and the `noindex`
 header, `/ru/` has Cyrillic text, `/en` and `/ru` redirect to `/en/` and `/ru/`, a hashed file of the build under `/static/` is not HTML, `/robots.txt` is
@@ -246,20 +251,24 @@ on production without any change of its own.
 * From `@sneat/astro`: the language switcher and the i18n helpers (`createI18n`, with the default locale prefixed; `src/i18n/config.ts` wraps `localeHref` so that the English home page's address is `/`, its canonical address: the logo, the "English" entry of the switcher and the not-found page's home button lead there on English pages, and Russian stays `/ru/`).
 * Copied from `apps/io`: the home components and styles, the header and footer, the credit to DALgo, `global.css` (only the parts the home
   page uses), the illustrations and images the page shows (`public/static/`). datatug.io keeps its home page, untouched, until a later step.
-* **The inner pages** (`src/pages/en/`: ways to use, the knowledge graph, compare, terms, privacy), English only, at `/en/<page>/`, in this site's layout, header and footer
+* **The inner pages** (`src/pages/en/`: ways to use, the knowledge graph, pricing, compare, terms, privacy), English only, at `/en/<page>/`, in this site's layout, header and footer
   (`src/layouts/InnerLayout.astro`). There is no `/ru/<page>/`: the Russian home page links to them marked «(англ.)» (`src/components/EnOnly.astro`), and the switcher on an
   inner page offers English (the page) and «Русский (главная)» (the Russian home page). Four pages are ONE source with datatug.io: their body is a kit component
   (`packages/site-kit/src/components/pages/`, the painted pages' CSS beside it in `styles/pages/`) that both sites import and give their own addresses; compare is a copy of
   datatug.io's page (a scoped `<style>`: its hash comes from the file's path), held to it by `tests/unit/inner-pages.test.mjs`. Where a rule of the painted pages' CSS and one of
   `global.css` have the same specificity, the page's side is restated above it in `src/styles/inner.css`, because Astro links the page's stylesheet before the layout's, the reverse of
-  datatug.io; `tests/e2e/inner-pages.spec.ts` compares every link, button and status pill of the five pages with datatug.io's build. The smoke test asks for each page; the
-  zone rules' `pages` group (`PAGES` in `scripts/zone-config.mjs`: terms, privacy, compare) now has its targets.
-* **Not copied:** the plans and prices. `src/data/pricing.mjs` re-exports datatug.io's module (`apps/io/src/data/pricing.mjs`), the way
-  datatug.ai's home page imports it, so there is one source; a unit test pins that it is the same object.
+  datatug.io; `tests/e2e/inner-pages.spec.ts` compares every link, button and status pill of the five pages datatug.io still has with datatug.io's build. The smoke test asks for each page; the
+  zone rules' `pages` group (`PAGES` in `scripts/zone-config.mjs`: terms, privacy, compare, pricing) now has its targets.
+* **The pricing page** (`/en/pricing/`, `src/pages/en/pricing.astro`, body in `src/components/pricing/PricingView.astro`, its rules in `src/styles/pricing.css`) moved here from datatug.io on
+  2026-10-09, with its words, its states and its Subscribe behaviour unchanged. **Not copied anywhere:** the plans and prices (`packages/site-kit/src/pricing/data.mjs`, which datatug.ai's and this
+  site's home pages read too), the arithmetic (`lib.mjs`) and the checkout's address rules (`checkout-config.mjs`, `checkout-handoff.mjs`), all in the kit. datatug.io keeps the two hand-off pages
+  `/subscribe` and `/pricing/return` (a forward to datatug.app with a closed list of parameters) and redirects `/pricing` to this page with a 302, query string kept. The states the real data does
+  not have yet are the preview-only route `/directions/pricing/<state>/` (`PREVIEW_ROUTES=1`), tested by the `pricing-states` jobs. Tests: `tests/unit/pricing*.test.mjs`, `tests/e2e/pricing*.spec.ts`;
+  `tests/unit/pricing-subscribe.test.mjs` pins the Subscribe addresses to the ones datatug.io's page opened.
 * Known: `favicon.svg` and `favicon.ico` are the ones datatug.io ships today (Astro's default mark). They are the files the routes serve; replace
   them with a DataTug mark when one exists.
 
 ## Not here yet
 
-The pricing page and the Russian versions of the inner pages, the sitemap, the zone rules in the zone (the script exists; applying it is a later, live step), the
+The Russian versions of the inner pages, the sitemap, the zone rules in the zone (the script exists; applying it is a later, live step), the
 indexable build and any change on datatug.io or in the app: the later steps of `spec/ideas/datatug-domain-roles.md`.

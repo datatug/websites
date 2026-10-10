@@ -456,14 +456,17 @@ test('optional words and addresses: a host can word the Ask note and the pricing
   assert.match(strip, /href=\{hrefs\?\.\[part\.id\] \?\? platformHref\(site, part\.id, \{ appUrl, localeHref \}\)\}/);
 });
 
-test('pricing summary: the app and pricing links default to the app\'s start page and datatug.io\'s pages, and a site can point them elsewhere', () => {
+test('pricing summary: the app and pricing links default to the app\'s start page and the pricing page on datatug.app, the install link to datatug.io\'s, and a site can point them elsewhere', () => {
   const src = read('src', 'components', 'PricingSummary.astro');
   assert.match(src, /appHref = APP_HOME_URL/);
   assert.doesNotMatch(src, /https:\/\/datatug\.app/, 'the app\'s address is the kit\'s constant, not typed here');
-  assert.match(src, /pricingHref = 'https:\/\/datatug\.io\/pricing\/'/);
+  assert.match(src, /pricingHref = PRICING_URL/);
+  assert.doesNotMatch(src, /datatug\.io\/pricing/, 'the pricing page\'s address is the kit\'s constant PRICING_URL, not typed here');
   assert.match(src, /installHref = 'https:\/\/datatug\.io\/install\/'/);
   assert.match(src, /actionsLabel = 'Pricing actions'/);
   assert.match(src, /<nav aria-label=\{actionsLabel\}>/);
   assert.match(src, /<a href=\{appHref\}>/);
-  assert.match(src, /class="dt-price-summary__cta" href=\{pricingHref\}>/);
+  assert.match(src, /class="dt-price-summary__cta" href=\{pricingHref\} hreflang=\{pricingHreflang\}>/);
+  assert.match(src, /Astro\.slots\.render\('pricing-mark'\)/, 'a host marks the link (the landing\'s Russian page: the pricing page is English only)');
+  assert.match(src, /\{mark \? <span class="dt-price-summary__cta-label">\{copy\.action\}<Fragment set:html=\{mark\} \/><\/span> : copy\.action\}/, 'and without a mark the link\'s content is the words alone, as before');
 });

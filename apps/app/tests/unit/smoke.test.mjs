@@ -3,7 +3,7 @@ import http from 'node:http';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { smoke, smokeOnce, staticFileOfBuild, APP_ROOT, INNER_PAGES, landingPageError, parseArgs } from '../../scripts/post-deploy-smoke.mjs';
+import { smoke, smokeOnce, staticFileOfBuild, APP_ROOT, INNER_PAGES, landingPageError, parseArgs, pricingCheckoutState, pricingControlsOfBuild } from '../../scripts/post-deploy-smoke.mjs';
 import { PAGES } from '../../scripts/zone-config.mjs';
 import { PAGES as RULE_PAGES } from '../../scripts/zone-rules.mjs';
 
@@ -14,7 +14,13 @@ const appPage = `<!doctype html><html lang="en"><head><title>DataTug.app</title>
 const NOINDEX = { 'x-robots-tag': 'noindex' };
 /** An inner page as the landing builds it: its title, its own canonical address and one h1. */
 const innerPage = (slug, title = INNER_PAGES[slug]) => `<!doctype html><html lang="en"><head><title>${title}</title><link rel="canonical" href="https://datatug.app/en/${slug}/"></head><body><header class="site-header"></header><main><h1>${title}</h1></main></body></html>`;
-const innerRoutes = Object.fromEntries(Object.keys(INNER_PAGES).map((slug) => [`/en/${slug}/`, [200, 'text/html', innerPage(slug), NOINDEX]]));
+/** The pricing page's checkout controls, unarmed (as a build without the arm makes them): a disabled button for each period of each paid plan. */
+const controlsHtml = (armed = false) => ['pro', 'business'].flatMap((plan) => ['monthly', 'yearly'].map((period) => (plan === 'pro' && armed
+  ? `<a class="btn btn-primary" href="https://datatug.app/subscribe?plan=pro&amp;period=${period}" data-subscribe="available" data-plan="pro" data-period="${period}">Subscribe ${period}</a>`
+  : `<button type="button" class="btn btn-soon" data-subscribe="unavailable" data-plan="${plan}" data-period="${period}" disabled>Unavailable</button>`))).join('');
+const pricingPage = (armed = false) => innerPage('pricing').replace('</main>', `${controlsHtml(armed)}</main>`);
+const PRICING_CONTROLS = pricingCheckoutState(pricingPage());
+const innerRoutes = Object.fromEntries(Object.keys(INNER_PAGES).map((slug) => [`/en/${slug}/`, [200, 'text/html', slug === 'pricing' ? pricingPage() : innerPage(slug), NOINDEX]]));
 
 /** A stand-in for datatug.app with the landing in front of the app; `overrides` break individual paths. */
 function site(overrides = {}, { root = 'app' } = {}) {
@@ -48,7 +54,7 @@ function site(overrides = {}, { root = 'app' } = {}) {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ base: `http://127.0.0.1:${server.address().port}`, close: () => server.close() })));
 }
 /** One pass, quiet: the retry has its own tests below. */
-const options = { staticFile: '/static/_astro/app.css', attempts: 1, log: () => {} };
+const options = { staticFile: '/static/_astro/app.css', pricingControls: PRICING_CONTROLS, attempts: 1, log: () => {} };
 
 async function run(overrides, o = {}, siteOptions) {
   const s = await site(overrides, siteOptions);
@@ -117,15 +123,15 @@ test('--root-is-landing: / and /?utm_source=smoke must be the English home page,
 });
 
 test('--indexable expects the opposite: no noindex header anywhere', async () => {
-  assert.equal((await run({}, { indexable: true })).length, 7, '/en/, /ru/ and the five inner pages still say noindex');
-  const clean = { '/en/': [200, 'text/html', english, {}], '/ru/': [200, 'text/html', russian, {}], '/en/no-such-page/': [404, 'text/html', russian, {}], ...Object.fromEntries(Object.keys(INNER_PAGES).map((slug) => [`/en/${slug}/`, [200, 'text/html', innerPage(slug), {}]])) };
+  assert.equal((await run({}, { indexable: true })).length, 8, '/en/, /ru/ and the six inner pages still say noindex');
+  const clean = { '/en/': [200, 'text/html', english, {}], '/ru/': [200, 'text/html', russian, {}], '/en/no-such-page/': [404, 'text/html', russian, {}], ...Object.fromEntries(Object.keys(INNER_PAGES).map((slug) => [`/en/${slug}/`, [200, 'text/html', (slug === 'pricing' ? pricingPage() : innerPage(slug)), {}]])) };
   // (the 404 pages stay noindex on an indexable build too, but the smoke test does not look at them)
   assert.deepEqual(await run(clean, { indexable: true }), []);
 });
 
 test('smoke reports an unreachable site as failures, not as a crash', async () => {
   const failures = await smoke('http://127.0.0.1:1', options);
-  assert.equal(failures.length, 21);
+  assert.equal(failures.length, 23);
 });
 
 test('smoke names a file of the build under /static/, and fails if it has none to ask for', async () => {
@@ -133,7 +139,7 @@ test('smoke names a file of the build under /static/, and fails if it has none t
   assert.equal(staticFileOfBuild('/nonexistent/dist/'), undefined);
   const s = await site();
   try {
-    const failures = await smoke(s.base, { staticFile: null, attempts: 1, log: () => {} });
+    const failures = await smoke(s.base, { staticFile: null, pricingControls: PRICING_CONTROLS, attempts: 1, log: () => {} });
     assert.deepEqual(failures, ['no file of this build under /static/ to ask for (is dist/ built?)']);
   } finally {
     s.close();
@@ -150,7 +156,7 @@ test('a failure of an app-side check says that the app is another repository\'s'
 test('a fetch that hangs is a failure after the timeout, not a stuck job', async () => {
   const hang = (url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(new Error('timed out'))));
   const failures = await smokeOnce('http://127.0.0.1:1', { ...options, timeoutMs: 20 }, hang);
-  assert.equal(failures.length, 21);
+  assert.equal(failures.length, 23);
   assert.ok(failures.every((f) => /timed out/.test(f)));
 });
 
@@ -167,7 +173,7 @@ function routesArriveAfter(n) {
     return fetch(url, init);
   };
 }
-const retryOptions = (extra = {}) => ({ staticFile: '/static/_astro/app.css', delayMs: 10_000, ...extra });
+const retryOptions = (extra = {}) => ({ staticFile: '/static/_astro/app.css', pricingControls: PRICING_CONTROLS, delayMs: 10_000, ...extra });
 
 test('retry: routes that reach the edge on the third pass pass the run on attempt 3, and it says so', async () => {
   const s = await site();
@@ -216,13 +222,13 @@ test('retry: it fails only when the LAST attempt fails, with that attempt\'s fai
 
 test('retry: the defaults are about two minutes (13 attempts, 10 seconds apart), and --attempts 1 is a single pass', async () => {
   const sleeps = [];
-  const failures = await smoke('http://127.0.0.1:1', { staticFile: '/static/_astro/app.css', log: () => {}, sleep: async (ms) => sleeps.push(ms), timeoutMs: 50 });
-  assert.equal(failures.length, 21);
+  const failures = await smoke('http://127.0.0.1:1', { staticFile: '/static/_astro/app.css', pricingControls: PRICING_CONTROLS, log: () => {}, sleep: async (ms) => sleeps.push(ms), timeoutMs: 50 });
+  assert.equal(failures.length, 23);
   assert.equal(sleeps.length, 12);
   assert.ok(sleeps.every((ms) => ms === 10_000));
   assert.equal(sleeps.length * 10, 120, 'two minutes of waiting');
   sleeps.length = 0;
-  await smoke('http://127.0.0.1:1', { staticFile: '/static/_astro/app.css', log: () => {}, sleep: async (ms) => sleeps.push(ms), attempts: 1, timeoutMs: 50 });
+  await smoke('http://127.0.0.1:1', { staticFile: '/static/_astro/app.css', pricingControls: PRICING_CONTROLS, log: () => {}, sleep: async (ms) => sleeps.push(ms), attempts: 1, timeoutMs: 50 });
   assert.deepEqual(sleeps, []);
 });
 
@@ -258,7 +264,7 @@ function withRules() {
     '/home?utm_source=smoke': redirect('@BASE@/home?utm_source=smoke'),
   };
   for (const name of PAGES) {
-    routes[`/en/${name}/`] = [200, 'text/html', innerPage(name), NOINDEX]; // the landing's page the rule sends to: one of the inner pages (every name in PAGES is one, tested below)
+    routes[`/en/${name}/`] = [200, 'text/html', name === 'pricing' ? pricingPage() : innerPage(name), NOINDEX]; // the landing's page the rule sends to: one of the inner pages (every name in PAGES is one, tested below)
     for (const from of [`/${name}`, `/${name}/`]) routes[from] = redirect(`@BASE@/en/${name}/`);
     for (const from of [`/${name}?x=1`, `/${name}/?x=1`]) routes[from] = redirect(`@BASE@/en/${name}/?x=1`);
   }
@@ -333,8 +339,8 @@ test('--pages-redirects: every page, with and without the slash and with a query
     // the redirect is right but its target is not a page of the landing: a 404, or the app's page (it answers 200 on every path)
     for (const [what, answer] of [['a 404', [404, 'text/html', english, NOINDEX]], ['the app\'s page with 200', [200, 'text/html', appPage, {}]], ['a 200 that is not HTML', [200, 'text/plain', 'x', {}]]]) {
       const bad = await runWith({ pagesRedirects: true }, { [`/en/${name}/`]: answer });
-      // two checks see it: the inner page's own (title, canonical, one h1) and the pages rule's target check
-      assert.equal(bad.length, 2, `${name} target is ${what}: ${bad.join(' | ')}`);
+      // two checks see it: the inner page's own (title, canonical, one h1) and the pages rule's target check; the pricing page has a third, its checkout controls
+      assert.equal(bad.length, name === 'pricing' ? 3 : 2, `${name} target is ${what}: ${bad.join(' | ')}`);
       assert.ok(bad.every((b) => b.startsWith(`/en/${name}/:`)));
     }
   }
@@ -346,8 +352,8 @@ test('every page the zone rules redirect to (zone-config.mjs PAGES) is an inner 
     assert.ok(name in INNER_PAGES, `${name}: the pages rule sends /${name} to /en/${name}/, which this site does not build`);
     assert.ok(existsSync(fileURLToPath(new URL(`../../src/pages/en/${name}.astro`, import.meta.url))), name);
   }
-  // pricing is not built here yet: it joins PAGES (and INNER_PAGES) when its page moves
-  assert.ok(!('pricing' in INNER_PAGES));
+  // pricing joined PAGES (and INNER_PAGES) when its page moved here
+  assert.ok(PAGES.includes('pricing') && 'pricing' in INNER_PAGES);
 });
 
 test('--www: www.<domain>/home?utm_source=smoke redirects to the bare domain with path and query string; no answer, or the wrong place, fails', async () => {
@@ -389,7 +395,7 @@ test('a request is cut at --timeout even when the server sends the headers and t
   try {
     const t = Date.now();
     const failures = await smokeOnce(`http://127.0.0.1:${server.address().port}`, { ...options, timeoutMs: 80 });
-    assert.equal(failures.length, 21, 'every check failed, none hung');
+    assert.equal(failures.length, 23, 'every check failed, none hung');
     assert.ok(Date.now() - t < 8_000, `took ${Date.now() - t} ms`);
   } finally {
     server.closeAllConnections();
@@ -400,11 +406,11 @@ test('a request is cut at --timeout even when the server sends the headers and t
 test('the overall deadline: a domain that hangs ends the run at the deadline, naming every check that has not passed', async () => {
   const t = Date.now();
   const lines = [];
-  const failures = await smoke('http://127.0.0.1:1', { staticFile: '/static/_astro/app.css', attempts: 13, delayMs: 10_000, timeoutMs: 60_000, deadlineMs: 150, log: (l) => lines.push(l) }, hang);
+  const failures = await smoke('http://127.0.0.1:1', { staticFile: '/static/_astro/app.css', pricingControls: PRICING_CONTROLS, attempts: 13, delayMs: 10_000, timeoutMs: 60_000, deadlineMs: 150, log: (l) => lines.push(l) }, hang);
   assert.ok(Date.now() - t < 5_000, `took ${Date.now() - t} ms, the per-request timeout was a minute`);
   assert.match(failures[0], /overall deadline of 0\.15s was reached during attempt 1 of 13/);
   const named = failures.slice(1);
-  assert.equal(named.length, 21, 'all twenty-one checks are named');
+  assert.equal(named.length, 23, 'all twenty-three checks are named');
   for (const p of ['/en/', '/ru/', '/my', '/home', '/login', '/__/firebase/init.json', '/robots.txt']) assert.ok(named.some((f) => f.startsWith(`${p}:`)), p);
   assert.ok(named.some((f) => /stopped by the overall deadline/.test(f)), 'the one in flight');
   assert.ok(named.some((f) => /not checked before the overall deadline/.test(f)), 'the ones never reached');
@@ -418,7 +424,7 @@ test('the overall deadline: checks that passed are not listed, those that did no
     const slowAfter = (u, i) => (++n > 4 ? hang(u, i) : fetch(u, i));
     const failures = await smoke(s.base, { ...options, deadlineMs: 300, timeoutMs: 60_000 }, slowAfter);
     assert.match(failures[0], /deadline/);
-    assert.equal(failures.length, 1 + (21 - 4), 'the four that passed are not named');
+    assert.equal(failures.length, 1 + (23 - 4), 'the four that passed are not named');
     // the four that passed are the first four checks: /en/, /ru/ and the first two inner pages
     assert.ok(!failures.some((f) => ['/en/:', '/ru/:', '/en/ways-to-use/:', '/en/knowledge-graph/:'].some((p) => f.startsWith(p))));
   } finally {
@@ -428,7 +434,7 @@ test('the overall deadline: checks that passed are not listed, those that did no
 
 test('the overall deadline also cuts the wait between attempts', async () => {
   const t = Date.now();
-  const failures = await smoke('http://127.0.0.1:1', { staticFile: '/static/_astro/app.css', attempts: 13, delayMs: 60_000, timeoutMs: 200, deadlineMs: 400, log: () => {} }); // (the real wait: it must end with the deadline)
+  const failures = await smoke('http://127.0.0.1:1', { staticFile: '/static/_astro/app.css', pricingControls: PRICING_CONTROLS, attempts: 13, delayMs: 60_000, timeoutMs: 200, deadlineMs: 400, log: () => {} }); // (the real wait: it must end with the deadline)
   assert.ok(Date.now() - t < 10_000, `took ${Date.now() - t} ms`);
   assert.match(failures[0], /overall deadline/);
   assert.ok(failures.length > 1);
@@ -479,5 +485,72 @@ test('nothing is left running: after smoke() resolves no timer of it is active (
     assert.ok(count() <= before, `${count() - before} timer(s) left after a deadline`);
   } finally {
     s.close();
+  }
+});
+
+// ---- the pricing page's checkout controls: the deployed page is what this build made ----
+
+test('pricing: the deployed page\'s checkout controls must be those of the local build, armed or not; a different control, address or state fails', async () => {
+  // a build armed for Pro: its controls are compared with a deployed page that has them
+  const armed = pricingCheckoutState(pricingPage(true));
+  assert.equal(armed.filter((c) => c.availability === 'available').length, 2);
+  assert.deepEqual(armed.filter((c) => c.availability === 'available').map((c) => c.href).sort(), ['https://datatug.app/subscribe?plan=pro&period=monthly', 'https://datatug.app/subscribe?plan=pro&period=yearly']);
+  assert.deepEqual(await run({ '/en/pricing/': [200, 'text/html', pricingPage(true), NOINDEX] }, { pricingControls: armed }), []);
+  const cases = {
+    'built armed, deployed unarmed (the variable did not reach the edge)': [{ pricingControls: armed }, {}],
+    'built unarmed, deployed armed': [{}, { '/en/pricing/': [200, 'text/html', pricingPage(true), NOINDEX] }],
+    'a Subscribe address on another host': [{ pricingControls: armed }, { '/en/pricing/': [200, 'text/html', pricingPage(true).replaceAll('https://datatug.app/subscribe', 'https://example.com/subscribe'), NOINDEX] }],
+    'a Subscribe address without the period': [{ pricingControls: armed }, { '/en/pricing/': [200, 'text/html', pricingPage(true).replace('&amp;period=monthly', ''), NOINDEX] }],
+    'Business became a link': [{}, { '/en/pricing/': [200, 'text/html', pricingPage().replace('<button type="button" class="btn btn-soon" data-subscribe="unavailable" data-plan="business" data-period="monthly" disabled>Unavailable</button>', '<a href="https://datatug.app/subscribe?plan=business" data-subscribe="available" data-plan="business" data-period="monthly">Buy</a>'), NOINDEX] }],
+    'a button lost its disabled attribute': [{}, { '/en/pricing/': [200, 'text/html', pricingPage().replace(' disabled>Unavailable', '>Unavailable'), NOINDEX] }],
+    'the page is the app\'s': [{}, { '/en/pricing/': [200, 'text/html', appPage, {}] }],
+  };
+  for (const [name, [o, extra]] of Object.entries(cases)) {
+    const failures = await run(extra, o);
+    assert.ok(failures.length >= 1 && failures.every((f) => f.startsWith('/en/pricing/:')), `${name}: ${failures.join(' | ')}`);
+  }
+});
+
+test('pricing: a local build that has no valid pricing controls (no dist/, or not one Pro and one Business control per period) is a failure, not a pass', async () => {
+  assert.equal(pricingControlsOfBuild('/no/such/dist/'), undefined, 'no build: nothing to compare with');
+  for (const pricingControls of [null, [], PRICING_CONTROLS.slice(1)]) {
+    const failures = await run({}, { pricingControls });
+    assert.equal(failures.length, 1, JSON.stringify(pricingControls));
+    assert.match(failures[0], /^\/en\/pricing\/: no valid local build/);
+  }
+  assert.deepEqual(pricingCheckoutState('<a href="/x">x</a><!-- <button data-subscribe="available" data-plan="pro"> --><script>"<a data-subscribe=x data-plan=pro>"</script>'), []);
+  // the build in this working tree, when there is one, is well formed
+  const built = pricingControlsOfBuild();
+  if (built) assert.equal(built.length, 4);
+});
+
+// ---- the state the deploy meant: --pro-checkout open|closed, from the same repository variable the build is made from ----
+
+test('--pro-checkout: the deployed page\'s Pro Subscribe must be in the state the deploy expects, even when the page and the local build agree with each other', async () => {
+  const armed = pricingCheckoutState(pricingPage(true));
+  const edge = { '/en/pricing/': [200, 'text/html', pricingPage(true), NOINDEX] };
+  assert.deepEqual(await run(edge, { pricingControls: armed, proCheckout: 'open' }), []);
+  assert.deepEqual(await run({}, { pricingControls: PRICING_CONTROLS, proCheckout: 'closed' }), []);
+  // build and edge agree (both open), the variable says closed; both closed, the variable says open: a checkout that is live must not close unnoticed, nor open unasked
+  const open = await run(edge, { pricingControls: armed, proCheckout: 'closed' });
+  assert.equal(open.length, 1);
+  assert.match(open[0], /^\/en\/pricing\/: .*Pro monthly is open .* expected closed/);
+  const closed = await run({}, { pricingControls: PRICING_CONTROLS, proCheckout: 'open' });
+  assert.equal(closed.length, 1);
+  assert.match(closed[0], /^\/en\/pricing\/: .*Pro monthly is unavailable, expected a link to https:\/\/datatug\.app\/subscribe\?plan=pro&period=monthly/);
+  // the address must be the exact one
+  const elsewhere = { '/en/pricing/': [200, 'text/html', pricingPage(true).replaceAll('https://datatug.app/subscribe', 'https://example.com/subscribe'), NOINDEX] };
+  assert.equal((await run(elsewhere, { pricingControls: armed, proCheckout: 'open' })).length, 1);
+  // without the flag, only the build's controls are compared (as before)
+  assert.deepEqual(await run(edge, { pricingControls: armed }), []);
+});
+
+test('--pro-checkout is open or closed and nothing else; it appears in the options only when given', () => {
+  assert.deepEqual(parseArgs(['https://datatug.app', '--pro-checkout', 'open']).options.proCheckout, 'open');
+  assert.deepEqual(parseArgs(['--pro-checkout', 'closed', 'https://x']).options.proCheckout, 'closed');
+  assert.equal(parseArgs(['https://x']).options.proCheckout, undefined);
+  assert.equal('proCheckout' in parseArgs(['https://x']).options, false);
+  for (const bad of [['--pro-checkout'], ['--pro-checkout', ''], ['--pro-checkout', '1'], ['--pro-checkout', 'true'], ['--pro-checkout', 'OPEN'], ['--pro-checkout', '--www']]) {
+    assert.match(parseArgs(['https://x', ...bad]).error, /--pro-checkout needs open or closed/, bad.join(' '));
   }
 });

@@ -7,9 +7,9 @@
  * `invitations-after` and `invitations-reopened`, the first-fill invitation milestone retained with the offer closed or reopened.
  * A production build has no such page, and none of this is published.
  */
-import { PRICING } from './pricing.mjs';
+import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
 
-/** @typedef {import('./pricing.mjs').Pricing} Pricing */
+/** @typedef {import('@datatug/site-kit/pricing/data.mjs').Pricing} Pricing */
 
 /** A subscribe address: a path on this site (the Subscribe page of a later task) that names the plan and the period. @param {string} id @param {'monthly' | 'yearly'} period */
 const address = (id, period) => `https://datatug.app/subscribe?plan=${id}&period=${period}`;
