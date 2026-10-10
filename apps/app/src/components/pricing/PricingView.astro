@@ -160,7 +160,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
           <dl class="plan-facts">
             {plan.id === 'pro' || plan.id === 'business' ? <>
               <div class="plan-projects"><dt>Projects</dt><dd>{plan.projects}</dd></div>
-              <div class="plan-users"><dt>Users</dt><dd>{plan.users}{plan.id === 'business' && <>
+              <div class="plan-users"><dt>Users</dt><dd>{plan.id === 'business' && <p>Unlimited active users in your first paid month, included in your subscription.</p>}{plan.users}{plan.id === 'business' && <>
                 <span class="active-user-line"><strong>+{formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)}/month</strong> per additional <span class="pricing-info" data-pricing-info><button type="button" class="pricing-info-trigger" aria-describedby="active-user-help" aria-controls="active-user-help" aria-expanded="false">active user</button><span class="pricing-tooltip" role="tooltip" id="active-user-help">An active user edits or executes a data query, including local execution in a shared cloud project. Loading table or dashboard data counts when it executes a query. Viewing metadata such as table/query lists, schemas and dashboard definitions is free. Each user counts once per Business billing month.</span></span>.</span>
                 <p>Save {prepaidSavingsPercent}% on extra active-user capacity: <strong>{formatMoney(prepaidMonthlyEquivalent * 100, pricing.currency)} per user/month</strong>, paid annually in advance. Unused monthly capacity does not roll over.</p>
               </>}</dd></div>
@@ -386,7 +386,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
         <span class="count-segment count-included" style={`flex:${includedExample}`}>{includedExample} active</span>
         <span class="count-segment count-inactive" style={`flex:${inactiveExample}`}>{inactiveExample} inactive</span>
       </div>
-      <figcaption>{usersExample} users have access. If {includedExample} are active this month, all are included and the extra charge is {formatMoney(0, pricing.currency)}. If all {usersExample} are active, {allActiveExample.overageUsers} extra × {formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)} = {formatMoney(allActiveExample.monthlyOverageCents, pricing.currency)} monthly overage on top of the Business base.</figcaption>
+      <figcaption>{usersExample} users have access. In the first paid month, even if all {usersExample} are active, the extra charge is {formatMoney(0, pricing.currency)}. After that, if {includedExample} are active, all are included; if all {usersExample} are active, {allActiveExample.overageUsers} extra × {formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)} = {formatMoney(allActiveExample.monthlyOverageCents, pricing.currency)} monthly overage on top of the Business base.</figcaption>
     </figure>
     <figure class="usage-example" data-example="prepaid-capacity">
       <h3>Prepaid capacity adds coverage</h3>
@@ -395,7 +395,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
         <span class="count-segment count-prepaid" style={`flex:${prepaidExample}`}>{prepaidExample} prepaid</span>
         <span class="count-segment count-extra" style={`flex:${extraExample}`}>{extraExample} extra</span>
       </div>
-      <figcaption>{includedExample} included + {prepaidExample} prepaid = {capacityExample.coveredUsers} covered each month. At {includedExample + prepaidExample + extraExample} active users, {capacityExample.overageUsers} extra × {formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)} = {formatMoney(capacityExample.monthlyOverageCents, pricing.currency)} monthly overage on top of the Business base. These {prepaidExample} prepaid units are paid annually in advance; unused monthly capacity does not roll over.</figcaption>
+      <figcaption>After your first paid month, {includedExample} included + {prepaidExample} prepaid = {capacityExample.coveredUsers} covered each month. At {includedExample + prepaidExample + extraExample} active users, {capacityExample.overageUsers} extra × {formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)} = {formatMoney(capacityExample.monthlyOverageCents, pricing.currency)} monthly overage on top of the Business base. These {prepaidExample} prepaid units are paid annually in advance; unused monthly capacity does not roll over.</figcaption>
     </figure>
   </div>
 </Section>

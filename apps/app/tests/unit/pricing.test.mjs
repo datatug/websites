@@ -280,7 +280,7 @@ test('every plan allows owner-only private and public projects; Pro adds five in
   assert.equal(pro.projects, 'Unlimited private and public projects · 5 shared projects.');
   assert.match(pro.users, /Up to 5 authenticated users per shared project, including the owner; editing follows project permissions\./);
   assert.equal(business.projects, 'Unlimited projects.');
-  assert.match(business.users, /7 monthly active users included · Invite without a seat cap/);
+  assert.match(business.users, /After your first paid month: 7 monthly active users included · Invite without a seat cap/);
   assert.match(pro.ai, /Planned: 500 AI questions a month for you/);
   assert.match(free.ai, /Planned: 75 AI questions in the calendar month you start, then 35 a month/);
   assert.deepEqual(PRICING.limits, { proProtectedProjects: 5, proProtectedUsers: 5 });
@@ -431,6 +431,10 @@ test('/pricing: Projects and Users rows distinguish Pro shared access from Busin
     assert.match(card(page(), id), /<div class="plan-users"><dt>Users<\/dt>/);
   }
   assert.match(card(page(), 'business'), /<dd>Unlimited projects\.<\/dd>/);
+  assert.match(text(card(page(), 'business')), /Unlimited active users in your first paid month, included in your subscription\./);
+  assert.match(text(card(page(), 'business')), /After your first paid month: 7 monthly active users included · Invite without a seat cap/);
+  assert.match(text(card(page(), 'business')), /\+€20\/month per additional active user/);
+  assert.doesNotMatch(text(card(page(), 'pro')), /First paid month: unlimited active users|After your first paid month/);
   assert.match(text(card(page(), 'business')), /Save 20% on extra active-user capacity: €16 per user\/month , paid annually in advance/);
   assert.match(text(card(page(), 'business')), /Add-ons SSO: \+€99\/month\. Works for all Sneat products\./);
   assert.match(card(page(), 'business'), /<p>SSO: <strong>\+€99\/month\.<\/strong><\/p>\s*<p>Works for all Sneat products\.<\/p>/);
@@ -449,9 +453,9 @@ test('/pricing: Projects and Users rows distinguish Pro shared access from Busin
   const included = PRICING.businessUsage.includedMau;
   const allActive = businessUsageCents(included + 3);
   const prepaid = businessUsageCents(included + 10 + 4, 10);
-  assert.match(t, new RegExp(`${included + 3} users have access\\. If ${included} are active this month, all are included and the extra charge is €0`));
-  assert.match(t, new RegExp(`If all ${included + 3} are active, ${allActive.overageUsers} extra × €20 = ${formatMoney(allActive.monthlyOverageCents)} monthly overage`));
-  assert.match(t, new RegExp(`${included} included \\+ 10 prepaid = ${prepaid.coveredUsers} covered each month\\. At ${included + 14} active users, ${prepaid.overageUsers} extra × €20 = ${formatMoney(prepaid.monthlyOverageCents)} monthly overage`));
+  assert.match(t, new RegExp(`${included + 3} users have access\\. In the first paid month, even if all ${included + 3} are active, the extra charge is €0\\. After that, if ${included} are active, all are included`));
+  assert.match(t, new RegExp(`After that, if ${included} are active, all are included; if all ${included + 3} are active, ${allActive.overageUsers} extra × €20 = ${formatMoney(allActive.monthlyOverageCents)} monthly overage`));
+  assert.match(t, new RegExp(`After your first paid month, ${included} included \\+ 10 prepaid = ${prepaid.coveredUsers} covered each month\\. At ${included + 14} active users, ${prepaid.overageUsers} extra × €20 = ${formatMoney(prepaid.monthlyOverageCents)} monthly overage`));
   assert.match(page(), /<figure class="usage-example" data-example="monthly-activity">/);
   assert.match(page(), /<figure class="usage-example" data-example="prepaid-capacity">/);
   assert.doesNotMatch(t, /\bcontributors?\b/i);
