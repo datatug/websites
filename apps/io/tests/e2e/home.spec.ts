@@ -386,6 +386,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
 test('production surface: no review pages, a real 404, the sitemap and the installer intact', async ({ request }) => {
   expect((await request.get('/directions/current/')).status()).toBe(404);
+  expect((await request.get('/directions/platform/')).status()).toBe(404);
   expect((await request.get('/kit/ask-io/')).status()).toBe(404);
   const home = await (await request.get('/')).text();
   expect(home).not.toMatch(/name="robots"/);

@@ -1,11 +1,16 @@
 ---
 // Review-only reference pages. Nothing is built here unless PREVIEW_ROUTES=1,
 // so production has no /directions/ routes; preview builds get
-// /directions/current/, the home page as it was before the waterline hero.
+// /directions/current/ (frozen previous home) and /directions/platform/ (the platform home preview).
 import HomeBefore from '../../components/home/HomeBefore.astro';
+import PlatformHome from '../../components/home/PlatformHome.astro';
 
 export function getStaticPaths() {
-  return process.env.PREVIEW_ROUTES === '1' ? [{ params: { slug: 'current' } }] : [];
+  return process.env.PREVIEW_ROUTES === '1'
+    ? [{ params: { slug: 'current' } }, { params: { slug: 'platform' } }]
+    : [];
 }
+
+const { slug } = Astro.params;
 ---
-<HomeBefore />
+{slug === 'platform' ? <PlatformHome /> : <HomeBefore />}

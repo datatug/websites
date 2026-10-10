@@ -1,13 +1,14 @@
 ---
 // Review-only control, rendered when the site is built with PREVIEW_ROUTES=1:
-// Before (the frozen previous home) / After (the real home). Not part of
-// production builds.
-interface Props { current: 'before' | 'after' }
+// Before (the frozen previous home) / Current (today's home) / Platform (platform preview).
+// Not part of production builds.
+interface Props { current: 'before' | 'after' | 'platform' }
 const { current } = Astro.props;
 ---
 <nav class="preview-switcher" aria-label="Review options">
   <div>
     <a href="/directions/current/" aria-current={current === 'before' ? 'page' : undefined}>Before</a>
-    <a href="/" aria-current={current === 'after' ? 'page' : undefined}>After</a>
+    <a href="/" aria-current={current === 'after' ? 'page' : undefined}>Current home</a>
+    <a href="/directions/platform/" aria-current={current === 'platform' ? 'page' : undefined}>Platform preview</a>
   </div>
 </nav>

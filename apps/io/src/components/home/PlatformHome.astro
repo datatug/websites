@@ -1,0 +1,287 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import PreviewSwitcher from './PreviewSwitcher.astro';
+import { APP_HOME_HREF } from '../../lib/demo';
+import '../../styles/platform-home.css';
+import '../../styles/home-extras.css';
+
+const preview = process.env.PREVIEW_ROUTES === '1';
+
+const installCommand = 'curl -fsSL https://datatug.io/install/get-cli | sh';
+const powershellCommand = 'irm https://datatug.io/install/get-cli.ps1 | iex';
+
+const interfaces = [
+  {
+    id: 'cli',
+    title: 'Terminal UI & CLI',
+    icon: '⌨️',
+    badge: 'Available',
+    badgeClass: 'badge-live',
+    body: 'Single standalone Go binary with an interactive full-screen TUI and scriptable CLI commands. Explore databases, run DTQL, execute dbcopy, and inspect schemas directly from your terminal.',
+    links: [
+      { text: 'Terminal app guide →', href: '/apps/cli/' },
+      { text: 'CLI reference →', href: '/docs/reference/cli' },
+    ],
+  },
+  {
+    id: 'mcp',
+    title: 'Model Context Protocol',
+    icon: '🔌',
+    badge: 'Available',
+    badgeClass: 'badge-live',
+    body: 'Connect Claude Desktop, Cursor, and any MCP-compatible coding agent directly to your schemas, saved queries, and investigation context without prompt hallucination.',
+    links: [
+      { text: 'MCP setup guide →', href: '/docs/integrations/mcp' },
+      { text: 'Agent API reference →', href: '/docs/reference/agent-api' },
+    ],
+  },
+  {
+    id: 'skills',
+    title: 'Claude Code & AI Skills',
+    icon: '🤖',
+    badge: 'Available',
+    badgeClass: 'badge-live',
+    body: 'Production-ready skills plugin for Claude Code. Enables agents to scan project schemas, validate models, run parameterised queries, and maintain data documentation.',
+    links: [
+      { text: 'Explore skills on DataTug.ai ↗', href: 'https://datatug.ai/skills/' },
+      { text: 'Integration docs →', href: '/docs/integrations/skills-claude-code' },
+    ],
+  },
+  {
+    id: 'web-app',
+    title: 'DataTug.app (Web)',
+    icon: '🌐',
+    badge: 'Available',
+    badgeClass: 'badge-live',
+    body: 'Cloud and self-hosted visual workspace. Visual query builder, drag-to-join relationships, interactive charts, and team collaboration on your data.',
+    links: [
+      { text: 'Open DataTug.app ↗', href: APP_HOME_HREF },
+    ],
+  },
+];
+
+const formats = [
+  {
+    title: 'Git-Native Projects',
+    code: '.datatug/ folder',
+    body: 'All projects, environments, and saved queries are stored as plain text files (JSON / YAML) in your Git repo. Branch, review changes in pull requests, and audit history with standard Git tooling.',
+  },
+  {
+    title: 'DTQL Query Language',
+    code: 'DataTug Query Language',
+    body: 'A portable query definition language designed to query disparate SQL, NoSQL, and file sources. Supports parameters, security access policies, and query composition.',
+  },
+  {
+    title: 'ModelSpec Data Models',
+    code: 'ModelSpec definitions',
+    body: 'Declarative schema specification format. Explicitly defines tables, fields, types, and constraints in a structured syntax easily processed by both engineers and LLMs.',
+  },
+  {
+    title: 'MeaningGraph Semantics',
+    code: 'Semantic knowledge graph',
+    body: 'A semantic knowledge graph linking domain concepts, business terms, and data objects across multiple databases without modifying upstream schemas.',
+  },
+];
+
+const builtWith = [
+  {
+    name: 'inGitDB',
+    badge: 'we built this',
+    href: 'https://ingitdb.com/',
+    role: 'Versioned database that stores structured data in text files under Git. Backs DataTug projects living in repositories for pull-request reviews and reproducible CI.',
+  },
+  {
+    name: 'DALgo',
+    badge: 'we built this',
+    href: 'https://dalgo.io/',
+    role: "Database Abstraction Layer for Go. DataTug's Go engine reads heterogeneous databases through DALgo's single interface, enforcing access policies before queries run.",
+  },
+  {
+    name: 'SpecScore',
+    badge: 'we built this',
+    href: 'https://specscore.md/',
+    role: 'Specification methodology and lint contract for engineered software, guaranteeing process integrity, traceability, and zero process drift.',
+  },
+];
+
+const incidentiusStatus = [
+  { what: 'Incidentius landing page', state: 'Live', badge: 'badge-live' },
+  { what: 'Incident workspace', state: 'In development', badge: 'badge-dev' },
+  { what: 'DataTug engine integration', state: 'Planned', badge: 'badge-planned' },
+];
+---
+
+<MarketingLayout title="DataTug Platform" description="Safe, open data tooling for developers, engineers, and AI agents. CLI & TUI, MCP server, agent skills, and open formats." noindex={true}>
+  <div class="platform-home">
+    <!-- Top Hero with One-Line Install -->
+    <header class="platform-hero">
+      <div class="container platform-hero__inner">
+        <div class="eyebrow">The DataTug Platform</div>
+        <h1 class="platform-hero__title">
+          Open data tooling.<br />
+          <span>For developers, engineers, and AI agents.</span>
+        </h1>
+        <p class="platform-hero__lede">
+          DataTug is the platform for exploring, connecting, and automating data across heterogeneous sources — whether you are running from your terminal, scripting in CI pipelines, or giving context to an AI coding agent.
+        </p>
+
+        <!-- One-line install command -->
+        <div class="platform-install-bar">
+          <code><span class="prompt">$</span><span id="install-cmd">{installCommand}</span></code>
+          <button type="button" class="copy-button" data-copy-target="install-cmd">Copy</button>
+        </div>
+
+        <p class="platform-hero__platforms">
+          macOS (Apple Silicon / Intel) &amp; Linux. Windows: <code>{powershellCommand}</code>
+        </p>
+
+        <div class="platform-hero__actions">
+          <a class="btn btn-primary" href="/docs">Explore documentation →</a>
+          <a class="btn" href="/install/">CLI install options ↗</a>
+        </div>
+
+        <!-- Product referral line -->
+        <div>
+          <div class="platform-product-banner">
+            <span>🌐</span>
+            <span>Looking for the visual web workspace? <strong><a href={APP_HOME_HREF}>Go to DataTug.app →</a></strong></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Interfaces / Ways In Section -->
+    <section class="section" id="interfaces">
+      <div class="container">
+        <div class="eyebrow">Interfaces</div>
+        <h2>Four ways into your data</h2>
+        <p class="lede">One deterministic engine behind four specialized interfaces. Interact through a terminal, connect an AI coding agent, or script in headless pipelines.</p>
+
+        <div class="platform-grid-4" style="margin-top: 2rem;">
+          {interfaces.map((item) => (
+            <div class="platform-card">
+              <div class="platform-card__header">
+                <span class="platform-card__icon" aria-hidden="true">{item.icon}</span>
+                <span class={`builtwith-badge ${item.badgeClass}`}>{item.badge}</span>
+              </div>
+              <h3 class="platform-card__title">{item.title}</h3>
+              <p class="platform-card__body">{item.body}</p>
+              <div class="platform-card__links">
+                {item.links.map((link) => (
+                  <a href={link.href}>{link.text}</a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Open Formats Section -->
+    <section class="section section-band" id="open-formats">
+      <div class="container">
+        <div class="eyebrow">Open Formats</div>
+        <h2>Built on open standards. No vendor lock-in.</h2>
+        <p class="lede">Your data definitions, queries, and semantic metadata belong to you. Everything DataTug creates lives in human-readable, Git-versioned open formats.</p>
+
+        <div class="platform-grid-4" style="margin-top: 2rem;">
+          {formats.map((format) => (
+            <div class="platform-card format-card">
+              <span class="format-code">{format.code}</span>
+              <h3 class="platform-card__title">{format.title}</h3>
+              <p class="platform-card__body">{format.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Built on DataTug: Incidentius -->
+    <section class="section" id="built-on">
+      <div class="container">
+        <div class="eyebrow">Built on DataTug</div>
+        <h2>Real-world platform adoption: Incidentius</h2>
+        <p class="lede">How modern engineering teams preserve truth during system incidents.</p>
+
+        <div class="incident-showcase" style="margin-top: 2rem;">
+          <div class="incident-showcase__content">
+            <h3>Incidents surface the truth. Incidentius preserves it.</h3>
+            <p>
+              Incidents are high-pressure moments when critical facts about systems and data surface. DataTug helps engineers investigate while an incident is happening. Incidentius keeps the incident, its evidence, and the resolution — powered directly by DataTug's semantic layer and investigation context — so hard-won operational insights are preserved for the next incident.
+            </p>
+            <a class="btn btn-primary" href="https://incidentius.com">Visit Incidentius.com ↗</a>
+          </div>
+          <div class="incident-showcase__status">
+            <h4>Where Incidentius Stands</h4>
+            <ul>
+              {incidentiusStatus.map((s) => (
+                <li>
+                  <span>{s.what}</span>
+                  <span class={s.badge}>{s.state}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Built with Open Source Substrate -->
+    <section class="section section-band" id="built-with">
+      <div class="container">
+        <div class="eyebrow">Substrate</div>
+        <h2>Built with open-source building blocks</h2>
+        <p class="lede">DataTug is engineered on top of robust, independently maintained open-source libraries from the same ecosystem.</p>
+
+        <div class="platform-grid-3" style="margin-top: 2rem;">
+          {builtWith.map((item) => (
+            <div class="platform-card">
+              <div class="platform-card__header">
+                <h3 class="platform-card__title" style="margin: 0;">{item.name}</h3>
+                <span class="builtwith-badge">{item.badge}</span>
+              </div>
+              <p class="platform-card__body">{item.role}</p>
+              <div class="platform-card__links">
+                <a href={item.href}>Visit {item.name} ↗</a>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div class="builtwith-footer">
+          <a href="/built-with/">View all open-source dependencies on /built-with →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA -->
+    <section class="platform-cta">
+      <div class="container">
+        <div class="eyebrow">Get Started</div>
+        <h2>Ready to build with DataTug?</h2>
+        <p class="lede">Install the single-binary CLI in seconds, explore the documentation, or try the collaborative web workspace.</p>
+
+        <div class="platform-cta__actions">
+          <a class="btn btn-primary" href="/docs">View documentation →</a>
+          <a class="btn" href="/install/">Install CLI ↗</a>
+          <a class="btn" href={APP_HOME_HREF}>Open DataTug.app ↗</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  {preview && <PreviewSwitcher current="platform" />}
+</MarketingLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-target]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const target = document.getElementById(button.dataset.copyTarget ?? '');
+      const value = target?.textContent ?? '';
+      if (!value) return;
+      await navigator.clipboard.writeText(value);
+      button.textContent = 'Copied';
+      window.setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+    });
+  });
+</script>
