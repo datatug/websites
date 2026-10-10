@@ -248,7 +248,10 @@ After the founder has looked at the cutover and says so: the temporary redirects
 **Source:** idea:datatug-domain-roles
 **Repository:** datatug/datatug-cli
 **Depends-On:** 2
-**Status:** planning
+**Status:** complete
+**Implemented-by:** datatug/datatug-cli@982b154f84c24be3bbdb44604fc558e6579cfeb1
+**Note:** Landed in datatug/datatug-cli#364; terminal hand-off falls back to /home; README generator links to /home.
+**Evidence:** https://github.com/datatug/datatug-cli/pull/364
 
 The terminal's hand-off to the web opens `datatug.app/home` where it opens the bare domain today, and the links the CLI writes into a project's README name the app's address. Old releases keep working through the landing's forward (Task 1); this removes the extra step for new ones.
 
