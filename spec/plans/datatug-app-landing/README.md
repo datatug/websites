@@ -182,7 +182,10 @@ Taken only while no pricing pull request is open in `datatug/websites` or on the
 **Source:** idea:datatug-domain-roles
 **Repository:** datatug/datatug-apps
 **Depends-On:** 9
-**Status:** planning
+**Status:** complete
+**Implemented-by:** datatug/datatug-apps@098db23d9209dd2471fe68497b08e20793d458ec
+**Note:** Landed in datatug/datatug-apps#240; pricingUrl in product-profile and checkout links to pricing, terms and privacy point to datatug.app.
+**Evidence:** https://github.com/datatug/datatug-apps/pull/240
 
 After Task 9 is deployed, so that the pages exist: "Plans and pricing", "Back to pricing" and the checkout page's terms and privacy links point at the datatug.app pages.
 
