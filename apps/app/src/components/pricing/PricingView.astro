@@ -83,7 +83,7 @@ const questions = [
 ];
 if (founding.open) questions.unshift({
   q: 'Who gets the launch price?',
-  a: `The offer is available while fewer than ${founding.places} DataTug customers have active paid plans, and reopens if that count falls. Each buyer counts once across plans, including invited buyers. An existing launch discount on a Pro or Business base remains while a qualifying paid plan continues. It does not discount Business usage, prepaid capacity or optional Space SSO. We confirm eligibility and the final price at checkout.`,
+  a: `The offer is available while fewer than ${founding.places} DataTug base subscriptions are active, and reopens if that count falls. Each subscription counts separately: Pro belongs to your personal space, and each Business subscription belongs to its business space. If you pay for two Business spaces, both can qualify for their own discount. An existing launch discount remains while that qualifying base subscription continues. It does not discount Business usage, prepaid capacity or optional Space SSO. We confirm eligibility and the final price at checkout.`,
 });
 if (invitations.open && founding.open) questions.splice(1, 0, {
   q: 'Can I use an invitation and a launch discount?',
@@ -155,12 +155,17 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
                 <p class="launch-panel-price"><strong data-price="founding" data-period={period.id} data-cents={found}>{formatMoney(found, pricing.currency)}</strong> {period.per}{plan.id === 'business' ? ' base' : ''}</p>
               </div>;
             })}
+            {plan.id === 'business' && <aside class="business-intro-offer" aria-label="Business first-month offer">
+              <span class="business-intro-eyebrow">Your first month</span>
+              <strong>Unlimited active users</strong>
+              <p>No extra-user charges. Base subscription applies.</p>
+            </aside>}
           </div>
 
           <dl class="plan-facts">
             {plan.id === 'pro' || plan.id === 'business' ? <>
               <div class="plan-projects"><dt>Projects</dt><dd>{plan.projects}</dd></div>
-              <div class="plan-users"><dt>Users</dt><dd>{plan.id === 'business' && <p>Unlimited active users in your first paid month, included in your subscription.</p>}{plan.users}{plan.id === 'business' && <>
+              <div class="plan-users"><dt>Users</dt><dd>{plan.users}{plan.id === 'business' && <>
                 <span class="active-user-line"><strong>+{formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)}/month</strong> per additional <span class="pricing-info" data-pricing-info><button type="button" class="pricing-info-trigger" aria-describedby="active-user-help" aria-controls="active-user-help" aria-expanded="false">active user</button><span class="pricing-tooltip" role="tooltip" id="active-user-help">An active user edits or executes a data query, including local execution in a shared cloud project. Loading table or dashboard data counts when it executes a query. Viewing metadata such as table/query lists, schemas and dashboard definitions is free. Each user counts once per Business billing month.</span></span>.</span>
                 <p>Save {prepaidSavingsPercent}% on extra active-user capacity: <strong>{formatMoney(prepaidMonthlyEquivalent * 100, pricing.currency)} per user/month</strong>, paid annually in advance. Unused monthly capacity does not roll over.</p>
               </>}</dd></div>
