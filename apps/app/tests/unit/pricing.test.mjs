@@ -335,7 +335,7 @@ test('/pricing: the list price is the main figure; while the offer is open the l
   const t = text(html);
   if (open) {
     assert.doesNotMatch(html, /class="founding"|data-early-access/);
-    assert.match(t, /30% off for first 30 customers\./);
+    assert.match(t, /30% off for the first 30 paid subscriptions\./);
     assert.match(t, /The offer is available while fewer than 30 DataTug base subscriptions are active, and reopens if that count falls\. Each subscription counts separately: Pro belongs to your personal space, and each Business subscription belongs to its business space\. If you pay for two Business spaces, both can qualify for their own discount\./);
     assert.match(t, /An existing launch discount remains while that qualifying base subscription continues\./);
     assert.match(t, /It does not discount Business usage, prepaid capacity or optional Space SSO\./);

@@ -190,7 +190,7 @@ test('pricing, Launch price help opens by hover/focus and click, closes by Escap
   await expect(help).toBeVisible();
   await trigger.focus();
   await expect(help).toBeVisible();
-  await expect(help).toContainText('30% off for first 30 customers.');
+  await expect(help).toContainText('30% off for the first 30 paid subscriptions.');
   await expect(help).toContainText('reopen');
   await expect(help).toContainText('confirm your price at checkout');
   await trigger.click();

@@ -137,7 +137,7 @@ test('invitations off: no section or disabled placeholder appears', opts, () => 
   assert.doesNotMatch(t, /\bforever\b|\bfor ever\b|10% to 50%/i);
   assert.doesNotMatch(html, /class="founding"|data-early-access/);
   assert.match(html, /Launch price details for Pro monthly/);
-  assert.match(t, /Who gets the launch price\? The offer is available while fewer than 30 DataTug customers have active paid plans/);
+  assert.match(t, /Who gets the launch price\? The offer is available while fewer than 30 DataTug base subscriptions are active, and reopens if that count falls\. Each subscription counts separately/);
 });
 
 test('invitations on before the first active count of 30: the three-year invitations say when they open', opts, () => {
@@ -182,7 +182,7 @@ test('founding offer reopens when active buyers fall below 30 without closing th
   assert.equal(pricing.founding.open, true);
   assert.ok(pricing.invitations.firstFilledAt);
   assert.match(invitationsSection(html), /three at 30% for three years\. When your friend stays/);
-  assert.match(text(html), /Who gets the launch price\? The offer is available while fewer than 30 DataTug customers have active paid plans/);
+  assert.match(text(html), /Who gets the launch price\? The offer is available while fewer than 30 DataTug base subscriptions are active, and reopens if that count falls\. Each subscription counts separately/);
   assert.match(html, /data-founding-line/);
   assert.doesNotMatch(invitationsSection(html), /once DataTug reaches 30 active paying customers/);
 });

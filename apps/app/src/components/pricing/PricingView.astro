@@ -29,7 +29,7 @@ const support = supportUrl(pricing);
 const guaranteeHelp = `Pro and Business base subscriptions: full refund within ${pricing.guaranteeDays} days of your first payment, monthly or annual. After that, annual cancellations refund unused time at the rate you paid. Usage charges, prepaid capacity and SSO have separate terms.`;
 const percent = `${founding.percentOff}%`;
 const free = `${monthsFree(pricing)} months free`;
-const launchHelp = `${percent} off for first ${founding.places} customers. It applies to the Pro or Business base only, never Business usage, prepaid active-user capacity or optional Space SSO. Keep your discount while you have a qualifying paid DataTug plan. If customers leave and fewer than ${founding.places} remain, the offer reopens. We confirm your price at checkout.`;
+const launchHelp = `${percent} off for the first ${founding.places} paid subscriptions. It applies to the Pro or Business base only, never Business usage, prepaid active-user capacity or optional Space SSO. Each subscription qualifies separately. Keep your discount while that qualifying base subscription continues. If subscriptions end and fewer than ${founding.places} remain active, the offer reopens. We confirm your price at checkout.`;
 // The plans a percentage off follows a customer between: named from the data, so Free (a published price of zero) is not among them.
 const paidList = joinNames(paidPlans(pricing).map((p) => p.name), 'or');
 // The proposed AI allowances remain Free and owner-scoped Pro; the new Business allowance is not yet defined.
