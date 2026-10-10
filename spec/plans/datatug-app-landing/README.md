@@ -169,8 +169,10 @@ The first half is done: the bare `datatug.app/` has been the landing since 2026-
 **Source:** idea:datatug-domain-roles
 **Repository:** datatug/websites
 **Depends-On:** 5, 8
-**Status:** in_progress
-**Note:** Deviation from this task's text, decided by the lead for safety: datatug.io/subscribe and datatug.io/pricing/return are NOT redirected; they stay the hand-off pages with their closed allowlist of parameters, and only their "Back to pricing" link changes to the datatug.app page. datatug.io/pricing is a temporary redirect (302) to datatug.app/en/pricing/ with the query string kept.
+**Status:** complete
+**Implemented-by:** a2adf7e68f2ecfdea758664eabf4d679d710ff64
+**Note:** Landed and deployed 2026-10-10; datatug.app/en/pricing/ live with Pro checkout armed; datatug.io/pricing/ redirects (302) keeping query.
+**Evidence:** https://github.com/datatug/websites/pull/81
 
 Taken only while no pricing pull request is open in `datatug/websites` or on the checkout files of `datatug/datatug-apps`. The pricing page, its data, its checkout hand-off and its tests move to `apps/app` at `/en/pricing/` (the data module goes to `packages/site-kit`, because `apps/ai` imports it); `datatug.io/pricing` redirects there, and `datatug.io/subscribe` and `/pricing/return` redirect to the same paths on datatug.app with the query string kept, all as temporary redirects. The `/pricing` address joins the zone's redirect rule. The app's existing links to `datatug.io/pricing/` keep working through the redirect.
 
