@@ -335,9 +335,9 @@ test('/pricing: the list price is the main figure; while the offer is open the l
   const t = text(html);
   if (open) {
     assert.doesNotMatch(html, /class="founding"|data-early-access/);
-    assert.match(t, /30% off for first 30 customers\./);
-    assert.match(t, /The offer is available while fewer than 30 DataTug customers have active paid plans, and reopens if that count falls\./);
-    assert.match(t, /An existing launch discount on a Pro or Business base remains while a qualifying paid plan continues\./);
+    assert.match(t, /30% off for the first 30 paid subscriptions\./);
+    assert.match(t, /The offer is available while fewer than 30 DataTug base subscriptions are active, and reopens if that count falls\. Each subscription counts separately: Pro belongs to your personal space, and each Business subscription belongs to its business space\. If you pay for two Business spaces, both can qualify for their own discount\./);
+    assert.match(t, /An existing launch discount remains while that qualifying base subscription continues\./);
     assert.match(t, /It does not discount Business usage, prepaid capacity or optional Space SSO\./);
     assert.match(t, /We confirm eligibility and the final price at checkout\./);
   } else {
@@ -412,7 +412,7 @@ test('/pricing: the AI section gives the numbers, says the allowance is not buil
   assert.match(card(html, 'pro'), /Your own key today\. Planned: 500 AI questions a month for you/);
   assert.match(text(card(html, 'free')), /Your own key today\. Planned: 75 AI questions in the calendar month you start, then 35 a month\./);
   assert.match(text(card(html, 'pro')), /invited people use their free allowance or own key/);
-  assert.doesNotMatch(t, /first month/, 'Free\'s 75 is for the calendar month a person starts, not "the first month"');
+  assert.doesNotMatch(text(card(html, 'free')), /first month/i, 'Free\'s 75 is for the calendar month a person starts, not its first paid month');
   assert.doesNotMatch(t, /50 AI questions/, 'the withdrawn Free number is nowhere on the page');
   assert.match(text(card(html, 'business')), /Included Business AI terms to be confirmed/);
   assert.doesNotMatch(t, /Business 6,000|Company 12,000|Team 3,000/);
@@ -431,7 +431,15 @@ test('/pricing: Projects and Users rows distinguish Pro shared access from Busin
     assert.match(card(page(), id), /<div class="plan-users"><dt>Users<\/dt>/);
   }
   assert.match(card(page(), 'business'), /<dd>Unlimited projects\.<\/dd>/);
-  assert.match(text(card(page(), 'business')), /Unlimited active users in your first paid month, included in your subscription\./);
+  const businessCard = card(page(), 'business');
+  const introOffer = businessCard.match(/<aside class="business-intro-offer" aria-label="Business first-month offer">[\s\S]*?<\/aside>/)?.[0] ?? assert.fail('Business has no first-month offer');
+  assert.match(text(introOffer), /Your first month Unlimited active users No extra-user charges\. Base subscription applies\./);
+  const launchPrices = businessCard.match(/<div class="plan-launch-prices">([\s\S]*)<\/div>\s*<dl class="plan-facts/)?.[1] ?? assert.fail('Business has no launch-price section');
+  assert.ok(launchPrices.includes(introOffer), 'the first-month offer is in the launch-price section');
+  const lastFoundingLine = launchPrices.lastIndexOf('class="price-founding"');
+  assert.ok(lastFoundingLine < launchPrices.indexOf(introOffer), 'the first-month offer follows launch-price rows');
+  assert.doesNotMatch(card(page(), 'pro'), /business-intro-offer/);
+  assert.doesNotMatch(card(page(), 'free'), /business-intro-offer/);
   assert.match(text(card(page(), 'business')), /After your first paid month: 7 monthly active users included · Invite without a seat cap/);
   assert.match(text(card(page(), 'business')), /\+€20\/month per additional active user/);
   assert.doesNotMatch(text(card(page(), 'pro')), /First paid month: unlimited active users|After your first paid month/);
