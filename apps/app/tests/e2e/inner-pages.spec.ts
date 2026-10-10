@@ -162,14 +162,8 @@ for (const p of PAGES) {
         const page = await ctx.newPage();
         await page.goto(path(p.slug));
         await scrollThrough(page);
-        // The pictured interfaces (role="img" or aria-hidden, with a text alternative) are drawings with deliberately faint text; all real text is checked.
-        // KNOWN, for the founder: five small labels of the two painted pages fail axe's colour-contrast rule (11 to 12px text at 3.0 to 4.3 to 1): the step numbers «01» of
-        // ways to use, the pictured window's title, the layer numbers and the sub-labels of the knowledge graph. They fail on datatug.io's originals too, because the words and the
-        // CSS are one source, and a change of those colours changes datatug.io's page, which this work may not. They are the only things excluded from the rule; any other
-        // failure on these pages, and any on the other three, fails here. One fix in the kit's CSS would repair both sites.
-        const KNOWN_FAINT = ['.entry-top > span', '.chrome > span', '.layer-card > small', '.graph-label', 'button[data-node] > small'];
+        // All real text is checked (drawings with role="img" or aria-hidden are excluded).
         const axe = new AxeBuilder({ page }).exclude('[role="img"]').exclude('[aria-hidden="true"]');
-        for (const selector of KNOWN_FAINT) axe.exclude(selector); // one call each: an array would mean a selector inside an iframe
         const results = await axe.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
         expect(bad.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
