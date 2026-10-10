@@ -160,7 +160,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
           <dl class="plan-facts">
             {plan.id === 'pro' || plan.id === 'business' ? <>
               <div class="plan-projects"><dt>Projects</dt><dd>{plan.projects}</dd></div>
-              <div class="plan-users"><dt>Users</dt><dd>{plan.id === 'business' && <p>First paid month: unlimited active users, with no user-overage charge. The Business base subscription still applies.</p>}{plan.users}{plan.id === 'business' && <>
+              <div class="plan-users"><dt>Users</dt><dd>{plan.id === 'business' && <p>Unlimited active users in your first paid month, included in your subscription.</p>}{plan.users}{plan.id === 'business' && <>
                 <span class="active-user-line"><strong>+{formatMoney(businessUsage.additionalMonthly * 100, pricing.currency)}/month</strong> per additional <span class="pricing-info" data-pricing-info><button type="button" class="pricing-info-trigger" aria-describedby="active-user-help" aria-controls="active-user-help" aria-expanded="false">active user</button><span class="pricing-tooltip" role="tooltip" id="active-user-help">An active user edits or executes a data query, including local execution in a shared cloud project. Loading table or dashboard data counts when it executes a query. Viewing metadata such as table/query lists, schemas and dashboard definitions is free. Each user counts once per Business billing month.</span></span>.</span>
                 <p>Save {prepaidSavingsPercent}% on extra active-user capacity: <strong>{formatMoney(prepaidMonthlyEquivalent * 100, pricing.currency)} per user/month</strong>, paid annually in advance. Unused monthly capacity does not roll over.</p>
               </>}</dd></div>

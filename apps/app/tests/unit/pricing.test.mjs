@@ -431,7 +431,7 @@ test('/pricing: Projects and Users rows distinguish Pro shared access from Busin
     assert.match(card(page(), id), /<div class="plan-users"><dt>Users<\/dt>/);
   }
   assert.match(card(page(), 'business'), /<dd>Unlimited projects\.<\/dd>/);
-  assert.match(text(card(page(), 'business')), /First paid month: unlimited active users, with no user-overage charge\. The Business base subscription still applies\./);
+  assert.match(text(card(page(), 'business')), /Unlimited active users in your first paid month, included in your subscription\./);
   assert.match(text(card(page(), 'business')), /After your first paid month: 7 monthly active users included · Invite without a seat cap/);
   assert.match(text(card(page(), 'business')), /\+€20\/month per additional active user/);
   assert.doesNotMatch(text(card(page(), 'pro')), /First paid month: unlimited active users|After your first paid month/);
