@@ -1,0 +1,388 @@
+/* Styles for the DataTug.io Platform Home (Task 11) */
+
+.platform-home {
+  color: var(--color-fg);
+}
+
+/* ---- Hero Section ---- */
+.platform-hero {
+  background: radial-gradient(ellipse at 50% 30%, #ffffff 20%, #eef6ff 100%);
+  padding: 4.5rem 0 3.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.platform-hero__inner {
+  max-width: 58rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.platform-hero__title {
+  font-size: clamp(2.4rem, 4.8vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin: 0 0 1.25rem;
+  color: var(--home-navy);
+}
+
+.platform-hero__title span {
+  color: var(--color-accent);
+}
+
+.platform-hero__lede {
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  line-height: 1.6;
+  color: var(--color-fg-muted);
+  max-width: 46rem;
+  margin: 0 auto 2rem;
+}
+
+/* Install command bar */
+.platform-install-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: #102132;
+  border: 1px solid #1c3550;
+  border-radius: 0.65rem;
+  padding: 0.85rem 1.15rem;
+  margin: 0 auto 1.25rem;
+  max-width: 44rem;
+  box-shadow: 0 8px 24px rgba(16, 32, 71, 0.12);
+  text-align: left;
+}
+
+.platform-install-bar code {
+  color: #cde4ff;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  word-break: break-word;
+}
+
+.platform-install-bar .prompt {
+  color: #7db4ff;
+  user-select: none;
+  margin-right: 0.5rem;
+}
+
+.platform-install-bar .copy-button {
+  flex: 0 0 auto;
+  border: 1px solid #2d4f73;
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  background: #1a334d;
+  color: #e2efff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.platform-install-bar .copy-button:hover {
+  background: #254b73;
+  border-color: #4376aa;
+  color: #ffffff;
+}
+
+.platform-hero__platforms {
+  font-size: 0.85rem;
+  color: var(--color-fg-muted);
+  margin-bottom: 2rem;
+}
+
+.platform-hero__platforms code {
+  background: #eef4fc;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.25rem;
+  font-size: 0.82rem;
+  color: #174278;
+}
+
+.platform-hero__actions,
+.platform-cta__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.25rem;
+}
+
+/* Product referral banner */
+.platform-product-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #ffffff;
+  border: 1px solid var(--color-border-2);
+  border-radius: 999px;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.9rem;
+  color: var(--color-fg-muted);
+  box-shadow: 0 2px 8px rgba(16, 32, 71, 0.05);
+}
+
+.platform-product-banner strong {
+  color: var(--color-fg);
+}
+
+.platform-product-banner a {
+  font-weight: 600;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.platform-product-banner a:hover {
+  text-decoration: underline;
+}
+
+/* ---- Cards & Grids ---- */
+.platform-grid-4 {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .platform-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .platform-grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.platform-grid-3 {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .platform-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.platform-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-elev);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  padding: 1.4rem;
+  box-shadow: var(--shadow);
+  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+
+.platform-card:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.platform-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.platform-card__icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  background: var(--home-soft);
+  color: var(--color-accent);
+  font-size: 1.15rem;
+}
+
+.platform-card__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-fg);
+  margin: 0 0 0.5rem;
+}
+
+.platform-card__body {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--color-fg-muted);
+  flex: 1;
+  margin-bottom: 1.25rem;
+}
+
+.platform-card__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.85rem;
+  margin-top: auto;
+}
+
+.platform-card__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.platform-card__links a:hover {
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+}
+
+/* ---- Open Formats Section ---- */
+.format-card {
+  border-left: 3px solid var(--color-accent);
+}
+
+.format-code {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--color-accent-2);
+  margin-bottom: 0.35rem;
+}
+
+/* ---- Built On / Incidentius Section ---- */
+.incident-showcase {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: 0.85rem;
+  padding: 2rem;
+  box-shadow: var(--shadow);
+}
+
+@media (min-width: 820px) {
+  .incident-showcase {
+    grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.9fr);
+    align-items: center;
+  }
+}
+
+.incident-showcase__content h3 {
+  font-size: 1.45rem;
+  margin: 0 0 0.75rem;
+  color: var(--color-fg);
+}
+
+.incident-showcase__content p {
+  color: var(--color-fg-muted);
+  font-size: 1rem;
+  line-height: 1.65;
+  margin: 0 0 1.5rem;
+}
+
+.incident-showcase__status {
+  background: var(--home-soft);
+  border: 1px solid var(--color-border);
+  border-radius: 0.65rem;
+  padding: 1.25rem 1.4rem;
+}
+
+.incident-showcase__status h4 {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-fg-muted);
+  margin: 0 0 0.85rem;
+}
+
+.incident-showcase__status ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.incident-showcase__status li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  color: var(--color-fg);
+}
+
+.incident-showcase__status .badge-live {
+  background: #e6f6ee;
+  color: #0b6b47;
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.incident-showcase__status .badge-dev {
+  background: #fff4e5;
+  color: #7c3d00;
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.incident-showcase__status .badge-planned {
+  background: #eef3fa;
+  color: #51678a;
+  font-weight: 600;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+/* ---- Built With Section ---- */
+.builtwith-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #0b6b47;
+  background: #e6f6ee;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+}
+
+.builtwith-footer {
+  text-align: center;
+  margin-top: 2rem;
+}
+
+.builtwith-footer a {
+  font-weight: 600;
+}
+
+/* ---- Closing CTA ---- */
+.platform-cta {
+  background: radial-gradient(ellipse at 50% 50%, #ffffff 30%, #eef5ff 100%);
+  text-align: center;
+  padding: 4.5rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.platform-cta h2 {
+  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+  margin-bottom: 0.75rem;
+}
+
+.platform-cta .lede {
+  margin: 0 auto 2rem;
+}

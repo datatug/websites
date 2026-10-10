@@ -195,7 +195,7 @@ After Task 9 is deployed, so that the pages exist: "Plans and pricing", "Back to
 **Source:** idea:datatug-domain-roles
 **Repository:** datatug/websites
 **Depends-On:** 6
-**Status:** planning
+**Status:** in_progress
 
 The slim platform home of the Idea is built in `apps/io` behind a preview address that only preview builds emit (the repository's existing `PREVIEW_ROUTES` mechanism) and shown to the founder as a rendered page. His remarks are fixed here; the page replaces the home page in Task 12.
 
