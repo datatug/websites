@@ -158,7 +158,7 @@ export const PRICING = {
       monthly: 99,
       forWho: 'Invite your team; pay for people who actively use DataTug.',
       projects: 'Unlimited projects.',
-      users: `${BUSINESS_USAGE.includedMau} monthly active users included · Invite without a seat cap.`,
+      users: `After your first paid month: ${BUSINESS_USAGE.includedMau} monthly active users included · Invite without a seat cap.`,
       aiQuestions: null,
       ai: `${OWN_KEY_TODAY} Included Business AI terms to be confirmed.`,
     },
