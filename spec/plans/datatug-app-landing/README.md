@@ -156,9 +156,9 @@ A pull request, no live change: `apps/app/scripts/zone-rules.mjs` (show, apply, 
 **Source:** idea:datatug-domain-roles
 **Repository:** datatug/websites
 **Depends-On:** 3, 4, 5, 6, 7
-**Status:** in_progress
+**Status:** complete
+**Note:** Zone rules (root:rewrite, locale-slash:redirect, www:redirect and DNS record, pages redirects) applied to zone datatug.app and smoke-tested against production; smoke flags added to deploy-app.yml.
 **Evidence:** https://github.com/datatug/websites/pull/72
-**Note:** The bare root is the landing since 2026-10-09 (exact route). The zone rules and the www record wait for Task 7's script and for the rule permission on the token.
 
 The first half is done: the bare `datatug.app/` has been the landing since 2026-10-09 on the exact route alone (pull request 72, at the founder's order, before Tasks 5, 6 and 7). What remains, in this order, once the founder has added the rule permission to the token (or created the rules by hand): run the probe; apply the rewrite if a rewritten path reaches the landing's route, otherwise the Idea's first fallback (the redirect for `/` with a query string), and tell the founder which one is live. Apply `locale-slash` and `www` (the `www` record only together with its redirect rule, never alone; the script does both or neither). Apply `pages` only after Task 5's pages are live: until then `/terms`, `/privacy` and `/compare` are the app's and answer 200, and the rule would send them to pages that do not exist (the script refuses until each target is a page of the landing, and the smoke flag `--pages-redirects` checks the same). Turn on the smoke test's remaining root checks and walk steps 5 and 6 of the journey signed in.
 
