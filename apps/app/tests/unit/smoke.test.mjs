@@ -253,7 +253,7 @@ test('--bare-root-is-landing: the bare / must be the English home page with the 
 
 // ---- the zone rules' checks, each behind its own flag ----
 
-const redirect = (location) => [302, 'text/plain', '', { location }];
+const redirect = (location) => [301, 'text/plain', '', { location }];
 /** The routes a domain with every zone rule applied adds (the app answers everything else). */
 function withRules() {
   const routes = {

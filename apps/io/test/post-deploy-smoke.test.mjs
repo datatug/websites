@@ -34,22 +34,22 @@ function site(overrides = {}) {
   const routes = {
     '/': [200, 'text/html', page],
     '/docs/': [200, 'text/html', page],
-    '/pricing/': [302, 'text/plain', '', { location: 'https://datatug.app/en/pricing/' }],
-    '/pricing': [302, 'text/plain', '', { location: 'https://datatug.app/en/pricing/' }],
-    '/pricing/?checkout=test': [302, 'text/plain', '', { location: 'https://datatug.app/en/pricing/?checkout=test' }],
-    '/pricing/?period=yearly&checkout=test': [302, 'text/plain', '', { location: 'https://datatug.app/en/pricing/?period=yearly&checkout=test' }],
+    '/pricing/': [301, 'text/plain', '', { location: 'https://datatug.app/en/pricing/' }],
+    '/pricing': [301, 'text/plain', '', { location: 'https://datatug.app/en/pricing/' }],
+    '/pricing/?checkout=test': [301, 'text/plain', '', { location: 'https://datatug.app/en/pricing/?checkout=test' }],
+    '/pricing/?period=yearly&checkout=test': [301, 'text/plain', '', { location: 'https://datatug.app/en/pricing/?period=yearly&checkout=test' }],
     '/subscribe/': [200, 'text/html', handoff],
     '/pricing/return/': [200, 'text/html', handoff],
     '/install/get-cli': [200, 'application/octet-stream', installer],
     '/install/get-cli.ps1': [200, 'application/octet-stream', ps1],
-    '/compare/': [302, 'text/plain', '', { location: 'https://datatug.app/en/compare/' }],
-    '/ways-to-use/': [302, 'text/plain', '', { location: 'https://datatug.app/en/ways-to-use/' }],
-    '/knowledge-graph/': [302, 'text/plain', '', { location: 'https://datatug.app/en/knowledge-graph/' }],
-    '/terms/': [302, 'text/plain', '', { location: 'https://datatug.app/en/terms/' }],
-    '/privacy/': [302, 'text/plain', '', { location: 'https://datatug.app/en/privacy/' }],
-    '/apps/web/': [302, 'text/plain', '', { location: 'https://datatug.app/' }],
-    '/apps/ios/': [302, 'text/plain', '', { location: 'https://datatug.app/' }],
-    '/apps/android/': [302, 'text/plain', '', { location: 'https://datatug.app/' }],
+    '/compare/': [301, 'text/plain', '', { location: 'https://datatug.app/en/compare/' }],
+    '/ways-to-use/': [301, 'text/plain', '', { location: 'https://datatug.app/en/ways-to-use/' }],
+    '/knowledge-graph/': [301, 'text/plain', '', { location: 'https://datatug.app/en/knowledge-graph/' }],
+    '/terms/': [301, 'text/plain', '', { location: 'https://datatug.app/en/terms/' }],
+    '/privacy/': [301, 'text/plain', '', { location: 'https://datatug.app/en/privacy/' }],
+    '/apps/web/': [301, 'text/plain', '', { location: 'https://datatug.app/' }],
+    '/apps/ios/': [301, 'text/plain', '', { location: 'https://datatug.app/' }],
+    '/apps/android/': [301, 'text/plain', '', { location: 'https://datatug.app/' }],
     ...overrides,
   };
   const server = http.createServer((req, res) => {
@@ -95,15 +95,15 @@ test('smoke reports an unreachable site as a failure', async () => {
 });
 
 
-test('the pricing redirect is checked: a permanent redirect, a lost query string, the wrong place, a page in place of the redirect and a hand-off page turned into a redirect each fail', async () => {
+test('the pricing redirect is checked: a temporary (302) redirect, a lost query string, the wrong place, a page in place of the redirect and a hand-off page turned into a redirect each fail', async () => {
   const to = 'https://datatug.app/en/pricing/';
   const cases = {
-    'a 301 (permanent) instead of a 302': { '/pricing/': [301, 'text/plain', '', { location: to }] },
-    'the query string is dropped': { '/pricing/?checkout=test': [302, 'text/plain', '', { location: to }] },
-    'the redirect goes to datatug.io again': { '/pricing': [302, 'text/plain', '', { location: 'https://datatug.io/pricing/' }] },
+    'a 302 (temporary) instead of a 301': { '/pricing/': [302, 'text/plain', '', { location: to }] },
+    'the query string is dropped': { '/pricing/?checkout=test': [301, 'text/plain', '', { location: to }] },
+    'the redirect goes to datatug.io again': { '/pricing': [301, 'text/plain', '', { location: 'https://datatug.io/pricing/' }] },
     'the old page is still served': { '/pricing/': [200, 'text/html', page] },
-    'the page redirects to the old address of the app': { '/pricing/?period=yearly&checkout=test': [302, 'text/plain', '', { location: 'https://datatug.app/pricing/?period=yearly&checkout=test' }] },
-    'the subscribe hand-off became a redirect (it must stay the page with the closed allowlist)': { '/subscribe/': [302, 'text/plain', '', { location: 'https://datatug.app/subscribe/' }] },
+    'the page redirects to the old address of the app': { '/pricing/?period=yearly&checkout=test': [301, 'text/plain', '', { location: 'https://datatug.app/pricing/?period=yearly&checkout=test' }] },
+    'the subscribe hand-off became a redirect (it must stay the page with the closed allowlist)': { '/subscribe/': [301, 'text/plain', '', { location: 'https://datatug.app/subscribe/' }] },
     'the return hand-off is missing': { '/pricing/return/': [404, 'text/html', page] },
   };
   for (const [name, overrides] of Object.entries(cases)) {

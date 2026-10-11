@@ -118,15 +118,15 @@ test('retired and moved landing pages are absent and their redirects are emitted
     '/integrations / 301',
     '/knowledge-base https://datatug.app/en/knowledge-graph/ 301',
     '/platform / 301',
-    '/pricing https://datatug.app/en/pricing/ 302',
-    '/compare https://datatug.app/en/compare/ 302',
-    '/ways-to-use https://datatug.app/en/ways-to-use/ 302',
-    '/knowledge-graph https://datatug.app/en/knowledge-graph/ 302',
-    '/terms https://datatug.app/en/terms/ 302',
-    '/privacy https://datatug.app/en/privacy/ 302',
-    '/apps/web https://datatug.app/ 302',
-    '/apps/ios https://datatug.app/ 302',
-    '/apps/android https://datatug.app/ 302',
+    '/pricing https://datatug.app/en/pricing/ 301',
+    '/compare https://datatug.app/en/compare/ 301',
+    '/ways-to-use https://datatug.app/en/ways-to-use/ 301',
+    '/knowledge-graph https://datatug.app/en/knowledge-graph/ 301',
+    '/terms https://datatug.app/en/terms/ 301',
+    '/privacy https://datatug.app/en/privacy/ 301',
+    '/apps/web https://datatug.app/ 301',
+    '/apps/ios https://datatug.app/ 301',
+    '/apps/android https://datatug.app/ 301',
   ]) assert.ok(redirects.includes(line), line);
 });
 
@@ -305,7 +305,7 @@ test('the pricing page moved to datatug.app: it is not built here, every link to
   assert.match(html('subscribe', 'index.html'), new RegExp(`<a href="${NEW}"[^>]*>Back to pricing</a>`));
   assert.match(html('pricing', 'return', 'index.html'), new RegExp(`<a href="${NEW}"[^>]*>Back to pricing</a>`));
   // and the redirect rules are written next to the pages
-  assert.match(readFileSync(join(dist, '_redirects'), 'utf8'), /^\/pricing\/? https:\/\/datatug\.app\/en\/pricing\/ 302$/m);
+  assert.match(readFileSync(join(dist, '_redirects'), 'utf8'), /^\/pricing\/? https:\/\/datatug\.app\/en\/pricing\/ 301$/m);
   // the sitemap and llms.txt do not list the old address
   assert.doesNotMatch(readFileSync(join(dist, 'sitemap-0.xml'), 'utf8'), /\/pricing\//);
   assert.doesNotMatch(readFileSync(join(root, 'public', 'sitemap.xml'), 'utf8'), /pricing/);

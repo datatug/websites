@@ -95,7 +95,7 @@ node scripts/zone-rules.mjs remove <group> [--dry-run]
 5. **After every `remove`, run `show`.** `remove` ends by reading the zone back and says what is there, and exits non-zero if a rule of the group is still in it, but the roll-back of the root is the one to look at yourself.
 
 The script marks its rules with the description prefix `datatug-app-zone-rules:` and touches no other rule or record; `apply` is idempotent; a refusal ("request is not
-authorized") names the token permission that is missing, and an invalid token is reported as such. A `www` DNS record's comment is within the Free plan's 100 characters, and the record is recognised by its comment's prefix only. All redirects are temporary (302), through one constant (`REDIRECT_STATUS`). Its tests run the real code against a
+authorized") names the token permission that is missing, and an invalid token is reported as such. A `www` DNS record's comment is within the Free plan's 100 characters, and the record is recognised by its comment's prefix only. All redirects are permanent (301), through one constant (`REDIRECT_STATUS`). Its tests run the real code against a
 fake Cloudflare (`tests/unit/zone-rules.test.mjs`). The script has never run against the live zone: its first live use is the probe.
 
 ### How the landing and the app work together

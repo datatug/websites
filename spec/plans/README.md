@@ -10,7 +10,7 @@ Canonical index of all plans in this repository. Each plan is a single Markdown 
 
 | Plan | Status | Source | Date | Owner |
 |---|---|---|---|---|
-| [datatug-app-landing](datatug-app-landing/README.md) | Executing | idea:datatug-domain-roles | 2026-10-09 | alex |
+| [datatug-app-landing](datatug-app-landing/README.md) | Implemented | idea:datatug-domain-roles | 2026-10-09 | alex |
 
 ## Recently Closed
 

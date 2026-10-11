@@ -37,28 +37,28 @@ export const CHECKS = [
   { path: '/no-such-page-smoke-check/', expect: 'a 404', test: (r) => (r.status === 404 ? '' : `status ${r.status} (a missing page must be a 404)`) },
 ];
 
-/** The pricing page moved to datatug.app (/en/pricing/): its old address is a temporary redirect that keeps the query string (so ?checkout=test survives). */
+/** The pricing page moved to datatug.app (/en/pricing/): its old address is a permanent (301) redirect that keeps the query string (so ?checkout=test survives). */
 const PRICING_NOW = 'https://datatug.app/en/pricing/';
-const redirectsTo = (location) => (r) => (r.status === 302 && r.location === location ? '' : `status ${r.status}, location ${r.location ?? '(none)'}`);
+const redirectsTo = (location) => (r) => (r.status === 301 && r.location === location ? '' : `status ${r.status}, location ${r.location ?? '(none)'}`);
 export const PRICING_CHECKS = [
-  { path: '/pricing/', expect: `a 302 to ${PRICING_NOW}`, follow: true, test: redirectsTo(PRICING_NOW) },
-  { path: '/pricing', expect: `a 302 to ${PRICING_NOW}`, follow: true, test: redirectsTo(PRICING_NOW) },
-  { path: '/pricing/?checkout=test', expect: `a 302 to ${PRICING_NOW}?checkout=test, query string kept`, follow: true, test: redirectsTo(`${PRICING_NOW}?checkout=test`) },
-  { path: '/pricing/?period=yearly&checkout=test', expect: `a 302 to ${PRICING_NOW}?period=yearly&checkout=test`, follow: true, test: redirectsTo(`${PRICING_NOW}?period=yearly&checkout=test`) },
+  { path: '/pricing/', expect: `a 301 to ${PRICING_NOW}`, follow: true, test: redirectsTo(PRICING_NOW) },
+  { path: '/pricing', expect: `a 301 to ${PRICING_NOW}`, follow: true, test: redirectsTo(PRICING_NOW) },
+  { path: '/pricing/?checkout=test', expect: `a 301 to ${PRICING_NOW}?checkout=test, query string kept`, follow: true, test: redirectsTo(`${PRICING_NOW}?checkout=test`) },
+  { path: '/pricing/?period=yearly&checkout=test', expect: `a 301 to ${PRICING_NOW}?period=yearly&checkout=test`, follow: true, test: redirectsTo(`${PRICING_NOW}?period=yearly&checkout=test`) },
   // the two hand-off pages stay pages of this site (a forward to datatug.app with a closed allowlist of parameters), not redirects
   { path: '/subscribe/', expect: 'the hand-off page (HTML, not a redirect)', test: (r) => (r.status === 200 && /text\/html/.test(r.type) && r.body.includes('data-checkout-handoff') ? '' : `status ${r.status}, type ${r.type}`) },
   { path: '/pricing/return/', expect: 'the hand-off page (HTML, not a redirect)', test: (r) => (r.status === 200 && /text\/html/.test(r.type) && r.body.includes('data-checkout-handoff') ? '' : `status ${r.status}, type ${r.type}`) },
 ];
 
 export const CUTOVER_REDIRECT_CHECKS = [
-  { path: '/compare/', expect: 'a 302 to https://datatug.app/en/compare/', test: redirectsTo('https://datatug.app/en/compare/') },
-  { path: '/ways-to-use/', expect: 'a 302 to https://datatug.app/en/ways-to-use/', test: redirectsTo('https://datatug.app/en/ways-to-use/') },
-  { path: '/knowledge-graph/', expect: 'a 302 to https://datatug.app/en/knowledge-graph/', test: redirectsTo('https://datatug.app/en/knowledge-graph/') },
-  { path: '/terms/', expect: 'a 302 to https://datatug.app/en/terms/', test: redirectsTo('https://datatug.app/en/terms/') },
-  { path: '/privacy/', expect: 'a 302 to https://datatug.app/en/privacy/', test: redirectsTo('https://datatug.app/en/privacy/') },
-  { path: '/apps/web/', expect: 'a 302 to https://datatug.app/', test: redirectsTo('https://datatug.app/') },
-  { path: '/apps/ios/', expect: 'a 302 to https://datatug.app/', test: redirectsTo('https://datatug.app/') },
-  { path: '/apps/android/', expect: 'a 302 to https://datatug.app/', test: redirectsTo('https://datatug.app/') },
+  { path: '/compare/', expect: 'a 301 to https://datatug.app/en/compare/', test: redirectsTo('https://datatug.app/en/compare/') },
+  { path: '/ways-to-use/', expect: 'a 301 to https://datatug.app/en/ways-to-use/', test: redirectsTo('https://datatug.app/en/ways-to-use/') },
+  { path: '/knowledge-graph/', expect: 'a 301 to https://datatug.app/en/knowledge-graph/', test: redirectsTo('https://datatug.app/en/knowledge-graph/') },
+  { path: '/terms/', expect: 'a 301 to https://datatug.app/en/terms/', test: redirectsTo('https://datatug.app/en/terms/') },
+  { path: '/privacy/', expect: 'a 301 to https://datatug.app/en/privacy/', test: redirectsTo('https://datatug.app/en/privacy/') },
+  { path: '/apps/web/', expect: 'a 301 to https://datatug.app/', test: redirectsTo('https://datatug.app/') },
+  { path: '/apps/ios/', expect: 'a 301 to https://datatug.app/', test: redirectsTo('https://datatug.app/') },
+  { path: '/apps/android/', expect: 'a 301 to https://datatug.app/', test: redirectsTo('https://datatug.app/') },
 ];
 
 /** Run every check against a base URL; returns the failures (an empty list is a pass). */

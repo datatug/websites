@@ -39,10 +39,10 @@ test('retired and legacy routes return single-hop permanent (301) redirects thro
   expect((await request.get('/apps/cli/')).status()).toBe(200);
 });
 
-test('moved marketing/legal pages and retired apps return temporary (302) redirects to datatug.app', async ({ request }) => {
+test('moved marketing/legal pages and retired apps return permanent (301) redirects to datatug.app', async ({ request }) => {
   for (const [from, to] of TEMPORARY_ROUTES) {
     const response = await request.get(from, { maxRedirects: 0 });
-    expect(response.status(), from).toBe(302);
+    expect(response.status(), from).toBe(301);
     expect(response.headers().location, from).toBe(to);
   }
 });

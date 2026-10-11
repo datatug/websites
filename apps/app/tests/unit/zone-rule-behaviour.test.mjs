@@ -20,7 +20,7 @@ const rulesOf = (groups, all = declaredRules()) => all.filter((r) => groups.incl
 const APEX = 'datatug.app';
 const WWW = 'www.datatug.app';
 const at = (address, host) => parseAddress(address, host);
-const LANDING = (p) => ({ kind: 'redirect', location: `https://${APEX}${p}`, status: 302 });
+const LANDING = (p) => ({ kind: 'redirect', location: `https://${APEX}${p}`, status: 301 });
 const NONE = { kind: 'none' };
 const ONE_OF = (...o) => o;
 
@@ -149,7 +149,7 @@ test('pricing is one of the pages (zone-config.mjs): /pricing goes to /en/pricin
   assert.equal(want('/pricing?x=1').location, 'https://datatug.app/en/pricing/?x=1');
   assert.equal(want('/pricing/?checkout=test').location, 'https://datatug.app/en/pricing/?checkout=test');
   for (const kept of ['/pricing/return', '/pricing/return?mode=test&session_id=cs_test_a', '/pricing/return/', '/pricing/return/?mode=live', '/pricing/anything', '/pricing.html', '/pricingx']) assert.equal(want(kept).kind, 'none', `${kept} stays the app's`);
-  assert.equal(rule.action_parameters.from_value.status_code, 302, 'a temporary redirect');
+  assert.equal(rule.action_parameters.from_value.status_code, 301, 'a permanent redirect');
   assert.equal(rule.action_parameters.from_value.preserve_query_string, true);
 });
 
@@ -174,7 +174,7 @@ const MUTATIONS = {
   'a rule takes a path of the app (/home)': () => mutate('pages:compare', (r) => ((r.expression = '(http.host eq "datatug.app" and http.request.uri.path in {"/compare" "/home"})'), r)),
   'the sign-in proxy path is caught (/__/auth/handler)': () => mutate('locale-slash:redirect', (r) => ((r.expression = '(http.host eq "datatug.app" and http.request.uri.path in {"/en" "/ru" "/__/auth/handler"})'), r)),
   'a redirect drops the query string': () => mutate('pages:terms', (r) => ((r.action_parameters.from_value.preserve_query_string = false), r)),
-  'the redirect is permanent (the table says 302)': () => mutate('pages:terms', (r) => ((r.action_parameters.from_value.status_code = 301), r)),
+  'the redirect is temporary (the table says 301)': () => mutate('pages:terms', (r) => ((r.action_parameters.from_value.status_code = 302), r)),
 };
 
 for (const [name, make] of Object.entries(MUTATIONS)) {

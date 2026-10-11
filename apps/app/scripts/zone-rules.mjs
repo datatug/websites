@@ -77,8 +77,8 @@ export const ZONE_NAME = 'datatug.app';
 export { APP_HOST, WWW_HOST, PAGES };
 export const API_BASE = 'https://api.cloudflare.com/client/v4';
 
-/** Every redirect is temporary for now; a later task makes them permanent by changing this one constant (301 or 308). */
-export const REDIRECT_STATUS = 302;
+/** Every redirect is permanent (301) as of Task 15. */
+export const REDIRECT_STATUS = 301;
 
 /** PAGES (the names redirected to `/en/<name>/`) lives in zone-config.mjs, shared with the smoke test: adding `'pricing'` there is the whole change. */
 

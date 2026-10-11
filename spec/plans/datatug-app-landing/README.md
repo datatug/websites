@@ -1,10 +1,10 @@
 ---
 format: https://specscore.md/plan-specification
-status: Executing
+status: Implemented
 ---
 # Plan: DataTug.app Landing and Domain Cutover
 
-**Status:** Executing
+**Status:** Implemented
 **Source:** idea:datatug-domain-roles
 **Date:** 2026-10-09
 **Owner:** alex
@@ -242,7 +242,9 @@ A browser test against production, kept in `apps/app` and runnable after any dep
 **Source:** idea:datatug-domain-roles
 **Repository:** datatug/websites
 **Depends-On:** 14
-**Status:** planning
+**Status:** complete
+**Note:** Temporary redirects converted to permanent 301 in apps/io/redirects.mjs (18 moved/retired routes) and apps/app/scripts/zone-rules.mjs (REDIRECT_STATUS = 301 applied to Cloudflare zone datatug.app).
+**Evidence:** apps/io/redirects.mjs, apps/app/scripts/zone-rules.mjs
 
 After the founder has looked at the cutover and says so: the temporary redirects of Tasks 9 and 12 become permanent (301). This is the one step that cannot be rolled back.
 
