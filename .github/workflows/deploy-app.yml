@@ -98,6 +98,6 @@ jobs:
       build-command: PUBLIC_DEMO_LIVE=false PUBLIC_DEMO_PROJECT_LIVE=false PUBLIC_SITE_INDEXABLE=false PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED=${{ vars.DATATUG_PRO_CHECKOUT_ENABLED == '1' && '1' || '0' }} pnpm build
       node-version: "24"
       cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '01c8a86fc1064f063eb5dd9d101d7001' }}
-      smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.app --bare-root-is-landing --pro-checkout ${{ vars.DATATUG_PRO_CHECKOUT_ENABLED == '1' && 'open' || 'closed' }}
+      smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.app --bare-root-is-landing --root-is-landing --locale-slash --pages-redirects --www --pro-checkout ${{ vars.DATATUG_PRO_CHECKOUT_ENABLED == '1' && 'open' || 'closed' }}
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
