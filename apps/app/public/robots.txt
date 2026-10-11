@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://datatug.app/sitemap-index.xml

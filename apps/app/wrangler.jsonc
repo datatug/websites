@@ -30,6 +30,8 @@
     { "pattern": "datatug.app/en/*", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/ru/*", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/static/*", "zone_name": "datatug.app" },
+    { "pattern": "datatug.app/.well-known/*", "zone_name": "datatug.app" },
+    { "pattern": "datatug.app/sitemap*", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/en", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/ru", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/robots.txt", "zone_name": "datatug.app" },

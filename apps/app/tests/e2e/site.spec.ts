@@ -30,7 +30,7 @@ test('indexing: the headers and the meta tag say noindex until a build says othe
   await page.goto('/en/');
   await expect(page.locator('meta[name="robots"]')).toHaveCount(INDEXABLE ? 0 : 1);
   const robotsTxt = await (await request.get('/robots.txt')).text();
-  expect(robotsTxt).toBe('User-agent: *\nAllow: /\n');
+  expect(robotsTxt).toBe('User-agent: *\nAllow: /\n\nSitemap: https://datatug.app/sitemap-index.xml\n');
   const type = (await request.get('/robots.txt')).headers()['content-type'];
   expect(type).toContain('text/plain');
 });
@@ -80,8 +80,13 @@ test('the landing does not serve the app\'s own paths: /home and /login are not 
   for (const p of ['/home', '/login', '/my']) expect((await request.get(p)).status(), p).toBe(404);
 });
 
-test('no sitemap before the cutover', async ({ request }) => {
-  for (const p of ['/sitemap.xml', '/sitemap-index.xml', '/sitemap-0.xml']) expect((await request.get(p)).status(), p).toBe(404);
+test('sitemap: index and page list exist, and old sitemap.xml is 404', async ({ request }) => {
+  expect((await request.get('/sitemap.xml')).status()).toBe(404);
+  for (const p of ['/sitemap-index.xml', '/sitemap-0.xml']) {
+    const res = await request.get(p);
+    expect(res.status(), p).toBe(200);
+    expect(res.headers()['content-type'], p).toContain('xml');
+  }
 });
 
 test('referrer: a same-origin visit (the app, on datatug.app) carries the landing\'s address; another origin gets nothing', async ({ page }) => {

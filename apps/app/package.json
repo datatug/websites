@@ -19,6 +19,7 @@
     "serve:edge": "wrangler dev --port 4351 --local-upstream landing.invalid"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.4",
     "@datatug/site-kit": "workspace:*",
     "@sneat/astro": "^0.3.1",
     "astro": "^7.3.2"
