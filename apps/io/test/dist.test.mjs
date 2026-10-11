@@ -189,35 +189,23 @@ test('/ai/: the three ways are built, in order, with the registry\'s status and 
   assert.doesNotMatch(html('index.html'), /id="three-ways"|Three ways to use DataTug/, 'the home page does not carry the three ways');
 });
 
-test('the home page carries the shared platform strip right after the hero: four parts, the registry\'s statuses, the links of datatug.io', opts, async () => {
-  const { statusOf } = await import('@datatug/site-kit/features');
+test('the home page serves the platform home: hero install command, interfaces, open formats, built on, built with', opts, () => {
   const home = html('index.html');
-  assert.match(home, /<\/section>\s*<section id="platform" class="dt-platform"[^>]*data-platform="io">/, 'directly after the hero section');
-  const strip = home.match(/<section id="platform"[\s\S]*?<\/section>/)[0];
-  const parts = [...strip.matchAll(/<li class="dt-platform__part[^"]*" data-part="([\w-]+)"[\s\S]*?<\/ul>\s*<\/li>/g)];
-  assert.deepEqual(parts.map((p) => p[1]), ['app', 'terminal', 'skills', 'mcp-app']);
-  const expected = { app: ['web-app'], terminal: ['tui-app'], skills: ['skills-plugin', 'mcp-server'], 'mcp-app': ['uibubbles-runtime'] };
-  for (const [part, id] of parts) {
-    const chips = [...part.matchAll(/data-status="([\w-]+)"[^>]*data-feature="([\w-]+)"/g)].map((m) => [m[2], m[1]]);
-    assert.deepEqual(chips.map((c) => c[0]), expected[id], id);
-    for (const [f, status] of chips) assert.equal(status, statusOf(f, false), f);
-  }
-  const links = [...strip.matchAll(/<a class="dt-platform__link" href="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(links, [links[0], '/apps/cli/', 'https://datatug.ai/skills/', '/ai/#three-ways']);
-  assert.equal(links[0], appHomeUrl(APP_ORIGIN), 'DataTug.app: the app\'s start page, not the landing at the root');
-  assert.deepEqual(strip.match(/\{[a-zA-Z]\w*\}/g), null, 'no unfilled placeholder');
-  assert.ok(existsSync(join(dist, 'apps', 'cli', 'index.html')) && existsSync(join(dist, 'ai', 'index.html')), 'the pages the strip links to are built');
+  assert.match(home, /class="platform-hero"/, 'carries the platform hero');
+  assert.match(home, /curl -fsSL https:\/\/datatug\.io\/install\/get-cli \| sh/, 'has one-line install');
+  assert.match(home, /irm https:\/\/datatug\.io\/install\/get-cli\.ps1 \| iex/, 'has powershell install');
+  assert.match(home, /id="interfaces"/, 'has interfaces section');
+  assert.match(home, /id="open-formats"/, 'has open formats section');
+  assert.match(home, /id="built-on"/, 'has built on section');
+  assert.match(home, /id="built-with"/, 'has built with section');
+  assert.ok(existsSync(join(dist, 'apps', 'cli', 'index.html')), 'the cli guide is built');
+  assert.ok(existsSync(join(dist, 'built-with', 'index.html')), 'the built-with page is built');
 });
 
-test('the home page\'s platform strip has no link to datatug.io itself (a self-link); that line is DataTug.ai\'s', opts, () => {
+test('the platform home page has no link to datatug.io itself (a self-link) or bare app origin', opts, () => {
   const home = html('index.html');
-  const strip = home.match(/<section id="platform"[\s\S]*?<\/section>/)[0];
-  assert.doesNotMatch(strip, /data-platform-whole|dt-platform__whole|[Tt]he whole platform|Вся платформа/);
-  assert.doesNotMatch(strip, /href="https:\/\/datatug\.io\/?"/, 'no link to datatug.io\'s own home');
-  // its intro is the heading and the lede, nothing after
-  assert.match(strip, /<p class="dt-platform__lede">[^<]*<\/p>\s*<\/header>/);
-  // and DataTug.ai\'s stylesheet for that line is not in datatug.io\'s CSS
-  for (const f of walk(join(dist, '_astro')).filter((n) => n.endsWith('.css'))) assert.doesNotMatch(readFileSync(join(dist, '_astro', f), 'utf8'), /dt-platform__whole/, f);
+  assert.doesNotMatch(home, /<a\b[^>]*href="https:\/\/datatug\.io\/?"/, 'no anchor link to datatug.io\'s own home');
+  assert.doesNotMatch(home, /data-platform-whole|dt-platform__whole/);
 });
 
 test('the Claude Code skills docs page shows commands the plugin provides, and links the full list on DataTug.ai', opts, () => {
@@ -241,7 +229,7 @@ test('/ai/skills/ still exists; structural redirects ship while its independent 
   assert.match(page, /\/datatug:datatug-install/);
   assert.doesNotMatch(page, /\/datatug:install/);
   const redirects = readFileSync(join(dist, '_redirects'), 'utf8');
-  assert.match(redirects, /\/apps \/ways-to-use\/ 301/);
+  assert.match(redirects, /\/apps \/ 301/);
   assert.doesNotMatch(redirects, /\/ai\/skills/);
   assert.equal(SKILLS_MOVED_TO_AI, false);
   assert.match(html('sitemap.xml'), /<loc>https:\/\/datatug\.io\/ai\/skills\/<\/loc>/, 'while the page is live it is in the sitemap');
@@ -282,7 +270,7 @@ test('a link to the app\'s origin always has a path (/home, /login, /demo, /subs
       if (f === 'index.html') {
         if (text === 'Sign in') { assert.equal(m[1], appSignInUrl(APP_ORIGIN), '"Sign in" opens the sign-in page'); seen.signIn = true; }
         if (/^Get started$/.test(text)) { assert.equal(m[1], appHomeUrl(APP_ORIGIN)); seen.getStarted = true; }
-        if (text === 'DataTug.app') { assert.equal(m[1], appHomeUrl(APP_ORIGIN)); seen.card = true; }
+        if (/DataTug\.app/.test(text)) { assert.equal(m[1], appHomeUrl(APP_ORIGIN)); seen.card = true; }
       }
     }
   }

@@ -29,7 +29,6 @@ const fixtureDir = `${root}packages/site-kit/test/fixtures/handoff-unset/`;
 
 /** The built pages that carry a hand-off. */
 export const PAGES = [
-  { name: 'io', file: 'apps/io/dist/index.html' },
   { name: 'ai-en', file: 'apps/ai/dist/index.html' },
   { name: 'ai-ru', file: 'apps/ai/dist/ru/index.html' },
   // datatug.app's landing: its home page in each language (`/` is the same markup as `/en/`)
