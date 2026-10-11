@@ -53,7 +53,7 @@ function visibleText(html) {
 // ---- 1. where files may be ----
 
 /** The files that sit at the root: nothing else may. Every other non-HTML file is under /static/. */
-const ROOT_FILES = ['_headers', '_redirects', 'robots.txt', 'favicon.ico', 'favicon.svg'];
+const ROOT_FILES = ['_headers', '_redirects', 'robots.txt', 'favicon.ico', 'favicon.svg', 'sitemap-index.xml', 'sitemap-0.xml'];
 
 test('every file that is not an HTML page is under /static/, except the few that must sit at the root', opts, () => {
   const misplaced = files().filter((f) => !f.endsWith('.html') && !f.startsWith('static/') && !ROOT_FILES.includes(f));
@@ -71,7 +71,7 @@ test('every HTML page is one the Worker has a route for: home, English pages, an
 
 test('the root holds only the pages, the three static files the Worker routes by name, the edge rules and /static/ and the locale folders', opts, () => {
   const rootEntries = readdirSync(dist).sort();
-  assert.deepEqual(rootEntries, ['404.html', '_headers', 'en', 'favicon.ico', 'favicon.svg', 'index.html', 'robots.txt', 'ru', 'static'].sort());
+  assert.deepEqual(rootEntries, ['404.html', '_headers', 'en', 'favicon.ico', 'favicon.svg', 'index.html', 'robots.txt', 'ru', 'sitemap-0.xml', 'sitemap-index.xml', 'static'].sort());
   assert.deepEqual(LOCALES, ['en', 'ru'], 'a new locale needs its routes in wrangler.jsonc and an entry here');
 });
 
@@ -168,14 +168,31 @@ test('the 404 pages are noindex whatever the build says, name no canonical addre
   assert.equal(read('404.html'), read('en/404/index.html'), 'the root 404 page is the English one');
 });
 
-test('indexing is off by default: the meta tag, the header and robots.txt tell one story, and there is no sitemap', opts, () => {
+test('indexing is off by default: the meta tag, the header and robots.txt tell one story, and sitemap lists pages', opts, () => {
   const headers = read('_headers');
   assert.equal(headers.includes('X-Robots-Tag: noindex'), !indexable, 'header vs meta');
   for (const url of Object.keys(homes)) assert.equal(/<meta name="robots" content="noindex">/.test(homes[url]), !indexable, `${url} meta`);
-  // robots.txt never blocks crawling (a crawler that cannot fetch a page cannot see its noindex) and names no sitemap
-  assert.equal(read('robots.txt'), 'User-agent: *\nAllow: /\n');
-  assert.deepEqual(files().filter((f) => /sitemap/i.test(f)), []);
+  // robots.txt never blocks crawling (a crawler that cannot fetch a page cannot see its noindex) and names the sitemap
+  assert.equal(read('robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://datatug.app/sitemap-index.xml\n');
+  assert.deepEqual(files().filter((f) => /^sitemap.*\.xml$/.test(f)).sort(), ['sitemap-0.xml', 'sitemap-index.xml'].sort());
   for (const url of Object.keys(homes)) assert.doesNotMatch(homes[url], /rel="sitemap"/);
+});
+
+test('the sitemap lists the pages and every address in it is a built page', opts, () => {
+  const sitemap = read('sitemap-0.xml');
+  assert.match(sitemap, /<loc>https:\/\/datatug\.app\/<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/datatug\.app\/ru\/<\/loc>/);
+  for (const page of INNER_PAGES) assert.match(sitemap, new RegExp(`<loc>https://datatug\\.app/en/${page}/</loc>`));
+  for (const slug of FEATURE_PAGES) assert.match(sitemap, new RegExp(`<loc>https://datatug\\.app/en/features/${slug}/</loc>`));
+  assert.doesNotMatch(sitemap, /directions|\/404/);
+  // every address in the sitemap is a built page
+  const urls = new Set([...sitemap.matchAll(/(?:<loc>|href=")(https:\/\/datatug\.app[^<"]*)/g)].map((m) => m[1]));
+  assert.ok(urls.size >= 10);
+  for (const u of urls) {
+    const path = new URL(u).pathname;
+    const target = path.endsWith('/') ? `${path.slice(1)}index.html` : path.slice(1);
+    assert.ok(existsSync(join(dist, target)), `the sitemap points at ${u}, which is not a built page`);
+  }
 });
 
 // The pricing page (and its preview states) is the one exception: datatug.io's page declared no-referrer, and its Subscribe links lead to the app, now a same-origin navigation.

@@ -219,7 +219,8 @@ The platform home becomes `datatug.io/`. Each moved page is compared with its co
 **Source:** idea:datatug-domain-roles
 **Repository:** datatug/websites
 **Depends-On:** 12
-**Status:** planning
+**Status:** complete
+**Note:** Dropped noindex; sitemap integration (@astrojs/sitemap) configured and referenced in robots.txt; wrangler routes /sitemap* and /.well-known/* added; build flag PUBLIC_SITE_INDEXABLE=true and smoke flag --indexable enabled.
 
 Right after Task 12 is live: the landing's deploy drops `noindex`, emits its sitemap and names it in `robots.txt`, and gains the `/sitemap*` and `/.well-known/*` routes.
 

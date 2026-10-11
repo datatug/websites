@@ -1,6 +1,8 @@
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+import { createSitemapConfig } from '@sneat/astro/scripts/sitemap.mjs';
 import { copyFileSync, writeFileSync } from 'node:fs';
-import { LOCALES } from './locales.mjs';
+import { LOCALES, DEFAULT_LOCALE } from './locales.mjs';
 
 const SITE = 'https://datatug.app';
 
@@ -64,6 +66,15 @@ const edgeRules = {
   },
 };
 
+const sitemapConfig = createSitemapConfig({
+  site: SITE,
+  locales: LOCALES,
+  defaultLocale: DEFAULT_LOCALE,
+  defaultLocaleOwnsRoot: true,
+  exclude: ['/directions/'],
+  localeIndependent: ['/en/'],
+});
+
 // https://astro.build/config
 export default defineConfig({
   site: SITE,
@@ -73,7 +84,7 @@ export default defineConfig({
   build: { format: 'directory', assets: 'static/_astro' },
   server: { port: 4350 },
   devToolbar: { enabled: false },
-  integrations: [edgeRules],
+  integrations: [edgeRules, sitemap(sitemapConfig)],
   // The kit is consumed as source (no build step), so Vite must bundle it.
   vite: { ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
 });

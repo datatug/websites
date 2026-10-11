@@ -19,8 +19,7 @@ test('the Worker is a static one named datatug-app-landing: assets from ./dist, 
   assert.equal(wrangler.preview_urls, false);
 });
 
-/** The routes that are always there. The bare root, `datatug.app/`, is the one optional route: the root can be given back to the app (see below). */
-const ALWAYS = ['datatug.app/en', 'datatug.app/en/*', 'datatug.app/favicon.ico', 'datatug.app/favicon.svg', 'datatug.app/robots.txt', 'datatug.app/ru', 'datatug.app/ru/*', 'datatug.app/static/*'];
+const ALWAYS = ['datatug.app/.well-known/*', 'datatug.app/en', 'datatug.app/en/*', 'datatug.app/favicon.ico', 'datatug.app/favicon.svg', 'datatug.app/robots.txt', 'datatug.app/ru', 'datatug.app/ru/*', 'datatug.app/sitemap*', 'datatug.app/static/*'];
 const ROOT_ROUTE = 'datatug.app/';
 
 test('the routes are the landing\'s paths on the datatug.app zone, and nothing that would take a path of the app', () => {
@@ -132,7 +131,7 @@ test('deploy-app.yml passes the pricing page the build variable datatug.io\'s de
   assert.ok(buildCommand.includes(`PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED=${ARM_EXPRESSION}`), 'the deployed build');
   assert.equal(buildCommand.match(/PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED=/g).length, 1);
   // and the build flags that were there stay as they were
-  assert.match(buildCommand, /PUBLIC_DEMO_LIVE=false PUBLIC_DEMO_PROJECT_LIVE=false PUBLIC_SITE_INDEXABLE=false /);
+  assert.match(buildCommand, /PUBLIC_DEMO_LIVE=false PUBLIC_DEMO_PROJECT_LIVE=false PUBLIC_SITE_INDEXABLE=true /);
   assert.match(buildCommand, / pnpm build$/);
 });
 
