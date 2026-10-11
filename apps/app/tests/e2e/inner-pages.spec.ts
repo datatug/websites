@@ -349,11 +349,12 @@ async function looks(page: Page): Promise<{ name: string; rest: Look; hover: Loo
   return out;
 }
 
-// (pricing is not among them: it moved here, and datatug.io has no page of that name to be compared with. Its look was compared with datatug.io's page of origin/main, in
-// every state, when it moved: the pull request describes how.)
+// (The inner pages moved here in Tasks 9 and 12, and datatug.io has no page of that name to be compared with. Their look was compared with datatug.io's page of origin/main, in
+// every state, when they moved: the pull requests describe how.)
 for (const p of PAGES.filter((x) => x.slug !== 'pricing')) {
   test(`${p.slug}: every link, button and pill in <main> looks as it does on datatug.io, at rest, hovered and focused`, async ({ browser }) => {
     test.skip(!ioServer, 'datatug.io is not built (pnpm --filter datatug-io build)');
+    test.skip(!existsSync(join(ioDist, p.slug, 'index.html')), `${p.slug} moved to datatug.app (Task 12) and is no longer built on datatug.io`);
     test.setTimeout(120_000);
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
     const here = await ctx.newPage();

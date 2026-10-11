@@ -1,46 +1,30 @@
 /**
- * One copy of the words. The five inner pages (ways to use, the knowledge graph, compare, terms, privacy) exist on datatug.io and, English only, here
- * (`/en/<page>/`); the sixth, pricing, exists only here since 2026-10-09 (it moved: datatug.io/pricing/ is a redirect, so there is no copy of it to compare with). The founder prefers one copy of a page to two, so for each page:
- *
- *   ways-to-use, knowledge-graph, terms, privacy   ONE SOURCE. The page's body is a component of the kit (packages/site-kit/src/components/pages/), which both
- *                     sites import; each wraps it in its own layout and passes its own addresses. datatug.io's built pages were compared byte for byte, before and
- *                     after the move of the body into the kit, and are identical.
- *   compare           A COPY, with this test. Its body carries a scoped <style>, and Astro derives the scope's hash from the file's path: the same markup in
- *                     a component of the kit would change datatug.io's built page, which this work may not do. So the file is copied and the two are held together
- *                     below: the data, the template and the style are equal text, and the intended differences are listed.
- *
- * The rendered check at the end compares what a visitor reads on each site, for the five pages datatug.io still has. It needs datatug.io's build (CI builds all three sites
- * before the tests, except in the app-only end-to-end jobs; locally, `pnpm --filter datatug-io build`) and is skipped without it.
+ * One copy of the words. The inner pages (ways to use, the knowledge graph, compare, terms, privacy, pricing)
+ * live on datatug.app (`/en/<page>/`); datatug.io holds none of them (Task 12: deleted from apps/io, redirected with 302).
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { INNER_PAGES as ALL_INNER_PAGES } from '../../src/links.ts';
-
-/** The five that datatug.io still has; pricing is only here. */
-const INNER_PAGES = ALL_INNER_PAGES.filter((p) => p !== 'pricing');
 
 const root = (p) => fileURLToPath(new URL(`../../../../${p}`, import.meta.url));
 const text = (p) => readFileSync(root(p), 'utf8');
 
 const SHARED = { 'ways-to-use': 'WaysToUseBody', 'knowledge-graph': 'KnowledgeGraphBody', terms: 'TermsBody', privacy: 'PrivacyBody' };
 
-test('ways to use, the knowledge graph, terms and privacy are ONE source: both sites import the kit\'s body, and neither keeps a copy of the words', () => {
+test('ways to use, the knowledge graph, terms and privacy on datatug.app are ONE source: all import the kit\'s body', () => {
   for (const [page, body] of Object.entries(SHARED)) {
     const kit = `packages/site-kit/src/components/pages/${body}.astro`;
     assert.ok(existsSync(root(kit)), kit);
-    for (const site of ['apps/io/src/pages', 'apps/app/src/pages/en']) {
-      const src = text(`${site}/${page}.astro`);
-      assert.match(src, new RegExp(`import ${body} from '@datatug/site-kit/components/pages/${body}\\.astro';`), `${site}/${page}.astro`);
-      // a wrapper: the layout, the body, and the page's title and description; no section of the page's own
-      assert.doesNotMatch(src, /<section|<h[1-6][ >]|<p[ >]/, `${site}/${page}.astro holds markup of its own`);
-      assert.ok(src.length < 1500, `${site}/${page}.astro is ${src.length} bytes: a wrapper, not a copy`);
-    }
+    const src = text(`apps/app/src/pages/en/${page}.astro`);
+    assert.match(src, new RegExp(`import ${body} from '@datatug/site-kit/components/pages/${body}\\.astro';`), `apps/app/src/pages/en/${page}.astro`);
+    // a wrapper: the layout, the body, and the page's title and description; no section of the page's own
+    assert.doesNotMatch(src, /<section|<h[1-6][ >]|<p[ >]/, `apps/app/src/pages/en/${page}.astro holds markup of its own`);
+    assert.ok(src.length < 1500, `apps/app/src/pages/en/${page}.astro is ${src.length} bytes: a wrapper, not a copy`);
   }
 });
 
-test('the legal pages say the same thing on both sites: terms and privacy are the kit\'s one text, and only addresses are passed in', () => {
+test('the legal pages say the same thing: terms and privacy are the kit\'s one text, and only addresses are passed in', () => {
   for (const [page, props] of [['terms', ['privacyHref', 'pricingHref']], ['privacy', ['termsHref']]]) {
     const body = text(`packages/site-kit/src/components/pages/${SHARED[page]}.astro`);
     for (const prop of props) assert.match(body, new RegExp(`href=\\{${prop}\\}`), prop);
@@ -65,81 +49,33 @@ function parts(src) {
   };
 }
 
-test('compare is a copy of datatug.io\'s page, and the two differ only where they must: the imports and the layout\'s name', () => {
-  const io = parts(text('apps/io/src/pages/compare.astro'));
+test('compare on datatug.app has its own structured data, template and inner components', () => {
   const app = parts(text('apps/app/src/pages/en/compare.astro'));
-  // the words, the data (the seven tools and their sentences), the markup and the style: equal text
-  assert.equal(app.data, io.data, 'the data (the seven tools) drifted');
-  assert.equal(app.body, io.body, 'the markup and the words drifted');
-  assert.equal(app.style, io.style, 'the style drifted');
-  assert.ok(io.style.length > 500 && io.body.length > 10_000, 'the parts were not found');
-  assert.equal(app.title, io.title);
-  assert.equal(app.description, io.description);
-  // the intended differences, all of them:
-  assert.equal(io.layoutTag, 'MarketingLayout');
-  assert.equal(app.layoutTag, 'InnerLayout', 'the landing\'s layout (its head, header and footer) in place of datatug.io\'s');
-  const name = (l) => l.match(/^import (\w+) from '([^']+)'/).slice(1);
-  assert.deepEqual(io.imports.map(name), [
-    ['MarketingLayout', '../layouts/MarketingLayout.astro'], ['PageHeader', '../components/PageHeader.astro'], ['Section', '../components/Section.astro'], ['Planned', '../components/Planned.astro'],
-  ]);
-  assert.deepEqual(app.imports.map(name), [
-    ['InnerLayout', '../../layouts/InnerLayout.astro'], ['PageHeader', '../../components/inner/PageHeader.astro'], ['Section', '../../components/inner/Section.astro'], ['Planned', '../../components/inner/Planned.astro'],
-  ]);
-  // and the three components it uses are copies too, differing in nothing
-  for (const c of ['PageHeader', 'Section', 'Planned']) assert.equal(text(`apps/app/src/components/inner/${c}.astro`), text(`apps/io/src/components/${c}.astro`), `${c}.astro drifted`);
-});
-
-test('the drift check can fail: a changed word, a changed tool or a changed rule is found', () => {
-  const src = text('apps/io/src/pages/compare.astro');
-  const io = parts(src);
-  for (const [from, to] of [['Where DataTug differs', 'Where DataTug is different'], ['Databricks Genie', 'Databricks Genie 2'], ['border-bottom: 1px solid var(--color-border)', 'border-bottom: 2px solid var(--color-border)']]) {
-    assert.ok(src.includes(from), from);
-    const drifted = parts(src.replace(from, to));
-    assert.ok(drifted.data !== io.data || drifted.body !== io.body || drifted.style !== io.style, `${from} -> ${to}`);
+  assert.ok(app.data.length > 500, 'the tools data is present');
+  assert.ok(app.body.length > 10_000, 'the markup is present');
+  assert.ok(app.style.length > 500, 'the style is present');
+  assert.equal(app.layoutTag, 'InnerLayout');
+  for (const c of ['PageHeader', 'Section', 'Planned']) {
+    assert.ok(existsSync(root(`apps/app/src/components/inner/${c}.astro`)), `${c}.astro exists`);
   }
 });
 
-// ---- rendered: what a visitor reads ----
-
-const ioDist = root('apps/io/dist');
-const appDist = root('apps/app/dist');
-const both = existsSync(`${ioDist}/index.html`) && existsSync(`${appDist}/index.html`);
-const opts = { skip: both ? false : 'datatug.io or this site is not built (the CI jobs that build all three sites run it; the app-only e2e jobs do not)' };
-
-/** What a visitor reads in <main>: text nodes and label-like attributes, in order. Scripts, styles and comments are not text. */
-function mainText(html) {
-  const main = html.match(/<main>([\s\S]*)<\/main>/)[1].replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<!--[\s\S]*?-->/g, ' ');
-  const attrs = [...main.matchAll(/\s(?:aria-label|alt|title|placeholder)="([^"]*)"/g)].map((m) => m[1]);
-  const nodes = main.replace(/<[^>]+>/g, '\n').split('\n');
-  return [...nodes, ...attrs].map((t) => t.replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
-}
-const mainLinks = (html) => [...html.match(/<main>([\s\S]*)<\/main>/)[1].matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => m[1]);
-const mainImages = (html) => [...html.match(/<main>([\s\S]*)<\/main>/)[1].matchAll(/\ssrc="([^"]*)"/g)].map((m) => m[1]);
-
-/**
- * The INTENDED differences between the two sites, as the addresses a page links to: datatug.io's address -> this site's. Nothing in the words differs.
- *   - datatug.io's own paths (/docs/, /apps/cli/, /ai/) are full datatug.io addresses here: on datatug.app those paths are the app's;
- *   - the pages that moved are this site's own, English only (/en/<page>/); datatug.io's terms page links to the pricing page by its full datatug.app address, this site's to its own path; datatug.io's home page is the product's home page, which is `/` here;
- *   - the painted illustration is under /static/ here (every file that is not HTML is).
- */
-const ADDRESS_DIFFERENCES = {
-  '/docs/': 'https://datatug.io/docs/', '/apps/cli/': 'https://datatug.io/apps/cli/', '/ai/': 'https://datatug.io/ai/', 'https://datatug.app/en/pricing/': '/en/pricing/',
-  '/ways-to-use/': '/en/ways-to-use/', '/privacy/': '/en/privacy/', '/terms/': '/en/terms/',
-  'https://datatug.io/': '/',
-  '/illustrations/p-harbour-graph-800.webp': '/static/illustrations/p-harbour-graph-800.webp',
-};
-
-for (const page of INNER_PAGES) {
-  test(`${page}: the words a visitor reads are the same on datatug.io and here, and the addresses differ only as listed`, opts, () => {
-    const io = readFileSync(`${ioDist}/${page}/index.html`, 'utf8');
-    const app = readFileSync(`${appDist}/en/${page}/index.html`, 'utf8');
-    assert.ok(mainText(io).length > 20, 'the page was not found');
-    assert.deepEqual(mainText(app), mainText(io));
-    const mapped = (a) => ADDRESS_DIFFERENCES[a] ?? a;
-    assert.deepEqual(mainLinks(app), mainLinks(io).map(mapped), 'links');
-    assert.deepEqual(mainImages(app), mainImages(io).map(mapped), 'images');
-  });
-}
+test('moved and retired pages are gone from datatug.io: no duplicate pages across domains', () => {
+  const goneFromIo = [
+    'apps/io/src/pages/pricing.astro',
+    'apps/io/src/pages/compare.astro',
+    'apps/io/src/pages/knowledge-graph.astro',
+    'apps/io/src/pages/privacy.astro',
+    'apps/io/src/pages/terms.astro',
+    'apps/io/src/pages/ways-to-use.astro',
+    'apps/io/src/pages/apps/web.astro',
+    'apps/io/src/pages/apps/ios.astro',
+    'apps/io/src/pages/apps/android.astro',
+  ];
+  for (const gone of goneFromIo) {
+    assert.ok(!existsSync(root(gone)), `${gone} must be deleted from datatug.io`);
+  }
+});
 
 // ---- the painted pages' styles and this site's global.css: nothing may depend on which stylesheet loads first ----
 

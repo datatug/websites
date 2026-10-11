@@ -11,6 +11,8 @@ status: Draft
 
 ## Summary
 
+> **Moved 2026-10-11 (plan `datatug-app-landing`, Task 12).** The knowledge graph page is at **https://datatug.app/en/knowledge-graph/** (`apps/app`), while `datatug.io/knowledge-graph/` temporarily (302) redirects to it, and legacy `/knowledge-base` permanently (301) redirects to it.
+
 /knowledge-base page. Dedicated landing for DataTug's semantic knowledge base — entity/field mapping, auto-classification, automatic context surfacing, collaborative sharing at private/team/department/company scopes.
 
 ## Problem

@@ -1,18 +1,18 @@
 ---
 format: https://specscore.md/feature-specification
-status: Draft
+status: Deprecated
 ---
 
 # Feature: Apps - Android
 
 > [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/apps/android?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/apps/android?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/apps/android?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/apps/android?op=request-change) |
 
-**Status:** Draft
+**Status:** Deprecated
 **Source Ideas:** —
 
 ## Summary
 
-/apps/android landing page. Stub with 'coming soon' badge in v1; Play Store badge once published.
+> **Deprecated 2026-10-11 (plan `datatug-app-landing`, Task 12).** The `/apps/android` page is retired; requests temporarily (302) redirect to `https://datatug.app/`.
 
 ## Problem
 

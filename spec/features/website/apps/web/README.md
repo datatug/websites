@@ -1,18 +1,18 @@
 ---
 format: https://specscore.md/feature-specification
-status: Draft
+status: Deprecated
 ---
 
 # Feature: Apps - Web
 
 > [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/apps/web?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/apps/web?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/apps/web?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/apps/web?op=request-change) |
 
-**Status:** Draft
+**Status:** Deprecated
 **Source Ideas:** —
 
 ## Summary
 
-/apps/web landing page for the hosted DataTug.app web UI. Marketing front door on .io for the .app product.
+> **Deprecated 2026-10-11 (plan `datatug-app-landing`, Task 12).** The `/apps/web` page is retired; requests temporarily (302) redirect to `https://datatug.app/`. The hosted web UI starts directly on the `.app` domain.
 
 ## Problem
 

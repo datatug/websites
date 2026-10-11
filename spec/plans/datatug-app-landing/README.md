@@ -208,7 +208,8 @@ The slim platform home of the Idea is built in `apps/io` behind a preview addres
 **Source:** idea:datatug-domain-roles
 **Repository:** datatug/websites
 **Depends-On:** 8, 9, 11
-**Status:** planning
+**Status:** complete
+**Note:** DataTug.io serves PlatformHome at /; 5 moved pages and 3 retired pages deleted and 302-redirected; structural redirects retargeted to 1 hop; get-cli.ps1 joins smoke test.
 
 The platform home becomes `datatug.io/`. Each moved page is compared with its copy on the landing, then deleted from `apps/io` and redirected with a temporary redirect; so are the retired `/apps/web`, `/apps/ios` and `/apps/android`; the existing redirects are retargeted so each takes one hop; the hand-kept `sitemap.xml` and `llms.txt` are updated. The home page's tests and pinned fixtures move with the page, and `get-cli.ps1` joins the smoke test. The `website` feature specs of the moved and retired pages are updated or archived with `specscore`.
 

@@ -12,6 +12,8 @@ status: Draft
 
 ## Summary
 
+> **Moved 2026-10-11 (plan `datatug-app-landing`, Task 12).** The page is at **https://datatug.app/en/terms/** (`apps/app`), not at `datatug.io/terms/`, which is now a temporary (302) redirect to it with the query string kept.
+
 /terms of service. Required for store listings and any future paid tier.
 
 ## Problem

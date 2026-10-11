@@ -12,6 +12,8 @@ status: Draft
 
 ## Summary
 
+> **Updated 2026-10-11 (plan `datatug-app-landing`, Task 12).** DataTug.io serves `PlatformHome` at `/` as the marketing front door for the open DataTug platform (CLI/TUI, MCP server, Agent skills, open formats, substrate, and ecosystem). The previous product home is replaced on .io and lives at **https://datatug.app/**.
+
 The public homepage at `/` introduces DataTug with the concise promise "Any data. Your questions. Real answers." It visually explains connected data sources, query results, AI assistance, relationships, and the visual query builder. The primary action opens the DataTug app; docs and local installation remain available.
 
 ## Problem

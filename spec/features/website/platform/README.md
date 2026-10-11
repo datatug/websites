@@ -12,6 +12,8 @@ status: Draft
 
 ## Summary
 
+> **Updated 2026-10-11 (plan `datatug-app-landing`, Task 12).** Platform content is now the core homepage of DataTug.io (`PlatformHome` at `/`). `/platform` and `/platform/` permanently (301) redirect to `/`.
+
 /platform page. Capability cards: structured querying, transformations, snapshots, comparisons, aggregations, schema introspection.
 
 ## Problem
