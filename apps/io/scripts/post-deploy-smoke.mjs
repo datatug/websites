@@ -9,7 +9,7 @@
  * came back: the home page and the docs are HTML, the installer script is the
  * script in this repository (byte for byte: the one-line installer people pipe
  * into a shell must never be served stale or replaced by an HTML page), and a
- * missing path is a real 404. The pricing page's old address must redirect (302, query string
+ * missing path is a real 404. The pricing page's old address must redirect (301, query string
  * kept) to datatug.app/en/pricing/, the redirect is FOLLOWED and what it leads to must be the landing's pricing page (not the app's page, which answers 200 on
  * every path it does not know), and the two checkout hand-off pages must still be pages. (Pro's Subscribe state is checked before the deploy, by the gate:
  * await-landing-pricing.mjs; this test has no expectation of it.)
