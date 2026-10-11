@@ -16,7 +16,8 @@
     "test:e2e": "playwright test",
     "expect-build": "node scripts/expect-build.mjs",
     "smoke": "node scripts/post-deploy-smoke.mjs",
-    "serve:edge": "wrangler dev --port 4351 --local-upstream landing.invalid"
+    "serve:edge": "wrangler dev --port 4351 --local-upstream landing.invalid",
+    "test:journey": "playwright test -c playwright.live.config.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
