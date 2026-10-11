@@ -230,7 +230,9 @@ Right after Task 12 is live: the landing's deploy drops `noindex`, emits its sit
 **Source:** idea:datatug-domain-roles
 **Repository:** datatug/websites
 **Depends-On:** 10, 13
-**Status:** planning
+**Status:** complete
+**Note:** Automated live-journey Playwright suite added to apps/app (test:journey) and verified 10/10 tests pass on live production domains.
+**Evidence:** apps/app/tests/journey/live-journey.spec.ts
 
 A browser test against production, kept in `apps/app` and runnable after any deploy, walks the journey's scripted steps and every line of the Idea's "done when" list that needs no account: the root with and without tracking parameters and with `www`; "Sign in" on each of the three sites reaching the app's sign-in page; the four redirect addresses with and without the slash; no `noindex` and a sitemap that lists the pages; every moved datatug.io address in one hop; the install scripts' bytes; and the four Incidentius checks. Steps 4 to 6 are walked by hand once. The founder is shown the result, with anything that differs from the list named.
 
