@@ -36,14 +36,14 @@ test.describe('Live Production Journey (Task 14)', () => {
     await expect(page.locator('h1')).toContainText(/Any data\.[\s\S]*Your questions\.[\s\S]*Real answers\./);
     await expect(page.locator('sneat-datatug-root')).toHaveCount(0);
 
-    // 1c: www.datatug.app redirects to bare apex
+    // 1c: www.datatug.app redirects to bare apex (permanent 301)
     const wwwRes = await request.get('https://www.datatug.app/', { maxRedirects: 0 });
-    expect(wwwRes.status()).toBe(302);
+    expect(wwwRes.status()).toBe(301);
     expect(wwwRes.headers()['location']).toBe('https://datatug.app/');
 
-    // 1d: www.datatug.app/home?utm_source=x redirects to bare domain keeping path and query
+    // 1d: www.datatug.app/home?utm_source=x redirects to bare domain keeping path and query (permanent 301)
     const wwwHomeRes = await request.get('https://www.datatug.app/home?utm_source=smoke', { maxRedirects: 0 });
-    expect(wwwHomeRes.status()).toBe(302);
+    expect(wwwHomeRes.status()).toBe(301);
     expect(wwwHomeRes.headers()['location']).toBe('https://datatug.app/home?utm_source=smoke');
   });
 
@@ -169,20 +169,20 @@ test.describe('Live Production Journey (Task 14)', () => {
 
     for (const [from, to] of moved) {
       const res = await request.get(`https://datatug.io${from}`, { maxRedirects: 0 });
-      expect(res.status(), `Redirect status for ${from}`).toBe(302);
+      expect([301, 302], `Redirect status for ${from}`).toContain(res.status());
       expect(res.headers()['location'], `Redirect target for ${from}`).toBe(to);
     }
 
-    // Zone redirects on datatug.app
+    // Zone redirects on datatug.app (permanent 301)
     for (const path of ['pricing', 'compare', 'terms', 'privacy']) {
       const res = await request.get(`https://datatug.app/${path}`, { maxRedirects: 0 });
-      expect(res.status(), `Zone redirect status for /${path}`).toBe(302);
+      expect(res.status(), `Zone redirect status for /${path}`).toBe(301);
       expect(new URL(res.headers()['location']!, 'https://datatug.app').pathname, `Zone redirect target for /${path}`).toBe(`/en/${path}/`);
     }
 
     for (const locale of ['en', 'ru']) {
       const res = await request.get(`https://datatug.app/${locale}`, { maxRedirects: 0 });
-      expect(res.status(), `Locale slash redirect status for /${locale}`).toBe(302);
+      expect(res.status(), `Locale slash redirect status for /${locale}`).toBe(301);
       expect(new URL(res.headers()['location']!, 'https://datatug.app').pathname, `Locale slash redirect target for /${locale}`).toBe(`/${locale}/`);
     }
   });

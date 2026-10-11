@@ -243,7 +243,7 @@ test('the declared rules: names, the locale list from locales.mjs, the pages con
     assert.equal(r.action_parameters.from_value.status_code, REDIRECT_STATUS);
     assert.equal(r.action_parameters.from_value.preserve_query_string, true, `${r.key} keeps the query string`);
   }
-  assert.equal(REDIRECT_STATUS, 302);
+  assert.equal(REDIRECT_STATUS, 301);
   for (const p of PAGES) {
     const r = rules.find((x) => x.key === `pages:${p}`);
     assert.ok(r.expression.includes(`"/${p}"`) && r.expression.includes(`"/${p}/"`), 'with and without the slash');
@@ -307,14 +307,14 @@ test('apply updates a rule that drifted (one PATCH, same position) and adds the 
   // drift: someone edits our terms rule in the dashboard and deletes the privacy one
   const rs = cf.ruleset(R);
   const terms = rs.rules.find((x) => x.description.includes('pages:terms'));
-  terms.action_parameters.from_value.status_code = 301;
+  terms.action_parameters.from_value.status_code = 302;
   rs.rules.splice(rs.rules.findIndex((x) => x.description.includes('pages:privacy')), 1);
   const positions = rs.rules.map((x) => x.id);
   cf.state.writes.length = 0;
   const r = await run(cf, ['apply', 'pages']);
   assert.equal(r.code, 0, r.all);
   assert.deepEqual(writesOf(cf).map((w) => w.split(' ')[0]).sort(), ['PATCH', 'POST']);
-  assert.equal(cf.state.writes.find((w) => w.method === 'PATCH').body.action_parameters.from_value.status_code, 302);
+  assert.equal(cf.state.writes.find((w) => w.method === 'PATCH').body.action_parameters.from_value.status_code, 301);
   assert.deepEqual(rs.rules.slice(0, 2 + 1).map((x) => x.id), positions.slice(0, 3), 'the foreign rules and the first of ours kept their places');
   assert.equal(rs.rules.at(-1).description.includes('pages:privacy'), true, 'the missing rule was appended');
   for (const f of before) {
@@ -383,7 +383,7 @@ test('show lists missing, ok, differs, stale and the rules of others, and --by-h
     assert.ok(hand.out.includes(ruleBody(d).description), d.key);
   }
   assert.match(hand.out, /Preserve query string: ON/);
-  assert.match(hand.out, /Status code:\s+302/);
+  assert.match(hand.out, /Status code:\s+301/);
   assert.match(hand.out, /Path: Rewrite to > Static >  \/en\//);
   assert.match(hand.out, /Type: A\s+Name: www\s+IPv4 address: 192\.0\.2\.0\s+Proxy status: Proxied/);
   assert.ok(!hand.all.includes(TOKEN));
@@ -1153,7 +1153,7 @@ test('the pages guard also covers a rule that would be UPDATED (a drifted rule),
   const cf = fakeCloudflare({ pagesLive: true });
   await run(cf, ['apply', 'pages']);
   // the rule drifts (someone changed its status code), and then the landing's pages go away
-  cf.ruleset(R).rules.find((r) => r.description.includes('pages:terms')).action_parameters.from_value.status_code = 301;
+  cf.ruleset(R).rules.find((r) => r.description.includes('pages:terms')).action_parameters.from_value.status_code = 302;
   cf.state.landingPaths.clear();
   cf.state.writes.length = 0;
   const r = await run(cf, ['apply', 'pages']);
