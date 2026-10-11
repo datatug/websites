@@ -1,5 +1,5 @@
 ---
-import { PRICING_URL } from '@datatug/site-kit/ecosystem';
+import { DOORS, PRICING_URL } from '@datatug/site-kit/ecosystem';
 import PoweredByDalgo from './PoweredByDalgo.astro';
 ---
 <footer class="site-footer">
@@ -8,8 +8,8 @@ import PoweredByDalgo from './PoweredByDalgo.astro';
       <div>
         <h4>DataTug</h4>
         <ul>
-          <li><a href="/ways-to-use/">Ways to use</a></li>
-          <li><a href="/knowledge-graph/">Knowledge graph</a></li>
+          <li><a href={`${DOORS.app}/en/ways-to-use/`}>Ways to use</a></li>
+          <li><a href={`${DOORS.app}/en/knowledge-graph/`}>Knowledge graph</a></li>
           <li><a href="https://datatug.ai/">AI and DataTug ↗</a></li>
           <li><a href="https://github.com/datatug/">GitHub ↗</a></li>
         </ul>
@@ -19,7 +19,7 @@ import PoweredByDalgo from './PoweredByDalgo.astro';
         <ul>
           <li><a href="/docs">Docs</a></li>
           <li><a href="/install/">Install CLI</a></li>
-          <li><a href="/compare">Compare</a></li>
+          <li><a href={`${DOORS.app}/en/compare/`}>Compare</a></li>
 
           <li><a href={PRICING_URL}>Pricing</a></li>
         </ul>
@@ -36,8 +36,8 @@ import PoweredByDalgo from './PoweredByDalgo.astro';
       <div>
         <h4>Legal</h4>
         <ul>
-          <li><a href="/privacy">Privacy</a></li>
-          <li><a href="/terms">Terms</a></li>
+          <li><a href={`${DOORS.app}/en/privacy/`}>Privacy</a></li>
+          <li><a href={`${DOORS.app}/en/terms/`}>Terms</a></li>
         </ul>
       </div>
     </div>

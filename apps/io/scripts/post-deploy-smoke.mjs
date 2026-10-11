@@ -29,6 +29,11 @@ export const CHECKS = [
     expect: 'the installer script from this repository, not HTML',
     test: (r) => (r.status === 200 && !/<html/i.test(r.body) && r.body.startsWith('#!/bin/sh') && r.body === installer('get-cli') ? '' : `status ${r.status}, ${r.body.slice(0, 40).replace(/\s+/g, ' ')}`),
   },
+  {
+    path: '/install/get-cli.ps1',
+    expect: 'the PowerShell installer script from this repository, not HTML',
+    test: (r) => (r.status === 200 && !/<html/i.test(r.body) && r.body.startsWith('$ErrorActionPreference') && r.body === installer('get-cli.ps1') ? '' : `status ${r.status}, ${r.body.slice(0, 40).replace(/\s+/g, ' ')}`),
+  },
   { path: '/no-such-page-smoke-check/', expect: 'a 404', test: (r) => (r.status === 404 ? '' : `status ${r.status} (a missing page must be a 404)`) },
 ];
 
@@ -45,10 +50,21 @@ export const PRICING_CHECKS = [
   { path: '/pricing/return/', expect: 'the hand-off page (HTML, not a redirect)', test: (r) => (r.status === 200 && /text\/html/.test(r.type) && r.body.includes('data-checkout-handoff') ? '' : `status ${r.status}, type ${r.type}`) },
 ];
 
+export const CUTOVER_REDIRECT_CHECKS = [
+  { path: '/compare/', expect: 'a 302 to https://datatug.app/en/compare/', test: redirectsTo('https://datatug.app/en/compare/') },
+  { path: '/ways-to-use/', expect: 'a 302 to https://datatug.app/en/ways-to-use/', test: redirectsTo('https://datatug.app/en/ways-to-use/') },
+  { path: '/knowledge-graph/', expect: 'a 302 to https://datatug.app/en/knowledge-graph/', test: redirectsTo('https://datatug.app/en/knowledge-graph/') },
+  { path: '/terms/', expect: 'a 302 to https://datatug.app/en/terms/', test: redirectsTo('https://datatug.app/en/terms/') },
+  { path: '/privacy/', expect: 'a 302 to https://datatug.app/en/privacy/', test: redirectsTo('https://datatug.app/en/privacy/') },
+  { path: '/apps/web/', expect: 'a 302 to https://datatug.app/', test: redirectsTo('https://datatug.app/') },
+  { path: '/apps/ios/', expect: 'a 302 to https://datatug.app/', test: redirectsTo('https://datatug.app/') },
+  { path: '/apps/android/', expect: 'a 302 to https://datatug.app/', test: redirectsTo('https://datatug.app/') },
+];
+
 /** Run every check against a base URL; returns the failures (an empty list is a pass). */
 export async function smoke(base, fetchImpl = fetch) {
   const failures = [];
-  for (const c of [...CHECKS, ...PRICING_CHECKS]) {
+  for (const c of [...CHECKS, ...PRICING_CHECKS, ...CUTOVER_REDIRECT_CHECKS]) {
     const url = new URL(c.path, base);
     try {
       const res = await fetchImpl(url, { redirect: 'manual', headers: { 'user-agent': 'datatug-io-deploy-smoke' } });

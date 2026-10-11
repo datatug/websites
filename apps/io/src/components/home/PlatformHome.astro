@@ -6,6 +6,7 @@ import '../../styles/platform-home.css';
 import '../../styles/home-extras.css';
 
 const preview = process.env.PREVIEW_ROUTES === '1';
+const isPlatformPreview = Astro.url.pathname.includes('/directions/platform');
 
 const installCommand = 'curl -fsSL https://datatug.io/install/get-cli | sh';
 const powershellCommand = 'irm https://datatug.io/install/get-cli.ps1 | iex';
@@ -111,7 +112,7 @@ const incidentiusStatus = [
 ];
 ---
 
-<MarketingLayout title="DataTug Platform" description="Safe, open data tooling for developers, engineers, and AI agents. CLI & TUI, MCP server, agent skills, and open formats." noindex={true}>
+<MarketingLayout title="DataTug Platform" description="Safe, open data tooling for developers, engineers, and AI agents. CLI & TUI, MCP server, agent skills, and open formats." noindex={isPlatformPreview}>
   <div class="platform-home">
     <!-- Top Hero with One-Line Install -->
     <header class="platform-hero">
@@ -270,7 +271,7 @@ const incidentiusStatus = [
     </section>
   </div>
 
-  {preview && <PreviewSwitcher current="platform" />}
+  {preview && <PreviewSwitcher current={isPlatformPreview ? 'platform' : 'after'} />}
 </MarketingLayout>
 
 <script>

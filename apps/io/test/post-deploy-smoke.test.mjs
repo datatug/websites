@@ -7,6 +7,7 @@ import { smoke } from '../scripts/post-deploy-smoke.mjs';
 import { landingPricing } from './landing-fixture.mjs';
 
 const installer = readFileSync(fileURLToPath(new URL('../public/install/get-cli', import.meta.url)), 'utf8');
+const ps1 = readFileSync(fileURLToPath(new URL('../public/install/get-cli.ps1', import.meta.url)), 'utf8');
 const handoff = '<!doctype html><html><head><title>Continue to DataTug</title></head><body><section data-checkout-handoff></section></body></html>';
 const page = '<!doctype html><html><head><title>DataTug</title></head><body>DataTug</body></html>';
 
@@ -40,6 +41,15 @@ function site(overrides = {}) {
     '/subscribe/': [200, 'text/html', handoff],
     '/pricing/return/': [200, 'text/html', handoff],
     '/install/get-cli': [200, 'application/octet-stream', installer],
+    '/install/get-cli.ps1': [200, 'application/octet-stream', ps1],
+    '/compare/': [302, 'text/plain', '', { location: 'https://datatug.app/en/compare/' }],
+    '/ways-to-use/': [302, 'text/plain', '', { location: 'https://datatug.app/en/ways-to-use/' }],
+    '/knowledge-graph/': [302, 'text/plain', '', { location: 'https://datatug.app/en/knowledge-graph/' }],
+    '/terms/': [302, 'text/plain', '', { location: 'https://datatug.app/en/terms/' }],
+    '/privacy/': [302, 'text/plain', '', { location: 'https://datatug.app/en/privacy/' }],
+    '/apps/web/': [302, 'text/plain', '', { location: 'https://datatug.app/' }],
+    '/apps/ios/': [302, 'text/plain', '', { location: 'https://datatug.app/' }],
+    '/apps/android/': [302, 'text/plain', '', { location: 'https://datatug.app/' }],
     ...overrides,
   };
   const server = http.createServer((req, res) => {
@@ -64,6 +74,8 @@ test('smoke fails on each kind of mismatch', async () => {
     'docs missing': { '/docs/': [404, 'text/html', page] },
     'installer replaced by an HTML page (a catch-all route)': { '/install/get-cli': [200, 'text/html', page] },
     'installer stale': { '/install/get-cli': [200, 'text/plain', installer + '\n# old'] },
+    'ps1 installer replaced by an HTML page': { '/install/get-cli.ps1': [200, 'text/html', page] },
+    'ps1 installer stale': { '/install/get-cli.ps1': [200, 'text/plain', ps1 + '\n# old'] },
     'a missing path answers 200': { '/no-such-page-smoke-check/': [200, 'text/html', page] },
   };
   for (const [name, overrides] of Object.entries(cases)) {
@@ -79,7 +91,7 @@ test('smoke fails on each kind of mismatch', async () => {
 
 test('smoke reports an unreachable site as a failure', async () => {
   const failures = await smoke('http://127.0.0.1:1', network().fetchImpl);
-  assert.equal(failures.length, 10);
+  assert.equal(failures.length, 19);
 });
 
 

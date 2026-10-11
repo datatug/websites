@@ -12,6 +12,8 @@ status: Draft
 
 ## Summary
 
+> **Moved 2026-10-11 (plan `datatug-app-landing`, Task 12).** The page is at **https://datatug.app/en/privacy/** (`apps/app`), not at `datatug.io/privacy/`, which is now a temporary (302) redirect to it with the query string kept. The privacy notice covers all DataTug sites (datatug.app, datatug.io, datatug.ai).
+
 /privacy policy. Required for App Store and Play Store listings.
 
 ## Problem

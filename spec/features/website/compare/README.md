@@ -12,6 +12,8 @@ status: Draft
 
 ## Summary
 
+> **Moved 2026-10-11 (plan `datatug-app-landing`, Task 12).** The page is at **https://datatug.app/en/compare/** (`apps/app`), not at `datatug.io/compare/`, which is now a temporary (302) redirect to it with the query string kept.
+
 /compare page. Differentiation vs traditional BI, SQL assistants, ETL platforms, AI chat DB tools.
 
 ## Problem

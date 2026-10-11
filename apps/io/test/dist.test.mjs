@@ -100,20 +100,34 @@ test('only checkout pages are noindex, and the sitemap excludes checkout and rev
   }
   const sitemap = html('sitemap-0.xml');
   assert.match(sitemap, /<loc>https:\/\/datatug\.io\/<\/loc>/);
-  assert.match(sitemap, /<loc>https:\/\/datatug\.io\/ways-to-use\/<\/loc>/);
-  assert.match(sitemap, /<loc>https:\/\/datatug\.io\/knowledge-graph\/<\/loc>/);
-  assert.doesNotMatch(sitemap, /https:\/\/datatug\.io\/(?:platform|knowledge-base|integrations)\//);
+  assert.doesNotMatch(sitemap, /https:\/\/datatug\.io\/(?:platform|knowledge-base|integrations|ways-to-use|knowledge-graph|compare|terms|privacy)\//);
   assert.match(sitemap, /<loc>https:\/\/datatug\.io\/docs\/<\/loc>/);
   assert.doesNotMatch(sitemap, /directions|\/kit\/|\/subscribe\/|\/pricing\/return\//);
   assert.match(html('sitemap-index.xml'), /sitemap-0\.xml/);
 });
 
-test('retired landing pages are absent and their permanent redirects are emitted', opts, () => {
-  for (const route of ['apps/index.html', 'integrations/index.html', 'knowledge-base/index.html', 'platform/index.html']) assert.ok(!existsSync(join(dist, route)), `${route} must not shadow its redirect`);
+test('retired and moved landing pages are absent and their redirects are emitted', opts, () => {
+  for (const route of [
+    'apps/index.html', 'integrations/index.html', 'knowledge-base/index.html', 'platform/index.html',
+    'compare/index.html', 'ways-to-use/index.html', 'knowledge-graph/index.html', 'terms/index.html', 'privacy/index.html',
+    'apps/web/index.html', 'apps/ios/index.html', 'apps/android/index.html',
+  ]) assert.ok(!existsSync(join(dist, route)), `${route} must not shadow its redirect`);
   const redirects = readFileSync(join(dist, '_redirects'), 'utf8');
-  for (const line of ['/apps /ways-to-use/ 301', '/integrations /ways-to-use/#integrations 301', '/knowledge-base /knowledge-graph/ 301', '/platform / 301']) assert.ok(redirects.includes(line), line);
-  assert.match(html('ways-to-use', 'index.html'), /Ways to use|Choose your way in/);
-  assert.match(html('knowledge-graph', 'index.html'), /ModelSpec|MeaningGraph/);
+  for (const line of [
+    '/apps / 301',
+    '/integrations / 301',
+    '/knowledge-base https://datatug.app/en/knowledge-graph/ 301',
+    '/platform / 301',
+    '/pricing https://datatug.app/en/pricing/ 302',
+    '/compare https://datatug.app/en/compare/ 302',
+    '/ways-to-use https://datatug.app/en/ways-to-use/ 302',
+    '/knowledge-graph https://datatug.app/en/knowledge-graph/ 302',
+    '/terms https://datatug.app/en/terms/ 302',
+    '/privacy https://datatug.app/en/privacy/ 302',
+    '/apps/web https://datatug.app/ 302',
+    '/apps/ios https://datatug.app/ 302',
+    '/apps/android https://datatug.app/ 302',
+  ]) assert.ok(redirects.includes(line), line);
 });
 
 test('production pages load no analytics before consent is implemented', opts, () => {
@@ -137,53 +151,26 @@ test('production checkout routes hand off without a payment or auth adapter', op
 
 test('the installer is served byte for byte as in the repository, and the docs are built', opts, () => {
   assert.equal(readFileSync(join(dist, 'install', 'get-cli'), 'utf8'), readFileSync(join(root, 'public', 'install', 'get-cli'), 'utf8'));
+  assert.equal(readFileSync(join(dist, 'install', 'get-cli.ps1'), 'utf8'), readFileSync(join(root, 'public', 'install', 'get-cli.ps1'), 'utf8'));
   assert.ok(existsSync(join(dist, 'docs', 'index.html')));
   assert.ok(existsSync(join(dist, 'docs', 'quickstart', 'index.html')));
   assert.ok(existsSync(join(dist, 'pagefind')));
 });
 
-test('the home page carries the shared Ask composer, wired to the demo on the app', opts, () => {
+test('the home page carries the platform headline, one-line installer, interfaces and formats', opts, () => {
   const home = html('index.html');
-  const live = home.match(/<div class="dt-ask[^"]*"[^>]*data-live="(true|false)"/)?.[1];
-  assert.ok(live, 'the kit composer is on the home page');
-  // the hand-off address is read from the output too: the project's start-chat page only when the build carries PUBLIC_DEMO_PROJECT_LIVE
-  const project = /<div class="dt-ask[^"]*"[^>]*data-project-live="true"/.test(home);
-  if (live === 'true') {
-    const app = home.match(/data-app-url="([^"]+)"/)[1];
-    const q = encodeURIComponent('Which countries buy the most music relative to their population?');
-    assert.match(home, /<input type="hidden" name="lang" value="en"/);
-    if (project) {
-      const chat = `${app}/project/github.com/datatug/datatug-demo-project/demo-project-1/start-chat`;
-      assert.ok(home.includes(`method="get" action="${chat}"`), 'the form is a GET to the demo project start-chat page (the no-JavaScript fallback: the question in the query)');
-      assert.match(home, /<textarea[^>]*name="msg"/);
-      assert.doesNotMatch(home, /<textarea[^>]*name="q"/);
-      // the default question's address is a static link with the question after #, written like URLSearchParams (a space is `+`)
-      const fragment = new URLSearchParams({ msg: 'Which countries buy the most music relative to their population?', lang: 'en' }).toString().replace(/&/g, '&amp;');
-      assert.ok(home.includes(`data-href="${chat}#${fragment}"`));
-      assert.doesNotMatch(home, /chat\?msg=|start-chat\?/, 'the question is never in the query of a link');
-      // the markup (not the script: it still carries the /demo builder for the build that does not hand off to the project)
-      assert.doesNotMatch(home.replace(/<script[\s\S]*?<\/script>/g, ''), /[?&;]scenario=|\bname="scenario"/, 'no scenario in the project hand-off');
-    } else {
-      assert.ok(home.includes(`method="get" action="${app}/demo"`), 'the form is a GET to the demo');
-      assert.match(home, /<textarea[^>]*name="q"/);
-      // the server markup's hand-off for the default tab is the URL the kit builds (attribute-escaped)
-      assert.ok(home.includes(`data-href="${app}/demo?scenario=countries-music-per-capita&amp;q=${q}&amp;lang=en"`));
-      assert.doesNotMatch(home, /datatug-demo-project\/demo-project-1|data-project-live/, 'PUBLIC_DEMO_PROJECT_LIVE is unset: nothing of the project hand-off is built');
-    }
-    assert.match(home, /maxlength="400"/, 'the composer caps the question at 400 characters in both modes');
-    const ask = home.slice(home.indexOf('id="ask"'), home.indexOf('id="explore"'));
-    assert.doesNotMatch(ask.replace(/<[^>]+>/g, ' '), /in development|coming soon/i);
+  assert.match(home, /Open data tooling\./);
+  assert.match(home, /For developers, engineers, and AI agents\./);
+  assert.match(home, /curl -fsSL https:\/\/datatug\.io\/install\/get-cli \| sh/);
+  assert.match(home, /irm https:\/\/datatug\.io\/install\/get-cli\.ps1 \| iex/);
+  assert.match(home, /Looking for the visual web workspace\?/);
+  assert.match(home, new RegExp(`href="${appHomeUrl(APP_ORIGIN)}"`));
+  for (const format of ['Git-Native Projects', 'DTQL Query Language', 'ModelSpec Data Models', 'MeaningGraph Semantics']) {
+    assert.match(home, new RegExp(format));
   }
-  // the three scenarios, and nothing of the old static composer
-  for (const id of ['countries-music-per-capita', 'jazz-artists', 'customer-artist-path']) assert.match(home, new RegExp(`data-scenario="${id}"`));
-  assert.doesNotMatch(home, /data-ask-chip|ask-chips/);
-});
-
-test('the home page keeps the headline and says "across your sources"', opts, () => {
-  const home = html('index.html');
-  assert.match(home, /Any data\.<br\s*\/?>Your questions\.<br\s*\/?><span>Real answers\.<\/span>/);
-  assert.match(home, /across your sources/);
-  assert.doesNotMatch(home, /from any source/);
+  for (const block of ['inGitDB', 'DALgo', 'SpecScore']) {
+    assert.match(home, new RegExp(block));
+  }
 });
 
 test('/ai/: the three ways are built, in order, with the registry\'s status and a link to DataTug.ai\'s section; the home page is untouched by them', opts, async () => {

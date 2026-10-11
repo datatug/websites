@@ -1,9 +1,9 @@
 ---
-import { PRICING_URL } from '@datatug/site-kit/ecosystem';
+import { DOORS, PRICING_URL } from '@datatug/site-kit/ecosystem';
 import { APP_HOME_HREF, APP_SIGN_IN_HREF } from '../lib/demo';
 const nav = [
-  { href: '/ways-to-use/', label: 'Ways to use' },
-  { href: '/knowledge-graph/', label: 'Knowledge graph' },
+  { href: `${DOORS.app}/en/ways-to-use/`, label: 'Ways to use' },
+  { href: `${DOORS.app}/en/knowledge-graph/`, label: 'Knowledge graph' },
   { href: PRICING_URL, label: 'Pricing' },
   { href: '/docs/', label: 'Docs' },
   { href: 'https://github.com/datatug/', label: 'GitHub ↗', external: true },
