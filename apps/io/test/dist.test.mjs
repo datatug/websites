@@ -165,7 +165,7 @@ test('the home page carries the platform headline, one-line installer, interface
   assert.match(home, /irm https:\/\/datatug\.io\/install\/get-cli\.ps1 \| iex/);
   assert.match(home, /Looking for the visual web workspace\?/);
   assert.match(home, new RegExp(`href="${appHomeUrl(APP_ORIGIN)}"`));
-  for (const format of ['Git-Native Projects', 'DTQL Query Language', 'ModelSpec Data Models', 'MeaningGraph Semantics']) {
+  for (const format of ['Git-Native Projects', 'TugQL Query Language', 'ModelSpec Data Models', 'MeaningGraph Semantics']) {
     assert.match(home, new RegExp(format));
   }
   for (const block of ['inGitDB', 'DALgo', 'SpecScore']) {

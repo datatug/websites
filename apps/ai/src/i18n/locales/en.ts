@@ -160,7 +160,7 @@ export const en = {
       directory: 'Found through OVDB Directory',
       compare: 'A difference in the data the run read. The run itself compared nothing: the alias table bridges the names',
       reference: 'Looked up in reference data kept as files in the project',
-      dtql: 'One deterministic DTQL query',
+      dtql: 'One deterministic TugQL query',
       arithmetic: 'Arithmetic inside the query, no model',
     },
     steps: {

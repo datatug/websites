@@ -105,7 +105,7 @@ kinds — a document with both `path` and `opaqueQuery` on the same scope is rej
 
 | Field | Meaning |
 |---|---|
-| `path` | **Structured** resource: a path this scope covers, e.g. `/Customer` (a collection at the root) or `/**` (everything). Nested `scopes` append their path to the parent. Every read `query run` executes through `--from` or a DTQL `-f`/`--query` document is structured — DALgo parses it, so row conditions and field allow-lists apply. |
+| `path` | **Structured** resource: a path this scope covers, e.g. `/Customer` (a collection at the root) or `/**` (everything). Nested `scopes` append their path to the parent. Every read `query run` executes through `--from` or a TugQL `-f`/`--query` document is structured — DALgo parses it, so row conditions and field allow-lists apply. |
 | `opaqueQuery` | **Opaque** resource (`true`/`false`): raw, unparsed query text — a native `SQL`-type saved query (see [Native SQL](#native-sql-the-opaquequery-resource) below). Must be a top-level entry in the rule set (cannot nest under a `path` scope). |
 | `rules` | The rules that apply within this scope. |
 
@@ -116,7 +116,7 @@ Each **rule**:
 | `id` | Rule name — appears in `query run`'s explanation (`rule "support/customers-support"`) |
 | `effect` | `allow` or `deny` |
 | `operations` | Any of `get`, `exists`, `query`, `insert`, `set`, `update`, `delete`, `truncate`, or the group shorthands `read`, `write`, `readwrite` |
-| `where` | Optional, allow rules only: a row condition, written in DTQL condition syntax (`op` + `left`/`right`, or `and`/`or` groups of the same) — rows that don't satisfy it aren't returned |
+| `where` | Optional, allow rules only: a row condition, written in TugQL condition syntax (`op` + `left`/`right`, or `and`/`or` groups of the same) — rows that don't satisfy it aren't returned |
 | `check` | Optional, allow rules only: a post-write condition (defaults to `where`) — not used by `query run`, which is read-only |
 | `fields` | Optional, allow rules only: a field allow-list — every other field is stripped from the result, not merely blanked |
 
@@ -151,7 +151,7 @@ run native SQL at all — that needs its own, explicit `opaqueQuery: true` scope
 demo's policy above now has.
 
 `datatug query run --project <dir> --query <id>` runs a project's saved library query
-(`SQL`, `DTQL`, or `HTTP`) by ID against an environment's database, through this exact
+(`SQL`, `TugQL` / `DTQL`, or `HTTP`) by ID against an environment's database, through this exact
 policy path — see [the CLI reference](/docs/reference/cli#running-a-saved-query-by-id)
 for its flags. The same `secureread.Executor` also backs `datatug serve`'s
 `exec/run_query` and `exec/execute_commands` endpoints, so this is one enforcement
