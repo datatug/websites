@@ -210,12 +210,13 @@ jobs:
           # the configuration the cutover builds: indexable (no noindex anywhere)
           - { name: "indexable", mode: fallback, live: "false", project: "", indexable: "true", index: indexable, handoff: demo }
           # the pricing page with live Pro checkout armed (PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED=1, the value deploy-app.yml builds when the repository variable DATATUG_PRO_CHECKOUT_ENABLED is 1): Pro's Subscribe is a link
-          - { name: "pro checkout armed", mode: fallback, live: "false", project: "", indexable: "false", index: noindex, handoff: demo, armed: "1" }
+          - { name: "pro checkout armed", mode: fallback, live: "false", project: "", indexable: "false", index: noindex, handoff: demo, armed: "1", businessArmed: "1" }
     env:
       PUBLIC_DEMO_LIVE: ${{ matrix.live }}
       PUBLIC_DEMO_PROJECT_LIVE: ${{ matrix.project }}
       PUBLIC_SITE_INDEXABLE: ${{ matrix.indexable }}
       PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED: ${{ matrix.armed }}
+      PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED: ${{ matrix.businessArmed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }

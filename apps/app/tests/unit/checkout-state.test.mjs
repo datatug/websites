@@ -81,3 +81,14 @@ test('the build in this working tree is in the state its own build variable says
   const r = run('built', variable, { summary: () => {} });
   assert.equal(r.ok, true, r.message);
 });
+
+
+test('Business verification checks its own exact arm, both catalogue URLs and independent Pro state', () => {
+  const businessPage = page(false).replace(/<button data-subscribe="unavailable" data-plan="business" data-period="(monthly|yearly)" disabled>Unavailable<\/button>/g, (_, period) => `<a href="https://datatug.app/business/checkout?planID=datatug-business-usage-${period === 'yearly' ? 'annual' : 'monthly'}" data-subscribe="available" data-plan="business" data-period="${period}">Subscribe</a>`);
+  const options = { plan: 'Business', readPage: () => businessPage };
+  assert.equal(run('built', '1', options).ok, true);
+  assert.equal(run('built', '0', options).ok, false);
+  assert.equal(run('built', '1', { ...options, readPage: () => page(true) }).ok, false);
+  assert.equal(run('built', '1', { ...options, readPage: () => businessPage.replace('usage-annual', 'usage-monthly') }).ok, false);
+  for (const value of [undefined, '', 'true', ' 1', 1]) assert.equal(run('expect', value, options).ok, false, String(value));
+});

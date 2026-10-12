@@ -7,7 +7,7 @@
 import '../../styles/pricing.css';
 import Section from '../inner/Section.astro';
 import { businessUsageCents, contactUrl, foundingCents, formatMoney, joinNames, listCents, monthsFree, paidPlans, subscribeUrl, supportUrl } from '@datatug/site-kit/pricing/lib.mjs';
-import { deployedProCheckoutUrl } from '@datatug/site-kit/pricing/checkout-handoff.mjs';
+import { businessCheckoutUrl, deployedBusinessCheckoutUrl, deployedProCheckoutUrl } from '@datatug/site-kit/pricing/checkout-handoff.mjs';
 import { appHomeUrl } from '@datatug/site-kit/ecosystem';
 import { APP_URL } from '../../lib/demo';
 import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
@@ -17,6 +17,7 @@ interface Props {
 }
 const { pricing } = Astro.props;
 // The Subscribe address is the app's: https://datatug.app/subscribe?plan=pro&period=… unless the build overrides the app's origin (PUBLIC_DATATUG_APP_URL, local development).
+const businessCheckoutEnabled = pricing === PRICING && pricing.currency === '€' && deployedBusinessCheckoutUrl(import.meta.env, 'monthly', APP_URL) !== null;
 const proCheckoutEnabled = pricing === PRICING && deployedProCheckoutUrl(import.meta.env, 'monthly', APP_URL) !== null;
 const { founding, invitations, plans, limits, aiNotes, businessUsage, spaceAddOns } = pricing;
 
@@ -36,7 +37,7 @@ const paidList = joinNames(paidPlans(pricing).map((p) => p.name), 'or');
 const ai = (id: string) => (plans.find((p) => p.id === id)?.aiQuestions ?? 0).toLocaleString('en-US');
 const freePlan = plans.find((p) => p.id === 'free');
 const freeAi = `${(freePlan?.aiQuestionsFirstMonth ?? 0).toLocaleString('en-US')} in the calendar month you start, then ${ai('free')} a month`;
-// Business purchase requires its own reviewed checkout path; Pro still requires its explicit deployment arm.
+// Business and Pro each require their own explicit deployment arm.
 
 // The same limit and grandfathering rule appears in the limits section and the price question.
 const limitsRule = 'Each plan includes the limits shown here. If we later add a limit that is not on this page, or lower one, it applies to new paying customers only: what you bought, you keep. A free allowance is not something you buy: it may change, and we say so before it does.';
@@ -66,7 +67,7 @@ const questions = [
   },
   {
     q: 'Can I change plan?',
-    a: `For now, ask us to change your plan or billing period. The Business purchase and usage-billing journey is not available yet. We will confirm the timing and price before any change.${founding.open ? ' A qualifying launch percentage follows a covered base price, never Business usage, prepaid capacity or optional SSO.' : ''}`,
+    a: `For now, ask us to change your plan or billing period. ${businessCheckoutEnabled ? 'Business purchases start by signing in and choosing the business space to subscribe.' : 'The Business purchase and usage-billing journey is not available yet.'} We will confirm the timing and price before any change.${founding.open ? ' A qualifying launch percentage follows a covered base price, never Business usage, prepaid capacity or optional SSO.' : ''}`,
   },
   {
     q: 'Is there a money-back guarantee?',
@@ -195,18 +196,19 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
             </div>
           ) : (
             periods.map((period) => {
-              // The only implemented purchase rail is Pro in EUR. A staged URL
-              // must not turn another currency or an unimplemented Business plan
-              // into a payable action.
-              const url = plan.id === 'pro' && pricing.currency === '€'
-                ? (pricing === PRICING
-                  ? (proCheckoutEnabled ? deployedProCheckoutUrl(import.meta.env, period.id, APP_URL) : null)
-                  : subscribeUrl(plan.id, period.id, pricing))
-                : null;
+              // Keep non-EUR and preview data closed for Business. Each live rail has its own arm.
+              const url = pricing.currency !== '€' ? null
+                : plan.id === 'business'
+                  ? (businessCheckoutEnabled ? deployedBusinessCheckoutUrl(import.meta.env, period.id, APP_URL) : null)
+                  : plan.id === 'pro'
+                    ? (pricing === PRICING
+                      ? (proCheckoutEnabled ? deployedProCheckoutUrl(import.meta.env, period.id, APP_URL) : null)
+                      : subscribeUrl(plan.id, period.id, pricing))
+                    : null;
               return (
                 <div class="plan-cta" data-period={period.id}>
                   {url ? (
-                    <a class="btn btn-primary" href={url} rel="noreferrer" data-subscribe="available" data-plan={plan.id} data-period={period.id} >Subscribe {period.button}<span class="sr-only"> to {plan.name}</span></a>
+                    <a class="btn btn-primary" href={url} rel="noreferrer" data-test-checkout-url={plan.id === 'business' ? businessCheckoutUrl(period.id, true, APP_URL) : undefined} data-subscribe="available" data-plan={plan.id} data-period={period.id} >Subscribe {period.button}<span class="sr-only"> to {plan.name}</span></a>
                   ) : (
                     <button type="button" class="btn btn-soon" data-subscribe="unavailable" data-plan={plan.id} data-period={period.id} disabled aria-label={`${plan.name}, ${period.button}: checkout unavailable`}>{plan.id === 'business' ? 'Early access' : 'Subscribe unavailable'}</button>
                   )}
@@ -232,22 +234,22 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
   const pageRoot = document.querySelector<HTMLElement>('.pricing-page');
   if (checkoutChoiceForPage?.test && pageRoot && [PRICING_PATH, PRICING_PATH.slice(0, -1)].includes(location.pathname) && PRICING.currency === '€') {
     pageRoot.querySelector<HTMLElement>('[data-checkout-mode-badge]')!.hidden = false;
-    for (const cta of pageRoot.querySelectorAll<HTMLElement>('[data-subscribe][data-plan="pro"]')) {
+    for (const cta of pageRoot.querySelectorAll<HTMLElement>('[data-subscribe][data-plan="pro"], a[data-subscribe="available"][data-plan="business"]')) {
       const period = cta.dataset.period!;
       const link = document.createElement('a');
       link.className = 'btn btn-primary';
       link.rel = 'noreferrer';
-      link.href = proCheckoutUrl(period, true, appOrigin)!;
-      link.dataset.subscribe = 'available'; link.dataset.plan = 'pro'; link.dataset.period = period;
-      link.textContent = `Subscribe ${period === 'yearly' ? 'yearly' : 'monthly'} to Pro`;
+      link.href = cta.dataset.plan === 'business' ? cta.dataset.testCheckoutUrl! : proCheckoutUrl(period, true, appOrigin)!;
+      link.dataset.subscribe = 'available'; link.dataset.plan = cta.dataset.plan; link.dataset.period = period;
+      link.textContent = `Subscribe ${period === 'yearly' ? 'yearly' : 'monthly'} to ${cta.dataset.plan === 'business' ? 'Business' : 'Pro'}`;
       cta.replaceWith(link);
     }
   } else if (!checkoutChoiceForPage) {
-    for (const cta of pageRoot?.querySelectorAll<HTMLElement>('[data-subscribe][data-plan="pro"]') ?? []) {
+    for (const cta of pageRoot?.querySelectorAll<HTMLElement>('[data-subscribe][data-plan="pro"], [data-subscribe][data-plan="business"]') ?? []) {
       const disabled = document.createElement('button');
       disabled.type = 'button'; disabled.disabled = true; disabled.className = 'btn btn-soon';
       disabled.textContent = 'Checkout link unavailable';
-      disabled.dataset.subscribe = 'unavailable'; disabled.dataset.plan = 'pro'; disabled.dataset.period = cta.dataset.period;
+      disabled.dataset.subscribe = 'unavailable'; disabled.dataset.plan = cta.dataset.plan; disabled.dataset.period = cta.dataset.period;
       cta.replaceWith(disabled);
     }
   }
@@ -368,7 +370,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
 <Section title="Who counts">
   <div class="who-intro">
     <div>
-      <p class="muted">Users describe access; active users describe monthly Business usage. Access and editing follow project permissions; Business billing is not yet available.</p>
+      <p class="muted">Users describe access; active users describe monthly Business usage. Access and editing follow project permissions{businessCheckoutEnabled ? '.' : '; Business billing is not yet available.'}</p>
       <dl class="who">
         {who.map((w) => (
           <>

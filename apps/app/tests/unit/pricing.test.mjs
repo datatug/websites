@@ -19,7 +19,7 @@ import { appHomeUrl } from '@datatug/site-kit/ecosystem';
 import { builtAppOrigin } from './app-origin.mjs';
 import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
 import { businessUsageCents, contactUrl, foundingCents, formatMoney, joinNames, listCents, monthsFree, planById, pricingDescription, subscribeUrl, supportUrl } from '@datatug/site-kit/pricing/lib.mjs';
-import { deployedProCheckoutUrl } from '@datatug/site-kit/pricing/checkout-handoff.mjs';
+import { deployedBusinessCheckoutUrl, deployedProCheckoutUrl } from '@datatug/site-kit/pricing/checkout-handoff.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const repo = fileURLToPath(new URL('../../../..', import.meta.url));
@@ -62,6 +62,7 @@ const MODEL_NAMES = /claude|gpt|gemini|llama|mistral|\bjev\b|sonnet|haiku|opus|d
 const IDS = ['free', 'pro', 'business', 'enterprise'];
 const PAID = ['pro', 'business'];
 const PERIODS = ['monthly', 'yearly'];
+const businessCheckoutLink = (period) => deployedBusinessCheckoutUrl(process.env, period);
 const proCheckoutLink = (period) => deployedProCheckoutUrl(process.env, period);
 
 test('the plans are Free, Pro, Business and Enterprise, in that order, with base prices in EUR', () => {
@@ -350,7 +351,7 @@ test('/pricing: the list price is the main figure; while the offer is open the l
   assert.doesNotMatch(text(main(html)), /\b20(?:2[5-9]|3\d)\b/, 'no closing date, no year: the offer has none');
 });
 
-test('/pricing: Pro checkout follows its explicit arm and Business purchase stays unavailable', opts, () => {
+test('/pricing: Pro and Business checkout follow their separate explicit arms', opts, () => {
   const html = page();
   for (const id of PAID) {
     const c = card(html, id);
@@ -359,7 +360,7 @@ test('/pricing: Pro checkout follows its explicit arm and Business purchase stay
     for (const period of PERIODS) {
       const tag = tags.filter((t) => t.tag.includes(`data-period="${period}"`));
       assert.equal(tag.length, 1, `${id} ${period}: exactly one button`);
-      const url = id === 'pro' && PRICING.currency === '€' ? proCheckoutLink(period) : null;
+      const url = PRICING.currency === '€' ? (id === 'business' ? businessCheckoutLink(period) : proCheckoutLink(period)) : null;
       if (url === null) {
         assert.equal(tag[0].name, 'button', `${id} ${period}: a button, not a link`);
         assert.match(tag[0].tag, /\bdisabled\b/);
@@ -377,7 +378,7 @@ test('/pricing: Pro checkout follows its explicit arm and Business purchase stay
   const [tag] = [...enterprise.matchAll(/<(?:a|button)\b[^>]*data-(?:subscribe|contact)[^>]*>/g)].map((m) => m[0]);
   if (contact === null) assert.match(tag, /^<button\b[^>]*disabled/, 'Enterprise: a disabled button');
   else assert.equal(href(tag), contact, 'Enterprise: the contact address');
-  const expected = PRICING.currency === '€' ? PERIODS.map(proCheckoutLink).filter(Boolean) : [];
+  const expected = PRICING.currency === '€' ? PERIODS.flatMap((period) => [proCheckoutLink(period), businessCheckoutLink(period)]).filter(Boolean) : [];
   if (expected.length === 0) assert.match(text(html), /Subscribe unavailable/);
 });
 
@@ -385,7 +386,7 @@ test('/pricing: the links in the page\'s content are exactly the set the data gi
   const html = page();
   const hrefs = [...main(html).matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1]));
   const expected = [
-    ...(PRICING.currency === '€' ? PERIODS.map(proCheckoutLink) : []),
+    ...(PRICING.currency === '€' ? PERIODS.flatMap((period) => [proCheckoutLink(period), businessCheckoutLink(period)]) : []),
     appHomeUrl(builtAppOrigin(join(root, 'dist'))),
     contactUrl(),
     supportUrl(),
@@ -393,7 +394,7 @@ test('/pricing: the links in the page\'s content are exactly the set the data gi
   assert.deepEqual([...hrefs].sort(), [...expected].sort(), 'a link on the page is not in the set the data gives, or one the data gives is missing');
   // every Subscribe link carries the data's address, once each, and never leaves the hosts the data names
   const subscribe = [...html.matchAll(/<a\b[^>]*data-subscribe="available"[^>]*>/g)].map((m) => href(m[0]));
-  assert.deepEqual([...subscribe].sort(), (PRICING.currency === '€' ? PERIODS.map(proCheckoutLink) : []).filter(Boolean).sort());
+  assert.deepEqual([...subscribe].sort(), (PRICING.currency === '€' ? PERIODS.flatMap((period) => [proCheckoutLink(period), businessCheckoutLink(period)]) : []).filter(Boolean).sort());
   for (const h of subscribe) assert.ok(!/^(?:https?:)?\/\//.test(h) || PRICING.subscribeHosts.includes(new URL(h, PRICING.siteOrigin).hostname), `${h} is on a host the data names`);
   // no payment link, promotion code or provider checkout address anywhere in the page's markup
   assert.doesNotMatch(html, /prefilled_promo_code|promo_code|payment[-_ ]?link/i);
@@ -525,7 +526,9 @@ test('/pricing: VAT is one sentence behind one flag: "Prices include VAT." when 
 
 test('/pricing: nothing is offered as available that is on honour or after launch: a change of plan is made by us, invitations and the guarantee refund are asked for', opts, () => {
   const t = text(page());
-  assert.match(t, /Can I change plan\? For now, ask us to change your plan or billing period\. The Business purchase and usage-billing journey is not available yet\./);
+  assert.match(t, /Can I change plan\? For now, ask us to change your plan or billing period\./);
+  if (process.env.PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED === '1') assert.match(t, /Business purchases start by signing in and choosing the business space to subscribe\./);
+  else assert.match(t, /The Business purchase and usage-billing journey is not available yet\./);
   assert.doesNotMatch(t, /Switching from monthly to yearly takes effect at once/);
   if (PRICING.founding.open) assert.match(t, /A qualifying launch percentage follows a covered base price, never Business usage, prepaid capacity or optional SSO\./);
   else assert.doesNotMatch(t, /launch-offer percentage/);
