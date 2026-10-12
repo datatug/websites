@@ -26,7 +26,7 @@ on `datatug-cli` main (build `9cef1e2`, after [PR #204](https://github.com/datat
 
 ## What an HTTP reference source is
 
-A project declares an HTTP source the same way it declares a SQL or DTQL query: an
+A project declares an HTTP source the same way it declares a SQL or TugQL query: an
 `<id>.query.json` sidecar (`"type": "HTTP"`, declared `parameters`, declared
 `recordsets[0].columns`) plus a sibling `<id>.query.http` file holding the raw URL
 template, e.g.
@@ -80,8 +80,8 @@ for both).
 The demo project ships one fixture per HTTP query, under
 [`fixtures/http/`](https://github.com/datatug/datatug-demo-project/tree/main/demo-project-1/fixtures/http)
 — `country-facts.json` (`name=Canada`) and `currency-rate.json` (`to=CAD`) — so the demo
-still answers with the network disabled. Neither HTTP query ships a `.query.dtql`
-sidecar (unlike `customer-invoices`), so a `query run -f` call needs a small ad hoc DTQL
+still answers with the network disabled. Neither HTTP query ships a `.query.tugql`
+or `.query.dtql` sidecar (unlike `customer-invoices`), so a `query run -f` call needs a small ad hoc TugQL
 document — see [Country facts](#country-facts--countriesnow) below for the one used
 here. This was verified two ways:
 
@@ -232,7 +232,7 @@ datatug query run --db http://demo-project-1 \
 # [{"$key":"1","amount":1,"base":"USD","date":"2026-09-08","rates":{"CAD":1.3805}}]
 ```
 
-See [A DTQL query file](/docs/reference/cli#a-dtql-query-file) in the CLI reference for
+See [A TugQL query file](/docs/reference/cli#a-tugql-query-file) in the CLI reference for
 the general `-f`/`--var` shape.
 
 ## Shipped today vs Planned
