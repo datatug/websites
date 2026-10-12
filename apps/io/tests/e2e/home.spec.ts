@@ -89,13 +89,13 @@ test('interfaces section: four ways into your data', async ({ page }) => {
   await expect(section.locator(`a[href="${APP_URL}/home"]`)).toBeVisible();
 });
 
-test('open formats section: Git-native, DTQL, ModelSpec, MeaningGraph', async ({ page }) => {
+test('open formats section: Git-native, TugQL, ModelSpec, MeaningGraph', async ({ page }) => {
   await page.goto('/');
   const section = page.locator('#open-formats');
   await expect(section).toBeVisible();
   await expect(section.locator('.format-card')).toHaveCount(4);
   await expect(section).toContainText('Git-Native Projects');
-  await expect(section).toContainText('DTQL Query Language');
+  await expect(section).toContainText('TugQL Query Language');
   await expect(section).toContainText('ModelSpec Data Models');
   await expect(section).toContainText('MeaningGraph Semantics');
 });
