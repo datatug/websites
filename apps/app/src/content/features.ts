@@ -33,7 +33,7 @@ export const features = [
     outcome: 'The relationship becomes part of a repeatable query rather than a sequence of manual lookups.',
     visual: 'records',
     statusFeature: 'dtql-joins',
-    statusTitle: 'DTQL joins',
+    statusTitle: 'TugQL joins in the CLI',
     note: 'The illustrated records show the investigation pattern; they are not live customer data.',
     related: 'investigate-production-issues',
   },
@@ -83,7 +83,7 @@ export const features = [
     summary: 'Turn a useful join, query, and explanation into project knowledge that the next investigation can reuse.',
     problem: 'A good investigation uncovers more than one answer: it reveals which fields matter, which joins are safe, and which assumptions are false. If that knowledge stays in a notebook or chat thread, the next person starts from zero.',
     steps: [
-      { title: 'Save the working query', body: 'Give the query a name that describes the business question, not only its SQL or DTQL syntax.' },
+      { title: 'Save the working query', body: 'Give the query a name that describes the business question, not only its SQL or TugQL syntax.' },
       { title: 'Explain the relationship', body: 'Record why the tables connect and what a result does or does not mean.' },
       { title: 'Review and reuse', body: 'Keep project definitions and reusable queries in a repository so changes can be inspected alongside the work they support.' },
     ],
