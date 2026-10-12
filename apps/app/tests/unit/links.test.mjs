@@ -57,3 +57,10 @@ test('the plans and prices are the kit\'s ONE module: this site has no copy and 
   assert.equal(PRICING_PATH, '/en/pricing/');
   assert.equal(PRICING_URL, 'https://datatug.app/en/pricing/');
 });
+
+test('customer invoice actions opt into the editable public demo example', () => {
+  const url = new URL(LINKS.demoChinookCustomerInvoices);
+  assert.equal(url.searchParams.get('example'), 'customer-invoices');
+  assert.equal(url.searchParams.get('id'), 'demodb/chinook-customer-invoice-join');
+  assert.equal(url.searchParams.get('env'), 'local');
+});

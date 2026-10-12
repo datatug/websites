@@ -130,7 +130,7 @@ written in `src/layouts/Layout.astro` (`@sneat/astro`'s `SeoHead` always writes 
 `locales.mjs` lists them (`en`, `ru`); `src/i18n/locales/en.ts` is the English dictionary and the type every other must satisfy
 (`ru.ts`). Components hold no copy and `src/links.ts` holds every destination. The English is datatug.io's home page word for word (the
 headline, "across your sources" and the rest were fixed by the founder on 2026-10-02). The Russian is written for a Russian reader, not
-translated word for word: product names, commands and code (DataTug, DTQL, CLI, Chinook, Claude Code) stay as they are, and the wording
+translated word for word: product names, commands and code (DataTug, TugQL, CLI, Chinook, Claude Code) stay as they are, and the wording
 rules of datatug.ai's Russian pages apply (`исследование`, never `расследование`; `навыки`; `ИИ`, never `AI`, in prose). Tests: the
 dictionaries have the same keys, list lengths and placeholders; every Russian prose string has Cyrillic; the built `/ru/` page has no
 English prose.

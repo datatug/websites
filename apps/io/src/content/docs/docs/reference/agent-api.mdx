@@ -177,7 +177,7 @@ type Result = {
 Rows are ordered arrays with **exactly one value per returned column** — never a
 keyed object. `provenance.executionProfile` reports the *actual* executor used for
 this specific run, never the session's allowed capabilities: a privileged principal
-running protected DTQL still gets `protected` provenance, and only a genuinely opaque
+running protected TugQL still gets `protected` provenance, and only a genuinely opaque
 native-SQL run gets `opaque-privileged` (see [Access policies](/docs/concepts/access-policies)
 for the native-SQL `opaqueQuery` grant that makes such a run possible at all).
 
@@ -222,7 +222,7 @@ parameter still gets a chain explanation (`"no selected or context fact for
 Customer.ID"`, say), so the UI can explain *why* a query needs input, not just that
 it does.
 
-For ad-hoc DTQL, `source` is required on the request; for a saved query it follows
+For ad-hoc TugQL, `source` is required on the request; for a saved query it follows
 target resolution above. `bindingOrigins` is checked against **exactly** the
 submitted `parameters` keys (no more, no fewer) and is display-only — it never
 influences authorization, and the server never silently binds a value from stored
@@ -471,7 +471,7 @@ Request: [`ExecutionRequest`](#candidate-and-executionrequest). Response:
 }
 ```
 
-**Ad-hoc DTQL — `source` is required, since there is no saved query to resolve a
+**Ad-hoc TugQL — `source` is required, since there is no saved query to resolve a
 target from:**
 
 ```json title="fixtures/execution_request_adhoc.json"

@@ -15,7 +15,7 @@
 export const en = {
   meta: {
     title: 'DataTug: Any data. Your questions. Real answers.',
-    description: 'Any data. Your questions. Real answers. Explore, connect and analyse data with visual tools, DTQL and AI assistance.',
+    description: 'Any data. Your questions. Real answers. Explore, connect and analyse data with visual tools, TugQL and AI assistance.',
     notFoundTitle: 'Page not found',
     notFoundHeading: 'This page is not here.',
     notFoundText: 'The link may be old, or the page may have moved. Everything starts on the home page.',
@@ -123,7 +123,7 @@ export const en = {
 
     explore: {
       title: 'Explore. Join. Discover.',
-      text: 'Visual tools, smart suggestions and a powerful query language (DTQL) make it easy to find relationships, join data and uncover insights — even across different systems.',
+      text: 'Visual tools, smart suggestions and a powerful query language (TugQL) make it easy to find relationships, join data and uncover insights — even across different systems.',
       seeHow: 'See how it works',
       joinScribble: ['Drag to join', 'or let DataTug', 'suggest it ↝'],
       diagramLabel: 'Customer, Invoice and InvoiceLine data tables connected to Country, Track and Genre tables',
@@ -138,7 +138,7 @@ export const en = {
     features: [
       { title: 'Connect', body: 'Databases, files, APIs and cloud services.' },
       { title: 'Explore', body: 'Browse data, view schema and find relationships.' },
-      { title: 'Query', body: 'Visual builder or DTQL. Filter, join and aggregate.' },
+      { title: 'Query', body: 'Visual builder or TugQL. Filter, join and aggregate.' },
       { title: 'Analyse', body: 'Charts, summaries and outlier detection.' },
       { title: 'AI Chat', body: 'Ask questions, get insights and generate queries.' },
       { title: 'Share', body: 'Save, tag and collaborate with your team.' },
@@ -198,7 +198,7 @@ export const en = {
 
     proof: {
       sources: { value: '5', label: 'Source types the CLI reads today' },
-      dtql: { value: '1', label: 'Portable query language, DTQL' },
+      dtql: { value: '1', label: 'Portable query language, TugQL' },
       licence: { value: 'Apache-2.0', label: 'Open-source CLI licence' },
       quote: 'Bring scattered data together and turn questions into a clearer next step.',
     },

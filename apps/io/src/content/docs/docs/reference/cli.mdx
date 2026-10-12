@@ -79,7 +79,7 @@ curl http://localhost:8989/datatug/agent-info      # -> {"version":"0.0.1","upti
 `serve` now registers roughly 30 routes under `/datatug` — `ping`/`agent-info` plus the
 CRUD API the web UI drives (`projects`, `queries`, `boards`, `entities`, `recordsets`)
 and, new in this build, `POST /datatug/exec/run_query`: run a saved query (`queryId`) or
-an ad-hoc DTQL document (`dtql`) through the same policy-enforced path as `datatug query
+an ad-hoc TugQL document (`dtql`) through the same policy-enforced path as `datatug query
 run`, given `project`, `environment`, `database` and optional `parameters` in the JSON
 body. Tried against the served demo project it currently fails regardless of query or
 environment — `resolveSourceURL` loads the environment via a hard-coded
@@ -113,7 +113,7 @@ datatug query run [--flags]
 | `--as` | Principal user ID; also sets `$currentUser` |
 | `--db` | Database URL (`sqlite://`, `ingitdb://`, `postgres://`, `http://`, `https://`) — alternative to `--project` |
 | `--env` | Environment ID the saved query runs against (default: the project's only environment); `--project`/`--query` only |
-| `-f, --file` | DTQL query document (YAML or JSON); `-` reads stdin |
+| `-f, --file` | TugQL query document (YAML or JSON); `-` reads stdin |
 | `--format` | Output format: `grid`, `json`, `jsonl`, `yaml`, `csv` (default `grid`) |
 | `--from` | Select every row and field of this root collection (alternative to `-f`) |
 | `--group` | Principal group (repeatable) |

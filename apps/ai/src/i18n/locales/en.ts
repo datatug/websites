@@ -92,7 +92,7 @@ export const en = {
     real: {
       title: 'What the real run did',
       badge: 'Real demo run',
-      intro: 'The DataTug CLI executed one saved DTQL query. It joins three sources and calls no model.',
+      intro: 'The DataTug CLI executed one saved TugQL query. It joins three sources and calls no model.',
       // Labels beside the recorded counts: each agrees with its number.
       facts: {
         invoices: '{n, plural, one {Chinook invoice read} other {Chinook invoices read}}',
@@ -186,8 +186,8 @@ export const en = {
       },
       join: {
         title: 'Joins the three sources.',
-        summary: 'Invoices to aliases to population, in one DTQL query. No model is involved.',
-        snippetLabel: 'From the saved query (DTQL)',
+        summary: 'Invoices to aliases to population, in one TugQL query. No model is involved.',
+        snippetLabel: 'From the saved query (TugQL)',
       },
       metric: {
         title: 'Computes sales per million people.',
@@ -478,7 +478,7 @@ export const en = {
       { name: 'DataTug', flow: ['You + AI', 'Investigation', 'Meaning', 'Connected data', 'Evidence', 'Reusable knowledge'] },
     ],
     waysTitle: 'Ways in',
-    ways: ['Natural language', 'SQL', 'DTQL', 'Navigation', 'Grids', 'Charts', 'CLI', 'TUI', 'Agents'],
+    ways: ['Natural language', 'SQL', 'TugQL', 'Navigation', 'Grids', 'Charts', 'CLI', 'TUI', 'Agents'],
     waysText: 'They complement each other. Use whichever is quickest for the next step, whether or not you write SQL.',
     differsTitle: 'What is different',
     differs: {

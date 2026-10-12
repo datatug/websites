@@ -17,9 +17,9 @@ export const features = [
       label: 'Worked example',
       question: 'Which tables connect a Chinook customer to their purchases?',
       steps: [
-        'Open the public Chinook Customer Invoices query and expand Sources and relationships.',
+        'Follow “Inspect the Chinook relationship” to open Chinook Customer Invoices. Customer ID 1 is prefilled and editable; expand Sources and relationships.',
         'Inspect Customer.CustomerId and Invoice.CustomerId. The declared relationship connects many invoices to one customer.',
-        'Use Invoice.InvoiceId as the next clue for line items in InvoiceLine.InvoiceId.',
+        'Choose Preview SQL, then Run, and inspect the invoice rows. Use Invoice.InvoiceId as the next clue for a separate query against InvoiceLine.InvoiceId.',
       ],
       result: 'You have a path to investigate: Customer.CustomerId → Invoice.CustomerId, then Invoice.InvoiceId → InvoiceLine.InvoiceId. The line-item step is the next query to build.',
       action: { destination: 'demoChinookCustomerInvoices', label: 'Inspect the Chinook relationship' },
@@ -48,7 +48,7 @@ export const features = [
       label: 'Worked example',
       question: 'Which invoices belong to CustomerId 1 in Chinook?',
       steps: [
-        'Open Chinook Customer Invoices and enter 1 in the Customer ID field.',
+        'Follow “Try the customer invoice query” to open Chinook Customer Invoices. Customer ID 1 is prefilled; keep it for this example or edit it.',
         'Choose Preview SQL to inspect the Customer.CustomerId = Invoice.CustomerId join and customer filter before running it.',
         'Run the query and inspect the returned invoice identifiers. Use an InvoiceId to prepare the next query against InvoiceLine.InvoiceId.',
       ],
@@ -79,7 +79,7 @@ export const features = [
       label: 'Example investigation plan',
       question: 'How would you relate a Chinook invoice to a support event stored in another system?',
       steps: [
-        'Begin with the public demo project and identify the Chinook source and customer invoice query.',
+        'Follow “Explore the demo project sources” and identify Chinook. Open Chinook Customer Invoices, enter Customer ID 1, choose Preview SQL, then Run to inspect the invoice rows.',
         'For a separate support source, document how its customer reference maps to Customer.CustomerId, and check timestamp formats and access.',
         'Collect the invoice and support evidence separately. Record missing identifiers or transformations before attempting a cross-source query.',
       ],
@@ -111,7 +111,7 @@ export const features = [
       question: 'What would you inspect when a customer reports that a purchase is missing?',
       steps: [
         'Record the reported CustomerId, purchase time window, and source environment. Treat the report as a symptom to investigate.',
-        'Use Chinook Customer Invoices to inspect the customer and invoice relationship. In Compose, include InvoiceDate to compare the records with the reported time window.',
+        'Follow “Start with the invoice evidence” to open Chinook Customer Invoices with editable Customer ID 1 prefilled. Choose Preview SQL, then Run and inspect the invoice rows. In Compose, include InvoiceDate to compare them with the reported time window.',
         'Follow Invoice.InvoiceId to InvoiceLine.InvoiceId in a separate query, then identify which external payment or event evidence is still needed.',
       ],
       result: 'Evidence to assemble: the reported symptom, relevant invoices and line items, and missing payment or event records. An invoice does not confirm payment. The guided investigation trace remains in development.',
@@ -142,7 +142,7 @@ export const features = [
       question: 'What should a teammate know before reusing the customer invoice query?',
       steps: [
         'Browse the public project’s shared queries, open the demodb folder, and select Chinook Customer Invoices.',
-        'Inspect its parameters, SQL preview, and declared relationship so you can explain why Customer.CustomerId joins to Invoice.CustomerId.',
+        'Enter Customer ID 1, choose Preview SQL, then Run and inspect the invoice rows. Check the declared relationship so you can explain why Customer.CustomerId joins to Invoice.CustomerId.',
         'Prepare a project note describing the customer filter, the source environment, and the Invoice.InvoiceId → InvoiceLine.InvoiceId follow-up.',
       ],
       result: 'Evidence to assemble: a reusable query and an explanation of its assumptions and next steps. Shared query browsing is available today; this is not a demonstration of the shared knowledge loop.',
