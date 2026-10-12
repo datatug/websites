@@ -22,11 +22,14 @@ TODO: What problem does this feature solve?
 
 ## Behavior
 
-TODO: How does this feature work?
+The shared terms cover Pro and Business base subscriptions. As approved on 12 October 2026, the 30-day guarantee covers each subscription’s first base payment, monthly or yearly, at the discounted amount actually paid. Usage, prepaid capacity and separate add-ons are excluded. A full base refund immediately ends the affected paid access and releases that subscription’s launch place. Support handles refund requests; checkout does not promise automatic refunds.
+
+Business payment precedes Space linking. A payer may manage subscriptions for several Spaces, with one active DataTug base subscription per Space. Buying Business never automatically cancels Pro.
 
 ## Acceptance Criteria
 
-TODO: Define acceptance criteria.
+- The checkout, pricing FAQ and shared terms describe the same Pro and Business first-base-payment guarantee and exclusions.
+- The terms retain statutory consumer rights and describe renewal cancellation separately from refunds.
 
 ## Open Questions
 
