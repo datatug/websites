@@ -53,7 +53,7 @@ test('the platform preview carries the four ways in (interfaces)', opts, () => {
 test('the platform preview carries the four open formats', opts, () => {
   const page = html();
   assert.match(page, /Git-Native Projects/);
-  assert.match(page, /DTQL Query Language/);
+  assert.match(page, /TugQL Query Language/);
   assert.match(page, /ModelSpec Data Models/);
   assert.match(page, /MeaningGraph Semantics/);
 });

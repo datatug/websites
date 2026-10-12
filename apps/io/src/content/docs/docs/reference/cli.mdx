@@ -126,8 +126,8 @@ datatug query run [--flags]
 | `--role` | Principal role (repeatable) |
 | `--var` | Policy or query variable `name=value` (repeatable); values are YAML scalars or `[lists]` |
 
-`-f`/`--file` takes a **DTQL query document** (the same shape as a project's
-`<id>.query.dtql` file) — not a project's `<id>.query.json`/`<id>.query.sql` sidecar
+`-f`/`--file` takes a **TugQL query document** (the same shape as a project's
+`<id>.query.tugql` or `<id>.query.dtql` file) — not a project's `<id>.query.json`/`<id>.query.sql` sidecar
 pair, and not raw SQL text; passing either of those fails with `invalid DTQL-YAML`.
 
 An HTTP/HTTPS `--db` URL points at a local project directory whose `.query.http` files
@@ -159,7 +159,7 @@ access: policy "demo-project-1" (…/policies/customers.yaml) rule "support/cust
 
 ...and the `Email` column is missing from every row, not merely blanked.
 
-### A DTQL query file
+### A TugQL query file
 
 ```bash
 datatug query run --db sqlite://chinook.sqlite \
@@ -181,7 +181,7 @@ zero rows rather than an error.)
 ### Running a saved query by ID
 
 `--project <dir-or-registered-id> --query <id>` runs one of a project's saved library
-queries (`SQL`, `DTQL`, or `HTTP` — whatever `<id>.query.json`'s `type` says) by ID,
+queries (`SQL`, `TugQL` / `DTQL`, or `HTTP` — whatever `<id>.query.json`'s `type` says) by ID,
 instead of a `--db` URL and `-f`/`--from`. A `SQL`-type query is opaque text DALgo
 cannot rewrite, so it needs its own `opaqueQuery: true` policy grant, separate from any
 `path` scope — see [Access policies: Native SQL](/docs/concepts/access-policies#native-sql-the-opaquequery-resource)

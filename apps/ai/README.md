@@ -157,7 +157,7 @@ that depends on the live demo.
   number in the hero come from one recorded run of the demo
   (`packages/site-kit/src/demo/hero-demo-run.json`: the verbatim output of
   `scripts/run-hero-demo.sh --json` in datatug/datatug-demo-project, with its commit
-  and tool versions). The CLI executed one saved DTQL query joining Chinook invoices,
+  and tool versions). The CLI executed one saved TugQL (formerly DTQL) query joining Chinook invoices,
   a country-alias table and a World Bank population snapshot. No model was called.
   The **run time** in the hero is the measured median of seven timed runs of that
   query, recorded in the same file (`timing`) and rendered from it; counts next to a

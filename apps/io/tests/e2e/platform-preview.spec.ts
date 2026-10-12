@@ -45,7 +45,7 @@ test.describe('platform home preview (/directions/platform/)', () => {
     await expect(formatsSection).toBeVisible();
     await expect(formatsSection.locator('.format-card')).toHaveCount(4);
     await expect(formatsSection).toContainText('Git-Native Projects');
-    await expect(formatsSection).toContainText('DTQL Query Language');
+    await expect(formatsSection).toContainText('TugQL Query Language');
     await expect(formatsSection).toContainText('ModelSpec Data Models');
     await expect(formatsSection).toContainText('MeaningGraph Semantics');
 
