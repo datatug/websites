@@ -389,10 +389,12 @@ test('compare: eight families and seven named tools, each with the badge where a
 test('terms and privacy: the legal text, numbered, with the controller named and the pages linking to each other here', async ({ page }) => {
   await page.goto(path('terms'));
   await expect(page.locator('main h2')).toHaveCount(9);
-  await expect(page.locator('main')).toContainText('Effective 9 October 2026.');
+  await expect(page.locator('main')).toContainText('Effective 12 October 2026.');
   await expect(page.locator('main')).toContainText('Petamatic Limited, an Irish company');
   await expect(page.locator('main a', { hasText: 'Privacy notice' })).toHaveAttribute('href', '/en/privacy/');
   await expect(page.locator('main a', { hasText: 'pricing page' })).toHaveAttribute('href', '/en/pricing/');
+  await expect(page.locator('main')).toContainText('the first base-subscription payment for each Pro or Business subscription');
+  await expect(page.locator('main')).toContainText('Usage charges, prepaid capacity and separate add-ons are excluded.');
   await page.goto(path('privacy'));
   await expect(page.locator('main h2')).toHaveCount(10);
   await expect(page.locator('main')).toContainText('Effective 9 October 2026.');

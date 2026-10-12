@@ -148,3 +148,13 @@ test('pricing: the page is a body component (the page\'s own markup, not a copy 
   assert.ok(existsSync(root('apps/app/src/components/pricing/PricingView.astro')));
   assert.match(text('apps/app/src/pages/directions/pricing/[state].astro'), /process\.env\.PREVIEW_ROUTES === '1'/);
 });
+
+
+test('terms cover the approved guarantee per Pro and Business subscription, excluding usage and add-ons', () => {
+  const terms = text('packages/site-kit/src/components/pages/TermsBody.astro');
+  assert.match(terms, /within 30 days of the first base-subscription payment for each Pro or Business subscription/);
+  assert.match(terms, /whether monthly or annual/);
+  assert.match(terms, /Usage charges, prepaid capacity and separate add-ons are excluded/);
+  assert.match(terms, /A full refund ends the affected paid access immediately and releases any launch-discount place/);
+  assert.doesNotMatch(terms, /Business purchase.*not offered under these Pro purchase terms/);
+});

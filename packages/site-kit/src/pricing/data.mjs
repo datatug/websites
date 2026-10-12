@@ -88,8 +88,8 @@ export const PRICING = {
   // Optional Space-scoped SSO is approved, but its signup/settings activation is not available on this site.
   spaceAddOns: SPACE_ADD_ONS,
 
-  // The existing Pro guarantee asks within this many days of paying; while Pro sharing is not available the
-  // guarantee stays open until this many days after it is. Business component refund terms are not yet approved.
+  // Approved Pro and Business guarantee: request a full refund of each subscription’s first base payment
+  // within this many days, monthly or annual. Separate usage, prepaid capacity and add-ons are excluded.
   guaranteeDays: 30,
 
   // Pro's protected-project limits; owner-only private and public project counts are unlimited on every plan.
@@ -98,13 +98,9 @@ export const PRICING = {
   // Advertised gross prices match the approved VAT-inclusive Stripe prices.
   vatIncluded: true,
 
-  // Founding Customer pricing: 30% off for the life of a qualifying paid subscription. The founder's later answer (lead decision
-  // 25) reopens new checkout claims whenever fewer than 30 distinct DataTug buyers have active paid plans, including invited and
-  // non-grant buyers. One buyer with two plans counts once; an existing grant survives a later rise in that count. The data key
-  // keeps its old name, `founding`. `open` is an editorial display flag for this draft, not the authoritative live count or
-  // checkout decision. The page states that eligibility is checked at checkout and shows no live remaining-places claim.
-  // Before public launch, the server-backed active-buyer rule and its checkout quote must be wired and reviewed; a one-time
-  // static closure when the count first reaches 30 would be wrong because the offer can reopen.
+  // Each eligible base subscription occupies its own launch place, even when the same user pays for several
+  // spaces. Places reopen on effective expiry; a full base refund immediately ends paid access and releases
+  // the affected place. `open` is editorial; the server confirms availability and eligibility at checkout.
   founding: {
     open: true,
     percentOff: 30,
