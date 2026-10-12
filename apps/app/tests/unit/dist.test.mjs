@@ -16,6 +16,9 @@ import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
 import { INNER_PAGES, FEATURE_PAGES } from '../../src/links.ts';
+import { features } from '../../src/content/features.ts';
+import { featureScreenshots } from '../../src/content/feature-screenshots.ts';
+import { LINKS } from '../../src/links.ts';
 import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
 import { pricingDescription } from '@datatug/site-kit/pricing/lib.mjs';
 import { en } from '../../src/i18n/locales/en.ts';
@@ -574,7 +577,25 @@ test('the feature journey links the homepage, index, and five detail pages; each
     assert.match(html, /<h2 id="outcome">What changes<\/h2>/, slug);
     assert.ok(hrefs(html).includes('/en/features/'), `${slug}: missing return link`);
     assert.match(html, new RegExp(`<link rel="canonical" href="https://datatug.app${path}"`), slug);
-    assert.match(html, /class="feature-detail__visual"[\s\S]*?<p>[^<]+<\/p>/, `${slug}: no illustration or availability note`);
+    assert.match(html, /class="feature-detail__visual"[\s\S]*?<figcaption>[^<]+/, `${slug}: no screenshot or illustration caption`);
+    const { example } = features.find((feature) => feature.slug === slug);
+    assert.match(html, /<h3>Starting question<\/h3>/, `${slug}: missing example question`);
+    assert.match(html, /<h3>Steps to follow<\/h3>/, `${slug}: missing example steps`);
+    assert.ok(html.includes(example.label), `${slug}: example availability label`);
+    assert.ok(hrefs(html).includes(LINKS[example.action.destination].replaceAll('&', '&amp;')), `${slug}: missing relevant action link`);
+    const screenshot = featureScreenshots[slug];
+    if (screenshot) {
+      for (const page of [index, html]) {
+        const image = [...page.matchAll(/<img\b[^>]*>/g)].map(([tag]) => tag).find((tag) => tag.includes(`src="${screenshot.src}"`));
+        assert.ok(image, `${slug}: screenshot is rendered`);
+        for (const [attribute, value] of Object.entries({ width: screenshot.width, height: screenshot.height, alt: screenshot.alt, loading: 'lazy' })) {
+          assert.ok(image.includes(`${attribute}="${value}"`), `${slug}: image ${attribute}`);
+        }
+        assert.ok(hrefs(page).includes(screenshot.src), `${slug}: full-size screenshot link`);
+      }
+    } else {
+      assert.match(html, /Interface illustration ·/, `${slug}: illustration is labelled`);
+    }
   }
   for (const [slug, capability] of [['work-across-sources', 'browser-cross-source'], ['investigate-production-issues', 'investigation-trace']]) {
     for (const html of [index, read(`en/features/${slug}/index.html`)]) {

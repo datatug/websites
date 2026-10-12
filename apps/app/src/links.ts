@@ -23,6 +23,9 @@ export const LINKS = {
   signIn: APP_SIGN_IN_URL,
   getStarted: APP_HOME_URL,
   openApp: APP_HOME_URL,
+  demoChinookCustomerInvoices: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/query/demodb%2Fchinook-customer-invoice-join?id=demodb%2Fchinook-customer-invoice-join&editor=text&env=local',
+  demoProject: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/overview',
+  demoSavedQueries: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/queries?order-tags-by=count&tab=shared',
 
   // stays on datatug.io
   docs: `${IO}/docs/`,

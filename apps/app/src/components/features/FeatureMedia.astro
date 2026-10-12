@@ -1,0 +1,20 @@
+---
+import type { Feature } from '../../content/features';
+import { featureScreenshots } from '../../content/feature-screenshots';
+import FeatureVisual from './FeatureVisual.astro';
+
+interface Props { feature: Feature; compact?: boolean }
+const { feature, compact = false } = Astro.props;
+const screenshot = featureScreenshots[feature.slug];
+---
+<figure class:list={['feature-media', { 'feature-media--compact': compact }]}>
+  {screenshot ? <>
+    <a class="feature-media__image" href={screenshot.src} aria-label={`View full-size screenshot: ${feature.title}`}>
+      <img src={screenshot.src} width={screenshot.width} height={screenshot.height} alt={screenshot.alt} loading="lazy" decoding="async" />
+    </a>
+    <figcaption>{screenshot.caption} <a href={screenshot.src}>View full size <span aria-hidden="true">↗</span></a></figcaption>
+  </> : <>
+    <FeatureVisual kind={feature.visual} compact={compact} />
+    <figcaption>Interface illustration · {feature.note}</figcaption>
+  </>}
+</figure>

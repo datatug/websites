@@ -1,6 +1,6 @@
 ---
 import InnerLayout from '../../../layouts/InnerLayout.astro';
-import FeatureVisual from '../../../components/features/FeatureVisual.astro';
+import FeatureMedia from '../../../components/features/FeatureMedia.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import { features } from '../../../content/features';
 import { featureHref, LINKS } from '../../../links';
@@ -19,7 +19,7 @@ import '../../../styles/features.css';
       <div class="container features-list__inner">
         {features.map((feature) => <article class="features-card">
           <div class="features-card__copy"><span class="features-card__number">{feature.number} / 05</span><h2><a href={featureHref(feature.slug)}>{feature.title}</a></h2>{feature.statusFeature && <p class="feature-availability"><span>{feature.statusTitle}</span><StatusPill feature={feature.statusFeature} demoLive={DEMO_LIVE} locale="en" /></p>}<p class="features-card__question">{feature.question}</p><p>{feature.summary}</p><a class="features-card__link" href={featureHref(feature.slug)} aria-label={`Explore ${feature.title}`}>Explore feature <span aria-hidden="true">→</span></a></div>
-          <div class="features-card__visual"><FeatureVisual kind={feature.visual} compact /><p class="features-card__caption">Interface illustration</p></div>
+          <div class="features-card__visual"><FeatureMedia feature={feature} compact /></div>
         </article>)}
       </div>
     </section>
