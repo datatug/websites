@@ -134,6 +134,8 @@ test('pricing: while the offer is open the launch price is a visible, labelled l
 });
 
 /** Whether this build was armed for live Pro checkout (the build variable the deploy passes, exactly '1'). */
+const BUSINESS_ARMED = process.env.PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED === '1';
+const businessUrl = (period: string, test = false) => `https://datatug.app/business/checkout?planID=datatug-business-usage-${period === 'yearly' ? 'annual' : 'monthly'}${test ? '&checkout=test' : ''}`;
 const ARMED = process.env.PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED === '1';
 /** What datatug.io's page opened before the page moved (origin/main 7a07eb58), character for character. */
 const TODAY = {
@@ -141,15 +143,15 @@ const TODAY = {
   test: { monthly: 'https://datatug.app/subscribe?plan=pro&period=monthly&checkout=test', yearly: 'https://datatug.app/subscribe?plan=pro&period=yearly&checkout=test' },
 };
 
-test('pricing: Pro\'s Subscribe follows the build\'s arm (today\'s address when armed, unavailable when not) and Business buy buttons stay unavailable', async ({ page }) => {
+test('pricing: Pro\'s Subscribe follows the build\'s arm (today\'s address when armed, unavailable when not) and Business follows its independent arm', async ({ page }) => {
   await page.goto(PAGE);
   for (const period of PERIODS) {
     if (period === 'yearly') await page.locator('article[data-plan="pro"] label[data-switch="yearly"]').click();
     for (const id of PAID) {
       const button = page.locator(`article[data-plan="${id}"] [data-subscribe][data-period="${period}"]`);
-      if (id === 'pro' && ARMED) {
+      if (id === 'pro' ? ARMED : BUSINESS_ARMED) {
         await expect(button).toHaveAttribute('data-subscribe', 'available');
-        await expect(button).toHaveAttribute('href', TODAY.armed[period]);
+        await expect(button).toHaveAttribute('href', id === 'business' ? businessUrl(period) : TODAY.armed[period]);
         await expect(button).toContainText(`Subscribe ${period}`);
         continue;
       }
@@ -162,8 +164,8 @@ test('pricing: Pro\'s Subscribe follows the build\'s arm (today\'s address when 
   if (contact === null) await expect(enterprise).toBeDisabled();
   else await expect(enterprise).toHaveAttribute('href', contact);
   await expect(page).toHaveURL(/\/en\/pricing\/$/);
-  await expect(page.locator('a[data-subscribe="available"]')).toHaveCount(ARMED ? 2 : 0);
-  await expect(page.locator('article[data-plan="business"] a')).toHaveCount(0);
+  await expect(page.locator('a[data-subscribe="available"]')).toHaveCount((ARMED ? 2 : 0) + (BUSINESS_ARMED ? 2 : 0));
+  await expect(page.locator('article[data-plan="business"] a')).toHaveCount(BUSINESS_ARMED ? 2 : 0);
 });
 
 // ---- no referrer on the way to the checkout ----
@@ -176,7 +178,7 @@ async function servedAsProduction(page: import('@playwright/test').Page) {
   const seen: { path: string; referer: string | null }[] = [];
   await page.route('https://datatug.app/**', async (route) => {
     const url = new URL(route.request().url());
-    if (['/subscribe', '/home', '/login'].includes(url.pathname)) {
+    if (['/subscribe', '/business/checkout', '/home', '/login'].includes(url.pathname)) {
       seen.push({ path: url.pathname + url.search, referer: route.request().headers()['referer'] ?? null });
       await route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>app stub</title><h1>app stub</h1>' });
       return;
@@ -256,7 +258,16 @@ test.describe('the TEST rail', () => {
     });
   });
 
-  test('?checkout=test shows the test-mode badge, makes Pro\'s two Subscribe links today\'s TEST addresses (armed or not), keeps Business closed, and a click ends on the app\'s address', async ({ page }) => {
+  for (const period of PERIODS) test(`armed Business ${period} TEST click stays on the app TEST catalogue and strips page noise`, async ({ page }) => {
+    test.skip(!BUSINESS_ARMED, 'Business requires its separate deployment arm');
+    await page.goto(`${PAGE}?checkout=test&token=untrusted&coupon=ignored`);
+    await page.locator(`article[data-plan="business"] label[data-switch="${period}"]`).click();
+    await page.locator(`article[data-plan="business"] a[data-period="${period}"]`).click();
+    await expect(page).toHaveURL(businessUrl(period, true));
+    expect(seen.get(page)).toEqual([businessUrl(period, true)]);
+  });
+
+  test('?checkout=test shows the test-mode badge, makes Pro\'s two Subscribe links today\'s TEST addresses (armed or not), keeps armed Business on TEST, and a click ends on the app\'s address', async ({ page }) => {
     const check = failOnConsoleErrors(page);
     await page.goto(`${PAGE}?checkout=test`);
     await expect(page.locator('[data-checkout-mode-badge]')).toBeVisible();
@@ -265,8 +276,10 @@ test.describe('the TEST rail', () => {
     await expect(pro.locator('a[data-subscribe="available"][data-period="monthly"]')).toHaveAttribute('href', TODAY.test.monthly);
     await expect(pro.locator('a[data-subscribe="available"][data-period="yearly"]')).toHaveAttribute('href', TODAY.test.yearly);
     await expect(pro.locator('a[data-subscribe="available"][data-period="monthly"]')).toHaveText('Subscribe monthly to Pro');
-    await expect(page.locator('article[data-plan="business"] button[data-subscribe="unavailable"][data-period="monthly"]')).toBeDisabled();
-    await expect(page.locator('a[data-subscribe="available"]')).toHaveCount(2);
+    if (BUSINESS_ARMED) {
+      for (const period of PERIODS) await expect(page.locator(`article[data-plan="business"] a[data-period="${period}"]`)).toHaveAttribute('href', businessUrl(period, true));
+    } else await expect(page.locator('article[data-plan="business"] button[data-subscribe="unavailable"][data-period="monthly"]')).toBeDisabled();
+    await expect(page.locator('a[data-subscribe="available"]')).toHaveCount(BUSINESS_ARMED ? 4 : 2);
     await pro.locator('label[data-switch="yearly"]').click();
     await pro.locator('a[data-subscribe][data-period="yearly"]').click();
     await expect(page).toHaveURL(TODAY.test.yearly);

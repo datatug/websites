@@ -40,3 +40,21 @@ export function deployedProCheckoutUrl(env, period, app = DOORS.app) {
   if (env?.PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED !== '1') return null;
   return proCheckoutUrl(period, false, app);
 }
+
+
+/** The app selects Business billing by a fixed catalogue plan ID, not Pro's period parameter. */
+const BUSINESS_PLANS = Object.freeze({ monthly: 'datatug-business-usage-monthly', yearly: 'datatug-business-usage-annual' });
+
+/** @param {string} period @param {boolean} [test] @param {string} [app] @returns {string | null} */
+export function businessCheckoutUrl(period, test = false, app = DOORS.app) {
+  if (typeof period !== 'string' || !Object.hasOwn(BUSINESS_PLANS, period)) return null;
+  const params = new URLSearchParams({ planID: BUSINESS_PLANS[period] });
+  if (test) params.set('checkout', 'test');
+  return `${origin(app)}/business/checkout?${params}`;
+}
+
+/** Business stays dormant until its separate deployment arm is exactly `1`. @param {Record<string, unknown> | undefined} env @param {string} period @param {string} [app] @returns {string | null} */
+export function deployedBusinessCheckoutUrl(env, period, app = DOORS.app) {
+  if (env?.PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED !== '1') return null;
+  return businessCheckoutUrl(period, false, app);
+}

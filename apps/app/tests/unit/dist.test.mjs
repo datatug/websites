@@ -480,8 +480,8 @@ test('"Sign in", "Get started" and "Open app" on an inner page go where the home
     assert.match(html, /class="header-cta" href="https:\/\/datatug\.app\/home"/, page);
     assert.ok(hrefs(html).includes('https://datatug.app/home'), `${page}: Open app (footer)`);
     // the one exception: the terms say «the hosted service at datatug.app» and link that address, as datatug.io's terms do (the words are the legal text's, not ours to change)
-    // (and the pricing page's two Subscribe links to the app's /subscribe, in a build armed for live Pro checkout: exactly today's addresses)
-    for (const l of hrefs(html)) if (l.startsWith('https://datatug.app') && !(page === 'terms' && l === 'https://datatug.app/')) assert.match(l, page === 'pricing' ? /^https:\/\/datatug\.app\/(home|login|subscribe\?plan=pro&(?:amp;)?period=(monthly|yearly))$/ : /^https:\/\/datatug\.app\/(home|login)$/, `${page}: ${l}`);
+    // Pricing additionally allows only the exact Pro and Business catalogue handoffs when their deployment arms are set.
+    for (const l of hrefs(html)) if (l.startsWith('https://datatug.app') && !(page === 'terms' && l === 'https://datatug.app/')) assert.match(l, page === 'pricing' ? /^https:\/\/datatug\.app\/(home|login|subscribe\?plan=pro&(?:amp;)?period=(monthly|yearly)|business\/checkout\?planID=datatug-business-usage-(monthly|annual))$/ : /^https:\/\/datatug\.app\/(home|login)$/, `${page}: ${l}`);
   }
   // the page's own "Try DataTug" / "Open DataTug.app" buttons
   assert.match(innerHtml['ways-to-use'], /<a class="ways-button" href="https:\/\/datatug\.app\/home">Try DataTug/);

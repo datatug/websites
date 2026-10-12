@@ -12,7 +12,7 @@
  * No dependencies, no network, no clock: callers inject them.
  */
 import { PRICING_URL } from '../ecosystem.ts';
-import { proCheckoutUrl } from './checkout-handoff.mjs';
+import { businessCheckoutUrl, proCheckoutUrl } from './checkout-handoff.mjs';
 
 export { PRICING_URL };
 
@@ -26,10 +26,10 @@ export const PERIODS = ['monthly', 'yearly'];
  * (unset, empty, 'true', ' 1') is no answer, and the gate fails rather than guess: the landing's own deploy refuses the same values.
  * @param {string | undefined} value @returns {'open' | 'closed'}
  */
-export function expectedState(value) {
+export function expectedState(value, variable = 'DATATUG_PRO_CHECKOUT_ENABLED') {
   if (value === '1') return 'open';
   if (value === '0') return 'closed';
-  throw new Error(`DATATUG_PRO_CHECKOUT_ENABLED must be exactly 0 or 1, got ${value === undefined ? '(unset)' : JSON.stringify(value)}`);
+  throw new Error(`${variable} must be exactly 0 or 1, got ${value === undefined ? '(unset)' : JSON.stringify(value)}`);
 }
 
 /**
@@ -51,9 +51,10 @@ export function checkoutControls(html) {
 /**
  * Is this response the LANDING's pricing page, and (with `state`) is Pro's Subscribe in that state? '' when it is, otherwise what is wrong.
  * @param {{ status: number, type?: string, body?: string }} response
- * @param {'open' | 'closed'} [state] omit to check only that the page is the landing's pricing page
+ * @param {'open' | 'closed'} [state] Pro deployment state; omit to check only the page identity
+ * @param {'open' | 'closed'} [businessState] Business deployment state, independently checked
  */
-export function pricingPageProblem({ status, type = '', body = '' }, state) {
+export function pricingPageProblem({ status, type = '', body = '' }, state, businessState) {
   if (status !== 200) return `status ${status}`;
   if (!/text\/html/i.test(type)) return `type ${type || '(none)'}, not HTML`;
   if (body.includes(APP_ROOT)) return 'the app\'s page, not the landing\'s pricing page (the landing is not deployed at this address yet)';
@@ -65,16 +66,19 @@ export function pricingPageProblem({ status, type = '', body = '' }, state) {
       if (n !== 1) return `${n} ${plan} ${period} checkout controls, expected exactly 1 (not the landing's pricing page)`;
     }
   }
-  if (state === undefined) return '';
-  for (const period of PERIODS) {
-    const pro = controls.find((c) => c.plan === 'pro' && c.period === period);
-    if (state === 'open') {
-      const want = proCheckoutUrl(period);
-      if (pro.tag !== 'a' || pro.availability !== 'available' || pro.disabled || pro.href !== want) {
-        return `Pro ${period} is ${pro.availability === 'available' ? `a ${pro.tag} to ${pro.href}` : 'unavailable'}, expected a link to ${want} (the deployed landing was built with checkout closed)`;
+  for (const [plan, expected] of [['pro', state], ['business', businessState]]) {
+    if (expected === undefined) continue;
+    const name = plan === 'pro' ? 'Pro' : 'Business';
+    for (const period of PERIODS) {
+      const control = controls.find((c) => c.plan === plan && c.period === period);
+      if (expected === 'open') {
+        const want = plan === 'pro' ? proCheckoutUrl(period) : businessCheckoutUrl(period);
+        if (control.tag !== 'a' || control.availability !== 'available' || control.disabled || control.href !== want) {
+          return `${name} ${period} is ${control.availability === 'available' ? `a ${control.tag} to ${control.href}` : 'unavailable'}, expected a link to ${want} (the deployed landing was built with checkout closed)`;
+        }
+      } else if (control.availability === 'available' || control.href !== '' || !control.disabled) {
+        return `${name} ${period} is open (${control.tag} to ${control.href || '(no address)'}), expected closed (the deployed landing was built with checkout open)`;
       }
-    } else if (pro.availability === 'available' || pro.href !== '' || !pro.disabled) {
-      return `Pro ${period} is open (${pro.tag} to ${pro.href || '(no address)'}), expected closed (the deployed landing was built with checkout open)`;
     }
   }
   return '';

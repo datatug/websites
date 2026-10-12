@@ -136,7 +136,7 @@ test('deploy-app.yml passes the pricing page the build variable datatug.io\'s de
 });
 
 test('the repository variables and secrets the two deploys name are the same set: the account id, the API token and the one pricing variable (nothing else is read)', () => {
-  const expected = ['secrets.CLOUDFLARE_API_TOKEN', 'vars.CLOUDFLARE_ACCOUNT_ID', 'vars.DATATUG_PRO_CHECKOUT_ENABLED'];
+  const expected = ['secrets.CLOUDFLARE_API_TOKEN', 'vars.CLOUDFLARE_ACCOUNT_ID', 'vars.DATATUG_BUSINESS_CHECKOUT_ENABLED', 'vars.DATATUG_PRO_CHECKOUT_ENABLED'];
   assert.deepEqual(referenced(workflow), expected, 'deploy-app.yml');
   // datatug.io\'s deploy named the same three before the move; its build has nothing that reads the pricing variable now, so it names two
   // ... and now names the repository variable once more, in its gate, as the EXPECTATION only (below)
@@ -212,4 +212,19 @@ test('deploy-io.yml: a gate between verify and deploy, and the deploy needs it; 
   assert.match(job(io, 'deploy'), /working-directory: apps\/io\n\s+build-command: pnpm build\n/);
   // and the comments say why (they are what the next person reads before removing it)
   assert.match(io, /Why the gate/);
+});
+
+
+test('Business deploy arm is separate, dormant by default, and identical in verify and deploy builds', () => {
+  const expression = "${{ vars.DATATUG_BUSINESS_CHECKOUT_ENABLED == '1' && '1' || '0' }}";
+  const text = uncommented(workflow);
+  assert.ok(text.includes(`PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED: ${expression}\n`));
+  assert.ok(text.includes(`PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED=${expression} `));
+  assert.equal(text.match(/DATATUG_BUSINESS_CHECKOUT_ENABLED: \$\{\{ vars.DATATUG_BUSINESS_CHECKOUT_ENABLED \|\| '0' \}\}/g)?.length, 2, 'expect and built guards both receive explicit dormant default');
+});
+
+
+test('the existing armed browser matrix also exercises Business, without another CI job', () => {
+  assert.match(build, /name: "pro checkout armed"[^\n]*businessArmed: "1"/);
+  assert.ok(build.includes('PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED: ${{ matrix.businessArmed }}'));
 });
