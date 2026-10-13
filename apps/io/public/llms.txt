@@ -4,8 +4,12 @@ DataTug is an open-source, CLI-first data exploration platform. The official CLI
 
 ## CLI installation
 
-- Human-readable install page: https://datatug.io/install/
-- Official AI-agent instructions: https://datatug.io/agent-instructions/install/
+- English install page: https://datatug.io/en/install/
+- Russian install page: https://datatug.io/ru/install/
+- English AI-agent instructions: https://datatug.io/en/agent-instructions/install/
+- Russian AI-agent instructions: https://datatug.io/ru/agent-instructions/install/
+- English documentation: https://datatug.io/en/docs/
+- Russian documentation: https://datatug.io/ru/docs/
 - macOS/Linux installer: https://datatug.io/install/get-cli
 - Windows PowerShell installer: https://datatug.io/install/get-cli.ps1
 - Official releases and checksums: https://github.com/datatug/datatug-cli/releases
@@ -17,6 +21,8 @@ The direct installers do not require Go. They select a published release asset a
 - Ways to use DataTug: https://datatug.app/en/ways-to-use/
 - Knowledge graph: https://datatug.app/en/knowledge-graph/
 - Pricing: https://datatug.app/en/pricing/
+- DataTug for AI: https://datatug.io/en/ai/
+- DataTug for AI (Russian): https://datatug.io/ru/ai/
 - AI and DataTug: https://datatug.ai/
 
 ## Discovery

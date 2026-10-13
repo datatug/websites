@@ -241,15 +241,15 @@ test('Russian number agreement on the built page: "24 страны", never "24 �
   assert.match(ru, /<dt>названия стран в таблице псевдонимов<\/dt><dd>24<\/dd>/);
   assert.match(ru, /<dt>совпадает с названием по ISO<\/dt><dd>21<\/dd>/);
   assert.match(ru, /<dt>сопоставлены вручную<\/dt><dd>3<\/dd>/);
-  assert.doesNotMatch(ru, /(?<!из )24 стран|24 названий|21 совпадают/); // "из 24 стран" (genitive) is correct
+  assert.doesNotMatch(ru, /(?<!из )24 стран(?!ы)|24 названий|21 совпадают/); // "24 страны" and "из 24 стран" are both correct
   assert.match(page('en'), /<dt>equal the ISO name<\/dt><dd>21<\/dd>/);
 });
 
 test('three ways: present in every locale, in order, three cards, each pill equal to the registry, directly between the result and the meaning', opts, () => {
   const ways = [
+    ['web-app', 'browser-chat-byok', 'web-managed-ai', 'session-handoff'],
+    ['tui-app', 'cli-chat', 'cli-managed-ai'],
     ['skills-plugin', 'mcp-server', 'uibubbles-runtime'],
-    ['cli-chat', 'browser-chat-byok', 'session-handoff'],
-    ['query-builder-ai', 'schema-discovery-ai'],
   ];
   for (const l of LOCALES) {
     const html = page(l);
@@ -258,7 +258,7 @@ test('three ways: present in every locale, in order, three cards, each pill equa
     assert.equal(ids[ids.indexOf('three-ways') + 1], 'meaning', `${l}: before the meaning section`);
     const section = html.match(/<section id="three-ways"[\s\S]*?<\/section>/)[0];
     const cards = [...section.matchAll(/<li class="way way--(\w+)"[\s\S]*?<\/li>(?=\s*(?:<li class="way|<\/ol>))/g)];
-    assert.deepEqual(cards.map((c) => c[1]), ['agent', 'chat', 'build'], `${l}: three cards in order`);
+    assert.deepEqual(cards.map((c) => c[1]), ['browser', 'terminal', 'agent'], `${l}: three cards in order`);
     cards.forEach((c, i) => {
       const pills = [...c[0].matchAll(/data-status="([\w-]+)"[^>]*data-feature="([\w-]+)"/g)].map((m) => [m[2], m[1]]);
       assert.deepEqual(pills.map((p) => p[0]), ways[i], `${l}: card ${i + 1} features`);
@@ -267,8 +267,8 @@ test('three ways: present in every locale, in order, three cards, each pill equa
   }
 });
 
-test('platform strip: present in every locale directly after the hero, four parts in order, each chip equal to the registry, links in the page\'s language', opts, () => {
-  const expected = { app: ['web-app'], terminal: ['tui-app'], skills: ['skills-plugin', 'mcp-server'], 'mcp-app': ['uibubbles-runtime'] };
+test('platform strip: present in every locale directly after the hero, three parts in order, each chip equal to the registry, links in the page\'s language', opts, () => {
+  const expected = { app: ['web-app', 'browser-chat-byok', 'web-managed-ai'], terminal: ['tui-app', 'cli-chat', 'cli-managed-ai'], agent: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'] };
   for (const l of LOCALES) {
     const html = page(l);
     const ids = [...html.matchAll(/<section[^>]* id="([a-z-]+)"/g)].map((m) => m[1]);
@@ -276,15 +276,14 @@ test('platform strip: present in every locale directly after the hero, four part
     assert.equal(ids[ids.indexOf('platform') + 1], 'trace', `${l}: before the trace`);
     const strip = html.match(/<section id="platform"[\s\S]*?<\/section>/)[0];
     const parts = [...strip.matchAll(/<li class="dt-platform__part[^"]*" data-part="([\w-]+)"[\s\S]*?<\/ul>\s*<\/li>/g)];
-    assert.deepEqual(parts.map((p) => p[1]), Object.keys(expected), `${l}: four parts in order`);
+    assert.deepEqual(parts.map((p) => p[1]), Object.keys(expected), `${l}: three parts in order`);
     for (const p of parts) {
       const chips = [...p[0].matchAll(/data-status="([\w-]+)"[^>]*data-feature="([\w-]+)"/g)].map((m) => [m[2], m[1]]);
       assert.deepEqual(chips.map((c) => c[0]), expected[p[1]], `${l}: ${p[1]}`);
       for (const [f, status] of chips) assert.equal(status, statusOf(f, live), `${l}: ${f}`);
     }
     const links = [...strip.matchAll(/<a class="dt-platform__link" href="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(links.slice(1), ['https://datatug.io/apps/cli/', l === DEFAULT_LOCALE ? '/skills/' : `/${l}/skills/`, '#way-agent'], l);
-    assert.match(html, /<li class="way way--agent"[^>]* id="way-agent"/, `${l}: the anchor the strip links to exists`);
+    assert.deepEqual(links.slice(1), ['https://datatug.io/apps/cli/', l === DEFAULT_LOCALE ? '/skills/' : `/${l}/skills/`], l);
   }
   assert.match(page('ru').match(/<section id="platform"[\s\S]*?<\/section>/)[0], /Одна платформа/);
 });
@@ -326,7 +325,7 @@ test('the first of the three ways links to the skills page, in its own language'
     const links = [...section.matchAll(/<a class="way__more" href="([^"]+)" data-skills-link/g)].map((m) => m[1]);
     assert.deepEqual(links, [l === DEFAULT_LOCALE ? '/skills/' : `/${l}/skills/`], l);
     // and the card that carries it is the agent card
-    assert.match(section, /<li class="way way--agent"[\s\S]*?data-skills-link[\s\S]*?<li class="way way--chat"/);
+    assert.match(section, /<li class="way way--agent"[\s\S]*?data-skills-link/);
   }
 });
 

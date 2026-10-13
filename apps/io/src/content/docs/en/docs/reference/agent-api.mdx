@@ -1,0 +1,714 @@
+---
+title: Agent API
+description: The Phase 1 HTTP contract datatug serve exposes under /datatug — request/response shapes, limits, and errors, pinned to datatug-core's pkg/apicontract.
+---
+
+:::note
+This page documents the Phase 1 agent API contract (`pkg/apicontract` in datatug-core
+v0.26.0). The `datatug serve` and web-UI cut-over to this contract is in progress;
+until the release notes say otherwise, treat endpoints as the contract, not a
+guarantee of the installed server.
+:::
+
+Every JSON example on this page is quoted verbatim from `pkg/apicontract/fixtures/*.json`
+(datatug-core v0.26.0) — the same golden, SHA-256-tracked files (`fixtures.Manifest()`)
+the server and web client pin against, not hand-typed JSON. Source:
+[`spec/features/core-investigation-loop/api-contract.md`](https://github.com/datatug/datatug/blob/main/spec/features/core-investigation-loop/api-contract.md)
+(hub `datatug/datatug`) is the normative appendix this page follows.
+
+## Base URL and scope
+
+All routes are relative to `/datatug`. GET parameters go in the URL query; POST
+parameters go only in the JSON body. Every scoped call carries a `Scope`:
+
+```typescript
+type Scope = {project: string; environment: string; securityContextId: string};
+```
+
+`project` and `environment` are required, nonempty, and resolved within the server's
+registered projects — a project without multiple environments still declares one
+explicit `default` environment; the server never silently switches environments.
+`securityContextId` is a **staleness check, never authentication**: it comes from
+`agent-info`, changes on principal or policy-session changes, and confers no
+authority on its own. A stale ID gets `STALE_CONTEXT` (see [Errors](#errors)), not a
+silent reconciliation.
+
+```json title="fixtures/scope.json"
+{
+  "project": "demo-project-1",
+  "environment": "local",
+  "securityContextId": "sc-abc123"
+}
+```
+
+Repeated identity in two locations, duplicate JSON keys, unknown security-relevant
+fields, and a client-supplied `principal` or `role` are all rejected outright — never
+reconciled by precedence.
+
+## Shared types
+
+### SourceRef
+
+```typescript
+type SourceRef = {source: string; collection: string};
+```
+
+`source` is a stable, **project-local** ID resolved through the project registry for
+the requested environment — never a filesystem path, an arbitrary HTTP URL, or a
+credential. The same resolver backs semantic discovery and execution. A saved
+query's targets resolve to registered sources: with exactly one eligible target the
+server chooses and reports it; with more than one, the caller selects explicitly
+(see [`queries/applicable`](#post-queriesapplicable) and `TARGET_REQUIRED` below);
+with zero, `SOURCE_UNAVAILABLE`.
+
+```json title="fixtures/source_ref.json"
+{
+  "source": "chinook-local",
+  "collection": "Customer"
+}
+```
+
+### TypedValue
+
+Every value crossing the transport boundary is a tagged union — never a bare JSON
+scalar:
+
+```typescript
+type TypedValue =
+  | {type: 'string'; value: string}
+  | {type: 'number'; value: number} // finite, exactly representable JSON number
+  | {type: 'integer'; value: string} // canonical decimal integer, no leading +/zeros
+  | {type: 'decimal'; value: string} // canonical decimal; preserve precision
+  | {type: 'boolean'; value: boolean}
+  | {type: 'date'; value: string} // YYYY-MM-DD, valid calendar date
+  | {type: 'datetime'; value: string} // RFC3339 normalized to UTC
+  | {type: 'null'; value: null};
+```
+
+`integer` and `decimal` carry their value as a **string**, not a JSON number — this
+is what lets a large integer or an exact decimal amount cross the wire without the
+precision loss a JSON `number` would risk. False, zero and empty string are present
+values; **missing and null differ** — omit an unbound parameter entirely, and use
+`{type:'null', value:null}` only where the parameter is actually nullable. No
+automatic string/number coercion happens anywhere in this contract.
+
+```json title="fixtures/typed_value_integer_large.json"
+{
+  "type": "integer",
+  "value": "90071992547409925"
+}
+```
+
+```json title="fixtures/typed_value_null.json"
+{
+  "type": "null",
+  "value": null
+}
+```
+
+### Fact, Limitation, Binding
+
+```typescript
+type PhysicalRef = {source: string; collection: string; column: string};
+type Fact = {
+  id: string; entity: string; field: string; value: TypedValue;
+  origin: 'selection' | 'context' | 'manual';
+  physical?: PhysicalRef;
+  mapping?: 'declared' | 'inferred';
+  enabled: boolean;
+};
+type Limitation = {
+  policy: string; rowsFiltered: boolean; hiddenColumns: string[];
+};
+type Binding = {
+  parameterId: string; value: TypedValue;
+  origin: 'selection' | 'context' | 'manual' | 'default';
+  originEvidence: 'server-default' | 'client-reported';
+  factId?: string;
+};
+```
+
+A `Fact` is a **suggestion, not an access credential** — the server always
+revalidates physical references and mapping declarations against authorized project
+metadata, and a `manual` fact can never impersonate a selected protected record. See
+[Investigation Context](/en/docs/concepts/investigation-context) for how facts are
+collected and bound client-side.
+
+A `Limitation` reports an *applied* restriction, never the number of rejected rows
+or their values. Where a hidden column's own name is itself protected metadata, the
+server reports a generic policy label with an **empty** `hiddenColumns` list — not
+the real names, and not an omitted `Limitation` either (an empty limitation list
+never authorizes opaque execution):
+
+```json title="fixtures/result_generic_policy_no_visible_names.json (limitations excerpt)"
+{
+  "policy": "restricted",
+  "rowsFiltered": true,
+  "hiddenColumns": []
+}
+```
+
+A `Binding`'s `originEvidence` is a strict pairing with `origin`: `origin:'default'`
+pairs only with `originEvidence:'server-default'` (used only once a declared default
+has actually been validated against the query definition); every other `origin`
+(`selection`/`context`/`manual`) pairs only with `originEvidence:'client-reported'`.
+**The UI must never present a client-reported origin as server-attested
+provenance.**
+
+### Result
+
+```typescript
+type Result = {
+  recordset: {
+    columns: {name: string; type: string}[];
+    rows: TypedValue[][];
+  };
+  limitations: Limitation[];
+  bindingsApplied: Binding[];
+  provenance: {
+    source: string; collection?: string; queryId?: string;
+    mode: 'live' | 'snapshot'; snapshotId?: string; observedAt: string;
+    executionProfile: 'protected' | 'opaque-privileged';
+  };
+  truncated: boolean;
+};
+```
+
+Rows are ordered arrays with **exactly one value per returned column** — never a
+keyed object. `provenance.executionProfile` reports the *actual* executor used for
+this specific run, never the session's allowed capabilities: a privileged principal
+running protected TugQL still gets `protected` provenance, and only a genuinely opaque
+native-SQL run gets `opaque-privileged` (see [Access policies](/en/docs/concepts/access-policies)
+for the native-SQL `opaqueQuery` grant that makes such a run possible at all).
+
+```json title="fixtures/result_opaque_privileged.json (provenance excerpt)"
+{
+  "source": "chinook-local",
+  "mode": "live",
+  "observedAt": "2026-09-09T12:07:00Z",
+  "executionProfile": "opaque-privileged"
+}
+```
+
+### Candidate and ExecutionRequest
+
+```typescript
+type Candidate = {
+  queryId: string;
+  targets: {source:string;label:string}[]; // authorized eligible targets only
+  selectedSource?: string; // present only when one eligible target remains
+  bindings: Binding[];
+  chain: {parameterId:string; factId?:string; explanation:string}[];
+  missing: string[]; // parameter IDs, including non-semantic required parameters
+  ambiguous: {parameterId:string; factIds:string[]}[];
+  state: 'runnable' | 'needs-input' | 'needs-target' | 'source-unavailable';
+};
+type ExecutionRequest = {
+  project: string; environment: string; securityContextId: string; source?: string;
+  queryId?: string; dtql?: string; // exactly one required
+  parameters: {[parameterId:string]: TypedValue};
+  bindingOrigins: {parameterId:string; origin:Binding['origin']; factId?:string}[];
+  mode: 'live' | 'snapshot'; snapshotId?: string;
+  limit?: number;
+};
+```
+
+Unauthorized queries and targets never appear in a `Candidate` list at all — they
+are omitted, not shown-and-denied. Candidates always sort by `queryId`. A `queryId` is the saved query's folder-qualified id
+(`customers/customer-invoices`), the same id `get_query` and `run_query` accept; a bare
+id is accepted on input only when it resolves to exactly one query across folders,
+otherwise `INVALID_REQUEST` names the candidates, and a missing query is `NOT_FOUND`. A missing
+parameter still gets a chain explanation (`"no selected or context fact for
+Customer.ID"`, say), so the UI can explain *why* a query needs input, not just that
+it does.
+
+For ad-hoc TugQL, `source` is required on the request; for a saved query it follows
+target resolution above. `bindingOrigins` is checked against **exactly** the
+submitted `parameters` keys (no more, no fewer) and is display-only — it never
+influences authorization, and the server never silently binds a value from stored
+browser context. SQL parameters use driver-bound arguments, never textual
+substitution.
+
+## Endpoints
+
+### GET `agent-info`
+
+No request body. Called once per session to obtain the initial `securityContextId`
+and the server's effective identity/capabilities.
+
+```json title="fixtures/agent_info.json"
+{
+  "version": "0.25.0",
+  "principal": {
+    "id": "boss",
+    "roles": [
+      "admin"
+    ],
+    "groups": []
+  },
+  "securityContextId": "sc-abc123",
+  "projects": [
+    {
+      "id": "demo-project-1"
+    }
+  ],
+  "capabilities": {
+    "protectedQueries": true,
+    "opaqueReadOnly": true
+  }
+}
+```
+
+`capabilities` reports what the session is *allowed* to do, never what a given run
+actually did — that distinction always lives on `Result.provenance.executionProfile`
+instead.
+
+### GET `semantic/columns`
+
+Request: `Scope` + `SourceRef`. Unmapped columns are omitted entirely, never listed
+with an empty `entity`/`field`.
+
+```json title="fixtures/semantic_columns_response.json"
+{
+  "columns": [
+    {
+      "column": "CustomerId",
+      "entity": "Customer",
+      "field": "ID",
+      "provenance": "declared"
+    },
+    {
+      "column": "Country",
+      "entity": "Country",
+      "field": "Name",
+      "provenance": "declared"
+    },
+    {
+      "column": "FirstName",
+      "entity": "Customer",
+      "field": "FirstName",
+      "provenance": "inferred"
+    }
+  ]
+}
+```
+
+See [Semantic Layer](/en/docs/concepts/semantic-layer) for how `declared` vs. `inferred`
+mappings are resolved.
+
+### POST `semantic/related`
+
+Request: `Scope` + `{fact: Fact, limit?: number}`. Returns at most 50 related
+targets; reaching the cap sets `truncated`. `count` is `null`, never a real number,
+whenever an exact authorized count can't be obtained inside the 2-second budget —
+the server never computes or returns an unrestricted count.
+
+```json title="fixtures/related_response.json"
+{
+  "related": [
+    {
+      "lookupId": "l-invoices-by-customer",
+      "label": "Invoices",
+      "source": "chinook-local",
+      "collection": "Invoice",
+      "count": 7
+    },
+    {
+      "lookupId": "l-support-notes-by-customer",
+      "label": "Support notes",
+      "source": "support-notes",
+      "collection": "support-notes",
+      "count": null
+    }
+  ],
+  "truncated": false
+}
+```
+
+See [Related Data](/en/docs/concepts/related-data) for how a selected value becomes a
+navigation point.
+
+### POST `semantic/related/rows`
+
+Request: `Scope` + `{lookupId: string, value: TypedValue, limit?: number}`. Response:
+[`Result`](#result). `lookupId` is an **opaque handle to a server-validated
+relationship**, scoped to project/environment/security-context — not authority on
+its own. Every rows request revalidates the relationship, the value's type, the
+current source policy, and the limit; a forged, stale, or cross-scope handle fails
+outright, with no metadata or row leakage and no assumption that an old
+authorization still holds after a policy change.
+
+### POST `queries/applicable`
+
+Request: `Scope` + `{values: Fact[]}`. `applicable` holds only fully `runnable`
+candidates; `notYet` holds authorized `needs-input`/`needs-target`/
+`source-unavailable` candidates. Both arrays sort by `queryId`.
+
+```json title="fixtures/applicable_response.json"
+{
+  "applicable": [
+    {
+      "queryId": "customer-invoices",
+      "targets": [
+        {
+          "source": "chinook-local",
+          "label": "Local Chinook"
+        }
+      ],
+      "selectedSource": "chinook-local",
+      "bindings": [
+        {
+          "parameterId": "CustomerId",
+          "value": {
+            "type": "integer",
+            "value": "5"
+          },
+          "origin": "selection",
+          "originEvidence": "client-reported",
+          "factId": "f1"
+        }
+      ],
+      "chain": [
+        {
+          "parameterId": "CustomerId",
+          "factId": "f1",
+          "explanation": "declared mapping Customer.ID"
+        }
+      ],
+      "missing": [],
+      "ambiguous": [],
+      "state": "runnable"
+    }
+  ],
+  "notYet": [
+    {
+      "queryId": "customer-purchases-by-genre",
+      "targets": [
+        {
+          "source": "chinook-local",
+          "label": "Local Chinook"
+        }
+      ],
+      "bindings": [],
+      "chain": [
+        {
+          "parameterId": "CustomerId",
+          "explanation": "no selected or context fact for Customer.ID"
+        }
+      ],
+      "missing": [
+        "CustomerId"
+      ],
+      "ambiguous": [],
+      "state": "needs-input"
+    },
+    {
+      "queryId": "orphaned-source-query",
+      "targets": [],
+      "bindings": [],
+      "chain": [],
+      "missing": [],
+      "ambiguous": [],
+      "state": "source-unavailable"
+    },
+    {
+      "queryId": "reference-lookup",
+      "targets": [
+        {
+          "source": "src-a",
+          "label": "Source A"
+        },
+        {
+          "source": "src-b",
+          "label": "Source B"
+        }
+      ],
+      "bindings": [],
+      "chain": [],
+      "missing": [],
+      "ambiguous": [
+        {
+          "parameterId": "CountryName",
+          "factIds": [
+            "f2",
+            "f3"
+          ]
+        }
+      ],
+      "state": "needs-target"
+    }
+  ]
+}
+```
+
+### POST `exec/run_query`
+
+Request: [`ExecutionRequest`](#candidate-and-executionrequest). Response:
+[`Result`](#result). Three request shapes, all real fixtures:
+
+**A saved query, resolved to a single target:**
+
+```json title="fixtures/execution_request_saved.json"
+{
+  "project": "demo-project-1",
+  "environment": "local",
+  "securityContextId": "sc-abc123",
+  "queryId": "customers/customer-purchases-by-genre",
+  "parameters": {
+    "CustomerId": {
+      "type": "integer",
+      "value": "5"
+    }
+  },
+  "bindingOrigins": [
+    {
+      "parameterId": "CustomerId",
+      "origin": "selection",
+      "factId": "f1"
+    }
+  ],
+  "mode": "live"
+}
+```
+
+**Ad-hoc TugQL — `source` is required, since there is no saved query to resolve a
+target from:**
+
+```json title="fixtures/execution_request_adhoc.json"
+{
+  "project": "demo-project-1",
+  "environment": "local",
+  "securityContextId": "sc-abc123",
+  "source": "chinook-local",
+  "dtql": "select:\n  from: Customer\n",
+  "parameters": {},
+  "bindingOrigins": [],
+  "mode": "live"
+}
+```
+
+**A snapshot request** (see [Snapshots](#snapshots) below):
+
+```json title="fixtures/execution_request_snapshot.json"
+{
+  "project": "demo-project-1",
+  "environment": "local",
+  "securityContextId": "sc-abc123",
+  "queryId": "reference/country-facts",
+  "parameters": {
+    "name": {
+      "type": "string",
+      "value": "Brazil"
+    }
+  },
+  "bindingOrigins": [
+    {
+      "parameterId": "name",
+      "origin": "manual"
+    }
+  ],
+  "mode": "snapshot",
+  "snapshotId": "snap-2026-09-09"
+}
+```
+
+A resulting `Result` with a row/column policy actually applied — the `Email` column
+isn't merely blanked, it's absent from every row (see
+[Access policies](/en/docs/concepts/access-policies) for the policy file this
+`Limitation` came from):
+
+```json title="fixtures/result_restricted.json"
+{
+  "recordset": {
+    "columns": [
+      {
+        "name": "CustomerId",
+        "type": "integer"
+      },
+      {
+        "name": "FirstName",
+        "type": "string"
+      },
+      {
+        "name": "Country",
+        "type": "string"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "type": "integer",
+          "value": "1"
+        },
+        {
+          "type": "string",
+          "value": "Luis"
+        },
+        {
+          "type": "string",
+          "value": "Canada"
+        }
+      ]
+    ]
+  },
+  "limitations": [
+    {
+      "policy": "support/customers-support",
+      "rowsFiltered": true,
+      "hiddenColumns": [
+        "Email"
+      ]
+    }
+  ],
+  "bindingsApplied": [],
+  "provenance": {
+    "source": "chinook-local",
+    "collection": "Customer",
+    "mode": "live",
+    "observedAt": "2026-09-09T12:05:00Z",
+    "executionProfile": "protected"
+  },
+  "truncated": false
+}
+```
+
+## Limits
+
+| Limit | Value |
+|---|---|
+| Default result limit | 100 rows |
+| Maximum result limit | 500 rows |
+| Related-lookup targets | 50, then `truncated: true` |
+| Count-query budget | 2 seconds — unavailable counts return `null`, never an unrestricted count |
+| Execution timeout | 10 seconds default, 30 seconds configured maximum; cancellation releases the query session |
+| HTTP response body | 2 MiB, JSON/row-shape validated |
+
+These are conservative engineering defaults, configurable within documented server
+policy — not founder rulings.
+
+## Errors
+
+Every non-2xx response is a single envelope:
+
+```typescript
+type ErrorEnvelope = {
+  error: {
+    code: string; message: string; field?: string; requestId: string;
+    targets?: {source: string; label: string}[]; // TARGET_REQUIRED only
+  };
+};
+```
+
+| HTTP status | Codes |
+|---|---|
+| 400 | `INVALID_REQUEST`, `TYPE_MISMATCH`, `MISSING_PARAMETER`, `AMBIGUOUS_BINDING`, `TARGET_REQUIRED` |
+| 401 | `UNAUTHENTICATED` |
+| 403 | `ACCESS_DENIED`, `UNSUPPORTED_PROTECTED_EXECUTION` |
+| 404 | `NOT_FOUND` (including a resource the principal can't see at all) |
+| 409 | `STALE_CONTEXT` |
+| 413 | `RESPONSE_TOO_LARGE` |
+| 503 | `SOURCE_UNAVAILABLE` |
+| 504 | `TIMEOUT` |
+
+Messages and IDs never reveal a protected value or a credential — tests assert
+status and code, never the English wording.
+
+**`STALE_CONTEXT`** (409) fires when the submitted `securityContextId` no longer
+matches the current session — after a principal or policy-session change, for
+example. It is a staleness signal only, never an authorization decision on its own;
+the caller re-fetches `agent-info` and retries with the new ID.
+
+```json title="fixtures/error_stale_context.json"
+{
+  "error": {
+    "code": "STALE_CONTEXT",
+    "message": "securityContextId no longer matches the current session",
+    "requestId": "req-0010"
+  }
+}
+```
+
+**`TARGET_REQUIRED`** (400) is the only code allowed to carry `targets` — the same
+authorized target options a `needs-target` `Candidate` would show, never a hidden
+source ID:
+
+```json title="fixtures/error_target_required.json"
+{
+  "error": {
+    "code": "TARGET_REQUIRED",
+    "message": "choose a source for this query",
+    "requestId": "req-0005",
+    "targets": [
+      {
+        "source": "chinook-local",
+        "label": "Local Chinook"
+      },
+      {
+        "source": "chinook-prod",
+        "label": "Prod Chinook"
+      }
+    ]
+  }
+}
+```
+
+## Snapshots
+
+A live HTTP failure returns `SOURCE_UNAVAILABLE` — never a silent fallback. The UI
+may then offer a labeled recorded snapshot, but only as an **explicit, separate**
+user choice: a second request with `mode: 'snapshot'` and a configured `snapshotId`.
+A snapshot `Result` retains its recorded time and identity in `provenance` and still
+passes the same policy boundary a live run would — no fixture is ever presented as a
+production-acceptance result.
+
+```json title="fixtures/result_snapshot.json"
+{
+  "recordset": {
+    "columns": [
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "currency",
+        "type": "string"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "type": "string",
+          "value": "Brazil"
+        },
+        {
+          "type": "string",
+          "value": "BRL"
+        }
+      ]
+    ]
+  },
+  "limitations": [],
+  "bindingsApplied": [
+    {
+      "parameterId": "name",
+      "value": {
+        "type": "string",
+        "value": "Brazil"
+      },
+      "origin": "manual",
+      "originEvidence": "client-reported"
+    }
+  ],
+  "provenance": {
+    "source": "country-facts",
+    "mode": "snapshot",
+    "snapshotId": "snap-2026-09-09",
+    "observedAt": "2026-08-01T00:00:00Z",
+    "executionProfile": "protected"
+  },
+  "truncated": false
+}
+```
+
+See [HTTP Reference Sources](/en/docs/concepts/http-sources) for the descriptor shape
+behind a live-vs-snapshot HTTP source, and the demo's two runnable examples.

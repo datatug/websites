@@ -130,7 +130,7 @@ const b = h.builder;
   </section>
 
   {/* What DataTug consists of: the kit's strip, shared with datatug.io and datatug.ai. Its look is mapped onto this palette in home-extras.css. On this site the app card opens the app's start page and the others leave for datatug.io and datatug.ai (the kit's platform.ts). */}
-  <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ skills: skillsHref(locale) }} />
+  <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ agent: skillsHref(locale) }} />
 
   <div class="integrations sources-strip"><div class="home-wrap integrations-inner">
     <strong class="strip-label">{h.sources.worksToday}</strong>

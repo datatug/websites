@@ -2,15 +2,15 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { APP_URL, failOnConsoleErrors, overflowX } from './helpers';
 
-// Header navigation: "Sign in" and "Get started" are reachable at every width
-test('header: "Sign in" and "Get started" are reachable at every width, in the bar or in the menu, by keyboard, with no sideways scroll', async ({ browser }) => {
+// Header navigation: "Sign in" and "Open app" are reachable at every width
+test('header: "Sign in" and "Open app" are reachable at every width, in the bar or in the menu, by keyboard, with no sideways scroll', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   await page.goto('/');
   for (const width of [320, 360, 390, 600, 768, 850, 851, 859, 860, 900, 1000, 1024, 1099, 1100, 1101, 1180, 1280, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await overflowX(page), `sideways scroll at ${width}px`).toBeLessThanOrEqual(0);
-    for (const [name, href] of [['Sign in', `${APP_URL}/login`], ['Get started', `${APP_URL}/home`]] as const) {
+    for (const [name, href] of [['Sign in', `${APP_URL}/login`], ['Open app', `${APP_URL}/home`]] as const) {
       const bar = page.locator(`.header-actions a[href="${href}"]`);
       const menu = page.locator(`.mobile-nav nav a[href="${href}"]`);
       let link = bar;
@@ -39,92 +39,128 @@ test('header: "Sign in" and "Get started" are reachable at every width, in the b
   await ctx.close();
 });
 
-test('platform hero: title, one-line install command with copy button, docs links, and product referral', async ({ page }) => {
+test('mobile navigation scrolls within a short viewport so its final links remain reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  await page.locator('.mobile-nav summary').click();
+  const menu = page.locator('.mobile-nav nav');
+  const openApp = menu.locator('a').last();
+  const viewport = await page.evaluate(() => ({ height: innerHeight }));
+  const menuBox = await menu.boundingBox();
+  expect(menuBox).not.toBeNull();
+  expect(menuBox!.height).toBeLessThan(viewport.height - 40);
+  await openApp.scrollIntoViewIfNeeded();
+  await expect(openApp).toBeInViewport();
+  expect(await menu.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+});
+
+test('platform hero: harbour illustration, clear headline, and direct routes into the platform', async ({ page }) => {
   const check = failOnConsoleErrors(page);
   await page.goto('/');
 
   // Title and lede
   await expect(page).toHaveTitle(/DataTug Platform/);
-  await expect(page.locator('h1')).toContainText('Open data tooling.');
-  await expect(page.locator('h1')).toContainText('For developers, engineers, and AI agents.');
-  await expect(page.locator('.platform-hero__lede')).toContainText('DataTug is the platform for exploring, connecting, and automating data');
-
-  // Install bar
-  const installBar = page.locator('.platform-install-bar');
-  await expect(installBar).toBeVisible();
-  await expect(installBar.locator('code')).toContainText('curl -fsSL https://datatug.io/install/get-cli | sh');
-  const copyBtn = installBar.locator('.copy-button');
-  await expect(copyBtn).toHaveText('Copy');
-
-  // Docs and install links
-  await expect(page.locator('.platform-hero__actions a[href="/docs"]')).toContainText('Explore documentation');
-  await expect(page.locator('.platform-hero__actions a[href="/install/"]')).toContainText('CLI install options');
-
-  // Product referral banner
-  const banner = page.locator('.platform-product-banner');
-  await expect(banner).toBeVisible();
-  await expect(banner.locator('a')).toHaveAttribute('href', `${APP_URL}/home`);
+  await expect(page.locator('h1')).toContainText('One platform.');
+  await expect(page.locator('h1')).toContainText('More from your data.');
+  await expect(page.locator('.platform-hero__lede')).toContainText('Explore, connect, and automate data');
+  const art = page.locator('.platform-hero__art img');
+  await expect(art).toHaveAttribute('fetchpriority', 'high');
+  await expect(art).toHaveAttribute('srcset', /platform-harbor-800.*platform-harbor-1672/);
+  await expect(page.locator('.platform-hero__art figcaption')).toContainText('Illustration');
+  await expect(page.locator('.platform-jump a')).toHaveCount(4);
+  await expect(page.locator('.platform-jump a[href="#interfaces"]')).toBeVisible();
+  await expect(page.locator('.platform-hero__actions a[href="#interfaces"]')).toContainText('Choose your way in');
+  await expect(page.locator('.platform-hero__actions a[href="/en/docs/"]')).toContainText('Read the documentation');
   check();
 });
 
-test('interfaces section: four ways into your data', async ({ page }) => {
+test('interfaces section: three ways, with product chat and agent integrations grouped under the right path', async ({ page }) => {
   await page.goto('/');
   const section = page.locator('#interfaces');
   await expect(section).toBeVisible();
-  await expect(section.locator('.platform-card')).toHaveCount(4);
+  await expect(section.locator('.platform-way')).toHaveCount(3);
+  expect(await section.locator('.platform-way h3').allTextContents()).toEqual(['In your browser', 'In your terminal', 'Integrated into your AI agent']);
+  await expect(section).toContainText('AI chat is part of both the browser workspace and terminal app');
 
-  // Terminal UI & CLI
-  await expect(section.locator('a[href="/apps/cli/"]')).toBeVisible();
-  await expect(section.locator('a[href="/docs/reference/cli"]')).toBeVisible();
+  const browser = section.locator('#way-browser');
+  const terminal = section.locator('#way-terminal');
+  const agent = section.locator('#way-agent');
+  await expect(browser.locator('[data-feature="web-app"]')).toHaveAttribute('data-status', 'available');
+  await expect(browser.locator('[data-feature="browser-chat-byok"]')).toHaveAttribute('data-status', 'available');
+  await expect(terminal.locator('[data-feature="cli-chat"]')).toHaveAttribute('data-status', 'available');
+  await expect(agent.locator('[data-feature="skills-plugin"]')).toHaveAttribute('data-status', 'available');
+  await expect(agent.locator('[data-feature="mcp-server"]')).toHaveAttribute('data-status', 'planned');
+  await expect(agent.locator('[data-feature="uibubbles-runtime"]')).toHaveAttribute('data-status', 'planned');
 
-  // MCP Server
-  await expect(section.locator('a[href="/docs/integrations/mcp"]')).toBeVisible();
-  await expect(section.locator('a[href="/docs/reference/agent-api"]')).toBeVisible();
-
-  // Claude Code & AI Skills
-  await expect(section.locator('a[href="https://datatug.ai/skills/"]')).toBeVisible();
-  await expect(section.locator('a[href="/docs/integrations/skills-claude-code"]')).toBeVisible();
-
-  // DataTug.app (Web)
+  // Existing routes remain discoverable from their related surface.
+  await expect(terminal.locator('a[href="/en/apps/cli/"]')).toBeVisible();
+  await expect(terminal.locator('a[href="/en/docs/reference/cli/"]')).toBeVisible();
+  await expect(agent.locator('a[href="/en/docs/integrations/mcp/"]')).toBeVisible();
+  await expect(agent.locator('a[href="/en/docs/reference/agent-api/"]')).toBeVisible();
+  await expect(agent.locator('a[href="https://datatug.ai/skills/"]')).toBeVisible();
+  await expect(agent.locator('a[href="/en/docs/integrations/skills-claude-code/"]')).toBeVisible();
   await expect(section.locator(`a[href="${APP_URL}/home"]`)).toBeVisible();
+});
+
+test('install call to action copies the CLI command and reports clipboard errors accessibly', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  await page.locator('.platform-copy').click();
+  await expect(page.locator('.platform-copy')).toHaveText('Copied');
+  await expect(page.locator('.platform-copy-feedback')).toHaveText('Install command copied.');
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('curl -fsSL https://datatug.io/install/get-cli | sh');
+});
+
+test('in-page navigation leaves the section heading visible below the sticky header', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/#interfaces');
+  const heading = page.locator('#interfaces-title');
+  await expect(heading).toBeVisible();
+  const top = await heading.evaluate((element) => element.getBoundingClientRect().top);
+  const headerBottom = await page.locator('.site-header').evaluate((element) => element.getBoundingClientRect().bottom);
+  expect(top).toBeGreaterThanOrEqual(headerBottom + 8);
 });
 
 test('open formats section: Git-native, TugQL, ModelSpec, MeaningGraph', async ({ page }) => {
   await page.goto('/');
   const section = page.locator('#open-formats');
   await expect(section).toBeVisible();
-  await expect(section.locator('.format-card')).toHaveCount(4);
-  await expect(section).toContainText('Git-Native Projects');
-  await expect(section).toContainText('TugQL Query Language');
-  await expect(section).toContainText('ModelSpec Data Models');
-  await expect(section).toContainText('MeaningGraph Semantics');
+  await expect(section.locator('.platform-format')).toHaveCount(4);
+  await expect(section).toContainText('Git-native projects');
+  await expect(section).toContainText('TugQL query language');
+  await expect(section).toContainText('ModelSpec data models');
+  await expect(section).toContainText('MeaningGraph semantics');
+  await expect(section.locator('[data-feature="project-data-ingitdb"]')).toHaveAttribute('data-status', 'planned');
+  await expect(section.locator('[data-feature="meaninggraph-integration"]')).toHaveAttribute('data-status', 'planned');
 });
 
 test('incidentius section: real-world adoption and status', async ({ page }) => {
   await page.goto('/');
   const section = page.locator('#built-on');
   await expect(section).toBeVisible();
-  await expect(section.locator('a[href="https://incidentius.com"]')).toBeVisible();
-  await expect(section).toContainText('Where Incidentius Stands');
+  await expect(section.locator('a[href="https://incidentius.com/"]')).toBeVisible();
+  await expect(section).toContainText('an upcoming product in the DataTug platform');
+  await expect(section.locator('a[href="/en/docs/"]')).toBeVisible();
+  await expect(section).toContainText('Where Incidentius stands');
   await expect(section).toContainText('Incidentius landing page');
 });
 
 test('built with substrate: inGitDB, DALgo, SpecScore', async ({ page }) => {
   await page.goto('/');
-  const section = page.locator('#built-with');
+  const section = page.locator('#ecosystem');
   await expect(section).toBeVisible();
   await expect(section.locator('a[href="https://ingitdb.com/"]')).toBeVisible();
   await expect(section.locator('a[href="https://dalgo.io/"]')).toBeVisible();
   await expect(section.locator('a[href="https://specscore.md/"]')).toBeVisible();
-  await expect(section.locator('a[href="/built-with/"]')).toBeVisible();
+  await expect(section.locator('a[href="/en/built-with/"]')).toBeVisible();
 });
 
 test('closing CTA: documentation, install options, and web app', async ({ page }) => {
   await page.goto('/');
   const cta = page.locator('.platform-cta');
   await expect(cta).toBeVisible();
-  await expect(cta.locator('a[href="/docs"]')).toBeVisible();
-  await expect(cta.locator('a[href="/install/"]')).toBeVisible();
+  await expect(cta.locator('a[href="/en/docs/"]')).toBeVisible();
+  await expect(cta.locator('a[href="/en/install/"]')).toBeVisible();
   await expect(cta.locator(`a[href="${APP_URL}/home"]`)).toBeVisible();
 });
 

@@ -40,6 +40,12 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'DataTug Docs',
+      disable404Route: true,
+      defaultLocale: 'en',
+      locales: {
+        en: { label: 'English', lang: 'en' },
+        ru: { label: 'Русский', lang: 'ru' },
+      },
       description:
         'Documentation for DataTug — safe, deterministic data tooling for AI agents and infrastructure workflows.',
       social: [
@@ -48,45 +54,52 @@ export default defineConfig({
       sidebar: [
         {
           label: 'Getting Started',
+          translations: { ru: 'Начало работы' },
           items: [
-            { label: 'Install', slug: 'docs/install' },
-            { label: 'Quickstart', slug: 'docs/quickstart' },
+            { label: 'Install', translations: { ru: 'Установка' }, slug: 'docs/install' },
+            { label: 'Quickstart', translations: { ru: 'Быстрый старт' }, slug: 'docs/quickstart' },
           ],
         },
         {
           label: 'Concepts',
+          translations: { ru: 'Понятия' },
           items: [
-            { label: 'Semantic Layer', slug: 'docs/concepts/semantic-layer' },
-            { label: 'Related Data', slug: 'docs/concepts/related-data' },
+            { label: 'Semantic Layer', translations: { ru: 'Семантический слой' }, slug: 'docs/concepts/semantic-layer' },
+            { label: 'Related Data', translations: { ru: 'Связанные данные' }, slug: 'docs/concepts/related-data' },
             {
               label: 'Investigation Context',
+              translations: { ru: 'Контекст расследования' },
               slug: 'docs/concepts/investigation-context',
             },
-            { label: 'Knowledge Library', slug: 'docs/concepts/knowledge-library' },
+            { label: 'Knowledge Library', translations: { ru: 'Библиотека знаний' }, slug: 'docs/concepts/knowledge-library' },
           ],
         },
         {
           label: 'Integrations',
+          translations: { ru: 'Интеграции' },
           items: [
-            { label: 'MCP Server', slug: 'docs/integrations/mcp' },
+            { label: 'MCP Server', translations: { ru: 'Сервер MCP' }, slug: 'docs/integrations/mcp' },
             {
               label: 'Skills Plugin (Claude Code)',
+              translations: { ru: 'Плагин навыков (Claude Code)' },
               slug: 'docs/integrations/skills-claude-code',
             },
           ],
         },
         {
-          label: 'Concepts',
+          label: 'More concepts',
+          translations: { ru: 'Другие понятия' },
           items: [
-            { label: 'Access policies', slug: 'docs/concepts/access-policies' },
-            { label: 'HTTP Reference Sources', slug: 'docs/concepts/http-sources' },
+            { label: 'Access policies', translations: { ru: 'Политики доступа' }, slug: 'docs/concepts/access-policies' },
+            { label: 'HTTP Reference Sources', translations: { ru: 'Справочные HTTP-источники' }, slug: 'docs/concepts/http-sources' },
           ],
         },
         {
           label: 'Reference',
+          translations: { ru: 'Справочник' },
           items: [
             { label: 'CLI', slug: 'docs/reference/cli' },
-            { label: 'Agent API', slug: 'docs/reference/agent-api' },
+            { label: 'Agent API', translations: { ru: 'API агента' }, slug: 'docs/reference/agent-api' },
           ],
         },
       ],

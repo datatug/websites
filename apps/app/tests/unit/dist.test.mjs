@@ -328,10 +328,9 @@ test('every other link leaves for datatug.io, datatug.ai or another site by a fu
   }
   const card = (id) => html.match(new RegExp(`data-part="${id}"[\\s\\S]*?<a class="dt-platform__link" href="([^"]*)"`))?.[1];
   assert.equal(card('terminal'), 'https://datatug.io/apps/cli/');
-  assert.equal(card('skills'), 'https://datatug.ai/skills/');
-  assert.equal(card('mcp-app'), 'https://datatug.io/ai/#three-ways');
-  // the Russian page sends the skills card to DataTug.ai's Russian skills page, as the footer sends the AI link to its Russian home
-  assert.equal(homes['/ru/'].match(/data-part="skills"[\s\S]*?<a class="dt-platform__link" href="([^"]*)"/)?.[1], 'https://datatug.ai/ru/skills/');
+  assert.equal(card('agent'), 'https://datatug.ai/skills/');
+  // The Russian page sends the AI-agent card to DataTug.ai's Russian skills page.
+  assert.equal(homes['/ru/'].match(/data-part="agent"[\s\S]*?<a class="dt-platform__link" href="([^"]*)"/)?.[1], 'https://datatug.ai/ru/skills/');
   assert.match(html, /data-platform="app"/);
   // the ones that stay on datatug.io for good, and the feature pages and six inner pages (pricing among them since it moved), which are this site's own now
   for (const want of ['https://datatug.io/docs/', 'https://datatug.io/install/', 'https://datatug.io/ai/', 'https://datatug.io/built-with/', 'https://datatug.ai/']) assert.ok(hrefs(html).includes(want), want);
@@ -419,7 +418,7 @@ const inner = (page) => `en/${page}/index.html`;
 const innerHtml = built ? Object.fromEntries(INNER_PAGES.map((p) => [p, read(inner(p))])) : {};
 /** The title and description datatug.io gives each page (apps/io/src/pages/<page>.astro): the page's name, then " — DataTug". */
 const INNER_HEAD = {
-  'ways-to-use': ['Ways to use DataTug', 'Explore DataTug in a browser, work from the terminal, use AI skills, or embed views in your tools.'],
+  'ways-to-use': ['Ways to use DataTug', 'Explore and chat with DataTug in the browser, work from the terminal, or integrate it into your AI agent. See the status of skills, MCP, and embedded views.'],
   'knowledge-graph': ['Knowledge graph', 'How DataTug is building connections between ModelSpec structure, MeaningGraph concepts, OVDB Directory instances and data inventory, so people and AI can understand data.'],
   pricing: ['Pricing', pricingDescription(PRICING)],
   compare: ['Compare', 'An honest, sourced comparison of DataTug against internal-tool builders, database clients, data catalogs, semantic layers, BI, observability, AI data agents and API tools.'],

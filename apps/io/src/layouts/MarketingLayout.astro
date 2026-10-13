@@ -2,18 +2,24 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { isLocalizedMarketingPath, localeFromPath, localePath, type Locale } from '../i18n/locale';
 
 interface Props {
   title: string;
   description?: string;
   noindex?: boolean;
+  locale?: Locale;
 }
 const { title, description = 'Explore, share, and automate your data — for analysts, engineers, and AI agents. ModelSpec structure and shared meanings help people and AI understand data.', noindex = false } = Astro.props;
+const locale = Astro.props.locale ?? localeFromPath(Astro.url.pathname);
 const fullTitle = title === 'DataTug' ? title : `${title} — DataTug`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
+const hasLocalePair = isLocalizedMarketingPath(Astro.url.pathname) && !noindex;
+const englishURL = new URL(localePath(Astro.url.pathname, 'en'), Astro.site).toString();
+const russianURL = new URL(localePath(Astro.url.pathname, 'ru'), Astro.site).toString();
 ---
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -22,6 +28,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="referrer" content="no-referrer" />
     <link rel="canonical" href={canonicalURL} />
+    {hasLocalePair && <link rel="alternate" hreflang="en" href={englishURL} />}
+    {hasLocalePair && <link rel="alternate" hreflang="ru" href={russianURL} />}
+    {hasLocalePair && <link rel="alternate" hreflang="x-default" href={englishURL} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -33,10 +42,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
     <title>{fullTitle}</title>
   </head>
   <body>
-    <Header />
+    <Header locale={locale} />
     <main>
       <slot />
     </main>
-    <Footer />
+    <Footer locale={locale} />
   </body>
 </html>

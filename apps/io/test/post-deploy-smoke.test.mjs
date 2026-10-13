@@ -3,13 +3,19 @@ import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { smoke } from '../scripts/post-deploy-smoke.mjs';
+import { CHECKS, CUTOVER_REDIRECT_CHECKS, PRICING_CHECKS, smoke } from '../scripts/post-deploy-smoke.mjs';
 import { landingPricing } from './landing-fixture.mjs';
 
 const installer = readFileSync(fileURLToPath(new URL('../public/install/get-cli', import.meta.url)), 'utf8');
 const ps1 = readFileSync(fileURLToPath(new URL('../public/install/get-cli.ps1', import.meta.url)), 'utf8');
 const handoff = '<!doctype html><html><head><title>Continue to DataTug</title></head><body><section data-checkout-handoff></section></body></html>';
-const page = '<!doctype html><html><head><title>DataTug</title></head><body>DataTug</body></html>';
+const localizedPage = (path) => {
+  const lang = path.startsWith('/ru/') ? 'ru' : 'en';
+  return `<!doctype html><html lang="${lang}"><head><title>DataTug</title><link rel="canonical" href="https://datatug.io${path}" /></head><body>DataTug</body></html>`;
+};
+const page = localizedPage('/');
+const ruPage = localizedPage('/ru/');
+const notFound = '<!doctype html><html lang="en"><head><meta name="robots" content="noindex, nofollow" /></head><body><a href="/">English</a><a href="/ru/">Русский</a></body></html>';
 
 const appPage = '<!doctype html><html lang="en"><head><title>DataTug</title></head><body><sneat-datatug-root></sneat-datatug-root></body></html>';
 
@@ -33,7 +39,8 @@ function network(landing = () => [200, 'text/html; charset=utf-8', landingPricin
 function site(overrides = {}) {
   const routes = {
     '/': [200, 'text/html', page],
-    '/docs/': [200, 'text/html', page],
+    '/ru/': [200, 'text/html', ruPage],
+    ...Object.fromEntries(['/en/docs/', '/ru/docs/', '/en/docs/quickstart/', '/ru/docs/quickstart/', '/en/ai/', '/ru/ai/', '/en/ai/skills/', '/ru/ai/skills/', '/en/apps/cli/', '/ru/apps/cli/', '/en/install/', '/ru/install/', '/en/built-with/', '/ru/built-with/', '/en/blog/', '/ru/blog/', '/en/agent-instructions/install/', '/ru/agent-instructions/install/'].map((path) => [path, [200, 'text/html', localizedPage(path)]])),
     '/pricing/': [301, 'text/plain', '', { location: 'https://datatug.app/en/pricing/' }],
     '/pricing': [301, 'text/plain', '', { location: 'https://datatug.app/en/pricing/' }],
     '/pricing/?checkout=test': [301, 'text/plain', '', { location: 'https://datatug.app/en/pricing/?checkout=test' }],
@@ -53,7 +60,7 @@ function site(overrides = {}) {
     ...overrides,
   };
   const server = http.createServer((req, res) => {
-    const [status, type, body, headers] = routes[req.url] ?? [404, 'text/html', '<html>not found</html>'];
+    const [status, type, body, headers] = routes[req.url] ?? [404, 'text/html', notFound];
     res.writeHead(status, { 'content-type': type, ...headers }).end(body);
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ base: `http://127.0.0.1:${server.address().port}`, close: () => server.close() })));
@@ -71,12 +78,15 @@ test('smoke passes against a site that serves the page, the docs, the installer 
 test('smoke fails on each kind of mismatch', async () => {
   const cases = {
     'home is an error': { '/': [500, 'text/html', 'oops'] },
-    'docs missing': { '/docs/': [404, 'text/html', page] },
+    'English docs missing': { '/en/docs/': [404, 'text/html', page] },
+    'Russian page fell back to English': { '/ru/ai/': [200, 'text/html', page] },
+    'localized page has the wrong canonical URL': { '/en/docs/': [200, 'text/html', localizedPage('/en/docs/quickstart/')] },
     'installer replaced by an HTML page (a catch-all route)': { '/install/get-cli': [200, 'text/html', page] },
     'installer stale': { '/install/get-cli': [200, 'text/plain', installer + '\n# old'] },
     'ps1 installer replaced by an HTML page': { '/install/get-cli.ps1': [200, 'text/html', page] },
     'ps1 installer stale': { '/install/get-cli.ps1': [200, 'text/plain', ps1 + '\n# old'] },
     'a missing path answers 200': { '/no-such-page-smoke-check/': [200, 'text/html', page] },
+    '404 is missing noindex and bilingual home links': { '/no-such-page-smoke-check/': [404, 'text/html', '<html>not found</html>'] },
   };
   for (const [name, overrides] of Object.entries(cases)) {
     const s = await site(overrides);
@@ -91,7 +101,7 @@ test('smoke fails on each kind of mismatch', async () => {
 
 test('smoke reports an unreachable site as a failure', async () => {
   const failures = await smoke('http://127.0.0.1:1', network().fetchImpl);
-  assert.equal(failures.length, 19);
+  assert.equal(failures.length, CHECKS.length + PRICING_CHECKS.length + CUTOVER_REDIRECT_CHECKS.length);
 });
 
 

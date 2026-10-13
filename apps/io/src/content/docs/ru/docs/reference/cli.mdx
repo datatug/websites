@@ -1,0 +1,391 @@
+---
+title: Справочник CLI
+description: Все команды datatug, сверенные со справкой datatug --help основной ветки datatug-cli.
+---
+
+import Planned from '../../../../../components/Planned.astro';
+
+Справочник вручную сверяется с `datatug --help` и справкой `--help` каждой подкоманды
+в основной ветке [`datatug-cli`](https://github.com/datatug/datatug-cli). Примеры ниже
+выполняются на проекте [`datatug-demo-project/demo-project-1`](https://github.com/datatug/datatug-demo-project).
+Команды, которых пока нет в дереве CLI, помечены <Planned />, а не удалены. Рабочий путь
+на сегодня описан в разделе [Быстрый старт](/ru/docs/quickstart).
+
+## Общий синтаксис
+
+```
+datatug [command] [--flags]
+```
+
+| Параметр | Описание |
+|---|---|
+| `-h, --help` | Справка по `datatug` |
+| `-t, --tui` | Принимается, но игнорируется; запуск `datatug` без подкоманды открывает терминальный интерфейс |
+| `-v, --version` | Вывести версию |
+
+## `datatug serve`
+
+Запускает HTTP API для веб-интерфейса. Порт по умолчанию — `8989`. Команда запускается
+**без** файла конфигурации и зарегистрированного проекта: достаточно указать каталог
+проекта напрямую. Если в проекте есть каталог `policies/` (или в него разрешается путь
+`$DATATUG_POLICIES_DIR`/`~/.datatug/policies`), `serve` откажется запускаться, пока не
+указан субъект доступа.
+
+```
+datatug serve [--flags]
+```
+
+| Параметр | Описание |
+|---|---|
+| `--as` | ID пользователя-субъекта; обязателен, если в проекте есть политики `policies/` (или `~/.datatug/policies`) |
+| `--group` | Группа субъекта; параметр можно повторять |
+| `--host` | Адрес для привязки (по умолчанию `localhost` или значение `server.host`) |
+| `--open-browser` | Открыть веб-интерфейс в браузере (по умолчанию выключено; URL выводится всегда) |
+| `--port` | Порт (по умолчанию `8989` или значение `server.port`) |
+| `--project` | Путь к каталогу проекта DataTug, который нужно обслуживать |
+| `--role` | Роль субъекта; параметр можно повторять |
+
+В `demo-project-1` есть `policies/customers.yaml` (см. раздел [Политики доступа](/ru/docs/concepts/access-policies)),
+поэтому для запуска нужен субъект доступа:
+
+```bash
+datatug serve --project ./datatug-demo-project/demo-project-1 --port 8989
+# ERROR
+# Serve: a policy set was found but no principal was named; pass --as, --role or
+# --group (or remove the policies to run unrestricted).
+
+datatug serve --project ./datatug-demo-project/demo-project-1 --port 8989 \
+  --as boss --role admin
+```
+
+При успешном запуске команда выводит сообщения и продолжает работать:
+
+```
+serve: 1 access policy document(s) loaded; serving as principal &{ID:boss Roles:[admin] Groups:[]}
+DataTug agent API: http://localhost:8989/datatug
+DataTug web UI for this agent: https://datatug.app/store/http-localhost:8989
+```
+
+(Если в каталоге проекта совсем нет `policies/`, сервер по-прежнему запускается без
+ограничений и без `--as`, сообщает `serve: running without access policy enforcement` и
+указывает `admin` как субъекта по умолчанию.) Параметр `--open-browser` открывает ссылку
+на веб-интерфейс в браузере; по решению основателя команда `serve` никогда не открывает
+браузер самостоятельно.
+
+```bash
+curl http://localhost:8989/datatug/ping           # -> pong
+curl http://localhost:8989/datatug/agent-info      # -> {"version":"0.0.1","uptimeMinutes":...,"principal":"boss"}
+```
+
+Сейчас `serve` регистрирует около 30 маршрутов в `/datatug`: `ping`/`agent-info` и CRUD API,
+которым пользуется веб-интерфейс (`projects`, `queries`, `boards`, `entities`, `recordsets`).
+В этой сборке добавлен `POST /datatug/exec/run_query`: он запускает сохранённый запрос
+(`queryId`) или документ TugQL (`dtql`) через тот же механизм с проверкой политик, что и
+`datatug query run`. В JSON-теле указываются `project`, `environment`, `database` и,
+необязательно, `parameters`. Сейчас вызов завершается ошибкой для любого запроса и
+окружения: `resolveSourceURL` загружает окружение из файла с жёстко заданным именем
+`environment-summary.json`, но в демонстрационном проекте файлы окружений называются
+`<env>.env.json` (например, `environments/local/local.env.json`):
+
+```bash
+curl -X POST http://localhost:8989/datatug/exec/run_query -H 'Content-Type: application/json' \
+  -d '{"project":"datatug-demo-project","environment":"local","database":"chinook-local","dtql":"from:\n  name: Customer\ncolumns:\n  - field: CustomerId\n"}'
+# {"error":"load environment \"local\": failed to load *datatug.Environment[local] from
+#  project: open …/environments/local/environment-summary.json: no such file or directory"}
+```
+
+Для чтения с применением политик сегодня используйте `datatug query run` ниже. Сначала
+необходимо исправить несовпадение имён файлов окружения для `run_query`.
+
+## `datatug query run`
+
+Запускает запрос через тот же механизм DALgo для проверки политик доступа, который
+использовало бы защищённое приложение. Запрос можно выполнить напрямую по URL базы
+(`--db` и `-f`/`--from`) или запустить сохранённый запрос библиотеки проекта по ID
+(`--project` и `--query`). Формат файла описан в разделе [Политики доступа](/ru/docs/concepts/access-policies),
+включая отдельный тип ресурса `opaqueQuery`, который требуется разрешить для сохранённого
+запроса типа `SQL`.
+
+```
+datatug query run [--flags]
+```
+
+| Параметр | Описание |
+|---|---|
+| `--as` | ID пользователя-субъекта; также задаёт `$currentUser` |
+| `--db` | URL базы (`sqlite://`, `ingitdb://`, `postgres://`, `http://`, `https://`); альтернатива `--project` |
+| `--env` | ID окружения для сохранённого запроса (по умолчанию — единственное окружение проекта); только с `--project`/`--query` |
+| `-f, --file` | Документ запроса TugQL (YAML или JSON); `-` читает stdin |
+| `--format` | Формат вывода: `grid`, `json`, `jsonl`, `yaml`, `csv` (по умолчанию `grid`) |
+| `--from` | Выбрать все строки и поля корневой коллекции (альтернатива `-f`) |
+| `--group` | Группа субъекта (параметр можно повторять) |
+| `--no-policies` | Запустить без политик доступа |
+| `--policies-dir` | Каталог политик (по умолчанию `$DATATUG_POLICIES_DIR` или `~/.datatug/policies`) |
+| `--policy` | Дополнительный документ политики, применяемый после каталога (параметр можно повторять) |
+| `--project` | Каталог проекта или ID зарегистрированного проекта — альтернатива `--db`; выполняет сохранённый `--query` по ID |
+| `--query` | ID сохранённого запроса, например `customers/customer-invoices` (требуется `--project`) |
+| `-q, --quiet` | Не выводить в stderr сведения о применённых ограничениях политик |
+| `--role` | Роль субъекта (параметр можно повторять) |
+| `--var` | Переменная политики или запроса `name=value` (параметр можно повторять); значения — скаляры YAML или `[списки]` |
+
+Параметр `-f`/`--file` принимает **документ запроса TugQL** той же структуры, что и
+файл проекта `<id>.query.tugql` или `<id>.query.dtql`. Он не принимает пару файлов
+`<id>.query.json`/`<id>.query.sql` и не принимает текст SQL; в обоих случаях возвращается
+ошибка `invalid DTQL-YAML`.
+
+URL `--db` с HTTP/HTTPS указывает на каталог локального проекта, где в `.query.http`
+хранятся настоящие удалённые эндпоинты. Это не URL самого удалённого эндпоинта; действует
+то же соглашение, что и для `ingitdb://`. После запроса к HTTP-источнику команда
+`query run` выводит в stderr строку `source: live|snapshot ...` и добавляет поле
+`$provenance` в вывод `--format json`/`jsonl`, указывая, получен результат от живого
+эндпоинта или из записанной fixture. Структура описания источника, переход между живыми
+данными и снимком, а также безопасная передача условий показаны на примерах CountriesNow
+и Frankfurter в разделе [HTTP-источники](/ru/docs/concepts/http-sources).
+
+<a id="whole-collection-read---from"></a>
+### Чтение всей коллекции (`--from`)
+
+```bash
+# admin: every Customer row, including Email
+datatug query run --db sqlite://chinook.sqlite --from Customer \
+  --policies-dir demo-project-1/policies --as boss --role admin
+
+# support: Canada-only rows, Email column absent
+datatug query run --db sqlite://chinook.sqlite --from Customer \
+  --policies-dir demo-project-1/policies --as agent --role support
+```
+
+При запуске выше для `support` в stderr выводится (не указывайте `-q`, чтобы увидеть строку):
+
+```
+access: policy "demo-project-1" (…/policies/customers.yaml) rule "support/customers-support" allows query on /Customer: where Country = 'Canada'; fields [CustomerId, FirstName, LastName, Company, Address, City, State, Country, PostalCode, Phone, Fax, SupportRepId] via role:support
+```
+
+При этом столбец `Email` отсутствует в каждой строке результата, а не просто очищен.
+
+<a id="a-tugql-query-file"></a>
+### Файл запроса TugQL
+
+```bash
+datatug query run --db sqlite://chinook.sqlite \
+  -f demo-project-1/queries/customers/customer-invoices.query.dtql \
+  --var CustomerId=5 --no-policies
+```
+
+### inGitDB
+
+```bash
+datatug query run --db ingitdb://demo-project-1/data/ingitdb \
+  --from support-notes --no-policies
+```
+
+(`--no-policies` нужен, потому что в наборе политик демонстрационного проекта есть
+правило только для `/Customer`. Для несовпавшего пути действует `default: deny`, поэтому
+субъект с ограниченным доступом получит ноль строк, а не сообщение об ошибке.)
+
+<a id="running-a-saved-query-by-id"></a>
+### Запуск сохранённого запроса по ID
+
+Параметры `--project <dir-or-registered-id> --query <id>` запускают сохранённый запрос
+библиотеки проекта (`SQL`, `TugQL`/`DTQL` или `HTTP`, согласно полю `type` файла
+`<id>.query.json`) по ID, без URL `--db` и параметров `-f`/`--from`. Запрос типа `SQL` —
+непрозрачный текст, который DALgo не может переписать, поэтому для него требуется
+отдельное разрешение политики `opaqueQuery: true`, независимо от областей `path`. Причина
+описана в разделе [Собственный SQL в политиках доступа](/ru/docs/concepts/access-policies#native-sql-the-opaquequery-resource);
+там же приведена проверенная команда для ролей `admin` и `support` на запросе
+`customers/customer-purchases-by-genre`.
+
+```bash
+datatug query run --project demo-project-1 --query customers/customer-invoices \
+  --env local --as boss --role admin --var CustomerId=5
+```
+
+## `datatug validate`
+
+Запускает проверки проекта: загружает проект и вызывает `Project.Validate()`.
+
+```
+datatug validate [--flags]
+```
+
+| Параметр | Описание |
+|---|---|
+| `-d, --dir` | Каталог для проверки |
+
+Параметр `--dir` должен указывать на каталог с **корневым файлом репозитория** DataTug
+(`.datatug.yaml`, в котором перечислен один или несколько проектов в `projects:`). Если
+указать каталог проекта без собственного `.datatug.yaml`, сейчас команда возвращает
+`failed to load root repo file: … no such file or directory`, а не переключается на проверку
+каталога как отдельного проекта. В исходном коде есть ветка для такого переключения, но
+проверка `os.IsNotExist` не распознаёт обёрнутую ошибку, которую получает.
+
+```bash
+datatug validate --dir ./datatug-demo-project   # repo root, lists demo-project-1
+```
+
+`Project.Validate()` проверяет `access`, `title`, `environments`, `entities`, `dbModels`,
+`boards`, `dbDrivers` и `actions`. В этом выпуске запросы (`queries`) на практике всё ещё
+**не проверяются**, поэтому команда не отклоняет файл запроса с паролем в открытом виде в
+`targets`. Причина с момента первого написания этой страницы изменилась. В `datatug-core`
+v0.21.0 (на эту версию теперь опирается CLI) уже есть проверка учётных данных цели
+запроса (`QueryDefTarget.Validate()`, PR #302 в `datatug-core`), которая вызывается из
+`Project.Validate()`, если `p.Queries != nil`. Пробел находится уровнем ниже: загрузчик
+файлового хранилища CLI (`fsProjectStore.LoadProject`, `datatug-core`
+`pkg/storage/filestore/store_loader.go`) не заполняет `Project.Queries`. Он параллельно
+загружает окружения, сущности, доски, `dbModels` и `dbDrivers`, но не запросы, поэтому поле
+остаётся `nil` и ветка проверки запросов в `Project.Validate()` не запускается. Это
+подтверждено повторной проверкой после добавления в копию
+`customer-invoices.query.json` из `demo-project-1` блока
+`targets: [{driver: sqlite3, username: boss, password: hunter2}]`: команда всё равно
+сообщает `DataTug project is valid`.
+
+## `datatug entity`
+
+Создаёт и читает сущности DataTug. Каждая подкоманда принимает `-d/--directory` (каталог
+проекта) или `-p/--project` (ID или имя зарегистрированного проекта).
+
+```
+datatug entity [command] [--flags]
+```
+
+| Команда | Описание |
+|---|---|
+| `list [--flags]` | Показать сущности проекта. Только чтение. |
+| `show <Entity> [--flags]` | Показать поля сущности и только для чтения — сгенерированную копию привязок. |
+| `add [--flags]` | Создать сущность из файла определения YAML/JSON. Только создание: завершится ошибкой, если сущность уже существует. |
+| `field [command]` | Изменить поля сущности: `add <Entity>`, `rm <Entity> <field>`, `set <Entity> <field>` |
+
+```bash
+datatug entity list -d ./datatug-demo-project/demo-project-1
+# Album
+# Artist
+# Country
+# Customer
+# Invoice
+# InvoiceLine
+# Person
+# Track
+
+datatug entity show Customer -d ./datatug-demo-project/demo-project-1
+# fields:
+#   - id: ID
+#     isKeyField: true
+#     namePatterns: [...]
+#     type: integer
+#   - id: Email
+#     ...
+```
+
+## `datatug scan`
+
+Добавляет или обновляет метаданные БД (`dbmodels/`) для выбранного сервера или окружения,
+изучая работающую базу либо файл SQLite. Команда записывает данные в целевой каталог
+проекта, поэтому в этом справочнике она не запускается на демонстрационном проекте только
+для чтения. Параметры ниже дословно скопированы из `--help`.
+
+```
+datatug scan [--flags]
+```
+
+| Параметр | Описание |
+|---|---|
+| `--db` | ID базы данных для анализа |
+| `--dbmodel` | ID модели БД (обязателен для новых результатов сканирования) |
+| `-d, --directory` | Путь к каталогу проекта (альтернатива `--project`) |
+| `-D, --driver` | Драйвер БД, например `sqlserver` |
+| `--env` | Окружение базы, например `LOCAL`, `DEV`, `SIT`, `UAT`, `PERF`, `PROD` |
+| `-P, --password` | Пароль пользователя БД |
+| `--path` | Путь к файлу SQLite (обязателен для `-D sqlite3`) |
+| `--port` | Сетевой порт сервера (значение по умолчанию, если параметр не указан) |
+| `-p, --project` | ID или имя зарегистрированного проекта, куда сохраняются результаты |
+| `-s, --server` | Сетевой сервер или имя хоста |
+| `-U, --user` | Пользователь для входа в БД |
+
+```bash
+datatug scan -D sqlite3 --path ./chinook.sqlite --db chinook --dbmodel chinook \
+  --env local -p demo-project-1
+```
+
+## `datatug demo`
+
+Клонирует или обновляет [`datatug-demo-project`](https://github.com/datatug/datatug-demo-project)
+в каталоге `~/datatug/github.com/datatug/datatug-demo-project/`, загружает и проверяет
+необходимые для `demo-project-1` SQLite-fixture Chinook в `~/datatug/dbs/`, регистрирует
+проект в `~/.datatug.yaml`, а затем запускает его. Это эквивалентно команде
+`datatug serve --project <dir> --as admin --role admin`. Для проверки используется
+чистый Go-драйвер `modernc.org/sqlite`, поэтому команда работает с `CGO_ENABLED=0` — так
+собраны Homebrew-пакет и бинарные файлы GitHub Release, указанные в `.goreleaser.yaml`, —
+как и при обычном локальном `go build .`.
+
+```
+datatug demo [--flags]
+```
+
+| Параметр | Описание |
+|---|---|
+| `--reset-db` | Повторно загрузить SQLite-fixture демонстрационного проекта из интернета |
+| `--reset-project` | Заново клонировать демонстрационный проект |
+
+При реальном запуске (сборка `CGO_ENABLED=0 go build .`, как и выпущенных бинарных
+файлов) команда выводит сообщения и продолжает работать, как `serve`:
+
+```
+Cloning/updating demo project repo from https://github.com/datatug/datatug-demo-project.git ...
+Downloading SQLite version of Chinook database...
+DataTug demo project is ready at ~/datatug/github.com/datatug/datatug-demo-project/demo-project-1
+serve: 1 access policy document(s) loaded; serving as principal &{ID:admin Roles:[admin] Groups:[]}
+DataTug agent API: http://localhost:8989/datatug
+DataTug web UI for this agent: https://datatug.app/store/http-localhost:8989
+...
+Serving on: http://localhost:8989
+```
+
+```bash
+curl http://localhost:8989/datatug/ping   # -> pong
+```
+
+Повторный запуск `datatug demo` без этих параметров идемпотентен: обновляет Git-клон и
+заново загружает или проверяет только те SQLite-файлы, которые уже есть и корректны,
+пропуская остальные. Полное руководство, включая ручной вариант `datatug serve --project`,
+приведено в разделе [Быстрый старт](/ru/docs/quickstart#1-datatug-demo--the-fastest-path).
+
+## Другие команды
+
+Остальные команды из дерева, по одной строке из `datatug --help`; подробнее они пока не описаны:
+
+| Команда | Описание |
+|---|---|
+| `auth [command]` | — |
+| `completion [command]` | Создать скрипт автодополнения для указанной командной оболочки |
+| `config` | Вывести конфигурацию |
+| `console` | Запустить интерактивную консоль |
+| `dataset [command]` | Команды recordset: def, data |
+| `dataset-data` | Вывести данные набора в формате YAML/JSON или GRID |
+| `dataset-def` | Вывести определение набора в формате YAML |
+| `datasets` | Список и управление наборами данных текущего проекта DataTug |
+| `db [command]` | Открыть просмотрщик базы данных |
+| `gcloud [command]` | — |
+| `init [project] [projectPath]` | Создать проект datatug. В этой сборке команда всегда завершается panic (`panic: var 'NewDatatugStore' is not initialized`, `pkg/storage/vars.go` в `datatug-core`); см. аудит текущего состояния в репозитории-хабе `datatug/datatug` |
+| `projects [command] [--flags]` | Список проектов DataTug и управление ими |
+| `queries` | Вывести запросы, если подкоманда не указана |
+| `render` | Сформировать файлы readme.md |
+| `show` | Показать данные проекта |
+| `ui [--flags]` | Запустить интерфейс командной строки |
+| `updateUrlConfig [--flags]` | Устаревшая команда; сейчас `--help` вызывает **panic** (конфликт сокращения `-h` у собственного параметра и справки cobra). Не используйте до исправления. |
+| `version` | Вывести версию, commit и дату сборки |
+
+## Запланировано — пока не входит в текущий выпуск
+
+<Planned block>
+Этих команд пока нет в дереве `datatug-cli`. Они остаются в справочнике с соответствующей
+меткой, а не удаляются без пояснения.
+</Planned>
+
+- `datatug snapshot` — создать, просмотреть или восстановить снимки.<Planned />
+- `datatug diff` — сравнить две базы данных или снимка.<Planned />
+- `datatug schema` — изучить схемы, таблицы и столбцы.<Planned />
+- `datatug transform` — применить именованное детерминированное преобразование.<Planned />
+- `datatug mcp` — запустить сервер MCP.<Planned />
+
+Актуальное и авторитетное дерево команд (`datatug --help`) см. в репозитории
+[github.com/datatug/datatug-cli](https://github.com/datatug/datatug-cli).

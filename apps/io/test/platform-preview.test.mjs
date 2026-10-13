@@ -36,17 +36,19 @@ test('the platform preview carries the one-line install command and docs links a
   assert.match(page, /href="\/install\/"/);
 });
 
-test('the platform preview carries the four ways in (interfaces)', opts, () => {
+test('the platform preview carries the three ways in (interfaces)', opts, () => {
   const page = html();
   assert.match(page, /Terminal UI &amp; CLI|Terminal UI & CLI/);
+  assert.match(page, /Integrated into your AI agent/);
   assert.match(page, /Model Context Protocol/);
-  assert.match(page, /Claude Code &amp; AI Skills|Claude Code & AI Skills/);
+  assert.match(page, /Claude Code skills/);
   assert.match(page, /DataTug\.app/);
 
   // Link destinations
   assert.match(page, /href="\/apps\/cli\/"/);
   assert.match(page, /href="\/docs\/integrations\/mcp"/);
   assert.match(page, /href="https:\/\/datatug\.ai\/skills\/"/);
+  assert.match(page, /href="\/docs\/integrations\/skills-claude-code"/);
   assert.match(page, new RegExp(`href="${appHomeUrl(APP_ORIGIN)}"`));
 });
 
@@ -79,5 +81,5 @@ test('the platform preview features inGitDB, DALgo, and SpecScore as open-source
 test('the platform preview carries a prominent link to the product DataTug.app', opts, () => {
   const page = html();
   assert.match(page, new RegExp(`href="${appHomeUrl(APP_ORIGIN)}"`));
-  assert.match(page, /Looking for the visual web workspace\?|Go to DataTug\.app/);
+  assert.match(page, /Open DataTug\.app/);
 });

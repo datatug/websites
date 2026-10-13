@@ -12,18 +12,19 @@ test('homepage and install page expose the canonical agent and installer paths',
   assert.match(read('src', 'pages', 'index.astro'), /<PlatformHome \/>/);
   const home = read('src', 'components', 'home', 'PlatformHome.astro');
   const component = read('src', 'components', 'CliInstall.astro');
-  const installPage = read('src', 'pages', 'install.astro');
+  const installPage = read('src', 'components', 'pages', 'InstallPage.astro');
 
-  assert.match(home, /href="\/install\/"/);
-  assert.match(installPage, /<CliInstall \/>/);
-  assert.match(component, /https:\/\/datatug\.io\/agent-instructions\/install\//);
+  assert.match(home, /local\('install'\)/);
+  assert.match(installPage, /<CliInstall locale=\{locale\} \/>/);
+  assert.match(component, /\/\$\{locale\}\/agent-instructions\/install\//);
+  assert.match(component, /https:\/\/datatug\.io\/(?:en|ru)\/agent-instructions\/install\//);
   assert.match(component, /https:\/\/datatug\.io\/install\/get-cli/);
   assert.match(component, /https:\/\/datatug\.io\/install\/get-cli\.ps1/);
   assert.doesNotMatch(component, /\bgo install\b/);
 });
 
 test('AI instructions make method choice part of authorization', () => {
-  const instructions = read('src', 'pages', 'agent-instructions', 'install.astro');
+  const instructions = read('src', 'components', 'pages', 'AgentInstallPage.astro');
   assert.match(instructions, /Ask the user to authorize/);
   assert.match(instructions, /install, update, or reinstall/);
   assert.match(instructions, /Homebrew.*macOS or Linux/);
@@ -45,6 +46,6 @@ test('discovery surfaces expose the install and agent guidance URLs', () => {
   assert.match(llms, /install\/get-cli/);
   assert.match(llms, /install\/get-cli\.ps1/);
   assert.match(robots, /sitemap\.xml/);
-  assert.match(sitemap, /<loc>https:\/\/datatug\.io\/install\/<\/loc>/);
-  assert.match(sitemap, /<loc>https:\/\/datatug\.io\/agent-instructions\/install\/<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/datatug\.io\/en\/install\/<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/datatug\.io\/en\/agent-instructions\/install\/<\/loc>/);
 });

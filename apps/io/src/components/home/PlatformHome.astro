@@ -1,271 +1,167 @@
 ---
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import PreviewSwitcher from './PreviewSwitcher.astro';
-import { APP_HOME_HREF } from '../../lib/demo';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import type { FeatureId } from '@datatug/site-kit/features';
+import { APP_HOME_HREF, DEMO_LIVE } from '../../lib/demo';
+import { localeFromPath, type Locale } from '../../i18n/locale';
+import { platformHomeCopy } from '../../i18n/platform-home';
 import '../../styles/platform-home.css';
 import '../../styles/home-extras.css';
 
+interface Props { locale?: Locale }
+const { locale = localeFromPath(Astro.url.pathname) } = Astro.props;
+const c = platformHomeCopy[locale];
+const local = (path: string) => `/${locale}/${path.replace(/^\/+|\/+$/g, '')}/`;
 const preview = process.env.PREVIEW_ROUTES === '1';
 const isPlatformPreview = Astro.url.pathname.includes('/directions/platform');
-
 const installCommand = 'curl -fsSL https://datatug.io/install/get-cli | sh';
 const powershellCommand = 'irm https://datatug.io/install/get-cli.ps1 | iex';
 
-const interfaces = [
+const interfaces: { id: string; title: string; eyebrow: string; body: string; image: string; imageAlt: string; features: FeatureId[]; links: { text: string; href: string }[] }[] = [
   {
-    id: 'cli',
-    title: 'Terminal UI & CLI',
-    icon: '⌨️',
-    badge: 'Available',
-    badgeClass: 'badge-live',
-    body: 'Single standalone Go binary with an interactive full-screen TUI and scriptable CLI commands. Explore databases, run TugQL, execute dbcopy, and inspect schemas directly from your terminal.',
-    links: [
-      { text: 'Terminal app guide →', href: '/apps/cli/' },
-      { text: 'CLI reference →', href: '/docs/reference/cli' },
-    ],
+    id: 'browser', title: c.interfaces[0].title, eyebrow: c.interfaces[0].eyebrow, image: '/illustrations/icon-explore-192.webp', imageAlt: c.interfaces[0].alt,
+    body: c.interfaces[0].body,
+    features: ['web-app', 'browser-chat-byok', 'web-managed-ai'],
+    links: [{ text: c.interfaces[0].links[0], href: APP_HOME_HREF }, { text: c.interfaces[0].links[1], href: 'https://datatug.app/en/ways-to-use/' }],
   },
   {
-    id: 'mcp',
-    title: 'Model Context Protocol',
-    icon: '🔌',
-    badge: 'Available',
-    badgeClass: 'badge-live',
-    body: 'Connect Claude Desktop, Cursor, and any MCP-compatible coding agent directly to your schemas, saved queries, and investigation context without prompt hallucination.',
-    links: [
-      { text: 'MCP setup guide →', href: '/docs/integrations/mcp' },
-      { text: 'Agent API reference →', href: '/docs/reference/agent-api' },
-    ],
+    id: 'terminal', title: c.interfaces[1].title, eyebrow: c.interfaces[1].eyebrow, image: '/illustrations/icon-query-192.webp', imageAlt: c.interfaces[1].alt,
+    body: c.interfaces[1].body,
+    features: ['tui-app', 'cli-chat', 'cli-managed-ai'],
+    links: [{ text: c.interfaces[1].links[0], href: local('apps/cli') }, { text: c.interfaces[1].links[1], href: local('docs/reference/cli') }],
   },
   {
-    id: 'skills',
-    title: 'Claude Code & AI Skills',
-    icon: '🤖',
-    badge: 'Available',
-    badgeClass: 'badge-live',
-    body: 'Production-ready skills plugin for Claude Code. Enables agents to scan project schemas, validate models, run parameterised queries, and maintain data documentation.',
-    links: [
-      { text: 'Explore skills on DataTug.ai ↗', href: 'https://datatug.ai/skills/' },
-      { text: 'Integration docs →', href: '/docs/integrations/skills-claude-code' },
-    ],
-  },
-  {
-    id: 'web-app',
-    title: 'DataTug.app (Web)',
-    icon: '🌐',
-    badge: 'Available',
-    badgeClass: 'badge-live',
-    body: 'Cloud and self-hosted visual workspace. Visual query builder, drag-to-join relationships, interactive charts, and team collaboration on your data.',
-    links: [
-      { text: 'Open DataTug.app ↗', href: APP_HOME_HREF },
-    ],
+    id: 'agent', title: c.interfaces[2].title, eyebrow: c.interfaces[2].eyebrow, image: '/illustrations/icon-ai-chat-192.webp', imageAlt: c.interfaces[2].alt,
+    body: c.interfaces[2].body,
+    features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'],
+    links: [{ text: c.interfaces[2].links[0], href: 'https://datatug.ai/skills/' }, { text: c.interfaces[2].links[1], href: local('docs/integrations/skills-claude-code') }, { text: c.interfaces[2].links[2], href: local('docs/integrations/mcp') }, { text: c.interfaces[2].links[3], href: local('docs/reference/agent-api') }],
   },
 ];
 
-const formats = [
-  {
-    title: 'Git-Native Projects',
-    code: '.datatug/ folder',
-    body: 'All projects, environments, and saved queries are stored as plain text files (JSON / YAML) in your Git repo. Branch, review changes in pull requests, and audit history with standard Git tooling.',
-  },
-  {
-    title: 'TugQL Query Language',
-    code: 'Tug Query Language (formerly DTQL)',
-    body: 'A portable query definition language designed to query disparate SQL, NoSQL, and file sources. Supports parameters, security access policies, and query composition.',
-  },
-  {
-    title: 'ModelSpec Data Models',
-    code: 'ModelSpec definitions',
-    body: 'Declarative schema specification format. Explicitly defines tables, fields, types, and constraints in a structured syntax easily processed by both engineers and LLMs.',
-  },
-  {
-    title: 'MeaningGraph Semantics',
-    code: 'Semantic knowledge graph',
-    body: 'A semantic knowledge graph linking domain concepts, business terms, and data objects across multiple databases without modifying upstream schemas.',
-  },
-];
+const formats = c.formats.map((format, i) => ({ ...format, href: i === 0 ? local('docs/quickstart') : i === 1 ? local('docs/reference/cli') : i === 2 ? 'https://modelspec.io/' : 'https://meaninggraph.io/', statusFeature: i === 0 ? 'project-data-ingitdb' as const : i === 3 ? 'meaninggraph-integration' as const : undefined }));
 
-const builtWith = [
-  {
-    name: 'inGitDB',
-    badge: 'we built this',
-    href: 'https://ingitdb.com/',
-    role: 'Versioned database that stores structured data in text files under Git. Backs DataTug projects living in repositories for pull-request reviews and reproducible CI.',
-  },
-  {
-    name: 'DALgo',
-    badge: 'we built this',
-    href: 'https://dalgo.io/',
-    role: "Database Abstraction Layer for Go. DataTug's Go engine reads heterogeneous databases through DALgo's single interface, enforcing access policies before queries run.",
-  },
-  {
-    name: 'SpecScore',
-    badge: 'we built this',
-    href: 'https://specscore.md/',
-    role: 'Specification methodology and lint contract for engineered software, guaranteeing process integrity, traceability, and zero process drift.',
-  },
-];
+const layers = c.layers.map((layer, i) => ({ ...layer, number: `0${i + 1}` }));
 
-const incidentiusStatus = [
-  { what: 'Incidentius landing page', state: 'Live', badge: 'badge-live' },
-  { what: 'Incident workspace', state: 'In development', badge: 'badge-dev' },
-  { what: 'DataTug engine integration', state: 'Planned', badge: 'badge-planned' },
-];
+const builtWith: { name: string; badge: string; href: string; role: string; link: string; statusFeature?: FeatureId }[] = c.ecosystem.map((item, i) => ({ ...item, href: ['https://ingitdb.com/', 'https://dalgo.io/', 'https://specscore.md/'][i], statusFeature: i === 0 ? 'project-data-ingitdb' : undefined }));
+
+const incidentiusStatus = c.incident.status.map((what, i) => ({ what, state: c.incident.state[i], badge: ['badge-live', 'badge-dev', 'badge-planned'][i] }));
 ---
 
-<MarketingLayout title="DataTug Platform" description="Safe, open data tooling for developers, engineers, and AI agents. CLI & TUI, MCP server, agent skills, and open formats." noindex={isPlatformPreview}>
+<MarketingLayout title={c.title} description={c.description} locale={locale} noindex={isPlatformPreview}>
   <div class="platform-home">
-    <!-- Top Hero with One-Line Install -->
-    <header class="platform-hero">
+    <section class="platform-hero" aria-labelledby="home-title">
       <div class="container platform-hero__inner">
-        <div class="eyebrow">The DataTug Platform</div>
-        <h1 class="platform-hero__title">
-          Open data tooling.<br />
-          <span>For developers, engineers, and AI agents.</span>
-        </h1>
-        <p class="platform-hero__lede">
-          DataTug is the platform for exploring, connecting, and automating data across heterogeneous sources — whether you are running from your terminal, scripting in CI pipelines, or giving context to an AI coding agent.
-        </p>
-
-        <!-- One-line install command -->
-        <div class="platform-install-bar">
-          <code><span class="prompt">$</span><span id="install-cmd">{installCommand}</span></code>
-          <button type="button" class="copy-button" data-copy-target="install-cmd">Copy</button>
-        </div>
-
-        <p class="platform-hero__platforms">
-          macOS (Apple Silicon / Intel) &amp; Linux. Windows: <code>{powershellCommand}</code>
-        </p>
-
-        <div class="platform-hero__actions">
-          <a class="btn btn-primary" href="/docs">Explore documentation →</a>
-          <a class="btn" href="/install/">CLI install options ↗</a>
-        </div>
-
-        <!-- Product referral line -->
-        <div>
-          <div class="platform-product-banner">
-            <span>🌐</span>
-            <span>Looking for the visual web workspace? <strong><a href={APP_HOME_HREF}>Go to DataTug.app →</a></strong></span>
+        <div class="platform-hero__copy">
+          <p class="platform-kicker"><span></span> {c.brand}</p>
+          <h1 id="home-title">{c.headline}<br /><em>{c.headlineAccent}</em></h1>
+          <p class="platform-hero__lede">{c.lede}</p>
+          <div class="platform-hero__actions">
+            <a class="platform-button platform-button--primary" href="#interfaces">{c.choose} <span aria-hidden="true">↓</span></a>
+            <a class="platform-button platform-button--quiet" href={local('docs')}>{c.docs} <span aria-hidden="true">→</span></a>
           </div>
+          <p class="platform-proof"><span>{c.proof[0]}</span><i aria-hidden="true"></i><span>{c.proof[1]}</span><i aria-hidden="true"></i><span>{c.proof[2]}</span></p>
         </div>
+        <figure class="platform-hero__art">
+          <img src="/illustrations/platform-harbor-1672.webp" srcset="/illustrations/platform-harbor-800.webp 800w, /illustrations/platform-harbor-1672.webp 1672w" sizes="(min-width: 1100px) 56vw, 100vw" alt={c.heroAlt} width="1672" height="941" fetchpriority="high" />
+          <figcaption>{c.heroCaption}</figcaption>
+        </figure>
+        <nav class="platform-jump" aria-label={c.jumpLabel}>
+          {c.jump.map((label, i) => <a href={['#interfaces', '#open-formats', '#built-on', '#ecosystem'][i]}>{label} <span aria-hidden="true">↘</span></a>)}
+        </nav>
       </div>
-    </header>
+    </section>
 
-    <!-- Interfaces / Ways In Section -->
-    <section class="section" id="interfaces">
+    <section class="platform-section platform-section--ways" id="interfaces" aria-labelledby="interfaces-title">
       <div class="container">
-        <div class="eyebrow">Interfaces</div>
-        <h2>Four ways into your data</h2>
-        <p class="lede">One deterministic engine behind four specialized interfaces. Interact through a terminal, connect an AI coding agent, or script in headless pipelines.</p>
-
-        <div class="platform-grid-4" style="margin-top: 2rem;">
-          {interfaces.map((item) => (
-            <div class="platform-card">
-              <div class="platform-card__header">
-                <span class="platform-card__icon" aria-hidden="true">{item.icon}</span>
-                <span class={`builtwith-badge ${item.badgeClass}`}>{item.badge}</span>
-              </div>
-              <h3 class="platform-card__title">{item.title}</h3>
-              <p class="platform-card__body">{item.body}</p>
-              <div class="platform-card__links">
-                {item.links.map((link) => (
-                  <a href={link.href}>{link.text}</a>
-                ))}
-              </div>
-            </div>
+        <header class="platform-section__head">
+          <p class="platform-kicker">{c.waysKicker}</p>
+          <h2 id="interfaces-title">{c.waysTitle}</h2>
+          <p>{c.waysLede}</p>
+        </header>
+        <div class="platform-ways">
+          {interfaces.map((item, index) => (
+            <article class="platform-way" id={`way-${item.id}`}>
+              <div class="platform-way__top"><span class="platform-way__number">0{index + 1}</span><img src={item.image} alt={item.imageAlt} width="96" height="96" loading="lazy" /></div>
+              <p class="platform-way__eyebrow">{item.eyebrow}</p>
+              <h3>{item.title}</h3>
+              <p class="platform-way__copy">{item.body}</p>
+              <ul class="platform-way__statuses" aria-label={`${item.title} ${c.statusesLabel}`}>
+                {item.features.map((feature) => <li><StatusPill feature={feature} demoLive={DEMO_LIVE} named locale={locale} /></li>)}
+              </ul>
+              <div class="platform-way__links">{item.links.map((link) => <a href={link.href}>{link.text}</a>)}</div>
+            </article>
           ))}
         </div>
       </div>
     </section>
 
-    <!-- Open Formats Section -->
-    <section class="section section-band" id="open-formats">
-      <div class="container">
-        <div class="eyebrow">Open Formats</div>
-        <h2>Built on open standards. No vendor lock-in.</h2>
-        <p class="lede">Your data definitions, queries, and semantic metadata belong to you. Everything DataTug creates lives in human-readable, Git-versioned open formats.</p>
+    <section class="platform-section platform-flow" aria-labelledby="flow-title">
+      <div class="container platform-flow__layout">
+        <div class="platform-flow__intro">
+          <img class="platform-flow__lighthouse" src="/illustrations/lighthouse-240.webp" alt={c.lighthouseAlt} width="240" height="240" loading="lazy" />
+          <p class="platform-kicker">{c.foundationKicker}</p>
+          <h2 id="flow-title">{c.foundationTitle}</h2>
+          <p>{c.foundationLede}</p>
+          <a class="platform-inline-link" href={local('docs')}>{c.foundationLink} <span aria-hidden="true">→</span></a>
+        </div>
+        <ol class="platform-layers">
+          {layers.map((layer, index) => <li><span class="platform-layer__number">{layer.number}</span><div><h3>{layer.title}</h3><p>{layer.text}</p></div>{index < layers.length - 1 && <span class="platform-layer__connector" aria-hidden="true">↓</span>}</li>)}
+        </ol>
+      </div>
+    </section>
 
-        <div class="platform-grid-4" style="margin-top: 2rem;">
-          {formats.map((format) => (
-            <div class="platform-card format-card">
-              <span class="format-code">{format.code}</span>
-              <h3 class="platform-card__title">{format.title}</h3>
-              <p class="platform-card__body">{format.body}</p>
-            </div>
-          ))}
+    <section class="platform-section platform-section--formats" id="open-formats" aria-labelledby="formats-title">
+      <div class="container">
+        <div class="platform-formats__heading">
+          <div><p class="platform-kicker">{c.formatsKicker}</p><h2 id="formats-title">{c.formatsTitle}</h2></div>
+          <p>{c.formatsIntro}</p>
+        </div>
+        <div class="platform-formats">
+          {formats.map((format, index) => <article class="platform-format"><span class="platform-format__number">0{index + 1}</span><div><span class="platform-format__code">{format.code}</span><h3>{format.title}</h3><p>{format.body}</p>{format.statusFeature && <StatusPill feature={format.statusFeature} demoLive={DEMO_LIVE} named locale={locale} />}<a href={format.href}>{format.link} <span aria-hidden="true">→</span></a></div></article>)}
         </div>
       </div>
     </section>
 
-    <!-- Built on DataTug: Incidentius -->
-    <section class="section" id="built-on">
-      <div class="container">
-        <div class="eyebrow">Built on DataTug</div>
-        <h2>Real-world platform adoption: Incidentius</h2>
-        <p class="lede">How modern engineering teams preserve truth during system incidents.</p>
-
-        <div class="incident-showcase" style="margin-top: 2rem;">
-          <div class="incident-showcase__content">
-            <h3>Incidents surface the truth. Incidentius preserves it.</h3>
-            <p>
-              Incidents are high-pressure moments when critical facts about systems and data surface. DataTug helps engineers investigate while an incident is happening. Incidentius keeps the incident, its evidence, and the resolution — powered directly by DataTug's semantic layer and investigation context — so hard-won operational insights are preserved for the next incident.
-            </p>
-            <a class="btn btn-primary" href="https://incidentius.com">Visit Incidentius.com ↗</a>
-          </div>
-          <div class="incident-showcase__status">
-            <h4>Where Incidentius Stands</h4>
-            <ul>
-              {incidentiusStatus.map((s) => (
-                <li>
-                  <span>{s.what}</span>
-                  <span class={s.badge}>{s.state}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+    <section class="platform-section platform-incident" id="built-on" aria-labelledby="incident-title">
+      <div class="container platform-incident__layout">
+        <div class="platform-incident__art"><img src="/illustrations/logbook-480.avif" alt={c.incident.alt} width="480" height="320" loading="lazy" /><span>{c.incident.caption}</span></div>
+        <div class="platform-incident__copy">
+          <p class="platform-kicker">{c.incident.kicker}</p>
+          <h2 id="incident-title">{c.incident.title}</h2>
+          <p>{c.incident.body}</p>
+          <div class="platform-incident__links"><a class="platform-button platform-button--primary" href={locale === 'ru' ? 'https://incidentius.com/ru/' : 'https://incidentius.com/'}>{c.incident.explore} <span aria-hidden="true">↗</span></a><a class="platform-inline-link" href={local('docs')}>{c.incident.docs} <span aria-hidden="true">→</span></a></div>
         </div>
+        <aside class="platform-status-panel" aria-label={c.incident.statusTitle}>
+          <h3>{c.incident.statusTitle}</h3>
+          <ul>{incidentiusStatus.map((item) => <li><span>{item.what}</span><span class={`platform-state ${item.badge}`}>{item.state}</span></li>)}</ul>
+        </aside>
       </div>
     </section>
 
-    <!-- Built with Open Source Substrate -->
-    <section class="section section-band" id="built-with">
+    <section class="platform-section platform-section--ecosystem" id="ecosystem" aria-labelledby="ecosystem-title">
       <div class="container">
-        <div class="eyebrow">Substrate</div>
-        <h2>Built with open-source building blocks</h2>
-        <p class="lede">DataTug is engineered on top of robust, independently maintained open-source libraries from the same ecosystem.</p>
-
-        <div class="platform-grid-3" style="margin-top: 2rem;">
-          {builtWith.map((item) => (
-            <div class="platform-card">
-              <div class="platform-card__header">
-                <h3 class="platform-card__title" style="margin: 0;">{item.name}</h3>
-                <span class="builtwith-badge">{item.badge}</span>
-              </div>
-              <p class="platform-card__body">{item.role}</p>
-              <div class="platform-card__links">
-                <a href={item.href}>Visit {item.name} ↗</a>
-              </div>
-            </div>
-          ))}
+        <div class="platform-formats__heading">
+          <div><p class="platform-kicker">{c.ecosystemKicker}</p><h2 id="ecosystem-title">{c.ecosystemTitle}</h2></div>
+          <p>{c.ecosystemIntro}</p>
         </div>
-
-        <div class="builtwith-footer">
-          <a href="/built-with/">View all open-source dependencies on /built-with →</a>
+        <div class="platform-ecosystem">
+          {builtWith.map((item) => <article><span>{item.badge}</span><h3>{item.name}</h3><p>{item.role}</p>{item.statusFeature && <StatusPill feature={item.statusFeature} demoLive={DEMO_LIVE} named locale={locale} />}<a href={item.href}>{item.link} <span aria-hidden="true">↗</span></a></article>)}
         </div>
+        <figure class="platform-ecosystem__scene"><img src="/illustrations/p-harbour-graph-800.webp" alt={c.ecosystemAlt} width="800" height="533" loading="lazy" /><figcaption>{c.ecosystemCaption}</figcaption></figure>
+        <div class="platform-ecosystem__footer"><a href={local('built-with')}>{c.dependencies} <span aria-hidden="true">→</span></a><span>{c.wider}</span></div>
       </div>
     </section>
 
-    <!-- Closing CTA -->
-    <section class="platform-cta">
-      <div class="container">
-        <div class="eyebrow">Get Started</div>
-        <h2>Ready to build with DataTug?</h2>
-        <p class="lede">Install the single-binary CLI in seconds, explore the documentation, or try the collaborative web workspace.</p>
-
-        <div class="platform-cta__actions">
-          <a class="btn btn-primary" href="/docs">View documentation →</a>
-          <a class="btn" href="/install/">Install CLI ↗</a>
-          <a class="btn" href={APP_HOME_HREF}>Open DataTug.app ↗</a>
+    <section class="platform-cta" aria-labelledby="platform-cta-title">
+      <div class="container platform-cta__layout">
+        <div><p class="platform-kicker">{c.ctaKicker}</p><h2 id="platform-cta-title">{c.ctaTitle}</h2><p>{c.ctaLede}</p></div>
+        <div class="platform-cta__actions"><a class="platform-button platform-button--light" href={APP_HOME_HREF}>{c.openApp} <span aria-hidden="true">↗</span></a><a class="platform-button platform-button--outline" href={local('docs')}>{c.exploreDocs} <span aria-hidden="true">→</span></a><a class="platform-cta__text" href={local('install')}>{c.cliOptions} <span aria-hidden="true">→</span></a></div>
+        <div class="platform-install" data-copy={c.copy} data-copied={c.copied} data-copy-failed={c.copyFailed} data-copy-feedback={c.copyFeedback} data-clipboard-failed={c.clipboardFailed}>
+          <div><span>{c.quickInstall}</span><code><i aria-hidden="true">$</i> <span id="install-cmd">{installCommand}</span></code></div>
+          <button type="button" class="platform-copy" data-copy-target="install-cmd" aria-label={c.copyLabel}>{c.copy}</button>
+          <p>{c.windows} <code>{powershellCommand}</code></p>
+          <span class="platform-copy-feedback" role="status" aria-live="polite"></span>
         </div>
       </div>
     </section>
@@ -276,13 +172,24 @@ const incidentiusStatus = [
 
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-copy-target]').forEach((button) => {
+    const install = button.closest<HTMLElement>('.platform-install');
+    const original = install?.dataset.copy ?? 'Copy';
+    const feedback = install?.querySelector<HTMLElement>('.platform-copy-feedback');
     button.addEventListener('click', async () => {
-      const target = document.getElementById(button.dataset.copyTarget ?? '');
-      const value = target?.textContent ?? '';
+      const value = document.getElementById(button.dataset.copyTarget ?? '')?.textContent?.trim();
       if (!value) return;
-      await navigator.clipboard.writeText(value);
-      button.textContent = 'Copied';
-      window.setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+      try {
+        await navigator.clipboard.writeText(value);
+        button.textContent = install?.dataset.copied ?? original;
+        if (feedback) feedback.textContent = install?.dataset.copyFeedback ?? '';
+      } catch {
+        button.textContent = install?.dataset.copyFailed ?? original;
+        if (feedback) feedback.textContent = install?.dataset.clipboardFailed ?? '';
+      }
+      window.setTimeout(() => {
+        button.textContent = original;
+        if (feedback) feedback.textContent = '';
+      }, 2400);
     });
   });
 </script>

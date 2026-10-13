@@ -1,49 +1,54 @@
 ---
 import { DOORS, PRICING_URL } from '@datatug/site-kit/ecosystem';
 import PoweredByDalgo from './PoweredByDalgo.astro';
+import { type Locale } from '../i18n/locale';
+import { siteCopy } from '../i18n/site';
+interface Props { locale?: Locale }
+const { locale = 'en' } = Astro.props;
+const copy = siteCopy[locale].footer;
 ---
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
       <div>
-        <h4>DataTug</h4>
+        <h4>{copy.dataTug}</h4>
         <ul>
-          <li><a href={`${DOORS.app}/en/ways-to-use/`}>Ways to use</a></li>
-          <li><a href={`${DOORS.app}/en/knowledge-graph/`}>Knowledge graph</a></li>
-          <li><a href="https://datatug.ai/">AI and DataTug ↗</a></li>
-          <li><a href="https://github.com/datatug/">GitHub ↗</a></li>
+          <li><a href={`${DOORS.app}/en/ways-to-use/`}>{copy.ways}</a></li>
+          <li><a href={`${DOORS.app}/en/knowledge-graph/`}>{copy.knowledge}</a></li>
+          <li><a href="https://datatug.ai/">{copy.ai}</a></li>
+          <li><a href="https://github.com/datatug/">{copy.github}</a></li>
         </ul>
       </div>
       <div>
-        <h4>Resources</h4>
+        <h4>{copy.resources}</h4>
         <ul>
-          <li><a href="/docs">Docs</a></li>
-          <li><a href="/install/">Install CLI</a></li>
-          <li><a href={`${DOORS.app}/en/compare/`}>Compare</a></li>
+          <li><a href={`/${locale}/docs/`}>{copy.docs}</a></li>
+          <li><a href={`/${locale}/install/`}>{copy.install}</a></li>
+          <li><a href={`${DOORS.app}/en/compare/`}>{copy.compare}</a></li>
 
-          <li><a href={PRICING_URL}>Pricing</a></li>
+          <li><a href={PRICING_URL}>{copy.pricing}</a></li>
         </ul>
       </div>
       <div>
-        <h4>Ecosystem</h4>
+        <h4>{copy.ecosystem}</h4>
         <ul>
-          <li><a href="/built-with">Built With</a></li>
+          <li><a href={`/${locale}/built-with/`}>{copy.builtWith}</a></li>
           <li><a href="https://dalgo.io">DALgo ↗</a></li>
-          <li><a href="https://datatug.app">datatug.app ↗</a></li>
-          <li><a href="https://github.com/datatug">GitHub ↗</a></li>
+          <li><a href="https://datatug.app">{copy.app}</a></li>
+          <li><a href="https://github.com/datatug">{copy.github}</a></li>
         </ul>
       </div>
       <div>
-        <h4>Legal</h4>
+        <h4>{copy.legal}</h4>
         <ul>
-          <li><a href={`${DOORS.app}/en/privacy/`}>Privacy</a></li>
-          <li><a href={`${DOORS.app}/en/terms/`}>Terms</a></li>
+          <li><a href={`${DOORS.app}/en/privacy/`}>{copy.privacy}</a></li>
+          <li><a href={`${DOORS.app}/en/terms/`}>{copy.terms}</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-meta container" style="padding:0">
-      <span>© {new Date().getFullYear()} DataTug. Open source. Built with care.</span>
-      <PoweredByDalgo />
+      <span>© {new Date().getFullYear()} DataTug. {copy.copyright}</span>
+      <PoweredByDalgo locale={locale} />
     </div>
   </div>
 </footer>
