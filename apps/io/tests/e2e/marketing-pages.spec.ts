@@ -64,19 +64,28 @@ test('legacy unprefixed marketing and documentation paths redirect to their Engl
   }
 });
 
-test('header navigates the platform and keeps moved product links direct in its mobile menu', async ({ page }) => {
+test('header navigates the platform and keeps moved product links direct in desktop and compact menus', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   for (const [name, href] of [['Interfaces', '/#interfaces'], ['Open formats', '/#open-formats'], ['Incidentius', '/#built-on'], ['Ecosystem', '/#ecosystem']]) {
     await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
     await expect(page.locator(href.slice(1))).toHaveCount(1);
   }
-  const mobile = page.getByRole('navigation', { name: 'Mobile navigation', includeHidden: true });
-  await expect(mobile.getByRole('link', { name: 'Ways to use', includeHidden: true })).toHaveAttribute('href', 'https://datatug.app/en/ways-to-use/');
-  await expect(mobile.getByRole('link', { name: 'Knowledge graph', includeHidden: true })).toHaveAttribute('href', 'https://datatug.app/en/knowledge-graph/');
-  await expect(mobile.getByRole('link', { name: 'Pricing', includeHidden: true })).toHaveAttribute('href', 'https://datatug.app/en/pricing/');
   await expect(nav.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '/en/docs/');
   await expect(nav.getByRole('link', { name: 'GitHub ↗' })).toHaveAttribute('href', 'https://github.com/datatug/');
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  const menuButton = page.locator('.mobile-nav summary');
+  await expect(menuButton).toBeVisible();
+  await menuButton.click();
+  const mobile = page.getByRole('navigation', { name: 'Mobile navigation' });
+  await expect(mobile.getByRole('link', { name: 'Ways to use' })).toHaveAttribute('href', 'https://datatug.app/en/ways-to-use/');
+  await expect(mobile.getByRole('link', { name: 'Knowledge graph' })).toHaveAttribute('href', 'https://datatug.app/en/knowledge-graph/');
+  await expect(mobile.getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', 'https://datatug.app/en/pricing/');
+  await expect(mobile.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', 'https://datatug.app/login');
+  await expect(mobile.getByRole('link', { name: 'Open app' })).toHaveAttribute('href', 'https://datatug.app/home');
 });
 
 test('footer links for moved pages point directly to datatug.app with no redirect hop', async ({ page }) => {
