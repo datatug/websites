@@ -99,6 +99,30 @@ html:not(.js) .dt-js-only { display: none !important; }
 /* ---- proof strip ---- */
 .home-v2 .proof-strip strong { white-space: nowrap; }
 
+/* ---- Under the hood: the product's engineering article and storage profiles ---- */
+.under-hood-home { scroll-margin-top: 80px; padding: 42px 0; background: #f6fbff; border-block: 1px solid #e2edf9; }
+.under-hood-home__grid { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 34px; align-items: center; }
+.under-hood-home__intro { max-width: 490px; }
+.under-hood-home__eyebrow, .under-hood-home__kicker { margin: 0 0 8px; color: #32659e; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.under-hood-home__intro h2 { margin: 0 0 10px; color: var(--home-navy); font-size: clamp(24px, 2.1vw, 34px); line-height: 1.12; letter-spacing: -.045em; }
+.under-hood-home__intro > p:not(.under-hood-home__eyebrow), .under-hood-home__card-copy > p:not(.under-hood-home__kicker) { margin: 0; color: #3c5888; font-size: 14px; line-height: 1.6; }
+.under-hood-home__all, .under-hood-home__read { display: inline-block; margin-top: 14px; color: #0d63c9; font-size: 13px; font-weight: 700; text-decoration: none; }
+.under-hood-home__all:hover, .under-hood-home__read:hover { text-decoration: underline; }
+.under-hood-home__card { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 24px; align-items: center; padding: 24px; background: #fff; border: 1px solid #d8e7fa; border-radius: 12px; box-shadow: 0 10px 24px #17457512; }
+.under-hood-home__card h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.25; letter-spacing: -.025em; }
+.under-hood-home__card h3 a { color: var(--home-navy); text-decoration: none; }
+.under-hood-home__card h3 a:hover { color: #0d63c9; text-decoration: underline; }
+.under-hood-home__profiles { display: grid; gap: 10px; }
+.under-hood-home__profiles span { display: flex; justify-content: space-between; gap: 10px; padding: 11px 12px; border: 1px solid #e2edf9; border-radius: 7px; color: #526b8e; font-size: 12px; }
+.under-hood-home__profiles strong { color: #174575; font-size: 13px; }
+@media (max-width: 760px) {
+  .under-hood-home { padding: 32px 0; }
+  .under-hood-home__grid { grid-template-columns: 1fr; gap: 20px; }
+  .under-hood-home__card { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
+  .under-hood-home__profiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .under-hood-home__profiles span { flex-direction: column; gap: 3px; }
+}
+
 @media (max-width: 1180px) {
   .ask-grid { grid-template-columns: minmax(290px, .36fr) minmax(0, .64fr); gap: 25px; }
   .home-v2 .window-wrap { --tow-w: 66; --tow-h: 84; --tow-gap: 52; --tow-slack: 24; --tug-w: 180; }
