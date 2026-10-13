@@ -15,7 +15,7 @@ const en = locale === 'en' ? undefined : 'en';
   <div class="container">
     <div class="footer-grid">
       <div>
-        <h4>{t.datatug.title}</h4>
+        <h2>{t.datatug.title}</h2>
         <ul>
           <li><a href={LINKS.features} hreflang={en}>{t.datatug.features}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.waysToUse} hreflang={en}>{t.datatug.waysToUse}<EnOnly locale={locale} /></a></li>
@@ -25,16 +25,17 @@ const en = locale === 'en' ? undefined : 'en';
         </ul>
       </div>
       <div>
-        <h4>{t.resources.title}</h4>
+        <h2>{t.resources.title}</h2>
         <ul>
           <li><a href={LINKS.docs}>{t.resources.docs}</a></li>
+          <li><a href={LINKS.underTheHood} hreflang={en}>{t.resources.underTheHood}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.install}>{t.resources.install}</a></li>
           <li><a href={LINKS.compare} hreflang={en}>{t.resources.compare}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.pricing} hreflang={en}>{t.resources.pricing}<EnOnly locale={locale} /></a></li>
         </ul>
       </div>
       <div>
-        <h4>{t.ecosystem.title}</h4>
+        <h2>{t.ecosystem.title}</h2>
         <ul>
           <li><a href={LINKS.builtWith}>{t.ecosystem.builtWith}</a></li>
           <li><a href={LINKS.dalgo}>{t.ecosystem.dalgo}</a></li>
@@ -43,7 +44,7 @@ const en = locale === 'en' ? undefined : 'en';
         </ul>
       </div>
       <div>
-        <h4>{t.legal.title}</h4>
+        <h2>{t.legal.title}</h2>
         <ul>
           <li><a href={LINKS.privacy} hreflang={en}>{t.legal.privacy}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.terms} hreflang={en}>{t.legal.terms}<EnOnly locale={locale} /></a></li>

@@ -1,0 +1,75 @@
+---
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import { LINKS, featureHref } from '../../../links';
+import '../../../styles/under-the-hood.css';
+---
+<InnerLayout title="Why DataTug uses OVDB for working context" description="How DataTug is building durable investigation context with OpenVaultDB: local SQLite, hosted Firestore, explicit revisions, and pinned run inputs.">
+  <article class="hood-page">
+    <nav class="container hood-breadcrumb" aria-label="Breadcrumb"><a href={LINKS.underTheHood}>Under the hood</a><span aria-hidden="true">/</span><span>Session storage</span></nav>
+    <header class="container hood-hero hood-hero--article">
+      <p class="eyebrow">Storage &amp; investigations</p>
+      <h1>Why DataTug uses OVDB for working context</h1>
+      <p class="hood-lede">A useful investigation should survive the next query, the next page, and the moment you close the app. We are building that continuity on OpenVaultDB.</p>
+      <p class="hood-meta"><time datetime="2026-10-13">13 October 2026</time><span aria-hidden="true">·</span>Architecture in progress</p>
+    </header>
+    <div class="container hood-article">
+      <aside class="hood-note" aria-label="Availability"><strong>Where this stands</strong><p>This article describes the Context Bag architecture under development. The local SQLite and hosted Firestore implementations are being integrated and tested; this is not an announcement that the full workflow is live. Hosted availability depends on deployment and private access controls. Automatic synchronization and collaboration are outside this first delivery.</p></aside>
+
+      <section aria-labelledby="investigation"><h2 id="investigation">The query is only part of the work</h2>
+        <p>You start with invoice 42. You inspect its lines, look up the customer, and compare a related payment. Each step needs the same starting context. Tomorrow, you want to reopen the investigation and understand which invoice, environment, and inputs produced yesterday’s answer.</p>
+        <p>Keeping an ID in a text box solves the next click. Keeping a session, its Context Bags, their revisions, and the inputs used by each run solves a much more useful problem: continuing the work without reconstructing it from memory.</p>
+        <p>That is the operational data we are storing through <a href="https://openvaultdb.com/">OpenVaultDB (OVDB)</a>. It is distinct from the databases you investigate and from the project definitions you keep in Git.</p>
+      </section>
+
+      <section aria-labelledby="contract"><h2 id="contract">One contract, two places to keep it</h2>
+        <p>OVDB gives a database an identity, a manifest, and a mounted storage engine. DALgo supplies the data-access interfaces beneath it. DataTug’s Core service owns the session rules: what a command may change, who may perform it, and which revision it expects.</p>
+        <p>The local CLI and the hosted backend use that same domain service and repository contract, with different storage adapters. The browser sends authorized application commands; it does not write protected session records directly.</p>
+        <figure class="hood-diagram">
+          <div class="hood-diagram__shared"><span>DataTug session commands</span><strong>Authorization · revisions · operation receipts</strong><small>Shared Core service and OVDB repository contract</small></div>
+          <div class="hood-diagram__profiles">
+            <div><span class="hood-diagram__arrow" aria-hidden="true">↓</span><h3>Local profile</h3><p>CLI service → OVDB mount</p><strong>Private SQLite database</strong><p>Working context stays on your machine.</p></div>
+            <div><span class="hood-diagram__arrow" aria-hidden="true">↓</span><h3>Hosted profile</h3><p>Application backend → OVDB mount</p><strong>Private Firestore records</strong><p>Working context is served by the backend.</p></div>
+          </div>
+          <figcaption>Architecture diagram. These are deployment choices for the same model; there is no automatic sync between the two stores.</figcaption>
+        </figure>
+        <p>For a local session, SQLite is the authoritative store, rather than a disposable cache. The implementation keeps it in a private directory outside the project’s Git checkout. For a hosted session, the backend uses an OVDB Firestore mount and checks the caller’s project and environment access.</p>
+        <p>UI details such as open tabs, draft selections, and result display caches remain device-local. They help restore the workspace, but do not become the authority for a saved session or a completed operation.</p>
+      </section>
+
+      <section aria-labelledby="invoice"><h2 id="invoice">Follow invoice 42 without losing its meaning</h2>
+        <ol class="hood-steps">
+          <li><strong>Keep the identifier with its scope.</strong><p>A bag entry records Invoice ID 42 together with its semantic field and environment. A test invoice and a production invoice with the same number must not quietly become the same entity.</p></li>
+          <li><strong>Apply a deliberate selection.</strong><p>Checkbox changes are pending until you apply context. Compatible query inputs can then use the selected entries. A query still declares ordinary parameters; it does not need a hardcoded reference to one session’s bag.</p></li>
+          <li><strong>Pin what a run actually used.</strong><p>Together, the run record and its immutable input snapshot record the resolved parameters, selected entry revisions, scope, and definition revision. Editing the bag later does not rewrite the inputs of an earlier run.</p></li>
+          <li><strong>Reopen the record of the work.</strong><p>Retained context, input pins, and run receipts can be read without rerunning the source query. A retained result display is separate: storing the inputs does not itself preserve every returned row.</p></li>
+        </ol>
+        <p>A session can hold multiple bags for different environments. Explicit environment and identity scope prevents a value from being silently carried into an unrelated source. The same context foundation is intended to support queries, dashboards, and AI interactions as those integrations are delivered.</p>
+      </section>
+
+      <section aria-labelledby="history"><h2 id="history">History has to explain what happened</h2>
+        <p>A saved value needs more than a current state. Entries have stable identities and immutable revisions. Runs refer to the revision they used. Sessions have an explicit lifecycle, so stopping or archiving work is separate from deleting it.</p>
+        <p>Commands carry an operation ID and expected versions. If an acknowledgement is lost, retrying the same operation can return its receipt. Reusing that ID for different input is rejected. If the stored version has changed, the command reports a conflict instead of silently overwriting newer work.</p>
+        <p>Those properties depend on the actual engine’s transaction behavior. We test each supported profile; an interchangeable interface alone cannot establish crash safety or correct concurrent writes.</p>
+      </section>
+
+      <section aria-labelledby="choice"><h2 id="choice">Why SQLite first, and Firestore remotely?</h2>
+        <p>SQLite gives the local profile a compact file, transactions, and a practical way to reopen working state without a cloud connection. The hosted profile reuses the application backend and Firestore infrastructure while keeping the same session semantics.</p>
+        <p>OVDB also makes other engines worth evaluating. We investigated inGitDB because readable, Git-backed records are attractive. It is not the current default for this session store: our process-termination spike exposed a <a href="https://github.com/ingitdb/dalgo2ingitdb/issues/15">partial-publication issue in the tested adapter</a>. A future profile must meet the same storage contract before we rely on it.</p>
+        <p>This is the value of the boundary: engine choices can evolve without teaching every product screen a new meaning for “saved,” “applied,” or “used by this run.”</p>
+      </section>
+
+      <section aria-labelledby="limits"><h2 id="limits">What this foundation does—and what it leaves open</h2>
+        <ul class="hood-limits">
+          <li><strong>Local context can remain available offline.</strong> A remote database still needs a working connection unless its data is separately available locally.</li>
+          <li><strong>A shared model does not synchronize devices.</strong> Automatic replication, offline writes to hosted sessions, conflict resolution, and live collaboration need their own design.</li>
+          <li><strong>Input history explains an execution.</strong> Running the same inputs again can return different results when source data changes. A pinned input is not a snapshot of the source database.</li>
+          <li><strong>Private context needs its own access and retention policy.</strong> An invoice ID can be sensitive. Keeping operational records outside public project files is one boundary; authorization and lifecycle controls remain necessary.</li>
+        </ul>
+        <p>The product benefit is concrete: less repeated input, clearer boundaries between environments, and an investigation whose recorded context remains understandable after its bag has changed. OVDB provides the storage boundary that lets us build those behaviors for both local and hosted use.</p>
+      </section>
+
+      <nav class="hood-reading" aria-label="Further reading"><h2>Keep exploring</h2><ul><li><a href={featureHref('follow-related-records')}>Follow related records in DataTug</a></li><li><a href={LINKS.knowledgeGraph}>How DataTug connects structure and meaning</a></li><li><a href="https://github.com/openvaultdb/openvaultdb-go/blob/main/docs/architecture.md">OVDB architecture and storage engines</a></li><li><a href="https://github.com/openvaultdb/openvaultdb-go">OVDB Go library and source</a></li></ul></nav>
+    </div>
+    <nav class="container hood-back" aria-label="Article navigation"><a href={LINKS.underTheHood}><span aria-hidden="true">←</span> All Under the hood articles</a><a href={LINKS.features}>Explore DataTug features <span aria-hidden="true">→</span></a></nav>
+  </article>
+</InnerLayout>

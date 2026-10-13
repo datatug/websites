@@ -43,7 +43,7 @@ export const en = {
 
   footer: {
     datatug: { title: 'DataTug', features: 'Features', waysToUse: 'Ways to use', knowledgeGraph: 'Knowledge graph', ai: 'AI and DataTug ↗', github: 'GitHub ↗' },
-    resources: { title: 'Resources', docs: 'Docs', install: 'Install CLI', compare: 'Compare', pricing: 'Pricing' },
+    resources: { title: 'Resources', docs: 'Docs', underTheHood: 'Under the hood', install: 'Install CLI', compare: 'Compare', pricing: 'Pricing' },
     ecosystem: { title: 'Ecosystem', builtWith: 'Built With', dalgo: 'DALgo ↗', app: 'Open app ↗', github: 'GitHub ↗' },
     legal: { title: 'Legal', privacy: 'Privacy', terms: 'Terms' },
     copyright: '© {year} DataTug. Open source. Built with care.',

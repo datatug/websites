@@ -37,6 +37,8 @@ export const LINKS = {
   // this site: the home page, and the inner pages (English only)
   home: '/',
   features: '/en/features/',
+  underTheHood: '/en/under-the-hood/',
+  ovdbSessionStorage: '/en/under-the-hood/ovdb-session-storage/',
   waysToUse: '/en/ways-to-use/',
   waysToUseUseCases: '/en/ways-to-use/#use-cases',
   waysToUseIntegrations: '/en/ways-to-use/#integrations',
@@ -58,6 +60,9 @@ export const INNER_PAGES = ['ways-to-use', 'knowledge-graph', 'pricing', 'compar
 
 /** Product feature pages are English only, like the other inner pages. */
 export const FEATURE_PAGES = features.map((feature) => feature.slug);
+
+/** Engineering articles, English only. Kept separate from product feature pages. */
+export const UNDER_THE_HOOD_PAGES = ['ovdb-session-storage'] as const;
 
 export function featureHref(slug: FeatureSlug): string {
   return `${LINKS.features}${slug}/`;
