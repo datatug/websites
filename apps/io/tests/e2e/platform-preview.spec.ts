@@ -23,17 +23,17 @@ test.describe('platform home preview (/directions/platform/)', () => {
     await expect(copyButton).toHaveText('Copy');
 
     // Documentation and install options links
-    await expect(page.locator('.platform-hero a[href="/docs/"]')).toBeVisible();
-    await expect(page.locator('.platform-cta a[href="/install/"]')).toBeVisible();
+    await expect(page.locator('.platform-hero a[href="/en/docs/"]')).toBeVisible();
+    await expect(page.locator('.platform-cta a[href="/en/install/"]')).toBeVisible();
 
     // Three interfaces
     const interfacesSection = page.locator('#interfaces');
     await expect(interfacesSection).toBeVisible();
     await expect(interfacesSection.locator('.platform-way')).toHaveCount(3);
-    await expect(interfacesSection.locator('a[href="/apps/cli/"]')).toBeVisible();
-    await expect(interfacesSection.locator('a[href="/docs/integrations/mcp"]')).toBeVisible();
+    await expect(interfacesSection.locator('a[href="/en/apps/cli/"]')).toBeVisible();
+    await expect(interfacesSection.locator('a[href="/en/docs/integrations/mcp"]')).toBeVisible();
     await expect(interfacesSection.locator('a[href="https://datatug.ai/skills/"]')).toBeVisible();
-    await expect(interfacesSection.locator('a[href="/docs/integrations/skills-claude-code"]')).toBeVisible();
+    await expect(interfacesSection.locator('a[href="/en/docs/integrations/skills-claude-code"]')).toBeVisible();
     await expect(interfacesSection.locator(`a[href="${APP_URL}/home"]`)).toBeVisible();
 
     // Open formats
@@ -56,7 +56,7 @@ test.describe('platform home preview (/directions/platform/)', () => {
     await expect(builtWithSection.locator('a[href="https://ingitdb.com/"]')).toBeVisible();
     await expect(builtWithSection.locator('a[href="https://dalgo.io/"]')).toBeVisible();
     await expect(builtWithSection.locator('a[href="https://specscore.md/"]')).toBeVisible();
-    await expect(builtWithSection.locator('a[href="/built-with/"]')).toBeVisible();
+    await expect(builtWithSection.locator('a[href="/en/built-with/"]')).toBeVisible();
 
     // Preview switcher
     await expect(page.locator('.preview-switcher')).toBeVisible();

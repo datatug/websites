@@ -13,7 +13,7 @@ const WAYS = [
 
 test('/ai/: the shared three ways, in order, with registry statuses and supporting AI capabilities retained', async ({ page }) => {
   const check = failOnConsoleErrors(page);
-  await page.goto('/ai/');
+  await page.goto('/en/ai/');
   const items = page.locator('#three-ways .way');
   await expect(items).toHaveCount(3);
   const k = kitStrings('en');
@@ -43,10 +43,10 @@ test('/ai/: the shared three ways, in order, with registry statuses and supporti
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const width of [360, 390, 768, 1280, 1440]) {
-    test(`/ai/: no horizontal overflow, text wraps inside its card (${scheme}, ${width}px)`, async ({ browser }) => {
+    test(`/en/ai/: no horizontal overflow, text wraps inside its card (${scheme}, ${width}px)`, async ({ browser }) => {
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme });
       const page = await ctx.newPage();
-      await page.goto('/ai/');
+      await page.goto('/en/ai/');
       expect(await overflowX(page)).toBeLessThanOrEqual(0);
       const stray = await page.locator('#three-ways .way').evaluateAll((cards) =>
         cards.flatMap((card) => {
@@ -61,7 +61,7 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 test('/ai/: axe, no serious or critical violations', async ({ page }) => {
-  await page.goto('/ai/');
+  await page.goto('/en/ai/');
   // The existing inline "Planned" badge (components/Planned.astro, in the comparison list further down this page) is orange on a
   // tinted fill and fails contrast; it is used site-wide and is not part of this change, so it is excluded here and reported.
   const results = await new AxeBuilder({ page }).exclude('.planned-badge').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

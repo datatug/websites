@@ -6,7 +6,7 @@
  *   node scripts/post-deploy-smoke.mjs https://datatug.io
  *
  * It fetches the pages a visitor and the installer depend on and checks what
- * came back: the home page and the docs are HTML, the installer script is the
+ * came back: English and Russian home, docs, and core marketing pages are HTML, the installer script is the
  * script in this repository (byte for byte: the one-line installer people pipe
  * into a shell must never be served stale or replaced by an HTML page), and a
  * missing path is a real 404. The pricing page's old address must redirect (301, query string
@@ -20,10 +20,22 @@ import { pricingPageProblem } from '../../../packages/site-kit/src/pricing/landi
 
 const installer = (name) => readFileSync(fileURLToPath(new URL(`../public/install/${name}`, import.meta.url)), 'utf8');
 
+const localizedHtml = (path) => {
+  const lang = path.startsWith('/ru/') ? 'ru' : 'en';
+  const canonical = `https://datatug.io${path}`;
+  return (r) => {
+    if (r.status !== 200 || !/text\/html/.test(r.type)) return `status ${r.status}, type ${r.type}`;
+    if (!new RegExp(`<html[^>]*lang="${lang}"`, 'i').test(r.body)) return `expected html lang="${lang}"`;
+    if (!r.body.includes(`<link rel="canonical" href="${canonical}"`)) return `expected canonical ${canonical}`;
+    return '';
+  };
+};
+
 /** Each check: a path, and a function that returns an error message or '' for a response. */
 export const CHECKS = [
-  { path: '/', expect: 'HTML containing "DataTug"', test: (r) => (r.status === 200 && /text\/html/.test(r.type) && r.body.includes('<title>') && r.body.includes('DataTug') ? '' : `status ${r.status}, type ${r.type}`) },
-  { path: '/docs/', expect: 'HTML (the documentation)', test: (r) => (r.status === 200 && /text\/html/.test(r.type) && /<html/i.test(r.body) ? '' : `status ${r.status}, type ${r.type}`) },
+  ...['/', '/ru/'].map((path) => ({ path, expect: 'localized HTML home page with matching language and canonical URL', test: localizedHtml(path) })),
+  ...['/en/docs/', '/ru/docs/', '/en/docs/quickstart/', '/ru/docs/quickstart/'].map((path) => ({ path, expect: 'localized HTML documentation with matching language and canonical URL', test: localizedHtml(path) })),
+  ...['/en/ai/', '/ru/ai/', '/en/ai/skills/', '/ru/ai/skills/', '/en/apps/cli/', '/ru/apps/cli/', '/en/install/', '/ru/install/', '/en/built-with/', '/ru/built-with/', '/en/blog/', '/ru/blog/', '/en/agent-instructions/install/', '/ru/agent-instructions/install/'].map((path) => ({ path, expect: 'localized HTML marketing page with matching language and canonical URL', test: localizedHtml(path) })),
   {
     path: '/install/get-cli',
     expect: 'the installer script from this repository, not HTML',
@@ -34,7 +46,7 @@ export const CHECKS = [
     expect: 'the PowerShell installer script from this repository, not HTML',
     test: (r) => (r.status === 200 && !/<html/i.test(r.body) && r.body.startsWith('$ErrorActionPreference') && r.body === installer('get-cli.ps1') ? '' : `status ${r.status}, ${r.body.slice(0, 40).replace(/\s+/g, ' ')}`),
   },
-  { path: '/no-such-page-smoke-check/', expect: 'a 404', test: (r) => (r.status === 404 ? '' : `status ${r.status} (a missing page must be a 404)`) },
+  { path: '/no-such-page-smoke-check/', expect: 'a bilingual noindex 404 page', test: (r) => (r.status === 404 && /<meta[^>]+name="robots"[^>]+content="noindex, nofollow"/i.test(r.body) && /href="\/"/.test(r.body) && /href="\/ru\/"/.test(r.body) ? '' : `status ${r.status}, missing noindex or language home links`) },
 ];
 
 /** The pricing page moved to datatug.app (/en/pricing/): its old address is a permanent (301) redirect that keeps the query string (so ?checkout=test survives). */

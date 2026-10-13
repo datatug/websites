@@ -39,6 +39,21 @@ test('header: "Sign in" and "Open app" are reachable at every width, in the bar 
   await ctx.close();
 });
 
+test('mobile navigation scrolls within a short viewport so its final links remain reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  await page.locator('.mobile-nav summary').click();
+  const menu = page.locator('.mobile-nav nav');
+  const openApp = menu.locator('a').last();
+  const viewport = await page.evaluate(() => ({ height: innerHeight }));
+  const menuBox = await menu.boundingBox();
+  expect(menuBox).not.toBeNull();
+  expect(menuBox!.height).toBeLessThan(viewport.height - 40);
+  await openApp.scrollIntoViewIfNeeded();
+  await expect(openApp).toBeInViewport();
+  expect(await menu.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+});
+
 test('platform hero: harbour illustration, clear headline, and direct routes into the platform', async ({ page }) => {
   const check = failOnConsoleErrors(page);
   await page.goto('/');
@@ -55,7 +70,7 @@ test('platform hero: harbour illustration, clear headline, and direct routes int
   await expect(page.locator('.platform-jump a')).toHaveCount(4);
   await expect(page.locator('.platform-jump a[href="#interfaces"]')).toBeVisible();
   await expect(page.locator('.platform-hero__actions a[href="#interfaces"]')).toContainText('Choose your way in');
-  await expect(page.locator('.platform-hero__actions a[href="/docs/"]')).toContainText('Read the documentation');
+  await expect(page.locator('.platform-hero__actions a[href="/en/docs/"]')).toContainText('Read the documentation');
   check();
 });
 
@@ -78,12 +93,12 @@ test('interfaces section: three ways, with product chat and agent integrations g
   await expect(agent.locator('[data-feature="uibubbles-runtime"]')).toHaveAttribute('data-status', 'planned');
 
   // Existing routes remain discoverable from their related surface.
-  await expect(terminal.locator('a[href="/apps/cli/"]')).toBeVisible();
-  await expect(terminal.locator('a[href="/docs/reference/cli"]')).toBeVisible();
-  await expect(agent.locator('a[href="/docs/integrations/mcp"]')).toBeVisible();
-  await expect(agent.locator('a[href="/docs/reference/agent-api"]')).toBeVisible();
+  await expect(terminal.locator('a[href="/en/apps/cli/"]')).toBeVisible();
+  await expect(terminal.locator('a[href="/en/docs/reference/cli/"]')).toBeVisible();
+  await expect(agent.locator('a[href="/en/docs/integrations/mcp/"]')).toBeVisible();
+  await expect(agent.locator('a[href="/en/docs/reference/agent-api/"]')).toBeVisible();
   await expect(agent.locator('a[href="https://datatug.ai/skills/"]')).toBeVisible();
-  await expect(agent.locator('a[href="/docs/integrations/skills-claude-code"]')).toBeVisible();
+  await expect(agent.locator('a[href="/en/docs/integrations/skills-claude-code/"]')).toBeVisible();
   await expect(section.locator(`a[href="${APP_URL}/home"]`)).toBeVisible();
 });
 
@@ -123,9 +138,9 @@ test('incidentius section: real-world adoption and status', async ({ page }) => 
   await page.goto('/');
   const section = page.locator('#built-on');
   await expect(section).toBeVisible();
-  await expect(section.locator('a[href="https://incidentius.com"]')).toBeVisible();
+  await expect(section.locator('a[href="https://incidentius.com/"]')).toBeVisible();
   await expect(section).toContainText('an upcoming product in the DataTug platform');
-  await expect(section.locator('a[href="/docs/"]')).toBeVisible();
+  await expect(section.locator('a[href="/en/docs/"]')).toBeVisible();
   await expect(section).toContainText('Where Incidentius stands');
   await expect(section).toContainText('Incidentius landing page');
 });
@@ -137,15 +152,15 @@ test('built with substrate: inGitDB, DALgo, SpecScore', async ({ page }) => {
   await expect(section.locator('a[href="https://ingitdb.com/"]')).toBeVisible();
   await expect(section.locator('a[href="https://dalgo.io/"]')).toBeVisible();
   await expect(section.locator('a[href="https://specscore.md/"]')).toBeVisible();
-  await expect(section.locator('a[href="/built-with/"]')).toBeVisible();
+  await expect(section.locator('a[href="/en/built-with/"]')).toBeVisible();
 });
 
 test('closing CTA: documentation, install options, and web app', async ({ page }) => {
   await page.goto('/');
   const cta = page.locator('.platform-cta');
   await expect(cta).toBeVisible();
-  await expect(cta.locator('a[href="/docs/"]')).toBeVisible();
-  await expect(cta.locator('a[href="/install/"]')).toBeVisible();
+  await expect(cta.locator('a[href="/en/docs/"]')).toBeVisible();
+  await expect(cta.locator('a[href="/en/install/"]')).toBeVisible();
   await expect(cta.locator(`a[href="${APP_URL}/home"]`)).toBeVisible();
 });
 

@@ -1,0 +1,13 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import PageHeader from '../PageHeader.astro';
+import CliInstall from '../CliInstall.astro';
+import { installCopy } from '../../i18n/install';
+import type { Locale } from '../../i18n/locale';
+const { locale } = Astro.props as { locale: Locale };
+const c = installCopy[locale];
+---
+<MarketingLayout title={c.title} description={c.description} locale={locale}>
+  <PageHeader eyebrow={c.eyebrow} title={c.headline} lede={c.lede} />
+  <CliInstall locale={locale} />
+</MarketingLayout>

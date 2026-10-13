@@ -33,11 +33,13 @@
 
 /* The complete painting stays visible: natural aspect ratio, no object-fit crop. */
 .platform-hero { color: #fff; background: radial-gradient(ellipse at 75% 20%, #163960, transparent 40%), linear-gradient(115deg, #09182f, #0d2342 65%, #123052); }
-.platform-hero__inner { width: min(100% - 3rem, 1440px); margin-inline: auto; padding-block: clamp(2.6rem, 5vw, 5rem) 1.5rem; display: grid; grid-template-columns: minmax(20rem, 0.82fr) minmax(0, 1.18fr); align-items: center; gap: 1rem clamp(2rem, 4vw, 5rem); }
-.platform-hero__copy { max-width: 38rem; padding-block: 1rem; }
+.platform-hero__inner { width: min(100% - 3rem, 1440px); margin-inline: auto; padding-block: clamp(2.6rem, 5vw, 5rem) 1.5rem; display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); align-items: center; gap: 1rem clamp(2rem, 4vw, 5rem); }
+.platform-hero__copy { min-width: 0; max-width: 38rem; padding-block: 1rem; }
 .platform-hero__copy .platform-kicker { color: #b9d1f2; }
 .platform-hero h1 { max-width: 12ch; margin-bottom: 1.15rem; color: #fff; font: 800 clamp(2.65rem, 4.5vw, 4.8rem)/1.02 var(--font-display, var(--font-body, system-ui, sans-serif)); letter-spacing: -0.055em; }
 .platform-hero h1 em { color: #f3a18a; font-style: normal; }
+.platform-home:lang(ru) .platform-hero h1 { max-width: none; font-size: clamp(2.35rem, 3.4vw, 3.65rem); }
+.platform-home:lang(ru) .platform-hero h1 em { hyphens: none; overflow-wrap: normal; }
 .platform-hero__lede { max-width: 53ch; margin-bottom: 1.55rem; color: #d2def0; font-size: clamp(1rem, 1.2vw, 1.15rem); line-height: 1.68; }
 .platform-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
 .platform-button { display: inline-flex; min-height: 2.9rem; align-items: center; justify-content: center; gap: 0.55rem; padding: 0.7rem 1rem; border: 1px solid transparent; border-radius: 999px; font: 700 0.92rem/1.2 var(--font-body, system-ui, sans-serif); text-decoration: none; transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease; }
@@ -170,10 +172,18 @@
   .platform-status-panel { grid-column: 2; }
 }
 @media (max-width: 720px) {
-  .platform-hero__inner { width: min(100% - 2rem, 40rem); grid-template-columns: minmax(0, 1fr); gap: 1.2rem; padding-top: 2.3rem; }
-  .platform-hero__copy { padding-block: 0; }
-  .platform-hero h1 { font-size: clamp(2.55rem, 11vw, 3.7rem); }
-  .platform-hero__art { width: 100%; }
+  .platform-hero__inner { width: 100%; grid-template-columns: minmax(0, 1fr); grid-template-areas: "kicker" "title" "art" "lede" "actions" "proof" "jump"; gap: 0.65rem; padding: 1.25rem clamp(1.25rem, 6vw, 1.5rem) 1.5rem; }
+  .platform-hero__copy { display: contents; }
+  .platform-hero__copy > .platform-kicker { grid-area: kicker; margin-bottom: 0; }
+  .platform-hero h1 { grid-area: title; max-width: 14ch; margin-bottom: 0; font-size: clamp(2rem, 8.8vw, 2.55rem); line-height: 1.05; }
+  .platform-hero__lede { grid-area: lede; margin: 0.25rem 0 0.4rem; font-size: 1rem; }
+  .platform-hero__actions { grid-area: actions; }
+  .platform-proof { grid-area: proof; margin: 0.25rem 0 0; }
+  .platform-hero__art { grid-area: art; width: 100vw; justify-self: center; }
+  .platform-hero__art img { border-radius: 0; border-inline: 0; }
+  .platform-hero__art figcaption { margin: 0.3rem 1rem 0; }
+  .platform-home:lang(ru) .platform-hero h1 { max-width: 14ch; font-size: clamp(1.875rem, 9vw, 2.25rem); hyphens: none; overflow-wrap: normal; }
+  .platform-jump { grid-area: jump; }
   .platform-jump { gap: 0.2rem 1rem; }
   .platform-ways { grid-template-columns: minmax(0, 1fr); }
   .platform-way { padding: 1.25rem; }

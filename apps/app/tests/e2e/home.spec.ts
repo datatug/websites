@@ -149,11 +149,11 @@ for (const lang of LANGS) {
       }
     });
 
-    test('platform strip: the app card opens the app\'s start page; the terminal, the skills plugin and the MCP server link out to datatug.io and datatug.ai', async ({ page }) => {
+    test('platform strip: three interfaces link to the app, terminal and integrated AI agent', async ({ page }) => {
       await page.goto(home);
       const links = page.locator('.dt-platform [data-part-link]');
-      await expect(links).toHaveCount(4);
-      expect(await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['https://datatug.app/home', 'https://datatug.io/apps/cli/', lang === 'ru' ? 'https://datatug.ai/ru/skills/' : 'https://datatug.ai/skills/', 'https://datatug.io/ai/#three-ways']);
+      await expect(links).toHaveCount(3);
+      expect(await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['https://datatug.app/home', 'https://datatug.io/apps/cli/', lang === 'ru' ? 'https://datatug.ai/ru/skills/' : 'https://datatug.ai/skills/']);
     });
 
     test('header: the brand goes to this language\'s home page, "Sign in" to /login, "Get started" to /home; the product pages are the site\'s own (English only)', async ({ page }) => {

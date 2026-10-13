@@ -1,0 +1,56 @@
+---
+title: Установка
+description: Установите CLI DataTug.
+---
+
+## macOS / Linux — curl
+
+```bash
+(p=$(mktemp) && trap 'rm -f "$p"' EXIT && curl -fsSL https://datatug.io/install/get-cli -o "$p" && sh "$p")
+```
+
+Скрипт определяет ОС и архитектуру, загружает подходящий выпуск из
+[GitHub](https://github.com/datatug/datatug-cli/releases), проверяет контрольную сумму
+SHA-256 и устанавливает бинарный файл `datatug` в `~/.local/bin`.
+
+Переменные окружения для настройки:
+
+- `DATATUG_VERSION` — устанавливаемая версия (по умолчанию: последний выпуск).
+- `DATATUG_INSTALL_DIR` — каталог установки.
+
+Чтобы проверить скрипт до запуска:
+
+```bash
+curl -fsSL https://datatug.io/install/get-cli -o get-cli.sh
+less get-cli.sh
+sh get-cli.sh
+```
+
+## Windows — PowerShell
+
+```powershell
+$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try { irm https://datatug.io/install/get-cli.ps1 -OutFile $p -EA Stop; & $p } finally { Remove-Item $p -EA SilentlyContinue }
+```
+
+Файл устанавливается в `%LOCALAPPDATA%\DataTug\bin`. Текущие выпуски для Windows
+поддерживают amd64.
+
+Переменные окружения для настройки: `DATATUG_VERSION`, `DATATUG_INSTALL_DIR`.
+
+## macOS / Linux — Homebrew
+
+```bash
+brew install --cask datatug/tap/datatug
+```
+
+Для установки любым из этих способов Go не требуется. ИИ-агентам следует
+руководствоваться [официальной инструкцией по установке](/ru/agent-instructions/install/)
+и запрашивать разрешение перед изменением компьютера.
+
+## Проверка установки
+
+```bash
+datatug --version
+```
+
+Исходный код: <https://github.com/datatug/datatug-cli>

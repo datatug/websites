@@ -29,6 +29,11 @@ const TEMPORARY_ROUTES = [
   ['/apps/android/', 'https://datatug.app/'],
   ['/apps/android', 'https://datatug.app/'],
 ] as const;
+const LOCALE_COMPATIBILITY_ROUTES = [
+  ['/ai/', '/en/ai/'], ['/ai/skills/', '/en/ai/skills/'], ['/apps/cli/', '/en/apps/cli/'],
+  ['/blog/', '/en/blog/'], ['/built-with/', '/en/built-with/'], ['/install/', '/en/install/'],
+  ['/agent-instructions/install/', '/en/agent-instructions/install/'], ['/docs/', '/en/docs/'],
+] as const;
 
 test('retired and legacy routes return single-hop permanent (301) redirects through Workers Assets', async ({ request }) => {
   for (const [from, to] of STRUCTURAL_ROUTES) {
@@ -36,11 +41,23 @@ test('retired and legacy routes return single-hop permanent (301) redirects thro
     expect(response.status(), from).toBe(301);
     expect(response.headers().location, from).toBe(to);
   }
-  expect((await request.get('/apps/cli/')).status()).toBe(200);
+  const legacyCli = await request.get('/apps/cli/', { maxRedirects: 0 });
+  expect(legacyCli.status()).toBe(301);
+  expect(legacyCli.headers().location).toBe('/en/apps/cli/');
+  expect((await request.get('/en/apps/cli/')).status()).toBe(200);
+  expect((await request.get('/ru/apps/cli/')).status()).toBe(200);
 });
 
 test('moved marketing/legal pages and retired apps return permanent (301) redirects to datatug.app', async ({ request }) => {
   for (const [from, to] of TEMPORARY_ROUTES) {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status(), from).toBe(301);
+    expect(response.headers().location, from).toBe(to);
+  }
+});
+
+test('legacy unprefixed marketing and documentation paths redirect to their English locale', async ({ request }) => {
+  for (const [from, to] of LOCALE_COMPATIBILITY_ROUTES) {
     const response = await request.get(from, { maxRedirects: 0 });
     expect(response.status(), from).toBe(301);
     expect(response.headers().location, from).toBe(to);
@@ -58,7 +75,7 @@ test('header navigates the platform and keeps moved product links direct in its 
   await expect(mobile.getByRole('link', { name: 'Ways to use', includeHidden: true })).toHaveAttribute('href', 'https://datatug.app/en/ways-to-use/');
   await expect(mobile.getByRole('link', { name: 'Knowledge graph', includeHidden: true })).toHaveAttribute('href', 'https://datatug.app/en/knowledge-graph/');
   await expect(mobile.getByRole('link', { name: 'Pricing', includeHidden: true })).toHaveAttribute('href', 'https://datatug.app/en/pricing/');
-  await expect(nav.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '/docs/');
+  await expect(nav.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '/en/docs/');
   await expect(nav.getByRole('link', { name: 'GitHub ↗' })).toHaveAttribute('href', 'https://github.com/datatug/');
 });
 

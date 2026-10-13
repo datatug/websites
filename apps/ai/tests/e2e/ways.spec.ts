@@ -49,7 +49,7 @@ for (const { locale, path } of LOCALES) {
     // The MCP web views remain supporting agent capabilities; nobody else's product is named.
     const text = await section.innerText();
     if (locale === 'en') expect(text.match(/interactive MCP views/g)).toHaveLength(1);
-    else expect(text.match(/интерактивные виды MCP/g)).toHaveLength(1);
+    else expect(text.match(/интерактивных видов MCP/g)).toHaveLength(1);
     expect(text).not.toMatch(/\bJev\b/);
     // the ledger files each feature where its pill says
     const ledger = await page.locator('#status [data-status-group]').evaluateAll((groups) =>

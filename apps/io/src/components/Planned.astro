@@ -20,16 +20,18 @@ interface Props {
   block?: boolean;
 }
 const { targetRelease = 'TBD', block = false } = Astro.props;
-const label = 'Planned — not in the current release';
+const locale = Astro.url.pathname.startsWith('/ru/') ? 'ru' : 'en';
+const shortLabel = locale === 'ru' ? 'Запланировано' : 'Planned';
+const label = locale === 'ru' ? 'Запланировано — не входит в текущий выпуск' : 'Planned — not in the current release';
 ---
 {block ? (
   <p class="planned-callout" data-target-release={targetRelease}>
-    <span class="planned-callout-badge">Planned</span>
+    <span class="planned-callout-badge">{shortLabel}</span>
     <span class="planned-callout-text">{label} <slot /></span>
   </p>
 ) : (
   <span class="planned-badge" data-target-release={targetRelease} title={label}>
-    Planned<slot />
+    {shortLabel}<slot />
   </span>
 )}
 
