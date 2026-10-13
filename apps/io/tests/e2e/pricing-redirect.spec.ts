@@ -30,9 +30,11 @@ test('the two hand-off pages are still pages, not redirects', async ({ request }
   }
 });
 
-test('every link to the pricing page on the home page, in the header and in the footer opens the datatug.app page directly (no hop through the redirect)', async ({ page }) => {
+test('pricing remains in the mobile menu and footer and every pricing link opens datatug.app directly', async ({ page }) => {
   await page.goto('/');
   const hrefs = await page.locator('a[href*="pricing"]').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
-  expect(hrefs.length).toBeGreaterThanOrEqual(3);
+  await expect(page.locator('.mobile-nav a[href*="pricing"]')).toHaveAttribute('href', NEW);
+  await expect(page.locator('.site-footer a[href*="pricing"]')).toHaveAttribute('href', NEW);
+  expect(hrefs.length).toBeGreaterThanOrEqual(2);
   for (const href of hrefs) expect(href).toBe(NEW);
 });

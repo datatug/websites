@@ -47,12 +47,17 @@ test('moved marketing/legal pages and retired apps return permanent (301) redire
   }
 });
 
-test('header navigation links for moved pages point directly to datatug.app with no redirect hop', async ({ page }) => {
+test('header navigates the platform and keeps moved product links direct in its mobile menu', async ({ page }) => {
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  await expect(nav.getByRole('link', { name: 'Ways to use' })).toHaveAttribute('href', 'https://datatug.app/en/ways-to-use/');
-  await expect(nav.getByRole('link', { name: 'Knowledge graph' })).toHaveAttribute('href', 'https://datatug.app/en/knowledge-graph/');
-  await expect(nav.getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', 'https://datatug.app/en/pricing/');
+  for (const [name, href] of [['Interfaces', '/#interfaces'], ['Open formats', '/#open-formats'], ['Incidentius', '/#built-on'], ['Ecosystem', '/#ecosystem']]) {
+    await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+    await expect(page.locator(href.slice(1))).toHaveCount(1);
+  }
+  const mobile = page.getByRole('navigation', { name: 'Mobile navigation', includeHidden: true });
+  await expect(mobile.getByRole('link', { name: 'Ways to use', includeHidden: true })).toHaveAttribute('href', 'https://datatug.app/en/ways-to-use/');
+  await expect(mobile.getByRole('link', { name: 'Knowledge graph', includeHidden: true })).toHaveAttribute('href', 'https://datatug.app/en/knowledge-graph/');
+  await expect(mobile.getByRole('link', { name: 'Pricing', includeHidden: true })).toHaveAttribute('href', 'https://datatug.app/en/pricing/');
   await expect(nav.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '/docs/');
   await expect(nav.getByRole('link', { name: 'GitHub ↗' })).toHaveAttribute('href', 'https://github.com/datatug/');
 });
