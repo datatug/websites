@@ -14,14 +14,14 @@ export const DIFFERS = [
 ] as const satisfies readonly { id: string; feature: FeatureId }[];
 
 /**
- * "Three ways to use DataTug with AI", in this order (founder, 2026-10-02). Each carries the registry features
- * whose status it shows. The agent card's UIBubbles are the MCP web app: interactive DataTug views inside the agent's chat.
- * `command` is the one thing to do first (or, while the way is only planned, until then); `planned` ways say so.
+ * The shared three ways into DataTug: browser, terminal, and an external AI agent. AI chat belongs inside the first two;
+ * skills, MCP server and in-chat UIBubbles remain supporting capabilities of the agent path, each with its own status.
+ * The planned query-builder and schema-discovery assistant stays below the three primary paths as supporting work.
  */
 export const WAYS = [
-  { id: 'agent', command: '/plugin marketplace add sneat-co/ai-marketplace', features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'], art: 'p-way-agent' },
-  { id: 'chat', command: 'datatug chat', features: ['cli-chat', 'browser-chat-byok', 'session-handoff'], art: 'p-way-chat' },
-  { id: 'build', command: 'datatug chat', features: ['query-builder-ai', 'schema-discovery-ai'], art: 'p-way-build' },
+  { id: 'browser', command: 'DataTug.app', features: ['web-app', 'browser-chat-byok', 'web-managed-ai', 'session-handoff'], art: 'p-way-chat' },
+  { id: 'terminal', command: 'datatug chat', features: ['tui-app', 'cli-chat', 'cli-managed-ai'], art: 'p-way-chat' },
+  { id: 'agent', command: '/plugin install datatug@sneat-co', features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'], art: 'p-way-agent' },
 ] as const satisfies readonly { id: string; command: string; features: readonly FeatureId[]; art: string }[];
 
 /** The skills page (`/skills/`, `/ru/skills/`): the first way's "how do I start" page. Routes go through `i18n.localeHref`. */

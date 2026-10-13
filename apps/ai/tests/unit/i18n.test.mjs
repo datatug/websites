@@ -132,23 +132,25 @@ test('every feature referenced by the page skeleton exists in the shared status 
   for (const id of ids) assert.ok(id in FEATURES, `unknown feature ${id}`);
 });
 
-test('three ways: the order is the founder\'s, what is not built says so, no competitor and no Jev as ours', () => {
-  assert.deepEqual(WAYS.map((w) => w.id), ['agent', 'chat', 'build']);
-  // the third way has nothing in the code yet: its features are planned and its copy says it is not built
-  for (const f of WAYS[2].features) assert.equal(FEATURES[f].status, 'planned', f);
+test('three ways: browser, terminal and agent match the platform model; planned workspace AI remains supporting content', () => {
+  assert.deepEqual(WAYS.map((w) => w.id), ['browser', 'terminal', 'agent']);
+  // query-builder and schema-discovery AI stay visible below the three available platform paths, with planned copy and status.
+  for (const f of ['query-builder-ai', 'schema-discovery-ai']) assert.equal(FEATURES[f].status, 'planned', f);
   assert.match(en.ways.build.text, /This is planned, not built yet/);
   assert.match(ru.ways.build.text, /в планах, пока не сделано/);
-  // MCP web apps are findable once, and called what the site calls them (UIBubbles); both are planned
-  assert.equal((en.ways.agent.text.match(/MCP web apps/g) ?? []).length, 1);
-  assert.match(en.ways.agent.text, /UIBubbles\) are planned/);
-  assert.match(ru.ways.agent.text, /веб-приложения MCP[^.]*UIBubbles\) тоже в планах/);
-  assert.match(ru.ways.build.title + ru.ways.agent.title, /ИИ-агента/);
+  // MCP views remain supporting capabilities of the AI-agent path and keep their UIBubbles name and planned status.
+  assert.match(en.ways.agent.text, /interactive MCP views \(UIBubbles\) have separate status labels/);
+  assert.match(ru.ways.agent.text, /интерактивных видов MCP \(UIBubbles\) указан ниже/);
+  assert.match(ru.ways.build.title + ru.ways.agent.title, /ИИ-агент/);
   assert.match(ru.ways.build.text, /конструкторе запросов/);
   assert.match(ru.ways.build.text, /исследовании схемы/);
   for (const d of [en, ru]) assert.doesNotMatch(JSON.stringify(d.ways), /\bJev\b|Cursor|Copilot|ChatGPT|Gemini/);
-  // the commands are the ones that exist today
+  // The terminal entry opens AI chat; the browser and agent paths remain explicit.
+  assert.equal(WAYS[0].command, 'DataTug.app');
   assert.equal(WAYS[1].command, 'datatug chat');
-  assert.match(WAYS[0].command, /^\/plugin marketplace add sneat-co\/ai-marketplace$/);
+  assert.equal(WAYS[2].command, '/plugin install datatug@sneat-co');
+  assert.match(en.ways.browser.text, /chat over your data/);
+  assert.match(en.ways.terminal.text, /chat with AI/);
 });
 
 test('the trace separates what happened from target behaviour, and nothing invented is marked as real', () => {

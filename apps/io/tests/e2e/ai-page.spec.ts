@@ -4,14 +4,14 @@ import { statusOf } from '@datatug/site-kit/features';
 import { kitStrings } from '@datatug/site-kit/strings';
 import { failOnConsoleErrors, overflowX } from './helpers';
 
-/** The /ai/ page's "Three ways to use DataTug with AI": the short version of the section on DataTug.ai. */
+/** The /ai/ page uses the same three platform paths as the home page and DataTug.ai. */
 const WAYS = [
-  { title: 'Inside your own agent', features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'] },
-  { title: 'DataTug AI chat', features: ['cli-chat', 'browser-chat-byok', 'session-handoff'] },
-  { title: 'An assistant where you build', features: ['query-builder-ai', 'schema-discovery-ai'] },
+  { title: 'In your browser', features: ['web-app', 'browser-chat-byok', 'web-managed-ai'] },
+  { title: 'In your terminal', features: ['tui-app', 'cli-chat', 'cli-managed-ai'] },
+  { title: 'Integrated into your AI agent', features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'] },
 ] as const;
 
-test('/ai/: three ways, in order, each status the registry\'s, linking to the section on DataTug.ai', async ({ page }) => {
+test('/ai/: the shared three ways, in order, with registry statuses and supporting AI capabilities retained', async ({ page }) => {
   const check = failOnConsoleErrors(page);
   await page.goto('/ai/');
   const items = page.locator('#three-ways .way');
@@ -29,10 +29,13 @@ test('/ai/: three ways, in order, each status the registry\'s, linking to the se
       await expect(chips.nth(j)).toHaveText(k.status[statusOf(f, false)]);
     }
   }
-  // what is not built is planned; MCP web apps are findable once; nobody else's product is named
-  for (const f of ['mcp-server', 'uibubbles-runtime', 'query-builder-ai', 'schema-discovery-ai']) await expect(items.locator(`[data-feature="${f}"]`)).toHaveText('Planned');
+  // Planned agent capabilities stay inside the agent path; planned query assistance stays a supporting capability below.
+  for (const f of ['mcp-server', 'uibubbles-runtime']) await expect(items.locator(`[data-feature="${f}"]`)).toHaveText('Planned');
+  for (const f of ['query-builder-ai', 'schema-discovery-ai']) await expect(page.locator(`[data-feature="${f}"]`)).toHaveAttribute('data-status', 'planned');
+  await expect(page.locator('[data-feature="session-handoff"]')).toHaveAttribute('data-status', 'available');
   const text = await page.locator('#three-ways').innerText();
-  expect(text.match(/MCP web apps/g)).toHaveLength(1);
+  expect(text).toContain('Claude Code skills');
+  expect(text).toContain('interactive views inside agent chats');
   expect(text).not.toMatch(/\bJev\b/);
   await expect(page.getByRole('link', { name: /See the three ways in action on DataTug\.ai/ })).toHaveAttribute('href', 'https://datatug.ai/#three-ways');
   check();

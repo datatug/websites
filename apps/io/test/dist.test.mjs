@@ -159,13 +159,14 @@ test('the installer is served byte for byte as in the repository, and the docs a
 
 test('the home page carries the platform headline, one-line installer, interfaces and formats', opts, () => {
   const home = html('index.html');
-  assert.match(home, /Open data tooling\./);
-  assert.match(home, /For developers, engineers, and AI agents\./);
+  assert.match(home, /One platform\./);
+  assert.match(home, /More from your data\./);
   assert.match(home, /curl -fsSL https:\/\/datatug\.io\/install\/get-cli \| sh/);
   assert.match(home, /irm https:\/\/datatug\.io\/install\/get-cli\.ps1 \| iex/);
-  assert.match(home, /Looking for the visual web workspace\?/);
+  assert.match(home, /id="interfaces"/);
+  assert.match(home, /id="ecosystem"/);
   assert.match(home, new RegExp(`href="${appHomeUrl(APP_ORIGIN)}"`));
-  for (const format of ['Git-Native Projects', 'TugQL Query Language', 'ModelSpec Data Models', 'MeaningGraph Semantics']) {
+  for (const format of ['Git-native projects', 'TugQL query language', 'ModelSpec data models', 'MeaningGraph semantics']) {
     assert.match(home, new RegExp(format));
   }
   for (const block of ['inGitDB', 'DALgo', 'SpecScore']) {
@@ -173,20 +174,24 @@ test('the home page carries the platform headline, one-line installer, interface
   }
 });
 
-test('/ai/: the three ways are built, in order, with the registry\'s status and a link to DataTug.ai\'s section; the home page is untouched by them', opts, async () => {
+test('/ai/: the same three platform paths are built, in order, with registry statuses and supporting AI capabilities retained', opts, async () => {
   const { statusOf } = await import('@datatug/site-kit/features');
   const page = html('ai', 'index.html');
   const ways = [...page.matchAll(/<li class="way[^"]*" data-way="(\d)"[\s\S]*?<\/ul>\s*<\/li>/g)];
   assert.deepEqual(ways.map((w) => w[1]), ['1', '2', '3']);
-  const expected = [['skills-plugin', 'mcp-server', 'uibubbles-runtime'], ['cli-chat', 'browser-chat-byok', 'session-handoff'], ['query-builder-ai', 'schema-discovery-ai']];
+  const expected = [['web-app', 'browser-chat-byok', 'web-managed-ai'], ['tui-app', 'cli-chat', 'cli-managed-ai'], ['skills-plugin', 'mcp-server', 'uibubbles-runtime']];
   ways.forEach((w, i) => {
     const chips = [...w[0].matchAll(/data-feature="([\w-]+)" data-status="([\w-]+)"/g)].map((m) => [m[1], m[2]]);
     assert.deepEqual(chips.map((c) => c[0]), expected[i]);
     for (const [f, status] of chips) assert.equal(status, statusOf(f, false), f);
   });
   assert.match(page, /href="https:\/\/datatug\.ai\/#three-ways"/);
-  // the home page's platform strip links to this section, but does not carry it
-  assert.doesNotMatch(html('index.html'), /id="three-ways"|Three ways to use DataTug/, 'the home page does not carry the three ways');
+  assert.match(page, /data-feature="query-builder-ai" data-status="planned"/);
+  assert.match(page, /data-feature="schema-discovery-ai" data-status="planned"/);
+  assert.match(page, /data-feature="session-handoff" data-status="available"/);
+  assert.match(page, /href="\/docs\/integrations\/skills-claude-code"/);
+  // The home page presents the same three-way structure in its own platform design.
+  assert.match(html('index.html'), /id="interfaces"[\s\S]*?In your browser[\s\S]*?In your terminal[\s\S]*?Integrated into your AI agent/);
 });
 
 test('the home page serves the platform home: hero install command, interfaces, open formats, built on, built with', opts, () => {
@@ -197,7 +202,7 @@ test('the home page serves the platform home: hero install command, interfaces, 
   assert.match(home, /id="interfaces"/, 'has interfaces section');
   assert.match(home, /id="open-formats"/, 'has open formats section');
   assert.match(home, /id="built-on"/, 'has built on section');
-  assert.match(home, /id="built-with"/, 'has built with section');
+  assert.match(home, /id="ecosystem"/, 'has ecosystem section');
   assert.ok(existsSync(join(dist, 'apps', 'cli', 'index.html')), 'the cli guide is built');
   assert.ok(existsSync(join(dist, 'built-with', 'index.html')), 'the built-with page is built');
 });
@@ -257,7 +262,7 @@ const NAMES_THE_SITE = [
 test('a link to the app\'s origin always has a path (/home, /login, /demo, /subscribe ...); only the listed links that name the site may point at the bare origin', opts, () => {
   const origins = new Set(['https://datatug.app', APP_ORIGIN]); // the checkout pages keep production under an override
   const bare = [];
-  const seen = { signIn: false, getStarted: false, card: false };
+  const seen = { signIn: false, openApp: false, card: false };
   for (const f of pages()) {
     for (const m of html(f).matchAll(/<a\b[^>]*\shref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)) {
       let url;
@@ -269,23 +274,23 @@ test('a link to the app\'s origin always has a path (/home, /login, /demo, /subs
       }
       if (f === 'index.html') {
         if (text === 'Sign in') { assert.equal(m[1], appSignInUrl(APP_ORIGIN), '"Sign in" opens the sign-in page'); seen.signIn = true; }
-        if (/^Get started$/.test(text)) { assert.equal(m[1], appHomeUrl(APP_ORIGIN)); seen.getStarted = true; }
+        if (/^Open app$/.test(text)) { assert.equal(m[1], appHomeUrl(APP_ORIGIN)); seen.openApp = true; }
         if (/DataTug\.app/.test(text)) { assert.equal(m[1], appHomeUrl(APP_ORIGIN)); seen.card = true; }
       }
     }
   }
   assert.deepEqual(bare, [], 'these links point at the bare origin, which is the landing: give each the app\'s page (appHomeUrl / appSignInUrl), or, if it names the site, list it in NAMES_THE_SITE');
-  assert.deepEqual(seen, { signIn: true, getStarted: true, card: true }, 'the header\'s two buttons and the platform strip\'s app card were found on the home page');
+  assert.deepEqual(seen, { signIn: true, openApp: true, card: true }, 'the header\'s two buttons and a product link were found on the home page');
 });
 
-test('the header\'s menu has "Sign in" and "Get started" as two links, to the sign-in page and to the start page', opts, () => {
+test('the header\'s menu has "Sign in" and "Open app" as two links, to the sign-in page and to the start page', opts, () => {
   let checked = 0;
   for (const f of pages()) {
     const page = html(f);
     if (!/<header\b[^>]*class="site-header"/.test(page)) continue; // the documentation has its own header
     const menu = page.match(/<details\b[^>]*class="[^"]*\bmobile-nav\b[^"]*"[^>]*>[\s\S]*?<\/details>/)?.[0];
     assert.ok(menu, `${f}: the site header has no menu`);
-    assert.ok(menu.includes(`<a href="${appSignInUrl(APP_ORIGIN)}">Sign in</a><a href="${appHomeUrl(APP_ORIGIN)}">Get started →</a>`), f);
+    assert.ok(menu.includes(`<a href="${appSignInUrl(APP_ORIGIN)}">Sign in</a><a href="${appHomeUrl(APP_ORIGIN)}">Open app ↗</a>`), f);
     checked++;
   }
   assert.ok(checked > 0, 'no page with the site header was found: this test checked nothing');

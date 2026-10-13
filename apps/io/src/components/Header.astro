@@ -2,10 +2,12 @@
 import { DOORS, PRICING_URL } from '@datatug/site-kit/ecosystem';
 import { APP_HOME_HREF, APP_SIGN_IN_HREF } from '../lib/demo';
 const nav = [
-  { href: `${DOORS.app}/en/ways-to-use/`, label: 'Ways to use' },
-  { href: `${DOORS.app}/en/knowledge-graph/`, label: 'Knowledge graph' },
-  { href: PRICING_URL, label: 'Pricing' },
+  { href: '/#interfaces', label: 'Interfaces' },
+  { href: '/#open-formats', label: 'Open formats' },
+  { href: '/#built-on', label: 'Incidentius' },
+  { href: '/#ecosystem', label: 'Ecosystem' },
   { href: '/docs/', label: 'Docs' },
+  { href: '/install/', label: 'Install' },
   { href: 'https://github.com/datatug/', label: 'GitHub ↗', external: true },
 ];
 const path = Astro.url.pathname;
@@ -14,8 +16,8 @@ const path = Astro.url.pathname;
   <div class="container">
     <a href="/" class="brand" aria-label="DataTug home"><img src="/datatug-logo.png" alt="" /><span><strong>DataTug</strong><small>Pull more from your data</small></span></a>
     <nav class="nav" aria-label="Main navigation">{nav.map((item) => <a href={item.href} class={path === item.href || path.startsWith(item.href) ? 'active' : ''} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined}>{item.label}</a>)}</nav>
-    <div class="header-actions"><a class="header-signin" href={APP_SIGN_IN_HREF}>Sign in</a><a class="header-cta" href={APP_HOME_HREF}>Get started <span aria-hidden="true">→</span></a></div>
-    <details class="mobile-nav"><summary aria-label="Open menu">☰</summary><nav aria-label="Mobile navigation">{nav.map((item) => <a href={item.href}>{item.label}</a>)}<a href={APP_SIGN_IN_HREF}>Sign in</a><a href={APP_HOME_HREF}>Get started →</a></nav></details>
+    <div class="header-actions"><a class="header-signin" href={APP_SIGN_IN_HREF}>Sign in</a><a class="header-cta" href={APP_HOME_HREF}>Open app <span aria-hidden="true">↗</span></a></div>
+    <details class="mobile-nav"><summary aria-label="Open menu">☰</summary><nav aria-label="Mobile navigation">{nav.map((item) => <a href={item.href}>{item.label}</a>)}<a href={`${DOORS.app}/en/ways-to-use/`}>Ways to use</a><a href={`${DOORS.app}/en/knowledge-graph/`}>Knowledge graph</a><a href={PRICING_URL}>Pricing</a><a href={APP_SIGN_IN_HREF}>Sign in</a><a href={APP_HOME_HREF}>Open app ↗</a></nav></details>
   </div>
 </header>
 

@@ -5,32 +5,36 @@ import Section from '../../components/Section.astro';
 import Planned from '../../components/Planned.astro';
 import { statusOf, type FeatureId } from '@datatug/site-kit/features';
 import { kitStrings } from '@datatug/site-kit/strings';
+import { APP_HOME_HREF } from '../../lib/demo';
 
 // "Three ways to use DataTug with AI": the short version of the section on DataTug.ai (apps/ai, Ways.astro).
 // Every status is the shared registry's (packages/site-kit/src/features.ts), in English; none is typed here.
 const k = kitStrings('en');
 const WAYS_URL = 'https://datatug.ai/#three-ways';
+const WAYS_TO_USE_URL = 'https://datatug.app/en/ways-to-use/#integrations';
+const COMPARE_URL = 'https://datatug.app/en/compare/';
+const CLI_URL = '/apps/cli/';
 const ways: { title: string; text: string; first: string; firstLabel: string; features: FeatureId[] }[] = [
   {
-    title: 'Inside your own agent',
-    text: 'Claude Code runs DataTug as a tool: the datatug CLI through the skills plugin works today. Other coding agents, the MCP server and MCP web apps (interactive DataTug views inside the agent\'s chat) are planned.',
+    title: 'In your browser',
+    text: 'Explore projects, inspect data, build queries, and chat with AI in the hosted DataTug app. Browser chat can use your own provider key or managed AI, depending on the configured path.',
+    first: 'Open DataTug.app',
+    firstLabel: 'Start with',
+    features: ['web-app', 'browser-chat-byok', 'web-managed-ai'],
+  },
+  {
+    title: 'In your terminal',
+    text: 'Use the interactive TUI, chat about your data in plain words, or run repeatable commands in scripts and pipelines. The browser and terminal chat paths can hand a session across surfaces.',
+    first: 'datatug chat',
+    firstLabel: 'Start with',
+    features: ['tui-app', 'cli-chat', 'cli-managed-ai'],
+  },
+  {
+    title: 'Integrated into your AI agent',
+    text: 'Claude Code skills support project setup, discovery, schema scans, and validation today. The MCP server and MCP web apps for interactive views inside agent chats are planned; parameterized query and documentation workflows have their own readiness.',
     first: '/plugin marketplace add sneat-co/ai-marketplace',
     firstLabel: 'Start with',
     features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'],
-  },
-  {
-    title: 'DataTug AI chat',
-    text: 'Ask about your data in plain words, in the terminal or in the web app. It is one session: start in one place and carry on in the other.',
-    first: 'datatug chat',
-    firstLabel: 'Start with',
-    features: ['cli-chat', 'browser-chat-byok', 'session-handoff'],
-  },
-  {
-    title: 'An assistant where you build',
-    text: 'Suggested joins, a plain explanation of a table and a proposed query, inside the query builder and schema discovery. This is planned, not built yet.',
-    first: 'datatug chat',
-    firstLabel: 'Until then',
-    features: ['query-builder-ai', 'schema-discovery-ai'],
   },
 ];
 ---
@@ -43,13 +47,16 @@ const ways: { title: string; text: string; first: string; firstLabel: string; fe
   <Section title="Why an AI surface, specifically?">
     <p class="lede">LLMs are excellent at choosing what should happen. They are unreliable at producing free-form SQL that runs safely against production data. DataTug closes that gap with a structured command layer the model calls instead.</p>
   </Section>
-  <Section title="Three ways to use DataTug with AI" band>
-    <ol class="ways" id="three-ways" aria-label="Three ways to use DataTug with AI">
+  <Section title="Three ways to work with DataTug and AI" band>
+    <ol class="ways" id="three-ways" aria-label="Three ways to work with DataTug and AI">
       {ways.map((w, i) => (
         <li class="way" data-way={i + 1}>
           <h3><span class="way-num" aria-hidden="true">{i + 1}</span>{w.title}</h3>
           <p>{w.text}</p>
           <p class="way-first"><span>{w.firstLabel}</span><code>{w.first}</code></p>
+          {i === 0 && <p><a href={APP_HOME_HREF}>Open DataTug.app ↗</a></p>}
+          {i === 1 && <p><a href={CLI_URL}>Read the terminal app guide →</a></p>}
+          {i === 2 && <p><a href="/docs/integrations/skills-claude-code">Claude Code integration guide →</a> · <a href="/docs/integrations/mcp">MCP setup guide →</a></p>}
           <ul class="way-status" aria-label="Status">
             {w.features.map((f) => (
               <li>
@@ -61,7 +68,16 @@ const ways: { title: string; text: string; first: string; firstLabel: string; fe
         </li>
       ))}
     </ol>
-    <p class="ways-more"><a href={WAYS_URL}>See the three ways in action on DataTug.ai →</a> · <a href="/ai/skills">Install the skills plugin</a> · <a href="/ways-to-use/#integrations">Integrations</a></p>
+    <p class="ways-more"><a href={WAYS_URL}>See the three ways in action on DataTug.ai →</a> · <a href="/ai/skills">Install the skills plugin</a> · <a href={WAYS_TO_USE_URL}>Integrations</a></p>
+  </Section>
+  <Section title="AI features inside those paths">
+    <p class="lede">DataTug chat is available in the browser and terminal. The query builder and schema discovery can grow to include AI-suggested joins, table explanations, and proposed queries; these capabilities are planned.</p>
+    <ul class="way-status" aria-label="Planned AI feature status">
+      {(['query-builder-ai', 'schema-discovery-ai'] as const).map((feature) => (
+        <li><span class="way-name">{k.features[feature]}</span><span class={`way-chip way-chip--${statusOf(feature, false)}`} data-feature={feature} data-status={statusOf(feature, false)}>{k.status[statusOf(feature, false)]}</span></li>
+      ))}
+      <li><span class="way-name">Carry an AI chat session between browser and terminal</span><span class={`way-chip way-chip--${statusOf('session-handoff', false)}`} data-feature="session-handoff" data-status={statusOf('session-handoff', false)}>{k.status[statusOf('session-handoff', false)]}</span></li>
+    </ul>
   </Section>
   <Section title="vs SQL assistants and AI chat DB tools">
     <ul style="color:var(--color-fg-muted); max-width:48rem">
@@ -70,7 +86,7 @@ const ways: { title: string; text: string; first: string; firstLabel: string; fe
       <li>Safe by construction: snapshots, dry-runs, and cross-DB diffs as primitives.<Planned /></li>
       <li>Observable: machine-parseable output, stable exit codes, explicit errors.</li>
     </ul>
-    <p style="margin-top:1rem"><a href="/compare">Full comparison →</a></p>
+    <p style="margin-top:1rem"><a href={COMPARE_URL}>Full comparison →</a></p>
   </Section>
 </MarketingLayout>
 

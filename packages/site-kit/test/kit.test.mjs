@@ -321,11 +321,11 @@ test('the live demo is ONE switch: it moves the demo and what it delivers, and n
   assert.ok(featuresWithStatus('in-development', false).includes('anonymous-web-demo'));
 });
 
-test('platform strip: four parts in the founder\'s order, each with words in every kit locale and registry features that exist', async () => {
+test('platform strip: three ways in, with AI chat inside the browser and terminal products and every agent integration status retained', async () => {
   const { PLATFORM_PARTS } = await import('../src/platform.ts');
   const { FEATURES } = await import('../src/features.ts');
   const { en, ru } = await import('../src/strings.ts');
-  assert.deepEqual(PLATFORM_PARTS.map((p) => p.id), ['app', 'terminal', 'skills', 'mcp-app']);
+  assert.deepEqual(PLATFORM_PARTS.map((p) => p.id), ['app', 'terminal', 'agent']);
   for (const [name, dict] of [['en', en], ['ru', ru]]) {
     assert.deepEqual(Object.keys(dict.platform.parts).sort(), PLATFORM_PARTS.map((p) => p.id).sort(), `${name}: a string entry per part, no extras`);
     for (const key of ['id', 'title', 'accent', 'lede', 'label', 'statusLabel']) assert.ok(dict.platform[key]?.trim(), `${name}: platform.${key}`);
@@ -353,7 +353,7 @@ test('platform strip: no raw placeholder reaches the page, Russian is Russian, a
 test('platform strip: the statuses it shows are the registry\'s, checked against the product repositories (2026-10-03)', async () => {
   const { PLATFORM_PARTS } = await import('../src/platform.ts');
   const { FEATURES, statusOf } = await import('../src/features.ts');
-  const expected = { app: ['available'], terminal: ['available'], skills: ['available', 'planned'], 'mcp-app': ['planned'] };
+  const expected = { app: ['available', 'available', 'in-development'], terminal: ['available', 'available', 'available'], agent: ['available', 'planned', 'planned'] };
   for (const part of PLATFORM_PARTS) {
     assert.deepEqual(part.features.map((f) => FEATURES[f].status), expected[part.id], part.id);
     // none of the four depends on the live demo, so every build says the same
@@ -364,26 +364,23 @@ test('platform strip: the statuses it shows are the registry\'s, checked against
 test('platform strip: where each part links, per site', async () => {
   const { platformHref } = await import('../src/platform.ts');
   const ru = (route) => `/ru${route}`;
-  // datatug.io: its own pages, DataTug.ai for the skills, the app's start page (on an overridden origin when the build sets one)
+  // datatug.io: its own terminal docs, DataTug.ai for the agent integration, and the app's start page
   assert.equal(platformHref('io', 'app'), 'https://datatug.app/home');
   assert.equal(platformHref('io', 'app', { appUrl: 'https://staging.example/' }), 'https://staging.example/home');
   assert.equal(platformHref('io', 'app', { appUrl: 'http://localhost:4200' }), 'http://localhost:4200/home');
   assert.equal(platformHref('io', 'terminal'), '/apps/cli/');
-  assert.equal(platformHref('io', 'skills'), 'https://datatug.ai/skills/');
-  assert.equal(platformHref('io', 'mcp-app'), '/ai/#three-ways');
+  assert.equal(platformHref('io', 'agent'), 'https://datatug.ai/skills/');
   // datatug.ai: its skills page in the page's language, the terminal page on datatug.io, the first card of "Three ways"
   assert.equal(platformHref('ai', 'app'), 'https://datatug.app/home');
   assert.equal(platformHref('ai', 'app', { appUrl: 'https://staging.example' }), 'https://staging.example/home');
   assert.equal(platformHref('ai', 'terminal'), 'https://datatug.io/apps/cli/');
-  assert.equal(platformHref('ai', 'skills'), '/skills/');
-  assert.equal(platformHref('ai', 'skills', { localeHref: ru }), '/ru/skills/');
-  assert.equal(platformHref('ai', 'mcp-app', { localeHref: ru }), '#way-agent', 'an anchor on the page is not localised');
+  assert.equal(platformHref('ai', 'agent'), '/skills/');
+  assert.equal(platformHref('ai', 'agent', { localeHref: ru }), '/ru/skills/');
   // datatug.app's landing: the app card opens the app's start page (the domain's root is the landing itself); everything else is another site
   assert.equal(platformHref('app', 'app'), 'https://datatug.app/home');
   assert.equal(platformHref('app', 'app', { appUrl: 'https://staging.example/' }), 'https://datatug.app/home', 'a build\'s app override does not move the start page');
   assert.equal(platformHref('app', 'terminal'), 'https://datatug.io/apps/cli/');
-  assert.equal(platformHref('app', 'skills'), 'https://datatug.ai/skills/');
-  assert.equal(platformHref('app', 'mcp-app'), 'https://datatug.io/ai/#three-ways');
+  assert.equal(platformHref('app', 'agent'), 'https://datatug.ai/skills/');
 });
 
 test('platform strip: every site links every part, and a site that is on datatug.app links nothing by a path the app would answer itself', async () => {

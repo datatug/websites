@@ -18,13 +18,15 @@ import ProvenanceBadge from '@datatug/site-kit/components/ProvenanceBadge.astro'
 import SectionArt from '../SectionArt.astro';
 import { kitStrings, countryName } from '@datatug/site-kit/strings';
 import { DEFAULT_SCENARIO } from '@datatug/site-kit/ask';
-import { byPerMillion, perMillion } from '@datatug/site-kit/demo';
+import { DOORS } from '@datatug/site-kit/ecosystem';
+import { byPerMillion, perMillion, HERO_RUN } from '@datatug/site-kit/demo';
 import { dict } from '../../i18n';
 import { WAYS, SKILLS_ROUTE } from '../../data/structure';
 import { i18n } from '../../i18n/config';
-import { REAL_RUN } from '../../mock/investigation';
+import { REAL_RUN, SOURCES_JOINED } from '../../mock/investigation';
 import { SESSION } from '../../mock/concepts';
-import { DEMO_LIVE } from '../../lib/demo';
+import { APP_HOME_HREF, DEMO_LIVE } from '../../lib/demo';
+import { fmt } from '../../lib/format';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -38,6 +40,7 @@ const FK = 'InvoiceLine.InvoiceId → Invoice.InvoiceId';
 const nf2 = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // the first rows of the recorded result, as the CLI prints them: name, then sales per million people
 const rows = top.map((r) => `${countryName(locale, r).padEnd(16)}${nf2.format(perMillion(r)).padStart(6)}`);
+const terminalResult = fmt(w.terminal.result, { countries: HERO_RUN.counts.resultRows, sources: SOURCES_JOINED }, locale);
 ---
 
 <Section id={w.id} class="tw">
@@ -56,6 +59,8 @@ const rows = top.map((r) => `${countryName(locale, r).padEnd(16)}${nf2.format(pe
           <p class="way__text">
             {t.text}
             {way.id === 'agent' && <a class="way__more" href={i18n.localeHref(locale, SKILLS_ROUTE)} data-skills-link>{w.agent.more} <span aria-hidden="true">→</span></a>}
+            {way.id === 'browser' && <a class="way__more" href={APP_HOME_HREF}>{w.browser.more} <span aria-hidden="true">↗</span></a>}
+            {way.id === 'terminal' && <a class="way__more" href={`${DOORS.io}/apps/cli/`}>{w.terminal.more} <span aria-hidden="true">→</span></a>}
           </p>
 
           <div class="way__surface">
@@ -72,41 +77,33 @@ const rows = top.map((r) => `${countryName(locale, r).padEnd(16)}${nf2.format(pe
                 </div>
               </UiFrame>
             )}
-            {way.id === 'chat' && (
-              <UiFrame title={w.chat.surface} badge={w.illustrative} class="wsurf wsurf--light">
+            {way.id === 'browser' && (
+              <UiFrame title={w.browser.surface} badge={w.illustrative} class="wsurf wsurf--light">
                 <div class="wchat">
-                  <p class="wchat__chip"><span class="wchat__dot"></span>{w.chat.session}: <span class="dt-mono">{SESSION.name}</span></p>
+                  <p class="wchat__chip"><span class="wchat__dot"></span>{w.browser.session}: <span class="dt-mono">{SESSION.name}</span></p>
                   <p class="wchat__msg wchat__msg--user">{question}</p>
                   <div class="wchat__msg">
-                    <p>{w.chat.answer}</p>
+                    <p>{w.browser.answer}</p>
                     <ul class="wchat__bars">{top.map((r) => <li><span>{countryName(locale, r)}</span><i style={`--w:${(perMillion(r) / max) * 100}%`}></i></li>)}</ul>
                   </div>
-                  <p class="wchat__both"><code>datatug chat</code><span aria-hidden="true">⇄</span><span class="wchat__app">DataTug.app</span><span class="wchat__both-text">{w.chat.both}</span></p>
+                  <p class="wchat__both"><code>datatug chat</code><span aria-hidden="true">⇄</span><span class="wchat__app">DataTug.app</span><span class="wchat__both-text">{w.browser.both}</span></p>
                 </div>
               </UiFrame>
             )}
-            {way.id === 'build' && (
-              <UiFrame title={w.build.surface} badge={w.concept} class="wsurf wsurf--light">
-                <div class="wbuild">
-                  <p class="wbuild__row"><b>{w.build.from}</b><span class="wbuild__chip dt-mono">Invoice</span></p>
-                  <div class="wbuild__sug">
-                    <p class="wbuild__sug-head"><ProvenanceBadge id="ai" locale={locale} /></p>
-                    <p class="wbuild__sug-what">{w.build.join} <span class="wbuild__chip dt-mono">InvoiceLine</span></p>
-                    <p class="wbuild__fk"><span>{w.build.suggested}</span><code>{FK}</code></p>
-                    <span class="wbuild__btn" aria-hidden="true">{w.build.add}</span>
-                  </div>
-                  <div class="wbuild__about">
-                    <p class="wbuild__about-head">{w.build.explainTitle}: <span class="dt-mono">Invoice</span></p>
-                    <p>{w.build.explain}</p>
-                  </div>
-                  <span class="wbuild__btn wbuild__btn--solid" aria-hidden="true">{w.build.propose}</span>
-                  <p class="wbuild__ask" aria-hidden="true">{w.build.askPlaceholder}</p>
+            {way.id === 'terminal' && (
+              <UiFrame title={w.terminal.surface} badge={w.illustrative} class="wsurf wsurf--term">
+                <div class="wterm">
+                  <p><span class="wterm__ps">›</span> <code>{w.terminal.command}</code></p>
+                  <p><span class="wterm__ps">›</span> {w.terminal.question}</p>
+                  <p class="wterm__dim">{w.terminal.answer}</p>
+                  <p class="wterm__ok">✓ {terminalResult}</p>
+                  <p><span class="wterm__ps">›</span> <span class="wterm__caret" aria-hidden="true"></span></p>
                 </div>
               </UiFrame>
             )}
           </div>
 
-          <p class="way__step"><span class="way__step-label">{way.id === 'build' ? w.untilThen : w.startWith}</span><code class="way__cmd">{way.command.split(' ').map((tok, j) => <><span class="way__tok">{tok}</span>{j < way.command.split(' ').length - 1 ? ' ' : ''}</>)}</code></p>
+          <p class="way__step"><span class="way__step-label">{w.startWith}</span><code class="way__cmd">{way.command.split(' ').map((tok, j) => <><span class="way__tok">{tok}</span>{j < way.command.split(' ').length - 1 ? ' ' : ''}</>)}</code></p>
 
           <ul class="way__pills" aria-label={w.statusLabel}>
             {way.features.map((f) => <li><StatusPill feature={f} demoLive={DEMO_LIVE} named locale={locale} /></li>)}
@@ -115,10 +112,18 @@ const rows = top.map((r) => `${countryName(locale, r).padEnd(16)}${nf2.format(pe
       );
     })}
   </ol>
+  <aside class="tw__support" aria-labelledby="tw-support-title">
+    <div class="tw__support-copy"><p class="ways-kicker">{w.concept}</p><h3 id="tw-support-title">{w.build.title}</h3><p>{w.build.text}</p><ul class="way__pills" aria-label={w.statusLabel}><li><StatusPill feature="query-builder-ai" demoLive={DEMO_LIVE} named locale={locale} /></li><li><StatusPill feature="schema-discovery-ai" demoLive={DEMO_LIVE} named locale={locale} /></li></ul></div>
+    <UiFrame title={w.build.surface} badge={w.concept} class="wsurf wsurf--light"><div class="wbuild"><p class="wbuild__row"><b>{w.build.from}</b><span class="wbuild__chip dt-mono">Invoice</span></p><div class="wbuild__sug"><p class="wbuild__sug-head"><ProvenanceBadge id="ai" locale={locale} /></p><p class="wbuild__sug-what">{w.build.join} <span class="wbuild__chip dt-mono">InvoiceLine</span></p><p class="wbuild__fk"><span>{w.build.suggested}</span><code>{FK}</code></p><span class="wbuild__btn" aria-hidden="true">{w.build.add}</span></div><div class="wbuild__about"><p class="wbuild__about-head">{w.build.explainTitle}: <span class="dt-mono">Invoice</span></p><p>{w.build.explain}</p></div><span class="wbuild__btn wbuild__btn--solid" aria-hidden="true">{w.build.propose}</span><p class="wbuild__ask" aria-hidden="true">{w.build.askPlaceholder}</p></div></UiFrame>
+  </aside>
 </Section>
 
 <style is:global>
   .tw__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); counter-reset: way; }
+  .tw__support { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(1rem, 3vw, 2.2rem); align-items: center; margin-top: 1.4rem; padding: clamp(1.1rem, 2.5vw, 1.8rem); border: 1px dashed var(--color-border-strong); border-radius: 20px; background: color-mix(in srgb, var(--color-surface) 88%, var(--color-soft)); }
+  .tw__support-copy h3 { margin: 0 0 .55rem; font: 800 clamp(1.2rem, 1rem + .5vw, 1.5rem)/1.2 var(--font-display); letter-spacing: -.025em; }
+  .tw__support-copy > p:not(.ways-kicker) { margin: 0 0 .8rem; color: var(--color-text-muted); font-size: .92rem; line-height: 1.55; }
+  .tw__support .wsurf { min-width: 0; }
   .way { position: relative; overflow: clip; min-width: 0; display: grid; gap: 0.9rem; align-content: start; padding: clamp(1.05rem, 0.8rem + 1.2vw, 1.6rem); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 24px; box-shadow: var(--shadow-sm); }
   .way::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--dt-grad); }
   .way--build::before { background: repeating-linear-gradient(90deg, var(--color-border-strong) 0 10px, transparent 10px 16px); }
@@ -208,4 +213,5 @@ const rows = top.map((r) => `${countryName(locale, r).padEnd(16)}${nf2.format(pe
   @media (max-width: 420px) {
     .way__head .way__art.s-art { width: 5.2rem; }
   }
+  @media (max-width: 700px) { .tw__support { grid-template-columns: minmax(0, 1fr); } }
 </style>

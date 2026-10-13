@@ -8,17 +8,16 @@ import { APP_HOME_URL, DOORS, appHomeUrl } from './ecosystem.ts';
  * (features.ts): a part lists the registry features whose status it shows, and the strip renders each through
  * <StatusPill/>. A line of copy never states a status, so a registry change cannot leave a stale sentence behind.
  *
- * The parts, in the order the founder gave (2026-10-03): the web app, the terminal app, AI skills (with the CLI and
- * an MCP server), the MCP web app (DataTug views inside an agent's chat, the UIBubbles runtime).
+ * The three ways into DataTug: the browser workspace, terminal UI and CLI, and an external AI agent. AI chat belongs
+ * inside the browser and terminal products; skills are available, while the MCP server and embedded MCP views retain
+ * their own statuses as supporting capabilities of the agent integration.
  */
-export type PlatformPartId = 'app' | 'terminal' | 'skills' | 'mcp-app';
+export type PlatformPartId = 'app' | 'terminal' | 'agent';
 
 export const PLATFORM_PARTS = [
-  { id: 'app', features: ['web-app'] },
-  { id: 'terminal', features: ['tui-app'] },
-  // two chips: the skills plugin works today, the MCP server is planned (strings.ts `platform.parts.skills.chips` names them)
-  { id: 'skills', features: ['skills-plugin', 'mcp-server'] },
-  { id: 'mcp-app', features: ['uibubbles-runtime'] },
+  { id: 'app', features: ['web-app', 'browser-chat-byok', 'web-managed-ai'] },
+  { id: 'terminal', features: ['tui-app', 'cli-chat', 'cli-managed-ai'] },
+  { id: 'agent', features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'] },
 ] as const satisfies readonly { id: PlatformPartId; features: readonly FeatureId[] }[];
 
 /** The sites that show the strip. */
@@ -38,18 +37,14 @@ export const PLATFORM_LINKS: Record<PlatformSite, Record<PlatformPartId, Platfor
     app: { kind: 'app' },
     // /apps/cli explains the terminal UI and carries the installer
     terminal: { kind: 'route', path: '/apps/cli/' },
-    // the skills page lives on DataTug.ai (datatug.io's own /ai/skills/ now points there)
-    skills: { kind: 'external', url: `${DOORS.ai}/skills/` },
-    // /ai/ explains the MCP web apps in its "Three ways" section
-    'mcp-app': { kind: 'route', path: '/ai/#three-ways' },
+    // the agent integration guide lives on DataTug.ai
+    agent: { kind: 'external', url: `${DOORS.ai}/skills/` },
   },
   ai: {
     app: { kind: 'app' },
     // datatug.ai has no install page of its own: the skills page already sends people to datatug.io's
     terminal: { kind: 'external', url: `${DOORS.io}/apps/cli/` },
-    skills: { kind: 'route', path: '/skills/' },
-    // the first card of "Three ways" (Ways.astro): inside your own agent
-    'mcp-app': { kind: 'anchor', hash: '#way-agent' },
+    agent: { kind: 'route', path: '/skills/' },
   },
   // datatug.app's landing: it owns `/`, `/en/*`, `/ru/*` and `/static/*`; any other path on the domain is the app, which answers
   // every address with a page, so a link to a page of this site that is not built there would never show as broken.
@@ -58,8 +53,7 @@ export const PLATFORM_LINKS: Record<PlatformSite, Record<PlatformPartId, Platfor
     // the app's start page (`/home`), not the domain's root, which is the landing
     app: { kind: 'external', url: APP_HOME_URL },
     terminal: { kind: 'external', url: `${DOORS.io}/apps/cli/` },
-    skills: { kind: 'external', url: `${DOORS.ai}/skills/` },
-    'mcp-app': { kind: 'external', url: `${DOORS.io}/ai/#three-ways` },
+    agent: { kind: 'external', url: `${DOORS.ai}/skills/` },
   },
 };
 

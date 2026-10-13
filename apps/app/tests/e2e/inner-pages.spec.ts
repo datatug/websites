@@ -186,18 +186,20 @@ async function tabbedHrefs(page: Page, presses: number): Promise<string[]> {
 
 // ---- what is particular to each page ----
 
-test('ways to use: four ways in with their honest statuses, the two jumps of the home page land on their sections', async ({ page }) => {
+test('ways to use: three ways in with their honest statuses, the two jumps of the home page land on their sections', async ({ page }) => {
   const check = failOnConsoleErrors(page);
   await page.goto(path('ways-to-use'));
-  await expect(page.locator('.entry-card')).toHaveCount(4);
+  await expect(page.locator('.entry-card')).toHaveCount(3);
   await expect(page.locator('.entry-card:nth-child(3) [data-feature="skills-plugin"]')).toHaveAttribute('data-status', 'available');
   await expect(page.locator('.status-list [data-feature="mcp-server"]')).toHaveAttribute('data-status', 'planned');
-  // the buttons of the page: the app's start page, the CLI page, the AI page and the docs on datatug.io, DataTug.ai
-  const card = (n: number) => page.locator(`.entry-card:nth-child(${n}) .entry-body > a`);
+  // The browser, terminal and external AI-agent paths each retain their direct next step.
+  const card = (n: number) => page.locator(`.entry-card:nth-child(${n}) .entry-body > a:not(.entry-doc-link)`);
   await expect(card(1)).toHaveAttribute('href', 'https://datatug.app/home');
   await expect(card(2)).toHaveAttribute('href', 'https://datatug.io/apps/cli/');
   await expect(card(3)).toHaveAttribute('href', 'https://datatug.io/ai/');
-  await expect(card(4)).toHaveAttribute('href', 'https://datatug.io/docs/');
+  await expect(page.locator('.entry-card:nth-child(3) .entry-doc-link')).toHaveAttribute('href', 'https://datatug.io/docs/');
+  await expect(page.locator('.entry-card:nth-child(1) .entry-status [data-feature="browser-chat-byok"]')).toHaveAttribute('data-status', 'available');
+  await expect(page.locator('.entry-card:nth-child(2) .entry-status [data-feature="cli-chat"]')).toHaveAttribute('data-status', 'available');
   await expect(page.locator('.ways-close .ways-button')).toHaveAttribute('href', 'https://datatug.ai/');
   // the painted illustration loads from /static/
   await scrollThrough(page);
