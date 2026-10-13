@@ -5,7 +5,7 @@ import { features } from '../../src/content/features.ts';
 import { featureScreenshots } from '../../src/content/feature-screenshots.ts';
 import { LINKS } from '../../src/links.ts';
 
-test('every feature offers a concrete question, steps, outcome, and an available public demo starting point', () => {
+test('every feature offers a concrete question, steps, outcome, and a relevant starting point', () => {
   for (const feature of features) {
     const example = feature.example;
     assert.ok(example.question.endsWith('?'), feature.slug);
@@ -15,8 +15,12 @@ test('every feature offers a concrete question, steps, outcome, and an available
     assert.ok(example.action.label.trim(), feature.slug);
     const destination = new URL(LINKS[example.action.destination]);
     assert.equal(destination.origin, 'https://datatug.app');
-    assert.ok(destination.pathname.startsWith('/project/github.com/datatug/datatug-demo-project/'), feature.slug);
-    assert.ok(!destination.pathname.includes('/sandbox'), feature.slug);
+    if (feature.slug === 'detective-cases' || feature.slug === 'reusable-checks') {
+      assert.equal(example.action.destination, 'openApp', `${feature.slug}: no public seeded project for this capability`);
+    } else {
+      assert.ok(destination.pathname.startsWith('/project/github.com/datatug/datatug-demo-project/'), feature.slug);
+      assert.ok(!destination.pathname.includes('/sandbox'), feature.slug);
+    }
   }
 });
 
@@ -44,4 +48,20 @@ test('real screenshot metadata points to shipped JPEG assets with meaningful des
   }
   assert.match(featureScreenshots['work-across-sources'].caption, /not a cross-source query result/);
   assert.match(featureScreenshots['preserve-data-knowledge'].caption, /not an automated shared knowledge loop/);
+});
+
+test('Detective and Checks copy stays inside the locally backed manual MVP', () => {
+  const detective = features.find((item) => item.slug === 'detective-cases');
+  const checks = features.find((item) => item.slug === 'reusable-checks');
+  assert.match(detective.summary, /local/);
+  assert.match(detective.example.result, /does not claim shared cross-device Cases or automatic incident closure/);
+  assert.match(detective.steps[0].body, /before anyone knows whether an Incidentius incident exists/);
+  assert.match(checks.summary, /manually/);
+  assert.match(checks.example.result, /Scheduling, automatic closure, diagnostic or negative checks/);
+  assert.match(detective.note, /not a screenshot/);
+  assert.match(checks.note, /not a screenshot/);
+  assert.equal(features.find((item) => item.slug === 'investigate-production-issues').related, 'detective-cases');
+  assert.equal(features.find((item) => item.slug === 'preserve-data-knowledge').related, 'reusable-checks');
+  assert.equal(detective.related, 'reusable-checks');
+  assert.equal(checks.related, 'preserve-data-knowledge');
 });

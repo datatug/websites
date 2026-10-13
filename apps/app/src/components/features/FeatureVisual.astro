@@ -5,7 +5,7 @@ interface Props { kind: Feature['visual']; compact?: boolean }
 const { kind, compact = false } = Astro.props;
 ---
 <div class:list={['feature-visual', `feature-visual--${kind}`, { 'feature-visual--compact': compact }]} aria-hidden="true">
-  <div class="feature-visual__top"><span></span><span></span><span></span><strong>DataTug / Demo project</strong></div>
+  <div class="feature-visual__top"><span></span><span></span><span></span><strong>{kind === 'detective' ? 'STATIC CASE ILLUSTRATION' : kind === 'checks' ? 'STATIC CHECK ILLUSTRATION' : 'DataTug / Demo project'}</strong></div>
   {kind === 'schema' && <div class="feature-visual__body">
     <div class="feature-visual__side"><b>Data explorer</b><span>⌕ &nbsp; Search tables</span><em>Chinook / SQLite</em><strong>Customer</strong><span>Invoice</span><span>InvoiceLine</span></div>
     <div class="feature-visual__main"><small>SCHEMA · CUSTOMER</small><h4>Customer</h4><div class="feature-visual__fields"><span>Id <i>primary key</i></span><span>FirstName</span><span>LastName</span><span>Email</span></div><div class="feature-visual__relation">Customer.Id <b>→</b> Invoice.CustomerId</div></div>
@@ -21,5 +21,12 @@ const { kind, compact = false } = Astro.props;
   </div>}
   {kind === 'knowledge' && <div class="feature-visual__body">
     <div class="feature-visual__main feature-visual__main--wide"><small>PROJECT · SAVED QUERY</small><h4>Customer order history</h4><p class="feature-visual__description">Use Customer.Id = Invoice.CustomerId. Include failed payments separately; an invoice is not proof of a completed payment.</p><div class="feature-visual__code">from Invoice as i<br />join Customer as c on i.CustomerId = c.Id<br />where c.Id = :customerId</div><div class="feature-visual__hint">Saved with the project · ready to review and reuse</div></div>
+  </div>}
+  {kind === 'detective' && <div class="feature-visual__body">
+    <div class="feature-visual__side"><b>CASE · DC-1042</b><span>Question</span><em>Invoice total differs</em><strong>Evidence · 3</strong><span>Findings · 1</span><span>Activity · today</span></div>
+    <div class="feature-visual__main"><small>LOCAL INVESTIGATION · OPEN</small><h4>Invoice 1042</h4><div class="feature-visual__case-context"><b>Context</b><span>environment · staging</span><span>customer_id · 88</span></div><div class="feature-visual__case-trail"><span><b>Invoice</b> total recorded</span><i aria-hidden="true">↓</i><span><b>Invoice lines</b> sum differs</span><i aria-hidden="true">↓</i><span><b>CRM customer</b> linked for follow-up</span></div><div class="feature-visual__hint">Case notes and evidence stay resumable here</div></div>
+  </div>}
+  {kind === 'checks' && <div class="feature-visual__body">
+    <div class="feature-visual__main feature-visual__main--wide"><small>MANUAL CHECK · validate-invoice</small><h4>Invoice expectations</h4><div class="feature-visual__check-tree"><div><b>validate-invoice</b><span>2 queries · 1 nested Check</span></div><i aria-hidden="true">↳</i><div class="feature-visual__check-child"><b>invoice-lines-total</b><span>row · invoice 1042 · failed</span></div><i aria-hidden="true">↳</i><div class="feature-visual__check-child"><b>crm-customer</b><span>set · customer 88 · passed</span></div></div><div class="feature-visual__check-outcome"><b>Outcome · needs review</b><span>Severity · warning</span></div></div>
   </div>}
 </div>
