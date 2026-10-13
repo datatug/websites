@@ -159,12 +159,12 @@ export const features = [
     number: '06',
     title: 'Follow the evidence with Detective',
     question: 'When an invoice looks wrong, how do you keep the evidence and next steps together?',
-    summary: 'Keep Cases, reviewed AI proposals, Scenario progress, and Incidentius links with the evidence and findings that guide an investigation across the web and terminal UI.',
+    summary: 'Keep Cases, reviewed AI proposals, Scenario progress, and Incidentius links with the evidence and findings that guide an investigation in the web or terminal UI.',
     problem: 'A question can start with one invoice, a support message, or a handful of suspicious rows. The useful IDs, queries, and explanations quickly scatter across tabs and notes, making it hard to resume the investigation or show how a conclusion was reached.',
     steps: [
-      { title: 'Open a Case around the question', body: 'Choose a local or cloud project. Cloud projects work in the browser without local CLI setup, and a cloud Case can be resumed from either UI. Record scalar IDs, ID sets, date ranges, the environment, and what is still uncertain. Configured AI can extract context; draft Case edits, queries, Checks, Validators, and Scenarios; propose a Check run; and explain failures. Review and edit drafts, then confirm before saving or running them; check explanations against the evidence.' },
+      { title: 'Open a Case around the question', body: 'Choose a local or cloud project and record scalar IDs, ID sets, date ranges, the environment, and what is still uncertain. Paste a support report or ask configured AI to propose context; review every proposal before applying it.' },
       { title: 'Follow a saved investigation', body: 'Run relevant Checks or apply a Scenario to the Case. Review the timeline and evidence as you investigate, then close a Case with a reason, reopen it if work continues, or archive it when finished. A Scenario records manual query and Check steps so you can see what was completed, skipped, or still needs attention.' },
-      { title: 'Connect the operational context', body: 'Create or link an Incidentius incident, or start a separate Case from an existing incident. Draft private knowledge from Case evidence, review it, then prepare a target-bound handoff for MeaningGraph or ModelSpec to review through its own workflow; Detective does not publish directly into those catalogs.' },
+      { title: 'Connect the operational context', body: 'Create or link an Incidentius incident, or start a separate Case from an existing incident. Draft private knowledge from Case evidence, review it, then prepare a target-bound handoff for a supported local knowledge target to review; Detective does not publish directly into MeaningGraph or ModelSpec.' },
     ],
     outcome: 'The investigation has a place to continue, with the evidence and reasoning that support its current direction.',
     example: {
