@@ -6,7 +6,7 @@ test('/en/ai/skills/ and /ru/ai/skills/ keep the install guidance localized and 
   const res = await page.goto('/en/ai/skills/');
   expect(res?.status()).toBe(200);
   await expect(page).toHaveURL(/\/en\/ai\/skills\/$/);
-  await expect(page.locator('h1')).toHaveText('Install DataTug as a skills plugin');
+  await expect(page.locator('main h1')).toHaveText('Install DataTug as a skills plugin');
   const notice = page.locator('[data-moved-notice]');
   await expect(notice).toContainText('This page now lives on DataTug.ai');
   await expect(notice.locator('a')).toHaveAttribute('href', 'https://datatug.ai/skills/');
@@ -20,10 +20,11 @@ test('/en/ai/skills/ and /ru/ai/skills/ keep the install guidance localized and 
   // the install commands are unchanged, and the install skill's command is the one the plugin has
   await expect(page.locator('pre.code').first()).toContainText('/plugin install datatug@sneat-co');
   await expect(page.locator('main')).toContainText('/datatug:datatug-install');
-  await page.locator('.header-language').click();
+  await page.locator('.lang-trigger').click();
+  await page.locator('.lang-item[hreflang="ru"]').click();
   await expect(page).toHaveURL(/\/ru\/ai\/skills\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-  await expect(page.locator('h1')).toHaveText('Установите DataTug как плагин навыков');
+  await expect(page.locator('main h1')).toHaveText('Установите DataTug как плагин навыков');
   check();
 });
 

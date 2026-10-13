@@ -112,6 +112,17 @@ test('checkout and not-found pages are noindex, and the sitemap excludes checkou
   assert.match(html('sitemap-index.xml'), /sitemap-0\.xml/);
 });
 
+test('the language dropdown appears on localized marketing pages and stays off checkout handoffs', opts, () => {
+  for (const page of ['index.html', 'ru/index.html', 'en/install/index.html', 'ru/install/index.html']) {
+    assert.match(html(page), /class="lang\b/, `${page} should expose the shared language dropdown`);
+    assert.match(html(page), /<a\b[^>]*hreflang="en"[^>]*class="lang-item\b/, `${page} should retain a real English alternate`);
+    assert.match(html(page), /<a\b[^>]*hreflang="ru"[^>]*class="lang-item\b/, `${page} should retain a real Russian alternate`);
+  }
+  for (const page of ['subscribe/index.html', 'pricing/return/index.html']) {
+    assert.doesNotMatch(html(page), /class="lang\b/, `${page} must not offer a route that is not part of the localized marketing tree`);
+  }
+});
+
 test('retired and moved landing pages are absent and their redirects are emitted', opts, () => {
   for (const route of [
     'apps/index.html', 'integrations/index.html', 'knowledge-base/index.html', 'platform/index.html',

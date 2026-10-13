@@ -1,7 +1,9 @@
 ---
 import { DOORS, PRICING_URL } from '@datatug/site-kit/ecosystem';
+import LangSwitcher from '@sneat/astro/components/LangSwitcher.astro';
 import { APP_HOME_HREF, APP_SIGN_IN_HREF } from '../lib/demo';
-import { isLocalizedMarketingPath, localePath, localizedHome, type Locale } from '../i18n/locale';
+import { isLocalizedMarketingPath, localizedHome, type Locale } from '../i18n/locale';
+import { i18n } from '../i18n/config';
 import { siteCopy } from '../i18n/site';
 interface Props { locale?: Locale }
 const { locale = 'en' } = Astro.props;
@@ -17,15 +19,14 @@ const nav = [
 ];
 const path = Astro.url.pathname;
 const showLanguageSwitcher = isLocalizedMarketingPath(path);
-const languageHref = localePath(path, locale === 'en' ? 'ru' : 'en');
 ---
 <header class="site-header">
   <div class="container">
     <a href={localizedHome(locale)} class="brand" aria-label={copy.brandHome}><img src="/datatug-logo.png" alt="" /><span><strong>DataTug</strong><small>{copy.tagline}</small></span></a>
-    {showLanguageSwitcher && <a class="header-language-mobile" href={languageHref} lang={locale === 'en' ? 'ru' : 'en'} aria-label={`${copy.languageLabel}: ${copy.switchLanguage}`}>{locale === 'en' ? 'RU' : 'EN'}</a>}
     <nav class="nav" aria-label={copy.navLabel}>{nav.map((item) => <a href={item.href} class={path === item.href || path.startsWith(item.href) ? 'active' : ''} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined}>{item.label}</a>)}</nav>
-    <div class="header-actions">{showLanguageSwitcher && <a class="header-language" href={languageHref} lang={locale === 'en' ? 'ru' : 'en'} aria-label={`${copy.languageLabel}: ${copy.switchLanguage}`}>{copy.switchLanguage}</a>}<a class="header-signin" href={APP_SIGN_IN_HREF}>{copy.signIn}</a><a class="header-cta" href={APP_HOME_HREF}>{copy.openApp} <span aria-hidden="true">↗</span></a></div>
-    <details class="mobile-nav"><summary aria-label={copy.menuLabel}>☰</summary><nav aria-label={copy.mobileNavLabel}>{nav.map((item) => <a href={item.href}>{item.label}</a>)}<a href={`${DOORS.app}/en/ways-to-use/`}>{copy.footer.ways}</a><a href={`${DOORS.app}/en/knowledge-graph/`}>{copy.footer.knowledge}</a><a href={PRICING_URL}>{copy.footer.pricing}</a>{showLanguageSwitcher && <a href={languageHref} lang={locale === 'en' ? 'ru' : 'en'}>{copy.switchLanguage}</a>}<a href={APP_SIGN_IN_HREF}>{copy.signIn}</a><a href={APP_HOME_HREF}>{copy.openApp} ↗</a></nav></details>
+    {showLanguageSwitcher && <LangSwitcher i18n={i18n} locale={locale} label={copy.languageLabel} />}
+    <div class="header-actions"><a class="header-signin" href={APP_SIGN_IN_HREF}>{copy.signIn}</a><a class="header-cta" href={APP_HOME_HREF}>{copy.openApp} <span aria-hidden="true">↗</span></a></div>
+    <details class="mobile-nav"><summary aria-label={copy.menuLabel}>☰</summary><nav aria-label={copy.mobileNavLabel}>{nav.map((item) => <a href={item.href}>{item.label}</a>)}<a href={`${DOORS.app}/en/ways-to-use/`}>{copy.footer.ways}</a><a href={`${DOORS.app}/en/knowledge-graph/`}>{copy.footer.knowledge}</a><a href={PRICING_URL}>{copy.footer.pricing}</a><a href={APP_SIGN_IN_HREF}>{copy.signIn}</a><a href={APP_HOME_HREF}>{copy.openApp} ↗</a></nav></details>
   </div>
 </header>
 
@@ -36,4 +37,30 @@ const languageHref = localePath(path, locale === 'en' ? 'ru' : 'en');
   if (checkoutChoice(location.search, location.pathname.startsWith('/pricing/return'))?.test) {
     for (const link of document.querySelectorAll<HTMLAnchorElement>(`a[href="${PRICING_URL}"]`)) link.href = `${PRICING_URL}?checkout=test`;
   }
+
+  // The shared switcher opens on hover/focus. Blur its trigger when a pointer
+  // lands elsewhere so pointer users can dismiss it without changing routes.
+  document.addEventListener('pointerdown', (event) => {
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    document.querySelectorAll<HTMLElement>('.site-header .lang').forEach((root) => {
+      if (root.contains(target)) return;
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && root.contains(active)) active.blur();
+    });
+  });
+
+  // The family switcher opens on :hover as well as focus. Escape normally
+  // blurs its trigger, but a stationary pointer can keep :hover active; hold
+  // an explicit dismissed state until the visitor leaves or reopens it.
+  document.querySelectorAll<HTMLElement>('.site-header .lang').forEach((root) => {
+    const trigger = root.querySelector<HTMLButtonElement>('.lang-trigger');
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') root.classList.add('lang-dismissed');
+    });
+    root.addEventListener('pointerenter', () => root.classList.remove('lang-dismissed'));
+    root.addEventListener('pointerleave', () => root.classList.remove('lang-dismissed'));
+    root.addEventListener('focusin', () => root.classList.remove('lang-dismissed'));
+    trigger?.addEventListener('click', () => root.classList.remove('lang-dismissed'));
+  });
 </script>
