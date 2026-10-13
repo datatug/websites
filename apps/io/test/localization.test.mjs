@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isLocalizedMarketingPath, localeFromPath, localePath, localizedHome } from '../src/i18n/locale.ts';
+import { isLocalizedMarketingPath, localeFromPath, localeHref, localePath, localizedHome } from '../src/i18n/locale.ts';
 
 test('localized routes select the correct locale and equivalent page', () => {
   assert.equal(localeFromPath('/'), 'en');
@@ -14,6 +14,10 @@ test('localized routes select the correct locale and equivalent page', () => {
   assert.equal(localePath('/install/', 'ru'), '/ru/install/');
   assert.equal(localePath('/apps/cli/', 'ru'), '/ru/apps/cli/');
   assert.equal(localePath('/en/docs/quickstart/?tab=install#verify', 'ru'), '/ru/docs/quickstart/?tab=install#verify');
+  assert.equal(localeHref('en', '/'), '/');
+  assert.equal(localeHref('ru', '/'), '/ru/');
+  assert.equal(localeHref('en', '/ru/install/'), '/en/install/');
+  assert.equal(localeHref('ru', '/en/install/'), '/ru/install/');
   assert.equal(localizedHome('en'), '/');
   assert.equal(localizedHome('ru'), '/ru/');
 });

@@ -85,6 +85,28 @@ test('interfaces section: three ways, with product chat and agent integrations g
   const browser = section.locator('#way-browser');
   const terminal = section.locator('#way-terminal');
   const agent = section.locator('#way-agent');
+  const previews = section.locator('.platform-way__preview');
+  await expect(previews).toHaveCount(3);
+  await expect(section.locator('.platform-way__preview figcaption')).toHaveCount(3);
+  await expect(section.locator('.platform-way__preview figcaption')).toContainText(['Browser UI preview', 'Terminal UI preview', 'Agent UI preview']);
+  const questions = await Promise.all([
+    browser.locator('.way-preview__question p').textContent(),
+    terminal.locator('.way-preview__terminal-question > span').textContent(),
+    agent.locator('.way-preview__agent-question').textContent(),
+  ]);
+  expect(questions.map((question) => question?.trim())).toEqual([
+    'Which countries have the highest total spend?',
+    'Which countries have the highest total spend?',
+    'Which countries have the highest total spend?',
+  ]);
+  const expectedEnglishRows = [['USA', '91', '$523.06'], ['Canada', '56', '$303.96'], ['France', '35', '$195.10']];
+  for (const preview of await previews.all()) {
+    const rows = await preview.locator('.way-preview__table tbody tr').all();
+    const rowCells = await Promise.all(rows.map((row) => row.locator('td').allTextContents()));
+    expect(rowCells).toEqual(expectedEnglishRows);
+  }
+  await expect(terminal.locator('.way-preview__terminal-command')).toContainText('$ datatug');
+  await expect(agent.locator('.way-preview__tool-title')).toContainText('POST /datatug/exec/run_query');
   await expect(browser.locator('[data-feature="web-app"]')).toHaveAttribute('data-status', 'available');
   await expect(browser.locator('[data-feature="browser-chat-byok"]')).toHaveAttribute('data-status', 'available');
   await expect(terminal.locator('[data-feature="cli-chat"]')).toHaveAttribute('data-status', 'available');
@@ -100,6 +122,30 @@ test('interfaces section: three ways, with product chat and agent integrations g
   await expect(agent.locator('a[href="https://datatug.ai/skills/"]')).toBeVisible();
   await expect(agent.locator('a[href="/en/docs/integrations/skills-claude-code/"]')).toBeVisible();
   await expect(section.locator(`a[href="${APP_URL}/home"]`)).toBeVisible();
+});
+
+test('Russian interface previews use localized labels and the same Chinook result in all three views', async ({ page }) => {
+  await page.goto('/ru/');
+  const section = page.locator('#interfaces');
+  const previews = section.locator('.platform-way__preview');
+  await expect(previews).toHaveCount(3);
+  await expect(section.locator('.platform-way__preview figcaption')).toContainText(['Макет веб-интерфейса', 'Макет терминала', 'Макет чата агента']);
+  const questions = await Promise.all([
+    section.locator('#way-browser .way-preview__question p').textContent(),
+    section.locator('#way-terminal .way-preview__terminal-question > span').textContent(),
+    section.locator('#way-agent .way-preview__agent-question').textContent(),
+  ]);
+  expect(questions.map((question) => question?.trim())).toEqual([
+    'В каких странах общие расходы выше всего?',
+    'В каких странах общие расходы выше всего?',
+    'В каких странах общие расходы выше всего?',
+  ]);
+  for (const preview of await previews.all()) {
+    const rows = await preview.locator('.way-preview__table tbody tr').all();
+    const rowCells = await Promise.all(rows.map((row) => row.locator('td').allTextContents()));
+    expect(rowCells).toEqual([['США', '91', '$523.06'], ['Канада', '56', '$303.96'], ['Франция', '35', '$195.10']]);
+  }
+  await expect(section.locator('#way-terminal .way-preview__terminal-command')).toContainText('$ datatug');
 });
 
 test('install call to action copies the CLI command and reports clipboard errors accessibly', async ({ page, context }) => {

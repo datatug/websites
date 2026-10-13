@@ -1,0 +1,72 @@
+---
+import type { platformHomeCopy } from '../../i18n/platform-home';
+
+type PreviewCopy = {
+  [Key in keyof typeof platformHomeCopy.en.preview]: typeof platformHomeCopy.en.preview[Key] extends readonly string[] ? readonly string[] : string;
+};
+type Variant = 'browser' | 'terminal' | 'agent';
+interface Props { variant: Variant; copy: PreviewCopy }
+
+const { variant, copy } = Astro.props;
+const title = copy[variant];
+const caption = { browser: copy.browserCaption, terminal: copy.terminalCaption, agent: copy.agentCaption }[variant];
+const rows = [
+  { country: copy.countries[0], invoices: copy.invoicesList[0], total: copy.totals[0] },
+  { country: copy.countries[1], invoices: copy.invoicesList[1], total: copy.totals[1] },
+  { country: copy.countries[2], invoices: copy.invoicesList[2], total: copy.totals[2] },
+];
+---
+
+<figure class={`platform-way__preview platform-way__preview--${variant}`} aria-label={title}>
+  <div class="way-preview__window">
+    {variant === 'browser' && (
+      <>
+        <header class="way-preview__chrome">
+          <span class="way-preview__brand"><img src="/datatug-logo.png" width="16" height="16" alt="" /> DataTug</span>
+          <span class="way-preview__source">{copy.source}</span>
+          <span class="way-preview__avatar" aria-hidden="true">A</span>
+        </header>
+        <div class="way-preview__browser-body">
+          <div class="way-preview__schema">
+            <strong>{copy.workspace}</strong>
+            <span class="way-preview__project">▣ {copy.source}</span>
+            <span class="way-preview__tree-title">⌄ {copy.tables}</span>
+            <span class="way-preview__tree-item">▤ {copy.customer}</span>
+            <span class="way-preview__tree-item is-selected">▤ {copy.invoice}</span>
+          </div>
+          <div class="way-preview__browser-main">
+            <div class="way-preview__query-head"><strong>{copy.queryName}</strong><span>{copy.run} <i aria-hidden="true">▶</i></span></div>
+            <div class="way-preview__question"><span>{copy.aiChat}</span><p>{copy.question}</p></div>
+            <table class="way-preview__table"><thead><tr><th>{copy.country}</th><th>{copy.invoices}</th><th>{copy.totalSpend}</th></tr></thead><tbody>{rows.map((row) => <tr><td>{row.country}</td><td>{row.invoices}</td><td>{row.total}</td></tr>)}</tbody></table>
+          </div>
+        </div>
+      </>
+    )}
+
+    {variant === 'terminal' && (
+      <>
+        <header class="way-preview__terminal-head"><span class="way-preview__lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>DataTug</strong><span>{copy.source}</span></header>
+        <div class="way-preview__terminal-body">
+          <p class="way-preview__terminal-command"><span aria-hidden="true">$</span> {copy.command}</p>
+          <div class="way-preview__terminal-question"><b>{copy.aiChat}</b><span>{copy.question}</span></div>
+          <div class="way-preview__terminal-result"><span class="way-preview__terminal-check" aria-hidden="true">✓</span><strong>{copy.queryName}</strong><span class="way-preview__terminal-count">3</span></div>
+          <table class="way-preview__table"><thead><tr><th>{copy.country}</th><th>{copy.invoices}</th><th>{copy.totalSpend}</th></tr></thead><tbody>{rows.map((row) => <tr><td>{row.country}</td><td>{row.invoices}</td><td>{row.total}</td></tr>)}</tbody></table>
+          <div class="way-preview__terminal-foot"><span>{copy.assistant}: {copy.answer}</span><span class="way-preview__terminal-prompt">{copy.askFollowUp} <i aria-hidden="true">▌</i></span></div>
+        </div>
+      </>
+    )}
+
+    {variant === 'agent' && (
+      <>
+        <header class="way-preview__agent-head"><span class="way-preview__agent-mark" aria-hidden="true">✳</span><strong>{copy.agentTitle}</strong><span>{copy.source}</span><span class="way-preview__agent-menu" aria-hidden="true">···</span></header>
+        <div class="way-preview__agent-body">
+          <div class="way-preview__agent-question"><span>{copy.question}</span></div>
+          <div class="way-preview__agent-tool"><div class="way-preview__tool-title"><span class="way-preview__tool-icon" aria-hidden="true">↗</span><strong>{copy.toolCall}</strong><span>{copy.completed}</span></div><p>{copy.toolSummary}</p><table class="way-preview__table"><thead><tr><th>{copy.country}</th><th>{copy.invoices}</th><th>{copy.totalSpend}</th></tr></thead><tbody>{rows.map((row) => <tr><td>{row.country}</td><td>{row.invoices}</td><td>{row.total}</td></tr>)}</tbody></table></div>
+          <p class="way-preview__agent-answer"><span>{copy.assistant}</span> {copy.answer}</p>
+          <div class="way-preview__agent-compose">{copy.askFollowUp}<span aria-hidden="true">↑</span></div>
+        </div>
+      </>
+    )}
+  </div>
+  <figcaption><span class="way-preview__caption-mark" aria-hidden="true">✦</span>{caption}</figcaption>
+</figure>

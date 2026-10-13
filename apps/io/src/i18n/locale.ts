@@ -18,6 +18,11 @@ export function localePath(pathname: string, target: Locale): string {
   return `/${target}/${relative}/${suffix}`;
 }
 
+/** Build the address for a locale-independent page path, preserving .io's `/` English home and `/en/...` inner pages. */
+export function localeHref(target: string, route = '/'): string {
+  return localePath(route, target as Locale);
+}
+
 export function localizedHome(locale: Locale): string {
   return locale === 'en' ? '/' : '/ru/';
 }
