@@ -42,7 +42,7 @@ export const ru: Dict = {
 
   footer: {
     datatug: { title: 'DataTug', features: 'Возможности', waysToUse: 'Способы работы', knowledgeGraph: 'Граф знаний', ai: 'ИИ и DataTug ↗', github: 'GitHub ↗' },
-    resources: { title: 'Ресурсы', docs: 'Документация', install: 'Установить CLI', compare: 'Сравнение', pricing: 'Тарифы' },
+    resources: { title: 'Ресурсы', docs: 'Документация', underTheHood: 'Под капотом', install: 'Установить CLI', compare: 'Сравнение', pricing: 'Тарифы' },
     ecosystem: { title: 'Экосистема', builtWith: 'На чём построен DataTug', dalgo: 'DALgo ↗', app: 'Открыть приложение ↗', github: 'GitHub ↗' },
     legal: { title: 'Правовая информация', privacy: 'Конфиденциальность', terms: 'Условия' },
     copyright: '© {year} DataTug. Открытый код. Сделано с заботой.',
