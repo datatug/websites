@@ -50,14 +50,33 @@ test('real screenshot metadata points to shipped JPEG assets with meaningful des
   assert.match(featureScreenshots['preserve-data-knowledge'].caption, /not an automated shared knowledge loop/);
 });
 
-test('Detective and Checks copy stays inside the locally backed manual MVP', () => {
+test('Detective and Checks copy covers shipped capabilities without promising an unseeded demo', () => {
   const detective = features.find((item) => item.slug === 'detective-cases');
   const checks = features.find((item) => item.slug === 'reusable-checks');
-  assert.match(detective.summary, /local/);
-  assert.match(detective.example.result, /does not claim shared cross-device Cases or automatic incident closure/);
-  assert.match(detective.steps[0].body, /before anyone knows whether an Incidentius incident exists/);
-  assert.match(checks.summary, /manually/);
-  assert.match(checks.example.result, /Scheduling, automatic closure, diagnostic or negative checks/);
+  assert.match(detective.summary, /reviewed AI proposals, Scenario progress, and Incidentius links/);
+  assert.match(detective.summary, /web and terminal UI/);
+  assert.match(detective.steps[0].body, /local or cloud project/);
+  assert.match(detective.steps[0].body, /browser without local CLI setup/);
+  assert.match(detective.steps[0].body, /Case can be resumed from either UI/);
+  assert.match(detective.steps[0].body, /draft Case edits, queries, Checks, Validators, and Scenarios/);
+  assert.match(detective.steps[0].body, /propose a Check run/);
+  assert.match(detective.steps[0].body, /explain failures/);
+  assert.match(detective.steps[0].body, /confirm before saving or running/);
+  assert.match(detective.steps[0].body, /check explanations against the evidence/);
+  assert.match(detective.steps[1].body, /records manual query and Check steps/);
+  assert.match(detective.steps[1].body, /close a Case with a reason, reopen it/);
+  assert.match(detective.steps[2].body, /target-bound handoff for MeaningGraph or ModelSpec/);
+  assert.match(detective.steps[2].body, /does not publish directly into those catalogs/);
+  assert.match(detective.example.result, /closing a Case does not resolve a linked Incidentius incident/);
+  assert.match(detective.example.label, /Illustrative workflow/);
+  assert.match(detective.example.steps.join(' '), /outcomes depend on the project data/);
+  assert.match(checks.summary, /local or cloud projects/);
+  assert.match(checks.summary, /web or terminal UI/);
+  assert.match(checks.steps[0].body, /row-level or whole-result rules/);
+  assert.match(checks.steps[1].body, /versioned definition/);
+  assert.match(checks.example.result, /Runs are manual/);
+  const copy = [detective, checks].flatMap((item) => [item.summary, ...item.steps.map((step) => step.body), ...item.example.steps, item.example.result]).join(' ');
+  assert.doesNotMatch(copy, /hosted demo|invoice_id 9|Validate invoice lines|Validate CRM customer|teammates can resume|evidence shared by the browser and terminal|supported local knowledge target/);
   assert.match(detective.note, /not a screenshot/);
   assert.match(checks.note, /not a screenshot/);
   assert.equal(features.find((item) => item.slug === 'investigate-production-issues').related, 'detective-cases');
