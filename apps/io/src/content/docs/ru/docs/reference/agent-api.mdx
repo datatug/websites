@@ -1,0 +1,722 @@
+---
+title: API агента
+description: "HTTP-контракт первого этапа, который datatug serve предоставляет в /datatug: форматы запросов и ответов, ограничения и ошибки на основе pkg/apicontract из datatug-core."
+---
+
+:::note
+На этой странице описан контракт API агента первого этапа (`pkg/apicontract` в datatug-core
+v0.26.0). Перевод `datatug serve` и веб-интерфейса на этот контракт продолжается; пока
+в примечаниях к выпуску не указано обратное, считайте описание контрактом, а не
+гарантией того, что эндпоинты уже есть в установленном сервере.
+:::
+
+Все примеры JSON на странице дословно взяты из `pkg/apicontract/fixtures/*.json`
+(datatug-core v0.26.0). Это те же эталонные файлы с контрольными суммами SHA-256
+(`fixtures.Manifest()`), на которые опираются сервер и веб-клиент; JSON не набирался
+вручную. Нормативное приложение, которому следует страница:
+[`spec/features/core-investigation-loop/api-contract.md`](https://github.com/datatug/datatug/blob/main/spec/features/core-investigation-loop/api-contract.md)
+(репозиторий-хаб `datatug/datatug`).
+
+## Базовый URL и область действия
+
+Все маршруты задаются относительно `/datatug`. Параметры GET передаются в строке URL,
+а параметры POST — только в теле JSON. Каждый вызов с областью действия передаёт `Scope`:
+
+```typescript
+type Scope = {project: string; environment: string; securityContextId: string};
+```
+
+Поля `project` и `environment` обязательны, должны быть непустыми и разрешаться среди
+зарегистрированных на сервере проектов. Даже если у проекта нет нескольких окружений,
+он явно объявляет одно окружение `default`; сервер никогда не переключает окружение
+молча. `securityContextId` служит **только для проверки актуальности, а не для
+аутентификации**: его возвращает `agent-info`, он меняется при смене субъекта или сеанса
+политики и сам по себе не предоставляет никаких полномочий. Для устаревшего ID сервер
+возвращает `STALE_CONTEXT` (см. раздел [Ошибки](#errors)), а не пытается незаметно
+согласовать состояние.
+
+```json title="fixtures/scope.json"
+{
+  "project": "demo-project-1",
+  "environment": "local",
+  "securityContextId": "sc-abc123"
+}
+```
+
+Если идентификатор повторяется в двух местах, ключи JSON дублируются, встречаются
+неизвестные поля, связанные с безопасностью, или клиент передаёт собственные `principal`
+либо `role`, запрос отклоняется целиком. Значения не согласуются по приоритету.
+
+## Общие типы
+
+### SourceRef
+
+```typescript
+type SourceRef = {source: string; collection: string};
+```
+
+`source` — стабильный **идентификатор в рамках проекта**, который разрешается через
+реестр проекта для выбранного окружения. Это не путь в файловой системе, не произвольный
+HTTP URL и не учётные данные. Один и тот же механизм используется для семантического
+поиска и выполнения запросов. Цели сохранённого запроса разрешаются в зарегистрированные
+источники: если подходящая цель одна, сервер выбирает её и сообщает об этом; если целей
+несколько, вызывающая сторона должна выбрать одну явно (см.
+[`queries/applicable`](#post-queriesapplicable) и `TARGET_REQUIRED` ниже); если целей нет,
+возвращается `SOURCE_UNAVAILABLE`.
+
+```json title="fixtures/source_ref.json"
+{
+  "source": "chinook-local",
+  "collection": "Customer"
+}
+```
+
+### TypedValue
+
+Для каждого значения, передаваемого по транспортному протоколу, указывается тег типа;
+необёрнутые скалярные значения JSON не используются:
+
+```typescript
+type TypedValue =
+  | {type: 'string'; value: string}
+  | {type: 'number'; value: number} // finite, exactly representable JSON number
+  | {type: 'integer'; value: string} // canonical decimal integer, no leading +/zeros
+  | {type: 'decimal'; value: string} // canonical decimal; preserve precision
+  | {type: 'boolean'; value: boolean}
+  | {type: 'date'; value: string} // YYYY-MM-DD, valid calendar date
+  | {type: 'datetime'; value: string} // RFC3339 normalized to UTC
+  | {type: 'null'; value: null};
+```
+
+Значения `integer` и `decimal` передаются **строкой**, а не числом JSON. Благодаря этому
+большие целые числа и точные десятичные значения передаются без потери точности, возможной
+для JSON `number`. `false`, ноль и пустая строка считаются присутствующими значениями;
+**отсутствующее значение отличается от `null`**. Несвязанного параметра в запросе быть не
+должно, а `{type:'null', value:null}` применяется только для параметра, допускающего
+`null`. Автоматического преобразования между строкой и числом в контракте нет.
+
+```json title="fixtures/typed_value_integer_large.json"
+{
+  "type": "integer",
+  "value": "90071992547409925"
+}
+```
+
+```json title="fixtures/typed_value_null.json"
+{
+  "type": "null",
+  "value": null
+}
+```
+
+### Fact, Limitation, Binding
+
+```typescript
+type PhysicalRef = {source: string; collection: string; column: string};
+type Fact = {
+  id: string; entity: string; field: string; value: TypedValue;
+  origin: 'selection' | 'context' | 'manual';
+  physical?: PhysicalRef;
+  mapping?: 'declared' | 'inferred';
+  enabled: boolean;
+};
+type Limitation = {
+  policy: string; rowsFiltered: boolean; hiddenColumns: string[];
+};
+type Binding = {
+  parameterId: string; value: TypedValue;
+  origin: 'selection' | 'context' | 'manual' | 'default';
+  originEvidence: 'server-default' | 'client-reported';
+  factId?: string;
+};
+```
+
+`Fact` — это **предложение, а не учётные данные доступа**. Сервер всегда повторно
+проверяет физические ссылки и объявления привязок по разрешённым метаданным проекта;
+`manual`-факт не может выдать себя за выбранную защищённую запись. О сборе фактов и их
+связывании на стороне клиента см. [Контекст расследования](/ru/docs/concepts/investigation-context).
+
+`Limitation` сообщает о *применённом* ограничении, но никогда не указывает число
+отфильтрованных строк или их значения. Если имя скрытого столбца само является
+защищёнными метаданными, сервер возвращает общее имя политики и **пустой** список
+`hiddenColumns`: он не раскрывает настоящие имена и не опускает сам объект `Limitation`.
+Пустой список ограничений ни при каких условиях не разрешает непрозрачное выполнение:
+
+```json title="fixtures/result_generic_policy_no_visible_names.json (limitations excerpt)"
+{
+  "policy": "restricted",
+  "rowsFiltered": true,
+  "hiddenColumns": []
+}
+```
+
+`originEvidence` в `Binding` строго зависит от `origin`: `origin:'default'` может
+сочетаться только с `originEvidence:'server-default'` (только после проверки значения
+по умолчанию, объявленного в определении запроса). Для остальных вариантов `origin`
+(`selection`/`context`/`manual`) допускается только `originEvidence:'client-reported'`.
+**Интерфейс никогда не должен выдавать сообщённый клиентом источник за подтверждённое
+сервером происхождение данных.**
+
+<a id="result"></a>
+
+### Результат
+
+```typescript
+type Result = {
+  recordset: {
+    columns: {name: string; type: string}[];
+    rows: TypedValue[][];
+  };
+  limitations: Limitation[];
+  bindingsApplied: Binding[];
+  provenance: {
+    source: string; collection?: string; queryId?: string;
+    mode: 'live' | 'snapshot'; snapshotId?: string; observedAt: string;
+    executionProfile: 'protected' | 'opaque-privileged';
+  };
+  truncated: boolean;
+};
+```
+
+Строки представлены упорядоченными массивами с **одним значением на каждый возвращённый
+столбец**; объект с именованными ключами не используется. `provenance.executionProfile`
+показывает *фактически использованный* при этом запуске исполнитель, а не возможности,
+разрешённые сеансу. Даже если привилегированный субъект запускает защищённый TugQL, в
+происхождении будет `protected`. Значение `opaque-privileged` указывается только при
+действительно непрозрачном выполнении собственного SQL. Разрешение `opaqueQuery`,
+необходимое для такого запуска, описано в разделе [Политики доступа](/ru/docs/concepts/access-policies).
+
+```json title="fixtures/result_opaque_privileged.json (provenance excerpt)"
+{
+  "source": "chinook-local",
+  "mode": "live",
+  "observedAt": "2026-09-09T12:07:00Z",
+  "executionProfile": "opaque-privileged"
+}
+```
+
+<a id="candidate-and-executionrequest"></a>
+### Candidate и ExecutionRequest
+
+```typescript
+type Candidate = {
+  queryId: string;
+  targets: {source:string;label:string}[]; // authorized eligible targets only
+  selectedSource?: string; // present only when one eligible target remains
+  bindings: Binding[];
+  chain: {parameterId:string; factId?:string; explanation:string}[];
+  missing: string[]; // parameter IDs, including non-semantic required parameters
+  ambiguous: {parameterId:string; factIds:string[]}[];
+  state: 'runnable' | 'needs-input' | 'needs-target' | 'source-unavailable';
+};
+type ExecutionRequest = {
+  project: string; environment: string; securityContextId: string; source?: string;
+  queryId?: string; dtql?: string; // exactly one required
+  parameters: {[parameterId:string]: TypedValue};
+  bindingOrigins: {parameterId:string; origin:Binding['origin']; factId?:string}[];
+  mode: 'live' | 'snapshot'; snapshotId?: string;
+  limit?: number;
+};
+```
+
+Запросы и источники, для которых нет доступа, вообще не включаются в список `Candidate`:
+они опускаются, а не показываются с последующим отказом. Кандидаты всегда сортируются по
+`queryId`. `queryId` — идентификатор сохранённого запроса вместе с путём папки
+(`customers/customer-invoices`); такой же идентификатор принимают `get_query` и
+`run_query`. Короткий ID принимается только тогда, когда во всех папках он однозначно
+соответствует одному запросу. Иначе возвращается `INVALID_REQUEST` со списком подходящих
+вариантов. Для отсутствующего запроса возвращается `NOT_FOUND`. Для недостающего
+параметра всё равно указывается объяснение в цепочке (например, «нет выбранного факта или
+факта контекста для Customer.ID»), чтобы интерфейс пояснял, *почему* запросу нужны данные,
+а не просто сообщал об их отсутствии.
+
+Для разового запроса TugQL в запросе необходимо указать `source`; для сохранённого
+запроса источник определяется описанным выше разрешением цели. Ключи `bindingOrigins`
+должны **точно** совпадать с ключами переданных `parameters` — ни больше, ни меньше. Эти
+данные нужны только для отображения и не влияют на авторизацию. Сервер никогда не
+подставляет молча значения из сохранённого контекста браузера. Параметры SQL передаются
+драйверу как аргументы; текстовая подстановка не используется.
+
+## Эндпоинты
+
+### GET `agent-info`
+
+Тело запроса отсутствует. Эндпоинт вызывается один раз за сеанс, чтобы получить начальный
+`securityContextId`, а также действующую идентичность и возможности сервера.
+
+```json title="fixtures/agent_info.json"
+{
+  "version": "0.25.0",
+  "principal": {
+    "id": "boss",
+    "roles": [
+      "admin"
+    ],
+    "groups": []
+  },
+  "securityContextId": "sc-abc123",
+  "projects": [
+    {
+      "id": "demo-project-1"
+    }
+  ],
+  "capabilities": {
+    "protectedQueries": true,
+    "opaqueReadOnly": true
+  }
+}
+```
+
+`capabilities` сообщает, что сеансу *разрешено* делать, но не описывает фактически
+выполненный запуск. Это различие всегда отражено в `Result.provenance.executionProfile`.
+
+### GET `semantic/columns`
+
+Запрос: `Scope` и `SourceRef`. Столбцы без привязки полностью пропускаются; они не
+возвращаются с пустыми `entity` или `field`.
+
+```json title="fixtures/semantic_columns_response.json"
+{
+  "columns": [
+    {
+      "column": "CustomerId",
+      "entity": "Customer",
+      "field": "ID",
+      "provenance": "declared"
+    },
+    {
+      "column": "Country",
+      "entity": "Country",
+      "field": "Name",
+      "provenance": "declared"
+    },
+    {
+      "column": "FirstName",
+      "entity": "Customer",
+      "field": "FirstName",
+      "provenance": "inferred"
+    }
+  ]
+}
+```
+
+О разрешении `declared` и `inferred` привязок см. раздел [Семантический слой](/ru/docs/concepts/semantic-layer).
+
+### POST `semantic/related`
+
+Запрос: `Scope` и `{fact: Fact, limit?: number}`. Возвращается не более 50 связанных
+целей; при достижении предела устанавливается `truncated`. Если точное число доступных
+записей невозможно получить за 2 секунды, `count` равен `null`. Сервер никогда не
+вычисляет и не возвращает количество без проверки доступа.
+
+```json title="fixtures/related_response.json"
+{
+  "related": [
+    {
+      "lookupId": "l-invoices-by-customer",
+      "label": "Invoices",
+      "source": "chinook-local",
+      "collection": "Invoice",
+      "count": 7
+    },
+    {
+      "lookupId": "l-support-notes-by-customer",
+      "label": "Support notes",
+      "source": "support-notes",
+      "collection": "support-notes",
+      "count": null
+    }
+  ],
+  "truncated": false
+}
+```
+
+О том, как выбранное значение становится точкой навигации, см. раздел [Связанные данные](/ru/docs/concepts/related-data).
+
+### POST `semantic/related/rows`
+
+Запрос: `Scope` и `{lookupId: string, value: TypedValue, limit?: number}`. Ответ: [`Result`](#result).
+`lookupId` — **непрозрачный дескриптор связи, проверяемой сервером** и ограниченной
+проектом, окружением и контекстом безопасности; сам по себе он не даёт прав. Для каждого
+запроса строк сервер повторно проверяет связь, тип значения, текущую политику источника и
+предел. Поддельный, устаревший или выданный в другой области дескриптор отклоняется без
+раскрытия метаданных и строк. После изменения политики прежняя авторизация не считается
+действующей.
+
+### POST `queries/applicable`
+
+Запрос: `Scope` и `{values: Fact[]}`. В `applicable` входят только полностью готовые к
+запуску кандидаты `runnable`; в `notYet` — разрешённые кандидаты со статусами
+`needs-input`, `needs-target` и `source-unavailable`. Оба массива сортируются по `queryId`.
+
+```json title="fixtures/applicable_response.json"
+{
+  "applicable": [
+    {
+      "queryId": "customer-invoices",
+      "targets": [
+        {
+          "source": "chinook-local",
+          "label": "Local Chinook"
+        }
+      ],
+      "selectedSource": "chinook-local",
+      "bindings": [
+        {
+          "parameterId": "CustomerId",
+          "value": {
+            "type": "integer",
+            "value": "5"
+          },
+          "origin": "selection",
+          "originEvidence": "client-reported",
+          "factId": "f1"
+        }
+      ],
+      "chain": [
+        {
+          "parameterId": "CustomerId",
+          "factId": "f1",
+          "explanation": "declared mapping Customer.ID"
+        }
+      ],
+      "missing": [],
+      "ambiguous": [],
+      "state": "runnable"
+    }
+  ],
+  "notYet": [
+    {
+      "queryId": "customer-purchases-by-genre",
+      "targets": [
+        {
+          "source": "chinook-local",
+          "label": "Local Chinook"
+        }
+      ],
+      "bindings": [],
+      "chain": [
+        {
+          "parameterId": "CustomerId",
+          "explanation": "no selected or context fact for Customer.ID"
+        }
+      ],
+      "missing": [
+        "CustomerId"
+      ],
+      "ambiguous": [],
+      "state": "needs-input"
+    },
+    {
+      "queryId": "orphaned-source-query",
+      "targets": [],
+      "bindings": [],
+      "chain": [],
+      "missing": [],
+      "ambiguous": [],
+      "state": "source-unavailable"
+    },
+    {
+      "queryId": "reference-lookup",
+      "targets": [
+        {
+          "source": "src-a",
+          "label": "Source A"
+        },
+        {
+          "source": "src-b",
+          "label": "Source B"
+        }
+      ],
+      "bindings": [],
+      "chain": [],
+      "missing": [],
+      "ambiguous": [
+        {
+          "parameterId": "CountryName",
+          "factIds": [
+            "f2",
+            "f3"
+          ]
+        }
+      ],
+      "state": "needs-target"
+    }
+  ]
+}
+```
+
+### POST `exec/run_query`
+
+Запрос: [`ExecutionRequest`](#candidate-and-executionrequest). Ответ: [`Result`](#result).
+Ниже приведены три варианта запросов из настоящих fixtures:
+
+**Сохранённый запрос с единственной определённой целью:**
+
+```json title="fixtures/execution_request_saved.json"
+{
+  "project": "demo-project-1",
+  "environment": "local",
+  "securityContextId": "sc-abc123",
+  "queryId": "customers/customer-purchases-by-genre",
+  "parameters": {
+    "CustomerId": {
+      "type": "integer",
+      "value": "5"
+    }
+  },
+  "bindingOrigins": [
+    {
+      "parameterId": "CustomerId",
+      "origin": "selection",
+      "factId": "f1"
+    }
+  ],
+  "mode": "live"
+}
+```
+
+**Разовый запрос TugQL. `source` обязателен, поскольку цель нельзя определить по
+сохранённому запросу:**
+
+```json title="fixtures/execution_request_adhoc.json"
+{
+  "project": "demo-project-1",
+  "environment": "local",
+  "securityContextId": "sc-abc123",
+  "source": "chinook-local",
+  "dtql": "select:\n  from: Customer\n",
+  "parameters": {},
+  "bindingOrigins": [],
+  "mode": "live"
+}
+```
+
+**Запрос снимка** (см. раздел [Снимки](#snapshots) ниже):
+
+```json title="fixtures/execution_request_snapshot.json"
+{
+  "project": "demo-project-1",
+  "environment": "local",
+  "securityContextId": "sc-abc123",
+  "queryId": "reference/country-facts",
+  "parameters": {
+    "name": {
+      "type": "string",
+      "value": "Brazil"
+    }
+  },
+  "bindingOrigins": [
+    {
+      "parameterId": "name",
+      "origin": "manual"
+    }
+  ],
+  "mode": "snapshot",
+  "snapshotId": "snap-2026-09-09"
+}
+```
+
+Пример полученного `Result` с действительно применённой политикой строк и столбцов.
+Столбец `Email` не просто очищен — он отсутствует во всех строках. Файл политики,
+создавшей это `Limitation`, приведён в разделе [Политики доступа](/ru/docs/concepts/access-policies):
+
+```json title="fixtures/result_restricted.json"
+{
+  "recordset": {
+    "columns": [
+      {
+        "name": "CustomerId",
+        "type": "integer"
+      },
+      {
+        "name": "FirstName",
+        "type": "string"
+      },
+      {
+        "name": "Country",
+        "type": "string"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "type": "integer",
+          "value": "1"
+        },
+        {
+          "type": "string",
+          "value": "Luis"
+        },
+        {
+          "type": "string",
+          "value": "Canada"
+        }
+      ]
+    ]
+  },
+  "limitations": [
+    {
+      "policy": "support/customers-support",
+      "rowsFiltered": true,
+      "hiddenColumns": [
+        "Email"
+      ]
+    }
+  ],
+  "bindingsApplied": [],
+  "provenance": {
+    "source": "chinook-local",
+    "collection": "Customer",
+    "mode": "live",
+    "observedAt": "2026-09-09T12:05:00Z",
+    "executionProfile": "protected"
+  },
+  "truncated": false
+}
+```
+
+## Ограничения
+
+| Ограничение | Значение |
+|---|---|
+| Число строк по умолчанию | 100 |
+| Максимальное число строк | 500 |
+| Цели поиска связанных записей | 50, затем `truncated: true` |
+| Время на подсчёт строк | 2 секунды — недоступный подсчёт возвращает `null`, а не количество без проверки доступа |
+| Тайм-аут выполнения | По умолчанию 10 секунд, настраиваемый максимум — 30 секунд; при отмене сеанс запроса закрывается |
+| Тело HTTP-ответа | 2 МиБ, проверяется JSON и структура строк |
+
+Это консервативные инженерные значения по умолчанию. Их можно настраивать в рамках
+документированной политики сервера; это не решения основателя.
+
+<a id="errors"></a>
+
+## Ошибки
+
+Каждый ответ с кодом вне диапазона 2xx содержит один объект-конверт:
+
+```typescript
+type ErrorEnvelope = {
+  error: {
+    code: string; message: string; field?: string; requestId: string;
+    targets?: {source: string; label: string}[]; // TARGET_REQUIRED only
+  };
+};
+```
+
+| Статус HTTP | Коды |
+|---|---|
+| 400 | `INVALID_REQUEST`, `TYPE_MISMATCH`, `MISSING_PARAMETER`, `AMBIGUOUS_BINDING`, `TARGET_REQUIRED` |
+| 401 | `UNAUTHENTICATED` |
+| 403 | `ACCESS_DENIED`, `UNSUPPORTED_PROTECTED_EXECUTION` |
+| 404 | `NOT_FOUND` (в том числе ресурс, полностью скрытый от субъекта) |
+| 409 | `STALE_CONTEXT` |
+| 413 | `RESPONSE_TOO_LARGE` |
+| 503 | `SOURCE_UNAVAILABLE` |
+| 504 | `TIMEOUT` |
+
+Сообщения и идентификаторы не раскрывают защищённые значения и учётные данные. В тестах
+проверяются статус и код ошибки, а не формулировка сообщения.
+
+**`STALE_CONTEXT`** (409) возвращается, если переданный `securityContextId` больше не
+соответствует текущему сеансу, например после смены субъекта или сеанса политики. Это
+только сигнал об устаревшем контексте, а не самостоятельное решение об авторизации.
+Вызывающая сторона повторно запрашивает `agent-info` и повторяет вызов с новым ID.
+
+```json title="fixtures/error_stale_context.json"
+{
+  "error": {
+    "code": "STALE_CONTEXT",
+    "message": "securityContextId no longer matches the current session",
+    "requestId": "req-0010"
+  }
+}
+```
+
+**`TARGET_REQUIRED`** (400) — единственный код, которому разрешено содержать поле
+`targets`. В нём возвращаются те же разрешённые варианты источников, что и у кандидата
+`needs-target`; скрытые идентификаторы источников не раскрываются:
+
+```json title="fixtures/error_target_required.json"
+{
+  "error": {
+    "code": "TARGET_REQUIRED",
+    "message": "choose a source for this query",
+    "requestId": "req-0005",
+    "targets": [
+      {
+        "source": "chinook-local",
+        "label": "Local Chinook"
+      },
+      {
+        "source": "chinook-prod",
+        "label": "Prod Chinook"
+      }
+    ]
+  }
+}
+```
+
+<a id="snapshots"></a>
+
+## Снимки
+
+Ошибка живого HTTP-запроса приводит к `SOURCE_UNAVAILABLE`; незаметного перехода к снимку
+нет. После этого интерфейс может предложить подписанный записанный снимок только как
+**отдельный явный выбор** пользователя: второй запрос с `mode: 'snapshot'` и настроенным
+`snapshotId`. `Result` для снимка сохраняет время и идентификатор записи в `provenance`, а
+также проходит ту же проверку политики доступа, что и живой запуск. Fixture никогда не
+представляется как результат приёмки в производственной среде.
+
+```json title="fixtures/result_snapshot.json"
+{
+  "recordset": {
+    "columns": [
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "currency",
+        "type": "string"
+      }
+    ],
+    "rows": [
+      [
+        {
+          "type": "string",
+          "value": "Brazil"
+        },
+        {
+          "type": "string",
+          "value": "BRL"
+        }
+      ]
+    ]
+  },
+  "limitations": [],
+  "bindingsApplied": [
+    {
+      "parameterId": "name",
+      "value": {
+        "type": "string",
+        "value": "Brazil"
+      },
+      "origin": "manual",
+      "originEvidence": "client-reported"
+    }
+  ],
+  "provenance": {
+    "source": "country-facts",
+    "mode": "snapshot",
+    "snapshotId": "snap-2026-09-09",
+    "observedAt": "2026-08-01T00:00:00Z",
+    "executionProfile": "protected"
+  },
+  "truncated": false
+}
+```
+
+Формат описания HTTP-источника и два запускаемых примера для живых данных и снимков
+приведены в разделе [HTTP-источники](/ru/docs/concepts/http-sources).

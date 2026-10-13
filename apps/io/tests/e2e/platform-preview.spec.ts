@@ -11,43 +11,39 @@ test.describe('platform home preview (/directions/platform/)', () => {
 
     // Meta and headline
     await expect(page).toHaveTitle(/DataTug Platform/);
-    await expect(page.locator('h1')).toContainText('Open data tooling.');
+    await expect(page.locator('h1')).toContainText('More from your data.');
 
     // One-line install command
-    const installBar = page.locator('.platform-install-bar');
+    const installBar = page.locator('.platform-install');
     await expect(installBar).toBeVisible();
     await expect(installBar.locator('code')).toContainText('curl -fsSL https://datatug.io/install/get-cli | sh');
 
     // Copy button
-    const copyButton = installBar.locator('.copy-button');
+    const copyButton = installBar.locator('.platform-copy');
     await expect(copyButton).toHaveText('Copy');
 
     // Documentation and install options links
-    await expect(page.locator('.platform-hero a[href="/docs"]')).toBeVisible();
-    await expect(page.locator('.platform-hero a[href="/install/"]')).toBeVisible();
+    await expect(page.locator('.platform-hero a[href="/en/docs/"]')).toBeVisible();
+    await expect(page.locator('.platform-cta a[href="/en/install/"]')).toBeVisible();
 
-    // Product referral banner
-    const banner = page.locator('.platform-product-banner');
-    await expect(banner).toBeVisible();
-    await expect(banner.locator('a')).toHaveAttribute('href', `${APP_URL}/home`);
-
-    // Four interfaces
+    // Three interfaces
     const interfacesSection = page.locator('#interfaces');
     await expect(interfacesSection).toBeVisible();
-    await expect(interfacesSection.locator('.platform-card')).toHaveCount(4);
-    await expect(interfacesSection.locator('a[href="/apps/cli/"]')).toBeVisible();
-    await expect(interfacesSection.locator('a[href="/docs/integrations/mcp"]')).toBeVisible();
+    await expect(interfacesSection.locator('.platform-way')).toHaveCount(3);
+    await expect(interfacesSection.locator('a[href="/en/apps/cli/"]')).toBeVisible();
+    await expect(interfacesSection.locator('a[href="/en/docs/integrations/mcp"]')).toBeVisible();
     await expect(interfacesSection.locator('a[href="https://datatug.ai/skills/"]')).toBeVisible();
+    await expect(interfacesSection.locator('a[href="/en/docs/integrations/skills-claude-code"]')).toBeVisible();
     await expect(interfacesSection.locator(`a[href="${APP_URL}/home"]`)).toBeVisible();
 
     // Open formats
     const formatsSection = page.locator('#open-formats');
     await expect(formatsSection).toBeVisible();
-    await expect(formatsSection.locator('.format-card')).toHaveCount(4);
-    await expect(formatsSection).toContainText('Git-Native Projects');
-    await expect(formatsSection).toContainText('TugQL Query Language');
-    await expect(formatsSection).toContainText('ModelSpec Data Models');
-    await expect(formatsSection).toContainText('MeaningGraph Semantics');
+    await expect(formatsSection.locator('.platform-format')).toHaveCount(4);
+    await expect(formatsSection).toContainText('Git-native projects');
+    await expect(formatsSection).toContainText('TugQL query language');
+    await expect(formatsSection).toContainText('ModelSpec data models');
+    await expect(formatsSection).toContainText('MeaningGraph semantics');
 
     // Incidentius
     const incidentSection = page.locator('#built-on');
@@ -55,12 +51,12 @@ test.describe('platform home preview (/directions/platform/)', () => {
     await expect(incidentSection.locator('a[href="https://incidentius.com"]')).toBeVisible();
 
     // Built with
-    const builtWithSection = page.locator('#built-with');
+    const builtWithSection = page.locator('#ecosystem');
     await expect(builtWithSection).toBeVisible();
     await expect(builtWithSection.locator('a[href="https://ingitdb.com/"]')).toBeVisible();
     await expect(builtWithSection.locator('a[href="https://dalgo.io/"]')).toBeVisible();
     await expect(builtWithSection.locator('a[href="https://specscore.md/"]')).toBeVisible();
-    await expect(builtWithSection.locator('a[href="/built-with/"]')).toBeVisible();
+    await expect(builtWithSection.locator('a[href="/en/built-with/"]')).toBeVisible();
 
     // Preview switcher
     await expect(page.locator('.preview-switcher')).toBeVisible();

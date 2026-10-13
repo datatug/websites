@@ -1,0 +1,267 @@
+---
+title: HTTP Reference Sources
+description: Public read-only REST APIs exposed as DALgo collections — the descriptor shape, live vs. snapshot provenance, and fail-closed pushdown, verified against the two demo sources.
+---
+
+import Planned from '../../../../../components/Planned.astro';
+
+Founder ruling (2026-09-09, verbatim): *"I want to have in MVP: inGitDB, SQLite, HTTP
+endpoint. Regards HTTP - some public sources like countries or currency rates or
+something that is common and is understandable and can looks good in demos."*
+
+[`dal-go/dalgo2http`](https://github.com/dal-go/dalgo2http) is the adapter that ruling
+produced: a read-only DALgo driver that turns a declarative descriptor — URL template,
+parameters, where the rows live in the JSON body — into a `dal.DB` collection, so an
+HTTP endpoint gets the same `dal.Query` model and the same access policies as SQL,
+SQLite, Firestore or inGitDB. `datatug-cli` wires it in as `pkg/httpsource`, dispatched
+whenever a `--db` URL starts with `http://` or `https://` (merged
+[PR #196](https://github.com/datatug/datatug-cli/pull/196)). The demo knowledge project,
+[`demo-project-1`](https://github.com/datatug/datatug-demo-project), ships two HTTP
+`QueryDef`s built on it — country facts and currency rates — both runnable today with
+`datatug query run`.
+
+Every command and error message on this page was actually run against
+[`datatug-demo-project/demo-project-1`](https://github.com/datatug/datatug-demo-project)
+on `datatug-cli` main (build `9cef1e2`, after [PR #204](https://github.com/datatug/datatug-cli/pull/204) landed).
+
+## What an HTTP reference source is
+
+A project declares an HTTP source the same way it declares a SQL or TugQL query: an
+`<id>.query.json` sidecar (`"type": "HTTP"`, declared `parameters`, declared
+`recordsets[0].columns`) plus a sibling `<id>.query.http` file holding the raw URL
+template, e.g.
+
+```
+https://countriesnow.space/api/v0.1/countries/currency/q?country={name}
+```
+
+`pkg/httpsource.BuildCollection` translates that pair into a `dalgo2http.Collection` —
+one per HTTP `QueryDef` found under the project's `queries/` tree — and
+`httpsource.Open` assembles all of them into one `dal.DB`. This is the same convention
+`ingitdb://` already uses: an `http://`/`https://` `--db` URL names a **local project
+directory**, not a literal remote endpoint — the project's own `.query.http` files carry
+the real remote URLs.
+
+## The descriptor shape
+
+`dalgo2http.Collection`, the unit `pkg/httpsource` builds one of per query:
+
+| Field | Meaning |
+|---|---|
+| `Name` | The collection name a query's `from` names — the `QueryDef.ID` |
+| `URLTemplate` | The `.query.http` file's content, with `{param}` placeholders |
+| `Params` | Each declared parameter's location — path or query-string — inferred from where its `{placeholder}` sits in the template |
+| `RowsPath` | Dot path to the JSON rows; empty means the response root itself is the row (or array of rows) |
+| `KeyField` | The row field a `record.Key` binds to; only makes `dal.DB.Get`/`Exists` work when it also happens to be a declared `Param` |
+| `Timeout` | Fixed at 10s for every project-declared HTTP query (`pkg/httpsource`'s `defaultTimeout`) — the `QueryDef` schema has no per-query timeout field yet |
+
+`RowsPath` and `KeyField` aren't in the `QueryDef` JSON schema either, so
+`pkg/httpsource` infers sensible defaults from the project's recorded fixture (see
+below) against the declared columns — the policy is documented in
+[`pkg/httpsource/rowshape.go`](https://github.com/datatug/datatug-cli/blob/main/pkg/httpsource/rowshape.go)
+on `datatug-cli`.
+
+## Live vs. snapshot provenance
+
+Every read reports a `Provenance{Collection, Source, StatusCode, FetchedAt}`, where
+`Source` is `"live"` or `"snapshot"`. `httpsource.Open` always runs in
+`dalgo2http.ModeLiveThenSnapshot`: try the network first; only fall back to a recorded
+snapshot when the live call fails for a *connectivity* reason (DNS, timeout, connection
+refused) — never when it fails with a 4xx (`ErrUpstreamClient`), because a "not found"
+from a reachable server is real data, not something stale should paper over.
+
+`query run` reports `Source` itself: one line on stderr (`source: live <collection>
+(<time>)` or `source: snapshot fixtures/http/<collection>.json (captured <date>)`), plus
+a `$provenance` field on every row of `--format json`/`jsonl` output — wired in
+[PR #204](https://github.com/datatug/datatug-cli/pull/204), which also fixed `--db
+--help`'s scheme list (see [Shipped today vs Planned](#shipped-today-vs-planned) below
+for both).
+
+The demo project ships one fixture per HTTP query, under
+[`fixtures/http/`](https://github.com/datatug/datatug-demo-project/tree/main/demo-project-1/fixtures/http)
+— `country-facts.json` (`name=Canada`) and `currency-rate.json` (`to=CAD`) — so the demo
+still answers with the network disabled. Neither HTTP query ships a `.query.tugql`
+or `.query.dtql` sidecar (unlike `customer-invoices`), so a `query run -f` call needs a small ad hoc TugQL
+document — see [Country facts](#country-facts--countriesnow) below for the one used
+here. This was verified two ways:
+
+**Live**, network reachable, both endpoints answer today's real data:
+
+```bash
+datatug query run --db http://demo-project-1 -f country-facts.dtql.yaml \
+  --var name=Canada --no-policies --format json
+# source: live country-facts (2026-09-09T12:48:56Z)
+# [{"$key":"Canada","name":"Canada","currency":"CAD","$provenance":{"source":"live","collection":"country-facts","fetchedAt":"2026-09-09T12:48:56Z"}}]
+```
+
+**Snapshot fallback**, verified by pointing a copy of `country-facts.query.http` at an
+unreachable host and re-running the exact same query — it still succeeds, served from
+the checked-in fixture, and the stderr line and `$provenance` field both say so:
+
+```
+$ echo 'https://countriesnow.invalid.example.test/api/...' > country-facts.query.http
+$ datatug query run --db http://demo-project-1 -f country-facts.dtql.yaml --var name=Canada --no-policies --format json
+source: snapshot fixtures/http/country-facts.json (captured 2026-09-09)
+[{"$key":"Canada","name":"Canada","currency":"CAD","$provenance":{"source":"snapshot","collection":"country-facts","fetchedAt":"2026-09-09T00:00:00Z"}}]
+```
+
+(`fetchedAt` for a snapshot is the fixture's own recorded-at date, not "now" — see
+`pkg/httpsource`'s `fixtureRecordedAt`: the demo's fixture files don't carry a real
+capture timestamp as file metadata, so this is an honestly-labeled placeholder rather
+than a fabricated live-looking one.)
+
+## Fail-closed pushdown, in plain words
+
+A `dal.Query` runs against an HTTP source only when the adapter can turn every condition
+in it into part of the request URL — an equality check on a parameter the descriptor
+declares. Anything it can't express — sorting, a non-equality comparison, a second,
+conflicting value for the same field — is refused outright, with a named error, rather
+than silently fetched as a superset and filtered in memory. The reasoning: an
+access-policy row condition that can't be pushed down must refuse the read, not leak
+rows a broader fetch would have included.
+
+Two refusals, verified live against the demo project:
+
+`ORDER BY`, which this adapter cannot push into a request URL — `country-facts.dtql.yaml`
+above, with an `orderBy: [{field: currency}]` block appended:
+
+```
+$ datatug query run --db http://demo-project-1 -f country-facts-orderby.dtql.yaml --var name=Canada --no-policies
+Not supported: collection "country-facts": ORDER BY is not supported (limit is applied after fetch; ordering is not).
+```
+
+A second, conflicting equality on the same field — this is what happens when an access
+policy's row condition and the query's own `--var` disagree, proving the same fail-closed
+rule applies under policy enforcement, not only to a raw query. Policy
+(`http-demo.yaml`, same document shape as [Access policies](/en/docs/concepts/access-policies)):
+
+```yaml
+apiVersion: dalgo.io/access/v1
+kind: AccessPolicy
+metadata:
+  name: http-demo
+default: deny
+scopes:
+  - path: /country-facts
+    rules:
+      - id: canada-only
+        effect: allow
+        operations: [query]
+        where:
+          op: "=="
+          left: { field: name }
+          right: { value: Canada }
+        fields: [name, currency]
+```
+
+```
+$ datatug query run --db http://demo-project-1 -f country-facts.dtql.yaml --var name=France \
+    --policies-dir .  # http-demo.yaml above allows query only where name == 'Canada'
+access: policy "http-demo" (.../http-demo.yaml) rule "canada-only" allows query on /country-facts: where name = 'Canada'; fields [name, currency]
+Not supported: collection "country-facts": conflicting equality constraints on "name".
+```
+
+## Access policies apply here too
+
+The same `pkg/accesspolicies` path `query run` uses for SQLite and inGitDB applies
+unmodified to an HTTP source — see [Access policies](/en/docs/concepts/access-policies) for
+the file format. Verified: a policy restricting `country-facts` to `name == 'Canada'`
+lets the Canada request through (and reports the rule on stderr, same as every other
+source) and fails the France request closed, exactly as shown above.
+
+## The two demo sources
+
+### Country facts — CountriesNow
+
+- Query: [`queries/reference/country-facts`](https://github.com/datatug/datatug-demo-project/tree/main/demo-project-1/queries/reference)
+- `URLTemplate`: `https://countriesnow.space/api/v0.1/countries/currency/q?country={name}`
+- Parameter: `name` (query string)
+- The plan's original pick was REST Countries (`restcountries.com`); every route there
+  now 301s to a static "deprecated" notice (verified live) — CountriesNow is the
+  substitute, keyless and equally public.
+
+`country-facts.dtql.yaml` — a plain equality filter on the query's declared `name`
+parameter (this file isn't shipped in the demo project; save it locally to run the
+example):
+
+```yaml
+from:
+  name: country-facts
+columns:
+  - field: name
+  - field: currency
+where:
+  op: "=="
+  left: { field: name }
+  right: { param: name }
+```
+
+```bash
+datatug query run --db http://demo-project-1 \
+  -f country-facts.dtql.yaml --var name=Canada --no-policies --format json
+# [{"$key":"Canada","name":"Canada","currency":"CAD"}]
+```
+
+### Exchange rates — Frankfurter
+
+- Query: [`queries/reference/currency-rate`](https://github.com/datatug/datatug-demo-project/tree/main/demo-project-1/queries/reference)
+- `URLTemplate`: `https://api.frankfurter.dev/v1/latest?from=USD&to={to}`
+- Parameter: `to` (query string)
+- The plan named `api.frankfurter.app`; that host now 301-redirects to
+  `api.frankfurter.dev` (verified live) — the demo targets the `.dev` host directly.
+
+`currency-rate.dtql.yaml`, the same shape on the `to` parameter:
+
+```yaml
+from:
+  name: currency-rate
+columns:
+  - field: amount
+  - field: base
+  - field: date
+  - field: rates
+where:
+  op: "=="
+  left: { field: to }
+  right: { param: to }
+```
+
+```bash
+datatug query run --db http://demo-project-1 \
+  -f currency-rate.dtql.yaml --var to=CAD --no-policies --format json
+# [{"$key":"1","amount":1,"base":"USD","date":"2026-09-08","rates":{"CAD":1.3805}}]
+```
+
+See [A TugQL query file](/en/docs/reference/cli#a-tugql-query-file) in the CLI reference for
+the general `-f`/`--var` shape.
+
+## Shipped today vs Planned
+
+**Shipped:**
+
+- `dal-go/dalgo2http` v0.1.0 — the declarative descriptor, fail-closed pushdown,
+  `Capabilities`, live/snapshot `Provenance`, MIT, published standalone.
+- `pkg/httpsource` in `datatug-cli` — translates a project's HTTP `QueryDef`s into
+  `dalgo2http.Collection`s, with `RowsPath`/`KeyField` inference and fixture-backed
+  snapshot fallback.
+- `http://`/`https://` dispatch in `pkg/dbcopy/url.go`, reachable from `datatug query run
+  --db http://<project>` (verified above) and `datatug db copy --from http://<project>`.
+- Both demo sources — country facts and currency rates — with committed fixtures, so the
+  demo answers with the network disabled.
+- Access policies (row conditions, field allow-lists) apply to an HTTP source exactly as
+  they do to SQLite or inGitDB (verified above).
+- `query run` reporting whether a result was `live` or `snapshot` — a `source: live|snapshot
+  ...` line on stderr plus a `$provenance` field on every row of `--format json`/`jsonl`
+  output (verified above; landed in
+  [PR #204](https://github.com/datatug/datatug-cli/pull/204)).
+- `datatug query run --help`'s own `--db` flag description, which now lists every scheme
+  the dispatcher accepts, `http://`/`https://` included, generated from the dispatcher's
+  own scheme list so it can't drift out of sync again (same PR).
+
+**Planned:**
+
+- `datatug db copy --from http://...` is schema-only today, same as every other source —
+  row data isn't copied for any scheme yet, HTTP included.<Planned />
+- `dal.DB.Get`/`Exists` (by-key lookup) for an HTTP collection, which only works when
+  `KeyField` coincides with a declared `Param` — no `datatug` command calls `Get` on an
+  HTTP source today, only `query run`'s `ExecuteQueryToRecordsReader` path.<Planned />

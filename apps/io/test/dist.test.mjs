@@ -92,16 +92,22 @@ test('a production build has no review pages: no /directions/, no component exam
   for (const f of pages()) assert.doesNotMatch(html(f), /preview-switcher|Review options/, f);
 });
 
-test('only checkout pages are noindex, and the sitemap excludes checkout and review routes', opts, () => {
+test('checkout and not-found pages are noindex, and the sitemap excludes checkout and review routes', opts, () => {
   const privatePages = new Set(['subscribe/index.html', 'pricing/return/index.html']);
   for (const f of pages()) {
-    if (privatePages.has(f)) assert.match(html(f), /<meta name="robots" content="noindex, nofollow"/, `${f} must be private`);
+    if (privatePages.has(f) || f === '404.html') assert.match(html(f), /<meta name="robots" content="noindex, nofollow"/, `${f} must be private`);
     else assert.doesNotMatch(html(f), /<meta name="robots"/, `${f} must be indexable`);
   }
+  const notFound = html('404.html');
+  assert.match(notFound, /href="\/"/);
+  assert.match(notFound, /href="\/ru\/"/);
+  assert.match(notFound, /Page not found|404/);
+  assert.doesNotMatch(notFound, /rel="canonical"|hreflang=/);
   const sitemap = html('sitemap-0.xml');
   assert.match(sitemap, /<loc>https:\/\/datatug\.io\/<\/loc>/);
   assert.doesNotMatch(sitemap, /https:\/\/datatug\.io\/(?:platform|knowledge-base|integrations|ways-to-use|knowledge-graph|compare|terms|privacy)\//);
-  assert.match(sitemap, /<loc>https:\/\/datatug\.io\/docs\/<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/datatug\.io\/en\/docs\/<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/datatug\.io\/ru\/docs\/<\/loc>/);
   assert.doesNotMatch(sitemap, /directions|\/kit\/|\/subscribe\/|\/pricing\/return\//);
   assert.match(html('sitemap-index.xml'), /sitemap-0\.xml/);
 });
@@ -152,20 +158,23 @@ test('production checkout routes hand off without a payment or auth adapter', op
 test('the installer is served byte for byte as in the repository, and the docs are built', opts, () => {
   assert.equal(readFileSync(join(dist, 'install', 'get-cli'), 'utf8'), readFileSync(join(root, 'public', 'install', 'get-cli'), 'utf8'));
   assert.equal(readFileSync(join(dist, 'install', 'get-cli.ps1'), 'utf8'), readFileSync(join(root, 'public', 'install', 'get-cli.ps1'), 'utf8'));
-  assert.ok(existsSync(join(dist, 'docs', 'index.html')));
-  assert.ok(existsSync(join(dist, 'docs', 'quickstart', 'index.html')));
+  assert.ok(existsSync(join(dist, 'en', 'docs', 'index.html')));
+  assert.ok(existsSync(join(dist, 'ru', 'docs', 'index.html')));
+  assert.ok(existsSync(join(dist, 'en', 'docs', 'quickstart', 'index.html')));
+  assert.ok(existsSync(join(dist, 'ru', 'docs', 'quickstart', 'index.html')));
   assert.ok(existsSync(join(dist, 'pagefind')));
 });
 
 test('the home page carries the platform headline, one-line installer, interfaces and formats', opts, () => {
   const home = html('index.html');
-  assert.match(home, /Open data tooling\./);
-  assert.match(home, /For developers, engineers, and AI agents\./);
+  assert.match(home, /One platform\./);
+  assert.match(home, /More from your data\./);
   assert.match(home, /curl -fsSL https:\/\/datatug\.io\/install\/get-cli \| sh/);
   assert.match(home, /irm https:\/\/datatug\.io\/install\/get-cli\.ps1 \| iex/);
-  assert.match(home, /Looking for the visual web workspace\?/);
+  assert.match(home, /id="interfaces"/);
+  assert.match(home, /id="ecosystem"/);
   assert.match(home, new RegExp(`href="${appHomeUrl(APP_ORIGIN)}"`));
-  for (const format of ['Git-Native Projects', 'TugQL Query Language', 'ModelSpec Data Models', 'MeaningGraph Semantics']) {
+  for (const format of ['Git-native projects', 'TugQL query language', 'ModelSpec data models', 'MeaningGraph semantics']) {
     assert.match(home, new RegExp(format));
   }
   for (const block of ['inGitDB', 'DALgo', 'SpecScore']) {
@@ -173,20 +182,25 @@ test('the home page carries the platform headline, one-line installer, interface
   }
 });
 
-test('/ai/: the three ways are built, in order, with the registry\'s status and a link to DataTug.ai\'s section; the home page is untouched by them', opts, async () => {
+test('/ai/: the same three platform paths are built, in order, with registry statuses and supporting AI capabilities retained', opts, async () => {
   const { statusOf } = await import('@datatug/site-kit/features');
-  const page = html('ai', 'index.html');
+  const page = html('en', 'ai', 'index.html');
   const ways = [...page.matchAll(/<li class="way[^"]*" data-way="(\d)"[\s\S]*?<\/ul>\s*<\/li>/g)];
   assert.deepEqual(ways.map((w) => w[1]), ['1', '2', '3']);
-  const expected = [['skills-plugin', 'mcp-server', 'uibubbles-runtime'], ['cli-chat', 'browser-chat-byok', 'session-handoff'], ['query-builder-ai', 'schema-discovery-ai']];
+  const expected = [['web-app', 'browser-chat-byok', 'web-managed-ai'], ['tui-app', 'cli-chat', 'cli-managed-ai'], ['skills-plugin', 'mcp-server', 'uibubbles-runtime']];
   ways.forEach((w, i) => {
     const chips = [...w[0].matchAll(/data-feature="([\w-]+)" data-status="([\w-]+)"/g)].map((m) => [m[1], m[2]]);
     assert.deepEqual(chips.map((c) => c[0]), expected[i]);
     for (const [f, status] of chips) assert.equal(status, statusOf(f, false), f);
   });
   assert.match(page, /href="https:\/\/datatug\.ai\/#three-ways"/);
-  // the home page's platform strip links to this section, but does not carry it
-  assert.doesNotMatch(html('index.html'), /id="three-ways"|Three ways to use DataTug/, 'the home page does not carry the three ways');
+  assert.match(page, /data-feature="query-builder-ai" data-status="planned"/);
+  assert.match(page, /data-feature="schema-discovery-ai" data-status="planned"/);
+  assert.match(page, /data-feature="session-handoff" data-status="available"/);
+  assert.match(page, /href="\/en\/docs\/integrations\/skills-claude-code\/?"/);
+  // The home page presents the same three-way structure in its own platform design.
+  assert.match(html('index.html'), /id="interfaces"[\s\S]*?In your browser[\s\S]*?In your terminal[\s\S]*?Integrated into your AI agent/);
+  assert.match(html('ru', 'index.html'), /<html lang="ru"/);
 });
 
 test('the home page serves the platform home: hero install command, interfaces, open formats, built on, built with', opts, () => {
@@ -197,9 +211,11 @@ test('the home page serves the platform home: hero install command, interfaces, 
   assert.match(home, /id="interfaces"/, 'has interfaces section');
   assert.match(home, /id="open-formats"/, 'has open formats section');
   assert.match(home, /id="built-on"/, 'has built on section');
-  assert.match(home, /id="built-with"/, 'has built with section');
-  assert.ok(existsSync(join(dist, 'apps', 'cli', 'index.html')), 'the cli guide is built');
-  assert.ok(existsSync(join(dist, 'built-with', 'index.html')), 'the built-with page is built');
+  assert.match(home, /id="ecosystem"/, 'has ecosystem section');
+  assert.ok(existsSync(join(dist, 'en', 'apps', 'cli', 'index.html')), 'the English cli guide is built');
+  assert.ok(existsSync(join(dist, 'ru', 'apps', 'cli', 'index.html')), 'the Russian cli guide is built');
+  assert.ok(existsSync(join(dist, 'en', 'built-with', 'index.html')), 'the English built-with page is built');
+  assert.ok(existsSync(join(dist, 'ru', 'built-with', 'index.html')), 'the Russian built-with page is built');
 });
 
 test('the platform home page has no link to datatug.io itself (a self-link) or bare app origin', opts, () => {
@@ -209,7 +225,7 @@ test('the platform home page has no link to datatug.io itself (a self-link) or b
 });
 
 test('the Claude Code skills docs page shows commands the plugin provides, and links the full list on DataTug.ai', opts, () => {
-  const page = html('docs', 'integrations', 'skills-claude-code', 'index.html');
+  const page = html('en', 'docs', 'integrations', 'skills-claude-code', 'index.html');
   // the plugin has no /datatug help and no /datatug query run: skills are /datatug:datatug-<skill> (datatug/ai-plugin skills/)
   assert.doesNotMatch(page, /\/datatug help/);
   assert.doesNotMatch(page, /\/datatug query/);
@@ -222,27 +238,27 @@ test('the Claude Code skills docs page shows commands the plugin provides, and l
   assert.match(page, /href="https:\/\/datatug\.ai\/skills\/"/);
 });
 
-test('/ai/skills/ still exists; structural redirects ship while its independent AI redirect stays off', opts, () => {
-  const page = html('ai', 'skills', 'index.html');
+test('localized skills pages preserve their install commands and legacy paths redirect to English', opts, () => {
+  const page = html('en', 'ai', 'skills', 'index.html');
   assert.match(page, /data-moved-notice[^>]*>This page now lives on DataTug\.ai: <a href="https:\/\/datatug\.ai\/skills\/"[^>]*>datatug\.ai\/skills<\/a>/);
   // the command that exists in the plugin (datatug/ai-plugin: skills/datatug-install), not the old /datatug:install
   assert.match(page, /\/datatug:datatug-install/);
   assert.doesNotMatch(page, /\/datatug:install/);
   const redirects = readFileSync(join(dist, '_redirects'), 'utf8');
   assert.match(redirects, /\/apps \/ 301/);
-  assert.doesNotMatch(redirects, /\/ai\/skills/);
+  assert.match(redirects, /\/ai\/skills \/en\/ai\/skills\/ 301/);
   assert.equal(SKILLS_MOVED_TO_AI, false);
-  assert.match(html('sitemap.xml'), /<loc>https:\/\/datatug\.io\/ai\/skills\/<\/loc>/, 'while the page is live it is in the sitemap');
+  assert.match(html('sitemap.xml'), /<loc>https:\/\/datatug\.io\/en\/ai\/skills\/<\/loc>/, 'the localized page is in the sitemap');
 });
 
 test('the wording matches the products: a bare `datatug` starts the TUI, the plugin command is datatug-install, Codex is not claimed as working', opts, () => {
   // datatug/datatug-cli: `--tui` is accepted but ignored; a bare `datatug` starts the terminal UI
-  assert.doesNotMatch(html('apps', 'cli', 'index.html'), /datatug --tui/);
+  assert.doesNotMatch(html('en', 'apps', 'cli', 'index.html'), /datatug --tui/);
   // datatug/ai-plugin: skills are named datatug-<skill>, invoked as /datatug:datatug-<skill>
   for (const f of pages()) assert.doesNotMatch(html(f), /\/datatug:install/, f);
-  assert.match(html('docs', 'integrations', 'skills-claude-code', 'index.html'), /\/datatug:datatug-install/);
+  assert.match(html('en', 'docs', 'integrations', 'skills-claude-code', 'index.html'), /\/datatug:datatug-install/);
   // Codex is planned, not installable from the marketplace: the "Three ways" card does not say it runs DataTug
-  const ai = html('ai', 'index.html');
+  const ai = html('en', 'ai', 'index.html');
   assert.doesNotMatch(ai, /Codex or any coding agent/);
   assert.match(ai, /MCP web apps/);
   assert.doesNotMatch(ai, /MCP apps/);
@@ -257,7 +273,7 @@ const NAMES_THE_SITE = [
 test('a link to the app\'s origin always has a path (/home, /login, /demo, /subscribe ...); only the listed links that name the site may point at the bare origin', opts, () => {
   const origins = new Set(['https://datatug.app', APP_ORIGIN]); // the checkout pages keep production under an override
   const bare = [];
-  const seen = { signIn: false, getStarted: false, card: false };
+  const seen = { signIn: false, openApp: false, card: false };
   for (const f of pages()) {
     for (const m of html(f).matchAll(/<a\b[^>]*\shref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)) {
       let url;
@@ -269,23 +285,24 @@ test('a link to the app\'s origin always has a path (/home, /login, /demo, /subs
       }
       if (f === 'index.html') {
         if (text === 'Sign in') { assert.equal(m[1], appSignInUrl(APP_ORIGIN), '"Sign in" opens the sign-in page'); seen.signIn = true; }
-        if (/^Get started$/.test(text)) { assert.equal(m[1], appHomeUrl(APP_ORIGIN)); seen.getStarted = true; }
+        if (/^Open app$/.test(text)) { assert.equal(m[1], appHomeUrl(APP_ORIGIN)); seen.openApp = true; }
         if (/DataTug\.app/.test(text)) { assert.equal(m[1], appHomeUrl(APP_ORIGIN)); seen.card = true; }
       }
     }
   }
   assert.deepEqual(bare, [], 'these links point at the bare origin, which is the landing: give each the app\'s page (appHomeUrl / appSignInUrl), or, if it names the site, list it in NAMES_THE_SITE');
-  assert.deepEqual(seen, { signIn: true, getStarted: true, card: true }, 'the header\'s two buttons and the platform strip\'s app card were found on the home page');
+  assert.deepEqual(seen, { signIn: true, openApp: true, card: true }, 'the header\'s two buttons and a product link were found on the home page');
 });
 
-test('the header\'s menu has "Sign in" and "Get started" as two links, to the sign-in page and to the start page', opts, () => {
+test('the header\'s menu has "Sign in" and "Open app" as two links, to the sign-in page and to the start page', opts, () => {
   let checked = 0;
   for (const f of pages()) {
     const page = html(f);
     if (!/<header\b[^>]*class="site-header"/.test(page)) continue; // the documentation has its own header
     const menu = page.match(/<details\b[^>]*class="[^"]*\bmobile-nav\b[^"]*"[^>]*>[\s\S]*?<\/details>/)?.[0];
     assert.ok(menu, `${f}: the site header has no menu`);
-    assert.ok(menu.includes(`<a href="${appSignInUrl(APP_ORIGIN)}">Sign in</a><a href="${appHomeUrl(APP_ORIGIN)}">Get started →</a>`), f);
+    const [signInLabel, appLabel] = f.startsWith('ru/') ? ['Войти', 'Открыть приложение'] : ['Sign in', 'Open app'];
+    assert.ok(menu.includes(`<a href="${appSignInUrl(APP_ORIGIN)}">${signInLabel}</a><a href="${appHomeUrl(APP_ORIGIN)}">${appLabel} ↗</a>`), f);
     checked++;
   }
   assert.ok(checked > 0, 'no page with the site header was found: this test checked nothing');

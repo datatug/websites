@@ -6,3 +6,15 @@
 .ways-paint{position:absolute;z-index:0;right:1%;bottom:0;width:72%;height:95%;object-fit:contain;opacity:.47;mix-blend-mode:multiply;filter:saturate(.85)}.illustration-label{position:absolute;z-index:5;left:4%;bottom:-1.8rem;top:auto;padding:.34rem .55rem;background:#fff;color:#59718f;border:1px solid #d5e3f2;border-radius:999px;font-size:.62rem;font-weight:750;letter-spacing:.05em}.ways-hero-art .browser,.ways-hero-art .terminal,.ways-hero-art .agent{z-index:2}
 
 .ways-page .ways-button:hover,.ways-page .ways-button:active{background:#084dbd;color:#fff}.ways-page .ways-button:focus-visible{outline:3px solid #f2b544;outline-offset:3px;color:#fff}
+
+/* Three platform entry points. AI chat is part of the browser and terminal cards;
+   status rows keep the supporting integrations visible without creating a fourth way in. */
+.entry-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.entry-status{list-style:none;display:grid;gap:.42rem;margin:0 0 1rem;padding:.8rem 0;border-block:1px solid #e5edf7}
+.entry-status li{min-width:0}
+.entry-status .dt-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem .55rem;width:100%;font-size:.76rem}
+.entry-status .dt-status__name{min-width:0;overflow-wrap:anywhere}
+.entry-body p{min-height:0}
+.entry-body .entry-doc-link{display:inline-block;margin-top:.55rem;font-size:.82rem}
+@media(max-width:980px){.entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.entry-grid{grid-template-columns:minmax(0,1fr)}}

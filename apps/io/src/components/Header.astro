@@ -1,21 +1,31 @@
 ---
 import { DOORS, PRICING_URL } from '@datatug/site-kit/ecosystem';
 import { APP_HOME_HREF, APP_SIGN_IN_HREF } from '../lib/demo';
+import { isLocalizedMarketingPath, localePath, localizedHome, type Locale } from '../i18n/locale';
+import { siteCopy } from '../i18n/site';
+interface Props { locale?: Locale }
+const { locale = 'en' } = Astro.props;
+const copy = siteCopy[locale];
 const nav = [
-  { href: `${DOORS.app}/en/ways-to-use/`, label: 'Ways to use' },
-  { href: `${DOORS.app}/en/knowledge-graph/`, label: 'Knowledge graph' },
-  { href: PRICING_URL, label: 'Pricing' },
-  { href: '/docs/', label: 'Docs' },
-  { href: 'https://github.com/datatug/', label: 'GitHub ↗', external: true },
+  { href: `${localizedHome(locale)}#interfaces`, label: copy.nav.interfaces },
+  { href: `${localizedHome(locale)}#open-formats`, label: copy.nav.formats },
+  { href: `${localizedHome(locale)}#built-on`, label: copy.nav.incidentius },
+  { href: `${localizedHome(locale)}#ecosystem`, label: copy.nav.ecosystem },
+  { href: `/${locale}/docs/`, label: copy.nav.docs },
+  { href: `/${locale}/install/`, label: copy.nav.install },
+  { href: 'https://github.com/datatug/', label: copy.nav.github, external: true },
 ];
 const path = Astro.url.pathname;
+const showLanguageSwitcher = isLocalizedMarketingPath(path);
+const languageHref = localePath(path, locale === 'en' ? 'ru' : 'en');
 ---
 <header class="site-header">
   <div class="container">
-    <a href="/" class="brand" aria-label="DataTug home"><img src="/datatug-logo.png" alt="" /><span><strong>DataTug</strong><small>Pull more from your data</small></span></a>
-    <nav class="nav" aria-label="Main navigation">{nav.map((item) => <a href={item.href} class={path === item.href || path.startsWith(item.href) ? 'active' : ''} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined}>{item.label}</a>)}</nav>
-    <div class="header-actions"><a class="header-signin" href={APP_SIGN_IN_HREF}>Sign in</a><a class="header-cta" href={APP_HOME_HREF}>Get started <span aria-hidden="true">→</span></a></div>
-    <details class="mobile-nav"><summary aria-label="Open menu">☰</summary><nav aria-label="Mobile navigation">{nav.map((item) => <a href={item.href}>{item.label}</a>)}<a href={APP_SIGN_IN_HREF}>Sign in</a><a href={APP_HOME_HREF}>Get started →</a></nav></details>
+    <a href={localizedHome(locale)} class="brand" aria-label={copy.brandHome}><img src="/datatug-logo.png" alt="" /><span><strong>DataTug</strong><small>{copy.tagline}</small></span></a>
+    {showLanguageSwitcher && <a class="header-language-mobile" href={languageHref} lang={locale === 'en' ? 'ru' : 'en'} aria-label={`${copy.languageLabel}: ${copy.switchLanguage}`}>{locale === 'en' ? 'RU' : 'EN'}</a>}
+    <nav class="nav" aria-label={copy.navLabel}>{nav.map((item) => <a href={item.href} class={path === item.href || path.startsWith(item.href) ? 'active' : ''} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined}>{item.label}</a>)}</nav>
+    <div class="header-actions">{showLanguageSwitcher && <a class="header-language" href={languageHref} lang={locale === 'en' ? 'ru' : 'en'} aria-label={`${copy.languageLabel}: ${copy.switchLanguage}`}>{copy.switchLanguage}</a>}<a class="header-signin" href={APP_SIGN_IN_HREF}>{copy.signIn}</a><a class="header-cta" href={APP_HOME_HREF}>{copy.openApp} <span aria-hidden="true">↗</span></a></div>
+    <details class="mobile-nav"><summary aria-label={copy.menuLabel}>☰</summary><nav aria-label={copy.mobileNavLabel}>{nav.map((item) => <a href={item.href}>{item.label}</a>)}<a href={`${DOORS.app}/en/ways-to-use/`}>{copy.footer.ways}</a><a href={`${DOORS.app}/en/knowledge-graph/`}>{copy.footer.knowledge}</a><a href={PRICING_URL}>{copy.footer.pricing}</a>{showLanguageSwitcher && <a href={languageHref} lang={locale === 'en' ? 'ru' : 'en'}>{copy.switchLanguage}</a>}<a href={APP_SIGN_IN_HREF}>{copy.signIn}</a><a href={APP_HOME_HREF}>{copy.openApp} ↗</a></nav></details>
   </div>
 </header>
 

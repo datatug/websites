@@ -4,14 +4,18 @@
  * footer (components/DocsFooter.astro). The visible text is short; the label says what DALgo is. It takes its colour
  * from where it sits (the footer's muted text, the accent blue on hover and keyboard focus).
  */
+interface Props { locale?: 'en' | 'ru' }
+const { locale = 'en' } = Astro.props;
+const label = locale === 'ru' ? 'При поддержке DALgo — слоя абстракции баз данных для Go' : 'Powered by DALgo, the database abstraction layer for Go';
+const prefix = locale === 'ru' ? 'При поддержке' : 'Powered by';
 ---
 <p class="powered-by">
   <a
     class="powered-by-dalgo"
     data-powered-by="dalgo"
     href="https://dalgo.io"
-    aria-label="Powered by DALgo, the database abstraction layer for Go"
-  >Powered by <strong>DALgo</strong><span aria-hidden="true"> ↗</span></a>
+    aria-label={label}
+  >{prefix} <strong>DALgo</strong><span aria-hidden="true"> ↗</span></a>
 </p>
 
 <style>

@@ -1,0 +1,30 @@
+---
+title: Сервер MCP
+description: Подключите DataTug к агентам с поддержкой MCP.
+---
+
+import Planned from '../../../../../components/Planned.astro';
+
+<Planned block />
+
+## Claude Desktop
+
+Добавьте этот фрагмент в `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "datatug": {
+      "command": "datatug",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+Перезапустите Claude Desktop. Инструменты DataTug появятся в списке доступных
+инструментов.
+
+## Проверка
+
+Спросите: *«Используй DataTug, чтобы изучить схему демонстрационного проекта».*

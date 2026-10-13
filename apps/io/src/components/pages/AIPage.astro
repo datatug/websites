@@ -1,0 +1,94 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import PageHeader from '../PageHeader.astro';
+import Section from '../Section.astro';
+import { statusOf, type FeatureId } from '@datatug/site-kit/features';
+import { kitStrings } from '@datatug/site-kit/strings';
+import { APP_HOME_HREF } from '../../lib/demo';
+import { aiCopy } from '../../i18n/ai';
+import { type Locale } from '../../i18n/locale';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = aiCopy[locale];
+const k = kitStrings(locale);
+const WAYS_URL = 'https://datatug.ai/#three-ways';
+const WAYS_TO_USE_URL = 'https://datatug.app/en/ways-to-use/#integrations';
+const COMPARE_URL = 'https://datatug.app/en/compare/';
+const ways: { title: string; text: string; first: string; firstLabel: string; features: FeatureId[] }[] = c.ways.map((way, i) => ({
+  ...way,
+  firstLabel: way.label,
+  features: [
+    ['web-app', 'browser-chat-byok', 'web-managed-ai'],
+    ['tui-app', 'cli-chat', 'cli-managed-ai'],
+    ['skills-plugin', 'mcp-server', 'uibubbles-runtime'],
+  ][i] as FeatureId[],
+}));
+const local = (path: string) => `/${locale}/${path.replace(/^\/+|\/+$/g, '')}/`;
+---
+
+<MarketingLayout title={c.title} description={c.description} locale={locale}>
+  <PageHeader eyebrow={c.eyebrow} title={c.headline} lede={c.lede} />
+  <Section title={c.whyTitle}>
+    <p class="lede">{c.why}</p>
+  </Section>
+  <Section title={c.waysTitle} band>
+    <ol class="ways" id="three-ways" aria-label={c.waysAria}>
+      {ways.map((w, i) => (
+        <li class="way" data-way={i + 1}>
+          <h3><span class="way-num" aria-hidden="true">{i + 1}</span>{w.title}</h3>
+          <p>{w.text}</p>
+          <p class="way-first"><span>{w.firstLabel}</span><code>{w.first}</code></p>
+          {i === 0 && <p><a href={APP_HOME_HREF}>{c.openApp}</a></p>}
+          {i === 1 && <p><a href={local('apps/cli')}>{c.terminalGuide}</a></p>}
+          {i === 2 && <p><a href={local('docs/integrations/skills-claude-code')}>{c.skillsGuide}</a> · <a href={local('docs/integrations/mcp')}>{c.mcpGuide}</a></p>}
+          <ul class="way-status" aria-label={c.statusesLabel}>
+            {w.features.map((f) => (
+              <li>
+                <span class="way-name">{k.features[f]}</span>
+                <span class={`way-chip way-chip--${statusOf(f, false)}`} data-feature={f} data-status={statusOf(f, false)}>{k.status[statusOf(f, false)]}</span>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+    <p class="ways-more"><a href={WAYS_URL}>{c.seeAi}</a> · <a href={local('ai/skills')}>{c.installSkills}</a> · <a href={WAYS_TO_USE_URL}>{c.integrations}</a></p>
+  </Section>
+  <Section title={c.featuresTitle}>
+    <p class="lede">{c.features}</p>
+    <ul class="way-status" aria-label={c.plannedLabel}>
+      {(['query-builder-ai', 'schema-discovery-ai'] as const).map((feature) => (
+        <li><span class="way-name">{k.features[feature]}</span><span class={`way-chip way-chip--${statusOf(feature, false)}`} data-feature={feature} data-status={statusOf(feature, false)}>{k.status[statusOf(feature, false)]}</span></li>
+      ))}
+      <li><span class="way-name">{c.sessionHandoff}</span><span class={`way-chip way-chip--${statusOf('session-handoff', false)}`} data-feature="session-handoff" data-status={statusOf('session-handoff', false)}>{k.status[statusOf('session-handoff', false)]}</span></li>
+    </ul>
+  </Section>
+  <Section title={c.compareTitle}>
+    <ul class="comparisons">{c.comparisons.map((item, i) => <li>{item}{i === 2 && <span class="planned-inline">{k.status.planned}</span>}</li>)}</ul>
+    <p class="compare-link"><a href={COMPARE_URL}>{c.compare}</a></p>
+  </Section>
+</MarketingLayout>
+
+<style>
+  .ways { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .ways { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .way { display: grid; gap: 0.75rem; align-content: start; min-width: 0; padding: 1.25rem 1.35rem; border: 1px solid var(--color-border); border-radius: 0.9rem; background: var(--color-bg-elev); }
+  .way h3 { margin: 0; display: flex; align-items: center; gap: 0.6rem; font-size: 1.08rem; line-height: 1.3; }
+  .way-num { flex: none; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--color-accent); color: #fff; font-size: 0.85rem; font-weight: 700; }
+  .way p { margin: 0; color: var(--color-fg-muted); font-size: 0.92rem; line-height: 1.6; }
+  .way-first { display: grid; gap: 0.3rem; }
+  .way-first span { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-fg-muted); }
+  .way-first code { display: block; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0.5rem; background: var(--color-bg); color: var(--color-fg); font-size: 0.82rem; overflow-wrap: anywhere; }
+  .way-status { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+  .way-status li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; padding-top: 0.4rem; border-top: 1px solid var(--color-border); font-size: 0.86rem; }
+  .way-name { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+  .way-chip { flex: none; padding: 0.1rem 0.6rem; border-radius: 999px; border: 1px solid var(--color-border-2); font-size: 0.72rem; font-weight: 700; white-space: nowrap; color: var(--color-fg); }
+  .way-chip--available { border-color: color-mix(in srgb, var(--color-ok) 40%, var(--color-bg-elev)); color: var(--color-ok); background: var(--color-ok-bg); }
+  .way-chip--planned { border-style: dashed; color: var(--color-fg-muted); }
+  .ways-more,.compare-link { margin: 1.25rem 0 0; font-size: 0.95rem; }
+  .ways-more a,.compare-link a { color: var(--color-accent-strong); }
+  .comparisons { color: var(--color-fg-muted); max-width: 48rem; }
+  .comparisons li { margin-block: 0.6rem; }
+  .planned-inline { display: inline-block; margin-left: 0.5rem; border: 1px solid var(--color-border-2); border-radius: 999px; padding: 0.08rem 0.55rem; color: var(--color-fg-muted); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+</style>

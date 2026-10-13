@@ -1,0 +1,34 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import PageHeader from '../PageHeader.astro';
+import Section from '../Section.astro';
+import type { Locale } from '../../i18n/locale';
+const { locale } = Astro.props as { locale: Locale };
+const c = locale === 'ru' ? {
+  title: 'На чём построен DataTug', description: 'Открытые проекты, на которых основана платформа DataTug.', eyebrow: 'На чём построен DataTug', headline: 'Открытая основа. Без чёрных ящиков.', lede: 'DataTug создаётся не в изоляции. Некоторые ключевые возможности опираются на независимо сопровождаемые проекты той же экосистемы — и эти проекты заслуживают признания.',
+  badge: 'Создано нашей командой', blocks: [
+    ['inGitDB', 'Версионируемая база данных хранит данные в текстовых файлах (JSON / YAML / колоночный формат) под Git. Она поддерживает проекты DataTug в репозитории: наборы запросов, панели и конвейеры удобно сравнивать и версионировать.'],
+    ['DALgo', 'Слой абстракции баз данных для Go. CLI DataTug читает данные разных типов через единый интерфейс, применяет политики доступа до выполнения запроса и открывает доступные только для чтения HTTP-источники через адаптер dalgo2http.'],
+    ['FileTug', 'Современный быстрый файловый браузер и выборщик для командной строки на Go. Встроен в DataTug и обеспечивает навигацию по файлам в терминале.'],
+    ['SpecScore', 'Методология спецификаций и контракт линтинга для инженерного ПО. По этому процессу спецификации DataTug создаются и проверяются.'],
+  ],
+} : {
+  title: 'Built With', description: 'The open-source building blocks DataTug stands on.', eyebrow: 'Built with', headline: 'Open-source substrate. No black boxes.', lede: 'DataTug is not built in isolation. Several of its core capabilities depend on independently maintained projects from the same ecosystem — and those projects deserve the credit.',
+  badge: 'We built this', blocks: [
+    ['inGitDB', 'Versioned database that stores data in text files (JSON / YAML / columnar) under Git. Backs DataTug projects living in a repo so query sets, dashboards, and pipelines are diff-friendly and version-controlled.'],
+    ['DALgo', 'Database Abstraction Layer for Go. DataTug’s CLI reads many kinds of data through its one interface, enforces its access policies before a query runs, and opens read-only HTTP sources through its dalgo2http adapter.'],
+    ['FileTug', 'Modern, fast CLI file browser and picker (Go). Embedded into DataTug to power file navigation and selection in the terminal.'],
+    ['SpecScore', 'Specification methodology and lint contract for engineered software — the spec workflow DataTug is authored and validated against.'],
+  ],
+};
+const links = ['https://ingitdb.com/', 'https://dalgo.io/', 'https://github.com/filetug/filetug', 'https://specscore.md/'];
+const icons = ['🗄️', '🔌', '📂', '📋'];
+---
+<MarketingLayout title={c.title} description={c.description} locale={locale}>
+  <PageHeader eyebrow={c.eyebrow} title={c.headline} lede={c.lede} />
+  <Section>
+    <div class="grid grid-2">
+      {c.blocks.map((b, i) => <a href={links[i]} class="card linked"><div class="bw-row"><div class="bw-name"><span class="bw-icon">{icons[i]}</span>{b[0]}</div><div class="bw-badge">{c.badge}</div></div><div class="card-body">{b[1]}</div></a>)}
+    </div>
+  </Section>
+</MarketingLayout>

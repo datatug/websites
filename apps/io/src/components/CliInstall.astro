@@ -1,11 +1,16 @@
 ---
 interface Props {
   compact?: boolean;
+  locale?: 'en' | 'ru';
 }
 
-const { compact = false } = Astro.props;
+import { installCopy } from '../i18n/install';
+const { compact = false, locale = 'en' } = Astro.props;
+const c = installCopy[locale];
 const suffix = compact ? 'home' : 'page';
-const aiPrompt = `Install or update the DataTug CLI on this machine.\n\nFollow the official instructions:\nhttps://datatug.io/agent-instructions/install/`;
+const aiPrompt = locale === 'ru'
+  ? `Установи или обнови CLI DataTug на этом компьютере.\n\nСледуй официальной инструкции:\nhttps://datatug.io/ru/agent-instructions/install/`
+  : `Install or update the DataTug CLI on this machine.\n\nFollow the official instructions:\nhttps://datatug.io/en/agent-instructions/install/`;
 const unixCommand = `(p=$(mktemp) && trap 'rm -f "$p"' EXIT && curl -fsSL https://datatug.io/install/get-cli -o "$p" && sh "$p")`;
 const windowsCommand = `$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try { irm https://datatug.io/install/get-cli.ps1 -OutFile $p -EA Stop; & $p } finally { Remove-Item $p -EA SilentlyContinue }`;
 ---
@@ -13,36 +18,36 @@ const windowsCommand = `$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".p
 <section class:list={['section', { 'section-band': compact }]} id={compact ? 'install-cli' : undefined}>
   <div class="container cli-container">
     <div class="install-heading">
-      <div class="eyebrow">Install DataTug</div>
-      <h2>{compact ? 'Give this prompt to your AI agent.' : 'Install without a Go toolchain.'}</h2>
-      <p class="lede">Use the official agent instructions, a checksum-verified direct installer, or Homebrew on macOS or Linux.</p>
+      <div class="eyebrow">{c.cliTitle}</div>
+      <h2>{compact ? c.promptTitle : c.pageTitle}</h2>
+      <p class="lede">{c.ledeInstall}</p>
     </div>
 
     <div class="install-grid">
       <article class="install-card install-card-agent">
         <div class="card-heading">
           <div>
-            <h3>AI agent</h3>
-            <p>The agent asks before changing your machine, then verifies the installed CLI.</p>
+            <h3>{c.agent}</h3>
+            <p>{c.agentDesc}</p>
           </div>
-          <button type="button" class="copy-button" data-copy-target={`cli-agent-${suffix}`}>Copy</button>
+          <button type="button" class="copy-button" data-copy-target={`cli-agent-${suffix}`} data-copy={c.copy} data-copied={c.copied} data-copy-failed={c.copyFailed}>{c.copy}</button>
         </div>
         <pre id={`cli-agent-${suffix}`} class="code"><code>{aiPrompt}</code></pre>
-        <a href="/agent-instructions/install/">Read the agent instructions →</a>
+        <a href={`/${locale}/agent-instructions/install/`}>{c.readInstructions}</a>
       </article>
 
       <article class="install-card">
         <div class="card-heading">
-          <h3>macOS / Linux</h3>
-          <button type="button" class="copy-button" data-copy-target={`cli-unix-${suffix}`}>Copy</button>
+          <h3>{c.mac}</h3>
+          <button type="button" class="copy-button" data-copy-target={`cli-unix-${suffix}`} data-copy={c.copy} data-copied={c.copied} data-copy-failed={c.copyFailed}>{c.copy}</button>
         </div>
         <pre id={`cli-unix-${suffix}`} class="code"><code>{unixCommand}</code></pre>
       </article>
 
       <article class="install-card">
         <div class="card-heading">
-          <h3>Windows PowerShell (amd64)</h3>
-          <button type="button" class="copy-button" data-copy-target={`cli-windows-${suffix}`}>Copy</button>
+          <h3>{c.win}</h3>
+          <button type="button" class="copy-button" data-copy-target={`cli-windows-${suffix}`} data-copy={c.copy} data-copied={c.copied} data-copy-failed={c.copyFailed}>{c.copy}</button>
         </div>
         <pre id={`cli-windows-${suffix}`} class="code"><code>{windowsCommand}</code></pre>
       </article>
@@ -51,10 +56,10 @@ const windowsCommand = `$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".p
         <article class="install-card">
           <div class="card-heading">
             <div>
-              <h3>Homebrew (macOS / Linux)</h3>
-              <p>Installs the official cask from the DataTug tap.</p>
+              <h3>{c.brew}</h3>
+              <p>{c.brewDesc}</p>
             </div>
-            <button type="button" class="copy-button" data-copy-target="cli-homebrew-page">Copy</button>
+            <button type="button" class="copy-button" data-copy-target="cli-homebrew-page" data-copy={c.copy} data-copied={c.copied} data-copy-failed={c.copyFailed}>{c.copy}</button>
           </div>
           <pre id="cli-homebrew-page" class="code"><code>brew install --cask datatug/tap/datatug</code></pre>
         </article>
@@ -62,10 +67,10 @@ const windowsCommand = `$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".p
     </div>
 
     <p class="trust-note">
-      The bootstrap scripts are trusted from <code>datatug.io</code>. They download an official
-      <a href="https://github.com/datatug/datatug-cli/releases">GitHub release</a> and require its SHA-256 checksum to match before replacing the executable.
+      {c.trust} <code>datatug.io</code>. {locale === 'ru' ? 'Они загружают официальный' : 'They download an official'}
+      <a href="https://github.com/datatug/datatug-cli/releases">{c.release}</a> {c.trustEnd}
     </p>
-    {compact && <p class="details-link"><a class="btn" href="/install/">All installation options →</a></p>}
+    {compact && <p class="details-link"><a class="btn" href={`/${locale}/install/`}>{c.allOptions}</a></p>}
   </div>
 </section>
 
@@ -75,9 +80,13 @@ const windowsCommand = `$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".p
       const target = document.getElementById(button.dataset.copyTarget ?? '');
       const value = target?.textContent ?? '';
       if (!value) return;
-      await navigator.clipboard.writeText(value);
-      button.textContent = 'Copied';
-      window.setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+      try {
+        await navigator.clipboard.writeText(value);
+        button.textContent = button.dataset.copied ?? 'Copied';
+      } catch {
+        button.textContent = button.dataset.copyFailed ?? 'Copy failed';
+      }
+      window.setTimeout(() => { button.textContent = button.dataset.copy ?? 'Copy'; }, 1600);
     });
   });
 </script>

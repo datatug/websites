@@ -1,0 +1,33 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import PageHeader from '../PageHeader.astro';
+import Section from '../Section.astro';
+import Card from '../Card.astro';
+import Code from '../Code.astro';
+import Planned from '../Planned.astro';
+import CliInstall from '../CliInstall.astro';
+import { cliPageCopy } from '../../i18n/cli-page';
+import type { Locale } from '../../i18n/locale';
+const { locale } = Astro.props as { locale: Locale };
+const c = cliPageCopy[locale];
+---
+<MarketingLayout title={c.title} description={c.description} locale={locale}>
+  <PageHeader eyebrow={c.eyebrow} title={c.headline} lede={c.lede} />
+  <CliInstall locale={locale} />
+  <Section title={c.tuiTitle}>
+    <p class="lede">{c.tui}</p>
+    <Code>datatug</Code>
+    <p style="font-size:0.875rem; color:var(--color-fg-muted); margin-top:0.75rem">{c.tty}</p>
+  </Section>
+  <Section title={c.cliTitle}>
+    <p class="lede">{c.cli}<Planned /></p>
+    <Code>datatug query --project demo --sql "SELECT 1"</Code>
+    <div class="grid grid-2" style="margin-top:1.5rem">
+      <Card title="datatug query">{c.query}</Card>
+      <Card title="datatug snapshot" planned>{c.snapshot}</Card>
+      <Card title="datatug diff" planned>{c.diff}</Card>
+      <Card title="datatug schema" planned>{c.schema}</Card>
+    </div>
+    <p style="font-size:0.875rem; color:var(--color-fg-muted); margin-top:0.75rem">{c.reference}</p>
+  </Section>
+</MarketingLayout>

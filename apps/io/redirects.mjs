@@ -2,14 +2,27 @@ import { DOORS, PRICING_URL } from '@datatug/site-kit/ecosystem';
 
 const APP = DOORS.app;
 
-/** Permanent route migrations for legacy marketing pages. Static sources are removed so Workers Assets can apply these first. */
+/** The skills information remains on DataTug.io; visitors also find its complete directory on DataTug.ai. */
 export const SKILLS_MOVED_TO_AI = false;
 export const SKILLS_NEW_URL = 'https://datatug.ai/skills/';
+/** Permanent route migrations for legacy marketing pages. Static sources are removed so Workers Assets can apply these first. */
 export const STRUCTURAL_REDIRECTS = [
   ['/apps', '/'], ['/apps/', '/'],
   ['/integrations', '/'], ['/integrations/', '/'],
   ['/knowledge-base', `${APP}/en/knowledge-graph/`], ['/knowledge-base/', `${APP}/en/knowledge-graph/`],
   ['/platform', '/'], ['/platform/', '/'],
+];
+/** Preserve addresses that became locale-prefixed when marketing pages moved to the bilingual route tree. */
+export const LOCALE_REDIRECTS = [
+  ['/ai', '/en/ai/'], ['/ai/', '/en/ai/'],
+  ['/ai/skills', '/en/ai/skills/'], ['/ai/skills/', '/en/ai/skills/'],
+  ['/apps/cli', '/en/apps/cli/'], ['/apps/cli/', '/en/apps/cli/'],
+  ['/blog', '/en/blog/'], ['/blog/', '/en/blog/'],
+  ['/built-with', '/en/built-with/'], ['/built-with/', '/en/built-with/'],
+  ['/install', '/en/install/'], ['/install/', '/en/install/'],
+  ['/agent-instructions/install', '/en/agent-instructions/install/'], ['/agent-instructions/install/', '/en/agent-instructions/install/'],
+  ['/docs', '/en/docs/'], ['/docs/', '/en/docs/'], ['/docs/:splat', '/en/docs/:splat'],
+  ['/en', '/'], ['/en/', '/'],
 ];
 /**
  * Permanent (301) moves to datatug.app: the pricing page lives at datatug.app/en/pricing/ (the kit's PRICING_URL),
@@ -33,12 +46,12 @@ export const MOVED_REDIRECTS = [
 /** Kept for backwards compatibility with tests / callers. Empty now that all moved redirects are permanent. */
 export const TEMPORARY_REDIRECTS = [];
 
-export function redirectRules(skillsMoved = SKILLS_MOVED_TO_AI) {
+export function redirectRules() {
   const rules = [
     ...STRUCTURAL_REDIRECTS.map(([from, to]) => `${from} ${to} 301`),
+    ...LOCALE_REDIRECTS.map(([from, to]) => `${from} ${to} 301`),
     ...MOVED_REDIRECTS.map(([from, to]) => `${from} ${to} 301`),
     ...TEMPORARY_REDIRECTS.map(([from, to]) => `${from} ${to} 302`),
   ];
-  if (skillsMoved) rules.push(`/ai/skills ${SKILLS_NEW_URL} 301`, `/ai/skills/ ${SKILLS_NEW_URL} 301`);
   return rules.length ? rules.join('\n') + '\n' : null;
 }

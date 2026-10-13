@@ -1,0 +1,12 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import PageHeader from '../PageHeader.astro';
+import Section from '../Section.astro';
+import type { Locale } from '../../i18n/locale';
+const { locale } = Astro.props as { locale: Locale };
+const c = locale === 'ru' ? { title: 'Блог', description: 'Блог DataTug.', eyebrow: 'Блог', headline: 'Заметки о разработке.', lede: 'Публикуем материалы о том, что мы создаём и почему.', empty: 'Публикаций пока нет. Загляните сюда позже.' } : { title: 'Blog', description: 'DataTug blog.', eyebrow: 'Blog', headline: 'Notes from the build.', lede: 'Occasional posts on what we’re building and why.', empty: 'No posts yet. Check back after launch.' };
+---
+<MarketingLayout title={c.title} description={c.description} locale={locale}>
+  <PageHeader eyebrow={c.eyebrow} title={c.headline} lede={c.lede} />
+  <Section><p style="font-size:0.875rem; color:var(--color-fg-muted)">{c.empty}</p></Section>
+</MarketingLayout>

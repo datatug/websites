@@ -1,9 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://datatug.io/</loc></url>
-  <url><loc>https://datatug.io/install/</loc></url>
-  <url><loc>https://datatug.io/agent-instructions/install/</loc></url>
-  <url><loc>https://datatug.io/apps/cli/</loc></url>
-  <url><loc>https://datatug.io/docs/install/</loc></url>
-  <url><loc>https://datatug.io/ai/skills/</loc></url>
+  <url><loc>https://datatug.io/ru/</loc></url>
+  <url><loc>https://datatug.io/en/ai/</loc></url><url><loc>https://datatug.io/ru/ai/</loc></url>
+  <url><loc>https://datatug.io/en/ai/skills/</loc></url><url><loc>https://datatug.io/ru/ai/skills/</loc></url>
+  <url><loc>https://datatug.io/en/apps/cli/</loc></url><url><loc>https://datatug.io/ru/apps/cli/</loc></url>
+  <url><loc>https://datatug.io/en/blog/</loc></url><url><loc>https://datatug.io/ru/blog/</loc></url>
+  <url><loc>https://datatug.io/en/built-with/</loc></url><url><loc>https://datatug.io/ru/built-with/</loc></url>
+  <url><loc>https://datatug.io/en/install/</loc></url><url><loc>https://datatug.io/ru/install/</loc></url>
+  <url><loc>https://datatug.io/en/agent-instructions/install/</loc></url><url><loc>https://datatug.io/ru/agent-instructions/install/</loc></url>
+  <url><loc>https://datatug.io/en/docs/</loc></url><url><loc>https://datatug.io/ru/docs/</loc></url>
+  <url><loc>https://datatug.io/en/docs/install/</loc></url><url><loc>https://datatug.io/ru/docs/install/</loc></url>
+  <url><loc>https://datatug.io/en/docs/quickstart/</loc></url><url><loc>https://datatug.io/ru/docs/quickstart/</loc></url>
+  <url><loc>https://datatug.io/en/docs/concepts/access-policies/</loc></url><url><loc>https://datatug.io/ru/docs/concepts/access-policies/</loc></url>
+  <url><loc>https://datatug.io/en/docs/concepts/http-sources/</loc></url><url><loc>https://datatug.io/ru/docs/concepts/http-sources/</loc></url>
+  <url><loc>https://datatug.io/en/docs/concepts/investigation-context/</loc></url><url><loc>https://datatug.io/ru/docs/concepts/investigation-context/</loc></url>
+  <url><loc>https://datatug.io/en/docs/concepts/knowledge-library/</loc></url><url><loc>https://datatug.io/ru/docs/concepts/knowledge-library/</loc></url>
+  <url><loc>https://datatug.io/en/docs/concepts/related-data/</loc></url><url><loc>https://datatug.io/ru/docs/concepts/related-data/</loc></url>
+  <url><loc>https://datatug.io/en/docs/concepts/semantic-layer/</loc></url><url><loc>https://datatug.io/ru/docs/concepts/semantic-layer/</loc></url>
+  <url><loc>https://datatug.io/en/docs/integrations/mcp/</loc></url><url><loc>https://datatug.io/ru/docs/integrations/mcp/</loc></url>
+  <url><loc>https://datatug.io/en/docs/integrations/skills-claude-code/</loc></url><url><loc>https://datatug.io/ru/docs/integrations/skills-claude-code/</loc></url>
+  <url><loc>https://datatug.io/en/docs/reference/agent-api/</loc></url><url><loc>https://datatug.io/ru/docs/reference/agent-api/</loc></url>
+  <url><loc>https://datatug.io/en/docs/reference/cli/</loc></url><url><loc>https://datatug.io/ru/docs/reference/cli/</loc></url>
 </urlset>

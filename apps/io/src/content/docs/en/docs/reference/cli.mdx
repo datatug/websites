@@ -1,0 +1,384 @@
+---
+title: CLI Reference
+description: Every datatug command, matched against `datatug --help` on datatug-cli main.
+---
+
+import Planned from '../../../../../components/Planned.astro';
+
+This reference is checked by hand against `datatug --help` (and each subcommand's
+`--help`) on [`datatug-cli`](https://github.com/datatug/datatug-cli) `main`. The
+runnable examples below use
+[`datatug-demo-project/demo-project-1`](https://github.com/datatug/datatug-demo-project).
+Commands that don't exist yet in the command tree keep a <Planned /> badge instead of
+being removed — see [Quickstart](/en/docs/quickstart) for a path that works today.
+
+## Global usage
+
+```
+datatug [command] [--flags]
+```
+
+| Flag | Description |
+|---|---|
+| `-h, --help` | Help for `datatug` |
+| `-t, --tui` | Accepted and ignored; a bare `datatug` starts the terminal UI |
+| `-v, --version` | Print the version |
+
+## `datatug serve`
+
+Serves an HTTP API for the web UI. Default port is `8989`. Starts **without** a config
+file or a registered project — point it at a project directory directly. If that
+project ships a `policies/` directory (or `$DATATUG_POLICIES_DIR`/`~/.datatug/policies`
+resolves to one), `serve` now refuses to start until you name a principal.
+
+```
+datatug serve [--flags]
+```
+
+| Flag | Description |
+|---|---|
+| `--as` | Principal user ID to serve as; required when the project has a `policies/` set (or `~/.datatug/policies`) |
+| `--group` | Principal group, repeatable |
+| `--host` | Host to bind to (default: `localhost`, or the `server.host` setting) |
+| `--open-browser` | Open the web UI in a browser (off by default; the URL is always printed) |
+| `--port` | Port to bind to (default: `8989`, or the `server.port` setting) |
+| `--project` | Path to a single DataTug project directory to serve |
+| `--role` | Principal role, repeatable |
+
+`demo-project-1` ships `policies/customers.yaml` (see [Access
+policies](/en/docs/concepts/access-policies)), so serving it needs a principal:
+
+```bash
+datatug serve --project ./datatug-demo-project/demo-project-1 --port 8989
+# ERROR
+# Serve: a policy set was found but no principal was named; pass --as, --role or
+# --group (or remove the policies to run unrestricted).
+
+datatug serve --project ./datatug-demo-project/demo-project-1 --port 8989 \
+  --as boss --role admin
+```
+
+On success it prints, then keeps running:
+
+```
+serve: 1 access policy document(s) loaded; serving as principal &{ID:boss Roles:[admin] Groups:[]}
+DataTug agent API: http://localhost:8989/datatug
+DataTug web UI for this agent: https://datatug.app/store/http-localhost:8989
+```
+
+(A project directory with no `policies/` at all still starts unrestricted with no
+`--as`, logging `serve: running without access policy enforcement` and defaulting the
+reported principal to `admin`.) `--open-browser` opens that web UI link in a browser;
+by founder ruling `serve` never opens one on its own.
+
+```bash
+curl http://localhost:8989/datatug/ping           # -> pong
+curl http://localhost:8989/datatug/agent-info      # -> {"version":"0.0.1","uptimeMinutes":...,"principal":"boss"}
+```
+
+`serve` now registers roughly 30 routes under `/datatug` — `ping`/`agent-info` plus the
+CRUD API the web UI drives (`projects`, `queries`, `boards`, `entities`, `recordsets`)
+and, new in this build, `POST /datatug/exec/run_query`: run a saved query (`queryId`) or
+an ad-hoc TugQL document (`dtql`) through the same policy-enforced path as `datatug query
+run`, given `project`, `environment`, `database` and optional `parameters` in the JSON
+body. Tried against the served demo project it currently fails regardless of query or
+environment — `resolveSourceURL` loads the environment via a hard-coded
+`environment-summary.json` filename, but the demo's environments carry
+`<env>.env.json` (e.g. `environments/local/local.env.json`):
+
+```bash
+curl -X POST http://localhost:8989/datatug/exec/run_query -H 'Content-Type: application/json' \
+  -d '{"project":"datatug-demo-project","environment":"local","database":"chinook-local","dtql":"from:\n  name: Customer\ncolumns:\n  - field: CustomerId\n"}'
+# {"error":"load environment \"local\": failed to load *datatug.Environment[local] from
+#  project: open …/environments/local/environment-summary.json: no such file or directory"}
+```
+
+Use `datatug query run` (below) for policy-enforced reads today; `run_query` needs its
+environment-file mismatch fixed first.
+
+## `datatug query run`
+
+Runs a query — either ad hoc against a database URL (`--db` + `-f`/`--from`), or a
+project's saved library query by ID (`--project` + `--query`) — through the same DALgo
+access-policy path a secured application would use. See
+[Access policies](/en/docs/concepts/access-policies) for the policy file format, including
+the separate `opaqueQuery` resource kind a saved `SQL`-type query needs a grant for.
+
+```
+datatug query run [--flags]
+```
+
+| Flag | Description |
+|---|---|
+| `--as` | Principal user ID; also sets `$currentUser` |
+| `--db` | Database URL (`sqlite://`, `ingitdb://`, `postgres://`, `http://`, `https://`) — alternative to `--project` |
+| `--env` | Environment ID the saved query runs against (default: the project's only environment); `--project`/`--query` only |
+| `-f, --file` | TugQL query document (YAML or JSON); `-` reads stdin |
+| `--format` | Output format: `grid`, `json`, `jsonl`, `yaml`, `csv` (default `grid`) |
+| `--from` | Select every row and field of this root collection (alternative to `-f`) |
+| `--group` | Principal group (repeatable) |
+| `--no-policies` | Run without any access policy |
+| `--policies-dir` | Policies directory (default `$DATATUG_POLICIES_DIR` or `~/.datatug/policies`) |
+| `--policy` | Additional policy document, applied after the directory (repeatable) |
+| `--project` | Project directory or registered project ID — alternative to `--db`; runs a saved `--query` by ID |
+| `--query` | Saved query ID to run, e.g. `customers/customer-invoices` (requires `--project`) |
+| `-q, --quiet` | Do not report applied policy limitations on stderr |
+| `--role` | Principal role (repeatable) |
+| `--var` | Policy or query variable `name=value` (repeatable); values are YAML scalars or `[lists]` |
+
+`-f`/`--file` takes a **TugQL query document** (the same shape as a project's
+`<id>.query.tugql` or `<id>.query.dtql` file) — not a project's `<id>.query.json`/`<id>.query.sql` sidecar
+pair, and not raw SQL text; passing either of those fails with `invalid DTQL-YAML`.
+
+An HTTP/HTTPS `--db` URL points at a local project directory whose `.query.http` files
+carry the real remote endpoints — not a literal remote endpoint itself, the same
+convention `ingitdb://` uses. After an HTTP-source query, `query run` also prints a
+`source: live|snapshot ...` line to stderr and adds a `$provenance` field to
+`--format json`/`jsonl` output, saying whether the result came from the live endpoint
+or a recorded fixture. See [HTTP Reference Sources](/en/docs/concepts/http-sources) for
+the descriptor shape, live-vs-snapshot fallback and fail-closed pushdown, with the
+demo's two sources (CountriesNow, Frankfurter) as runnable examples.
+
+### Whole-collection read (`--from`)
+
+```bash
+# admin: every Customer row, including Email
+datatug query run --db sqlite://chinook.sqlite --from Customer \
+  --policies-dir demo-project-1/policies --as boss --role admin
+
+# support: Canada-only rows, Email column absent
+datatug query run --db sqlite://chinook.sqlite --from Customer \
+  --policies-dir demo-project-1/policies --as agent --role support
+```
+
+The `support` run above prints, on stderr (omit `-q` to see it):
+
+```
+access: policy "demo-project-1" (…/policies/customers.yaml) rule "support/customers-support" allows query on /Customer: where Country = 'Canada'; fields [CustomerId, FirstName, LastName, Company, Address, City, State, Country, PostalCode, Phone, Fax, SupportRepId] via role:support
+```
+
+...and the `Email` column is missing from every row, not merely blanked.
+
+### A TugQL query file
+
+```bash
+datatug query run --db sqlite://chinook.sqlite \
+  -f demo-project-1/queries/customers/customer-invoices.query.dtql \
+  --var CustomerId=5 --no-policies
+```
+
+### inGitDB
+
+```bash
+datatug query run --db ingitdb://demo-project-1/data/ingitdb \
+  --from support-notes --no-policies
+```
+
+(`--no-policies` here because the demo's policy set only declares a rule for
+`/Customer` — an unmatched path is `default: deny`, so a restricted principal would get
+zero rows rather than an error.)
+
+### Running a saved query by ID
+
+`--project <dir-or-registered-id> --query <id>` runs one of a project's saved library
+queries (`SQL`, `TugQL` / `DTQL`, or `HTTP` — whatever `<id>.query.json`'s `type` says) by ID,
+instead of a `--db` URL and `-f`/`--from`. A `SQL`-type query is opaque text DALgo
+cannot rewrite, so it needs its own `opaqueQuery: true` policy grant, separate from any
+`path` scope — see [Access policies: Native SQL](/en/docs/concepts/access-policies#native-sql-the-opaquequery-resource)
+for why, and a verified admin-vs-support run of the demo's
+`customers/customer-purchases-by-genre` query.
+
+```bash
+datatug query run --project demo-project-1 --query customers/customer-invoices \
+  --env local --as boss --role admin --var CustomerId=5
+```
+
+## `datatug validate`
+
+Runs the project's validation scripts (loads the project and calls `Project.Validate()`).
+
+```
+datatug validate [--flags]
+```
+
+| Flag | Description |
+|---|---|
+| `-d, --dir` | Directory to validate |
+
+`--dir` must point at a directory containing the DataTug **repo root file**
+(`.datatug.yaml`, listing one or more `projects:`) — pointing it directly at a project
+directory that has no `.datatug.yaml` of its own currently fails with
+`failed to load root repo file: … no such file or directory` instead of falling back to
+treating the directory as a single project (the fallback branch exists in the source but
+its `os.IsNotExist` check does not match the wrapped error it receives).
+
+```bash
+datatug validate --dir ./datatug-demo-project   # repo root, lists demo-project-1
+```
+
+`Project.Validate()` checks `access`, `title`, `environments`, `entities`, `dbModels`,
+`boards`, `dbDrivers` and `actions`. As of this release it still does **not** validate
+`queries` in practice, so a query file with a plaintext password in its `targets` is not
+rejected by this command — but the reason has changed since this page was first written.
+`datatug-core` v0.21.0 (the version the CLI now depends on) already carries the
+query-target credential check (`QueryDefTarget.Validate()`, `datatug-core` PR #302) *and*
+wires it into `Project.Validate()` whenever `p.Queries != nil`. The gap is one layer
+down: the CLI's filestore loader (`fsProjectStore.LoadProject`, `datatug-core`
+`pkg/storage/filestore/store_loader.go`) never populates `Project.Queries` — it loads
+environments, entities, boards, dbModels and dbDrivers in parallel but queries aren't in
+that list — so the field stays `nil` and `Project.Validate()`'s query branch never runs.
+Confirmed by adding a `targets: [{driver: sqlite3, username: boss, password: hunter2}]`
+block to a copy of `demo-project-1`'s `customer-invoices.query.json` and re-running
+`datatug validate --dir`: it still reports `DataTug project is valid`.
+
+## `datatug entity`
+
+Author and read DataTug entities. Every subcommand takes `-d/--directory` (a project
+directory) or `-p/--project` (a registered project id/name).
+
+```
+datatug entity [command] [--flags]
+```
+
+| Command | Description |
+|---|---|
+| `list [--flags]` | List the entities in a project. Read-only. |
+| `show <Entity> [--flags]` | Show an entity's fields and read-only generated mapping copy. Read-only. |
+| `add [--flags]` | Create a new entity from a YAML/JSON definition file. Create-only: fails if the entity already exists. |
+| `field [command]` | Author entity fields: `add <Entity>`, `rm <Entity> <field>`, `set <Entity> <field>` |
+
+```bash
+datatug entity list -d ./datatug-demo-project/demo-project-1
+# Album
+# Artist
+# Country
+# Customer
+# Invoice
+# InvoiceLine
+# Person
+# Track
+
+datatug entity show Customer -d ./datatug-demo-project/demo-project-1
+# fields:
+#   - id: ID
+#     isKeyField: true
+#     namePatterns: [...]
+#     type: integer
+#   - id: Email
+#     ...
+```
+
+## `datatug scan`
+
+Adds or updates DB metadata (`dbmodels/`) for a specific server/environment by
+introspecting a live database or SQLite file. Writes into the target project directory,
+so it is not run against the read-only demo project in this reference — flags below are
+copied verbatim from `--help`.
+
+```
+datatug scan [--flags]
+```
+
+| Flag | Description |
+|---|---|
+| `--db` | Id of database to scan |
+| `--dbmodel` | Id of DB model (required for newly scanned databases) |
+| `-d, --directory` | Path to the project directory (alternative to `--project`) |
+| `-D, --driver` | Db driver, e.g. `sqlserver` |
+| `--env` | Environment the DB belongs to, e.g. `LOCAL`, `DEV`, `SIT`, `UAT`, `PERF`, `PROD` |
+| `-P, --password` | Db login password |
+| `--path` | Path to the SQLite database file (required for `-D sqlite3`) |
+| `--port` | Server network port (default if omitted) |
+| `-p, --project` | Registered project id/name to scan into |
+| `-s, --server` | Network server / host name |
+| `-U, --user` | Db login user |
+
+```bash
+datatug scan -D sqlite3 --path ./chinook.sqlite --db chinook --dbmodel chinook \
+  --env local -p demo-project-1
+```
+
+## `datatug demo`
+
+Clones/refreshes [`datatug-demo-project`](https://github.com/datatug/datatug-demo-project)
+into `~/datatug/github.com/datatug/datatug-demo-project/`, downloads and verifies the
+Chinook SQLite fixture(s) `demo-project-1` needs into `~/datatug/dbs/`, registers the
+project in `~/.datatug.yaml`, then serves it — equivalent to `datatug serve --project
+<dir> --as admin --role admin`. Verification uses `modernc.org/sqlite`, a pure-Go
+driver, so this works under `CGO_ENABLED=0` (what `.goreleaser.yaml` actually ships —
+Homebrew and the GitHub Release binaries) exactly as it does under a plain local `go
+build .`.
+
+```
+datatug demo [--flags]
+```
+
+| Flag | Description |
+|---|---|
+| `--reset-db` | Re-downloads the demo SQLite fixture file(s) from the internet |
+| `--reset-project` | Re-clones the demo project from scratch |
+
+Run for real (`CGO_ENABLED=0 go build .`, matching the shipped binaries), it prints,
+then keeps running exactly like `serve` does:
+
+```
+Cloning/updating demo project repo from https://github.com/datatug/datatug-demo-project.git ...
+Downloading SQLite version of Chinook database...
+DataTug demo project is ready at ~/datatug/github.com/datatug/datatug-demo-project/demo-project-1
+serve: 1 access policy document(s) loaded; serving as principal &{ID:admin Roles:[admin] Groups:[]}
+DataTug agent API: http://localhost:8989/datatug
+DataTug web UI for this agent: https://datatug.app/store/http-localhost:8989
+...
+Serving on: http://localhost:8989
+```
+
+```bash
+curl http://localhost:8989/datatug/ping   # -> pong
+```
+
+Re-running `datatug demo` without either flag is idempotent: it fast-forwards the git
+clone and only re-downloads/re-verifies SQLite files that are already present and
+already valid, skipping the rest. See [Quickstart](/en/docs/quickstart#1-datatug-demo--the-fastest-path)
+for the full walkthrough, including the manual `datatug serve --project` alternative.
+
+## Other commands
+
+The rest of the command tree, one line each from `datatug --help` — not covered in
+detail on this page yet:
+
+| Command | Description |
+|---|---|
+| `auth [command]` | — |
+| `completion [command]` | Generate the autocompletion script for the specified shell |
+| `config` | Prints config |
+| `console` | Starts interactive console |
+| `dataset [command]` | Recordset commands: def, data |
+| `dataset-data` | Outputs dataset data in YAML/JSON or GRID |
+| `dataset-def` | Outputs dataset definition in YAML |
+| `datasets` | List and manage datasets for the current DataTug project |
+| `db [command]` | Opens database viewer |
+| `gcloud [command]` | — |
+| `init [project] [projectPath]` | Creates a new datatug project — known to panic unconditionally as of this build (`panic: var 'NewDatatugStore' is not initialized`, `datatug-core`'s `pkg/storage/vars.go`); see the current-state audit in the `datatug/datatug` hub repo |
+| `projects [command] [--flags]` | List & manage DataTug projects |
+| `queries` | Lists queries if no sub-command provided |
+| `render` | Renders readme.md files |
+| `show` | Displays project data |
+| `ui [--flags]` | Starts Command Line UI |
+| `updateUrlConfig [--flags]` | Legacy command; `--help` currently **panics** (`-h` shorthand collision between its own flag and cobra's help flag) — avoid until fixed |
+| `version` | Print version, commit and build date |
+
+## Planned — not in the current release
+
+<Planned block>
+These commands don't exist in the `datatug-cli` command tree today. They stay
+documented, tagged, rather than silently dropped.
+</Planned>
+
+- `datatug snapshot` — create / list / restore snapshots.<Planned />
+- `datatug diff` — compare two databases or snapshots.<Planned />
+- `datatug schema` — introspect schemas, tables, columns.<Planned />
+- `datatug transform` — apply a named, deterministic transformation.<Planned />
+- `datatug mcp` — run as an MCP server.<Planned />
+
+See [github.com/datatug/datatug-cli](https://github.com/datatug/datatug-cli) for the
+current, authoritative command tree (`datatug --help`).

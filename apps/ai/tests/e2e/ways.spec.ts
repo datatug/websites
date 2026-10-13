@@ -4,11 +4,11 @@ import { FEATURES, statusOf } from '@datatug/site-kit/features';
 import { kitStrings } from '@datatug/site-kit/strings';
 import { LIVE, failOnConsoleErrors, overflowX } from './helpers';
 
-/** "Three ways to use DataTug with AI": the registry features each card shows, in the order the founder gave (2026-10-02). */
+/** The shared three platform paths: browser, terminal, and AI agent. */
 const WAYS = [
-  { id: 'agent', features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'], first: '/plugin marketplace add sneat-co/ai-marketplace', label: { en: 'Start with', ru: 'Начните с' } },
-  { id: 'chat', features: ['cli-chat', 'browser-chat-byok', 'session-handoff'], first: 'datatug chat', label: { en: 'Start with', ru: 'Начните с' } },
-  { id: 'build', features: ['query-builder-ai', 'schema-discovery-ai'], first: 'datatug chat', label: { en: 'Until then', ru: 'А пока' } },
+  { id: 'browser', features: ['web-app', 'browser-chat-byok', 'web-managed-ai', 'session-handoff'], first: 'DataTug.app', label: { en: 'Start with', ru: 'Начните с' } },
+  { id: 'terminal', features: ['tui-app', 'cli-chat', 'cli-managed-ai'], first: 'datatug chat', label: { en: 'Start with', ru: 'Начните с' } },
+  { id: 'agent', features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'], first: '/plugin install datatug@sneat-co', label: { en: 'Start with', ru: 'Начните с' } },
 ] as const;
 const LOCALES = [{ locale: 'en', path: '/' }, { locale: 'ru', path: '/ru/' }] as const;
 
@@ -46,10 +46,10 @@ for (const { locale, path } of LOCALES) {
       await expect(section.locator(`[data-feature="${f}"]`)).toHaveAttribute('data-status', 'planned');
       expect(FEATURES[f as keyof typeof FEATURES].status).toBe('planned');
     }
-    // "MCP web apps" is findable once; nobody else's product is named
+    // The MCP web views remain supporting agent capabilities; nobody else's product is named.
     const text = await section.innerText();
-    if (locale === 'en') expect(text.match(/MCP web apps/g)).toHaveLength(1);
-    else expect(text.match(/веб-приложения MCP/g)).toHaveLength(1);
+    if (locale === 'en') expect(text.match(/interactive MCP views/g)).toHaveLength(1);
+    else expect(text.match(/интерактивных видов MCP/g)).toHaveLength(1);
     expect(text).not.toMatch(/\bJev\b/);
     // the ledger files each feature where its pill says
     const ledger = await page.locator('#status [data-status-group]').evaluateAll((groups) =>
@@ -61,7 +61,7 @@ for (const { locale, path } of LOCALES) {
 
   test(`three ways (${locale}): the surfaces are visible, the paintings load, the section is reachable by its anchor`, async ({ page }) => {
     await page.goto(`${path}#three-ways`);
-    for (const sel of ['.wterm', '.wchat', '.wbuild']) await expect(page.locator(`#three-ways ${sel}`)).toBeVisible();
+    for (const sel of ['.way--browser .wchat', '.way--terminal .wterm', '.way--agent .wterm', '.tw__support .wbuild']) await expect(page.locator(`#three-ways ${sel}`)).toBeVisible();
     await page.evaluate(async () => { const imgs = [...document.querySelectorAll<HTMLImageElement>('#three-ways img')]; imgs.forEach((i) => (i.loading = 'eager')); await Promise.all(imgs.map((i) => i.decode().catch(() => {}))); });
     const art = page.locator('#three-ways .way__art img');
     await expect(art).toHaveCount(3);
@@ -111,13 +111,14 @@ for (const theme of ['light', 'dark'] as const) {
   }
 }
 
-test('the slimmed interfaces section keeps its point (the session follows you) and repeats nothing from the three ways', async ({ page }) => {
+test('the supporting interfaces section keeps embedded views and session handoff discoverable', async ({ page }) => {
   await page.goto('/');
   const ifc = page.locator('#interfaces');
   await expect(ifc.locator('[data-feature="session-handoff"]')).toHaveCount(1);
   await expect(ifc).toContainText('Continued from your terminal');
-  // the agent, MCP and chat doors moved to the three ways; the doors left are the CLI and embeds
-  for (const f of ['skills-plugin', 'mcp-server', 'cli-chat']) await expect(ifc.locator(`[data-feature="${f}"]`)).toHaveCount(0);
+  // The three main paths remain in the previous section; embeds and handoff details remain here as supporting capabilities.
+  for (const f of ['skills-plugin', 'mcp-server']) await expect(ifc.locator(`[data-feature="${f}"]`)).toHaveCount(0);
+  await expect(ifc.locator('[data-feature="browser-chat-byok"]')).toHaveCount(1);
   await expect(ifc.locator('.chan li')).toHaveCount(2);
   await expect(ifc.locator('[data-feature="web-managed-ai"]')).toHaveAttribute('data-status', 'in-development');
 });

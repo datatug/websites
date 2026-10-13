@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { overflowX } from './helpers';
 
 /** The "Powered by DALgo" credit: in the footer of every page (marketing pages and docs), pointing at dalgo.io. */
-const PAGES = ['/', '/ways-to-use/', '/built-with/', '/docs/'];
+const PAGES = ['/', '/en/ai/', '/en/built-with/', '/en/docs/'];
 
 for (const path of PAGES) {
   test(`${path}: the footer credits DALgo and links to https://dalgo.io`, async ({ page }) => {
@@ -23,13 +23,13 @@ test('the marketing footer lists DALgo under Ecosystem', async ({ page }) => {
 });
 
 test('/built-with/: DALgo is among what DataTug is built on, linking to dalgo.io', async ({ page }) => {
-  await page.goto('/built-with/');
+  await page.goto('/en/built-with/');
   const card = page.locator('a.card', { hasText: 'DALgo' });
   await expect(card).toHaveCount(1);
   await expect(card).toHaveAttribute('href', 'https://dalgo.io/');
 });
 
-for (const path of ['/', '/ways-to-use/', '/docs/']) {
+for (const path of ['/', '/en/ai/', '/en/docs/']) {
   for (const width of [360, 768, 1440]) {
     test(`${path}: the footer credit fits, no horizontal overflow (${width}px)`, async ({ browser }) => {
       const ctx = await browser.newContext({ viewport: { width, height: 900 } });

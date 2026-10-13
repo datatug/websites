@@ -1,0 +1,55 @@
+---
+const title = 'Page not found — DataTug';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#102047" />
+    <title>{title}</title>
+    <style>
+      :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; color: #102047; background: #f5f8fc; }
+      * { box-sizing: border-box; }
+      body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; }
+      main { width: min(100%, 720px); overflow: hidden; border: 1px solid #dce7f4; border-radius: 18px; background: white; box-shadow: 0 24px 70px #15335f14; }
+      .harbor { height: 10px; background: linear-gradient(90deg, #0968e8 0 45%, #62b2f5 45% 72%, #ff8067 72%); }
+      .content { padding: clamp(28px, 7vw, 56px); }
+      .brand { margin: 0 0 34px; color: #0968e8; font-weight: 800; letter-spacing: -.04em; font-size: 1.15rem; }
+      .eyebrow { margin: 0 0 8px; color: #527197; font-size: .75rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+      h1 { margin: 0; font-size: clamp(2.6rem, 8vw, 4.25rem); line-height: .98; letter-spacing: -.055em; }
+      .lead { margin: 16px 0 0; max-width: 48ch; color: #405875; line-height: 1.65; }
+      .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 30px; }
+      section { padding: 18px; border: 1px solid #e1eaf4; border-radius: 12px; }
+      section h2 { margin: 0; font-size: 1rem; }
+      section p { min-height: 3em; margin: 8px 0 14px; color: #526980; font-size: .9rem; line-height: 1.55; }
+      a { color: #075bcf; font-weight: 700; text-underline-offset: 3px; }
+      a:focus-visible { outline: 3px solid #ff8067; outline-offset: 4px; border-radius: 2px; }
+      @media (max-width: 520px) { .choices { grid-template-columns: 1fr; } section p { min-height: 0; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="harbor" aria-hidden="true"></div>
+      <div class="content">
+        <p class="brand">DataTug</p>
+        <p class="eyebrow">404 · Page not found</p>
+        <h1>This page is off course.</h1>
+        <p class="lead">The link may have moved, or the address may be incomplete. Choose a language and return to the DataTug platform home.</p>
+        <div class="choices">
+          <section lang="en">
+            <h2>English</h2>
+            <p>Explore the DataTug platform, its interfaces, and open tools.</p>
+            <a href="/">Go to the English home →</a>
+          </section>
+          <section lang="ru">
+            <h2>Русский</h2>
+            <p>Изучите платформу DataTug, её интерфейсы и открытые инструменты.</p>
+            <a href="/ru/">Перейти на главную на русском →</a>
+          </section>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,12 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { failOnConsoleErrors, overflowX } from './helpers';
 
-test('/ai/skills/: still the install page, with a line at the top that sends you to datatug.ai/skills/', async ({ page }) => {
+test('/en/ai/skills/ and /ru/ai/skills/ keep the install guidance localized and link the complete skill list', async ({ page }) => {
   const check = failOnConsoleErrors(page);
-  const res = await page.goto('/ai/skills/');
-  // not redirected yet: the 301 is prepared in redirects.mjs and off
+  const res = await page.goto('/en/ai/skills/');
   expect(res?.status()).toBe(200);
-  await expect(page).toHaveURL(/\/ai\/skills\/$/);
+  await expect(page).toHaveURL(/\/en\/ai\/skills\/$/);
   await expect(page.locator('h1')).toHaveText('Install DataTug as a skills plugin');
   const notice = page.locator('[data-moved-notice]');
   await expect(notice).toContainText('This page now lives on DataTug.ai');
@@ -21,14 +20,18 @@ test('/ai/skills/: still the install page, with a line at the top that sends you
   // the install commands are unchanged, and the install skill's command is the one the plugin has
   await expect(page.locator('pre.code').first()).toContainText('/plugin install datatug@sneat-co');
   await expect(page.locator('main')).toContainText('/datatug:datatug-install');
+  await page.locator('.header-language').click();
+  await expect(page).toHaveURL(/\/ru\/ai\/skills\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await expect(page.locator('h1')).toHaveText('Установите DataTug как плагин навыков');
   check();
 });
 
 for (const width of [360, 390, 1280]) {
-  test(`/ai/skills/: no horizontal overflow with the notice (${width}px)`, async ({ browser }) => {
+  test(`/en/ai/skills/: no horizontal overflow with the notice (${width}px)`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await ctx.newPage();
-    await page.goto('/ai/skills/');
+    await page.goto('/en/ai/skills/');
     expect(await overflowX(page)).toBeLessThanOrEqual(0);
     await ctx.close();
   });

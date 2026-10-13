@@ -1,0 +1,26 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import PageHeader from '../PageHeader.astro';
+import Section from '../Section.astro';
+import Code from '../Code.astro';
+import { DOORS } from '@datatug/site-kit/ecosystem';
+import type { Locale } from '../../i18n/locale';
+const { locale } = Astro.props as { locale: Locale };
+const c = locale === 'ru' ? {
+  title: 'Плагин навыков', description: 'Установите навыки DataTug в ИИ-агент для программирования.', eyebrow: 'ИИ / Плагин навыков', headline: 'Установите DataTug как плагин навыков', lede: 'Добавьте marketplace и установите плагин. Сейчас поддерживается Claude Code; поддержка Codex и Cursor готовится. Агент получает команды DataTug как встроенные инструменты.', moved: 'Эта страница теперь находится на DataTug.ai:', prerequisite: 'Перед началом', prerequisiteText: 'Сначала установите CLI DataTug и добавьте его в PATH: навыки плагина используют команду datatug. Проверьте установку командой', claude: 'Claude Code', claudeText: 'Выполните команды в Claude Code. Затем команда /datatug:datatug-install покажет, как установить CLI; после этого навыки DataTug станут доступны в любой сессии.', codex: 'Codex', cursor: 'Cursor', pending: '# Поддержка Codex ожидает реализации', cursorPending: '# Поддержка Cursor ожидает реализации', verify: 'Проверка', verifyText: 'Выполните тестовый запрос через агента:'
+} : {
+  title: 'Skills Plugin', description: 'Install the DataTug skills plugin into your AI coding agent.', eyebrow: 'AI / Skills Plugin', headline: 'Install DataTug as a skills plugin', lede: 'Add the marketplace once, then install. Claude Code is supported today; Codex and Cursor are on the way. Your agent gets DataTug commands as first-class tools.', moved: 'This page now lives on DataTug.ai:', prerequisite: 'Prerequisite', prerequisiteText: 'The DataTug CLI must be installed and on your PATH first — the plugin’s skills wrap the datatug CLI. Verify with', claude: 'Claude Code', claudeText: 'Run these inside Claude Code. Then /datatug:datatug-install shows how to install the CLI, and the DataTug skills become available in any session.', codex: 'Codex', cursor: 'Cursor', pending: '# Codex support — pending', cursorPending: '# Cursor support — pending', verify: 'Verify', verifyText: 'Run a hello-world query through the agent:'
+};
+const movedTo = `${DOORS.ai}/skills/`;
+---
+<MarketingLayout title={c.title} description={c.description} locale={locale}>
+  <PageHeader eyebrow={c.eyebrow} title={c.headline} lede={c.lede} />
+  <div class="container"><p class="moved" data-moved-notice>{c.moved} <a href={movedTo}>datatug.ai/skills</a>. {locale === 'ru' ? 'На ней перечислены все навыки плагина и их готовность.' : 'It also lists every skill in the plugin and its status.'}</p></div>
+  <Section title={c.prerequisite}><p style="color:var(--color-fg-muted)">{c.prerequisiteText} <code>datatug --help</code>.</p></Section>
+  <Section title={c.claude}><Code>/plugin marketplace add sneat-co/ai-marketplace
+/plugin install datatug@sneat-co</Code><p style="font-size:0.875rem; color:var(--color-fg-muted); margin-top:0.75rem">{c.claudeText}</p></Section>
+  <Section title={c.codex}><Code>{c.pending}</Code></Section>
+  <Section title={c.cursor}><Code>{c.cursorPending}</Code></Section>
+  <Section title={c.verify}><p style="color:var(--color-fg-muted)">{c.verifyText}</p><Code>"Use DataTug to query the demo project for SELECT 1"</Code></Section>
+</MarketingLayout>
+<style>.moved { margin:0; padding:0.85rem 1.1rem; border:1px solid var(--color-border); border-left:4px solid var(--color-accent); border-radius:8px; background:var(--color-bg-band); color:var(--color-fg); font-size:0.97rem; line-height:1.5; max-width:48rem; }.moved a { color:var(--color-accent-strong); font-weight:700; overflow-wrap:anywhere; }</style>
