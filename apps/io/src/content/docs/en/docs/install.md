@@ -10,7 +10,7 @@ description: Install the DataTug CLI.
 ```
 
 The script detects your OS and architecture, downloads the matching release from
-[GitHub](https://github.com/datatug/datatug-cli/releases), verifies its SHA-256
+[GitHub](https://github.com/datatug/datatug/releases), verifies its SHA-256
 checksum, and installs the `datatug` binary into `~/.local/bin`.
 
 Environment overrides:
@@ -52,4 +52,4 @@ authorization before changing the machine.
 datatug --version
 ```
 
-Source: <https://github.com/datatug/datatug-cli>
+Releases: <https://github.com/datatug/datatug/releases>

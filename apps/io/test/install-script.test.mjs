@@ -50,7 +50,7 @@ for value in "$@"; do
   esac
 done
 case "$url" in
-  */releases/latest) printf 'https://github.com/datatug/datatug-cli/releases/tag/v1.2.3' ;;
+  */releases/latest) printf 'https://github.com/datatug/datatug/releases/tag/v1.2.3' ;;
   */datatug_1.2.3_checksums.txt) cp "$FIXTURE/datatug_1.2.3_checksums.txt" "$out" ;;
   *.tar.gz) cp "$FIXTURE/archive" "$out" ;;
   *) exit 2 ;;

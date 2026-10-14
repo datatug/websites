@@ -68,7 +68,7 @@ const windowsCommand = `$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".p
 
     <p class="trust-note">
       {c.trust} <code>datatug.io</code>. {locale === 'ru' ? 'Они загружают официальный' : 'They download an official'}
-      <a href="https://github.com/datatug/datatug-cli/releases">{c.release}</a> {c.trustEnd}
+      <a href="https://github.com/datatug/datatug/releases">{c.release}</a> {c.trustEnd}
     </p>
     {compact && <p class="details-link"><a class="btn" href={`/${locale}/install/`}>{c.allOptions}</a></p>}
   </div>

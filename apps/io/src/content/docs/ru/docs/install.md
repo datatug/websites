@@ -10,7 +10,7 @@ description: Установите CLI DataTug.
 ```
 
 Скрипт определяет ОС и архитектуру, загружает подходящий выпуск из
-[GitHub](https://github.com/datatug/datatug-cli/releases), проверяет контрольную сумму
+[GitHub](https://github.com/datatug/datatug/releases), проверяет контрольную сумму
 SHA-256 и устанавливает бинарный файл `datatug` в `~/.local/bin`.
 
 Переменные окружения для настройки:
@@ -53,4 +53,4 @@ brew install --cask datatug/tap/datatug
 datatug --version
 ```
 
-Исходный код: <https://github.com/datatug/datatug-cli>
+Релизы: <https://github.com/datatug/datatug/releases>
