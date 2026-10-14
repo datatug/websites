@@ -5,6 +5,26 @@ import { WIDE_FONT, expectNoClipping, failOnConsoleErrors, scrollThrough } from 
 const SECTION = '/en/under-the-hood/';
 const ARTICLE = `${SECTION}ovdb-session-storage/`;
 
+test('the home page introduces the article and marks its English destination in Russian', async ({ page }) => {
+  await page.goto('/#under-the-hood');
+  const featured = page.locator('.under-hood-home');
+  await expect(page).toHaveURL('/#under-the-hood');
+  await expect(featured.getByRole('heading', { name: 'Under the hood' })).toBeVisible();
+  const sectionTop = (await featured.boundingBox())!.y;
+  const headerBottom = await page.locator('.site-header').evaluate((header) => header.getBoundingClientRect().bottom);
+  expect(sectionTop, 'the homepage fragment leaves the section heading below the sticky header').toBeGreaterThanOrEqual(headerBottom);
+  await expect(featured.locator(`a[href="${ARTICLE}"]`).first()).toHaveAttribute('href', ARTICLE);
+  await expect(featured.locator(`a[href="${SECTION}"]`).first()).toHaveAttribute('href', SECTION);
+  await featured.getByRole('link', { name: /Read the article/ }).click();
+  await expect(page).toHaveURL(ARTICLE);
+
+  await page.goto('/ru/');
+  const russian = page.locator('.under-hood-home');
+  const articleLink = russian.locator(`a[href="${ARTICLE}"]`).first();
+  await expect(articleLink).toHaveAttribute('hreflang', 'en');
+  await expect(articleLink).toHaveAccessibleName(/страница на английском/);
+});
+
 test('read from the home page, open the article, refresh, and return to the section', async ({ page, request }) => {
   const check = failOnConsoleErrors(page);
   await page.goto('/en/');
