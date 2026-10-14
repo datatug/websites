@@ -18,7 +18,7 @@ const related = featureBySlug(feature.related)!;
 <InnerLayout title={feature.title} description={feature.summary}>
   <article class="features-page feature-detail">
     <div class="container feature-detail__breadcrumb"><a href={LINKS.features}>Features</a><span aria-hidden="true">/</span><span>{feature.title}</span></div>
-    <header class="container feature-detail__hero"><p class="eyebrow">Feature {feature.number} / {String(features.length).padStart(2, '0')}</p><h1>{feature.title}</h1><p class="features-lede">{feature.summary}</p>{feature.statusFeature && <p class="feature-availability"><span>{feature.statusTitle}</span><StatusPill feature={feature.statusFeature} demoLive={DEMO_LIVE} locale="en" /></p>}</header>
+    <header class="container feature-detail__hero"><p class="eyebrow">Feature {feature.number} / {String(features.length).padStart(2, '0')}</p><h1>{feature.title}</h1><p class="features-lede">{feature.summary}</p>{'statusFeature' in feature && feature.statusFeature && <p class="feature-availability"><span>{feature.statusTitle}</span><StatusPill feature={feature.statusFeature} demoLive={DEMO_LIVE} locale="en" /></p>}</header>
     <div class="container feature-detail__layout">
       <div class="feature-detail__story">
         <section aria-labelledby="problem"><h2 id="problem">The problem</h2><p class="feature-detail__question">{feature.question}</p><p>{feature.problem}</p></section>

@@ -18,7 +18,7 @@ import '../../../styles/features.css';
     <section class="features-list" aria-label="Feature list">
       <div class="container features-list__inner">
         {features.map((feature) => <article class="features-card">
-          <div class="features-card__copy"><span class="features-card__number">{feature.number} / {String(features.length).padStart(2, '0')}</span><h2><a href={featureHref(feature.slug)}>{feature.title}</a></h2>{feature.statusFeature && <p class="feature-availability"><span>{feature.statusTitle}</span><StatusPill feature={feature.statusFeature} demoLive={DEMO_LIVE} locale="en" /></p>}<p class="features-card__question">{feature.question}</p><p>{feature.summary}</p><a class="features-card__link" href={featureHref(feature.slug)} aria-label={`Explore ${feature.title}`}>Explore feature <span aria-hidden="true">→</span></a></div>
+          <div class="features-card__copy"><span class="features-card__number">{feature.number} / {String(features.length).padStart(2, '0')}</span><h2><a href={featureHref(feature.slug)}>{feature.title}</a></h2>{'statusFeature' in feature && feature.statusFeature && <p class="feature-availability"><span>{feature.statusTitle}</span><StatusPill feature={feature.statusFeature} demoLive={DEMO_LIVE} locale="en" /></p>}<p class="features-card__question">{feature.question}</p><p>{feature.summary}</p><a class="features-card__link" href={featureHref(feature.slug)} aria-label={`Explore ${feature.title}`}>Explore feature <span aria-hidden="true">→</span></a></div>
           <div class="features-card__visual"><FeatureMedia feature={feature} compact /></div>
         </article>)}
       </div>
