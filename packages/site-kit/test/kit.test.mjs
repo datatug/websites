@@ -276,6 +276,11 @@ test('honest statuses for what the page prototypes (without the live demo)', asy
   assert.equal(statusOf('investigation-trace', false), 'in-development');
   assert.equal(statusOf('anonymous-web-demo', false), 'in-development');
   assert.equal(statusOf('browser-cross-source', false), 'in-development');
+  for (const id of ['detective-cases', 'reusable-checks']) {
+    assert.equal(statusOf(id, false), 'in-development', `${id} fallback`);
+    assert.equal(statusOf(id, true), 'in-development', `${id} with live demo`);
+    assert.equal('whenDemoLive' in FEATURES[id], false, `${id} has no demo override`);
+  }
   assert.equal(FEATURES['jev-decisions'].status, 'planned');
   assert.equal(FEATURES['meaninggraph-integration'].status, 'planned');
 });
