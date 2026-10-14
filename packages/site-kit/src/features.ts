@@ -67,6 +67,8 @@ export const FEATURES = {
   'dtql-joins': f('available', 'ai'),
   'browser-cross-source': f('in-development', 'ai', 'available'),
   'investigation-trace': f('in-development', 'ai', 'available'),
+  'detective-cases': f('in-development', 'incidents'),
+  'reusable-checks': f('in-development', 'safety'),
   'jev-decisions': f('planned', 'ai'),
   'data-observations': f('in-development', 'ai'),
   'web-managed-ai': f('in-development', 'ai'),

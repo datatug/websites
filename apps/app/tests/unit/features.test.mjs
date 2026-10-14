@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { features } from '../../src/content/features.ts';
 import { featureScreenshots } from '../../src/content/feature-screenshots.ts';
 import { LINKS } from '../../src/links.ts';
+import { statusOf } from '../../../../packages/site-kit/src/features.ts';
 
 test('every feature offers a concrete question, steps, outcome, and a relevant starting point', () => {
   for (const feature of features) {
@@ -74,6 +75,14 @@ test('Detective and Checks copy covers shipped capabilities without promising an
   assert.doesNotMatch(copy, /hosted demo|invoice_id 9|Validate invoice lines|Validate CRM customer|cloud Case can be resumed from either UI|teammates can resume|evidence shared by the browser and terminal/);
   assert.match(detective.note, /not a screenshot/);
   assert.match(checks.note, /not a screenshot/);
+  assert.deepEqual(
+    [detective.statusFeature, detective.statusTitle, checks.statusFeature, checks.statusTitle],
+    ['detective-cases', 'Detective Cases', 'reusable-checks', 'Reusable Checks'],
+  );
+  for (const feature of [detective, checks]) {
+    assert.equal(statusOf(feature.statusFeature, false), 'in-development', `${feature.slug} fallback availability`);
+    assert.equal(statusOf(feature.statusFeature, true), 'in-development', `${feature.slug} live availability`);
+  }
   assert.equal(features.find((item) => item.slug === 'investigate-production-issues').related, 'detective-cases');
   assert.equal(features.find((item) => item.slug === 'preserve-data-knowledge').related, 'reusable-checks');
   assert.equal(detective.related, 'reusable-checks');
