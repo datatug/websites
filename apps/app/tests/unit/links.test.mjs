@@ -34,12 +34,12 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
   assert.equal(LINKS.features, '/en/features/');
   assert.ok(existsSync(new URL('../../src/pages/en/features/index.astro', import.meta.url)));
   assert.ok(existsSync(new URL('../../src/pages/en/features/[slug].astro', import.meta.url)));
-  assert.equal(FEATURE_PAGES.length, 5);
+  assert.equal(FEATURE_PAGES.length, 7);
   for (const slug of FEATURE_PAGES) assert.equal(featureHref(slug), `/en/features/${slug}/`);
 });
 
 test('no destination is a path except this site\'s own pages: on datatug.app a path the landing does not own is answered by the app, so it would never show as broken', () => {
-  const ownPages = /^\/(?:en\/(?:features|under-the-hood(?:\/ovdb-session-storage)?|ways-to-use|knowledge-graph|pricing|compare|terms|privacy)\/(?:#[\w-]+)?)?$/;
+  const ownPages = /^\/(?:en\/(?:features(?:\/[a-z0-9-]+)?|under-the-hood(?:\/ovdb-session-storage)?|ways-to-use|knowledge-graph|pricing|compare|terms|privacy)\/(?:#[\w-]+)?)?$/;
   for (const [key, value] of Object.entries(LINKS)) assert.match(value, value.startsWith('/') ? ownPages : /^https:\/\//, key);
   assert.equal(aiSite('en'), 'https://datatug.ai/');
   assert.equal(aiSite('ru'), 'https://datatug.ai/ru/');

@@ -5,7 +5,7 @@ import { features } from '../../src/content/features.ts';
 import { featureScreenshots } from '../../src/content/feature-screenshots.ts';
 import { LINKS } from '../../src/links.ts';
 
-test('every feature offers a concrete question, steps, outcome, and an available public demo starting point', () => {
+test('every feature offers a concrete question, steps, outcome, and a relevant starting point', () => {
   for (const feature of features) {
     const example = feature.example;
     assert.ok(example.question.endsWith('?'), feature.slug);
@@ -15,8 +15,12 @@ test('every feature offers a concrete question, steps, outcome, and an available
     assert.ok(example.action.label.trim(), feature.slug);
     const destination = new URL(LINKS[example.action.destination]);
     assert.equal(destination.origin, 'https://datatug.app');
-    assert.ok(destination.pathname.startsWith('/project/github.com/datatug/datatug-demo-project/'), feature.slug);
-    assert.ok(!destination.pathname.includes('/sandbox'), feature.slug);
+    if (feature.slug === 'detective-cases' || feature.slug === 'reusable-checks') {
+      assert.equal(example.action.destination, 'openApp', `${feature.slug}: no public seeded project for this capability`);
+    } else {
+      assert.ok(destination.pathname.startsWith('/project/github.com/datatug/datatug-demo-project/'), feature.slug);
+      assert.ok(!destination.pathname.includes('/sandbox'), feature.slug);
+    }
   }
 });
 
@@ -44,4 +48,34 @@ test('real screenshot metadata points to shipped JPEG assets with meaningful des
   }
   assert.match(featureScreenshots['work-across-sources'].caption, /not a cross-source query result/);
   assert.match(featureScreenshots['preserve-data-knowledge'].caption, /not an automated shared knowledge loop/);
+});
+
+test('Detective and Checks copy covers shipped capabilities without promising an unseeded demo', () => {
+  const detective = features.find((item) => item.slug === 'detective-cases');
+  const checks = features.find((item) => item.slug === 'reusable-checks');
+  assert.match(detective.summary, /reviewed AI proposals, Scenario progress, and Incidentius links/);
+  assert.match(detective.summary, /web or terminal UI/);
+  assert.match(detective.steps[0].body, /local or cloud project/);
+  assert.match(detective.steps[0].body, /configured AI to propose context/);
+  assert.match(detective.steps[0].body, /review every proposal before applying it/);
+  assert.match(detective.steps[1].body, /records manual query and Check steps/);
+  assert.match(detective.steps[1].body, /close a Case with a reason, reopen it/);
+  assert.match(detective.steps[2].body, /target-bound handoff for a supported local knowledge target/);
+  assert.match(detective.steps[2].body, /does not publish directly into MeaningGraph or ModelSpec/);
+  assert.match(detective.example.result, /closing a Case does not resolve a linked Incidentius incident/);
+  assert.match(detective.example.label, /Illustrative workflow/);
+  assert.match(detective.example.steps.join(' '), /outcomes depend on the project data/);
+  assert.match(checks.summary, /local or cloud projects/);
+  assert.match(checks.summary, /web or terminal UI/);
+  assert.match(checks.steps[0].body, /row-level or whole-result rules/);
+  assert.match(checks.steps[1].body, /versioned definition/);
+  assert.match(checks.example.result, /Runs are manual/);
+  const copy = [detective, checks].flatMap((item) => [item.summary, ...item.steps.map((step) => step.body), ...item.example.steps, item.example.result]).join(' ');
+  assert.doesNotMatch(copy, /hosted demo|invoice_id 9|Validate invoice lines|Validate CRM customer|cloud Case can be resumed from either UI|teammates can resume|evidence shared by the browser and terminal/);
+  assert.match(detective.note, /not a screenshot/);
+  assert.match(checks.note, /not a screenshot/);
+  assert.equal(features.find((item) => item.slug === 'investigate-production-issues').related, 'detective-cases');
+  assert.equal(features.find((item) => item.slug === 'preserve-data-knowledge').related, 'reusable-checks');
+  assert.equal(detective.related, 'reusable-checks');
+  assert.equal(checks.related, 'preserve-data-knowledge');
 });

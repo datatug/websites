@@ -562,7 +562,7 @@ test('the home pages keep the composer\'s script inline, as before the pricing p
   assert.deepEqual(shared, [], 'a chunk shared by two scripts');
 });
 
-test('the feature journey links the homepage, index, and five detail pages; each detail explains a problem and its limits', opts, () => {
+test('the feature journey links the homepage, index, and every detail page; each detail explains a problem and its limits', opts, () => {
   const index = read('en/features/index.html');
   assert.ok(hrefs(homes['/en/']).includes('/en/features/'));
   assert.ok(hrefs(homes['/ru/']).includes('/en/features/'));
