@@ -176,7 +176,7 @@ test('the 404 pages are noindex whatever the build says, name no canonical addre
 
 test('indexing is off by default: the meta tag, the header and robots.txt tell one story, and sitemap lists pages', opts, () => {
   const headers = read('_headers');
-  assert.equal(headers.includes('X-Robots-Tag: noindex'), !indexable, 'header vs meta');
+  assert.equal(headers.split('\n\n')[0].includes('X-Robots-Tag: noindex'), !indexable, 'header vs meta');
   for (const url of Object.keys(homes)) assert.equal(/<meta name="robots" content="noindex">/.test(homes[url]), !indexable, `${url} meta`);
   // robots.txt never blocks crawling (a crawler that cannot fetch a page cannot see its noindex) and names the sitemap
   assert.equal(read('robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://datatug.app/sitemap-index.xml\n');
