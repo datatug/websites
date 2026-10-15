@@ -3,6 +3,7 @@ import test from 'node:test';
 import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { INNER_PAGES, FEATURE_PAGES, LINKS, aiSite, featureHref } from '../../src/links.ts';
+import { features } from '../../src/content/features.ts';
 import { APP_HOME_URL, APP_SIGN_IN_URL, PRICING_PATH, PRICING_URL } from '@datatug/site-kit/ecosystem';
 
 test('the app: sign-in and the start page are the kit\'s two constants, and "Get started" and "Open app" are the same address', () => {
@@ -34,7 +35,8 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
   assert.equal(LINKS.features, '/en/features/');
   assert.ok(existsSync(new URL('../../src/pages/en/features/index.astro', import.meta.url)));
   assert.ok(existsSync(new URL('../../src/pages/en/features/[slug].astro', import.meta.url)));
-  assert.equal(FEATURE_PAGES.length, 7);
+  assert.equal(FEATURE_PAGES.length, features.length);
+  assert.equal(FEATURE_PAGES.at(-1), 'context-bag');
   for (const slug of FEATURE_PAGES) assert.equal(featureHref(slug), `/en/features/${slug}/`);
 });
 

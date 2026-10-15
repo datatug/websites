@@ -69,6 +69,7 @@ export const FEATURES = {
   'investigation-trace': f('in-development', 'ai', 'available'),
   'detective-cases': f('in-development', 'incidents'),
   'reusable-checks': f('in-development', 'safety'),
+  'context-bag': f('in-development', 'data'),
   'jev-decisions': f('planned', 'ai'),
   'data-observations': f('in-development', 'ai'),
   'web-managed-ai': f('in-development', 'ai'),

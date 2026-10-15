@@ -6,6 +6,12 @@ import FeatureVisual from './FeatureVisual.astro';
 interface Props { feature: Feature; compact?: boolean }
 const { feature, compact = false } = Astro.props;
 const screenshot = featureScreenshots[feature.slug];
+const illustration = feature.illustration;
+const illustrationWidths = [768, 1536] as const;
+const responsiveSrcset = (template: string) => illustrationWidths
+  .map((width) => `${template.replace('{width}', String(width))} ${width}w`)
+  .join(', ');
+const illustrationSizes = '(max-width: 767px) 100vw, (max-width: 1180px) 45vw, 520px';
 ---
 <figure class:list={['feature-media', { 'feature-media--compact': compact }]}>
   {screenshot ? <>
@@ -13,6 +19,13 @@ const screenshot = featureScreenshots[feature.slug];
       <img src={screenshot.src} width={screenshot.width} height={screenshot.height} alt={screenshot.alt} loading="lazy" decoding="async" />
     </a>
     <figcaption>{screenshot.caption} <a href={screenshot.src}>View full size <span aria-hidden="true">↗</span></a></figcaption>
+  </> : illustration ? <>
+    <picture class="feature-media__image">
+      <source type="image/avif" srcset={responsiveSrcset(illustration.avif)} sizes={illustrationSizes} />
+      <source type="image/webp" srcset={responsiveSrcset(illustration.webp)} sizes={illustrationSizes} />
+      <img src={illustration.webp.replace('{width}', '1536')} srcset={responsiveSrcset(illustration.webp)} sizes={illustrationSizes} width={illustration.width} height={illustration.height} alt={illustration.alt} loading="lazy" decoding="async" />
+    </picture>
+    <figcaption><strong>Illustration.</strong> {feature.note}</figcaption>
   </> : <>
     <FeatureVisual kind={feature.visual} compact={compact} />
     <figcaption>Interface illustration · {feature.note}</figcaption>
