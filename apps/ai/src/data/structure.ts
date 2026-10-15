@@ -27,6 +27,23 @@ export const WAYS = [
 /** The skills page (`/skills/`, `/ru/skills/`): the first way's "how do I start" page. Routes go through `i18n.localeHref`. */
 export const SKILLS_ROUTE = '/skills/';
 
+/** The commands page (`/commands/`, `/ru/commands/`): CLI commands an agent can run today, whether or not a skill wraps them. */
+export const COMMANDS_ROUTE = '/commands/';
+
+/**
+ * The commands the commands page promotes, in reading order. Each was run with datatug 0.78.0 on public sample data on
+ * 2026-10-15 (the captured runs are in `@datatug/site-kit/cli-examples`). `ioPath` is its page on datatug.io (the canonical
+ * home of the CLI pages; the locale prefix is added when linking). `skill` is the plugin skill that wraps it, or null:
+ * checked against datatug/ai-plugin@9758aa6 (plugin 0.0.4), whose skills are in `SKILLS` below. `datatug scan` is wrapped
+ * by `datatug-scan`; `datatug show` is not.
+ */
+export const COMMANDS = [
+  { id: 'compare', command: 'datatug compare', ioPath: '/apps/cli/compare/', skill: null },
+  { id: 'copy', command: 'datatug db copy · datatug db export', ioPath: '/apps/cli/backup-migrate/', skill: null },
+  { id: 'queryRun', command: 'datatug query run', ioPath: '/apps/cli/', skill: null },
+  { id: 'scanShow', command: 'datatug scan · datatug show', ioPath: '/apps/cli/', skill: 'datatug-scan' },
+] as const satisfies readonly { id: string; command: string; ioPath: string; skill: string | null }[];
+
 /** Where the plugin lives. Verified 2026-10-03: sneat-co/ai-marketplace@02adac0 lists `datatug` (source datatug/datatug-ai-skills, now datatug/ai-plugin). */
 export const PLUGIN = {
   marketplace: '/plugin marketplace add sneat-co/ai-marketplace',
@@ -44,7 +61,7 @@ export const PLUGIN = {
  * against the installed `datatug` 0.51.0 (v0.52.0 is the latest release; same command code on datatug-cli main):
  *   - install, init, projects, scan, validate, serve: the commands exist and run as the skill says (scan: flags match `datatug scan --help`; not run against a database);
  *   - datasets, dataset-def, dataset-data: the CLI has no flag to name a project (`-p` is "unknown shorthand flag"), so they stop at "either project name or project directory is required";
- *   - queries: `datatug queries` exits with `panic: not implemented`; saved queries run today with `datatug query run`, which no skill wraps;
+ *   - queries: `datatug queries` exited with `panic: not implemented` on 0.51.0. Rechecked 2026-10-15 on 0.78.0: it lists a project's saved queries (`--format json` too), but the skill's references/run.md still names a run subcommand that does not exist; saved queries run with `datatug query run`, which no skill wraps. The status stays in-development;
  *   - query-builder: drives an MCP endpoint of `datatug serve` that has no code in datatug-cli (spec only), so it carries the registry's `mcp-server` status.
  * `status` is stated here (one-off pill); `feature` reads the shared registry. Change one only with the same kind of evidence.
  * The words for each id are in the dictionaries (`skills.list`); a `note` there says why a skill is not yet usable.

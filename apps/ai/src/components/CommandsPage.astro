@@ -1,0 +1,122 @@
+---
+/**
+ * The commands page: CLI commands an AI agent can run today, with or without a skill.
+ * Served at /commands/ and /ru/commands/ (src/pages/commands.astro, src/pages/[locale]/commands.astro).
+ *
+ * The commands, which of them a plugin skill wraps, and their pages on datatug.io are in data/structure.ts (COMMANDS);
+ * the words are in the dictionaries (`commands`); the compare JSON is the captured run in @datatug/site-kit/cli-examples.
+ * In a dictionary string, text between backticks is shown as code. Every command here was run before it was written
+ * down; nothing about other databases, speed or scale is claimed.
+ *
+ *   from 900px   the four commands in two columns
+ *   narrow       one column; commands wrap inside their box (no sideways scroll)
+ */
+import Page from '../layouts/Page.astro';
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { DOORS } from '@datatug/site-kit/ecosystem';
+import { CHECKED_WITH, code, shownOutput } from '@datatug/site-kit/cli-examples';
+import { dict } from '../i18n';
+import { i18n } from '../i18n/config';
+import { COMMANDS, SKILLS_ROUTE } from '../data/structure';
+import { fmt } from '../lib/format';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale);
+const s = t.commands;
+const rich = (text: string) => text.split('`').map((part, i) => ({ code: i % 2 === 1, part }));
+const home = `${i18n.localeHref(locale, '/')}#${t.ways.id}`;
+const ioHref = (path: string) => `${DOORS.io}/${locale === 'ru' ? 'ru' : 'en'}${path}`;
+const checked = fmt(s.checked, { version: CHECKED_WITH.version, date: CHECKED_WITH.date }, locale);
+const skillLabel = (c: (typeof COMMANDS)[number]) => (c.id === 'scanShow' ? s.list.skillPart : c.skill ? s.list.skillYes : s.list.skillNo);
+---
+
+<Page locale={locale} title={s.meta.title} description={s.meta.description} siteDescription={s.meta.description}>
+  <section id={s.id} aria-labelledby={`${s.id}-title`} class="dt-section dt-section--band cm cm-hero">
+    <div class="dt-container">
+      <p class="cm-back"><a href={home}>← {s.back}</a></p>
+      <p class="cm-eyebrow">{s.eyebrow}</p>
+      <h1 class="dt-h2 cm-title" id={`${s.id}-title`}>{s.title} <span class="dt-grad-text">{s.accent}</span></h1>
+      <p class="dt-lede">{s.lede}</p>
+    </div>
+  </section>
+
+  <Section id={s.list.id} class="cm">
+    <SectionHead id={s.list.id} title={s.list.title} accent={s.list.accent} lede={s.list.lede} />
+    <ul class="cm-list" aria-label={s.list.label}>
+      {COMMANDS.map((c) => {
+        const x = s.list.items[c.id];
+        return (
+          <li class="cm-card" data-command={c.id}>
+            <p class="cm-card__head">
+              <code class="cm-card__name">{c.command}</code>
+              <StatusPill status="available" locale={locale} />
+            </p>
+            <h3 class="cm-card__title">{x.title}</h3>
+            <p class="cm-card__text">{x.text}</p>
+            <p class="cm-card__agent">{rich(x.agent).map((p) => (p.code ? <code class="dt-code">{p.part}</code> : p.part))}</p>
+            <p class="cm-card__foot">
+              <span class:list={['cm-skill', c.skill === null && 'cm-skill--none']}>{skillLabel(c)}</span>
+              <a href={ioHref(c.ioPath)} rel="noopener">{s.list.read} <span aria-hidden="true">↗</span></a>
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+  </Section>
+
+  <Section id={s.json.id} band class="cm">
+    <SectionHead id={s.json.id} title={s.json.title} accent={s.json.accent} lede={s.json.lede} />
+    <div class="cm-json">
+      <div>
+        <p class="cm-label">{s.json.command}</p>
+        <pre class="cm-code"><code>{code('compare-json')}</code></pre>
+      </div>
+      <div>
+        <p class="cm-label">{s.json.output}</p>
+        <pre class="cm-code"><code>{shownOutput('compare-json')}</code></pre>
+      </div>
+    </div>
+    <p class="cm-checked">{checked}</p>
+  </Section>
+
+  <Section id={s.gap.id} class="cm">
+    <SectionHead id={s.gap.id} title={s.gap.title} accent={s.gap.accent} lede={s.gap.lede} />
+    <p class="cm-gap"><a class="dt-btn" href={i18n.localeHref(locale, SKILLS_ROUTE)}>{s.gap.link}</a></p>
+  </Section>
+</Page>
+
+<style is:global>
+  .dt-section.cm { padding-block: clamp(2.75rem, 1.6rem + 4.5vw, 5.5rem); }
+  .dt-section.cm-hero { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(2.75rem, 1.6rem + 4.5vw, 5rem); }
+  .cm-back { margin: 0 0 1.6rem; font-size: 0.92rem; }
+  .cm-back a { color: var(--color-text-muted); text-decoration: none; font-weight: 600; }
+  .cm-back a:hover { color: var(--color-accent-strong); text-decoration: underline; }
+  .cm-eyebrow { margin: 0 0 0.9rem; font: 700 0.78rem/1.2 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-faint); }
+  .cm-title { margin: 0; max-width: 18em; overflow-wrap: anywhere; }
+  .cm-hero .dt-lede { margin: 1.3rem 0 0; }
+
+  .cm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  .cm-card { min-width: 0; display: grid; gap: 0.7rem; align-content: start; padding: 1.2rem 1.35rem 1.3rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 18px; }
+  .cm-card__head { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.8rem; }
+  .cm-card__name { font: 700 0.9rem/1.35 var(--font-mono); color: var(--color-text); overflow-wrap: anywhere; min-width: 0; }
+  .cm-card__title { margin: 0; font: 800 1.2rem/1.25 var(--font-display); letter-spacing: -0.025em; }
+  .cm-card__text { margin: 0; color: var(--color-text); font-size: 0.95rem; line-height: 1.55; }
+  .cm-card__agent { margin: 0; padding-top: 0.7rem; border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 0.9rem; line-height: 1.55; overflow-wrap: anywhere; }
+  .cm-card__foot { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; font-size: 0.9rem; }
+  .cm-card__foot a { font-weight: 700; color: var(--color-accent-strong); }
+  .cm-skill { font-weight: 600; color: var(--color-text-muted); }
+  .cm-skill--none { color: var(--color-text-faint); }
+  @media (min-width: 900px) { .cm-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .cm-json { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1000px) { .cm-json { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .cm-label { margin: 0 0 0.45rem; font: 700 0.72rem/1.2 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-faint); }
+  .cm-code { margin: 0; padding: 0.8rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--dt-code-bg); color: var(--dt-code-fg); font: 500 0.82rem/1.55 var(--font-mono); max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; tab-size: 2; }
+  .cm-code code { font: inherit; background: none; border: 0; padding: 0; color: inherit; }
+  .cm-checked { margin: 1.5rem 0 0; max-width: 46rem; color: var(--color-text-muted); font-size: 0.9rem; line-height: 1.55; }
+  .cm-gap { margin: 1.4rem 0 0; }
+  .cm-gap .dt-btn { white-space: normal; text-align: center; }
+</style>

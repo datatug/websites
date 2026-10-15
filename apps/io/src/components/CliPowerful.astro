@@ -1,0 +1,63 @@
+---
+/** "Powerful commands" section of the CLI page: commands that exist in the binary today, each run on public sample data. */
+import Section from './Section.astro';
+import Code from './Code.astro';
+import { powerfulCopy } from '../i18n/cli-commands';
+import { CHECKED_WITH, code, shownOutput } from '@datatug/site-kit/cli-examples';
+import { localePath, type Locale } from '../i18n/locale';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = powerfulCopy[locale];
+const checked = c.checked.replace('{version}', CHECKED_WITH.version).replace('{date}', CHECKED_WITH.date);
+const skillsUrl = `/${locale}/ai/skills/`;
+const compareUrl = localePath('/apps/cli/compare/', locale);
+const copyUrl = localePath('/apps/cli/backup-migrate/', locale);
+---
+<Section id="powerful-commands" eyebrow={c.eyebrow} title={c.title} band>
+  <p class="lede">{c.lede}</p>
+  <div class="pw-grid">
+    <article class="pw-card" data-command="compare">
+      <h3><code>{c.cards.compare.title}</code></h3>
+      <p>{c.cards.compare.text}</p>
+      <a href={compareUrl}>{c.more}</a>
+    </article>
+    <article class="pw-card" data-command="db-copy">
+      <h3><code>{c.cards.copy.title}</code></h3>
+      <p>{c.cards.copy.text}</p>
+      <a href={copyUrl}>{c.more}</a>
+    </article>
+    <article class="pw-card" data-command="query-run">
+      <h3><code>{c.cards.queryRun.title}</code></h3>
+      <p>{c.cards.queryRun.text}</p>
+      <p class="pw-label">{c.queryRunLabel}</p>
+      <Code>{code('cli-fetch')}</Code>
+      <Code>{code('cli-query-run')}</Code>
+      <Code lang="text">{shownOutput('cli-query-run')}</Code>
+    </article>
+    <article class="pw-card" data-command="scan-show">
+      <h3><code>{c.cards.scanShow.title}</code></h3>
+      <p>{c.cards.scanShow.text}</p>
+      <Code>{code('cli-scan-show')}</Code>
+      <Code lang="text">{shownOutput('cli-scan-show')}</Code>
+    </article>
+    <article class="pw-card" data-command="skills">
+      <h3>{c.cards.skills.title}</h3>
+      <p>{c.cards.skills.text}</p>
+      <a href={skillsUrl}>{c.cards.skills.link}</a>
+    </article>
+  </div>
+  <p class="pw-checked">{checked}</p>
+</Section>
+
+<style>
+  .pw-grid { display: grid; gap: 1rem; margin-top: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .pw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .pw-card { min-width: 0; display: grid; gap: 0.6rem; align-content: start; padding: 1.1rem 1.25rem; background: var(--color-surface, #fff); border: 1px solid var(--color-border); border-radius: 0.75rem; }
+  .pw-card h3 { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+  .pw-card p { margin: 0; line-height: 1.55; color: var(--color-fg-muted); }
+  .pw-card :global(pre.code) { margin: 0; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; font-size: 0.8rem; }
+  .pw-card a { font-weight: 600; }
+  .pw-label { font-size: 0.85rem; font-weight: 600; }
+  .pw-checked { margin: 1.25rem 0 0; font-size: 0.85rem; color: var(--color-fg-muted); }
+</style>

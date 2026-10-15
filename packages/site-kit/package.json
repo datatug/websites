@@ -22,11 +22,14 @@
     "./scripts/*": "./src/scripts/*",
     "./ask": "./src/ask.ts",
     "./demo": "./src/demo/hero-demo.ts",
+    "./cli-examples": "./src/cli-examples.ts",
+    "./cli-snippets": "./src/cli-snippets.ts",
     "./assets/*": "./src/assets/*"
   },
   "scripts": {
     "check": "astro check",
     "test": "node --test test/*.test.mjs",
+    "record:cli": "node --experimental-strip-types scripts/record-cli-examples.mjs",
     "handoff:check": "node scripts/handoff-markup.mjs check",
     "handoff:record": "node scripts/handoff-markup.mjs record"
   },

@@ -349,6 +349,51 @@ curl http://localhost:8989/datatug/ping   # -> pong
 пропуская остальные. Полное руководство, включая ручной вариант `datatug serve --project`,
 приведено в разделе [Быстрый старт](/ru/docs/quickstart#1-datatug-demo--the-fastest-path).
 
+## `datatug compare`
+
+Сравнивает две копии базы данных: сначала изменения схемы, затем каждую строку каждой таблицы.
+Каждая сторона — база, которую проект DataTug объявляет для одного из своих окружений; привяжите
+её через `--left-source` / `--right-source` (используйте `env:VARIABLE`, чтобы URL подключения не
+попадал в командную строку). Разобранный пример с настоящим выводом и форма `--json` для агентов
+есть на [странице compare](/ru/apps/cli/compare/).
+
+```
+datatug compare <left> <right> --project <dir> [--flags]
+```
+
+| Флаг | Описание |
+|---|---|
+| `--project` | Каталог или ID проекта |
+| `--left-environment`, `--right-environment` | Окружение каждой стороны (по умолчанию `--environment` или единственное окружение проекта) |
+| `--left-source`, `--right-source` | Явный URL базы для стороны или `env:VARIABLE`, где он хранится |
+| `--details` | Печатать ещё и отличия по записям (ограничено `--limit`, по умолчанию 100); все строки всё равно сравниваются |
+| `--json` | Вывести точный JSON-ответ |
+| `--table-map`, `--key-map`, `--mapping-file` | Явно сопоставить переименованные таблицы и задать ключи |
+| `--left-schema`, `--right-schema` | Схема PostgreSQL для чтения (по умолчанию `public`) |
+
+Код завершения равен 0, отличаются базы или нет; чтобы остановить конвейер, читайте `summary` из `--json`.
+Проверено с `datatug` 0.78.0 на паре SQLite и SQLite. Отдельная проверка SQLite против PostgreSQL (та же версия,
+`DATATUG_PREVIEW_POSTGRES=1`) отказалась сравнивать копии Chinook, Northwind и AdventureWorks в поставляемом виде
+(«shared columns have incompatible DALgo types») и сообщила `foreign keys differ` на таблицах с совпадающими ключами (по итогам той отдельной проверки; PostgreSQL против PostgreSQL на одинаковых копиях Chinook отличий во внешних ключах не показал); см. [страницу compare](/ru/apps/cli/compare/#limits).
+Флаги: `datatug compare -h`.
+
+## `datatug db`
+
+`datatug db copy` копирует таблицы между базами через адаптеры DALgo; `datatug db export` записывает базу
+как один файл записей inGitDB на таблицу в папку, которой ещё не должно быть (она публикуется только после
+успеха всех таблиц). На [странице о резервных копиях, восстановлении и переносе](/ru/apps/cli/backup-migrate/)
+есть настоящий круг «копия и возврат» и ограничения, найденные при запуске.
+
+```
+datatug db copy   --from <url> --to <url> [--include t1,t2 | --exclude t1] [--where table:field:op:value] [--overwrite recreate|reload] [--progress]
+datatug db export --from <url> --to ingitdb://<new-folder> [--records-format json|jsonl|ingr|csv|yaml]
+```
+
+Схемы URL из справки: `sqlite://`, `ingitdb://`, `postgres://` (предварительная версия, нужен
+`DATATUG_PREVIEW_POSTGRES=1`), `http(s)://` проект DataTug, `openvaultdb://` и `bigquery://` как цель
+копирования. Существующая целевая таблица не перезаписывается, пока `--overwrite` не скажет, что делать.
+Целевой файл SQLite должен уже существовать (при его отсутствии ошибка гласит «source file does not exist»). Сегодня это надёжно для таблиц без столбцов с датами: представления и внешние ключи не копируются, а текст дат SQLite переписывается (см. страницу выше). Флаги: `datatug db copy -h`, `datatug db export -h`.
+
 ## Другие команды
 
 Остальные команды из дерева, по одной строке из `datatug --help`; подробнее они пока не описаны:
@@ -363,13 +408,13 @@ curl http://localhost:8989/datatug/ping   # -> pong
 | `dataset-data` | Вывести данные набора в формате YAML/JSON или GRID |
 | `dataset-def` | Вывести определение набора в формате YAML |
 | `datasets` | Список и управление наборами данных текущего проекта DataTug |
-| `db [command]` | Открыть просмотрщик базы данных |
+| `db [command]` | `copy` и `export`: см. [`datatug db`](#datatug-db) выше |
 | `gcloud [command]` | — |
 | `init [project] [projectPath]` | Создать проект datatug. В этой сборке команда всегда завершается panic (`panic: var 'NewDatatugStore' is not initialized`, `pkg/storage/vars.go` в `datatug-core`); см. аудит текущего состояния в репозитории-хабе `datatug/datatug` |
 | `projects [command] [--flags]` | Список проектов DataTug и управление ими |
 | `queries` | Вывести запросы, если подкоманда не указана |
 | `render` | Сформировать файлы readme.md |
-| `show` | Показать данные проекта |
+| `show` | Показывает, что скан записал в проект: окружения, источники, схемы, таблицы, столбцы (есть `--format json`) |
 | `ui [--flags]` | Запустить интерфейс командной строки |
 | `updateUrlConfig [--flags]` | Устаревшая команда; сейчас `--help` вызывает **panic** (конфликт сокращения `-h` у собственного параметра и справки cobra). Не используйте до исправления. |
 | `version` | Вывести версию, commit и дату сборки |
@@ -382,7 +427,7 @@ curl http://localhost:8989/datatug/ping   # -> pong
 </Planned>
 
 - `datatug snapshot` — создать, просмотреть или восстановить снимки.<Planned />
-- `datatug diff` — сравнить две базы данных или снимка.<Planned />
+- `datatug diff` — сравнение по снимкам; сравнение двух баз данных — это [`datatug compare`](#datatug-compare), он уже есть.<Planned />
 - `datatug schema` — изучить схемы, таблицы и столбцы.<Planned />
 - `datatug transform` — применить именованное детерминированное преобразование.<Planned />
 - `datatug mcp` — запустить сервер MCP.<Planned />
