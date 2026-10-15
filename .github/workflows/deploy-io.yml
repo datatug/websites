@@ -6,7 +6,7 @@ name: Deploy datatug.io (Cloudflare)
 #
 # Order of events on a push to main: verify (check, build, test) -> gate (wait for the
 # landing's pricing page, below) -> deploy -> post-deploy smoke (the page, the docs, the
-# installer script, the pricing redirect FOLLOWED to the landing's pricing page, a real 404;
+# old installer addresses redirecting to datatug.app, the pricing redirect FOLLOWED to the landing's pricing page, a real 404;
 # any mismatch fails the job).
 #
 # The pricing page moved to datatug.app on 2026-10-09, and its one build variable with it (PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED, from the repository variable
