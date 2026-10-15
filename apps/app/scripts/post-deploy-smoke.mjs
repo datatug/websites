@@ -199,6 +199,10 @@ export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding
   if (staticFile) check(staticFile, 'a file of this build, not HTML', (r) => (r.status === 200 && !isHtml(r.type) && r.type !== '' ? '' : got(r)));
   else failures.push('no file of this build under /static/ to ask for (is dist/ built?)');
   check('/robots.txt', 'text/plain with a User-agent line (not the app\'s page)', (r) => (r.status === 200 && /text\/plain/i.test(r.type) && /^User-agent:/m.test(r.body) ? '' : got(r)));
+  // the install scripts: plain text that is the script itself (not the app's page, never HTML), and never indexed, even in the indexable build
+  const installScript = (start) => (r) => (r.status === 200 && /^text\/plain/i.test(r.type) && start.test(r.body) && !/<html/i.test(r.body) ? (noindex(r) ? '' : 'no X-Robots-Tag: noindex header') : got(r) + ', or not the script');
+  check('/install/get-cli', 'text/plain: the shell script (not the app\'s page), noindex', installScript(/^#!\/bin\/sh/));
+  check('/install/get-cli.ps1', 'text/plain: the PowerShell script (not the app\'s page), noindex', installScript(/^\$ErrorActionPreference/));
   check('/favicon.svg', 'an image', (r) => (r.status === 200 && /^image\//i.test(r.type) ? '' : got(r)));
   check('/favicon.ico', 'an image', (r) => (r.status === 200 && /^image\//i.test(r.type) ? '' : got(r)));
   check('/en/no-such-page/', 'a 404', (r) => (r.status === 404 ? '' : `status ${r.status} (a missing page must be a 404)`));

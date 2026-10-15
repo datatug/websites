@@ -21,6 +21,7 @@ holds the domain.
 | `/` | the same English home page (`dist/index.html`), served by an exact route for the bare root; with a query string the root still reaches the app. See "The root" |
 | `/en/404/`, `/ru/404/`, `404.html` | the not-found page in the site's style, with a link to the home page and to the app |
 | `/static/*` | every file that is not an HTML page: the bundled scripts and styles (`build.assets: static/_astro`), the illustrations, the logo |
+| `/install/get-cli`, `/install/get-cli.ps1` | the CLI install scripts (`public/install/`), `text/plain`, never indexed, never a redirect: `curl -fsSL https://datatug.app/install/get-cli \| sh` |
 | `/robots.txt`, `/favicon.ico`, `/favicon.svg` | themselves, at the root |
 | anything else | the app |
 
@@ -35,7 +36,7 @@ page that is not this site's own is a **full address** (`https://datatug.io/…`
 ```
 datatug.app/en/*   datatug.app/ru/*   datatug.app/static/*          wildcard routes: any query string
 datatug.app/en     datatug.app/ru                                     exact: redirect to /en/ and /ru/
-datatug.app/robots.txt   datatug.app/favicon.ico   datatug.app/favicon.svg
+datatug.app/install/*   datatug.app/robots.txt   datatug.app/favicon.ico   datatug.app/favicon.svg
 ```
 
 `html_handling: auto-trailing-slash`, `not_found_handling: 404-page` (a miss under `/ru/` gets the Russian 404, anywhere else the English

@@ -33,7 +33,7 @@ for (const page of ['index.html', 'en/index.html', 'ru/index.html']) {
   const noindex = /<meta name="robots" content="noindex/.test(html);
   if (noindex !== (wantIndex === 'noindex')) problems.push(`${page}: robots meta says ${noindex ? 'noindex' : 'indexable'}, expected ${wantIndex}`);
 }
-const headerNoindex = readFileSync(dist('_headers'), 'utf8').includes('X-Robots-Tag: noindex');
+const headerNoindex = readFileSync(dist('_headers'), 'utf8').split('\n\n')[0].includes('X-Robots-Tag: noindex'); // the `/*` block only: /install/* is always noindex;
 if (headerNoindex !== (wantIndex === 'noindex')) problems.push(`_headers says ${headerNoindex ? 'noindex' : 'indexable'}, expected ${wantIndex}`);
 if (problems.length) {
   console.error(problems.map((p) => `FAIL ${p}`).join('\n'));

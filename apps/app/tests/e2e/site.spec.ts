@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { INDEXABLE } from './helpers';
 
@@ -116,4 +117,19 @@ test('referrer: a same-origin visit (the app, on datatug.app) carries the landin
   await page.locator('.site-footer a[href="https://datatug.io/docs/"]').click();
   await page.waitForURL('https://datatug.io/docs/');
   expect(sent['datatug.io']).toBeUndefined();
+});
+
+test('the install scripts are served as plain text, byte for byte, with no redirect, no HTML wrapper and no page headers', async ({ request }) => {
+  for (const name of ['get-cli', 'get-cli.ps1']) {
+    const r = await request.get(`/install/${name}`, { maxRedirects: 0 });
+    expect(r.status(), name).toBe(200);
+    const h = r.headers();
+    expect(h['content-type']).toBe('text/plain; charset=utf-8');
+    expect(h['x-content-type-options']).toBe('nosniff');
+    expect(h['x-robots-tag']).toContain('noindex');
+    expect(h['cache-control']).toBe('public, max-age=0, must-revalidate');
+    expect(h['content-security-policy']).toBeUndefined();
+    expect(h['content-disposition']).toBeUndefined();
+    expect(Buffer.from(await r.body()).equals(readFileSync(new URL(`../../public/install/${name}`, import.meta.url)))).toBe(true);
+  }
 });
