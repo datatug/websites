@@ -133,3 +133,17 @@ test('the install scripts are served as plain text, byte for byte, with no redir
     expect(Buffer.from(await r.body()).equals(readFileSync(new URL(`../../public/install/${name}`, import.meta.url)))).toBe(true);
   }
 });
+
+test('a miss under /install/ is a plain-text 404, not the HTML 404 page, and nothing under /install/ is indexable', async ({ request }) => {
+  for (const path of ['/install/no-such-script', '/install/get-cli.sh', '/install/deeper/still']) {
+    const r = await request.get(path, { maxRedirects: 0 });
+    expect(r.status(), path).toBe(404);
+    expect(r.headers()['content-type'], path).toBe('text/plain; charset=utf-8');
+    expect(r.headers()['x-robots-tag']).toContain('noindex');
+    expect(r.headers()['content-security-policy']).toBeUndefined();
+    const body = await r.text();
+    expect(body, path).toMatch(/^datatug install: not found\./);
+    expect(body, path).not.toMatch(/<\/?html|<!doctype/i);
+    expect(body.length, path).toBeLessThan(400);
+  }
+});

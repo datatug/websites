@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const IO_PUBLIC = join(__dirname, '../../../io/public');
+const APP_PUBLIC = join(__dirname, '../../public');
 
 /**
  * Task 14: Walk the whole user journey and every "done when" criterion on the live production domains.
@@ -15,7 +15,7 @@ const IO_PUBLIC = join(__dirname, '../../../io/public');
  *   3. Step 3: Ask section button opens DataTug.ai while live demo is in fallback mode.
  *   4. Step 4: Pricing page shows prices on datatug.app; Subscribe link targets /subscribe (guarded by mock).
  *   5. Step 5 & 6: "Sign in" on all 3 sites reaches /login; "Open app" reaches /home; signed-out /home survives reload.
- *   6. Step 7: DataTug.io platform home renders; install scripts get-cli and get-cli.ps1 match repository bytes.
+ *   6. Step 7: DataTug.io platform home renders; its old install addresses redirect to datatug.app, whose get-cli and get-cli.ps1 match repository bytes.
  *   7. Step 8: Moved DataTug.io pages redirect to DataTug.app in exactly one hop; zone redirects on datatug.app.
  *   8. Step 9: Legacy CLI link datatug.app/#project=... forwards to datatug.app/home#project=...
  *   9. Step 10: app.incidentius.com checks (root, /robots.txt, /en/, /home) are answered by the app.
@@ -126,10 +126,10 @@ test.describe('Live Production Journey (Task 14)', () => {
     await expect(page.locator('sneat-datatug-root')).toBeAttached();
   });
 
-  test('Step 7: DataTug.io platform home and install scripts match repository bytes', async ({ page, request }) => {
+  test('Step 7: DataTug.io platform home; install scripts on datatug.app match repository bytes and datatug.io redirects to them', async ({ page, request }) => {
     await page.goto('https://datatug.io/');
     await expect(page.locator('h1')).toContainText(/open data tooling/i);
-    await expect(page.locator('#install-cmd')).toHaveText('curl -fsSL https://datatug.io/install/get-cli | sh');
+    await expect(page.locator('#install-cmd')).toHaveText('curl -fsSL https://datatug.app/install/get-cli | sh');
 
     // Verify key platform sections
     await expect(page.locator('#interfaces')).toBeVisible();
@@ -137,14 +137,17 @@ test.describe('Live Production Journey (Task 14)', () => {
     await expect(page.locator('#built-on')).toBeVisible();
     await expect(page.locator('#built-with')).toBeVisible();
 
-    // Verify install scripts byte-for-byte
-    const liveSh = await (await request.get('https://datatug.io/install/get-cli')).text();
-    const localSh = readFileSync(join(IO_PUBLIC, 'install/get-cli'), 'utf8');
-    expect(liveSh).toBe(localSh);
-
-    const livePs1 = await (await request.get('https://datatug.io/install/get-cli.ps1')).text();
-    const localPs1 = readFileSync(join(IO_PUBLIC, 'install/get-cli.ps1'), 'utf8');
-    expect(livePs1).toBe(localPs1);
+    // The scripts are served by datatug.app (apps/app/public/install is their one source), byte for byte
+    for (const name of ['get-cli', 'get-cli.ps1']) {
+      const live = await (await request.get(`https://datatug.app/install/${name}`)).text();
+      expect(live).toBe(readFileSync(join(APP_PUBLIC, `install/${name}`), 'utf8'));
+      // and the old datatug.io addresses stay a permanent redirect to them, query string kept
+      for (const query of ['', '?ref=journey']) {
+        const old = await request.get(`https://datatug.io/install/${name}${query}`, { maxRedirects: 0 });
+        expect(old.status()).toBe(301);
+        expect(old.headers()['location']).toBe(`https://datatug.app/install/${name}${query}`);
+      }
+    }
   });
 
   test('Step 8: Moved marketing pages redirect to datatug.app in a single hop', async ({ request }) => {

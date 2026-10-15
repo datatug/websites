@@ -26,7 +26,7 @@ Written in the visitor's words. Each line ends with what must be true then.
 4. I open "Pricing" and press Subscribe. **I read the prices on datatug.app, I am asked to sign in on `datatug.app/subscribe`, and after paying on the test rail (`checkout=test`) I am back in the app; "Back to pricing" there opens the datatug.app page.**
 5. I press "Sign in" on datatug.io, and sign in. **I am on `datatug.app/home` and see my projects.** I refresh the page without doing anything else. **I am still in the app, on `/home`.**
 6. The next day I type `datatug.app` again while signed in. **I see the landing, and one press on "Open app" shows my projects.**
-7. I am a developer and press "DataTug.io" in the strip that links the sites. **The platform home shows the install command, and `datatug.io/install/get-cli` and `get-cli.ps1` return the same bytes as the files in this repository.**
+7. I am a developer and press "DataTug.io" in the strip that links the sites. **The platform home shows the install command, and `datatug.io/install/get-cli` and `get-cli.ps1` return the same bytes as the files in this repository.** *(Amended 2026-10-15, founder decision: the command now names `datatug.app/install/get-cli` and `get-cli.ps1`, which return the files of this repository, and the `datatug.io` addresses are permanent 301 redirects to them. See the Idea, "Decision of 2026-10-15".)*
 8. I follow an old link to `datatug.io/pricing`. **I end on `datatug.app/en/pricing/` after one redirect.**
 9. I follow the link the CLI once wrote into my project's README, `datatug.app/#project=…`. **The app opens, as it did before.**
 10. I use Incidentius. **On `app.incidentius.com`, `/` goes to `/incidents`, and `/robots.txt`, `/en/` and `/home` are still answered by the app.**

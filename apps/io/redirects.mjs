@@ -43,6 +43,20 @@ export const MOVED_REDIRECTS = [
   ['/apps/ios', `${APP}/`], ['/apps/ios/', `${APP}/`],
   ['/apps/android', `${APP}/`], ['/apps/android/', `${APP}/`],
 ];
+/**
+ * The CLI install scripts moved to datatug.app (founder decision, 2026-10-15; datatug.app/install/get-cli and get-cli.ps1 are their
+ * canonical, only advertised addresses, served by apps/app). These two datatug.io addresses are in the CLI's older READMEs, in blog
+ * posts and in shell history, so they stay for ever as PERMANENT redirects, and nothing may ever be served from them again.
+ *
+ * Why 301 and not 308: these are GET requests, where the two mean the same, but Windows PowerShell 5.1's `irm`/`iwr` (.NET Framework)
+ * follows 301/302/303/307 and does not follow 308, and old wget/curl versions are likewise safer with 301. curl follows either, but only
+ * with -L: the documented `curl -fsSL` has it, a bare `curl URL | sh` receives an empty redirect body and installs nothing (and is not
+ * an error to `sh`). The rule keeps a query string (the same behaviour as the redirects above) and gives an empty body, never HTML.
+ */
+export const INSTALL_REDIRECTS = [
+  ['/install/get-cli', `${APP}/install/get-cli`],
+  ['/install/get-cli.ps1', `${APP}/install/get-cli.ps1`],
+];
 /** Kept for backwards compatibility with tests / callers. Empty now that all moved redirects are permanent. */
 export const TEMPORARY_REDIRECTS = [];
 
@@ -51,6 +65,7 @@ export function redirectRules() {
     ...STRUCTURAL_REDIRECTS.map(([from, to]) => `${from} ${to} 301`),
     ...LOCALE_REDIRECTS.map(([from, to]) => `${from} ${to} 301`),
     ...MOVED_REDIRECTS.map(([from, to]) => `${from} ${to} 301`),
+    ...INSTALL_REDIRECTS.map(([from, to]) => `${from} ${to} 301`),
     ...TEMPORARY_REDIRECTS.map(([from, to]) => `${from} ${to} 302`),
   ];
   return rules.length ? rules.join('\n') + '\n' : null;

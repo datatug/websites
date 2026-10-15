@@ -16,8 +16,8 @@ const c = platformHomeCopy[locale];
 const local = (path: string) => `/${locale}/${path.replace(/^\/+|\/+$/g, '')}/`;
 const preview = process.env.PREVIEW_ROUTES === '1';
 const isPlatformPreview = Astro.url.pathname.includes('/directions/platform');
-const installCommand = 'curl -fsSL https://datatug.io/install/get-cli | sh';
-const powershellCommand = 'irm https://datatug.io/install/get-cli.ps1 | iex';
+const installCommand = 'curl -fsSL https://datatug.app/install/get-cli | sh';
+const powershellCommand = 'irm https://datatug.app/install/get-cli.ps1 | iex';
 
 const interfaces: { id: string; title: string; eyebrow: string; body: string; image: string; imageAlt: string; features: FeatureId[]; links: { text: string; href: string }[] }[] = [
   {

@@ -31,7 +31,7 @@ test('the platform preview page is noindex and private', opts, () => {
 
 test('the platform preview carries the one-line install command and docs links at the top', opts, () => {
   const page = html();
-  assert.match(page, /curl -fsSL https:\/\/datatug\.io\/install\/get-cli \| sh/);
+  assert.match(page, /curl -fsSL https:\/\/datatug\.app\/install\/get-cli \| sh/);
   assert.match(page, /href="\/docs"/);
   assert.match(page, /href="\/install\/"/);
 });

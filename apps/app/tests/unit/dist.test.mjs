@@ -14,6 +14,7 @@ import test from 'node:test';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
+import { headerBlocks } from '../../scripts/headers-file.mjs';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
 import { INNER_PAGES, FEATURE_PAGES, UNDER_THE_HOOD_PAGES } from '../../src/links.ts';
 import { features } from '../../src/content/features.ts';
@@ -36,6 +37,8 @@ function files(dir = dist) {
 }
 /** The three home pages: `/` and `/en/` are one English page, `/ru/` the Russian one. */
 const HOMES = { '/': 'index.html', '/en/': 'en/index.html', '/ru/': 'ru/index.html' };
+/** `install/404.html` is the plain-text 404 of /install/ (the nearest 404.html answers a miss), not a page of the site. */
+const PLAIN_TEXT_404 = 'install/404.html';
 const homes = built ? Object.fromEntries(Object.entries(HOMES).map(([url, file]) => [url, read(file)])) : {};
 const indexable = built && !/<meta name="robots" content="noindex/.test(homes['/en/']);
 const demoMode = (html) => html.match(/<div class="dt-ask[^"]*"[^>]*data-live="(true|false)"/)?.[1];
@@ -58,8 +61,11 @@ function visibleText(html) {
 /** The files that sit at the root: nothing else may. Every other non-HTML file is under /static/. */
 const ROOT_FILES = ['_headers', '_redirects', 'robots.txt', 'favicon.ico', 'favicon.svg', 'sitemap-index.xml', 'sitemap-0.xml'];
 
-/** The CLI install scripts, served on datatug.app/install/ (their published addresses are in the CLI's README and in users' shell history). Nothing else may sit there. */
-const INSTALL_FILES = ['install/get-cli', 'install/get-cli.ps1'];
+/**
+ * The CLI install scripts, served on datatug.app/install/ (their published addresses are in the CLI's README and in users' shell history;
+ * datatug.app is their canonical home, datatug.io only redirects to it), and the plain-text 404 of that path. Nothing else may sit there.
+ */
+const INSTALL_FILES = ['install/404.html', 'install/get-cli', 'install/get-cli.ps1'];
 
 test('every file that is not an HTML page is under /static/, except the few that must sit at the root and the install scripts under /install/', opts, () => {
   const misplaced = files().filter((f) => !f.endsWith('.html') && !f.startsWith('static/') && !ROOT_FILES.includes(f) && !INSTALL_FILES.includes(f));
@@ -70,7 +76,7 @@ test('every file that is not an HTML page is under /static/, except the few that
 });
 
 test('every HTML page is one the Worker has a route for: home, English pages, and 404', opts, () => {
-  const pages = files().filter((f) => f.endsWith('.html')).sort();
+  const pages = files().filter((f) => f.endsWith('.html') && f !== PLAIN_TEXT_404).sort();
   const expected = ['404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), 'en/under-the-hood/index.html', ...UNDER_THE_HOOD_PAGES.map((p) => `en/under-the-hood/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`)].sort();
   assert.deepEqual(pages, expected, 'there is no /ru/<page>/: the inner pages are English only');
 });
@@ -204,7 +210,7 @@ test('the sitemap lists the pages and every address in it is a built page', opts
 // The pricing page (and its preview states) is the one exception: datatug.io's page declared no-referrer, and its Subscribe links lead to the app, now a same-origin navigation.
 const PRICING_PAGE = /^(?:en\/pricing\/|directions\/pricing\/[^/]+\/)index\.html$/;
 test('the referrer policy is same-origin on every page and in _headers (the app gets the landing\'s address, every other site gets none), except the pricing page, which sends none at all', opts, () => {
-  const pages = files().filter((f) => f.endsWith('.html'));
+  const pages = files().filter((f) => f.endsWith('.html') && f !== PLAIN_TEXT_404);
   assert.ok(pages.length >= 8);
   for (const f of pages) assert.deepEqual([...read(f).matchAll(/<meta name="referrer" content="([^"]*)"/g)].map((m) => m[1]), [PRICING_PAGE.test(f) ? 'no-referrer' : 'same-origin'], f);
   assert.ok(pages.some((f) => PRICING_PAGE.test(f)), 'the pricing page is among the pages');
@@ -218,20 +224,26 @@ test('edge headers: security headers, immutable hashed assets, and the policy th
   assert.doesNotMatch(h, /Strict-Transport-Security/, 'HSTS is the zone\'s decision, and a browser cannot be told to forget it');
 });
 
-test('/install/ holds exactly the two install scripts, byte-identical to the source files, and never an HTML page', opts, () => {
+test('/install/ holds exactly the two install scripts, byte-identical to the source files, and a plain-text 404; never an HTML page', opts, () => {
   assert.deepEqual(files().filter((f) => f.startsWith('install/')).sort(), INSTALL_FILES);
   for (const f of INSTALL_FILES) {
     const src = fileURLToPath(new URL(`../../public/${f}`, import.meta.url));
     assert.ok(readFileSync(join(dist, f)).equals(readFileSync(src)), `${f} is copied unchanged`);
   }
   assert.match(read('install/get-cli'), /^#!\/bin\/sh\n/);
-  assert.match(read('install/get-cli.ps1'), /^\$ErrorActionPreference = "Stop"/);
+  assert.match(read('install/get-cli.ps1'), /^# Install an official DataTug CLI release/);
+  // the nearest 404.html answers a miss under /install/ (the _headers rule below makes it text/plain): it must not be an HTML document
+  const missing = read('install/404.html');
+  assert.doesNotMatch(missing, /<\/?(html|head|body|script|a)\b|<!doctype/i);
+  assert.match(missing, /^datatug install: not found\./);
+  assert.ok(missing.includes('https://datatug.app/install/get-cli.ps1'), 'it names the real addresses');
 });
 
 test('the install scripts are plain text, never sniffed or framed, never indexed (even in an indexable build), and not in the sitemap', opts, () => {
   const h = read('_headers');
-  const block = h.split('\n\n').find((b) => b.startsWith('/install/*\n'));
-  assert.ok(block, '_headers has an /install/* block');
+  const lines = headerBlocks(h).get('/install/*');
+  assert.ok(lines, '_headers has an /install/* block');
+  const block = lines.map((l) => `  ${l}`).join('\n');
   assert.match(block, /^ {2}Content-Type: text\/plain; charset=utf-8$/m);
   assert.match(block, /^ {2}Cache-Control: public, max-age=0, must-revalidate$/m);
   assert.match(block, /^ {2}X-Robots-Tag: noindex, nofollow$/m, 'noindex whatever the build mode is');
@@ -242,25 +254,30 @@ test('the install scripts are plain text, never sniffed or framed, never indexed
   assert.doesNotMatch(read('sitemap-0.xml'), /install/);
 });
 
-test('every install script that a site\'s docs and snippets name on datatug.app or datatug.io exists in apps/app/public/install, and the three copies of each agree', () => {
+test('datatug.app is the single source and the only advertised home of the install scripts: every page, doc and snippet names https://datatug.app/install/..., none names datatug.io/install/get-cli, and no other app carries a copy', () => {
   const repo = fileURLToPath(new URL('../../../../', import.meta.url));
   const named = new Set();
+  const stale = [];
   const walk = (dir) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
-      if (['node_modules', 'dist', '.git', '.astro', 'spec'].includes(e.name)) continue;
+      if (['node_modules', 'dist', '.git', '.astro', '.wrangler'].includes(e.name)) continue;
       const p = join(dir, e.name);
       if (e.isDirectory()) walk(p);
-      else if (/\.(astro|md|mdx|ts|txt|mjs)$/.test(e.name) && !/(\.test\.mjs|\.spec\.ts)$/.test(e.name)) {
-        for (const m of readFileSync(p, 'utf8').matchAll(/https:\/\/datatug\.(?:app|io)\/install\/(get-cli(?:\.ps1)?)\b/g)) named.add(m[1]);
+      else if (/\.(astro|md|mdx|ts|tsx|txt|mjs|json|jsonc|html|xml|yml)$/.test(e.name) && !/(\.test\.mjs|\.spec\.ts)$/.test(e.name)) {
+        const text = readFileSync(p, 'utf8');
+        for (const m of text.matchAll(/https:\/\/datatug\.app\/install\/(get-cli(?:\.ps1)?)\b/g)) named.add(m[1]);
+        // datatug.io/install/get-cli(.ps1) is a redirect that must keep working for ever; the only file that may spell it is this app's README, which records the redirect
+        if (/datatug\.io\/install\/get-cli/.test(text) && !/apps\/app\/README\.md$/.test(p.split('\\').join('/'))) stale.push(relative(repo, p));
       }
     }
   };
   walk(join(repo, 'apps'));
-  assert.deepEqual([...named].sort(), ['get-cli', 'get-cli.ps1'], 'the docs name both scripts');
-  for (const name of named) {
-    const here = readFileSync(join(repo, 'apps/app/public/install', name));
-    for (const other of ['ai', 'io']) assert.ok(here.equals(readFileSync(join(repo, `apps/${other}/public/install`, name))), `apps/${other}/public/install/${name} differs from datatug.app's`);
-  }
+  walk(join(repo, 'packages'));
+  walk(join(repo, 'docs'));
+  assert.deepEqual([...named].sort(), ['get-cli', 'get-cli.ps1'], 'the docs name both scripts at datatug.app');
+  assert.deepEqual(stale, [], 'these still advertise datatug.io/install/get-cli(.ps1)');
+  for (const other of ['ai', 'io']) assert.equal(existsSync(join(repo, `apps/${other}/public/install`)), false, `apps/${other} must not carry a copy of the scripts (apps/app/public/install is the one source)`);
+  assert.ok(existsSync(join(repo, 'apps/app/public/install/get-cli')) && existsSync(join(repo, 'apps/app/public/install/get-cli.ps1')));
 });
 
 // ---- 4. the words ----

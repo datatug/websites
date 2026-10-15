@@ -21,7 +21,7 @@ holds the domain.
 | `/` | the same English home page (`dist/index.html`), served by an exact route for the bare root; with a query string the root still reaches the app. See "The root" |
 | `/en/404/`, `/ru/404/`, `404.html` | the not-found page in the site's style, with a link to the home page and to the app |
 | `/static/*` | every file that is not an HTML page: the bundled scripts and styles (`build.assets: static/_astro`), the illustrations, the logo |
-| `/install/get-cli`, `/install/get-cli.ps1` | the CLI install scripts (`public/install/`), `text/plain`, never indexed, never a redirect: `curl -fsSL https://datatug.app/install/get-cli \| sh` |
+| `/install/get-cli`, `/install/get-cli.ps1`, `/install/*` | the CLI install scripts (`public/install/`), `text/plain`, never indexed, never a redirect: `curl -fsSL https://datatug.app/install/get-cli \| sh`. **This is their one canonical home and the one source** (founder decision, 2026-10-15): datatug.io/install/get-cli and get-cli.ps1 are permanent 301 redirects to these addresses (`apps/io/redirects.mjs`), and no other site carries a copy. A miss under `/install/` is the plain-text 404 of `public/install/404.html` (the nearest `404.html` answers it), not the HTML page |
 | `/robots.txt`, `/favicon.ico`, `/favicon.svg` | themselves, at the root |
 | anything else | the app |
 

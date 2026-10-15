@@ -6,7 +6,7 @@ description: Установите CLI DataTug.
 ## macOS / Linux — curl
 
 ```bash
-(p=$(mktemp) && trap 'rm -f "$p"' EXIT && curl -fsSL https://datatug.io/install/get-cli -o "$p" && sh "$p")
+(p=$(mktemp) && trap 'rm -f "$p"' EXIT && curl -fsSL https://datatug.app/install/get-cli -o "$p" && sh "$p")
 ```
 
 Скрипт определяет ОС и архитектуру, загружает подходящий выпуск из
@@ -21,7 +21,7 @@ SHA-256 и устанавливает бинарный файл `datatug` в `~/
 Чтобы проверить скрипт до запуска:
 
 ```bash
-curl -fsSL https://datatug.io/install/get-cli -o get-cli.sh
+curl -fsSL https://datatug.app/install/get-cli -o get-cli.sh
 less get-cli.sh
 sh get-cli.sh
 ```
@@ -29,7 +29,7 @@ sh get-cli.sh
 ## Windows — PowerShell
 
 ```powershell
-$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try { irm https://datatug.io/install/get-cli.ps1 -OutFile $p -EA Stop; & $p } finally { Remove-Item $p -EA SilentlyContinue }
+$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try { irm https://datatug.app/install/get-cli.ps1 -OutFile $p -EA Stop; & $p } finally { Remove-Item $p -EA SilentlyContinue }
 ```
 
 Файл устанавливается в `%LOCALAPPDATA%\DataTug\bin`. Текущие выпуски для Windows

@@ -13,6 +13,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { headerBlocks } from './headers-file.mjs';
 
 const [wantMode, wantIndex, wantHandoff = 'demo'] = process.argv.slice(2);
 if (!['live', 'fallback'].includes(wantMode) || !['indexable', 'noindex'].includes(wantIndex) || !['demo', 'project'].includes(wantHandoff)) {
@@ -33,7 +34,9 @@ for (const page of ['index.html', 'en/index.html', 'ru/index.html']) {
   const noindex = /<meta name="robots" content="noindex/.test(html);
   if (noindex !== (wantIndex === 'noindex')) problems.push(`${page}: robots meta says ${noindex ? 'noindex' : 'indexable'}, expected ${wantIndex}`);
 }
-const headerNoindex = readFileSync(dist('_headers'), 'utf8').split('\n\n')[0].includes('X-Robots-Tag: noindex'); // the `/*` block only: /install/* is always noindex;
+const rootBlock = headerBlocks(readFileSync(dist('_headers'), 'utf8')).get('/*'); // the `/*` block only: /install/* is always noindex
+if (!rootBlock) problems.push('_headers has no /* block');
+const headerNoindex = (rootBlock ?? []).some((l) => /^X-Robots-Tag:\s*noindex/i.test(l));
 if (headerNoindex !== (wantIndex === 'noindex')) problems.push(`_headers says ${headerNoindex ? 'noindex' : 'indexable'}, expected ${wantIndex}`);
 if (problems.length) {
   console.error(problems.map((p) => `FAIL ${p}`).join('\n'));

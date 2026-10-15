@@ -166,9 +166,14 @@ test('production checkout routes hand off without a payment or auth adapter', op
   for (const asset of walk(dist).filter((f) => f.endsWith('.js'))) assert.doesNotMatch(html(asset), /non-public-checkout-test-build|cs_live_fixture_secret|Simulate completed payment/, asset);
 });
 
-test('the installer is served byte for byte as in the repository, and the docs are built', opts, () => {
-  assert.equal(readFileSync(join(dist, 'install', 'get-cli'), 'utf8'), readFileSync(join(root, 'public', 'install', 'get-cli'), 'utf8'));
-  assert.equal(readFileSync(join(dist, 'install', 'get-cli.ps1'), 'utf8'), readFileSync(join(root, 'public', 'install', 'get-cli.ps1'), 'utf8'));
+test('the install scripts are not served from datatug.io (they redirect to datatug.app), and the docs are built', opts, () => {
+  // datatug.app is the canonical, only home of the scripts (apps/app/public/install); here the two old addresses are permanent redirects
+  assert.equal(existsSync(join(dist, 'install', 'get-cli')), false, 'no copy of the shell script');
+  assert.equal(existsSync(join(dist, 'install', 'get-cli.ps1')), false, 'no copy of the PowerShell script');
+  assert.equal(existsSync(join(root, 'public', 'install')), false, 'no source copy either');
+  const rules = readFileSync(join(dist, '_redirects'), 'utf8').split('\n');
+  assert.ok(rules.includes('/install/get-cli https://datatug.app/install/get-cli 301'));
+  assert.ok(rules.includes('/install/get-cli.ps1 https://datatug.app/install/get-cli.ps1 301'));
   assert.ok(existsSync(join(dist, 'en', 'docs', 'index.html')));
   assert.ok(existsSync(join(dist, 'ru', 'docs', 'index.html')));
   assert.ok(existsSync(join(dist, 'en', 'docs', 'quickstart', 'index.html')));
@@ -176,12 +181,22 @@ test('the installer is served byte for byte as in the repository, and the docs a
   assert.ok(existsSync(join(dist, 'pagefind')));
 });
 
+test('no built page, text file or sitemap advertises datatug.io/install/get-cli: the scripts are advertised at datatug.app only', opts, () => {
+  const offenders = walk(dist).filter((f) => /\.(html|txt|xml|md|json|js|mjs)$/.test(f) && /datatug\.io\/install\/get-cli/.test(readFileSync(join(dist, f), 'utf8')));
+  assert.deepEqual(offenders, []);
+  for (const f of ['index.html', join('en', 'install', 'index.html'), join('en', 'agent-instructions', 'install', 'index.html'), join('en', 'docs', 'install', 'index.html')]) {
+    const text = readFileSync(join(dist, f), 'utf8');
+    assert.match(text, /datatug\.app\/install\/get-cli/, `${f} names the canonical script address`);
+  }
+  assert.match(readFileSync(join(dist, 'llms.txt'), 'utf8'), /https:\/\/datatug\.app\/install\/get-cli\.ps1/);
+});
+
 test('the home page carries the platform headline, one-line installer, interfaces and formats', opts, () => {
   const home = html('index.html');
   assert.match(home, /One platform\./);
   assert.match(home, /More from your data\./);
-  assert.match(home, /curl -fsSL https:\/\/datatug\.io\/install\/get-cli \| sh/);
-  assert.match(home, /irm https:\/\/datatug\.io\/install\/get-cli\.ps1 \| iex/);
+  assert.match(home, /curl -fsSL https:\/\/datatug\.app\/install\/get-cli \| sh/);
+  assert.match(home, /irm https:\/\/datatug\.app\/install\/get-cli\.ps1 \| iex/);
   assert.match(home, /id="interfaces"/);
   assert.match(home, /id="ecosystem"/);
   assert.match(home, new RegExp(`href="${appHomeUrl(APP_ORIGIN)}"`));
@@ -217,8 +232,8 @@ test('/ai/: the same three platform paths are built, in order, with registry sta
 test('the home page serves the platform home: hero install command, interfaces, open formats, built on, built with', opts, () => {
   const home = html('index.html');
   assert.match(home, /class="platform-hero"/, 'carries the platform hero');
-  assert.match(home, /curl -fsSL https:\/\/datatug\.io\/install\/get-cli \| sh/, 'has one-line install');
-  assert.match(home, /irm https:\/\/datatug\.io\/install\/get-cli\.ps1 \| iex/, 'has powershell install');
+  assert.match(home, /curl -fsSL https:\/\/datatug\.app\/install\/get-cli \| sh/, 'has one-line install');
+  assert.match(home, /irm https:\/\/datatug\.app\/install\/get-cli\.ps1 \| iex/, 'has powershell install');
   assert.match(home, /id="interfaces"/, 'has interfaces section');
   assert.match(home, /id="open-formats"/, 'has open formats section');
   assert.match(home, /id="built-on"/, 'has built on section');
