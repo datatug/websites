@@ -216,9 +216,60 @@ export const features = [
     note: 'Static illustration of composed Checks and results, not a screenshot of the product.',
     related: 'preserve-data-knowledge',
   },
+  {
+    slug: 'context-bag',
+    number: '08',
+    title: 'Keep the investigation together',
+    question: 'When one invoice leads to more questions, how do you keep the starting point and environment in view?',
+    summary: 'Keep a database investigation together across related queries and dashboards. Name multiple context bags for environments such as UAT and PROD, apply the one you need, and compare results without mixing inputs.',
+    problem: 'An invoice can lead to questions about its line items, customer, and totals. Re-entering identifiers in each query makes it easy to lose the starting point. Mixing records from different environments can make the comparison harder to trust.',
+    steps: [
+      { title: 'Start with a known record', body: 'Add Invoice.InvoiceId = 1 to the Context Bag as a typed value, tied to the source and environment you intend to inspect.' },
+      { title: 'Apply a clear revision', body: 'Choose Apply Context when the bag is ready. Later edits create a newer revision; they do not rewrite the input already pinned to a sent turn.' },
+      { title: 'Follow the related records', body: 'Attach and pin the chosen revision to a question. Follow the declared Invoice.InvoiceId → InvoiceLine.InvoiceId relationship, then use the invoice identifier in the line-item query.' },
+      { title: 'Compare named environments', body: 'Use the selected invoice in a dashboard grid and chart. Keep named UAT and PROD bags in the same session, switch the applied bag to compare results, and use separate sessions when you want distinct investigations.' },
+      { title: 'Clear only the active bag', body: 'Choose Clear and confirm. The current context is removed while sent turns and saved runs remain available as history.' },
+      { title: 'Return without re-running', body: 'Reopen the session to review its turns, pinned input, and saved evidence. Queries, dashboards, and Checks run only after an explicit action.' },
+    ],
+    outcome: 'Related queries, dashboards, and saved evidence stay with the investigation, while named environment bags keep their inputs separate.',
+    example: {
+      title: 'Follow an invoice into its line items',
+      label: 'Illustrated workflow',
+      question: 'Which line items belong to InvoiceId 1?',
+      steps: [
+        'Choose a session for the investigation and a Context Bag for the environment, then add Invoice.InvoiceId = 1.',
+        'Apply the bag and attach its current revision to the question. Pin that revision before sending the turn.',
+        'Use the declared invoice-to-line-item relationship to query InvoiceLine, and review the resulting rows alongside a dashboard grid and chart for the selected invoice.',
+        'Keep named UAT and PROD bags in this session and switch the applied bag to compare environments. Use separate sessions for distinct investigations. Clear a bag with Clear and Confirm when you want to remove its active inputs.',
+        'Later, reopen the session to review the saved turn and run. Queries, dashboards, and Checks run only after an explicit action.',
+      ],
+      result: 'Context Bag is in development. This is the intended workflow; the painting is an editorial illustration, not a product screenshot or a live demo.',
+      action: { destination: 'features', label: 'Explore all features' },
+    },
+    visual: 'records',
+    statusFeature: 'context-bag',
+    statusTitle: 'Context Bag',
+    note: 'Context Bag is in development. This painting illustrates the intended workflow; it is not a product screenshot.',
+    illustration: {
+      avif: '/static/illustrations/context-bag-tug-{width}.avif',
+      webp: '/static/illustrations/context-bag-tug-{width}.webp',
+      alt: 'A navy-and-cream tugboat draws a net of fish through a sunlit coastal channel, with one larger fish standing out among the catch.',
+      width: 1536,
+      height: 1024,
+    },
+    related: 'reusable-checks',
+  },
 ] as const;
 
-export type Feature = (typeof features)[number];
+export type Feature = (typeof features)[number] & {
+  illustration?: {
+    avif: string;
+    webp: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
+};
 export type FeatureSlug = Feature['slug'];
 
 export function featureBySlug(slug: string): Feature | undefined {

@@ -102,6 +102,7 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 .feature p { font-size: 12px; line-height: 1.35; color: #4a648e; margin: 0 auto; max-width: 145px; }
 .feature-more { padding-top: 1.4rem; text-align: center; }
 .feature-more a { display: inline-flex; gap: .35rem; align-items: center; color: #0d397e; font-size: .85rem; font-weight: 700; text-decoration: none; }
+.feature-more a.feature-more__context-bag { display: inline; }
 .feature-more a:hover { color: #084dbd; text-decoration: underline; }
 .builder-section { padding: 12px 0 20px; }
 .builder-window { display: grid; grid-template-columns: 15% 40% 27% 18%; min-height: 310px; font: 10px/1.35 Arial,sans-serif; }

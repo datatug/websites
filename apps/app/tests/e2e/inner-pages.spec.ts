@@ -186,6 +186,35 @@ async function tabbedHrefs(page: Page, presses: number): Promise<string[]> {
 
 // ---- what is particular to each page ----
 
+test('Context Bag: the Russian homepage marks its English feature link, and the page shows its in-development status and responsive illustration', async ({ page }) => {
+  const check = failOnConsoleErrors(page);
+  await page.goto('/ru/');
+  const promo = page.getByRole('link', { name: /Держите ход расследования вместе с Context Bag/ });
+  await expect(promo).toHaveAttribute('href', '/en/features/context-bag/');
+  await expect(promo).toHaveAttribute('hreflang', 'en');
+  await expect(promo).toContainText('(англ.)');
+  await promo.click();
+
+  await expect(page).toHaveURL('/en/features/context-bag/');
+  await expect(page).toHaveTitle('Keep the investigation together — DataTug');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Keep the investigation together');
+  await expect(page.locator('[data-feature="context-bag"]')).toHaveAttribute('data-status', 'in-development');
+  await expect(page.locator('.feature-detail__hero .eyebrow')).toHaveText('Feature 08 / 08');
+  await expect(page.locator('.feature-media figcaption')).toContainText('Illustration.');
+  await expect(page.locator('.feature-media figcaption')).toContainText('Context Bag is in development');
+
+  const image = page.locator('.feature-media picture img');
+  await expect(image).toHaveAttribute('alt', /tugboat draws a net of fish/);
+  await expect(page.locator('.feature-media picture source[type="image/avif"]')).toHaveAttribute('srcset', /768w.*1536w/);
+  await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+
+  await page.goto('/en/features/');
+  const card = page.locator('.features-card').filter({ hasText: 'Keep the investigation together' });
+  await expect(card.locator('.features-card__number')).toHaveText('08 / 08');
+  await expect(card.locator('[data-feature="context-bag"]')).toHaveAttribute('data-status', 'in-development');
+  check();
+});
+
 test('ways to use: three ways in with their honest statuses, the two jumps of the home page land on their sections', async ({ page }) => {
   const check = failOnConsoleErrors(page);
   await page.goto(path('ways-to-use'));
