@@ -366,7 +366,7 @@ datatug compare <left> <right> --project <dir> [--flags]
 The exit status is 0 whether or not the databases differ; read `summary` from `--json` to
 gate a pipeline. Checked with `datatug` 0.78.0 on SQLite against SQLite. A separate SQLite-against-PostgreSQL
 check (same version, `DATATUG_PREVIEW_POSTGRES=1`) refused the Chinook, Northwind and AdventureWorks copies as shipped
-("shared columns have incompatible DALgo types") and reported false `foreign keys differ`; see the
+("shared columns have incompatible DALgo types") and reported `foreign keys differ` on tables whose keys match (from that separate check; PostgreSQL against PostgreSQL on identical Chinook copies showed no foreign-key differences); see the
 [compare page](/en/apps/cli/compare/#limits). Flags: `datatug compare -h`.
 
 ## `datatug db`

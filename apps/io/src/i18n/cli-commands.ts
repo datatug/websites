@@ -121,9 +121,9 @@ export const comparePageCopy: Record<Locale, CommandPageCopy> = {
     limits: [
       'The command reads two databases that a DataTug project declares for its environments, and you bind each side with --left-source and --right-source. It does not take two bare database URLs.',
       'Dates are strict. Northwind stores dates such as 1968-12-08 (Employees.BirthDate), and compare reads them. The Chinook sample stores 1962-02-18 00:00:00 in its DATETIME columns, and compare stops with "unsupported temporal value string" on Employee.BirthDate (datatug 0.78.0).',
-      'A separate check of SQLite against PostgreSQL copies of the demo databases (datatug 0.78.0, DATATUG_PREVIEW_POSTGRES=1, --right-schema) is not part of this page and found, as current limitations: compare refused the Chinook, Northwind and AdventureWorks copies as shipped with "shared columns have incompatible DALgo types" (date or datetime against text, DECIMAL_TEXT against numeric); it reported "foreign keys differ" on tables whose keys match; it exited 0 on differences; and it took about 9 to 20 seconds on the small databases and about 65 to 96 seconds on AdventureWorks.',
+      'A separate check of SQLite against PostgreSQL copies of the demo databases (datatug 0.78.0, DATATUG_PREVIEW_POSTGRES=1, --right-schema) is not part of this page and found, as current limitations: compare refused the Chinook, Northwind and AdventureWorks copies as shipped with "shared columns have incompatible DALgo types" (date or datetime against text, DECIMAL_TEXT against numeric); it reported "foreign keys differ" on tables whose keys match (from that separate check; comparing identical Chinook copies PostgreSQL against PostgreSQL showed no foreign-key differences); it exited 0 on differences; and, against the hosted PostgreSQL copies, it took about 9 to 20 seconds on the small databases and about 65 to 96 seconds on AdventureWorks.',
       'The help also lists BigQuery sources, table and key mappings for renamed tables, and keyless tables. None of that was run for this page, so none of it is promised here.',
-      'The timings above come from that separate check, on one machine; nothing is claimed about speed or scale beyond them.',
+      'Those timings are against hosted PostgreSQL copies, so they are mostly network time, not compare speed (a refusal takes about 0.1 s locally). Nothing is claimed about speed or scale.',
       'A column that exists on only one side is reported once as a schema change and then also as a changed value on every row, as the Regions lines above show (null to null).',
     ],
     startTitle: 'Try it',
@@ -169,9 +169,9 @@ export const comparePageCopy: Record<Locale, CommandPageCopy> = {
     limits: [
       'Команда читает две базы, которые проект DataTug объявляет для своих окружений, а каждую сторону вы привязываете через --left-source и --right-source. Два «голых» URL баз она не принимает.',
       'С датами команда строга. Northwind хранит даты вида 1968-12-08 (Employees.BirthDate), и compare их читает. Учебная база Chinook хранит 1962-02-18 00:00:00 в столбцах DATETIME, и compare останавливается с «unsupported temporal value string» на Employee.BirthDate (datatug 0.78.0).',
-      'Отдельная проверка SQLite против копий демо-баз в PostgreSQL (datatug 0.78.0, DATATUG_PREVIEW_POSTGRES=1, --right-schema) не входит в эту страницу и показала как текущие ограничения: compare отказался сравнивать копии Chinook, Northwind и AdventureWorks в том виде, как они поставляются, с ошибкой «shared columns have incompatible DALgo types» (дата или дата-время против текста, DECIMAL_TEXT против числа); сообщил «foreign keys differ» на таблицах, ключи которых совпадают; завершился с кодом 0 при отличиях; и работал около 9–20 секунд на малых базах и около 65–96 секунд на AdventureWorks.',
+      'Отдельная проверка SQLite против копий демо-баз в PostgreSQL (datatug 0.78.0, DATATUG_PREVIEW_POSTGRES=1, --right-schema) не входит в эту страницу и показала как текущие ограничения: compare отказался сравнивать копии Chinook, Northwind и AdventureWorks в том виде, как они поставляются, с ошибкой «shared columns have incompatible DALgo types» (дата или дата-время против текста, DECIMAL_TEXT против числа); сообщил «foreign keys differ» на таблицах, ключи которых совпадают (по итогам той отдельной проверки; при сравнении одинаковых копий Chinook PostgreSQL с PostgreSQL отличий во внешних ключах не было); завершился с кодом 0 при отличиях; и при работе с размещёнными копиями в PostgreSQL занял около 9–20 секунд на малых базах и около 65–96 секунд на AdventureWorks.',
       'В справке также перечислены источники BigQuery, сопоставление таблиц и ключей для переименованных таблиц и таблицы без ключа. Здесь ничего из этого не запускалось, поэтому ничего из этого не обещается.',
-      'Время выше получено в той отдельной проверке, на одной машине; о скорости и масштабе сверх этого ничего не утверждается.',
+      'Это время получено на размещённых копиях в PostgreSQL, поэтому в основном это время сети, а не скорость compare (отказ локально занимает около 0,1 с). О скорости и масштабе ничего не утверждается.',
       'Столбец, который есть только с одной стороны, сообщается один раз как изменение схемы, а затем ещё и как изменённое значение в каждой строке, как показывают строки Regions выше (null и null).',
     ],
     startTitle: 'Попробуйте',
@@ -214,7 +214,7 @@ export const backupPageCopy: Record<Locale, CommandPageCopy> = {
     agentsText: 'Both commands take plain flags and print progress and errors to stderr; there is no --json on them today. For a machine-readable verdict, finish with datatug compare --json and read its summary, as the compare page shows.',
     agentSteps: {},
     agentNotes: [
-      'Errors exit non-zero (1 or 4 in the runs for this page); a successful copy exits 0.',
+      'Errors exit non-zero: 1 in the refusal above, and 4 in the date and missing-file cases listed under the limits below; a successful copy exits 0.',
       '--progress prints a line per table on stderr while copying.',
       'There is no DataTug skill for db copy or db export yet.',
     ],
@@ -265,7 +265,7 @@ export const backupPageCopy: Record<Locale, CommandPageCopy> = {
     agentsText: 'Обе команды принимают обычные флаги, а ход выполнения и ошибки печатают в stderr; флага --json у них сегодня нет. Для машиночитаемого вердикта завершите работу командой datatug compare --json и прочитайте её summary, как показано на странице compare.',
     agentSteps: {},
     agentNotes: [
-      'Ошибки завершаются ненулевым кодом (1 или 4 в запусках для этой страницы); успешное копирование завершается кодом 0.',
+      'Ошибки завершаются ненулевым кодом: 1 при отказе выше и 4 в случаях с датами и отсутствующим файлом, описанных в ограничениях ниже; успешное копирование завершается кодом 0.',
       '--progress печатает в stderr строку на каждую таблицу во время копирования.',
       'Навыка DataTug для db copy и db export пока нет.',
     ],

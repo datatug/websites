@@ -374,7 +374,7 @@ datatug compare <left> <right> --project <dir> [--flags]
 Код завершения равен 0, отличаются базы или нет; чтобы остановить конвейер, читайте `summary` из `--json`.
 Проверено с `datatug` 0.78.0 на паре SQLite и SQLite. Отдельная проверка SQLite против PostgreSQL (та же версия,
 `DATATUG_PREVIEW_POSTGRES=1`) отказалась сравнивать копии Chinook, Northwind и AdventureWorks в поставляемом виде
-(«shared columns have incompatible DALgo types») и сообщила ложные `foreign keys differ`; см. [страницу compare](/ru/apps/cli/compare/#limits).
+(«shared columns have incompatible DALgo types») и сообщила `foreign keys differ` на таблицах с совпадающими ключами (по итогам той отдельной проверки; PostgreSQL против PostgreSQL на одинаковых копиях Chinook отличий во внешних ключах не показал); см. [страницу compare](/ru/apps/cli/compare/#limits).
 Флаги: `datatug compare -h`.
 
 ## `datatug db`

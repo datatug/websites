@@ -382,7 +382,7 @@ export const en = {
     id: 'commands',
     meta: {
       title: 'CLI commands your agent can run | DataTug.ai',
-      description: 'Compare two databases, back up and move data, run a query and read a schema: DataTug CLI commands an AI agent can run today, with JSON output where it exists and an honest note on which have a skill.',
+      description: 'Compare two databases, back up and move tables without date columns (today), run a query and read a schema: DataTug CLI commands an AI agent can run today, with JSON output where it exists and an honest note on which have a skill.',
     },
     back: 'The three ways to use DataTug with AI',
     eyebrow: 'CLI commands',

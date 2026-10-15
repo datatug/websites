@@ -29,7 +29,7 @@ The direct installers do not require Go. They select a published release asset a
 
 - CLI overview and powerful commands: https://datatug.io/en/apps/cli/
 - datatug compare (schema and every row, JSON for agents): https://datatug.io/en/apps/cli/compare/
-- Back up, restore and migrate (db copy, db export): https://datatug.io/en/apps/cli/backup-migrate/
+- Back up, restore and migrate tables without date columns, today (db copy, db export): https://datatug.io/en/apps/cli/backup-migrate/
 
 ## Discovery
 
