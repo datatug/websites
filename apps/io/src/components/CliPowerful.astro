@@ -3,7 +3,7 @@
 import Section from './Section.astro';
 import Code from './Code.astro';
 import { powerfulCopy } from '../i18n/cli-commands';
-import { CHECKED_WITH, QUERY_RUN, QUERY_RUN_OUTPUT, SCAN_SHOW } from '@datatug/site-kit/cli-examples';
+import { CHECKED_WITH, code, shownOutput } from '@datatug/site-kit/cli-examples';
 import { localePath, type Locale } from '../i18n/locale';
 
 interface Props { locale: Locale }
@@ -31,13 +31,15 @@ const copyUrl = localePath('/apps/cli/backup-migrate/', locale);
       <h3><code>{c.cards.queryRun.title}</code></h3>
       <p>{c.cards.queryRun.text}</p>
       <p class="pw-label">{c.queryRunLabel}</p>
-      <Code>{QUERY_RUN}</Code>
-      <Code lang="text">{QUERY_RUN_OUTPUT}</Code>
+      <Code>{code('cli-fetch')}</Code>
+      <Code>{code('cli-query-run')}</Code>
+      <Code lang="text">{shownOutput('cli-query-run')}</Code>
     </article>
     <article class="pw-card" data-command="scan-show">
       <h3><code>{c.cards.scanShow.title}</code></h3>
       <p>{c.cards.scanShow.text}</p>
-      <Code>{SCAN_SHOW}</Code>
+      <Code>{code('cli-scan-show')}</Code>
+      <Code lang="text">{shownOutput('cli-scan-show')}</Code>
     </article>
     <article class="pw-card" data-command="skills">
       <h3>{c.cards.skills.title}</h3>

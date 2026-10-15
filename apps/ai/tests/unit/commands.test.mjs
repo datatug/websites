@@ -9,7 +9,7 @@ import test from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { COMPARE_JSON_OUTPUT, COMPARE_JSON_RUN } from '@datatug/site-kit/cli-examples';
+import { code, shownOutput } from '@datatug/site-kit/cli-examples';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
 import { COMMANDS, COMMANDS_ROUTE, SKILLS } from '../../src/data/structure.ts';
 import { en } from '../../src/i18n/locales/en.ts';
@@ -45,7 +45,7 @@ test('commands page: built in every locale, with the captured compare JSON, a sk
   for (const l of LOCALES) {
     const html = read(l, 'commands');
     const t = plain(html);
-    assert.ok(t.includes(COMPARE_JSON_RUN) && t.includes(COMPARE_JSON_OUTPUT), `${l}: captured run`);
+    assert.ok(t.includes(code('compare-json')) && t.includes(shownOutput('compare-json')), `${l}: captured run`);
     const cards = [...html.matchAll(/<li class="cm-card" data-command="(\w+)"/g)].map((m) => m[1]);
     assert.deepEqual(cards, COMMANDS.map((c) => c.id), `${l}: commands in order`);
     for (const c of COMMANDS) assert.ok(html.includes(`https://datatug.io/${l === 'ru' ? 'ru' : 'en'}${c.ioPath}`), `${l}: ${c.id} link`);

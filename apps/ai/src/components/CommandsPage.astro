@@ -16,7 +16,7 @@ import Section from '@datatug/site-kit/components/Section.astro';
 import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import { DOORS } from '@datatug/site-kit/ecosystem';
-import { CHECKED_WITH, COMPARE_JSON_OUTPUT, COMPARE_JSON_RUN } from '@datatug/site-kit/cli-examples';
+import { CHECKED_WITH, code, shownOutput } from '@datatug/site-kit/cli-examples';
 import { dict } from '../i18n';
 import { i18n } from '../i18n/config';
 import { COMMANDS, SKILLS_ROUTE } from '../data/structure';
@@ -72,11 +72,11 @@ const skillLabel = (c: (typeof COMMANDS)[number]) => (c.id === 'scanShow' ? s.li
     <div class="cm-json">
       <div>
         <p class="cm-label">{s.json.command}</p>
-        <pre class="cm-code"><code>{COMPARE_JSON_RUN}</code></pre>
+        <pre class="cm-code"><code>{code('compare-json')}</code></pre>
       </div>
       <div>
         <p class="cm-label">{s.json.output}</p>
-        <pre class="cm-code"><code>{COMPARE_JSON_OUTPUT}</code></pre>
+        <pre class="cm-code"><code>{shownOutput('compare-json')}</code></pre>
       </div>
     </div>
     <p class="cm-checked">{checked}</p>

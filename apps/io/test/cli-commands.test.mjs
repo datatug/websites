@@ -9,7 +9,8 @@ import test from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import * as ex from '@datatug/site-kit/cli-examples';
+import { CHECKED_WITH, SNIPPETS, code, shownOutput } from '@datatug/site-kit/cli-examples';
+import { SEQUENCES } from '@datatug/site-kit/cli-snippets';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
@@ -21,15 +22,32 @@ const decode = (s) => s.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(
 const text = (html) => decode(html);
 
 for (const l of ['en', 'ru']) {
-  test(`${l}: the compare page prints the captured commands and output, verbatim`, opts, () => {
+  test(`${l}: the compare page prints its recorded commands and output, verbatim and in order`, opts, () => {
     const t = text(page(l, 'apps', 'cli', 'compare'));
-    for (const block of [ex.COMPARE_SETUP, ex.COMPARE_RUN, ex.COMPARE_OUTPUT, ex.COMPARE_JSON_RUN, ex.COMPARE_JSON_OUTPUT]) assert.ok(t.includes(block), `${l}: missing block starting ${block.slice(0, 40)}`);
-    assert.ok(t.includes(ex.CHECKED_WITH.version) && t.includes(ex.CHECKED_WITH.date));
+    let at = 0;
+    for (const id of SEQUENCES.compare) {
+      for (const block of [code(id), ...(id === 'compare-setup' ? [] : [shownOutput(id)])]) {
+        const i = t.indexOf(block, at);
+        assert.ok(i >= 0, `${l}: ${id}: block starting "${block.slice(0, 40)}" is missing or out of order`);
+        at = i + block.length;
+      }
+    }
+    assert.ok(t.includes(CHECKED_WITH.version) && t.includes(CHECKED_WITH.date));
   });
 
-  test(`${l}: the backup page prints the captured commands and output, verbatim`, opts, () => {
+  test(`${l}: the backup page prints its recorded commands and output, verbatim and in the recorded order (every file a step needs is made by an earlier one)`, opts, () => {
     const t = text(page(l, 'apps', 'cli', 'backup-migrate'));
-    for (const block of [ex.COPY_SETUP, ex.COPY_BACKUP, ex.COPY_BACKUP_OUTPUT, ex.COPY_VERIFY, ex.COPY_VERIFY_OUTPUT, ex.EXPORT_RUN, ex.EXPORT_OUTPUT, ex.RESTORE_RUN, ex.RESTORE_OUTPUT, ex.COPY_PARTIAL, ex.COPY_REFUSAL_OUTPUT]) assert.ok(t.includes(block), `${l}: missing block starting ${block.slice(0, 40)}`);
+    let at = 0;
+    for (const id of SEQUENCES.backup) {
+      for (const block of [code(id), ...(id === 'copy-setup' ? [] : [shownOutput(id)])]) {
+        const i = t.indexOf(block, at);
+        assert.ok(i >= 0, `${l}: ${id}: block starting "${block.slice(0, 40)}" is missing or out of order`);
+        at = i + block.length;
+      }
+    }
+    // the refusal comes after the successful first copy, and names the table the command named
+    assert.ok(t.indexOf('copied 6 rows') < t.indexOf('target table "Categories" already contains 3 row(s)'));
+    assert.doesNotMatch(t, /target table "Shippers"/);
   });
 
   test(`${l}: the CLI page promotes both commands and links to their pages; no invented commands remain`, opts, () => {
@@ -38,7 +56,7 @@ for (const l of ['en', 'ru']) {
     assert.ok(html.includes(`href="/${l}/apps/cli/compare/"`));
     assert.ok(html.includes(`href="/${l}/apps/cli/backup-migrate/"`));
     assert.ok(html.includes(`href="/${l}/ai/skills/"`));
-    assert.doesNotMatch(text(html), /--sql|datatug diff|datatug schema/, 'the page must not show commands the CLI does not have');
+    assert.doesNotMatch(text(html), /--sql|datatug diff|datatug schema|cannot drift/, 'the page must not show commands the CLI does not have');
     // datatug snapshot is still planned, and says so
     assert.match(html, /planned-badge/);
   });
@@ -72,7 +90,7 @@ test('the Russian pages are Russian prose', opts, () => {
 });
 
 test('the examples carry no secrets and no hosted or private database: only the public sample and a local file URL', () => {
-  const all = Object.values(ex).filter((v) => typeof v === 'string').join('\n');
+  const all = Object.values(SNIPPETS).join('\n');
   assert.doesNotMatch(all, /postgres:\/\/|neon\.tech|password|token|secret/i);
 });
 
@@ -83,4 +101,18 @@ test('the sitemap and llms.txt list the two pages', () => {
     for (const l of ['en', 'ru']) assert.ok(sm.includes(`https://datatug.io/${l}/apps/cli/${slug}/`), `${l} ${slug}`);
     assert.ok(llms.includes(`https://datatug.io/en/apps/cli/${slug}/`));
   }
+});
+
+test('the back-up claim is qualified wherever it is made: tables without date columns, today', opts, () => {
+  for (const [l, re] of [['en', /without date columns/], ['ru', /без столбцов с датами/]]) {
+    assert.match(text(page(l, 'apps', 'cli')), re, `${l}: CLI page card`);
+    assert.match(text(page(l, 'apps', 'cli', 'backup-migrate')), re, `${l}: backup page`);
+    assert.match(page(l, 'apps', 'cli', 'backup-migrate').match(/<h1>[\s\S]*?<\/h1>/)[0], re, `${l}: backup page h1`);
+  }
+});
+
+test('the compare page states the date rule correctly: Northwind plain dates work, Chinook date-times are refused', opts, () => {
+  assert.doesNotMatch(text(page('en', 'apps', 'cli', 'compare')), /Northwind has no such columns/);
+  assert.match(text(page('en', 'apps', 'cli', 'compare')), /1962-02-18 00:00:00/);
+  assert.match(text(page('en', 'apps', 'cli', 'compare')), /incompatible DALgo types/);
 });

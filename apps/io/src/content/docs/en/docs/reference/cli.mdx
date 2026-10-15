@@ -364,8 +364,10 @@ datatug compare <left> <right> --project <dir> [--flags]
 | `--left-schema`, `--right-schema` | PostgreSQL schema to read (default `public`) |
 
 The exit status is 0 whether or not the databases differ; read `summary` from `--json` to
-gate a pipeline. Checked with `datatug` 0.78.0 on SQLite against SQLite; the help also
-lists PostgreSQL and BigQuery sources, which that check did not run.
+gate a pipeline. Checked with `datatug` 0.78.0 on SQLite against SQLite. A separate SQLite-against-PostgreSQL
+check (same version, `DATATUG_PREVIEW_POSTGRES=1`) refused the Chinook, Northwind and AdventureWorks copies as shipped
+("shared columns have incompatible DALgo types") and reported false `foreign keys differ`; see the
+[compare page](/en/apps/cli/compare/#limits). Flags: `datatug compare -h`.
 
 ## `datatug db`
 
@@ -383,7 +385,7 @@ datatug db export --from <url> --to ingitdb://<new-folder> [--records-format jso
 URL schemes the help lists: `sqlite://`, `ingitdb://`, `postgres://` (preview, needs
 `DATATUG_PREVIEW_POSTGRES=1`), `http(s)://` DataTug project, `openvaultdb://`, and
 `bigquery://` as a copy target. An existing target table is refused unless
-`--overwrite` says what to do. A SQLite target file must already exist.
+`--overwrite` says what to do. A SQLite target file must already exist (the error for a missing one says "source file does not exist"). Today it is dependable for tables without date columns: views and foreign keys are not copied, and SQLite date text is rewritten (see the page above). Flags: `datatug db copy -h`, `datatug db export -h`.
 
 ## Other commands
 

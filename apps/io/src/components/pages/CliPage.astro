@@ -7,6 +7,7 @@ import Code from '../Code.astro';
 import CliInstall from '../CliInstall.astro';
 import CliPowerful from '../CliPowerful.astro';
 import { cliPageCopy } from '../../i18n/cli-page';
+import { code } from '@datatug/site-kit/cli-examples';
 import { localePath, type Locale } from '../../i18n/locale';
 const { locale } = Astro.props as { locale: Locale };
 const c = cliPageCopy[locale];
@@ -21,7 +22,7 @@ const c = cliPageCopy[locale];
   </Section>
   <Section title={c.cliTitle}>
     <p class="lede">{c.cli}</p>
-    <div class="cli-example"><Code>datatug query run --db "sqlite://$PWD/northwind.sqlite" --from Shippers --no-policies --format json</Code></div>
+    <div class="cli-example"><Code>{code('cli-fetch')}</Code><Code>{code('cli-query-run')}</Code></div>
     <div class="grid grid-2" style="margin-top:1.5rem">
       <Card title="datatug query run" href="#powerful-commands">{c.query}</Card>
       <Card title="datatug compare" href={localePath('/apps/cli/compare/', locale)}>{c.diff}</Card>

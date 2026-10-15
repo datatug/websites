@@ -388,7 +388,7 @@ export const en = {
     eyebrow: 'CLI commands',
     title: 'Commands your agent can run',
     accent: 'with or without a skill.',
-    lede: 'A coding agent can run any datatug command in a shell. These are the ones worth knowing: each was run on public sample data, and each has real output on datatug.io.',
+    lede: 'An AI coding agent can run any datatug command in a shell. These are the ones worth knowing: each was run on public sample data, and each has real output on datatug.io.',
     list: {
       id: 'commands-list',
       title: 'Four things',
@@ -406,7 +406,7 @@ export const en = {
           agent: 'Add `--json`: one document with a summary, the schema changes and a record of each difference. The exit status is 0 even when the databases differ, so the agent reads the summary to decide.',
         },
         copy: {
-          title: 'Back up, restore and move data',
+          title: 'Back up, restore and move tables without date columns',
           text: 'Copies tables between databases, or exports a database to plain files that belong in Git. Compare the result with the source to prove it.',
           agent: 'These print progress and errors on stderr and have no `--json` today. Finish with `datatug compare --json` for a verdict the agent can read. Dates and foreign keys have known limits, listed on the page.',
         },
@@ -426,7 +426,7 @@ export const en = {
       id: 'commands-json',
       title: 'What an agent reads',
       accent: 'from compare.',
-      lede: 'The JSON from the compare run on datatug.io: two Northwind copies, one shipper deleted from the right one.',
+      lede: 'The JSON from the compare run on datatug.io: two Northwind copies, and in the right one two prices changed, a category added, a shipper deleted and a column added. One shipper is shown below.',
       command: 'The command',
       output: 'The output',
     },
