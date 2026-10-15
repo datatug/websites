@@ -1,0 +1,119 @@
+---
+/**
+ * A command page of the CLI section: /apps/cli/compare/ and /apps/cli/backup-migrate/.
+ * Words come from i18n/cli-commands.ts, commands and real output from data/cli-examples.ts. Each step names its
+ * code and output by key, so the page can only print a command that sits in the examples file the tests pin.
+ */
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import PageHeader from '../PageHeader.astro';
+import Section from '../Section.astro';
+import Code from '../Code.astro';
+import * as ex from '@datatug/site-kit/cli-examples';
+import { backupPageCopy, comparePageCopy } from '../../i18n/cli-commands';
+import { localePath, type Locale } from '../../i18n/locale';
+
+interface Props { locale: Locale; page: 'compare' | 'backup' }
+const { locale, page } = Astro.props;
+const c = (page === 'compare' ? comparePageCopy : backupPageCopy)[locale];
+const checked = c.checked.replace('{version}', ex.CHECKED_WITH.version).replace('{date}', ex.CHECKED_WITH.date);
+
+type Step = { id: string; code: string; output?: string };
+const steps: Step[] = page === 'compare'
+  ? [
+      { id: 'setup', code: ex.COMPARE_SETUP },
+      { id: 'run', code: ex.COMPARE_RUN, output: ex.COMPARE_OUTPUT },
+    ]
+  : [
+      { id: 'setup', code: ex.COPY_SETUP },
+      { id: 'backup', code: ex.COPY_BACKUP, output: ex.COPY_BACKUP_OUTPUT },
+      { id: 'verify', code: ex.COPY_VERIFY, output: ex.COPY_VERIFY_OUTPUT },
+      { id: 'export', code: ex.EXPORT_RUN, output: ex.EXPORT_OUTPUT },
+      { id: 'restore', code: ex.RESTORE_RUN, output: ex.RESTORE_OUTPUT },
+      { id: 'partial', code: ex.COPY_PARTIAL, output: ex.COPY_REFUSAL_OUTPUT },
+    ];
+const agentSteps: Step[] = page === 'compare' ? [{ id: 'json', code: ex.COMPARE_JSON_RUN, output: ex.COMPARE_JSON_OUTPUT }] : [];
+const cliPage = localePath('/apps/cli/', locale);
+const skillsUrl = `/${locale}/ai/skills/`;
+const refAnchor = page === 'compare' ? '#datatug-compare' : '#datatug-db';
+---
+<MarketingLayout title={c.title} description={c.description} locale={locale}>
+  <PageHeader eyebrow={c.eyebrow} title={c.headline} lede={c.lede} />
+  <div class="container cmd-back"><a href={cliPage} data-cmd-back>← {c.back}</a></div>
+
+  <Section title={c.problemTitle}>
+    <ul class="cmd-list">
+      {c.problem.map((p) => <li>{p}</li>)}
+    </ul>
+  </Section>
+
+  <Section title={c.exampleTitle} band id="example">
+    <p class="lede">{c.exampleIntro}</p>
+    <ol class="cmd-steps">
+      {steps.map((s) => {
+        const sc = c.steps[s.id];
+        return (
+          <li class="cmd-step" data-step={s.id}>
+            <h3>{sc.label}</h3>
+            {sc.text && <p>{sc.text}</p>}
+            <Code>{s.code}</Code>
+            {s.output && <p class="cmd-out-label">{sc.outputLabel}</p>}
+            {s.output && <Code lang="text">{s.output}</Code>}
+          </li>
+        );
+      })}
+    </ol>
+    <p class="cmd-checked">{checked}</p>
+  </Section>
+
+  <Section title={c.agentsTitle} id="agents">
+    <p class="lede">{c.agentsText}</p>
+    <ol class="cmd-steps">
+      {agentSteps.map((s) => {
+        const sc = c.agentSteps[s.id];
+        return (
+          <li class="cmd-step" data-step={s.id}>
+            <h3>{sc.label}</h3>
+            <Code>{s.code}</Code>
+            <p class="cmd-out-label">{sc.outputLabel}</p>
+            <Code lang="text">{s.output}</Code>
+          </li>
+        );
+      })}
+    </ol>
+    <ul class="cmd-list">
+      {c.agentNotes.map((n) => <li>{n}</li>)}
+    </ul>
+    <p class="cmd-skills">{c.skillsNote} <a href={skillsUrl}>{c.skillsLink}</a></p>
+  </Section>
+
+  <Section title={c.limitsTitle} band id="limits">
+    <p class="lede">{c.limitsIntro}</p>
+    <ul class="cmd-list">
+      {c.limits.map((l) => <li>{l}</li>)}
+    </ul>
+  </Section>
+
+  <Section title={c.startTitle} id="start">
+    <p class="lede">{c.startText}</p>
+    <div class="cmd-install"><Code>{ex.INSTALL}</Code></div>
+    <p class="cmd-links">
+      <a href={`/${locale}/docs/reference/cli/${refAnchor}`}>{c.docsLabel}</a>
+      · <a href={`/${locale}/install/`}>{locale === 'ru' ? 'Все способы установки' : 'All install options'}</a>
+    </p>
+  </Section>
+</MarketingLayout>
+
+<style>
+  .cmd-back { padding-bottom: 0.5rem; font-size: 0.95rem; }
+  .cmd-back a { color: var(--color-fg-muted); text-decoration: none; font-weight: 600; }
+  .cmd-back a:hover { text-decoration: underline; }
+  .cmd-list { margin: 1rem 0 0; padding-left: 1.25rem; display: grid; gap: 0.7rem; max-width: 46rem; line-height: 1.6; }
+  .cmd-steps { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 2rem; }
+  .cmd-step { min-width: 0; display: grid; gap: 0.6rem; }
+  .cmd-step h3 { margin: 0; font-size: 1.1rem; }
+  .cmd-step p { margin: 0; max-width: 46rem; line-height: 1.6; color: var(--color-fg-muted); }
+  .cmd-step :global(pre.code) { margin: 0; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+  .cmd-install :global(pre.code) { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+  .cmd-out-label { font-size: 0.85rem; font-weight: 600; }
+  .cmd-checked, .cmd-skills, .cmd-links { margin: 1.5rem 0 0; font-size: 0.9rem; color: var(--color-fg-muted); }
+</style>

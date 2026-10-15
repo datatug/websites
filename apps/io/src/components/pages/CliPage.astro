@@ -4,10 +4,10 @@ import PageHeader from '../PageHeader.astro';
 import Section from '../Section.astro';
 import Card from '../Card.astro';
 import Code from '../Code.astro';
-import Planned from '../Planned.astro';
 import CliInstall from '../CliInstall.astro';
+import CliPowerful from '../CliPowerful.astro';
 import { cliPageCopy } from '../../i18n/cli-page';
-import type { Locale } from '../../i18n/locale';
+import { localePath, type Locale } from '../../i18n/locale';
 const { locale } = Astro.props as { locale: Locale };
 const c = cliPageCopy[locale];
 ---
@@ -20,14 +20,19 @@ const c = cliPageCopy[locale];
     <p style="font-size:0.875rem; color:var(--color-fg-muted); margin-top:0.75rem">{c.tty}</p>
   </Section>
   <Section title={c.cliTitle}>
-    <p class="lede">{c.cli}<Planned /></p>
-    <Code>datatug query --project demo --sql "SELECT 1"</Code>
+    <p class="lede">{c.cli}</p>
+    <div class="cli-example"><Code>datatug query run --db "sqlite://$PWD/northwind.sqlite" --from Shippers --no-policies --format json</Code></div>
     <div class="grid grid-2" style="margin-top:1.5rem">
-      <Card title="datatug query">{c.query}</Card>
+      <Card title="datatug query run" href="#powerful-commands">{c.query}</Card>
+      <Card title="datatug compare" href={localePath('/apps/cli/compare/', locale)}>{c.diff}</Card>
+      <Card title="datatug show" href="#powerful-commands">{c.schema}</Card>
       <Card title="datatug snapshot" planned>{c.snapshot}</Card>
-      <Card title="datatug diff" planned>{c.diff}</Card>
-      <Card title="datatug schema" planned>{c.schema}</Card>
     </div>
     <p style="font-size:0.875rem; color:var(--color-fg-muted); margin-top:0.75rem">{c.reference}</p>
   </Section>
+  <CliPowerful locale={locale} />
 </MarketingLayout>
+
+<style>
+  .cli-example :global(pre.code) { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+</style>

@@ -20,7 +20,7 @@ import { DOORS } from '@datatug/site-kit/ecosystem';
 import { kitStrings } from '@datatug/site-kit/strings';
 import { dict } from '../i18n';
 import { i18n } from '../i18n/config';
-import { AGENTS, PLUGIN, SKILLS } from '../data/structure';
+import { AGENTS, COMMANDS_ROUTE, PLUGIN, SKILLS } from '../data/structure';
 import { DEMO_LIVE } from '../lib/demo';
 
 interface Props { locale: string }
@@ -123,6 +123,9 @@ const STEPS = [
     <p class="sk-source">
       <a class="dt-btn" href={PLUGIN.repo} rel="noopener">{s.source.plugin}</a>
       <a class="dt-btn" href={PLUGIN.marketplaceRepo} rel="noopener">{s.source.marketplace}</a>
+    </p>
+    <p class="sk-source">
+      <a class="dt-btn" href={i18n.localeHref(locale, COMMANDS_ROUTE)} data-commands-link>{s.commandsLink}</a>
     </p>
   </Section>
 </Page>

@@ -22,6 +22,7 @@
     "./scripts/*": "./src/scripts/*",
     "./ask": "./src/ask.ts",
     "./demo": "./src/demo/hero-demo.ts",
+    "./cli-examples": "./src/cli-examples.ts",
     "./assets/*": "./src/assets/*"
   },
   "scripts": {

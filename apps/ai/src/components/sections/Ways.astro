@@ -20,7 +20,7 @@ import { DEFAULT_SCENARIO } from '@datatug/site-kit/ask';
 import { DOORS } from '@datatug/site-kit/ecosystem';
 import { byPerMillion, perMillion, HERO_RUN } from '@datatug/site-kit/demo';
 import { dict } from '../../i18n';
-import { WAYS, SKILLS_ROUTE } from '../../data/structure';
+import { WAYS, SKILLS_ROUTE, COMMANDS_ROUTE } from '../../data/structure';
 import { i18n } from '../../i18n/config';
 import { REAL_RUN, SOURCES_JOINED } from '../../mock/investigation';
 import { SESSION } from '../../mock/concepts';
@@ -58,6 +58,7 @@ const terminalResult = fmt(w.terminal.result, { countries: HERO_RUN.counts.resul
           <p class="way__text">
             {t.text}
             {way.id === 'agent' && <a class="way__more" href={i18n.localeHref(locale, SKILLS_ROUTE)} data-skills-link>{w.agent.more} <span aria-hidden="true">→</span></a>}
+            {way.id === 'agent' && <a class="way__more" href={i18n.localeHref(locale, COMMANDS_ROUTE)} data-commands-link>{w.agent.commands} <span aria-hidden="true">→</span></a>}
             {way.id === 'browser' && <a class="way__more" href={APP_HOME_HREF}>{w.browser.more} <span aria-hidden="true">↗</span></a>}
             {way.id === 'terminal' && <a class="way__more" href={`${DOORS.io}/apps/cli/`}>{w.terminal.more} <span aria-hidden="true">→</span></a>}
           </p>
