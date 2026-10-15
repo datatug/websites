@@ -35,7 +35,8 @@ function site(overrides = {}, { root = 'app' } = {}) {
     '/static/_astro/app.css': [200, 'text/css', 'a{}', {}],
     '/robots.txt': [200, 'text/plain', 'User-agent: *\nAllow: /\n', {}],
     '/install/get-cli': [200, 'text/plain; charset=utf-8', '#!/bin/sh\necho', { 'x-robots-tag': 'noindex, nofollow' }],
-    '/install/get-cli.ps1': [200, 'text/plain; charset=utf-8', '$ErrorActionPreference = "Stop"', { 'x-robots-tag': 'noindex, nofollow' }],
+    '/install/get-cli.ps1': [200, 'text/plain; charset=utf-8', '# Install an official DataTug CLI release\nfunction Install-DataTugCli {}\n\nInstall-DataTugCli\n', { 'x-robots-tag': 'noindex, nofollow' }],
+    '/install/no-such-script': [404, 'text/plain; charset=utf-8', 'datatug install: not found', { 'x-robots-tag': 'noindex, nofollow' }],
     '/favicon.svg': [200, 'image/svg+xml', '<svg/>', {}],
     '/favicon.ico': [200, 'image/vnd.microsoft.icon', 'ico', {}],
     '/en/no-such-page/': [404, 'text/html', english, NOINDEX],
@@ -94,7 +95,9 @@ test('smoke fails on each kind of mismatch, and only on that one', async () => {
     'robots.txt is the app\'s page': { '/robots.txt': [200, 'text/html', appPage, {}] },
     'the install script is the app\'s page': { '/install/get-cli': [200, 'text/html', appPage, {}] },
     'the install script is served as octet-stream': { '/install/get-cli': [200, 'application/octet-stream', '', {}] },
-    'the PowerShell script is indexable': { '/install/get-cli.ps1': [200, 'text/plain', '$ErrorActionPreference = "Stop"', {}] },
+    'the PowerShell script is indexable': { '/install/get-cli.ps1': [200, 'text/plain', '# Install an official DataTug CLI release\nfunction Install-DataTugCli {}\n\nInstall-DataTugCli\n', {}] },
+    'a miss under /install/ is the HTML 404 page': { '/install/no-such-script': [404, 'text/plain', '<!doctype html><html></html>', {}] },
+    'a miss under /install/ is the app\'s page': { '/install/no-such-script': [200, 'text/html', appPage, {}] },
     'the favicon is the app\'s page': { '/favicon.svg': [200, 'text/html', appPage, {}] },
     'favicon.ico is the app\'s page': { '/favicon.ico': [200, 'text/html', appPage, {}] },
     'a missing page answers 200': { '/en/no-such-page/': [200, 'text/html', english, NOINDEX] },
@@ -136,7 +139,7 @@ test('--indexable expects the opposite: no noindex header anywhere', async () =>
 
 test('smoke reports an unreachable site as failures, not as a crash', async () => {
   const failures = await smoke('http://127.0.0.1:1', options);
-  assert.equal(failures.length, 25);
+  assert.equal(failures.length, 26);
 });
 
 test('smoke names a file of the build under /static/, and fails if it has none to ask for', async () => {
@@ -161,7 +164,7 @@ test('a failure of an app-side check says that the app is another repository\'s'
 test('a fetch that hangs is a failure after the timeout, not a stuck job', async () => {
   const hang = (url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(new Error('timed out'))));
   const failures = await smokeOnce('http://127.0.0.1:1', { ...options, timeoutMs: 20 }, hang);
-  assert.equal(failures.length, 25);
+  assert.equal(failures.length, 26);
   assert.ok(failures.every((f) => /timed out/.test(f)));
 });
 
@@ -228,7 +231,7 @@ test('retry: it fails only when the LAST attempt fails, with that attempt\'s fai
 test('retry: the defaults are about two minutes (13 attempts, 10 seconds apart), and --attempts 1 is a single pass', async () => {
   const sleeps = [];
   const failures = await smoke('http://127.0.0.1:1', { staticFile: '/static/_astro/app.css', pricingControls: PRICING_CONTROLS, log: () => {}, sleep: async (ms) => sleeps.push(ms), timeoutMs: 50 });
-  assert.equal(failures.length, 25);
+  assert.equal(failures.length, 26);
   assert.equal(sleeps.length, 12);
   assert.ok(sleeps.every((ms) => ms === 10_000));
   assert.equal(sleeps.length * 10, 120, 'two minutes of waiting');
@@ -400,7 +403,7 @@ test('a request is cut at --timeout even when the server sends the headers and t
   try {
     const t = Date.now();
     const failures = await smokeOnce(`http://127.0.0.1:${server.address().port}`, { ...options, timeoutMs: 80 });
-    assert.equal(failures.length, 25, 'every check failed, none hung');
+    assert.equal(failures.length, 26, 'every check failed, none hung');
     assert.ok(Date.now() - t < 8_000, `took ${Date.now() - t} ms`);
   } finally {
     server.closeAllConnections();
@@ -415,7 +418,7 @@ test('the overall deadline: a domain that hangs ends the run at the deadline, na
   assert.ok(Date.now() - t < 5_000, `took ${Date.now() - t} ms, the per-request timeout was a minute`);
   assert.match(failures[0], /overall deadline of 0\.15s was reached during attempt 1 of 13/);
   const named = failures.slice(1);
-  assert.equal(named.length, 25, 'all twenty-five checks are named');
+  assert.equal(named.length, 26, 'all twenty-six checks are named');
   for (const p of ['/en/', '/ru/', '/my', '/home', '/login', '/__/firebase/init.json', '/robots.txt']) assert.ok(named.some((f) => f.startsWith(`${p}:`)), p);
   assert.ok(named.some((f) => /stopped by the overall deadline/.test(f)), 'the one in flight');
   assert.ok(named.some((f) => /not checked before the overall deadline/.test(f)), 'the ones never reached');
@@ -429,7 +432,7 @@ test('the overall deadline: checks that passed are not listed, those that did no
     const slowAfter = (u, i) => (++n > 4 ? hang(u, i) : fetch(u, i));
     const failures = await smoke(s.base, { ...options, deadlineMs: 300, timeoutMs: 60_000 }, slowAfter);
     assert.match(failures[0], /deadline/);
-    assert.equal(failures.length, 1 + (25 - 4), 'the four that passed are not named');
+    assert.equal(failures.length, 1 + (26 - 4), 'the four that passed are not named');
     // the four that passed are the first four checks: /en/, /ru/ and the first two inner pages
     assert.ok(!failures.some((f) => ['/en/:', '/ru/:', '/en/ways-to-use/:', '/en/knowledge-graph/:'].some((p) => f.startsWith(p))));
   } finally {

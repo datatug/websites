@@ -11,7 +11,8 @@
   //   /en/*  /ru/*  /static/*         wildcard routes: any query string
   //   /en  /ru                         exact routes: redirect to /en/ and /ru/ (with a query string they fall to the app)
   //   /install/*                       the CLI install scripts get-cli and get-cli.ps1 (public/install/), served as text/plain (see _headers)
-//   /robots.txt  /favicon.ico  /favicon.svg
+  //                                    a miss under /install/ is the plain-text 404 of public/install/404.html (the nearest 404.html wins), not the HTML page
+  //   /robots.txt  /favicon.ico  /favicon.svg
   //   /                                exact route: the bare root is the English home page (dist/index.html). Founder,
   //                                    2026-10-09: "/en/ like fine and should be served on /". An exact route misses
   //                                    /?utm_source=...; that arrival still reaches the app (which opens /home) until a

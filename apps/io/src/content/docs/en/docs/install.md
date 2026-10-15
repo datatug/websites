@@ -6,7 +6,7 @@ description: Install the DataTug CLI.
 ## macOS / Linux — curl
 
 ```bash
-(p=$(mktemp) && trap 'rm -f "$p"' EXIT && curl -fsSL https://datatug.io/install/get-cli -o "$p" && sh "$p")
+(p=$(mktemp) && trap 'rm -f "$p"' EXIT && curl -fsSL https://datatug.app/install/get-cli -o "$p" && sh "$p")
 ```
 
 The script detects your OS and architecture, downloads the matching release from
@@ -21,7 +21,7 @@ Environment overrides:
 To audit before running:
 
 ```bash
-curl -fsSL https://datatug.io/install/get-cli -o get-cli.sh
+curl -fsSL https://datatug.app/install/get-cli -o get-cli.sh
 less get-cli.sh
 sh get-cli.sh
 ```
@@ -29,7 +29,7 @@ sh get-cli.sh
 ## Windows — PowerShell
 
 ```powershell
-$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try { irm https://datatug.io/install/get-cli.ps1 -OutFile $p -EA Stop; & $p } finally { Remove-Item $p -EA SilentlyContinue }
+$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try { irm https://datatug.app/install/get-cli.ps1 -OutFile $p -EA Stop; & $p } finally { Remove-Item $p -EA SilentlyContinue }
 ```
 
 Installs to `%LOCALAPPDATA%\DataTug\bin`. Current Windows releases support amd64.

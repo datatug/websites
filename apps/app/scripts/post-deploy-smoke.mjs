@@ -202,7 +202,8 @@ export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding
   // the install scripts: plain text that is the script itself (not the app's page, never HTML), and never indexed, even in the indexable build
   const installScript = (start) => (r) => (r.status === 200 && /^text\/plain/i.test(r.type) && start.test(r.body) && !/<html/i.test(r.body) ? (noindex(r) ? '' : 'no X-Robots-Tag: noindex header') : got(r) + ', or not the script');
   check('/install/get-cli', 'text/plain: the shell script (not the app\'s page), noindex', installScript(/^#!\/bin\/sh/));
-  check('/install/get-cli.ps1', 'text/plain: the PowerShell script (not the app\'s page), noindex', installScript(/^\$ErrorActionPreference/));
+  check('/install/get-cli.ps1', 'text/plain: the PowerShell script (not the app\'s page), noindex', installScript(/^# Install an official DataTug CLI[\s\S]*\nInstall-DataTugCli\s*$/));
+  check('/install/no-such-script', 'a plain-text 404 (not the app\'s page, not HTML)', (r) => (r.status === 404 && /^text\/plain/i.test(r.type) && !/<html/i.test(r.body) ? '' : got(r) + ', or HTML'));
   check('/favicon.svg', 'an image', (r) => (r.status === 200 && /^image\//i.test(r.type) ? '' : got(r)));
   check('/favicon.ico', 'an image', (r) => (r.status === 200 && /^image\//i.test(r.type) ? '' : got(r)));
   check('/en/no-such-page/', 'a 404', (r) => (r.status === 404 ? '' : `status ${r.status} (a missing page must be a 404)`));

@@ -1,13 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
-import { CHECKS, CUTOVER_REDIRECT_CHECKS, PRICING_CHECKS, smoke } from '../scripts/post-deploy-smoke.mjs';
+import { CHECKS, CUTOVER_REDIRECT_CHECKS, INSTALL_REDIRECT_CHECKS, PRICING_CHECKS, smoke } from '../scripts/post-deploy-smoke.mjs';
 import { landingPricing } from './landing-fixture.mjs';
 
-const installer = readFileSync(fileURLToPath(new URL('../public/install/get-cli', import.meta.url)), 'utf8');
-const ps1 = readFileSync(fileURLToPath(new URL('../public/install/get-cli.ps1', import.meta.url)), 'utf8');
 const handoff = '<!doctype html><html><head><title>Continue to DataTug</title></head><body><section data-checkout-handoff></section></body></html>';
 const localizedPage = (path) => {
   const lang = path.startsWith('/ru/') ? 'ru' : 'en';
@@ -47,8 +43,10 @@ function site(overrides = {}) {
     '/pricing/?period=yearly&checkout=test': [301, 'text/plain', '', { location: 'https://datatug.app/en/pricing/?period=yearly&checkout=test' }],
     '/subscribe/': [200, 'text/html', handoff],
     '/pricing/return/': [200, 'text/html', handoff],
-    '/install/get-cli': [200, 'application/octet-stream', installer],
-    '/install/get-cli.ps1': [200, 'application/octet-stream', ps1],
+    '/install/get-cli': [301, 'text/plain', '', { location: 'https://datatug.app/install/get-cli' }],
+    '/install/get-cli?ref=smoke': [301, 'text/plain', '', { location: 'https://datatug.app/install/get-cli?ref=smoke' }],
+    '/install/get-cli.ps1': [301, 'text/plain', '', { location: 'https://datatug.app/install/get-cli.ps1' }],
+    '/install/get-cli.ps1?ref=smoke': [301, 'text/plain', '', { location: 'https://datatug.app/install/get-cli.ps1?ref=smoke' }],
     '/compare/': [301, 'text/plain', '', { location: 'https://datatug.app/en/compare/' }],
     '/ways-to-use/': [301, 'text/plain', '', { location: 'https://datatug.app/en/ways-to-use/' }],
     '/knowledge-graph/': [301, 'text/plain', '', { location: 'https://datatug.app/en/knowledge-graph/' }],
@@ -82,9 +80,15 @@ test('smoke fails on each kind of mismatch', async () => {
     'Russian page fell back to English': { '/ru/ai/': [200, 'text/html', page] },
     'localized page has the wrong canonical URL': { '/en/docs/': [200, 'text/html', localizedPage('/en/docs/quickstart/')] },
     'installer replaced by an HTML page (a catch-all route)': { '/install/get-cli': [200, 'text/html', page] },
-    'installer stale': { '/install/get-cli': [200, 'text/plain', installer + '\n# old'] },
+    'installer served again from datatug.io (a copy that can go stale)': { '/install/get-cli': [200, 'text/plain', '#!/bin/sh\n'] },
+    'installer redirect is temporary': { '/install/get-cli': [302, 'text/plain', '', { location: 'https://datatug.app/install/get-cli' }] },
+    'installer redirect has an HTML body': { '/install/get-cli': [301, 'text/html', '<html>moved</html>', { location: 'https://datatug.app/install/get-cli' }] },
+    'installer redirect goes to datatug.io again': { '/install/get-cli': [301, 'text/plain', '', { location: 'https://datatug.io/en/install/' }] },
+    'installer redirect loses the query string': { '/install/get-cli?ref=smoke': [301, 'text/plain', '', { location: 'https://datatug.app/install/get-cli' }] },
     'ps1 installer replaced by an HTML page': { '/install/get-cli.ps1': [200, 'text/html', page] },
-    'ps1 installer stale': { '/install/get-cli.ps1': [200, 'text/plain', ps1 + '\n# old'] },
+    'ps1 installer redirects to the shell script': { '/install/get-cli.ps1': [301, 'text/plain', '', { location: 'https://datatug.app/install/get-cli' }] },
+    'ps1 installer redirect is gone': { '/install/get-cli.ps1': [404, 'text/html', notFound] },
+    'ps1 installer redirect loses the query string': { '/install/get-cli.ps1?ref=smoke': [301, 'text/plain', '', { location: 'https://datatug.app/install/get-cli.ps1' }] },
     'a missing path answers 200': { '/no-such-page-smoke-check/': [200, 'text/html', page] },
     '404 is missing noindex and bilingual home links': { '/no-such-page-smoke-check/': [404, 'text/html', '<html>not found</html>'] },
   };
@@ -101,7 +105,7 @@ test('smoke fails on each kind of mismatch', async () => {
 
 test('smoke reports an unreachable site as a failure', async () => {
   const failures = await smoke('http://127.0.0.1:1', network().fetchImpl);
-  assert.equal(failures.length, CHECKS.length + PRICING_CHECKS.length + CUTOVER_REDIRECT_CHECKS.length);
+  assert.equal(failures.length, CHECKS.length + PRICING_CHECKS.length + INSTALL_REDIRECT_CHECKS.length + CUTOVER_REDIRECT_CHECKS.length);
 });
 
 
