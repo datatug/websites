@@ -54,6 +54,17 @@ const edgeRules = {
           `  Content-Security-Policy: ${CSP}`,
           ...(INDEXABLE ? [] : ['  X-Robots-Tag: noindex']),
           '',
+          // The install scripts (public/install/): plain text, never rendered or sniffed, never indexed (even in the indexable
+          // launch build), revalidated on every fetch so a fixed script reaches `curl | sh` at once. Not HTML, so the page-only
+          // headers (CSP, framing, permissions) are detached: they mean nothing on a script and the file stays exactly as written.
+          '/install/*',
+          '  Content-Type: text/plain; charset=utf-8',
+          '  Cache-Control: public, max-age=0, must-revalidate',
+          '  X-Robots-Tag: noindex, nofollow',
+          '  ! Content-Security-Policy',
+          '  ! X-Frame-Options',
+          '  ! Permissions-Policy',
+          '',
           '/static/_astro/*',
           '  Cache-Control: public, max-age=31536000, immutable',
           '',

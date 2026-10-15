@@ -58,8 +58,11 @@ function visibleText(html) {
 /** The files that sit at the root: nothing else may. Every other non-HTML file is under /static/. */
 const ROOT_FILES = ['_headers', '_redirects', 'robots.txt', 'favicon.ico', 'favicon.svg', 'sitemap-index.xml', 'sitemap-0.xml'];
 
-test('every file that is not an HTML page is under /static/, except the few that must sit at the root', opts, () => {
-  const misplaced = files().filter((f) => !f.endsWith('.html') && !f.startsWith('static/') && !ROOT_FILES.includes(f));
+/** The CLI install scripts, served on datatug.app/install/ (their published addresses are in the CLI's README and in users' shell history). Nothing else may sit there. */
+const INSTALL_FILES = ['install/get-cli', 'install/get-cli.ps1'];
+
+test('every file that is not an HTML page is under /static/, except the few that must sit at the root and the install scripts under /install/', opts, () => {
+  const misplaced = files().filter((f) => !f.endsWith('.html') && !f.startsWith('static/') && !ROOT_FILES.includes(f) && !INSTALL_FILES.includes(f));
   assert.deepEqual(misplaced, [], 'a file outside /static/ would be answered by the Worker only if a route named it, and by the app (status 200) if not');
   // the bundled scripts and styles are among them
   assert.ok(files().some((f) => /^static\/_astro\/.+\.css$/.test(f)), 'the bundled styles are under /static/_astro/');
@@ -72,9 +75,9 @@ test('every HTML page is one the Worker has a route for: home, English pages, an
   assert.deepEqual(pages, expected, 'there is no /ru/<page>/: the inner pages are English only');
 });
 
-test('the root holds only the pages, the three static files the Worker routes by name, the edge rules and /static/ and the locale folders', opts, () => {
+test('the root holds only the pages, the three static files the Worker routes by name, the edge rules, /static/, /install/ and the locale folders', opts, () => {
   const rootEntries = readdirSync(dist).sort();
-  assert.deepEqual(rootEntries, ['404.html', '_headers', 'en', 'favicon.ico', 'favicon.svg', 'index.html', 'robots.txt', 'ru', 'sitemap-0.xml', 'sitemap-index.xml', 'static'].sort());
+  assert.deepEqual(rootEntries, ['404.html', '_headers', 'en', 'favicon.ico', 'favicon.svg', 'index.html', 'install', 'robots.txt', 'ru', 'sitemap-0.xml', 'sitemap-index.xml', 'static'].sort());
   assert.deepEqual(LOCALES, ['en', 'ru'], 'a new locale needs its routes in wrangler.jsonc and an entry here');
 });
 
@@ -213,6 +216,51 @@ test('edge headers: security headers, immutable hashed assets, and the policy th
   for (const name of ['X-Content-Type-Options: nosniff', 'X-Frame-Options: DENY', 'Referrer-Policy:', 'Content-Security-Policy:', "frame-ancestors 'none'", "form-action 'self' https://datatug.app"]) assert.ok(h.includes(name), name);
   assert.match(h, /\/static\/_astro\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/);
   assert.doesNotMatch(h, /Strict-Transport-Security/, 'HSTS is the zone\'s decision, and a browser cannot be told to forget it');
+});
+
+test('/install/ holds exactly the two install scripts, byte-identical to the source files, and never an HTML page', opts, () => {
+  assert.deepEqual(files().filter((f) => f.startsWith('install/')).sort(), INSTALL_FILES);
+  for (const f of INSTALL_FILES) {
+    const src = fileURLToPath(new URL(`../../public/${f}`, import.meta.url));
+    assert.ok(readFileSync(join(dist, f)).equals(readFileSync(src)), `${f} is copied unchanged`);
+  }
+  assert.match(read('install/get-cli'), /^#!\/bin\/sh\n/);
+  assert.match(read('install/get-cli.ps1'), /^\$ErrorActionPreference = "Stop"/);
+});
+
+test('the install scripts are plain text, never sniffed or framed, never indexed (even in an indexable build), and not in the sitemap', opts, () => {
+  const h = read('_headers');
+  const block = h.split('\n\n').find((b) => b.startsWith('/install/*\n'));
+  assert.ok(block, '_headers has an /install/* block');
+  assert.match(block, /^ {2}Content-Type: text\/plain; charset=utf-8$/m);
+  assert.match(block, /^ {2}Cache-Control: public, max-age=0, must-revalidate$/m);
+  assert.match(block, /^ {2}X-Robots-Tag: noindex, nofollow$/m, 'noindex whatever the build mode is');
+  // the page-only headers are detached; nosniff (from /*) is NOT
+  for (const name of ['Content-Security-Policy', 'X-Frame-Options', 'Permissions-Policy']) assert.match(block, new RegExp(`^ {2}! ${name}$`, 'm'), name);
+  assert.doesNotMatch(block, /X-Content-Type-Options|Content-Disposition/);
+  assert.match(h, /^\/\*\n(?: {2}.+\n)*? {2}X-Content-Type-Options: nosniff$/m);
+  assert.doesNotMatch(read('sitemap-0.xml'), /install/);
+});
+
+test('every install script that a site\'s docs and snippets name on datatug.app or datatug.io exists in apps/app/public/install, and the three copies of each agree', () => {
+  const repo = fileURLToPath(new URL('../../../../', import.meta.url));
+  const named = new Set();
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (['node_modules', 'dist', '.git', '.astro', 'spec'].includes(e.name)) continue;
+      const p = join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/\.(astro|md|mdx|ts|txt|mjs)$/.test(e.name) && !/(\.test\.mjs|\.spec\.ts)$/.test(e.name)) {
+        for (const m of readFileSync(p, 'utf8').matchAll(/https:\/\/datatug\.(?:app|io)\/install\/(get-cli(?:\.ps1)?)\b/g)) named.add(m[1]);
+      }
+    }
+  };
+  walk(join(repo, 'apps'));
+  assert.deepEqual([...named].sort(), ['get-cli', 'get-cli.ps1'], 'the docs name both scripts');
+  for (const name of named) {
+    const here = readFileSync(join(repo, 'apps/app/public/install', name));
+    for (const other of ['ai', 'io']) assert.ok(here.equals(readFileSync(join(repo, `apps/${other}/public/install`, name))), `apps/${other}/public/install/${name} differs from datatug.app's`);
+  }
 });
 
 // ---- 4. the words ----
