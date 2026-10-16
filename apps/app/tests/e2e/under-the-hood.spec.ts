@@ -11,12 +11,18 @@ test('the home page introduces the article and marks its English destination in 
   const featured = page.locator('.under-hood-home');
   await expect(page).toHaveURL('/#under-the-hood');
   await expect(featured.getByRole('heading', { name: 'Under the hood' })).toBeVisible();
+  await expect(featured.locator('article')).toHaveCount(2);
+  await expect(featured.locator('article img')).toHaveCount(2);
+  await expect(featured.locator(`h3 a[href="${TOOLS}"]`)).toBeVisible();
   const sectionTop = (await featured.boundingBox())!.y;
   const headerBottom = await page.locator('.site-header').evaluate((header) => header.getBoundingClientRect().bottom);
   expect(sectionTop, 'the homepage fragment leaves the section heading below the sticky header').toBeGreaterThanOrEqual(headerBottom);
   await expect(featured.locator(`a[href="${ARTICLE}"]`).first()).toHaveAttribute('href', ARTICLE);
   await expect(featured.locator(`a[href="${SECTION}"]`).first()).toHaveAttribute('href', SECTION);
-  await featured.getByRole('link', { name: /Read the article/ }).click();
+  await featured.locator(`.under-hood-home__read[href="${TOOLS}"]`).click();
+  await expect(page).toHaveURL(TOOLS);
+  await page.goBack();
+  await featured.locator(`.under-hood-home__read[href="${ARTICLE}"]`).click();
   await expect(page).toHaveURL(ARTICLE);
 
   await page.goto('/ru/');
@@ -24,6 +30,29 @@ test('the home page introduces the article and marks its English destination in 
   const articleLink = russian.locator(`a[href="${ARTICLE}"]`).first();
   await expect(articleLink).toHaveAttribute('hreflang', 'en');
   await expect(articleLink).toHaveAccessibleName(/страница на английском/);
+  await expect(russian.locator(`h3 a[href="${TOOLS}"]`)).toHaveAttribute('hreflang', 'en');
+  await expect(russian.locator(`h3 a[href="${TOOLS}"]`)).toHaveAccessibleName(/страница на английском/);
+});
+
+test('illustrated homepage cards fit desktop and mobile and remain accessible', async ({ page }) => {
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#under-the-hood');
+    const cards = page.locator('.under-hood-home__card');
+    for (const card of await cards.all()) {
+      await card.scrollIntoViewIfNeeded();
+      await card.locator('img').evaluate((img: HTMLImageElement) => img.decode());
+      const box = (await card.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
+    const first = (await cards.nth(0).boundingBox())!;
+    const second = (await cards.nth(1).boundingBox())!;
+    if (width > 760) expect(second.x).toBeGreaterThan(first.x);
+    else expect(second.y).toBeGreaterThan(first.y);
+  }
+  const results = await new AxeBuilder({ page }).include('.under-hood-home').analyze();
+  expect(results.violations).toEqual([]);
 });
 
 test('read from the home page, open the article, refresh, and return to the section', async ({ page, request }) => {
@@ -41,7 +70,7 @@ test('read from the home page, open the article, refresh, and return to the sect
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://datatug.app${ARTICLE}`);
   await expect(page.locator('link[rel="alternate"]')).toHaveCount(0);
   await expect(page.getByRole('complementary', { name: 'Availability' })).toContainText('under development');
-  await expect(page.locator('figure')).toContainText('no automatic sync');
+  await expect(page.locator('.hood-diagram')).toContainText('no automatic sync');
   for (const href of await page.locator('article a[href^="/"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')!))) {
     const response = await request.get(href);
     expect(response.status(), href).toBe(200);

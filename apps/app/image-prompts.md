@@ -1,4 +1,4 @@
-# Developer story illustrations
+# Engineering article illustrations
 
 Original artwork for `/en/under-the-hood/tools-we-built/`, generated on 16 October 2026 with the built-in image generation tool. These are editorial metaphors, not product screenshots. The selected PNG outputs were resized and encoded as WebP at quality 84; no creative edits were made after generation.
 
@@ -7,6 +7,18 @@ Original artwork for `/en/under-the-hood/tools-we-built/`, generated on 16 Octob
 | Building on shared foundations | `dev-shipyard-768.webp`, `dev-shipyard-1440.webp` |
 | Specification and review | `dev-blueprint-review-480.webp`, `dev-blueprint-review-960.webp` |
 | Giving tools back to the community | `dev-open-toolbox-480.webp`, `dev-open-toolbox-960.webp` |
+
+## OVDB working context
+
+Artwork for `/en/under-the-hood/ovdb-session-storage/` and its homepage/index cards, generated with the built-in tool on 16 October 2026. Same WebP encoding settings as above. Assets: `ovdb-context-desk-768.webp`, `ovdb-context-desk-1440.webp`, `ovdb-run-history-480.webp`, `ovdb-run-history-960.webp`.
+
+### Context desk prompt
+
+Use case: illustration-story. Asset type: landscape 3:2 editorial hero for DataTug's article about OpenVaultDB preserving working context. Original sophisticated watercolor and fine ink on warm white paper, coastal engineering sketchbook style. A sunlit navigator's timber desk inside a harbor workshop: an open navy-blue canvas satchel neatly holds index cards, a rolled chart, small labeled-looking tabs WITHOUT any lettering, a brass compass and a carefully bookmarked logbook. Beside the satchel is an open laptop showing an abstract grid without readable words or numbers. A hand is closing a second notebook for the evening, while the orderly satchel keeps the work ready to resume tomorrow. Through the window a navy and white tugboat waits at its dock, with a lighthouse in the distance. Make durable working context the subject: a useful question has more to carry than one query. Warm ochre wood, indigo line detail, sea-blue washes, tiny orange accents, tactile paper and canvas. Light, trustworthy, crafted, generous white paper edges. No text, numbers, logos, letters, badges, locks or security seals, no network arrows, no UI mockup, no glossy 3D or vector clipart.
+
+### Run history prompt
+
+Use case: illustration-story. Asset type: landscape 3:2 editorial chapter illustration for DataTug's OpenVaultDB article, preserving history and the exact inputs used by a run. Original watercolor and fine ink on warm white paper, coastal engineering sketchbook style. Close-up of a navigator's open logbook on a timber desk, three small chart cards are carefully pinned with brass clips to successive pages like retained snapshots; the same compact route drawing evolves on the cards, represented only by lines and dots with NO letters or numbers. Beside the open book are a tidy stack of earlier notebooks tied with navy ribbon and a separate fresh card ready for a new run. Include a brass compass, pencil, tiny yellow rubber duck and a view of a navy and white tugboat through a soft-focus harbor window. The visual metaphor is that later edits do not rewrite the record of an earlier run. Fine pen detail, soft indigo shadows, warm ochre wood, sea-blue watercolor, visible paper texture, airy white margins. No readable text, labels, letters, numbers, logos, watermark, clocks with numbers, network arrows or claims of automatic synchronization. Avoid photorealism, glossy 3D and flat vector clipart.
 
 ## Shipyard prompt
 

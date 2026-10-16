@@ -604,7 +604,7 @@ test('the Russian home page links to the English inner pages and says so: hrefla
   }
   // no link from /ru/ to an inner page lacks the mark, and no other link has it
   assert.equal(html.match(/class="en-only(?: en-only--compact)?"/g).length, links.length);
-  assert.equal(html.match(/class="sr-only"/g).length, links.length);
+  assert.equal(html.match(/class="sr-only"> \(страница на английском\)<\/span>/g).length, links.length);
   // the compact mark is the header BAR's alone (the entries of `.nav`: features, ways to use, knowledge graph, pricing); the menu behind the button and the footer keep «(англ.)»
   const bar = html.match(/<nav[^>]*class="nav"[\s\S]*?<\/nav>/)?.[0] ?? '';
   assert.ok(bar.length > 0, 'the header bar');
@@ -612,7 +612,7 @@ test('the Russian home page links to the English inner pages and says so: hrefla
   assert.equal(bar.match(/en-only--compact/g)?.length, bar.match(/hreflang="en"/g)?.length, 'every English-only entry of the bar carries the compact mark');
   assert.equal(html.match(/en-only--compact/g).length, bar.match(/en-only--compact/g).length, 'the compact mark appears nowhere but in the bar');
   // the English home page is untouched by it
-  assert.doesNotMatch(homes['/en/'], /en-only|sr-only|<a\b[^>]*\shref="\/en\/[^"]*"[^>]*\shreflang="en"/);
+  assert.doesNotMatch(homes['/en/'], /en-only|\(страница на английском\)|<a\b[^>]*\shref="\/en\/[^"]*"[^>]*\shreflang="en"/);
   // and there is still no Russian inner page for the switcher to offer
   assert.doesNotMatch(html, /href="\/ru\/(?:features|ways-to-use|knowledge-graph|pricing|compare|terms|privacy)/);
 });

@@ -206,15 +206,19 @@ export const en = {
     underTheHood: {
       eyebrow: 'How DataTug works',
       title: 'Under the hood',
-      text: 'Explore the engineering choices behind DataTug—from durable context to repeatable investigations.',
+      text: 'The tools, open standards, and engineering choices that make DataTug worth trusting.',
       all: 'Explore the engineering articles',
-      articleKicker: 'Storage · Architecture in progress',
-      articleTitle: 'Why DataTug uses OVDB for working context',
-      articleText: 'How OVDB keeps sessions, Context Bags, and run inputs together, using local SQLite or hosted Firestore.',
       read: 'Read the article',
-      profilesLabel: 'Local and hosted storage profiles',
-      local: 'Local',
-      hosted: 'Hosted',
+      tools: {
+        kicker: 'Developer process · Open source',
+        title: 'The tools we built to build DataTug',
+        text: 'From a feature idea to reviewed code: how we build on open source and share our tools with other developers.',
+      },
+      storage: {
+        kicker: 'Storage · Architecture in progress',
+        title: 'Why DataTug uses OVDB for working context',
+        text: 'How we are keeping sessions, Context Bags, and run inputs together with local SQLite and hosted Firestore profiles.',
+      },
     },
 
     closing: {
