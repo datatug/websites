@@ -4,13 +4,19 @@ import { LINKS } from '../../../links';
 import '../../../styles/under-the-hood.css';
 ---
 <InnerLayout title="The tools we built to build DataTug" description="A developer's tour of the open tools and standards behind DataTug, from a feature idea to reviewed and landed code.">
-  <article class="hood-page">
+  <article class="hood-page hood-page--story">
     <nav class="container hood-breadcrumb" aria-label="Breadcrumb"><a href={LINKS.underTheHood}>Under the hood</a><span aria-hidden="true">/</span><span>Developer process</span></nav>
-    <header class="container hood-hero hood-hero--article">
+    <header class="container hood-hero hood-hero--article hood-hero--illustrated">
+      <div class="hood-hero__copy">
       <p class="eyebrow">Building the product</p>
       <h1>The tools we built to build DataTug.</h1>
       <p class="hood-lede">You should be able to trust the software you use to understand your data. For us, that trust starts with how we build: on proven open-source foundations, with explicit contracts, reviewable changes, and evidence that a feature reached the product. The tools we created for that work are open for other developers too.</p>
       <p class="hood-meta"><time datetime="2026-10-16">16 October 2026</time><span aria-hidden="true">·</span>For developers</p>
+      </div>
+      <figure class="hood-art hood-art--hero">
+        <img src="/static/illustrations/dev-shipyard-1440.webp" srcset="/static/illustrations/dev-shipyard-768.webp 768w, /static/illustrations/dev-shipyard-1440.webp 1440w" sizes="(max-width: 850px) calc(100vw - 48px), 55vw" width="1440" height="960" alt="Watercolor of developers building a tugboat together in a shipyard on solid stone foundations." fetchpriority="high" decoding="async" />
+        <figcaption>Built with care, on foundations laid by others.</figcaption>
+      </figure>
     </header>
 
     <div class="container hood-article">
@@ -18,14 +24,6 @@ import '../../../styles/under-the-hood.css';
         <h2 id="feature">Trust is built during development</h2>
         <p>Suppose we want DataTug to let a developer attach a shared meaning to a query result column. That small sentence crosses the query editor, a saved project definition, typed result metadata, a semantic registry, a local service, and a hosted service. It is a useful example because the engineering problem is familiar: each part is reasonable on its own, but the contract between them can disappear into tickets, chat, and memory.</p>
         <p>Our starting point is not a new platform for every problem. Git gives us history and review. Markdown keeps decisions readable. Go and TypeScript let us build practical services and interfaces. SQLite gives local tools a dependable store. We add our own formats and tools when a connection between those foundations needs to be explicit, portable, and testable.</p>
-        <figure class="hood-foundations" aria-label="Open-source foundations support our open tools, which support DataTug">
-          <div><span>Foundations we rely on</span><strong>Git · Markdown · Go · TypeScript · SQLite</strong></div>
-          <span class="hood-foundations__arrow" aria-hidden="true">↓</span>
-          <div><span>Tools and standards we contribute</span><strong>SpecScore · CodeGrapher · ModelSpec · MeaningGraph · TugQL · DALgo · inGitDB · OpenVaultDB · WB</strong></div>
-          <span class="hood-foundations__arrow" aria-hidden="true">↓</span>
-          <div><span>The product we build with them</span><strong>DataTug</strong></div>
-          <figcaption>A stack of responsibilities, not a claim that we wrote the foundations ourselves.</figcaption>
-        </figure>
         <figure class="hood-story-map" aria-label="A DataTug feature moving through the development process">
           <div class="hood-story-map__row"><div><strong>1. Specify</strong><span>What must work? SpecScore makes acceptance criteria reviewable.</span></div><div><strong>2. Explore</strong><span>Where does it live? CodeGrapher maps the affected code.</span></div><div><strong>3. Design</strong><span>What are the contracts? ModelSpec, MeaningGraph, and TugQL define them.</span></div><div><strong>4. Deliver</strong><span>How do we build and prove it? DALgo, storage tools, and WB carry the change.</span></div></div>
           <figcaption>Conceptual development flow. These projects have separate responsibilities; the diagram does not imply every planned integration is live.</figcaption>
@@ -35,6 +33,10 @@ import '../../../styles/under-the-hood.css';
       <section aria-labelledby="specify">
         <h2 id="specify">Turn the request into a checkable promise</h2>
         <p>“Let people add meanings to columns” is an idea, not yet a build contract. Which columns are eligible? What happens if the result shape changes? Does an unconfirmed mapping look valid? <strong>SpecScore</strong> is our open format and methodology for recording features, requirements, acceptance criteria, plans, and tasks as Markdown in Git. Its CLI checks structure and references, so the decision can travel with the implementation and survive an agent handoff.</p>
+        <figure class="hood-art hood-art--chapter">
+          <img src="/static/illustrations/dev-blueprint-review-960.webp" srcset="/static/illustrations/dev-blueprint-review-480.webp 480w, /static/illustrations/dev-blueprint-review-960.webp 960w" sizes="(max-width: 850px) calc(100vw - 48px), 832px" width="960" height="640" alt="Watercolor of two developers reviewing a tugboat blueprint beside a laptop, a model boat, and a rubber duck." loading="lazy" decoding="async" />
+          <figcaption>A shared blueprint, a careful review, and a rubber duck with excellent listening skills.</figcaption>
+        </figure>
         <div class="hood-example"><strong>In this feature</strong><p>An acceptance criterion can state that a mapping awaiting validation has a neutral status, while a confirmed fingerprint mismatch needs review. A test and a reviewer can then check the same promise. Git and Markdown remain the foundation; SpecScore adds a traceable, lintable bridge from intent to code.</p></div>
         <p class="hood-tool-links"><a href="https://specscore.md/">SpecScore website</a><a href="https://github.com/specscore/specscore">Open specification</a><a href="https://github.com/specscore/specscore-cli">CLI source</a></p>
       </section>
@@ -78,6 +80,10 @@ import '../../../styles/under-the-hood.css';
 
       <section aria-labelledby="open">
         <h2 id="open">Built on open source. Shared back as open source.</h2>
+        <figure class="hood-art hood-art--chapter">
+          <img src="/static/illustrations/dev-open-toolbox-960.webp" srcset="/static/illustrations/dev-open-toolbox-480.webp 480w, /static/illustrations/dev-open-toolbox-960.webp 960w" sizes="(max-width: 850px) calc(100vw - 48px), 832px" width="960" height="640" alt="Watercolor of a developer sharing a toolbox and blueprints with another builder while a harbor community works on tugboats." loading="lazy" decoding="async" />
+          <figcaption>A good tool should help the next crew build, too.</figcaption>
+        </figure>
         <p>Each new tool is maintenance work, so we build only where a shared contract is missing: a specification to lint, a code path to trace, a model to reuse, a meaning to pin, a query to move, or a change to land with evidence. We publish the formats and reference implementations with their source, examples, and limitations. Other teams can inspect the decisions, use a tool independently of DataTug, file an issue, or build a different implementation of an open format.</p>
         <p>Some parts are in routine use and others, especially the wider semantic registry and user-owned vault experience, are still under development. We say which is which because a clean specification, a merged library, and a deployed product are different kinds of evidence. For developers evaluating DataTug, that is the promise behind this article: our process should make the software understandable, its claims checkable, and its building blocks useful beyond our own product.</p>
       </section>

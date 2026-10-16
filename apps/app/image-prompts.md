@@ -1,0 +1,21 @@
+# Developer story illustrations
+
+Original artwork for `/en/under-the-hood/tools-we-built/`, generated on 16 October 2026 with the built-in image generation tool. These are editorial metaphors, not product screenshots. The selected PNG outputs were resized and encoded as WebP at quality 84; no creative edits were made after generation.
+
+| Scene | Assets in `public/static/illustrations/` |
+| --- | --- |
+| Building on shared foundations | `dev-shipyard-768.webp`, `dev-shipyard-1440.webp` |
+| Specification and review | `dev-blueprint-review-480.webp`, `dev-blueprint-review-960.webp` |
+| Giving tools back to the community | `dev-open-toolbox-480.webp`, `dev-open-toolbox-960.webp` |
+
+## Shipyard prompt
+
+Use case: illustration-story. Asset type: wide editorial hero illustration for DataTug's developer article, approximately 3:2 landscape. Paint an original, sophisticated watercolor and ink scene on warm white paper: a navy-blue and white tugboat being carefully built in a bright open shipyard, boat supported safely on a cradle on a timber dock, three small human engineers collaborating with a blueprint, an open laptop and precision tools. Make the boat recognizable as a practical working tug, with navy hull, white cabin, tiny orange-red accents. The shipyard rests on substantial stone foundations, a visual metaphor for building on proven open-source work. Behind it, a few other small boats and an open harbor suggest a community. Express care, craft, reliability and generous collaboration, with light humor from a tiny rubber duck sitting beside the blueprint. Hand-painted editorial illustration with fine pen detail, soft indigo shadows, sea-blue washes, warm ochre timber, visible paper texture, airy white edges, graceful natural composition. Wide shot, boat and developers are clear at website size. No text, labels, letters, numbers, logos, watermarks, badges or UI mockups. Avoid glossy 3D, corporate vector clipart, futuristic robots, chaotic clutter or a dark background.
+
+## Review workbench prompt
+
+Use case: illustration-story. Asset type: landscape editorial spot illustration, approximately 3:2, for a software development article about specifications and code review. Original watercolor and fine ink on warm white paper, matching a coastal engineering sketchbook. A close, inviting scene at a timber developer's workbench: two human hands from opposite sides reviewing an open blueprint, one points with a pencil while another places a small brass checkmark-shaped stamp beside a miniature navy-blue and white tugboat model. An open laptop shows only abstract indigo code lines, no readable text. On the table are a notebook, calipers, a few tidy index cards and a tiny yellow rubber duck looking very serious. The image should communicate turning an idea into a shared specification and carefully reviewing it before building. Sophisticated editorial art with rich hand-painted detail, soft blue and indigo shadows, ochre wood, a touch of orange, generous white paper around the edges. No text, typography, numbers, labels, logos or watermark. No flat vector clipart, glossy 3D, robots or busy background.
+
+## Community toolbox prompt
+
+Use case: illustration-story. Asset type: landscape editorial illustration approximately 3:2 for the closing section of a developer article about giving back to open source. Original sophisticated watercolor and ink on warm white textured paper, coastal engineering sketchbook style. A sunlit harbor community workshop with an open timber door. In the foreground, one developer in navy work clothes hands an open wooden toolbox containing a brass compass, neatly rolled blueprint and precision tools to another developer on the dock; show generous friendly human collaboration, natural hands. Behind them other builders are using copies of the same blueprint to work on several small navy and white tugboats, with a lighthouse in the distance. The scene is a visual metaphor for sharing reusable developer tools with the community, not selling boxes. Sea-blue watercolor washes, indigo line detail, warm ochre wood and restrained orange accents, airy white margins and paper texture. Calm, optimistic, technically serious but warm. No words, labels, lettering, numbers, logos, badges, watermark or UI. Avoid flat vector clipart, glossy 3D, exaggerated cartoon faces or robots.
