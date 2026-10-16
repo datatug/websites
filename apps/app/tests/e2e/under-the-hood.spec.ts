@@ -4,6 +4,7 @@ import { WIDE_FONT, expectNoClipping, failOnConsoleErrors, scrollThrough } from 
 
 const SECTION = '/en/under-the-hood/';
 const ARTICLE = `${SECTION}ovdb-session-storage/`;
+const TOOLS = `${SECTION}tools-we-built/`;
 
 test('the home page introduces the article and marks its English destination in Russian', async ({ page }) => {
   await page.goto('/#under-the-hood');
@@ -51,7 +52,20 @@ test('read from the home page, open the article, refresh, and return to the sect
   check();
 });
 
-for (const path of [SECTION, ARTICLE]) {
+test('the developer story is reachable, refreshable, and links to open sources', async ({ page }) => {
+  await page.goto(SECTION);
+  await page.getByRole('link', { name: 'The tools we built to build DataTug' }).click();
+  await expect(page).toHaveURL(TOOLS);
+  await page.reload();
+  await expect(page.locator('h1')).toHaveText('The tools we built to build DataTug.');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://datatug.app${TOOLS}`);
+  await expect(page.getByRole('link', { name: 'Open specification' })).toHaveCount(2);
+  await expect(page.getByRole('link', { name: 'WB source' })).toHaveAttribute('href', 'https://github.com/sneat-dev/wb');
+  await page.getByRole('link', { name: 'All Under the hood articles' }).click();
+  await expect(page).toHaveURL(SECTION);
+});
+
+for (const path of [SECTION, ARTICLE, TOOLS]) {
   test(`${path}: readable at narrow widths and with a wider font`, async ({ page }) => {
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });

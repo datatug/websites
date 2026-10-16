@@ -36,6 +36,7 @@
 .hood-reading li { margin-bottom: .65rem; }
 .hood-page .hood-back { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--color-border); font-size: .9rem; }
 .hood-card { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; border: 1px solid var(--color-border); border-radius: 1rem; padding: 2.5rem; background: var(--color-bg-elev); }
+.hood-index { display: grid; gap: 1.25rem; }
 .hood-card h2 { max-width: 28ch; font-size: clamp(1.4rem, 2.5vw, 2rem); line-height: 1.3; margin: .8rem 0 1rem; }
 .hood-card h2 a { color: inherit; }
 .hood-card p { color: var(--color-fg-muted); line-height: 1.8; }
@@ -46,13 +47,33 @@
 .hood-card__motif > div { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin: 1.2rem 0; }
 .hood-card__motif b { padding: 1rem .4rem; border: 1px solid var(--color-border); border-radius: .5rem; font-size: .95rem; background: var(--color-bg-elev); }
 .hood-card__motif small { font-size: .8rem; font-weight: 400; color: var(--color-fg-muted); }
+.hood-card__motif--tools > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hood-story-map { margin: 2rem 0; padding: 1.4rem; border: 1px solid var(--color-border); border-radius: .85rem; background: var(--color-bg-band); }
+.hood-story-map__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
+.hood-story-map__row > div { min-width: 0; padding: 1rem; border: 1px solid var(--color-border); border-radius: .65rem; background: var(--color-bg-elev); }
+.hood-story-map__row strong, .hood-story-map__row span { display: block; }
+.hood-story-map__row strong { font-size: .95rem; }
+.hood-story-map__row span { margin-top: .5rem; color: var(--color-fg-muted); font-size: .78rem; line-height: 1.55; }
+.hood-story-map figcaption { margin-top: 1rem; color: var(--color-fg-muted); font-size: .8rem; line-height: 1.6; }
+.hood-foundations { margin: 2rem 0; padding: 1.5rem; border: 1px solid var(--color-border); border-radius: .85rem; background: var(--color-bg-band); text-align: center; }
+.hood-foundations > div { display: grid; gap: .4rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: .65rem; background: var(--color-bg-elev); }
+.hood-foundations > div span { color: var(--color-accent-strong); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.hood-foundations > div strong { line-height: 1.6; }
+.hood-foundations__arrow { display: block; padding: .35rem; color: var(--color-accent-strong); font-size: 1.2rem; }
+.hood-foundations figcaption { margin-top: 1rem; color: var(--color-fg-muted); font-size: .8rem; line-height: 1.6; }
+.hood-example { margin: 1.4rem 0; padding: 1rem 1.3rem; border-left: 3px solid var(--color-accent); background: var(--color-bg-band); border-radius: 0 .6rem .6rem 0; }
+.hood-example p { margin-bottom: 0; }
+.hood-tool-links { display: flex; flex-wrap: wrap; gap: .45rem 1rem; font-size: .9rem; }
+.hood-article .hood-tool-links a { font-weight: 650; }
 @media (max-width: 700px) {
   .hood-page .hood-hero { padding-top: 3rem; }
   .hood-page .hood-hero--article { padding-top: 2rem; }
   .hood-card { grid-template-columns: 1fr; padding: 1.5rem; gap: 2rem; }
   .hood-note { padding: 1rem; }
   .hood-diagram { padding: 1rem; }
+  .hood-story-map__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 420px) {
   .hood-diagram__profiles { grid-template-columns: 1fr; }
+  .hood-story-map__row { grid-template-columns: 1fr; }
 }
