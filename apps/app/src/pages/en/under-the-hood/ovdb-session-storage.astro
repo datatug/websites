@@ -28,6 +28,7 @@ import '../../../styles/under-the-hood.css';
       </section>
 
       <section aria-labelledby="contract"><h2 id="contract">One contract, two places to keep it</h2>
+        <p>This storage boundary is part of <a href={LINKS.toolsWeBuilt + '#implement'}>the tools and contracts we use to build DataTug</a>, where DALgo, inGitDB, and OpenVaultDB each have a distinct responsibility.</p>
         <p>OVDB gives a database an identity, a manifest, and a mounted storage engine. DALgo supplies the data-access interfaces beneath it. DataTug’s Core service owns the session rules: what a command may change, who may perform it, and which revision it expects.</p>
         <p>The local CLI and the hosted backend use that same domain service and repository contract, with different storage adapters. The browser sends authorized application commands; it does not write protected session records directly.</p>
         <figure class="hood-diagram">
