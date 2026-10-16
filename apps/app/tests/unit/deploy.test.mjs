@@ -207,9 +207,10 @@ test('deploy-io.yml: a gate between verify and deploy, and the deploy needs it; 
   assert.ok(gate.includes('DATATUG_PRO_CHECKOUT_ENABLED: ${{ vars.DATATUG_PRO_CHECKOUT_ENABLED }}'));
   assert.ok(!job(io, 'verify').includes('DATATUG_PRO_CHECKOUT_ENABLED'));
   assert.ok(!job(io, 'deploy').includes('DATATUG_PRO_CHECKOUT_ENABLED'));
-  // the deploy itself, as before: same reusable workflow, same arguments
+  // The showcase switch belongs only to datatug.io and must match in the verify and deploy builds.
   assert.match(job(io, 'deploy'), /smoke-command: node scripts\/post-deploy-smoke\.mjs https:\/\/datatug\.io$/m);
-  assert.match(job(io, 'deploy'), /working-directory: apps\/io\n\s+build-command: pnpm build\n/);
+  assert.match(job(io, 'verify'), /- run: PUBLIC_VISUAL_SHOWCASE_LIVE=1 pnpm --filter datatug-io build$/m);
+  assert.match(job(io, 'deploy'), /working-directory: apps\/io\n\s+build-command: PUBLIC_VISUAL_SHOWCASE_LIVE=1 pnpm build\n/);
   // and the comments say why (they are what the next person reads before removing it)
   assert.match(io, /Why the gate/);
 });
