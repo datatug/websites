@@ -32,9 +32,9 @@ export const siteCopy = {
     nav: { interfaces: 'Интерфейсы', formats: 'Открытые форматы', incidentius: 'Incidentius', ecosystem: 'Экосистема', docs: 'Документация', install: 'Установка', github: 'GitHub ↗' },
     footer: {
       dataTug: 'DataTug', resources: 'Материалы', ecosystem: 'Экосистема', legal: 'Правовая информация',
-      ways: 'Как работать с DataTug', knowledge: 'Граф знаний', ai: 'ИИ и DataTug ↗', github: 'GitHub ↗',
-      docs: 'Документация', install: 'Установить CLI', compare: 'Сравнение', pricing: 'Цены', builtWith: 'Технологии',
-      app: 'datatug.app ↗', privacy: 'Конфиденциальность', terms: 'Условия', copyright: 'Открытый исходный код. Сделано с заботой.',
+      ways: 'Как работать с DataTug (на английском)', knowledge: 'Граф знаний (на английском)', ai: 'ИИ и DataTug ↗', github: 'GitHub ↗',
+      docs: 'Документация', install: 'Установить CLI', compare: 'Сравнение (на английском)', pricing: 'Цены (на английском)', builtWith: 'Технологии',
+      app: 'datatug.app ↗', privacy: 'Конфиденциальность (на английском)', terms: 'Условия (на английском)', copyright: 'Открытый исходный код. Сделано с заботой.',
     },
   },
 } satisfies Record<Locale, Record<string, unknown>>;

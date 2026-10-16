@@ -98,3 +98,33 @@ test('footer links for moved pages point directly to datatug.app with no redirec
   await expect(footer.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', 'https://datatug.app/en/privacy/');
   await expect(footer.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', 'https://datatug.app/en/terms/');
 });
+
+test('Russian links disclose English-only DataTug.app pages', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/ru/showcase/');
+  const menuButton = page.locator('.mobile-nav summary');
+  await menuButton.click();
+  const mobile = page.getByRole('navigation', { name: 'Мобильная навигация' });
+  await expect(mobile.getByRole('link', { name: 'Как работать с DataTug (на английском)' })).toHaveAttribute('href', 'https://datatug.app/en/ways-to-use/');
+  await expect(mobile.getByRole('link', { name: 'Граф знаний (на английском)' })).toHaveAttribute('href', 'https://datatug.app/en/knowledge-graph/');
+  await expect(mobile.getByRole('link', { name: 'Цены (на английском)' })).toHaveAttribute('href', 'https://datatug.app/en/pricing/');
+  await expect(mobile.getByRole('link', { name: 'Incidentius' })).toHaveAttribute('href', '/ru/#built-on');
+
+  const footer = page.locator('.site-footer');
+  for (const [name, href] of [
+    ['Как работать с DataTug (на английском)', 'https://datatug.app/en/ways-to-use/'],
+    ['Граф знаний (на английском)', 'https://datatug.app/en/knowledge-graph/'],
+    ['Сравнение (на английском)', 'https://datatug.app/en/compare/'],
+    ['Цены (на английском)', 'https://datatug.app/en/pricing/'],
+    ['Конфиденциальность (на английском)', 'https://datatug.app/en/privacy/'],
+    ['Условия (на английском)', 'https://datatug.app/en/terms/'],
+  ]) {
+    await expect(footer.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+  }
+
+  await page.goto('/ru/');
+  await expect(page.locator('#way-browser').getByRole('link', { name: 'Как работать с DataTug (на английском)' })).toHaveAttribute('href', 'https://datatug.app/en/ways-to-use/');
+  await page.goto('/ru/ai/');
+  await expect(page.getByRole('link', { name: 'Интеграции (на английском)' })).toHaveAttribute('href', 'https://datatug.app/en/ways-to-use/#integrations');
+  await expect(page.getByRole('link', { name: 'Полное сравнение (на английском) →' })).toHaveAttribute('href', 'https://datatug.app/en/compare/');
+});
