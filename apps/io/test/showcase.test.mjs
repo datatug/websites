@@ -22,6 +22,7 @@ for (const locale of ['en', 'ru']) {
   test(`${locale} showcase exposes the browser-session terms and gates app links with the launch switch`, { skip: !existsSync(pagePath) && 'build first' }, () => {
     const html = readFileSync(pagePath, 'utf8');
     assert.match(html, /showcase-choice__card/);
+    assert.match(html, /role="group" aria-label="[^"]+"/);
     assert.match(html, /showcase-session/);
     const live = html.includes('data-showcase-live="true"');
     const boardLinks = html.match(/<a class="showcase-button/g) ?? [];
@@ -34,6 +35,13 @@ for (const locale of ['en', 'ru']) {
     }
   });
 }
+
+test('Russian illustration labels are localized alongside the surrounding story', { skip: !existsSync(join(dist, 'ru', 'showcase', 'index.html')) && 'build first' }, () => {
+  const html = readFileSync(join(dist, 'ru', 'showcase', 'index.html'), 'utf8');
+  assert.match(html, /<small>Заказы<\/small><strong>830<\/strong>/);
+  assert.match(html, /<small>Набор данных<\/small><strong>Заказы<\/strong>/);
+  assert.match(html, /Northwind \/ Заказы/);
+});
 
 for (const locale of ['en', 'ru']) {
   const pagePath = join(dist, locale === 'en' ? '' : 'ru', 'index.html');
