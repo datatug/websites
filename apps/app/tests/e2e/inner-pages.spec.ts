@@ -461,7 +461,7 @@ test('the Russian home page links to the English inner pages and marks every suc
     await expect(link.locator('.en-only')).toHaveClass(inBar ? /en-only--compact/ : /^en-only$/);
     await expect(link.locator('.en-only')).toHaveAttribute('aria-hidden', 'true');
     await expect(link.locator('.en-only')).not.toHaveAttribute('title', /.+/);
-    await expect(link.locator('.sr-only')).toHaveText('(страница на английском)');
+    await expect(link.locator('.en-only + .sr-only')).toHaveText('(страница на английском)');
   }
   // the accessible name of the link reads the label and then that the page is English (the visible mark is not announced twice)
   const names: Record<string, string> = { '/en/features/': 'Возможности (страница на английском)', '/en/ways-to-use/': 'Способы работы (страница на английском)', '/en/knowledge-graph/': 'Граф знаний (страница на английском)', '/en/pricing/': 'Тарифы (страница на английском)', '/en/compare/': 'Сравнение (страница на английском)', '/en/privacy/': 'Конфиденциальность (страница на английском)', '/en/terms/': 'Условия (страница на английском)' };
@@ -484,7 +484,7 @@ test('the Russian home page links to the English inner pages and marks every suc
     await expect(link.locator('.en-only--compact')).toHaveText('EN');
     await expect(link.locator('.en-only--compact')).toHaveAttribute('aria-hidden', 'true');
     await expect(link.locator('.en-only:not(.en-only--compact)')).toHaveCount(0);
-    await expect(link.locator('.sr-only')).toHaveText('(страница на английском)');
+    await expect(link.locator('.en-only + .sr-only')).toHaveText('(страница на английском)');
     await expect(page.locator(`.site-footer a[href="${href}"] .en-only`)).toHaveText('(англ.)');
   }
   await expect(page.locator('.site-header .nav a[href="/en/compare/"]')).toHaveCount(0);
