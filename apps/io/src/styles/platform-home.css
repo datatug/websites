@@ -28,6 +28,22 @@
 .platform-home h1, .platform-home h2, .platform-home h3, .platform-home p { margin-top: 0; }
 .platform-home a { text-underline-offset: 0.2em; }
 .platform-home a:focus-visible, .platform-home button:focus-visible { outline: 3px solid #ffad8d; outline-offset: 3px; }
+.platform-showcase { background: #ecf6ff; border-block: 1px solid #cde1f3; }
+.platform-showcase__layout { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: clamp(1rem, 2.5vw, 2.75rem); align-items: center; padding-block: clamp(1.6rem, 3vw, 2.6rem); }
+.platform-showcase__mark { position: relative; display: grid; width: 5.5rem; height: 5.5rem; place-items: center; border: 1px solid #9fc4e8; border-radius: 1.15rem; background: #fff; box-shadow: 0 14px 25px #14559b19; color: #176de3; font-size: 2.2rem; }
+.platform-showcase__mark i { position: absolute; bottom: .8rem; width: .35rem; height: .5rem; border-radius: .2rem .2rem 0 0; background: #20a985; }
+.platform-showcase__mark i:nth-of-type(1) { left: 1.1rem; height: .6rem; }
+.platform-showcase__mark i:nth-of-type(2) { left: 1.55rem; height: .85rem; }
+.platform-showcase__mark i:nth-of-type(3) { left: 2rem; height: 1.05rem; }
+.platform-showcase__kicker { margin: 0 0 .35rem; color: #155ca0; font-size: .65rem; font-weight: 800; letter-spacing: .14em; }
+.platform-showcase h2 { max-width: 25ch; margin: 0 0 .5rem; font-size: clamp(1.35rem, 2vw, 2rem); letter-spacing: -.04em; }
+.platform-showcase p:not(.platform-showcase__kicker) { max-width: 65ch; margin: 0; color: #4d6681; font-size: .85rem; line-height: 1.6; }
+.platform-showcase__action { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; }
+.platform-showcase__action a { display: inline-flex; justify-content: space-between; gap: .9rem; min-width: 12rem; padding: .72rem .9rem; border-radius: .6rem; background: #1564cc; color: #fff; font-size: .78rem; font-weight: 800; text-decoration: none; }
+.platform-showcase__action a:hover { background: #0b4da8; color: #fff; }
+.platform-showcase__action small { color: #5a7090; font-size: .65rem; }
+@media (max-width: 800px) { .platform-showcase__layout { grid-template-columns: auto minmax(0, 1fr); } .platform-showcase__action { grid-column: 2; align-items: flex-start; } }
+@media (max-width: 540px) { .platform-showcase__layout { grid-template-columns: 1fr; } .platform-showcase__mark { width: 4rem; height: 4rem; } .platform-showcase__action { grid-column: 1; } .platform-showcase__action a { width: 100%; } }
 .platform-kicker { margin: 0 0 0.9rem; display: flex; align-items: center; gap: 0.55rem; color: #a9c8f5; font: 750 0.72rem/1.3 var(--font-body, system-ui, sans-serif); letter-spacing: 0.13em; }
 .platform-kicker span { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ph-coral); box-shadow: 0 0 0 4px #ef8d7222; }
 

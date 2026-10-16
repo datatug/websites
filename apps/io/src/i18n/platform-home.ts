@@ -15,6 +15,7 @@ const en = {
   jumpLabel: 'Explore the platform', jump: ['Three ways in', 'Open formats', 'Built on DataTug', 'Ecosystem'],
   waysKicker: 'THREE WAYS INTO YOUR DATA', waysTitle: 'One platform. Choose your workspace.',
   waysLede: 'AI chat is part of both the browser workspace and terminal app. Agent skills, MCP, and in-chat views are capabilities inside the AI-agent path, with status shown for each.',
+  showcase: { kicker: 'EXPLORE THE BROWSER WORKSPACE', title: 'A dashboard you can finish yourself.', body: 'Start with a complete Northwind dashboard, or follow a guided path that adds its cards one by one. Both paths lead to the same saved board; tutorial changes stay in your browser session.', link: 'Explore the dashboard showcase', pending: 'In preparation' },
   preview: {
     browserCaption: 'Browser UI preview', terminalCaption: 'Terminal UI preview', agentCaption: 'Agent UI preview',
     browser: 'Browser workspace preview', terminal: 'Terminal workspace preview', agent: 'AI-agent tool preview',
@@ -86,6 +87,7 @@ const ru = {
   jumpLabel: 'Разделы платформы', jump: ['Три способа работы', 'Открытые форматы', 'На платформе DataTug', 'Экосистема'],
   waysKicker: 'ТРИ СПОСОБА РАБОТАТЬ С ДАННЫМИ', waysTitle: 'Одна платформа. Выберите рабочую среду.',
   waysLede: 'ИИ-чат доступен и в браузере, и в терминале. Навыки агента, MCP и интерактивные виды в чате относятся к интеграции с ИИ-агентом; статус каждой возможности указан отдельно.',
+  showcase: { kicker: 'ИССЛЕДУЙТЕ РАБОТУ В БРАУЗЕРЕ', title: 'Панель, которую вы соберёте сами.', body: 'Откройте готовую панель Northwind или добавляйте её карточки по шагам. Оба пути ведут к одной сохранённой панели; учебные изменения остаются в сессии браузера.', link: 'Демонстрация панели', pending: 'В разработке' },
   preview: {
     browserCaption: 'Макет веб-интерфейса', terminalCaption: 'Макет терминала', agentCaption: 'Макет чата агента',
     browser: 'Пример браузерного рабочего пространства', terminal: 'Пример терминального рабочего пространства', agent: 'Пример работы ИИ-агента с инструментом',

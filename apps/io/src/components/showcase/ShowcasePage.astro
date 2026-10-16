@@ -1,0 +1,120 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import { APP_URL } from '../../lib/demo';
+import { showcaseBoardUrl } from '../../lib/showcase.mjs';
+import type { Locale } from '../../i18n/locale';
+import '../../styles/showcase.css';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const live = import.meta.env.PUBLIC_VISUAL_SHOWCASE_LIVE === '1';
+const fullHref = showcaseBoardUrl(APP_URL);
+const tutorialHref = showcaseBoardUrl(APP_URL, 'tutorial');
+const c = locale === 'ru' ? {
+  title: 'Интерактивная демонстрация',
+  description: 'Изучите, как DataTug превращает сохранённые запросы в интерактивную панель.',
+  eyebrow: 'DATATUG · ВИЗУАЛЬНОЕ ИССЛЕДОВАНИЕ',
+  heading: 'Увидьте данные. Соберите картину.',
+  intro: 'Одна сохранённая панель, два пути. Откройте готовую картину или шаг за шагом добавляйте карточки в учебном режиме.',
+  preview: 'Иллюстрация компоновки панели',
+  previewHeading: 'Northwind · Обзор заказов',
+  chart: 'Заказы по странам',
+  grid: 'Исходные строки и запросы',
+  source: 'DemoDB · Northwind',
+  full: 'Открыть готовую панель',
+  fullBody: 'Начните с сохранённой панели и изучайте карточки, данные и запросы.',
+  tutorial: 'Собрать шаг за шагом',
+  tutorialBody: 'Начните с пустой панели и постепенно добавляйте те же карточки.',
+  session: 'Изменения в учебном режиме остаются только в этой сессии браузера. Сохранённая панель не меняется.',
+  soon: 'Демонстрация готовится. Ссылки откроются после проверки панели в браузере.',
+  how: 'Что вы увидите',
+  howKicker: 'ОТ ИСТОЧНИКА К ПАНЕЛИ',
+  one: 'Одна сохранённая панель',
+  oneBody: 'Готовая панель служит исходным и конечным состоянием учебного режима.',
+  two: 'Запросы и источники',
+  twoBody: 'Карточки связаны с сохранёнными запросами проекта Northwind. Вы сможете проследить их происхождение.',
+  three: 'Своя последовательность',
+  threeBody: 'Добавляйте карточки по шагам, а затем переходите к полной панели.',
+  back: 'Вернуться к платформе',
+  step: 'ШАГ',
+} : {
+  title: 'Interactive dashboard showcase',
+  description: 'See how DataTug turns saved queries into an interactive dashboard.',
+  eyebrow: 'DATATUG · VISUAL EXPLORATION',
+  heading: 'See the data. Build the picture.',
+  intro: 'One saved dashboard, two ways in. Open the complete view or add its cards one step at a time in a guided browser session.',
+  preview: 'Illustration of the dashboard layout',
+  previewHeading: 'Northwind · Orders overview',
+  chart: 'Orders by country',
+  grid: 'Source rows and queries',
+  source: 'DemoDB · Northwind',
+  full: 'View Full Dashboard',
+  fullBody: 'Start with the saved dashboard and explore its cards, data, and queries.',
+  tutorial: 'Build Step by Step',
+  tutorialBody: 'Start with an empty canvas and gradually add the same cards.',
+  session: 'Tutorial changes live only in this browser session. The saved dashboard stays intact.',
+  soon: 'The showcase is being prepared. These links open after the dashboard passes browser validation.',
+  how: 'The journey',
+  howKicker: 'FROM SOURCE TO DASHBOARD',
+  one: 'One saved dashboard',
+  oneBody: 'The complete board is the reference and the destination for the guided experience.',
+  two: 'Queries and sources',
+  twoBody: 'Cards point to saved queries in the Northwind project, with a path back to their source.',
+  three: 'Your own pace',
+  threeBody: 'Add cards as you go, then switch to the full dashboard at any step.',
+  back: 'Back to the platform',
+  step: 'STEP',
+};
+---
+<MarketingLayout title={c.title} description={c.description} locale={locale}>
+  <div class="visual-showcase" lang={locale} data-showcase-live={live ? 'true' : 'false'}>
+    <div class="showcase-grain" aria-hidden="true"></div>
+    <section class="showcase-hero" aria-labelledby="showcase-title">
+      <div class="showcase-shell showcase-hero__layout">
+        <div class="showcase-hero__copy">
+          <a class="showcase-back" href={locale === 'ru' ? '/ru/' : '/'}><span aria-hidden="true">←</span> {c.back}</a>
+          <p class="showcase-eyebrow"><span aria-hidden="true"></span>{c.eyebrow}</p>
+          <h1 id="showcase-title">{c.heading}</h1>
+          <p class="showcase-lede">{c.intro}</p>
+          <div class="showcase-choice" aria-label={c.how}>
+            <article class="showcase-choice__card">
+              <div class="showcase-choice__icon" aria-hidden="true">▦</div>
+              <h2>{c.full}</h2>
+              <p>{c.fullBody}</p>
+              {live && <a class="showcase-button showcase-button--primary" href={fullHref}>{c.full} <span aria-hidden="true">↗</span></a>}
+            </article>
+            <article class="showcase-choice__card showcase-choice__card--tutorial">
+              <div class="showcase-choice__icon" aria-hidden="true">✳</div>
+              <h2>{c.tutorial}</h2>
+              <p>{c.tutorialBody}</p>
+              {live && <a class="showcase-button showcase-button--secondary" href={tutorialHref}>{c.tutorial} <span aria-hidden="true">↗</span></a>}
+            </article>
+          </div>
+          <p class="showcase-session"><span aria-hidden="true">◌</span>{c.session}</p>
+          {!live && <p class="showcase-pending" role="status">{c.soon}</p>}
+        </div>
+        <figure class="showcase-preview" aria-label={c.preview}>
+          <div class="showcase-preview__top"><span><i></i><i></i><i></i></span><strong>datatug<span>.</span>app</strong><em>{c.preview}</em></div>
+          <div class="showcase-preview__body">
+            <div class="showcase-preview__rail" aria-hidden="true"><b>DT</b><span>⌂</span><span>▦</span><span>⌕</span><span>⋯</span></div>
+            <div class="showcase-preview__canvas">
+              <div class="showcase-preview__heading"><div><small>{c.source}</small><h2>{c.previewHeading}</h2></div><span>↗</span></div>
+              <div class="showcase-preview__metrics" aria-hidden="true"><div><small>Orders</small><strong>830</strong><span>Northwind</span></div><div><small>Dataset</small><strong>Orders</strong><span>DemoDB · Northwind</span></div></div>
+              <div class="showcase-preview__chart"><div class="showcase-preview__chart-top"><strong>{c.chart}</strong><span>▥ &nbsp; ⋯</span></div><div class="showcase-preview__bars" aria-hidden="true"><i style="--bar: 72%"></i><i style="--bar: 91%"></i><i style="--bar: 56%"></i><i style="--bar: 77%"></i><i style="--bar: 42%"></i><i style="--bar: 63%"></i><i style="--bar: 36%"></i><i style="--bar: 51%"></i></div><small>{c.preview}</small></div>
+              <div class="showcase-preview__table"><strong>{c.grid}</strong><span>Northwind / Orders</span><div aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+            </div>
+          </div>
+          <figcaption>{c.preview}</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="showcase-story showcase-shell" aria-labelledby="showcase-journey">
+      <div class="showcase-story__heading"><p class="showcase-eyebrow">{c.howKicker}</p><h2 id="showcase-journey">{c.how}</h2></div>
+      <ol>
+        <li><span>01 / {c.step}</span><h3>{c.one}</h3><p>{c.oneBody}</p></li>
+        <li><span>02 / {c.step}</span><h3>{c.two}</h3><p>{c.twoBody}</p></li>
+        <li><span>03 / {c.step}</span><h3>{c.three}</h3><p>{c.threeBody}</p></li>
+      </ol>
+    </section>
+  </div>
+</MarketingLayout>
