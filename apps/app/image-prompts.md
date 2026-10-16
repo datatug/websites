@@ -1,6 +1,6 @@
 # Engineering article illustrations
 
-Original artwork for `/en/under-the-hood/tools-we-built/`, generated on 16 October 2026 with the built-in image generation tool. These are editorial metaphors, not product screenshots. The selected PNG outputs were resized and encoded as WebP at quality 84; no creative edits were made after generation.
+Original artwork for `/en/under-the-hood/tools-we-built/`, generated on 16 October 2026 with the built-in image generation tool. These are editorial metaphors, not product screenshots. The selected PNG outputs were resized and encoded as WebP at quality 84; resizing and encoding did not alter the artwork. A later DALgo edit through the same image tool is recorded below.
 
 | Scene | Assets in `public/static/illustrations/` |
 | --- | --- |
@@ -31,3 +31,77 @@ Use case: illustration-story. Asset type: landscape editorial spot illustration,
 ## Community toolbox prompt
 
 Use case: illustration-story. Asset type: landscape editorial illustration approximately 3:2 for the closing section of a developer article about giving back to open source. Original sophisticated watercolor and ink on warm white textured paper, coastal engineering sketchbook style. A sunlit harbor community workshop with an open timber door. In the foreground, one developer in navy work clothes hands an open wooden toolbox containing a brass compass, neatly rolled blueprint and precision tools to another developer on the dock; show generous friendly human collaboration, natural hands. Behind them other builders are using copies of the same blueprint to work on several small navy and white tugboats, with a lighthouse in the distance. The scene is a visual metaphor for sharing reusable developer tools with the community, not selling boxes. Sea-blue watercolor washes, indigo line detail, warm ochre wood and restrained orange accents, airy white margins and paper texture. Calm, optimistic, technically serious but warm. No words, labels, lettering, numbers, logos, badges, watermark or UI. Avoid flat vector clipart, glossy 3D, exaggerated cartoon faces or robots.
+
+## Per-product DataTug scenes
+
+Generated with the built-in image generation tool on 16 October 2026. Each new scene is saved at 480 and 960 pixels wide using the WebP settings above. The SpecScore scene reuses `dev-blueprint-review`; OpenVaultDB reuses `ovdb-context-desk`. All ten products have named scenes in the article; TugQL and its structured tree TugQT share one scene.
+
+### chatwright-captain-radio
+
+Assets: `chatwright-captain-radio-480.webp`, `chatwright-captain-radio-960.webp`.
+
+Exact prompt:
+
+Use case: illustration-story. Asset type: editorial illustration for a developer article on DataTug. Create an original landscape 3:2 watercolor painting on warm ivory textured paper, with soft irregular painted edges, fine ink details, navy blue, muted sea teal, warm ochre and weathered wood. Match a thoughtful illustrated tugboat engineering journal: realistic charming objects, natural daylight, a small navy tugboat with a white cabin and orange funnel, professional craft rather than a cartoon mascot. No text, letters, logos, watermarks, or interface screenshots. The metaphor must remain legible at small card size. Inside a tugboat wheelhouse, a friendly adult captain in a navy sweater and cap speaks into a handheld maritime radio microphone with a coiled cord. A compact radio console, logbook and harbor visible through the window. Two small hand-painted empty speech bubbles near the radio imply a two-way conversation. Frame the captain, radio and logbook clearly; warm, competent, slightly playful.
+
+### codegrapher-harbor-map
+
+Assets: `codegrapher-harbor-map-480.webp`, `codegrapher-harbor-map-960.webp`.
+
+Exact prompt:
+
+Use case: illustration-story. Asset type: editorial illustration for a developer article on DataTug. Create an original landscape 3:2 watercolor painting on warm ivory textured paper, with soft irregular painted edges, fine ink details, navy blue, muted sea teal, warm ochre and weathered wood. Match a thoughtful illustrated tugboat engineering journal: realistic charming objects, natural daylight, a small navy tugboat with a white cabin and orange funnel, professional craft rather than a cartoon mascot. No text, letters, logos, watermarks, or interface screenshots. The metaphor must remain legible at small card size. A developer's hands trace a harbor navigation chart on a wooden table. The chart uses navy nodes and connected route lines to map the relationship between a tiny tugboat, docks and harbor buildings, with a clear highlighted route through the graph. A pencil and brass divider help trace dependencies. Main subject is the connected map, not a scene of boats sailing.
+
+### modelspec-record-blueprint
+
+Assets: `modelspec-record-blueprint-480.webp`, `modelspec-record-blueprint-960.webp`.
+
+Exact prompt:
+
+Use case: illustration-story. Asset type: editorial illustration for a developer article on DataTug. Create an original landscape 3:2 watercolor painting on warm ivory textured paper, with soft irregular painted edges, fine ink details, navy blue, muted sea teal, warm ochre and weathered wood. Match a thoughtful illustrated tugboat engineering journal: realistic charming objects, natural daylight, a small navy tugboat with a white cabin and orange funnel, professional craft rather than a cartoon mascot. No text, letters, logos, watermarks, or interface screenshots. The metaphor must remain legible at small card size. A shipbuilder's table with a precise open tugboat blueprint and a small tugboat model. The drawing breaks the boat into organized compartments and linked record-shaped cards with simple blank lines and key-shaped brass tokens. An engineer measures the diagram with a caliper, conveying typed structure, keys and references. Focus on the blueprint and coherent physical model.
+
+### meaninggraph-harbor-constellations
+
+Assets: `meaninggraph-harbor-constellations-480.webp`, `meaninggraph-harbor-constellations-960.webp`.
+
+Exact prompt:
+
+Use case: illustration-story. Asset type: editorial illustration for a developer article on DataTug. Create an original landscape 3:2 watercolor painting on warm ivory textured paper, with soft irregular painted edges, fine ink details, navy blue, muted sea teal, warm ochre and weathered wood. Match a thoughtful illustrated tugboat engineering journal: realistic charming objects, natural daylight, a small navy tugboat with a white cabin and orange funnel, professional craft rather than a cartoon mascot. No text, letters, logos, watermarks, or interface screenshots. The metaphor must remain legible at small card size. A harbor chart on a captain's desk with meaningful illustrated symbols such as a lighthouse, cargo crate, tugboat and mooring anchor connected by delicate colored threads to matching symbols on small blank catalog cards. Several cards share one recognizable symbol, showing common meaning across different places. A brass compass and warm window light; a calm semantic map that looks purposeful, not random tangled yarn.
+
+### tugql-query-navigation
+
+Assets: `tugql-query-navigation-480.webp`, `tugql-query-navigation-960.webp`.
+
+Exact prompt:
+
+Use case: illustration-story. Asset type: editorial illustration for a developer article on DataTug. Create an original landscape 3:2 watercolor painting on warm ivory textured paper, with soft irregular painted edges, fine ink details, navy blue, muted sea teal, warm ochre and weathered wood. Match a thoughtful illustrated tugboat engineering journal: realistic charming objects, natural daylight, a small navy tugboat with a white cabin and orange funnel, professional craft rather than a cartoon mascot. No text, letters, logos, watermarks, or interface screenshots. The metaphor must remain legible at small card size. A captain plots one orderly route on a chart that connects three distinctly shaped miniature harbor terminals: cargo docks, a warehouse, and an island lighthouse. Beside the map is a tidy wooden branching navigation stencil with connected route pieces that can be rearranged, symbolizing a portable structured query. A small navy tugboat model at the start; focus on one route and its structured branches.
+
+### dalgo-storage-couplings
+
+Assets: `dalgo-storage-couplings-480.webp`, `dalgo-storage-couplings-960.webp`.
+
+Exact prompt:
+
+Use case: illustration-story. Asset type: editorial illustration for a developer article on DataTug. Create an original landscape 3:2 watercolor painting on warm ivory textured paper, with soft irregular painted edges, fine ink details, navy blue, muted sea teal, warm ochre and weathered wood. Match a thoughtful illustrated tugboat engineering journal: realistic charming objects, natural daylight, a small navy tugboat with a white cabin and orange funnel, professional craft rather than a cartoon mascot. No text, letters, logos, watermarks, or interface screenshots. The metaphor must remain legible at small card size. At a tidy tugboat engineering bench, one central brass coupling connects through three clearly different fitted adapters to a wooden storage chest, a small steel cabinet and a glass jar of organized cards. A developer's hands fit one adapter using a wrench, and a small navy tugboat model sits nearby. Show a common connector with distinct adapters, crafted and practical, no pipes spilling liquids, no magical universal compatibility.
+
+### ingitdb-versioned-logbooks
+
+Assets: `ingitdb-versioned-logbooks-480.webp`, `ingitdb-versioned-logbooks-960.webp`.
+
+Exact prompt:
+
+Use case: illustration-story. Asset type: editorial illustration for a developer article on DataTug. Create an original landscape 3:2 watercolor painting on warm ivory textured paper, with soft irregular painted edges, fine ink details, navy blue, muted sea teal, warm ochre and weathered wood. Match a thoughtful illustrated tugboat engineering journal: realistic charming objects, natural daylight, a small navy tugboat with a white cabin and orange funnel, professional craft rather than a cartoon mascot. No text, letters, logos, watermarks, or interface screenshots. The metaphor must remain legible at small card size. At a harbor office worktable, three open ship logbooks sit along a forked and rejoining navy ribbon, their neat blank record cards showing revisions with small colored paper tabs. A developer compares two pages with a pencil; a third reviewed page has a simple check mark wax seal. A small navy tugboat and warm harbor window. Branchable, readable, reviewed records; no writing or letter-like markings.
+
+### wb-shipyard-workbench
+
+Assets: `wb-shipyard-workbench-480.webp`, `wb-shipyard-workbench-960.webp`.
+
+Exact prompt:
+
+Use case: illustration-story. Asset type: editorial illustration for a developer article on DataTug. Create an original landscape 3:2 watercolor painting on warm ivory textured paper, with soft irregular painted edges, fine ink details, navy blue, muted sea teal, warm ochre and weathered wood. Match a thoughtful illustrated tugboat engineering journal: realistic charming objects, natural daylight, a small navy tugboat with a white cabin and orange funnel, professional craft rather than a cartoon mascot. No text, letters, logos, watermarks, or interface screenshots. The metaphor must remain legible at small card size. A spacious shipyard workbench holds three small navy tugboat models on separate trays, each with its own small blueprint. Two parallel orderly work lanes converge toward a finished tugboat on a launch cradle in the background. A carpenter's hands inspect a checklist with simple check marks before the launch. Communicate isolated work, coordinated review, and a verified finished delivery, carefully made rather than a busy generic toolbox.
+
+### DALgo cleanup edit
+
+The generated DALgo scene included lettering. The built-in tool was used to remove that lettering before the final WebP assets were encoded. Exact edit prompt:
+
+Edit this watercolor illustration only to remove every word, letter, number, slogan, and handwriting. Keep the exact composition, all objects, tugboat, hands, brass adapter coupling, storage containers, lighting, colors and watercolor paper texture. Cabinet labels and index tabs should become plain blank paper. Mug and cloth should have plain navy and cream surfaces without words. Notebook should retain technical sketches, blank rules and check marks but no letters. Wall blueprint should retain the boat drawing only. No new text anywhere.
