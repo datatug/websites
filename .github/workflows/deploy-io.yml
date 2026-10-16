@@ -59,7 +59,7 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter datatug-io check
-      - run: pnpm --filter datatug-io build
+      - run: PUBLIC_VISUAL_SHOWCASE_LIVE=1 pnpm --filter datatug-io build
       - run: pnpm --filter datatug-io test
 
   # See "Why the gate" above. No install: the script imports nothing but the site kit's source files.
@@ -91,7 +91,7 @@ jobs:
     uses: sneat-co/cicd/.github/workflows/cf-deploy.yml@81b1c28fabd5d6cbf0976ef074261e7300b1c1c8 # main, 2026-09-18
     with:
       working-directory: apps/io
-      build-command: pnpm build
+      build-command: PUBLIC_VISUAL_SHOWCASE_LIVE=1 pnpm build
       node-version: "24"
       cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '01c8a86fc1064f063eb5dd9d101d7001' }}
       smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.io
