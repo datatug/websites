@@ -1,0 +1,15 @@
+---
+/**
+ * "Analytics choices": a link-styled button that shows the analytics banner again (footer, privacy notice section 6).
+ * Renders nothing on a site with no measurement ID, where there is no banner to show.
+ */
+import { kitStrings } from '../strings';
+
+interface Props {
+  measurementId?: string | null;
+  locale?: string;
+}
+const { measurementId, locale = 'en' } = Astro.props;
+---
+
+{measurementId && <button type="button" class="dt-analytics-choices" data-analytics-reopen>{kitStrings(locale).analytics.choices}</button>}

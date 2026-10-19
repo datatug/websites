@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { createSitemapConfig } from '@sneat/astro/scripts/sitemap.mjs';
 import { copyFileSync, writeFileSync } from 'node:fs';
+import { analyticsCsp, keepConsentScriptExternal, MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import { LOCALES, DEFAULT_LOCALE } from './locales.mjs';
 
 const SITE = 'https://datatug.app';
@@ -14,14 +15,17 @@ const SITE = 'https://datatug.app';
  */
 const INDEXABLE = ['true', '1'].includes(process.env.PUBLIC_SITE_INDEXABLE ?? '');
 const APP_ORIGIN = new URL(process.env.PUBLIC_DATATUG_APP_URL?.trim() || SITE).origin;
+// Google Analytics (consent-gated, see packages/site-kit/src/analytics): its sources are allowed in the policy, but the page
+// only requests them after a visitor accepts the banner.
+const ga = analyticsCsp(MEASUREMENT_IDS.app);
 const CSP = [
   "default-src 'self'",
-  // inline: the `js` class on <html> and the old-link forwarder on the home page; no third-party script is loaded
-  "script-src 'self' 'unsafe-inline'",
+  // inline: the `js` class on <html> and the old-link forwarder on the home page; the only third-party script is gtag.js, after consent
+  ["script-src 'self' 'unsafe-inline'", ...ga.script].join(' '),
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  ["img-src 'self' data:", ...ga.img].join(' '),
   "font-src 'self'",
-  "connect-src 'self'",
+  ["connect-src 'self'", ...ga.connect].join(' '),
   `form-action 'self' ${APP_ORIGIN}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -97,5 +101,5 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [edgeRules, sitemap(sitemapConfig)],
   // The kit is consumed as source (no build step), so Vite must bundle it.
-  vite: { ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
+  vite: { build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
 });

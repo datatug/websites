@@ -117,3 +117,13 @@ narrow. Without JavaScript the tabs are hidden and the form submits `q` and `lan
 
 Checks and tests: `pnpm --filter @datatug/site-kit check` (astro check; CI runs it) and
 `pnpm --filter @datatug/site-kit test`.
+
+## Analytics consent (Google Analytics 4 behind a banner)
+
+`src/analytics/` holds the whole mechanism; the contract is shared with the Angular app on datatug.app (`datatug/datatug-apps`), which reads and writes the same localStorage key (`datatug.analytics-consent.v1`, `granted` or `denied`) on the same origin.
+
+- `sites.mjs`: the measurement ID of each site (`app`, `io`, `ai: null`) and the CSP sources Google needs. **A site with no ID has no banner, no tag, no script and no CSP change.** Giving datatug.ai its stream is one edit here (the ID), plus passing the same ID to `SiteLayout`'s `analyticsId` (already wired in `apps/ai/src/layouts/Page.astro`) and, with it, the CSP in `apps/ai/astro.config.mjs` opens by itself. Then update `apps/ai/tests/unit/analytics-dist.test.mjs`, which asserts the opposite today.
+- `consent.ts`: the pure core (injected window, document and storage). No choice or `denied`: no request to Google. `granted`: Consent Mode default denied, update granted, `js`, `config` (no Google Signals, no ad personalisation, page address without query or fragment), then one `gtag.js` tag. Withdrawal: consent update denied, `ga-disable-<ID>`, `_ga` / `_ga_*` cookies deleted on the host and the parent domain. Other tabs follow through the `storage` event.
+- `banner.ts`, `mount.ts`: the banner's behaviour and its wiring; `scripts/analytics-consent.ts` is the page script, bundled as an **external** file (Astro would inline a script this small into every page, and no page's HTML may mention Google: `keepConsentScriptExternal` in `sites.mjs` is the Vite `assetsInlineLimit` that prevents it; each site's `astro.config.mjs` sets it).
+- `components/AnalyticsBanner.astro` (non-modal, bottom, hidden until the script shows it; renders nothing without an ID), `components/AnalyticsChoicesButton.astro` ("Analytics choices", for the footer and privacy notice section 6). Wording: `strings.ts`, `analytics`.
+- Tests: `pnpm --filter @datatug/site-kit test:coverage` runs the unit tests of the analytics code with a 100% line, branch and function threshold.

@@ -5,6 +5,10 @@
  */
 import Default from '@astrojs/starlight/components/Footer.astro';
 import PoweredByDalgo from './PoweredByDalgo.astro';
+import AnalyticsBanner from '@datatug/site-kit/components/AnalyticsBanner.astro';
+import AnalyticsChoicesButton from '@datatug/site-kit/components/AnalyticsChoicesButton.astro';
+import { DOORS } from '@datatug/site-kit/ecosystem';
+import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import { localeFromPath } from '../i18n/locale';
 import { siteCopy } from '../i18n/site';
 const locale = localeFromPath(Astro.url.pathname);
@@ -17,13 +21,18 @@ const copy = siteCopy[locale].footer;
     <a href={`/${locale}/install/`}>{copy.install}</a>
     <a href={`/${locale}/ai/`}>{copy.ai.replace(' ↗', '')}</a>
     <a href={`/${locale}/built-with/`}>{copy.builtWith}</a>
+    <AnalyticsChoicesButton measurementId={MEASUREMENT_IDS.io} locale={locale} />
   </nav>
   <PoweredByDalgo locale={locale} />
 </footer>
+<AnalyticsBanner measurementId={MEASUREMENT_IDS.io} locale={locale} privacyHref={`${DOORS.app}/en/privacy/`} privacyLang={locale === 'en' ? undefined : 'en'}>
+  {locale !== 'en' && <Fragment slot="privacy-mark">{'\u00a0'}(на английском)</Fragment>}
+</AnalyticsBanner>
 
 <style>
   .docs-credit { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-top:1rem; padding:1rem 0; color:var(--sl-color-gray-3); border-top:1px solid var(--sl-color-gray-5); }
   .docs-credit nav { display:flex; flex-wrap:wrap; gap:.5rem 1rem; }
   .docs-credit a { color:inherit; }
+  .docs-credit .dt-analytics-choices { color: inherit; }
   .docs-credit a:focus-visible { outline:2px solid var(--sl-color-text-accent); outline-offset:3px; }
 </style>

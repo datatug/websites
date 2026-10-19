@@ -2,6 +2,9 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import AnalyticsBanner from '@datatug/site-kit/components/AnalyticsBanner.astro';
+import { DOORS } from '@datatug/site-kit/ecosystem';
+import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import { isLocalizedMarketingPath, localeFromPath, localePath, type Locale } from '../i18n/locale';
 
 interface Props {
@@ -9,8 +12,10 @@ interface Props {
   description?: string;
   noindex?: boolean;
   locale?: Locale;
+  /** Analytics banner and tag. Off on the checkout hand-off pages, which carry payment-flow state in their address. */
+  analytics?: boolean;
 }
-const { title, description = 'Explore, share, and automate your data — for analysts, engineers, and AI agents. ModelSpec structure and shared meanings help people and AI understand data.', noindex = false } = Astro.props;
+const { analytics = true, title, description = 'Explore, share, and automate your data — for analysts, engineers, and AI agents. ModelSpec structure and shared meanings help people and AI understand data.', noindex = false } = Astro.props;
 const locale = Astro.props.locale ?? localeFromPath(Astro.url.pathname);
 const fullTitle = title === 'DataTug' ? title : `${title} — DataTug`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
@@ -46,6 +51,12 @@ const russianURL = new URL(localePath(Astro.url.pathname, 'ru'), Astro.site).toS
     <main>
       <slot />
     </main>
-    <Footer locale={locale} />
+    <Footer locale={locale} analytics={analytics} />
+    {/* the privacy notice is English only: on /ru/ the link says so, as the footer's does («(на английском)») */}
+    {analytics && (
+      <AnalyticsBanner measurementId={MEASUREMENT_IDS.io} locale={locale} privacyHref={`${DOORS.app}/en/privacy/`} privacyLang={locale === 'en' ? undefined : 'en'}>
+        {locale !== 'en' && <Fragment slot="privacy-mark">{'\u00a0'}(на английском)</Fragment>}
+      </AnalyticsBanner>
+    )}
   </body>
 </html>

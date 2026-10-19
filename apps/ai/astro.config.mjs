@@ -4,6 +4,7 @@ import { createSitemapConfig } from '@sneat/astro/scripts/sitemap.mjs';
 
 import { copyFileSync, writeFileSync } from 'node:fs';
 
+import { analyticsCsp, MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import { LOCALES, DEFAULT_LOCALE } from './locales.mjs';
 
 const SITE = 'https://datatug.ai';
@@ -33,15 +34,17 @@ const previews = {
  */
 const INDEXABLE = ['true', '1'].includes(process.env.PUBLIC_SITE_INDEXABLE ?? '');
 const APP_ORIGIN = new URL(process.env.PUBLIC_DATATUG_APP_URL?.trim() || 'https://datatug.app').origin;
+// Google Analytics sources join the policy only when the site has a measurement ID (analytics/sites.mjs): datatug.ai has none yet.
+const ga = analyticsCsp(MEASUREMENT_IDS.ai);
 const CSP = [
   "default-src 'self'",
   // inline: the no-flash theme bootstrap and JSON-LD; no third-party script is loaded
-  "script-src 'self' 'unsafe-inline'",
+  ["script-src 'self' 'unsafe-inline'", ...ga.script].join(' '),
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  ["img-src 'self' data:", ...ga.img].join(' '),
   // data: is the AG Grid icon font, which the grid inlines
   "font-src 'self' data:",
-  "connect-src 'self'",
+  ["connect-src 'self'", ...ga.connect].join(' '),
   `form-action 'self' ${APP_ORIGIN}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",

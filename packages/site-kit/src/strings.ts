@@ -40,6 +40,17 @@ export interface KitStrings {
     note: string;
     languages: string;
   };
+  /** The analytics consent banner (components/AnalyticsBanner.astro) and the control that reopens it. The wording is the contract shared with the app on datatug.app. */
+  analytics: {
+    /** Accessible name of the banner's region. */
+    label: string;
+    text: string;
+    accept: string;
+    reject: string;
+    privacy: string;
+    /** The link-styled control in the footer and in the privacy notice that shows the banner again. */
+    choices: string;
+  };
   status: Record<Status | 'concept', string>;
   statusTitle: string;
   features: Record<FeatureId, string>;
@@ -115,6 +126,14 @@ export const en: KitStrings = {
     terms: 'Terms',
     note: 'Open source, built with care.',
     languages: 'Languages',
+  },
+  analytics: {
+    label: 'Analytics choice',
+    text: "We'd like to use Google Analytics to count visits and see which pages help. It sets cookies only if you accept.",
+    accept: 'Accept analytics',
+    reject: 'Reject',
+    privacy: 'Privacy notice',
+    choices: 'Analytics choices',
   },
   status: {
     available: 'Available',
@@ -274,6 +293,14 @@ export const ru: KitStrings = {
     terms: 'Условия',
     note: 'Открытый код, сделано с заботой.',
     languages: 'Языки',
+  },
+  analytics: {
+    label: 'Выбор по аналитике',
+    text: 'Мы хотели бы использовать Google Analytics, чтобы считать посещения и понимать, какие страницы полезны. Cookie устанавливаются, только если вы согласитесь.',
+    accept: 'Разрешить аналитику',
+    reject: 'Отклонить',
+    privacy: 'Уведомление о конфиденциальности',
+    choices: 'Настройки аналитики',
   },
   status: {
     available: 'Доступно',

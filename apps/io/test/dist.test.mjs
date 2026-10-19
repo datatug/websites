@@ -147,13 +147,38 @@ test('retired and moved landing pages are absent and their redirects are emitted
   ]) assert.ok(redirects.includes(line), line);
 });
 
-test('production pages load no analytics before consent is implemented', opts, () => {
+test('analytics load only after consent: no page loads or runs Google, and the consent script is the one JavaScript file that knows it', opts, () => {
+  // The banner's logic is ONE external script (the HTML never carries it inline); it adds gtag.js only after "Accept analytics".
+  const consentKey = 'datatug.analytics-consent.v1';
+  const js = walk(dist).filter((path) => path.endsWith('.js'));
+  const consent = js.filter((f) => readFileSync(join(dist, f), 'utf8').includes(consentKey));
+  assert.equal(consent.length, 1, 'one consent bundle');
+  assert.match(consent[0], /^_astro\/AnalyticsBanner\.astro_astro_type_script_index_0_lang\.[\w-]+\.js$/);
+  assert.ok(readFileSync(join(dist, consent[0]), 'utf8').includes('https://www.googletagmanager.com/gtag/js?id='));
+  for (const f of js.filter((x) => x !== consent[0])) assert.equal(javascriptHasAnalytics(readFileSync(join(dist, f), 'utf8')), false, f);
+  for (const f of pages()) assert.equal(htmlHasAnalytics(html(f)), false, f);
+});
+
+test('the banner is on every datatug.io page that has a footer, for the datatug.io stream, and on no checkout hand-off page', opts, () => {
+  const consent = walk(dist).find((f) => /AnalyticsBanner\.astro_astro_type_script/.test(f));
+  const checkout = new Set(['subscribe/index.html', 'pricing/return/index.html']);
+  const withBanner = pages().filter((f) => html(f).includes('data-analytics-consent'));
+  assert.ok(withBanner.length > 30, 'marketing pages and docs');
   for (const f of pages()) {
-    assert.equal(htmlHasAnalytics(html(f)), false, f);
+    const page = html(f);
+    if (checkout.has(f) || f === '404.html') {
+      assert.doesNotMatch(page, /data-analytics-consent|data-analytics-reopen|AnalyticsBanner/, `${f}: no banner, no tag`);
+      continue;
+    }
+    assert.match(page, /<section class="dt-consent" role="region" aria-label="[^"]+" data-analytics-consent data-measurement-id="G-KG408HDWJX" tabindex="-1" hidden>/, f);
+    assert.match(page, /<button type="button" class="dt-analytics-choices" data-analytics-reopen>/, `${f}: the control that reopens it`);
+    assert.ok(page.includes(`src="/${consent}"`), `${f}: the consent script as a file`);
+    assert.match(page, /href="https:\/\/datatug\.app\/en\/privacy\/#analytics"/, `${f}: the link to section 6 of the privacy notice`);
   }
-  for (const f of walk(dist).filter((path) => path.endsWith('.js'))) {
-    assert.equal(javascriptHasAnalytics(readFileSync(join(dist, f), 'utf8')), false, f);
-  }
+  assert.ok(html('en/docs/quickstart/index.html').includes('data-analytics-consent'), 'the docs pages too');
+  assert.match(html('ru/index.html'), /Разрешить аналитику/);
+  assert.match(html('ru/index.html'), /<a class="dt-consent__link" href="https:\/\/datatug\.app\/en\/privacy\/#analytics" hreflang="en">Уведомление о конфиденциальности\u00a0\(на английском\)<\/a>/, 'the English-only notice says so on the Russian pages');
+  assert.match(html('index.html'), /Accept analytics/);
 });
 
 test('production checkout routes hand off without a payment or auth adapter', opts, () => {

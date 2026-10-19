@@ -20,6 +20,7 @@
     "./layouts/*": "./src/layouts/*",
     "./styles/*": "./src/styles/*",
     "./scripts/*": "./src/scripts/*",
+    "./analytics/*": "./src/analytics/*",
     "./ask": "./src/ask.ts",
     "./demo": "./src/demo/hero-demo.ts",
     "./cli-examples": "./src/cli-examples.ts",
@@ -29,6 +30,7 @@
   "scripts": {
     "check": "astro check",
     "test": "node --test test/*.test.mjs",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='src/analytics/**' --test-coverage-include='src/scripts/analytics-consent.ts' --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/analytics-*.test.mjs",
     "record:cli": "node --experimental-strip-types scripts/record-cli-examples.mjs",
     "handoff:check": "node scripts/handoff-markup.mjs check",
     "handoff:record": "node scripts/handoff-markup.mjs record"

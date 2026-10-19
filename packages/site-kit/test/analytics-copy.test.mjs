@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { kitStrings } from '../src/strings.ts';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const read = (...p) => readFileSync(join(root, ...p), 'utf8');
+
+test('the banner wording is the shared contract, in English and Russian', () => {
+  assert.deepEqual(kitStrings('en').analytics, {
+    label: 'Analytics choice',
+    text: "We'd like to use Google Analytics to count visits and see which pages help. It sets cookies only if you accept.",
+    accept: 'Accept analytics',
+    reject: 'Reject',
+    privacy: 'Privacy notice',
+    choices: 'Analytics choices',
+  });
+  const ru = kitStrings('ru').analytics;
+  assert.equal(ru.text, 'Мы хотели бы использовать Google Analytics, чтобы считать посещения и понимать, какие страницы полезны. Cookie устанавливаются, только если вы согласитесь.');
+  assert.equal(ru.accept, 'Разрешить аналитику');
+  assert.equal(ru.reject, 'Отклонить');
+  assert.equal(ru.privacy, 'Уведомление о конфиденциальности');
+  assert.equal(ru.choices, 'Настройки аналитики');
+});
+
+test('privacy notice: section 6 carries the analytics wording, the anchor and the new date; the old "disabled" sentence is gone', () => {
+  const src = read('src', 'components', 'pages', 'PrivacyBody.astro');
+  assert.match(src, /<h2 id="analytics">6\. /);
+  assert.match(src, /<strong>Effective 19 October 2026\.<\/strong>/);
+  assert.doesNotMatch(src, /Optional browser Google Analytics, Firebase Analytics and PostHog capture\/session recording are disabled in the DataTug app for launch/);
+  for (const sentence of [
+    'Google Analytics, provided by Google Ireland Limited, runs on datatug.app and datatug.io only if you choose "Accept analytics" in the analytics banner.',
+    'Until you accept, no analytics script loads and no analytics cookie is set.',
+    'Google Signals and advertising features are switched off. The legal basis is your consent.',
+    'You can withdraw it at any time with "Analytics choices" in the site footer or the button below, which also deletes those cookies on that site.',
+    'We keep Google Analytics event data for no longer than 14 months.',
+    'Firebase Analytics and PostHog capture/session recording remain disabled in the DataTug app.',
+  ]) assert.ok(src.includes(sentence), sentence);
+  assert.match(src, /<strong>Google Analytics<\/strong>.*Section 6 says/s, 'section 4 lists Google Analytics and points to section 6');
+});

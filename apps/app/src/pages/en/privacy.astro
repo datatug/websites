@@ -2,7 +2,8 @@
 import InnerLayout from '../../layouts/InnerLayout.astro';
 import PrivacyBody from '@datatug/site-kit/components/pages/PrivacyBody.astro';
 import { LINKS } from '../../links';
+import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 ---
 <InnerLayout title="Privacy" description="How the hosted DataTug service handles accounts, projects, payments and operational diagnostics.">
-  <PrivacyBody termsHref={LINKS.terms} />
+  <PrivacyBody termsHref={LINKS.terms} analyticsId={MEASUREMENT_IDS.app} />
 </InnerLayout>

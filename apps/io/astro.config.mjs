@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { redirectRules } from './redirects.mjs';
+import { keepConsentScriptExternal } from '@datatug/site-kit/analytics/sites.mjs';
 
 // Review-only pages under /directions/ exist only in PREVIEW_ROUTES=1 builds (a
 // production build has none: src/pages/directions/[slug].astro returns no paths).
@@ -113,5 +114,5 @@ export default defineConfig({
     hidePrivateRoutesFromSitemap,
   ],
   // The kit is consumed as source (no build step), so Vite must bundle it.
-  vite: { ssr: { noExternal: ['@datatug/site-kit'] } },
+  vite: { build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit'] } },
 });

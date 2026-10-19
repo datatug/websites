@@ -99,6 +99,10 @@ The script marks its rules with the description prefix `datatug-app-zone-rules:`
 authorized") names the token permission that is missing, and an invalid token is reported as such. A `www` DNS record's comment is within the Free plan's 100 characters, and the record is recognised by its comment's prefix only. All redirects are permanent (301), through one constant (`REDIRECT_STATUS`). Its tests run the real code against a
 fake Cloudflare (`tests/unit/zone-rules.test.mjs`). The script has never run against the live zone: its first live use is the probe.
 
+### Analytics
+
+Google Analytics 4 (stream `G-DESWRP39RY`, shared with the app: datatug.app is one origin) sits behind a consent banner; the mechanism, its contract and the wording are in `packages/site-kit/src/analytics/` (see the kit's README). On this site: every page carries the banner (`src/layouts/Layout.astro`) and an "Analytics choices" control in the footer; the privacy notice's section 6 (`/en/privacy/#analytics`) has the same control. No page's HTML loads or mentions Google: the consent logic is one external script, `static/_astro/AnalyticsBanner.astro_astro_type_script_index_0_lang.<hash>.js`, which adds gtag.js only after "Accept analytics" (`tests/unit/analytics-dist.test.mjs`). `_headers` allows `https://www.googletagmanager.com` in `script-src`, `https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com` in `connect-src` and `https://*.google-analytics.com https://www.googletagmanager.com` in `img-src`; nothing else in the policy changed.
+
 ### How the landing and the app work together
 
 * **Links into the app.** "Sign in" goes to `https://datatug.app/login`; "Get started", "Open app", the app card of the platform strip
