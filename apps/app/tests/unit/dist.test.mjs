@@ -321,11 +321,27 @@ const LATIN_ON_RU = new Set([
   'Customer', 'Invoice', 'InvoiceLine', 'Country', 'Track', 'Album', 'Artist', 'Genre', 'Playlist', 'Employee', 'MediaType', 'Id', 'Name', 'Email', 'Total', 'CustomerId', 'InvoiceDate', 'InvoiceId', 'TrackId', 'UnitPrice', 'AlbumId', 'GenreId', 'Code', 'Region', 'Population',
   'Customer.Id', 'Invoice.CustomerId', 'Helena', 'Hol', 'Gruber', 'Astrid', 'Daan', 'Peeters', 'Tremblay', 'Fran', 'ois', 'Lu', 'Gon', 'alves',
 ]);
+/** The Russian analytics banner's wording is fixed by the contract shared with the app: «Google Analytics», and «Cookie» in Latin letters. That exemption is for the banner alone. */
+const BANNER = /<section class="dt-consent"[\s\S]*?<\/section>/;
+const LATIN_IN_BANNER = new Set(['Google', 'Analytics', 'Cookie']);
 const latinWords = (html) => {
+  html = html.replace(BANNER, ' ');
   const meta = ['og:title', 'og:description', 'description'].map((prop) => html.match(new RegExp(`<meta[^>]+(?:property|name)="${prop}"[^>]+content="([^"]*)"`))?.[1] ?? '');
   return [...new Set([...visibleText(html), ...meta].flatMap((t) => t.match(/[A-Za-z][A-Za-z0-9._-]*/g) ?? []).map((w) => w.replace(/[.-]+$/, '')))]
     .filter((w) => w.length > 1);
 };
+
+test('the banner is the only place on the Russian page that may say «Analytics» or «Cookie»', opts, () => {
+  const html = homes['/ru/'];
+  const banner = html.match(BANNER)?.[0];
+  assert.ok(banner, 'the banner is on the page');
+  const inBanner = [...new Set(visibleText(banner).flatMap((t) => t.match(/[A-Za-z][A-Za-z0-9._-]*/g) ?? []))];
+  assert.deepEqual(inBanner.filter((w) => !LATIN_ON_RU.has(w) && !LATIN_IN_BANNER.has(w)), [], 'a Latin word in the banner that is neither a name nor the contract wording');
+  assert.ok(inBanner.includes('Analytics') && inBanner.includes('Cookie'), 'the banner does use the exempt words');
+  // everywhere else on the page they are English words like any other: the allowlist for the whole page does not carry them
+  assert.ok(!LATIN_ON_RU.has('Analytics') && !LATIN_ON_RU.has('Cookie'));
+  assert.deepEqual(latinWords(html).filter((w) => LATIN_IN_BANNER.has(w) && !LATIN_ON_RU.has(w)), [], 'Analytics / Cookie outside the banner');
+});
 
 test('the Russian page says «ИИ», never «AI», and every Latin word on it is a name: the built page, the kit\'s strings included', opts, () => {
   const html = homes['/ru/'];

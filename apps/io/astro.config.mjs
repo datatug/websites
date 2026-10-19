@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { redirectRules } from './redirects.mjs';
+import { keepConsentScriptExternal } from '@datatug/site-kit/analytics/sites.mjs';
 
 // Review-only pages under /directions/ exist only in PREVIEW_ROUTES=1 builds (a
 // production build has none: src/pages/directions/[slug].astro returns no paths).
@@ -104,8 +105,8 @@ export default defineConfig({
         },
       ],
       customCss: ['./src/styles/docs.css'],
-      // the docs footer is Starlight's own, plus the "Powered by DALgo" credit the marketing footer carries
-      components: { Footer: './src/components/DocsFooter.astro' },
+      // the docs footer is Starlight's own, plus the "Powered by DALgo" credit the marketing footer carries; the skip link is followed by the analytics banner, early in the Tab order
+      components: { Footer: './src/components/DocsFooter.astro', SkipLink: './src/components/DocsSkipLink.astro' },
       // Starlight serves content from src/content/docs/. We nest under
       // /docs/ so the plain Astro marketing pages own the rest of the site.
     }),
@@ -113,5 +114,5 @@ export default defineConfig({
     hidePrivateRoutesFromSitemap,
   ],
   // The kit is consumed as source (no build step), so Vite must bundle it.
-  vite: { ssr: { noExternal: ['@datatug/site-kit'] } },
+  vite: { build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit'] } },
 });

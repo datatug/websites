@@ -37,10 +37,14 @@ interface Props {
   localeIndependent?: boolean;
   ogImage?: string;
   jsonld?: Record<string, unknown>[];
+  /** The site's GA4 measurement ID (analytics/sites.mjs). Absent: no analytics banner, no tag, nothing. */
+  analyticsId?: string | null;
   /** Persistent bottom bar; omit for pages that should not carry one. */
   bar?: { href: string; label: string; hint?: string };
 }
-const { site, i18n, meta, locale, title, description, siteDescription, appUrl = DOORS.app, stars = null, noindex = false, localeIndependent = false, ogImage, jsonld = [], bar } = Astro.props;
+const { site, i18n, meta, locale, title, description, siteDescription, appUrl = DOORS.app, stars = null, noindex = false, localeIndependent = false, ogImage, jsonld = [], analyticsId = null, bar } = Astro.props;
+// Imported only for a site that has a measurement ID: the banner carries its script, and a site with no stream ships none of it.
+const AnalyticsBanner = analyticsId ? (await import('../components/AnalyticsBanner.astro')).default : null;
 const lang = i18n.langByCode(locale);
 const k = kitStrings(locale);
 const homeHref = i18n.localeHref(locale, '/');
@@ -62,9 +66,15 @@ const displayFonts = cyrillic ? [displayLatin, displayCyrillic] : [displayLatin]
   </head>
   <body>
     <a class="dt-skip" href="#main">{k.chrome.skipToContent}</a>
+    {/* right after the skip link: a keyboard visitor reaches the banner early (it is fixed to the bottom of the window either way) */}
+    {AnalyticsBanner && (
+      <AnalyticsBanner measurementId={analyticsId} locale={locale} privacyHref={`${DOORS.app}/en/privacy/`} privacyLang={locale === 'en' ? undefined : 'en'}>
+        {locale !== 'en' && <Fragment slot="privacy-mark">{'\u00a0'}(на английском)</Fragment>}
+      </AnalyticsBanner>
+    )}
     <SiteHeader site={site} i18n={i18n} locale={locale} appUrl={appUrl} homeHref={homeHref} stars={stars} />
     <main id="main"><slot /></main>
-    <SiteFooter site={site} locale={locale} appUrl={appUrl} homeHref={homeHref} i18n={i18n} />
+    <SiteFooter site={site} locale={locale} appUrl={appUrl} homeHref={homeHref} i18n={i18n} analyticsId={analyticsId} />
     {bar && <StickyBar locale={locale} stars={stars} cta={bar} />}
     <slot name="scripts" />
   </body>

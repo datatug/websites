@@ -2,10 +2,11 @@
 import { DOORS, ECOSYSTEM, GITHUB } from '../ecosystem';
 import { kitStrings } from '../strings';
 import LogoMark from './LogoMark.astro';
+import AnalyticsChoicesButton from './AnalyticsChoicesButton.astro';
 import type { I18n } from '../i18n';
 
-interface Props { site: 'io' | 'ai'; locale?: string; appUrl?: string; homeHref?: string; i18n?: I18n }
-const { site, locale = 'en', appUrl = DOORS.app, homeHref = '/', i18n } = Astro.props;
+interface Props { site: 'io' | 'ai'; locale?: string; appUrl?: string; homeHref?: string; i18n?: I18n; analyticsId?: string | null }
+const { site, locale = 'en', appUrl = DOORS.app, homeHref = '/', i18n, analyticsId = null } = Astro.props;
 // Plain links to every language: they work without JavaScript and give crawlers real hreflang anchors.
 const route = i18n ? i18n.routeFromPath(Astro.url.pathname) : '/';
 const langs = i18n && i18n.langs.length > 1 ? i18n.langs : [];
@@ -53,6 +54,7 @@ const year = new Date().getFullYear();
           <li><a href={GITHUB.org} rel="noopener">{f.github}</a></li>
           <li><a href={`${DOORS.io}/privacy/`}>{f.privacy}</a></li>
           <li><a href={`${DOORS.io}/terms/`}>{f.terms}</a></li>
+          {analyticsId && <li><AnalyticsChoicesButton measurementId={analyticsId} locale={locale} /></li>}
         </ul>
       </nav>
     </div>

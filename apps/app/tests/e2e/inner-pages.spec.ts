@@ -87,8 +87,10 @@ for (const p of PAGES) {
       await page.goto(path(p.slug));
       const seen = await tabbedHrefs(page, 90);
       const nav = ['/', '/en/features/', '/en/ways-to-use/', '/en/knowledge-graph/', '/en/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/', path(p.slug), '/ru/', 'https://datatug.app/login', 'https://datatug.app/home'];
-      // the brand, the navigation, the language switcher's two entries and the two buttons come first, in that order
-      expect(seen.slice(0, nav.length)).toEqual(nav);
+      // the analytics banner (first visit, no choice yet) is the first stop: its link to the privacy notice, after its two buttons
+      expect(seen[0]).toBe('/en/privacy/#analytics');
+      // then the brand, the navigation, the language switcher's two entries and the two buttons, in that order
+      expect(seen.slice(1, nav.length + 1)).toEqual(nav);
       // and the footer's links come after the page
       for (const href of ['/en/compare/', '/en/privacy/', '/en/terms/']) expect(seen, href).toContain(href);
     });
@@ -428,7 +430,7 @@ test('terms and privacy: the legal text, numbered, with the controller named and
   await expect(page.locator('main')).toContainText('Usage charges, prepaid capacity and separate add-ons are excluded.');
   await page.goto(path('privacy'));
   await expect(page.locator('main h2')).toHaveCount(10);
-  await expect(page.locator('main')).toContainText('Effective 9 October 2026.');
+  await expect(page.locator('main')).toContainText('Effective 19 October 2026.');
   await expect(page.locator('main a', { hasText: 'Terms of service' })).toHaveAttribute('href', '/en/terms/');
   // the editorial notes of the source are not in the page
   expect(await page.content()).not.toMatch(/Owner approved|Evidence: sneat-eu|Browser disable verified/);

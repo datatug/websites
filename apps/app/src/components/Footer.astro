@@ -1,5 +1,7 @@
 ---
 import EnOnly from './EnOnly.astro';
+import AnalyticsChoicesButton from '@datatug/site-kit/components/AnalyticsChoicesButton.astro';
+import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import PoweredByDalgo from './PoweredByDalgo.astro';
 import { dict } from '../i18n';
 import { fmt } from '../lib/format';
@@ -48,6 +50,7 @@ const en = locale === 'en' ? undefined : 'en';
         <ul>
           <li><a href={LINKS.privacy} hreflang={en}>{t.legal.privacy}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.terms} hreflang={en}>{t.legal.terms}<EnOnly locale={locale} /></a></li>
+          <li><AnalyticsChoicesButton measurementId={MEASUREMENT_IDS.app} locale={locale} /></li>
         </ul>
       </div>
     </div>

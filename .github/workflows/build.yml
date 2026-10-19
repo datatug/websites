@@ -55,6 +55,8 @@ jobs:
       - run: pnpm --filter datatug-app-landing build
       # unit tests of the kit, datatug.io, datatug.ai and datatug.app's landing (the ai and app tests read the builds above)
       - run: pnpm test
+      # the analytics consent code keeps 100% line, branch and function coverage
+      - run: pnpm --filter @datatug/site-kit test:coverage
 
   # The hand-off fixtures deliberately build with PUBLIC_DEMO_LIVE=true so they verify both live contracts.
   # In this job the project flag stays unset, so the link targets the verified /demo URL; the ordinary build and fallback
