@@ -2,15 +2,15 @@
  * The Google Analytics 4 measurement IDs of the DataTug sites (property 544342519, "DataTug"). Plain .mjs so that
  * astro.config.mjs (which builds each site's Content-Security-Policy) and the pages read the same list.
  *
- * `null` means the site has no stream yet: no banner, no tag, no CSP change. Giving datatug.ai its stream later is ONE
- * edit: put the ID here (the founder creates a datatug.ai web stream in the GA property first).
+ * `null` means a site has no stream: no banner, no tag, no CSP change (every site has one today; the kit still supports a
+ * site without one, and a future site's stream is ONE edit here).
  *
  * datatug.app: the Angular app and the /en, /ru landing are one origin and share this one stream.
  */
 export const MEASUREMENT_IDS = {
   app: 'G-DESWRP39RY',
   io: 'G-KG408HDWJX',
-  ai: null,
+  ai: 'G-377JBQKCEJ',
 };
 
 /** The sources Google Analytics needs in a Content-Security-Policy; empty for a site with no measurement ID. */

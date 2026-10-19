@@ -31,7 +31,7 @@ test('privacy notice: section 6 carries the analytics wording, the anchor and th
   assert.match(src, /<strong>Effective 19 October 2026\.<\/strong>/);
   assert.doesNotMatch(src, /Optional browser Google Analytics, Firebase Analytics and PostHog capture\/session recording are disabled in the DataTug app for launch/);
   for (const sentence of [
-    'Google Analytics, provided by Google Ireland Limited, runs on datatug.app and datatug.io only if you choose "Accept analytics" in the analytics banner.',
+    'Google Analytics, provided by Google Ireland Limited, runs on datatug.app, datatug.io and datatug.ai only if you choose "Accept analytics" in the analytics banner.',
     'Until you accept, no analytics script loads and no analytics cookie is set.',
     'Google Signals and advertising features are switched off. The legal basis is your consent.',
     'You can withdraw it at any time with "Analytics choices" in the site footer or the button below, which also deletes those cookies on that site.',

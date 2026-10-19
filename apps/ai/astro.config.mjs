@@ -4,7 +4,7 @@ import { createSitemapConfig } from '@sneat/astro/scripts/sitemap.mjs';
 
 import { copyFileSync, writeFileSync } from 'node:fs';
 
-import { analyticsCsp, MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
+import { analyticsCsp, keepConsentScriptExternal, MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import { LOCALES, DEFAULT_LOCALE } from './locales.mjs';
 
 const SITE = 'https://datatug.ai';
@@ -34,7 +34,7 @@ const previews = {
  */
 const INDEXABLE = ['true', '1'].includes(process.env.PUBLIC_SITE_INDEXABLE ?? '');
 const APP_ORIGIN = new URL(process.env.PUBLIC_DATATUG_APP_URL?.trim() || 'https://datatug.app').origin;
-// Google Analytics sources join the policy only when the site has a measurement ID (analytics/sites.mjs): datatug.ai has none yet.
+// Google Analytics sources join the policy only when the site has a measurement ID (analytics/sites.mjs).
 const ga = analyticsCsp(MEASUREMENT_IDS.ai);
 const CSP = [
   "default-src 'self'",
@@ -109,5 +109,5 @@ export default defineConfig({
   i18n: { defaultLocale: DEFAULT_LOCALE, locales: LOCALES, routing: { prefixDefaultLocale: false } },
   // /kit/* are the component examples (PREVIEW_ROUTES only): noindex, and kept out of the sitemap.
   integrations: [...(PREVIEWS ? [previews] : []), headers, sitemap(sitemapConfig)],
-  vite: { ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
+  vite: { build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
 });

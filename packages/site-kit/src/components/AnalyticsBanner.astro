@@ -69,8 +69,10 @@ const t = kitStrings(locale).analytics;
   .dt-consent__link { color: var(--dt-consent-ink); text-decoration: underline; text-underline-offset: 3px; padding: 12px 4px; }
   /* Keep the end of the page reachable: the script measures the banner (--dt-consent-h) and the page is padded by that much; 11rem is only the fallback before the first measurement. */
   html:has(.dt-consent:not([hidden])) body { padding-bottom: calc(var(--dt-consent-h, 11rem) + 8px); }
-  /* An open mobile menu (the landings' <details class="mobile-nav">) is never covered: while it is open the banner steps out of the way, and it is back when the menu closes. (Starlight's docs menu is a popover in the top layer, above the banner already.) */
-  html:has(.mobile-nav[open]) .dt-consent { visibility: hidden; }
+  /* An open mobile menu (the landings' <details class="mobile-nav">, the kit header's .dt-mobile-menu) is never covered: while it is open the banner steps out of the way, and it is back when the menu closes. (Starlight's docs menu is a popover in the top layer, above the banner already.) */
+  html:has(.mobile-nav[open]) .dt-consent, html:has(.dt-mobile-menu[data-open='true']) .dt-consent { visibility: hidden; }
+  /* The kit's persistent bottom bar (datatug.ai) rises above the banner instead of sitting under it. */
+  html:has(.dt-consent:not([hidden])) .dt-bar { bottom: calc(var(--dt-consent-h, 11rem) + 14px); }
   main[tabindex="-1"]:focus { outline: none; }
   .dt-analytics-choices[hidden] { display: none; }
   .dt-analytics-choices { appearance: none; background: none; border: 0; margin: 0; padding: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }

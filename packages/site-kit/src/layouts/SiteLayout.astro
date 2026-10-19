@@ -67,7 +67,11 @@ const displayFonts = cyrillic ? [displayLatin, displayCyrillic] : [displayLatin]
   <body>
     <a class="dt-skip" href="#main">{k.chrome.skipToContent}</a>
     {/* right after the skip link: a keyboard visitor reaches the banner early (it is fixed to the bottom of the window either way) */}
-    {AnalyticsBanner && <AnalyticsBanner measurementId={analyticsId} locale={locale} privacyHref={`${DOORS.app}/en/privacy/`} />}
+    {AnalyticsBanner && (
+      <AnalyticsBanner measurementId={analyticsId} locale={locale} privacyHref={`${DOORS.app}/en/privacy/`} privacyLang={locale === 'en' ? undefined : 'en'}>
+        {locale !== 'en' && <Fragment slot="privacy-mark">{'\u00a0'}(на английском)</Fragment>}
+      </AnalyticsBanner>
+    )}
     <SiteHeader site={site} i18n={i18n} locale={locale} appUrl={appUrl} homeHref={homeHref} stars={stars} />
     <main id="main"><slot /></main>
     <SiteFooter site={site} locale={locale} appUrl={appUrl} homeHref={homeHref} i18n={i18n} analyticsId={analyticsId} />

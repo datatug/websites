@@ -110,7 +110,7 @@ test('the privacy notice: section 6 has the anchor, the wording and its own "Ana
   const html = read('en/privacy/index.html');
   assert.match(html, /<h2 id="analytics">6\. Browser storage, analytics and diagnostics<\/h2>/);
   assert.match(html, /Effective 19 October 2026\./);
-  assert.match(html, /Google Analytics, provided by Google Ireland Limited, runs on datatug\.app and datatug\.io only if you choose &quot;Accept analytics&quot; in the analytics banner\.|Google Analytics, provided by Google Ireland Limited, runs on datatug\.app and datatug\.io only if you choose "Accept analytics" in the analytics banner\./);
+  assert.match(html, /Google Analytics, provided by Google Ireland Limited, runs on datatug\.app, datatug\.io and datatug\.ai only if you choose &quot;Accept analytics&quot; in the analytics banner\.|Google Analytics, provided by Google Ireland Limited, runs on datatug\.app, datatug\.io and datatug\.ai only if you choose "Accept analytics" in the analytics banner\./);
   assert.match(html, /<p><button type="button" class="dt-analytics-choices" data-analytics-reopen hidden>Analytics choices<\/button><\/p>/);
   assert.doesNotMatch(html, /are disabled in the DataTug app for launch/);
   assert.equal((html.match(/data-analytics-reopen/g) ?? []).length, 2, 'the footer and section 6');
