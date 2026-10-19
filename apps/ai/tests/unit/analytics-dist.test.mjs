@@ -18,6 +18,8 @@ const opts = { skip: built ? false : 'dist/ not built (run `pnpm build`)' };
 const read = (p) => readFileSync(join(dist, p), 'utf8');
 const files = (dir = dist) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : [relative(dist, join(dir, e.name)).split('\\').join('/')]));
 const pages = () => files().filter((f) => f.endsWith('.html') && f !== '404.html');
+/** The site's own pages: the component-example pages (kit/, built only with PREVIEW_ROUTES=1) are not pages of the site and carry no layout. */
+const sitePages = () => pages().filter((f) => !f.startsWith('kit/'));
 const ID = 'G-377JBQKCEJ';
 const KEY = 'datatug.analytics-consent.v1';
 const googleHosts = /googletagmanager|google-analytics|analytics\.google|gtag\s*\(|posthog|session[_-]?recording|firebase-analytics|firebase\/analytics/i;
@@ -44,11 +46,12 @@ test('the consent logic is one external script, referenced by every page, and th
   assert.match(consent[0], /AnalyticsBanner\.astro_astro_type_script_index_0_lang\.[\w-]+\.js$/);
   assert.ok(read(consent[0]).includes('https://www.googletagmanager.com/gtag/js?id='));
   for (const f of js.filter((x) => x !== consent[0])) assert.doesNotMatch(read(f), googleHosts, `${f} must stay analytics-free`);
-  for (const f of pages()) assert.ok(read(f).includes(`src="/${consent[0]}"`), `${f} references the consent script as a file`);
+  for (const f of sitePages()) assert.ok(read(f).includes(`src="/${consent[0]}"`), `${f} references the consent script as a file`);
 });
 
 test('every page carries the banner for the datatug.ai stream, hidden until the script shows it, early in the document, and the footer control', opts, () => {
-  for (const f of pages()) {
+  assert.ok(sitePages().length >= 8);
+  for (const f of sitePages()) {
     const html = read(f);
     assert.equal((html.match(/data-analytics-consent/g) ?? []).length, 1, `${f}: one banner`);
     assert.match(html, new RegExp(`<section class="dt-consent" role="region" aria-label="[^"]+" data-analytics-consent data-measurement-id="${ID}" tabindex="-1" hidden>`), f);
