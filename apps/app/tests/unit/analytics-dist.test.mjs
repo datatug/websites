@@ -78,9 +78,9 @@ test('the banner comes first in the document, before the header and the page, so
   }
 });
 
-test('the banner steps aside for an open mobile menu and the page is padded by its measured height', opts, () => {
+test('the banner steps aside for an open mobile menu (one that is on screen, and the docs menu popover) and the page is padded by its measured height', opts, () => {
   const html = read('en/index.html');
-  assert.match(html, /html:has\(\.mobile-nav\[open\]\) \.dt-consent[^{]*\{ visibility: hidden; \}/);
+  assert.match(html, /html\[data-dt-menu-shown\] \.dt-consent, html:has\(#starlight__sidebar:popover-open\) \.dt-consent \{ visibility: hidden; \}/);
   assert.match(html, /padding-bottom: calc\(var\(--dt-consent-h, 11rem\) \+ 8px\)/);
 });
 
@@ -126,4 +126,11 @@ test('the Content-Security-Policy opens exactly the Google sources the tag needs
   assert.deepEqual(dir['style-src'], ["'self'", "'unsafe-inline'"]);
   assert.deepEqual(dir['font-src'], ["'self'"]);
   assert.deepEqual(dir['object-src'], ["'none'"]);
+});
+
+test('privacy section 6 lists the referrer that section 2 promises, and says its button withdraws for datatug.app only', opts, () => {
+  const html = read('en/privacy/index.html');
+  const six = html.slice(html.indexOf('<h2 id="analytics">'), html.indexOf('<h2>7.'));
+  assert.match(six, /receives the page address without its query or fragment, the address of the page you came from \(origin and path only\), browser and device information/);
+  assert.match(six, /The button below withdraws your choice for datatug\.app only; on datatug\.io and datatug\.ai use (&quot;|")Analytics choices(&quot;|") in that site(&#39;|')s footer\./);
 });

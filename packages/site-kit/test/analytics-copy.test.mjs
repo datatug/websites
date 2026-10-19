@@ -35,6 +35,7 @@ test('privacy notice: section 6 carries the analytics wording, the anchor and th
     'Until you accept, no analytics script loads and no analytics cookie is set.',
     'Google Signals and advertising features are switched off. The legal basis is your consent.',
     'You can withdraw it at any time with "Analytics choices" in the site footer or the button below, which also deletes those cookies on that site.',
+    'The button below withdraws your choice for datatug.app only; on datatug.io and datatug.ai use "Analytics choices" in that site\'s footer.',
     'We keep Google Analytics event data for no longer than 14 months.',
     'Firebase Analytics and PostHog capture/session recording remain disabled in the DataTug app.',
   ]) assert.ok(src.includes(sentence), sentence);
@@ -49,6 +50,8 @@ test('privacy notice: analytics data is listed in section 2, Google Analytics is
   assert.match(transfers, /Google Analytics is provided by Google Ireland Limited\./);
   assert.match(transfers, /Google LLC.s certification under the EU–US Data Privacy Framework/);
   assert.match(transfers, /data processing terms for Google Analytics/);
+  // section 2 names the referrer and sends the reader to section 6 for details, so section 6 must list it too
+  assert.match(section('<h2 id="analytics">6. ', '<h2>7. '), /receives the page address without its query or fragment, the address of the page you came from \(origin and path only\)/);
   assert.doesNotMatch(src, /Browser disable verified/);
   assert.doesNotMatch(src, /two-variable condition/);
 });

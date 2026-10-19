@@ -4,10 +4,12 @@
  */
 import { createConsent, type ConsentEnv } from './consent.ts';
 import { bindBanner, type ClickTarget } from './banner.ts';
+import { trackOpenMenu, type MenuWatch } from './menu.ts';
 import { reserveBannerSpace, type Measurable, type ObserverConstructor } from './reserve.ts';
 
 export interface BannerRoot extends ClickTarget, Measurable {
   dataset: { measurementId?: string };
+  contains(node: unknown): boolean;
   querySelector(selector: string): ClickTarget | null;
 }
 export interface MainLandmark {
@@ -16,6 +18,8 @@ export interface MainLandmark {
   setAttribute(name: string, value: string): void;
 }
 export interface PageRoot {
+  /** The focused element. */
+  activeElement: unknown;
   querySelector(selector: string): (BannerRoot & MainLandmark) | null;
   querySelectorAll(selector: string): Iterable<ClickTarget>;
 }
@@ -24,6 +28,8 @@ export interface Extras {
   /** Hands the banner's measured height to the page (`--dt-consent-h`). */
   setReserve: (px: number) => void;
   Observer?: ObserverConstructor;
+  /** How to find the open menus of the page, so that the banner steps aside only while one is really on screen. */
+  menu?: MenuWatch;
 }
 
 export function mountAnalytics(page: PageRoot, env: ConsentEnv, extras?: Extras): void {
@@ -46,6 +52,7 @@ export function mountAnalytics(page: PageRoot, env: ConsentEnv, extras?: Extras)
         },
       }
     : null;
-  bindBanner({ consent, banner, accept, reject, reopeners, fallback });
+  bindBanner({ consent, banner, accept, reject, reopeners, fallback, focusInside: () => banner.contains(page.activeElement) });
   if (extras) reserveBannerSpace(banner, extras.setReserve, extras.Observer);
+  if (extras?.menu) trackOpenMenu(extras.menu);
 }

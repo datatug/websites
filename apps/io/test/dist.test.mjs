@@ -190,9 +190,9 @@ test('the banner is early in the document order (before the header, the page and
   }
 });
 
-test('the banner steps aside for an open mobile menu and the page is padded by its measured height', opts, () => {
+test('the banner steps aside for an open mobile menu (one that is on screen, and the docs menu popover) and the page is padded by its measured height', opts, () => {
   const page = html('index.html');
-  assert.match(page, /html:has\(\.mobile-nav\[open\]\) \.dt-consent[^{]*\{ visibility: hidden; \}/);
+  assert.match(page, /html\[data-dt-menu-shown\] \.dt-consent, html:has\(#starlight__sidebar:popover-open\) \.dt-consent \{ visibility: hidden; \}/);
   assert.match(page, /padding-bottom: calc\(var\(--dt-consent-h, 11rem\) \+ 8px\)/);
 });
 

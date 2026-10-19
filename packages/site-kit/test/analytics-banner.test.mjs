@@ -4,6 +4,7 @@ import { makeEnv } from './analytics-fakes.mjs';
 import { createConsent } from '../src/analytics/consent.ts';
 import { bindBanner } from '../src/analytics/banner.ts';
 import { mountAnalytics } from '../src/analytics/mount.ts';
+import { trackOpenMenu, OPEN_MENUS } from '../src/analytics/menu.ts';
 import { reserveBannerSpace } from '../src/analytics/reserve.ts';
 
 const ID = 'G-KG408HDWJX';
@@ -106,6 +107,57 @@ test("a choice made in another tab closes this page's banner, or opens it when t
   assert.equal(s.banner.hidden, false);
 });
 
+test('a choice made in another tab while focus is in this banner moves focus to the main landmark instead of dropping it on <body>', () => {
+  const f = makeEnv();
+  const log = [];
+  const consent = createConsent(ID, f.env);
+  consent.start();
+  const banner = { hidden: true, focus: () => log.push('focus:banner') };
+  let inside = true;
+  const footer = button(log, 'footer');
+  bindBanner({ consent, banner, accept: button(log, 'accept'), reject: button(log, 'reject'), reopeners: [footer], fallback: { focus: () => log.push('focus:main') }, focusInside: () => inside });
+  f.otherTab('granted');
+  assert.equal(banner.hidden, true);
+  assert.deepEqual(log, ['focus:main']);
+  // focus somewhere else (the visitor was reading the page): left alone
+  footer.click();
+  log.length = 0;
+  inside = false;
+  f.otherTab('denied');
+  assert.deepEqual(log, []);
+  // the other tab cleared the choice: the banner stays open, so focus stays where it is
+  inside = true;
+  f.otherTab(null, null);
+  assert.equal(banner.hidden, false);
+  assert.deepEqual(log, []);
+  // no landmark: nothing to focus, and nothing breaks
+  const bare = makeEnv();
+  const consent2 = createConsent(ID, bare.env);
+  consent2.start();
+  bindBanner({ consent: consent2, banner: { hidden: true, focus() {} }, accept: button([], 'a'), reject: button([], 'r'), reopeners: [], focusInside: () => true });
+  bare.otherTab('granted');
+});
+
+test('the open-menu watch says whether a menu is on screen: open and displayed, not merely open', () => {
+  const shown = [];
+  let changed;
+  const open = { getClientRects: () => [{}] };
+  const openButNotDisplayed = { getClientRects: () => [] };
+  let panels = [open];
+  trackOpenMenu({ panels: () => panels, setShown: (v) => shown.push(v), onChange: (refresh) => (changed = refresh) });
+  assert.deepEqual(shown, [true], 'checked once when the page loads');
+  panels = [openButNotDisplayed];
+  changed();
+  assert.deepEqual(shown, [true, false], "the window grew past the menu's breakpoint: the menu is display:none, the banner comes back");
+  panels = [];
+  changed();
+  panels = [openButNotDisplayed, open];
+  changed();
+  assert.deepEqual(shown, [true, false, false, true]);
+  assert.match(OPEN_MENUS, /\.mobile-nav\[open\] nav/);
+  assert.match(OPEN_MENUS, /\.dt-mobile-menu\[data-open='true'\]/);
+});
+
 // --- mountAnalytics: finding the parts in a page -------------------------------------------------------------------
 
 function page({ withBanner = true, id = ID, withAccept = true, withReject = true, reopeners = 1, withMain = true, height = 200 } = {}) {
@@ -113,9 +165,9 @@ function page({ withBanner = true, id = ID, withAccept = true, withReject = true
   const attributes = new Map();
   const main = { focus: (options) => log.push(`main:${JSON.stringify(options)}`), hasAttribute: (n) => attributes.has(n), setAttribute: (n, v) => attributes.set(n, v) };
   const parts = { '[data-consent-accept]': withAccept ? button(log, 'accept') : null, '[data-consent-reject]': withReject ? button(log, 'reject') : null };
-  const banner = { hidden: true, focus() {}, dataset: { measurementId: id }, addEventListener() {}, querySelector: (sel) => parts[sel], getBoundingClientRect: () => ({ height }) };
+  const banner = { hidden: true, focus() {}, dataset: { measurementId: id }, contains: (node) => node === 'in-banner', addEventListener() {}, querySelector: (sel) => parts[sel], getBoundingClientRect: () => ({ height }) };
   const openers = Array.from({ length: reopeners }, (_, i) => ({ ...button(log, `open${i}`), hidden: true }));
-  const root = { querySelector: (sel) => (sel === 'main' ? (withMain ? main : null) : withBanner ? banner : null), querySelectorAll: () => openers };
+  const root = { activeElement: 'in-banner', querySelector: (sel) => (sel === 'main' ? (withMain ? main : null) : withBanner ? banner : null), querySelectorAll: () => openers };
   return { banner, parts, openers, root, log, attributes };
 }
 
@@ -166,6 +218,24 @@ test('mountAnalytics reserves the measured height of the banner at the bottom of
   assert.equal(observers[0].target, p.banner, 'and re-measured when the banner changes size');
 });
 
+test('mountAnalytics hands the open-menu watch to the page, and a choice made elsewhere while focus is in the banner lands on <main>', () => {
+  const f = makeEnv();
+  const p = page();
+  const shown = [];
+  mountAnalytics(p.root, f.env, { setReserve() {}, menu: { panels: () => [{ getClientRects: () => [{}] }], setShown: (v) => shown.push(v), onChange() {} } });
+  assert.deepEqual(shown, [true]);
+  f.otherTab('denied');
+  assert.equal(p.banner.hidden, true);
+  assert.ok(p.log.includes('main:{"preventScroll":true}'));
+  // focus elsewhere in the page: nothing moves
+  const q = page();
+  q.root.activeElement = 'elsewhere';
+  const g = makeEnv();
+  mountAnalytics(q.root, g.env, { setReserve() {} });
+  g.otherTab('denied');
+  assert.deepEqual(q.log.filter((l) => l.startsWith('main:')), []);
+});
+
 test('reserveBannerSpace follows the banner, keeps the last real height while it is hidden, and works without a ResizeObserver', () => {
   let height = 196;
   const seen = [];
@@ -201,17 +271,41 @@ test('the page script mounts the banner from the globals it finds', async () => 
   const saved = { window: globalThis.window, document: globalThis.document };
   globalThis.window = Object.assign(f.win, { localStorage: f.env.storage() });
   const styles = [];
-  globalThis.document = Object.assign(Object.create(f.doc), p.root, { documentElement: { style: { setProperty: (name, value) => styles.push([name, value]) } } });
+  const attrs = [];
+  const resizeListeners = [];
+  const addListener = f.win.addEventListener;
+  f.win.addEventListener = (type, fn) => (type === 'resize' ? resizeListeners.push(fn) : addListener(type, fn));
+  let menus = [];
+  const watched = [];
+  const pageDocument = globalThis.document = Object.assign(Object.create(f.doc), p.root, {
+    querySelectorAll: (selector) => (selector === OPEN_MENUS ? menus : []),
+    documentElement: { style: { setProperty: (name, value) => styles.push([name, value]) }, toggleAttribute: (name, on) => attrs.push([name, on]) },
+  });
   const savedObserver = globalThis.ResizeObserver;
+  const savedMutation = globalThis.MutationObserver;
   globalThis.ResizeObserver = class { observe() {} };
+  globalThis.MutationObserver = class { constructor(cb) { this.cb = cb; watched.push(this); } observe(target, options) { this.options = options; } };
   try {
     await import('../src/scripts/analytics-consent.ts');
   } finally {
     globalThis.window = saved.window;
     globalThis.document = saved.document;
     globalThis.ResizeObserver = savedObserver;
+    globalThis.MutationObserver = savedMutation;
   }
   assert.deepEqual(styles, [['--dt-consent-h', '200px']], 'the banner height reaches the page as --dt-consent-h');
   assert.equal(f.appended.length, 1, 'a stored grant loads the tag when the page script runs');
   assert.equal(p.banner.hidden, true);
+  // the menu watch: checked at load, again on a resize and when a menu's open attribute changes
+  assert.deepEqual(attrs, [['data-dt-menu-shown', false]]);
+  assert.deepEqual(watched[0].options, { subtree: true, attributes: true, attributeFilter: ['open', 'data-open'] });
+  const ambient = { document: globalThis.document };
+  globalThis.document = pageDocument;
+  menus = [{ getClientRects: () => [{}] }];
+  watched[0].cb();
+  assert.deepEqual(attrs.at(-1), ['data-dt-menu-shown', true]);
+  menus = [{ getClientRects: () => [] }];
+  resizeListeners[0]();
+  globalThis.document = ambient.document;
+  assert.deepEqual(attrs.at(-1), ['data-dt-menu-shown', false], 'a menu left open across a resize past its breakpoint no longer hides the banner');
 });

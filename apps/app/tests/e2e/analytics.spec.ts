@@ -241,3 +241,31 @@ test('without JavaScript there is no banner and no "Analytics choices" control t
   expect(hits).toEqual([]);
   await context.close();
 });
+
+test('a menu left open while the window grows past the menu\'s breakpoint does not keep the banner hidden', async ({ page }) => {
+  await interceptGoogle(page);
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/en/');
+  await expect(banner(page)).toBeVisible();
+  await page.locator('.mobile-nav summary').click();
+  await expect(page.locator('.mobile-nav')).toHaveAttribute('open', '');
+  await expect(banner(page)).toBeHidden();
+  await page.setViewportSize({ width: 1500, height: 900 });
+  await expect(banner(page), 'the menu is no longer displayed, so the banner is back (and nothing was chosen)').toBeVisible();
+  expect(await stored(page)).toBeNull();
+  // and back at phone width the menu is still open and the banner steps aside again
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expect(banner(page)).toBeHidden();
+});
+
+test('a choice made in another tab while the keyboard focus is in this banner leaves focus in <main>, not on <body>', async ({ page, context }) => {
+  await interceptGoogle(page);
+  await page.goto('/en/');
+  await expect(banner(page)).toBeVisible();
+  await page.getByRole('button', { name: 'Reject' }).focus();
+  const other = await context.newPage();
+  await other.goto('/en/');
+  await other.getByRole('button', { name: 'Accept analytics' }).click();
+  await expect(banner(page)).toBeHidden();
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('MAIN');
+});
