@@ -80,7 +80,8 @@ test('the banner comes first in the document, before the header and the page, so
 
 test('the banner steps aside for an open mobile menu (one that is on screen, and the docs menu popover) and the page is padded by its measured height', opts, () => {
   const html = read('en/index.html');
-  assert.match(html, /html\[data-dt-menu-shown\] \.dt-consent, html:has\(#starlight__sidebar:popover-open\) \.dt-consent \{ visibility: hidden; \}/);
+  assert.match(html, /html\[data-dt-menu-shown\] \.dt-consent \{ visibility: hidden; \}/);
+  assert.match(html, /html:has\(#starlight__sidebar:popover-open\) \.dt-consent \{ visibility: hidden; \}/);
   assert.match(html, /padding-bottom: calc\(var\(--dt-consent-h, 11rem\) \+ 8px\)/);
 });
 

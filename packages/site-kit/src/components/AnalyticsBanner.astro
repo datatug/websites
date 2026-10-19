@@ -70,7 +70,9 @@ const t = kitStrings(locale).analytics;
   /* Keep the end of the page reachable: the script measures the banner (--dt-consent-h) and the page is padded by that much; 11rem is only the fallback before the first measurement. */
   html:has(.dt-consent:not([hidden])) body { padding-bottom: calc(var(--dt-consent-h, 11rem) + 8px); }
   /* An open mobile menu is never covered: while one is ON SCREEN the banner steps out of the way (visibility, so its controls cannot be tabbed to either), and it is back when the menu closes. The page script (analytics/menu.ts) sets data-dt-menu-shown on <html> while a landing's <details class="mobile-nav"> or the kit header's .dt-mobile-menu is open AND displayed, so a menu left open across a resize past its breakpoint does not keep the banner away. Starlight's docs menu is a popover in the top layer, above the banner, but its controls would still be in the tab order, so it hides the banner the same way. */
-  html[data-dt-menu-shown] .dt-consent, html:has(#starlight__sidebar:popover-open) .dt-consent { visibility: hidden; }
+  html[data-dt-menu-shown] .dt-consent { visibility: hidden; }
+  /* a separate rule: a browser with :has but no :popover-open would drop a combined one, and the banner would cover the open mobile menu there */
+  html:has(#starlight__sidebar:popover-open) .dt-consent { visibility: hidden; }
   /* The kit's persistent bottom bar (datatug.ai) rises above the banner instead of sitting under it. */
   html:has(.dt-consent:not([hidden])) .dt-bar { bottom: calc(var(--dt-consent-h, 11rem) + 14px); }
   main[tabindex="-1"]:focus { outline: none; }

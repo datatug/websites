@@ -138,6 +138,20 @@ test('a choice made in another tab while focus is in this banner moves focus to 
   bare.otherTab('granted');
 });
 
+test('a choice that throws (storage blocked) does not make this page deaf to choices made in other tabs', () => {
+  const f = makeEnv();
+  const log = [];
+  const consent = createConsent(ID, f.env);
+  consent.start();
+  const banner = { hidden: true, focus() {} };
+  const accept = button(log, 'accept');
+  const boom = { ...consent, accept: () => { throw new Error('SecurityError'); } };
+  bindBanner({ consent: { ...consent, accept: boom.accept, subscribe: (fn) => consent.subscribe(fn) }, banner, accept, reject: button(log, 'reject'), reopeners: [] });
+  assert.throws(() => accept.click(), /SecurityError/);
+  f.otherTab('denied');
+  assert.equal(banner.hidden, true, 'the other tab answered the open question');
+});
+
 test('the open-menu watch says whether a menu is on screen: open and displayed, not merely open', () => {
   const shown = [];
   let changed;

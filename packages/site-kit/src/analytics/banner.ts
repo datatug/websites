@@ -37,8 +37,11 @@ export function bindBanner({ consent, banner, accept, reject, reopeners, fallbac
   };
   const choose = (pick: () => void): void => {
     choosing = true;
-    pick();
-    choosing = false;
+    try {
+      pick();
+    } finally {
+      choosing = false; // also when pick() throws, or other tabs' choices would be ignored from here on
+    }
     reopened = false;
     sync();
     // Back to the control that opened the banner, or to the main landmark when it showed itself: a keyboard visitor keeps their place and does not restart from the top of the page.
