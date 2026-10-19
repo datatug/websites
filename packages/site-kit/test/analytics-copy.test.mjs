@@ -40,3 +40,15 @@ test('privacy notice: section 6 carries the analytics wording, the anchor and th
   ]) assert.ok(src.includes(sentence), sentence);
   assert.match(src, /<strong>Google Analytics<\/strong>.*Section 6 says/s, 'section 4 lists Google Analytics and points to section 6');
 });
+
+test('privacy notice: analytics data is listed in section 2, Google Analytics is named in section 8, and the stale "browser disable verified" evidence note is gone', () => {
+  const src = read('src', 'components', 'pages', 'PrivacyBody.astro');
+  const section = (from, to) => src.slice(src.indexOf(from), src.indexOf(to));
+  assert.match(section('<h2>2. ', '<h2>3. '), /<strong>Analytics, only if you accept it:<\/strong>.*Google Analytics receives the page address without its query or fragment, the referring page's address without its query or fragment/s);
+  const transfers = section('<h2>8. ', '<h2>9. ');
+  assert.match(transfers, /Google Analytics is provided by Google Ireland Limited\./);
+  assert.match(transfers, /Google LLC.s certification under the EU–US Data Privacy Framework/);
+  assert.match(transfers, /data processing terms for Google Analytics/);
+  assert.doesNotMatch(src, /Browser disable verified/);
+  assert.doesNotMatch(src, /two-variable condition/);
+});

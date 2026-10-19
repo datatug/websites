@@ -63,9 +63,25 @@ test('every page carries the banner for the DataTug app stream, hidden until the
     assert.match(html, new RegExp(`<section class="dt-consent" role="region" aria-label="[^"]+" data-analytics-consent data-measurement-id="${ID}" tabindex="-1" hidden>`), f);
     assert.match(html, /data-consent-accept/);
     assert.match(html, /data-consent-reject/);
-    assert.match(html, /<button type="button" class="dt-analytics-choices" data-analytics-reopen>/, `${f}: footer control`);
+    assert.match(html, /<button type="button" class="dt-analytics-choices" data-analytics-reopen hidden>/, `${f}: footer control, rendered hidden so that without JavaScript there is no control that does nothing`);
     assert.match(html, /href="\/en\/privacy\/#analytics"/, `${f}: the banner links to section 6 of the site's own privacy page`);
   }
+});
+
+test('the banner comes first in the document, before the header and the page, so a keyboard visitor reaches it early', opts, () => {
+  for (const f of pages()) {
+    const html = read(f);
+    const body = html.slice(html.indexOf('<body'));
+    const banner = body.indexOf('data-analytics-consent');
+    assert.ok(banner > 0, f);
+    for (const later of ['<header', '<main', '<footer']) assert.ok(body.indexOf(later) === -1 || banner < body.indexOf(later), `${f}: the banner precedes ${later}`);
+  }
+});
+
+test('the banner steps aside for an open mobile menu and the page is padded by its measured height', opts, () => {
+  const html = read('en/index.html');
+  assert.match(html, /html:has\(\.mobile-nav\[open\]\) \.dt-consent[^{]*\{ visibility: hidden; \}/);
+  assert.match(html, /padding-bottom: calc\(var\(--dt-consent-h, 11rem\) \+ 8px\)/);
 });
 
 test('the banner speaks English on /en/ and Russian on /ru/', opts, () => {
@@ -95,7 +111,7 @@ test('the privacy notice: section 6 has the anchor, the wording and its own "Ana
   assert.match(html, /<h2 id="analytics">6\. Browser storage, analytics and diagnostics<\/h2>/);
   assert.match(html, /Effective 19 October 2026\./);
   assert.match(html, /Google Analytics, provided by Google Ireland Limited, runs on datatug\.app and datatug\.io only if you choose &quot;Accept analytics&quot; in the analytics banner\.|Google Analytics, provided by Google Ireland Limited, runs on datatug\.app and datatug\.io only if you choose "Accept analytics" in the analytics banner\./);
-  assert.match(html, /<p><button type="button" class="dt-analytics-choices" data-analytics-reopen>Analytics choices<\/button><\/p>/);
+  assert.match(html, /<p><button type="button" class="dt-analytics-choices" data-analytics-reopen hidden>Analytics choices<\/button><\/p>/);
   assert.doesNotMatch(html, /are disabled in the DataTug app for launch/);
   assert.equal((html.match(/data-analytics-reopen/g) ?? []).length, 2, 'the footer and section 6');
 });

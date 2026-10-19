@@ -1,7 +1,8 @@
 ---
 /**
  * "Analytics choices": a link-styled button that shows the analytics banner again (footer, privacy notice section 6).
- * Renders nothing on a site with no measurement ID, where there is no banner to show.
+ * Renders nothing on a site with no measurement ID, where there is no banner to show. Rendered hidden: the page script
+ * unhides it, so without JavaScript (where the banner can never show) there is no control that does nothing.
  */
 import { kitStrings } from '../strings';
 
@@ -12,4 +13,4 @@ interface Props {
 const { measurementId, locale = 'en' } = Astro.props;
 ---
 
-{measurementId && <button type="button" class="dt-analytics-choices" data-analytics-reopen>{kitStrings(locale).analytics.choices}</button>}
+{measurementId && <button type="button" class="dt-analytics-choices" data-analytics-reopen hidden>{kitStrings(locale).analytics.choices}</button>}

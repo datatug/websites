@@ -47,16 +47,16 @@ const russianURL = new URL(localePath(Astro.url.pathname, 'ru'), Astro.site).toS
     <title>{fullTitle}</title>
   </head>
   <body>
-    <Header locale={locale} />
-    <main>
-      <slot />
-    </main>
-    <Footer locale={locale} analytics={analytics} />
-    {/* the privacy notice is English only: on /ru/ the link says so, as the footer's does («(на английском)») */}
+    {/* first in the document, so a keyboard visitor reaches it early (it is fixed to the bottom of the window either way); the privacy notice is English only: on /ru/ the link says so, as the footer's does («(на английском)») */}
     {analytics && (
       <AnalyticsBanner measurementId={MEASUREMENT_IDS.io} locale={locale} privacyHref={`${DOORS.app}/en/privacy/`} privacyLang={locale === 'en' ? undefined : 'en'}>
         {locale !== 'en' && <Fragment slot="privacy-mark">{'\u00a0'}(на английском)</Fragment>}
       </AnalyticsBanner>
     )}
+    <Header locale={locale} />
+    <main>
+      <slot />
+    </main>
+    <Footer locale={locale} analytics={analytics} />
   </body>
 </html>

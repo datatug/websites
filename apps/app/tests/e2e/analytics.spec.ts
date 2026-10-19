@@ -135,3 +135,109 @@ test('at 320px the banner fits with a 16px gutter and does not push the page sid
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+// ---- the banner never gets in the way: an open menu, the end of the page, the keyboard, no JavaScript ----------------------
+
+/** Every link of the open mobile menu, by whether the element at its centre is the link itself (not the banner or anything else on top). */
+async function menuLinksCovered(page: Page): Promise<string[]> {
+  const links = page.locator('.mobile-nav nav a');
+  const count = await links.count();
+  const covered: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const link = links.nth(i);
+    await link.scrollIntoViewIfNeeded();
+    const hit = await link.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      return !!top && top.closest('a') === el;
+    });
+    if (!hit) covered.push((await link.innerText()).trim());
+  }
+  return covered;
+}
+
+for (const [path, viewport] of [
+  ['/en/', { width: 320, height: 568 }],
+  ['/en/', { width: 375, height: 667 }],
+  ['/ru/', { width: 320, height: 568 }],
+  ['/ru/', { width: 375, height: 667 }],
+] as const) {
+  test(`${path} at ${viewport.width}x${viewport.height}: with the banner showing, every item of the open mobile menu can be reached (none is under the banner)`, async ({ page }) => {
+    await interceptGoogle(page);
+    await page.setViewportSize(viewport);
+    await page.goto(path);
+    await expect(banner(page)).toBeVisible();
+    await page.locator('.mobile-nav summary').click();
+    await expect(page.locator('.mobile-nav')).toHaveAttribute('open', '');
+    expect(await page.locator('.mobile-nav nav a').count()).toBeGreaterThanOrEqual(7);
+    expect(await menuLinksCovered(page), 'menu items covered by something else').toEqual([]);
+    // closing the menu brings the banner back: it was only stepping aside, nothing was chosen
+    await page.locator('.mobile-nav summary').click();
+    await expect(banner(page)).toBeVisible();
+    expect(await stored(page)).toBeNull();
+  });
+}
+
+test('positive control: the hit test does find menu items under the banner when the banner is not stepping aside', async ({ page }) => {
+  await interceptGoogle(page);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/ru/');
+  await page.locator('.mobile-nav summary').click();
+  await page.addStyleTag({ content: '.dt-consent { visibility: visible !important; }' });
+  expect((await menuLinksCovered(page)).length, 'with the banner in the way the detector reports covered items').toBeGreaterThan(0);
+});
+
+for (const path of ['/en/', '/ru/']) {
+  test(`${path} at 320px: the end of the page scrolls clear of the banner, whatever height the text wraps to`, async ({ page }) => {
+    await interceptGoogle(page);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(path);
+    await expect(banner(page)).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const bannerTop = (await banner(page).boundingBox())!.y;
+    const choices = page.getByRole('contentinfo').locator('[data-analytics-reopen]');
+    const credit = page.locator('[data-powered-by="dalgo"]');
+    for (const [name, el] of [['Analytics choices', choices], ['the DALgo link', credit]] as const) {
+      const box = (await el.boundingBox())!;
+      expect(box.y + box.height, `${name} ends above the banner (banner top ${bannerTop})`).toBeLessThanOrEqual(bannerTop);
+    }
+    // the reserved space is the banner's measured height, not a guess
+    const reserved = await page.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom));
+    const height = (await banner(page).boundingBox())!.height;
+    expect(reserved).toBeGreaterThanOrEqual(height);
+  });
+}
+
+test('keyboard: the banner is among the first Tab stops, and a choice made with the keyboard leaves focus in the page, not at the top', async ({ page }) => {
+  await interceptGoogle(page);
+  await page.goto('/en/');
+  await expect(banner(page)).toBeVisible();
+  let presses = 0;
+  while (presses < 5 && !(await page.evaluate(() => document.activeElement?.hasAttribute('data-consent-accept')))) {
+    await page.keyboard.press('Tab');
+    presses++;
+  }
+  expect(presses, 'Tab presses to reach "Accept analytics"').toBeLessThanOrEqual(2);
+  await page.keyboard.press('Tab'); // Reject
+  await page.keyboard.press('Enter');
+  await expect(banner(page)).toBeHidden();
+  expect(await page.evaluate(() => document.activeElement?.tagName), 'focus moves to <main>').toBe('MAIN');
+  // and when the banner was opened from the footer, focus returns to that control
+  await page.getByRole('contentinfo').getByRole('button', { name: 'Analytics choices' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(banner(page)).toBeVisible();
+  await banner(page).getByRole('button', { name: 'Reject' }).focus();
+  await page.keyboard.press('Enter');
+  expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-analytics-reopen'))).toBe(true);
+});
+
+test('without JavaScript there is no banner and no "Analytics choices" control that would do nothing', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+  const hits = await interceptGoogle(page);
+  await page.goto('/en/');
+  await expect(banner(page)).toBeHidden();
+  await expect(page.locator('[data-analytics-reopen]').first()).toBeHidden();
+  expect(hits).toEqual([]);
+  await context.close();
+});

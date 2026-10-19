@@ -63,15 +63,15 @@ const noindex = notFound || !INDEXABLE;
     <meta name="theme-color" content="#ffffff" />
   </head>
   <body>
+    {/* GA4 behind a stored choice (datatug.app's one stream, shared with the app); this page never talks to Google before "Accept analytics". First in the document so a keyboard visitor reaches it early (it is fixed to the bottom of the window either way) */}
+    {/* the privacy notice is English only: on /ru/ the link says so, like every other link from the Russian pages to an English one */}
+    <AnalyticsBanner measurementId={MEASUREMENT_IDS.app} locale={locale} privacyHref={LINKS.privacy} privacyLang={locale === 'en' ? undefined : 'en'}>
+      <EnOnly slot="privacy-mark" locale={locale} />
+    </AnalyticsBanner>
     <Header locale={locale} ownPath={inner ? Astro.url.pathname : undefined} current={current} />
     <main>
       <slot />
     </main>
     <Footer locale={locale} />
-    {/* GA4 behind a stored choice (datatug.app's one stream, shared with the app); this page never talks to Google before "Accept analytics" */}
-    {/* the privacy notice is English only: on /ru/ the link says so, like every other link from the Russian pages to an English one */}
-    <AnalyticsBanner measurementId={MEASUREMENT_IDS.app} locale={locale} privacyHref={LINKS.privacy} privacyLang={locale === 'en' ? undefined : 'en'}>
-      <EnOnly slot="privacy-mark" locale={locale} />
-    </AnalyticsBanner>
   </body>
 </html>

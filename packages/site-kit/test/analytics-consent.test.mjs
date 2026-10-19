@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { makeEnv } from './analytics-fakes.mjs';
-import { CONSENT_KEY, GTAG_SRC, createConsent, registrableParent, scrubbedLocation } from '../src/analytics/consent.ts';
+import { CONSENT_KEY, GTAG_SRC, createConsent, registrableParent, scrubbedLocation, scrubbedReferrer } from '../src/analytics/consent.ts';
 
 const ID = 'G-DESWRP39RY';
 const DEFAULT = ['consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' }];
@@ -65,7 +65,7 @@ test('a stored grant loads the tag in the contract order, once', () => {
   assert.deepEqual(calls[0], DEFAULT);
   assert.deepEqual(calls[1], GRANT);
   assert.ok(calls[2][1] instanceof Date);
-  assert.deepEqual(calls[3], ['config', ID, { allow_google_signals: false, allow_ad_personalization_signals: false, page_location: 'https://www.datatug.app/en/pricing/' }]);
+  assert.deepEqual(calls[3], ['config', ID, { allow_google_signals: false, allow_ad_personalization_signals: false, page_location: 'https://www.datatug.app/en/pricing/', page_referrer: '' }]);
   assert.equal(f.appended.length, 1);
   assert.equal(f.appended[0].src, GTAG_SRC + ID);
   assert.equal(f.appended[0].src, 'https://www.googletagmanager.com/gtag/js?id=G-DESWRP39RY');
@@ -81,6 +81,20 @@ test('the page address Google gets never carries a query or a fragment', () => {
   f.win.location.hash = '#row=42';
   createConsent(ID, f.env).start();
   assert.equal(f.calls()[3][2].page_location, 'https://www.datatug.app/en/pricing/');
+});
+
+test('the referrer Google gets (`dr`) is origin and path only: no query, no fragment, and empty when there is none', () => {
+  assert.equal(scrubbedReferrer('https://www.datatug.app/en/?utm_source=x&id=1#row=42'), 'https://www.datatug.app/en/');
+  assert.equal(scrubbedReferrer('https://datatug.app/app/link/abc?key=secret'), 'https://datatug.app/app/link/abc');
+  assert.equal(scrubbedReferrer(''), '');
+  assert.equal(scrubbedReferrer('not an address'), '');
+  assert.equal(scrubbedReferrer('data:text/plain,hello?x=1'), '', 'an opaque origin is not sent');
+  const f = makeEnv({ stored: 'granted', referrer: 'https://www.datatug.app/en/features/?q=secret#frag' });
+  createConsent(ID, f.env).start();
+  assert.equal(f.calls()[3][2].page_referrer, 'https://www.datatug.app/en/features/');
+  const none = makeEnv({ stored: 'granted' });
+  createConsent(ID, none.env).start();
+  assert.equal(none.calls()[3][2].page_referrer, '', 'no referrer: an empty page_referrer, so dr is never taken from document.referrer');
 });
 
 test('accepting the banner loads the tag and stores the choice; accepting again loads nothing twice', () => {

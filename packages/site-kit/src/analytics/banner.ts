@@ -22,9 +22,11 @@ export interface BannerParts {
   reject: ClickTarget;
   /** The "Analytics choices" buttons (footer, privacy notice). */
   reopeners: ClickTarget[];
+  /** Where focus goes after a choice when no control opened the banner (the main landmark), so it does not fall back to the top of the page. */
+  fallback?: { focus(): void } | null;
 }
 
-export function bindBanner({ consent, banner, accept, reject, reopeners }: BannerParts): void {
+export function bindBanner({ consent, banner, accept, reject, reopeners, fallback }: BannerParts): void {
   let reopened = false;
   let opener: BannerElement | null = null;
   const sync = (): void => {
@@ -34,8 +36,8 @@ export function bindBanner({ consent, banner, accept, reject, reopeners }: Banne
     pick();
     reopened = false;
     sync();
-    // Back to the control that opened the banner, so a keyboard visitor does not lose their place.
-    opener?.focus();
+    // Back to the control that opened the banner, or to the main landmark when it showed itself: a keyboard visitor keeps their place and does not restart from the top of the page.
+    (opener ?? fallback)?.focus();
     opener = null;
   };
   accept.addEventListener('click', () => choose(() => consent.accept()));

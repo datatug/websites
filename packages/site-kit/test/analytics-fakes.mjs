@@ -1,5 +1,5 @@
 /** Plain-object stand-ins for window, document and storage: the consent core takes them as seams, so no browser is needed. */
-export function makeEnv({ stored, hostname = 'www.datatug.app', cookie = '', throwOnRead = false, throwOnWrite = false, pathname = '/en/pricing/' } = {}) {
+export function makeEnv({ stored, hostname = 'www.datatug.app', cookie = '', throwOnRead = false, throwOnWrite = false, pathname = '/en/pricing/', referrer = '' } = {}) {
   const store = new Map(stored === undefined ? [] : [['datatug.analytics-consent.v1', stored]]);
   const storageListeners = [];
   const appended = [];
@@ -11,6 +11,7 @@ export function makeEnv({ stored, hostname = 'www.datatug.app', cookie = '', thr
     },
   };
   const doc = {
+    referrer,
     head: { appendChild: (el) => appended.push(el) },
     createElement: (tag) => ({ tag }),
     get cookie() {

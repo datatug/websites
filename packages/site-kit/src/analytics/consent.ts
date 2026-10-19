@@ -39,6 +39,8 @@ export interface ConsentWindow {
 
 export interface ConsentDocument {
   cookie: string;
+  /** The address of the page that linked here (`document.referrer`); empty when there is none. */
+  referrer: string;
   head: { appendChild(el: ScriptLike): unknown };
   createElement(tag: 'script'): ScriptLike;
 }
@@ -72,6 +74,20 @@ export function registrableParent(hostname: string): string | null {
 /** The address Google sees: origin and path, never the query string or the fragment. */
 export function scrubbedLocation(loc: { origin: string; pathname: string }): string {
   return loc.origin + loc.pathname;
+}
+
+/**
+ * The referrer Google sees: origin and path of `document.referrer`, never its query or fragment (the sites send
+ * `Referrer-Policy: same-origin`, so a page on the same origin arrives with its full address). Empty when there is none
+ * or it is not an address.
+ */
+export function scrubbedReferrer(referrer: string): string {
+  try {
+    const url = new URL(referrer);
+    return url.origin === 'null' ? '' : url.origin + url.pathname;
+  } catch {
+    return '';
+  }
 }
 
 function parseChoice(raw: string | null): Choice | null {
@@ -122,6 +138,7 @@ export function createConsent(measurementId: string | null | undefined, env: Con
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       page_location: scrubbedLocation(win.location),
+      page_referrer: scrubbedReferrer(doc.referrer),
     });
     const script = doc.createElement('script');
     script.async = true;

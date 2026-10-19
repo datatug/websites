@@ -171,7 +171,7 @@ test('the banner is on every datatug.io page that has a footer, for the datatug.
       continue;
     }
     assert.match(page, /<section class="dt-consent" role="region" aria-label="[^"]+" data-analytics-consent data-measurement-id="G-KG408HDWJX" tabindex="-1" hidden>/, f);
-    assert.match(page, /<button type="button" class="dt-analytics-choices" data-analytics-reopen>/, `${f}: the control that reopens it`);
+    assert.match(page, /<button type="button" class="dt-analytics-choices" data-analytics-reopen hidden>/, `${f}: the control that reopens it, rendered hidden (without JavaScript it would do nothing)`);
     assert.ok(page.includes(`src="/${consent}"`), `${f}: the consent script as a file`);
     assert.match(page, /href="https:\/\/datatug\.app\/en\/privacy\/#analytics"/, `${f}: the link to section 6 of the privacy notice`);
   }
@@ -179,6 +179,21 @@ test('the banner is on every datatug.io page that has a footer, for the datatug.
   assert.match(html('ru/index.html'), /Разрешить аналитику/);
   assert.match(html('ru/index.html'), /<a class="dt-consent__link" href="https:\/\/datatug\.app\/en\/privacy\/#analytics" hreflang="en">Уведомление о конфиденциальности\u00a0\(на английском\)<\/a>/, 'the English-only notice says so on the Russian pages');
   assert.match(html('index.html'), /Accept analytics/);
+});
+
+test('the banner is early in the document order (before the header, the page and the footer), on marketing pages and in the docs', opts, () => {
+  for (const f of pages().filter((p) => html(p).includes('data-analytics-consent'))) {
+    const page = html(f);
+    const body = page.slice(page.indexOf('<body'));
+    const banner = body.indexOf('data-analytics-consent');
+    for (const later of ['<header', '<main', '<footer']) assert.ok(body.indexOf(later) === -1 || banner < body.indexOf(later), `${f}: the banner precedes ${later}`);
+  }
+});
+
+test('the banner steps aside for an open mobile menu and the page is padded by its measured height', opts, () => {
+  const page = html('index.html');
+  assert.match(page, /html:has\(\.mobile-nav\[open\]\) \.dt-consent[^{]*\{ visibility: hidden; \}/);
+  assert.match(page, /padding-bottom: calc\(var\(--dt-consent-h, 11rem\) \+ 8px\)/);
 });
 
 test('production checkout routes hand off without a payment or auth adapter', opts, () => {
