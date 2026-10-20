@@ -34,6 +34,9 @@ export interface ConsentWindow {
   gtag?: (...args: unknown[]) => void;
   location: { origin: string; pathname: string; hostname: string };
   addEventListener(type: 'storage', listener: (event: { key: string | null }) => void): void;
+  addEventListener(type: 'pageshow', listener: (event: { persisted: boolean }) => void): void;
+  removeEventListener(type: 'storage', listener: (event: { key: string | null }) => void): void;
+  removeEventListener(type: 'pageshow', listener: (event: { persisted: boolean }) => void): void;
   [flag: `ga-disable-${string}`]: boolean | undefined;
 }
 
@@ -59,6 +62,8 @@ export interface Consent {
   choice(): Choice | null;
   /** Read the stored choice, listen to other tabs, and load the tag when the choice is `granted`. Call once. */
   start(): void;
+  /** Stop listening to storage and back-forward cache restoration events. */
+  stop(): void;
   accept(): void;
   reject(): void;
   /** Called after every explicit choice and every change another tab makes. */
@@ -100,20 +105,22 @@ export function createConsent(measurementId: string | null | undefined, env: Con
   const flag = `ga-disable-${id}` as const;
   const listeners: Array<(choice: Choice | null) => void> = [];
   let current: Choice | null = null;
+  let memory: Choice | null = null;
   let loaded = false;
 
   const read = (): Choice | null => {
     try {
-      return parseChoice(env.storage().getItem(CONSENT_KEY));
+      return parseChoice(env.storage().getItem(CONSENT_KEY)) ?? memory;
     } catch {
-      return null;
+      return memory ?? current;
     }
   };
   const write = (choice: Choice): void => {
     try {
       env.storage().setItem(CONSENT_KEY, choice);
+      memory = null;
     } catch {
-      /* the choice lives in memory for this page only */
+      memory = choice;
     }
   };
   const notify = (): void => listeners.forEach((l) => l(current));
@@ -171,10 +178,25 @@ export function createConsent(measurementId: string | null | undefined, env: Con
   };
 
   const set = (choice: Choice): void => {
-    current = choice;
     write(choice);
+    current = choice;
     apply(choice);
     notify();
+  };
+
+  const refresh = (): void => {
+    const next = read();
+    if (next === current) return;
+    current = next;
+    // A grant may load the tag; any later change applies the withdrawal to a loaded tag.
+    if (next === 'granted' || loaded) apply(next);
+    notify();
+  };
+  const onStorage = (event: { key: string | null }): void => {
+    if (event.key === null || event.key === CONSENT_KEY) refresh();
+  };
+  const onPageShow = (event: { persisted: boolean }): void => {
+    if (event.persisted) refresh();
   };
 
   return {
@@ -184,15 +206,13 @@ export function createConsent(measurementId: string | null | undefined, env: Con
       if (!id) return;
       current = read();
       if (current === 'granted') grant();
-      win.addEventListener('storage', (event) => {
-        if (event.key !== null && event.key !== CONSENT_KEY) return;
-        const next = read();
-        if (next === current) return;
-        current = next;
-        // A grant elsewhere may load the tag; a denial or a cleared choice elsewhere switches it off.
-        if (next === 'granted' || loaded) apply(next);
-        notify();
-      });
+      win.addEventListener('storage', onStorage);
+      win.addEventListener('pageshow', onPageShow);
+    },
+    stop() {
+      if (!id) return;
+      win.removeEventListener('storage', onStorage);
+      win.removeEventListener('pageshow', onPageShow);
     },
     accept() {
       if (id) set('granted');
