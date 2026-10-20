@@ -75,7 +75,8 @@ const UNDER_BANNER = () => {
   }
   const covered = !!top && !el.contains(top) && !top.contains(el) && !!chrome;
   const where = `<${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}> rect ${[r.left, r.top, r.right, r.bottom].map(Math.round)} banner ${[b.left, b.top, b.right, b.bottom].map(Math.round)} scrollY ${Math.round(scrollY)}${covered ? ` under ${chrome}` : ''}`;
-  return { under: (overlaps && !tall) || covered, name: `${name} ${where}` };
+  const stop = (window as unknown as { __stop?: { clear: boolean; bys: () => number; by0: number } }).__stop;
+  return { under: (overlaps && !tall) || covered, name: `${name} ${where}`, scrolledForClear: !!stop && stop.clear && stop.bys() > stop.by0, corrections: stop ? stop.bys() - stop.by0 : 0 };
 };
 
 /** Presses Tab (or Shift+Tab) through the whole page and returns the controls that were focused while under the banner. */
@@ -83,11 +84,21 @@ export async function walk(page: Page, key: 'Tab' | 'Shift+Tab'): Promise<string
   const under: string[] = [];
   // what the page did around each focus change, for the failure message: where the control was when it took focus, and where it was two frames later
   await page.evaluate(() => {
-    const w = window as unknown as { __focusLog: string[] };
+    const w = window as unknown as { __focusLog: string[]; __bys: number; __stop: { clear: boolean; bys: () => number; by0: number } };
     w.__focusLog = [];
+    // every scroll the page's scripts (the focus helper) make by hand
+    w.__bys = 0;
+    const scrollBy = window.scrollBy.bind(window) as (...a: unknown[]) => void;
+    (window as unknown as { scrollBy: (...a: unknown[]) => void }).scrollBy = (...a) => {
+      w.__bys++;
+      scrollBy(...a);
+    };
     document.addEventListener('focusin', (e) => {
       const t = e.target as HTMLElement;
       const at = t.getBoundingClientRect();
+      // is the control part of the chrome itself (a header link, the bar's own buttons)? then nothing may scroll the page for it
+      const chromeEl = t.closest('header.dt-header, header.site-header, .dt-bar');
+      w.__stop = { clear: !!chromeEl, bys: () => w.__bys, by0: w.__bys };
       const y = scrollY;
       requestAnimationFrame(() => requestAnimationFrame(() => {
         const r = t.getBoundingClientRect();
@@ -114,6 +125,8 @@ export async function walk(page: Page, key: 'Tab' | 'Shift+Tab'): Promise<string
       }
     });
     const state = await page.evaluate(UNDER_BANNER);
+    if (state?.scrolledForClear) under.push(`${key} #${i + 1}: the page was scrolled for a control of the header or the bar: ${state.name}`);
+    if (state && state.corrections > 8) under.push(`${key} #${i + 1}: ${state.corrections} corrections for one focus (a loop): ${state.name}`);
     if (state?.under) {
       const log = await page.evaluate(() => (window as unknown as { __focusLog: string[] }).__focusLog.slice(-2).join(' | '));
       under.push(`${key} #${i + 1}: ${state.name} [${log}]`);
@@ -199,6 +212,36 @@ export function bannerLayoutTests({ test, expect, pages, ru, near, long }: Banne
         }
       });
     }
+  }
+
+  for (const [w, h] of [
+    [375, 667],
+    [1280, 800],
+  ] as const) {
+    test(`keyboard focus on a header control, mid-page, never scrolls the page at ${w}x${h}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, long);
+      await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight / 3, behavior: 'instant' }));
+      await settledScrollY(page);
+      const controls = page.locator('header.dt-header, header.site-header').locator('a[href], button, summary').filter({ visible: true });
+      expect(await controls.count(), 'the header has controls').toBeGreaterThan(0);
+      await page.evaluate(() => {
+        const w = window as unknown as { __bys: number };
+        w.__bys = 0;
+        const scrollBy = window.scrollBy.bind(window) as (...a: unknown[]) => void;
+        window.scrollBy = ((...a: unknown[]) => {
+          w.__bys++;
+          scrollBy(...a);
+        }) as typeof window.scrollBy;
+      });
+      for (const control of await controls.all()) {
+        await page.keyboard.press('ArrowDown'); // a key that moves focus: the helper takes the next focus for the visitor's
+        await control.focus();
+        await settledScrollY(page);
+        expect(await page.evaluate(() => (window as unknown as { __bys: number }).__bys), `a header control (${(await control.textContent())?.trim()}) is scrolled for`).toBe(0);
+        await expect(control).toBeFocused();
+      }
+    });
   }
 
   test('positive control: without the focus helper the same walk does find controls under the banner', async ({ page }) => {

@@ -209,6 +209,59 @@ test('a menu left open while the window grows past the menu\'s breakpoint does n
   await page.setViewportSize({ width: 375, height: 667 });
   await expect(banner(page)).toBeHidden();
 });
+for (const [w, h] of [
+  [1280, 800],
+  [375, 667],
+] as const) {
+  test(`Tabbing into the bottom bar's own controls scrolls nothing and keeps focus on them at ${w}x${h}`, async ({ page }) => {
+    await interceptGoogle(page);
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('/');
+    await expect(banner(page)).toBeVisible();
+    await page.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }));
+    const bar = page.locator('.dt-bar');
+    await expect(bar).toHaveAttribute('data-visible', 'true');
+    await expect(bar).toBeVisible();
+    const controls = bar.locator('a, button');
+    const before = await settledY(page);
+    await controls.first().focus();
+    for (let i = 0; i < (await controls.count()); i++) {
+      expect(await settledY(page), `the page did not move for bar control ${i + 1}`).toBe(before);
+      await expect(controls.nth(i)).toBeFocused();
+      await page.keyboard.press('Tab');
+    }
+  });
+}
+
+test("Enter on 'See how DataTug answers' lands where it does with no banner open: the helper leaves the page's own smooth scroll alone", async ({ page }) => {
+  await interceptGoogle(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const landed: number[] = [];
+  for (const granted of [false, true]) {
+    await page.goto('/');
+    await page.evaluate((v) => (v ? localStorage.setItem('datatug.analytics-consent.v1', 'denied') : localStorage.removeItem('datatug.analytics-consent.v1')), granted);
+    await page.reload();
+    if (!granted) await expect(banner(page)).toBeVisible();
+    await page.locator('.dt-ask__cta').focus();
+    await page.keyboard.press('Enter');
+    landed.push(await settledY(page));
+  }
+  expect(Math.abs(landed[0] - landed[1]), `with the banner ${landed[0]}, without ${landed[1]}`).toBeLessThanOrEqual(2);
+  expect(landed[0]).toBeGreaterThan(500);
+});
+
+async function settledY(page: Page): Promise<number> {
+  let last = -1;
+  let still = 0;
+  for (let i = 0; i < 80 && still < 6; i++) {
+    const y = await page.evaluate(() => Math.round(window.scrollY));
+    still = y === last ? still + 1 : 0;
+    last = y;
+    await page.waitForTimeout(60);
+  }
+  return last;
+}
+
 // The banner's layout contract (corner card, phone bar, focus never under the banner, presses near its edge, no scroll on a choice).
 bannerLayoutTests({
   test,

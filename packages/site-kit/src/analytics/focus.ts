@@ -21,12 +21,14 @@ export interface FocusBanner {
 export interface FocusEnv {
   win: {
     scrollBy(options: { top: number; behavior: 'instant' }): void;
-    /** The browser scrolls a newly focused control into view AFTER the focus event, so the control is looked at again once it has. */
+    /** The browser scrolls a newly focused control into view AFTER the focus event (smoothly, where the page asks for it), so the control is watched frame by frame for a while. */
     requestAnimationFrame(callback: () => void): unknown;
+    innerHeight: number;
+    scrollY: number;
   };
   doc: {
-    addEventListener(type: string, listener: (event: { target: unknown }) => void, capture?: boolean): void;
-    removeEventListener(type: string, listener: (event: { target: unknown }) => void, capture?: boolean): void;
+    addEventListener(type: string, listener: (event: { target: unknown; key?: string }) => void, capture?: boolean): void;
+    removeEventListener(type: string, listener: (event: { target: unknown; key?: string }) => void, capture?: boolean): void;
   };
   /** Whether the banner is on screen right now: it steps aside (visibility:hidden) while a menu is open, and then covers nothing. */
   visible?: (banner: FocusBanner) => boolean;
@@ -34,32 +36,45 @@ export interface FocusEnv {
   bottomChrome?: () => Rect[];
   /** The bottom edge of the sticky header, in viewport pixels (0 when there is none): a control must not be pushed up under it. */
   topChrome?: () => number;
+  /** Whether a control belongs to that chrome itself (a header link, the bar's own buttons): it is fixed where it is, so it is never scrolled for. */
+  inChrome?: (target: unknown) => boolean;
 }
 
-/** Room left between a scrolled-clear control and the banner. */
+/** Room left between a scrolled-clear control and what covers it. */
 export const CLEARANCE = 16;
-/** Corrective scrolls allowed per focus (the first at the focus event, the rest as the browser's own scroll and the page's own motion settle). A page that keeps scrolling for its own reasons cannot make the helper fight it for ever. */
-export const CORRECTIONS = 4;
+/** Corrective scrolls per focus. Content that moves with the scroll itself (datatug.ai's scroll-linked cards) never holds still, so a push can never be final there: eight are enough for every control that does settle (the focus scroll of the browser, a card sliding in) and for the scroll-linked cards to land clear of the header. */
+export const CORRECTIONS = 8;
+/** Frames a focused control is watched for at most (about three seconds): a smooth scroll the browser starts, cards that slide into place. */
+export const WATCH_FRAMES = 180;
+/** Frames the control must hold still, after the helper has looked, before the watch ends. */
+export const SETTLE_FRAMES = 20;
 
-export function keepFocusClear(banner: FocusBanner, { win, doc, visible, bottomChrome, topChrome }: FocusEnv): () => void {
+export function keepFocusClear(banner: FocusBanner, { win, doc, visible, bottomChrome, topChrome, inChrome }: FocusEnv): () => void {
   let pointer = false;
-  // The control that last took focus, until the visitor does something else (a key, a press, the wheel): while it is the last, whatever the page does next (scroll, slide, rise) is followed by a look at it.
-  let last: Partial<FocusBanner> | null = null;
+  // Whether the last key was one that moves focus (Tab, the arrows, Home, End, Page Up and Down): focus that follows Enter or Space is a page script's, after a scroll of its own, and is left alone.
+  let navigating = false;
+  // The control being watched: until the visitor does something else (a key, a press, the wheel) or focus moves on.
+  let last: unknown = null;
+  // The scroll position before the last correction: when the next look finds it unchanged, the page cannot scroll that way (at its top or its end, or the control is sticky) and the helper stops pushing.
+  let from: number | null = null;
   let left = 0;
   const pointerDown = (): void => {
     pointer = true;
     last = null;
   };
-  const keyDown = (): void => {
+  const keyDown = (event: { key?: string }): void => {
     pointer = false;
+    navigating = /^(Tab|Arrow(Up|Down|Left|Right)|Home|End|Page(Up|Down))$/.test(event.key ?? '');
     last = null;
   };
-  const clear = (target: Partial<FocusBanner>): void => {
-    if (pointer || typeof target.getBoundingClientRect !== 'function') return;
-    if (banner.contains(target) || (visible && !visible(banner))) return;
+  const wheel = (): void => {
+    last = null; // the visitor's own scroll is theirs
+  };
+  const clear = (target: FocusBanner): void => {
+    if (pointer || banner.contains(target) || (visible && !visible(banner))) return;
     const rect = target.getBoundingClientRect();
-    // the highest edge among what covers this control's columns: the banner, and any fixed bar beside it
-    let limit = Infinity;
+    // the highest edge among what covers this control's columns: the banner, any fixed bar beside it, and the bottom of the window
+    let limit = win.innerHeight;
     for (const cover of [banner.getBoundingClientRect(), ...(bottomChrome?.() ?? [])]) {
       if (rect.right > cover.left && rect.left < cover.right) limit = Math.min(limit, cover.top - CLEARANCE);
     }
@@ -69,31 +84,38 @@ export function keepFocusClear(banner: FocusBanner, { win, doc, visible, bottomC
     // A control under the header is brought down below it; one under a cover is brought up above it; one taller than the room between them shows its top.
     const delta = down <= up ? Math.min(Math.max(0, down), up) : up;
     if (Math.abs(delta) < 1) return; // already clear (or a sub-pixel off: not worth a scroll)
-    if (left <= 0) return;
+    if (left <= 0 || from === win.scrollY) return; // out of pushes, or the last one moved nothing
     left--;
+    from = win.scrollY;
     win.scrollBy({ top: delta, behavior: 'instant' });
   };
+  const watch = (target: FocusBanner): void => {
+    let frames = 0;
+    let still = 0;
+    let seen = '';
+    const step = (): void => {
+      if (last !== target) return; // the visitor acted, or focus moved on
+      clear(target);
+      const r = target.getBoundingClientRect();
+      const now = `${r.top}|${r.bottom}`;
+      still = now === seen ? still + 1 : 0;
+      seen = now;
+      if (++frames < WATCH_FRAMES && still < SETTLE_FRAMES) win.requestAnimationFrame(step);
+    };
+    win.requestAnimationFrame(step);
+  };
   const focusIn = (event: { target: unknown }): void => {
-    const target = event.target as Partial<FocusBanner> | null;
-    if (!target) return;
+    const target = event.target as FocusBanner | null;
+    last = null;
+    // Only focus a key moved, onto something that scrolls with the page: not the chrome itself.
+    if (!navigating || !target || typeof target.getBoundingClientRect !== 'function' || inChrome?.(target)) return;
     last = target;
+    from = null;
     left = CORRECTIONS;
     clear(target);
-    // The browser scrolls a newly focused control into view AFTER this event, and smoothly where the page asks for smooth scrolling (it ignores the banner either way, and a smooth scroll may start many frames later): look again two frames on, and again whenever the scroll or the page's own motion ends.
-    win.requestAnimationFrame(() => win.requestAnimationFrame(() => last === target && clear(target)));
-  };
-  const scrollEnd = (): void => {
-    if (last) clear(last);
-  };
-  // Cards that slide into place, a bar that rises: the page moves things after the scroll too, so the control is looked at when that settles too.
-  const settled = scrollEnd;
-  const wheel = (): void => {
-    last = null; // the visitor's own scroll is theirs: not undone
+    watch(target);
   };
   doc.addEventListener('focusin', focusIn);
-  doc.addEventListener('scrollend', scrollEnd, true);
-  doc.addEventListener('transitionend', settled, true);
-  doc.addEventListener('animationend', settled, true);
   doc.addEventListener('wheel', wheel, true);
   doc.addEventListener('pointerdown', pointerDown, true);
   doc.addEventListener('touchstart', pointerDown, true);
@@ -101,9 +123,6 @@ export function keepFocusClear(banner: FocusBanner, { win, doc, visible, bottomC
   return () => {
     last = null;
     doc.removeEventListener('focusin', focusIn);
-    doc.removeEventListener('scrollend', scrollEnd, true);
-    doc.removeEventListener('transitionend', settled, true);
-    doc.removeEventListener('animationend', settled, true);
     doc.removeEventListener('wheel', wheel, true);
     doc.removeEventListener('pointerdown', pointerDown, true);
     doc.removeEventListener('touchstart', pointerDown, true);
