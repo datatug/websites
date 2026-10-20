@@ -60,9 +60,22 @@ const UNDER_BANNER = () => {
   const name = (el.textContent || el.getAttribute('aria-label') || el.id || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 40);
   if (r.width === 0 || r.height === 0) return { under: false, name };
   const overlaps = r.bottom > b.top && r.top < b.bottom && r.right > b.left && r.left < b.right;
-  const tall = r.height > b.top - 16;
-  const where = `<${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}> rect ${[r.left, r.top, r.right, r.bottom].map(Math.round)} banner ${[b.left, b.top, b.right, b.bottom].map(Math.round)} scrollY ${Math.round(scrollY)}`;
-  return { under: overlaps && !tall, name: `${name} ${where}` };
+  // the room between the sticky header and the banner: a control taller than that cannot be both clear of the banner and below the header
+  const headerBottom = Math.max(0, ...Array.from(document.querySelectorAll('header.dt-header, header.site-header')).map((h) => h.getBoundingClientRect().bottom));
+  const tall = r.height > b.top - 16 - headerBottom;
+  // Nothing fixed or sticky (the banner, datatug.ai's bottom bar, the sticky header) may sit on the control: the topmost element at a point of
+  // the control must be the control, a descendant, or an ancestor that is not itself fixed/sticky chrome. A control taller than the room is sampled just below its top.
+  const x = Math.min(Math.max((r.left + r.right) / 2, 1), innerWidth - 1);
+  const y = tall ? Math.min(Math.max(r.top + 8, 1), innerHeight - 1) : Math.min(Math.max((r.top + r.bottom) / 2, 1), innerHeight - 1);
+  const top = document.elementFromPoint(x, y);
+  let chrome: string | null = null;
+  for (let n: Element | null = top; n && !el.contains(n) && !n.contains(el); n = n.parentElement) {
+    const position = getComputedStyle(n).position;
+    if (position === 'fixed' || position === 'sticky') chrome = `${n.tagName.toLowerCase()}.${String(n.className).split(' ')[0]}`;
+  }
+  const covered = !!top && !el.contains(top) && !top.contains(el) && !!chrome;
+  const where = `<${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}> rect ${[r.left, r.top, r.right, r.bottom].map(Math.round)} banner ${[b.left, b.top, b.right, b.bottom].map(Math.round)} scrollY ${Math.round(scrollY)}${covered ? ` under ${chrome}` : ''}`;
+  return { under: (overlaps && !tall) || covered, name: `${name} ${where}` };
 };
 
 /** Presses Tab (or Shift+Tab) through the whole page and returns the controls that were focused while under the banner. */
@@ -87,13 +100,15 @@ export async function walk(page: Page, key: 'Tab' | 'Shift+Tab'): Promise<string
     if (i > 0 && (await page.evaluate(() => document.activeElement === document.body))) break;
     // a bar that slides in (datatug.ai's) is measured where it ends up, not mid-transition
     await page.evaluate(async () => {
-      await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined)));
-      // the browser's own scroll (smooth, where the page asks for it) and the focus helper's second look both finish before the control is measured
-      let last = -1;
-      for (let still = 0, i = 0; still < 6 && i < 200; i++) {
-        await new Promise((done) => requestAnimationFrame(done));
-        still = scrollY === last ? still + 1 : 0;
-        last = scrollY;
+      // the browser's own scroll (smooth, where the page asks for it), cards that slide into place and the focus helper's later looks all finish before the control is measured
+      for (let round = 0; round < 3; round++) {
+        await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined)));
+        let last = -1;
+        for (let still = 0, i = 0; still < 6 && i < 200; i++) {
+          await new Promise((done) => requestAnimationFrame(done));
+          still = scrollY === last ? still + 1 : 0;
+          last = scrollY;
+        }
       }
     });
     const state = await page.evaluate(UNDER_BANNER);
@@ -129,6 +144,26 @@ export function bannerLayoutTests({ test, expect, pages, ru, near, long }: Banne
         expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path}: no horizontal scroll`).toBeLessThanOrEqual(w);
         // everything at the end of the page stays reachable: the reserve is the banner's height plus its gutter
         expect(await page.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom)), `${path}: reserve`).toBeGreaterThanOrEqual(b.height + 16);
+      }
+    });
+  }
+
+  // short viewports: the wording no longer fits in 35%, so the cap itself (max-height with an inner scroll) is what holds
+  for (const [w, h] of [
+    [320, 480],
+    [568, 320],
+  ] as const) {
+    test(`the Russian banner stays within 35% of a short viewport (${w}x${h}) by scrolling inside, with both choices reachable`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, ru);
+      const b = (await banner(page).boundingBox())!;
+      expect(b.height).toBeLessThanOrEqual(h * 0.35 + 1);
+      expect(await banner(page).evaluate((el) => el.scrollHeight > el.clientHeight), 'the cap is what holds it').toBe(true);
+      for (const choice of ['[data-consent-accept]', '[data-consent-reject]']) {
+        await banner(page).locator(choice).scrollIntoViewIfNeeded();
+        const c = (await banner(page).locator(choice).boundingBox())!;
+        expect(c.y).toBeGreaterThanOrEqual(b.y - 1);
+        expect(c.y + c.height).toBeLessThanOrEqual(b.y + b.height + 1);
       }
     });
   }

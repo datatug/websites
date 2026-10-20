@@ -8,6 +8,10 @@ import type { ConsentEnv } from '../analytics/consent.ts';
 import type { FocusEnv } from '../analytics/focus.ts';
 import type { ObserverConstructor } from '../analytics/reserve.ts';
 
+/** The elements matching `selector` that are displayed and not hidden right now (a bar that has not slid in is `visibility:hidden`). */
+const onScreen = (selector: string): HTMLElement[] =>
+  [...document.querySelectorAll<HTMLElement>(selector)].filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
+
 mountAnalytics(document as unknown as PageRoot, {
   win: window as unknown as ConsentEnv['win'],
   doc: document as unknown as ConsentEnv['doc'],
@@ -20,6 +24,10 @@ mountAnalytics(document as unknown as PageRoot, {
   focus: {
     win: window,
     doc: document as unknown as FocusEnv['doc'],
+    // datatug.ai's persistent bottom bar rises to just above the banner: a control must clear it too
+    bottomChrome: () => onScreen('.dt-bar').map((el) => el.getBoundingClientRect()),
+    // the sticky page header: a control is never scrolled up under it
+    topChrome: () => Math.max(0, ...onScreen('header.dt-header, header.site-header').map((el) => el.getBoundingClientRect().bottom)),
     visible: (banner) => getComputedStyle(banner as unknown as Element).visibility !== 'hidden',
   },
   Observer: (globalThis as { ResizeObserver?: ObserverConstructor }).ResizeObserver,

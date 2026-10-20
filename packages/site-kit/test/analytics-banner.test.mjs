@@ -289,6 +289,8 @@ test('the page script mounts the banner from the globals it finds', async () => 
   globalThis.window = Object.assign(f.win, { localStorage: f.env.storage(), scrollBy: (o) => scrolls.push(o), requestAnimationFrame: (cb) => cb() });
   const styles = [];
   const docListeners = new Map();
+  const bars = [{ getClientRects: () => [{}], getBoundingClientRect: () => ({ top: 440, bottom: 480, left: 0, right: 320, height: 40 }) }, { getClientRects: () => [], getBoundingClientRect: () => ({}) }];
+  const headers = [{ getClientRects: () => [{}], getBoundingClientRect: () => ({ top: 0, bottom: 60, left: 0, right: 320, height: 60 }) }];
   const attrs = [];
   const resizeListeners = [];
   const addListener = f.win.addEventListener;
@@ -296,7 +298,7 @@ test('the page script mounts the banner from the globals it finds', async () => 
   let menus = [];
   const watched = [];
   const pageDocument = globalThis.document = Object.assign(Object.create(f.doc), p.root, {
-    querySelectorAll: (selector) => (selector === OPEN_MENUS ? menus : p.root.querySelectorAll(selector)),
+    querySelectorAll: (selector) => (selector === OPEN_MENUS ? menus : selector === '.dt-bar' ? bars : selector.startsWith('header') ? headers : p.root.querySelectorAll(selector)),
     addEventListener: (type, fn) => docListeners.set(type, fn),
     removeEventListener: (type, fn) => docListeners.get(type) === fn && docListeners.delete(type),
     documentElement: { style: { setProperty: (name, value) => styles.push([name, value]), removeProperty: (name) => styles.push([name, null]) }, toggleAttribute: (name, on) => attrs.push([name, on]) },
@@ -319,11 +321,11 @@ test('the page script mounts the banner from the globals it finds', async () => 
   const restoredDocument = globalThis.document;
   globalThis.document = pageDocument; // the page script reads the global when a choice closes the banner
   p.openers[0].click();
-  assert.deepEqual([...docListeners.keys()].sort(), ['focusin', 'keydown', 'pointerdown', 'scrollend', 'touchstart', 'wheel']);
+  assert.deepEqual([...docListeners.keys()].sort(), ['animationend', 'focusin', 'keydown', 'pointerdown', 'scrollend', 'touchstart', 'transitionend', 'wheel']);
   globalThis.getComputedStyle = () => ({ visibility: 'hidden' });
   docListeners.get('focusin')({ target: { getBoundingClientRect: () => ({ top: 500, bottom: 520, left: 0, right: 50, height: 20 }) } });
   assert.deepEqual(scrolls, [], 'the banner is stepping aside: nothing to clear');
-  globalThis.getComputedStyle = () => ({ visibility: 'visible' });
+  globalThis.getComputedStyle = () => ({ visibility: 'visible' }); // the bar and the header are on screen: they count
   docListeners.get('focusin')({ target: { getBoundingClientRect: () => ({ top: 500, bottom: 520, left: 0, right: 50, height: 20 }) } });
   assert.equal(scrolls.length, 2, 'once at the focus event, once after the frames');
   delete globalThis.getComputedStyle;
@@ -349,7 +351,7 @@ test('the page script mounts the banner from the globals it finds', async () => 
 
 // --- the focus helper ----------------------------------------------------------------------------------------------
 
-function focusRig({ visible } = {}) {
+function focusRig({ visible, bottomChrome, topChrome } = {}) {
   const listeners = new Map();
   const scrolls = [];
   const inside = { id: 'inside' };
@@ -362,7 +364,7 @@ function focusRig({ visible } = {}) {
     },
   };
   const frames = [];
-  const detach = keepFocusClear(banner, { win: { scrollBy: (o) => scrolls.push(o), requestAnimationFrame: (cb) => frames.push(cb) }, doc, visible });
+  const detach = keepFocusClear(banner, { win: { scrollBy: (o) => scrolls.push(o), requestAnimationFrame: (cb) => frames.push(cb) }, doc, visible, bottomChrome, topChrome });
   const flush = () => { while (frames.length) frames.shift()(); };
   const rect = (top, height, left = 0, right = 100) => ({ getBoundingClientRect: () => ({ top, bottom: top + height, left, right, height }) });
   const focusIn = (target) => listeners.get('focusin').fn({ target });
@@ -384,8 +386,8 @@ test('a control taller than the room above the banner keeps its own top in view'
   const r = focusRig();
   r.focusIn(r.rect(20, 600));
   assert.deepEqual(r.scrolls, [{ top: 20, behavior: 'instant' }]);
-  r.focusIn(r.rect(-30, 600)); // already above the top: scrolling down would hide more of it
-  assert.deepEqual(r.scrolls.at(-1), { top: 0, behavior: 'instant' });
+  r.focusIn(r.rect(-30, 600)); // its top is above the viewport: bring the top into view
+  assert.deepEqual(r.scrolls.at(-1), { top: -30, behavior: 'instant' });
 });
 
 test('focus beside a corner card, inside the banner, or on a non-element never scrolls', () => {
@@ -431,7 +433,7 @@ test('focus that follows a press is left alone however long the press was held, 
 
 test('detaching removes every listener it added, once', () => {
   const r = focusRig();
-  assert.deepEqual([...r.listeners.keys()].sort(), ['focusin', 'keydown', 'pointerdown', 'scrollend', 'touchstart', 'wheel']);
+  assert.deepEqual([...r.listeners.keys()].sort(), ['animationend', 'focusin', 'keydown', 'pointerdown', 'scrollend', 'touchstart', 'transitionend', 'wheel']);
   r.detach();
   assert.equal(r.listeners.size, 0);
   r.detach();
@@ -451,18 +453,18 @@ test('the banner opens and closes the helper: attached once per opening, removed
   };
   const { f, p, doc } = mk();
   mountAnalytics(p.root, f.env, { setReserve() {}, clearReserve: () => cleared.push('cleared'), focus: { win: { scrollBy: (o) => moved.push(o), requestAnimationFrame: (cb) => cb() }, doc } });
-  assert.deepEqual(attached, ['+focusin', '+scrollend', '+wheel', '+pointerdown', '+touchstart', '+keydown']);
+  assert.deepEqual(attached, ['+focusin', '+scrollend', '+transitionend', '+animationend', '+wheel', '+pointerdown', '+touchstart', '+keydown']);
   fns[0]({ target: { getBoundingClientRect: () => ({ top: 500, bottom: 520, left: 0, right: 50, height: 20 }) } });
   assert.equal(moved.length, 2, 'the helper is the one from the kit: it scrolls, and looks again after the frames');
   p.parts['[data-consent-accept]'].click();
-  assert.deepEqual(attached.slice(6), ['-focusin', '-scrollend', '-wheel', '-pointerdown', '-touchstart', '-keydown']);
+  assert.deepEqual(attached.slice(8), ['-focusin', '-scrollend', '-transitionend', '-animationend', '-wheel', '-pointerdown', '-touchstart', '-keydown']);
   assert.deepEqual(cleared, ['cleared']);
   p.openers[0].click();
   p.openers[0].click(); // reopening an open banner changes nothing: no second set of handlers
-  assert.equal(attached.length, 18);
+  assert.equal(attached.length, 24);
   // another tab's choice also closes it
   f.otherTab('denied');
-  assert.equal(attached.length, 24);
+  assert.equal(attached.length, 32);
   assert.deepEqual(cleared, ['cleared', 'cleared']);
   // no focus env, no clearReserve: the banner still works
   const q = mk();
@@ -525,7 +527,8 @@ test('a smooth scroll the browser starts for the focused control is looked at ag
   top = 430; // the scroll ends with the control under the banner
   r.fire('scrollend');
   assert.deepEqual(r.scrolls, [{ top: 86, behavior: 'instant' }]);
-  r.fire('scrollend'); // a later scroll is not ours to undo
+  top = 100; // the control is clear again: a later scroll ending changes nothing
+  r.fire('scrollend');
   assert.equal(r.scrolls.length, 1);
 });
 
@@ -541,4 +544,40 @@ test('the visitor\'s own input after a focus ends the wait for its scroll: a whe
     r.flush();
     assert.deepEqual(r.scrolls, [], input);
   }
+});
+
+test('a fixed bottom bar beside the banner is cleared like the banner: the highest edge wins', () => {
+  const r = focusRig({ bottomChrome: () => [{ top: 300, bottom: 360, left: 0, right: 320, height: 60 }, { top: 100, bottom: 140, left: 500, right: 600, height: 40 }] });
+  r.focusIn(r.rect(250, 40)); // bottom 290; the bar's top 300 - 16 = 284: 6 under; the other bar is in other columns
+  assert.deepEqual(r.scrolls, [{ top: 6, behavior: 'instant' }]);
+  const none = focusRig({ bottomChrome: () => [] });
+  none.focusIn(none.rect(430, 40));
+  assert.deepEqual(none.scrolls, [{ top: 86, behavior: 'instant' }], 'no bar: the banner alone');
+});
+
+test('the sticky header limits the scroll: a tall control keeps its top below it, and one under it is brought down', () => {
+  const r = focusRig({ topChrome: () => 60 });
+  r.focusIn(r.rect(100, 400)); // bottom 500 under the banner (384): wants 116, only 40 keeps its top at the header
+  assert.deepEqual(r.scrolls, [{ top: 40, behavior: 'instant' }]);
+  r.focusIn(r.rect(20, 40)); // under the header, clear of the banner
+  assert.deepEqual(r.scrolls.at(-1), { top: -40, behavior: 'instant' });
+  r.focusIn(r.rect(60.4, 40)); // a sub-pixel off: nothing to do
+  assert.equal(r.scrolls.length, 2);
+});
+
+test('a card or bar that slides into place after the scroll is looked at when its transition or animation ends, until the visitor acts', () => {
+  for (const end of ['transitionend', 'animationend']) {
+    const r = focusRig();
+    let top = 100;
+    r.focusIn({ getBoundingClientRect: () => ({ top, bottom: top + 40, left: 0, right: 100, height: 40 }) });
+    top = 430;
+    r.fire(end);
+    assert.deepEqual(r.scrolls, [{ top: 86, behavior: 'instant' }], end);
+    r.fire('wheel');
+    r.fire(end);
+    assert.equal(r.scrolls.length, 1, 'after the visitor scrolls it is theirs');
+  }
+  const idle = focusRig();
+  idle.fire('transitionend'); // nothing focused yet
+  assert.deepEqual(idle.scrolls, []);
 });
