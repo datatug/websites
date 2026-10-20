@@ -176,3 +176,37 @@ test('without JavaScript there is no banner and no "Analytics choices" control t
   expect(hits).toEqual([]);
   await context.close();
 });
+
+test('a menu left open while the window grows past the menu\'s breakpoint does not keep the banner hidden', async ({ page }) => {
+  await interceptGoogle(page);
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/');
+  await expect(banner(page)).toBeVisible();
+  await page.locator('.mobile-nav summary').click();
+  await expect(page.locator('.mobile-nav')).toHaveAttribute('open', '');
+  await expect(banner(page)).toBeHidden();
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await expect(banner(page), 'the menu is no longer displayed, so the banner is back (and nothing was chosen)').toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('datatug.analytics-consent.v1'))).toBeNull();
+  // and back at phone width the menu is still open and the banner steps aside again
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expect(banner(page)).toBeHidden();
+});
+
+test("with the docs' mobile menu open, the banner's controls are out of the tab order too (Shift+Tab cannot reach them under the menu)", async ({ page }) => {
+  await interceptGoogle(page);
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/en/docs/quickstart/');
+  await expect(banner(page)).toBeVisible();
+  await page.locator('button.sl-menu-button').click();
+  await expect(page.locator('#starlight__sidebar')).toBeVisible();
+  await expect(page.locator('[data-analytics-consent]')).toHaveCSS('visibility', 'hidden');
+  await page.getByRole('button', { name: 'Accept analytics' }).focus({ timeout: 500 }).catch(() => undefined);
+  expect(await page.evaluate(() => document.activeElement?.closest('[data-analytics-consent]') !== null), 'focus cannot be put in the hidden banner').toBe(false);
+  await page.keyboard.press('Shift+Tab');
+  expect(await page.evaluate(() => document.activeElement?.closest('[data-analytics-consent]') !== null)).toBe(false);
+  // closing the menu brings the banner back; nothing was chosen
+  await page.keyboard.press('Escape');
+  await expect(banner(page)).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('datatug.analytics-consent.v1'))).toBeNull();
+});

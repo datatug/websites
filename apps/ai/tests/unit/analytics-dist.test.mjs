@@ -64,7 +64,8 @@ test('every page carries the banner for the datatug.ai stream, hidden until the 
 
 test('the banner steps aside for the open mobile menu and the bottom bar rises above it', opts, () => {
   const html = read('index.html');
-  assert.match(html, /html:has\(\.dt-mobile-menu\[data-open='true'\]\) \.dt-consent/);
+  assert.match(html, /html\[data-dt-menu-shown\] \.dt-consent \{ visibility: hidden; \}/);
+  assert.match(html, /html:has\(#starlight__sidebar:popover-open\) \.dt-consent \{ visibility: hidden; \}/);
   assert.match(html, /html:has\(\.dt-consent:not\(\[hidden\]\)\) \.dt-bar \{ bottom: calc\(var\(--dt-consent-h, 11rem\) \+ 14px\); \}/);
 });
 

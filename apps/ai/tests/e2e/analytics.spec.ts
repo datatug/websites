@@ -192,3 +192,19 @@ test('without JavaScript there is no banner and no "Analytics choices" control t
   expect(hits).toEqual([]);
   await context.close();
 });
+
+test('a menu left open while the window grows past the menu\'s breakpoint does not keep the banner hidden', async ({ page }) => {
+  await interceptGoogle(page);
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/');
+  await expect(banner(page)).toBeVisible();
+  await page.locator('[data-menu-btn]').click();
+  await expect(page.locator('.dt-mobile-menu')).toHaveAttribute('data-open', 'true');
+  await expect(banner(page)).toBeHidden();
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await expect(banner(page), 'the menu is no longer displayed, so the banner is back (and nothing was chosen)').toBeVisible();
+  expect(await stored(page)).toBeNull();
+  // and back at phone width the menu is still open and the banner steps aside again
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expect(banner(page)).toBeHidden();
+});

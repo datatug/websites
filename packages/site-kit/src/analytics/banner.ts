@@ -24,16 +24,24 @@ export interface BannerParts {
   reopeners: ClickTarget[];
   /** Where focus goes after a choice when no control opened the banner (the main landmark), so it does not fall back to the top of the page. */
   fallback?: { focus(): void } | null;
+  /** Whether keyboard focus is inside the banner right now. */
+  focusInside?: () => boolean;
 }
 
-export function bindBanner({ consent, banner, accept, reject, reopeners, fallback }: BannerParts): void {
+export function bindBanner({ consent, banner, accept, reject, reopeners, fallback, focusInside }: BannerParts): void {
   let reopened = false;
   let opener: BannerElement | null = null;
+  let choosing = false;
   const sync = (): void => {
     banner.hidden = consent.choice() !== null && !reopened;
   };
   const choose = (pick: () => void): void => {
-    pick();
+    choosing = true;
+    try {
+      pick();
+    } finally {
+      choosing = false; // also when pick() throws, or other tabs' choices would be ignored from here on
+    }
     reopened = false;
     sync();
     // Back to the control that opened the banner, or to the main landmark when it showed itself: a keyboard visitor keeps their place and does not restart from the top of the page.
@@ -52,8 +60,15 @@ export function bindBanner({ consent, banner, accept, reject, reopeners, fallbac
   }
   // Another tab chose: this page follows.
   consent.subscribe(() => {
+    if (choosing) return; // this page's own choice: `choose` handles focus
+    const hadFocus = focusInside?.() ?? false;
     reopened = false;
     sync();
+    // A keyboard visitor whose focus was in the banner would fall to <body> when it closes: same place as after their own choice.
+    if (hadFocus && banner.hidden) {
+      opener = null;
+      fallback?.focus();
+    }
   });
   sync();
 }
