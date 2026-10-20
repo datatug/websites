@@ -17,6 +17,15 @@ Every painting in `public/img/` except `p-tug-coast` is an **AI-generated origin
 | input | the text prompts below, **plus one reference image**: the project's own illustration `apps/io/public/tugboat-coast.png`, attached so the new pictures follow its style and the tug's design |
 | output | styled after the project's own illustration; no third-party artwork, photograph, logo, text or real person was supplied or asked for |
 
+The `p-hero-data-dawn` and `p-hero-data-night` siblings were generated separately on
+2026-10-20 with OpenAI `image_gen`, referencing the original hero painting and
+iterating toward a container ship marked `DATA` with server-container cargo. The exact
+model is not exposed. Their source PNGs were
+`/Users/alex/.codex/generated_images/01a15a0f-6f99-7e73-b98d-8efa7dd6552d/exec-2b47e1e6-30e9-43a3-b4b1-249d85ef062f.png`
+and
+`/Users/alex/.codex/generated_images/01a15a0f-6f99-7e73-b98d-8efa7dd6552d/exec-06043e8a-5325-473b-a9f6-fd96f00a61e9.png`;
+the optimized AVIF/WebP files are committed in `public/img/`.
+
 `p-tug-coast` is **not generated here**: it is the existing datatug.io painting
 (`apps/io/public/tugboat-coast.png`) resized by `make-images.mjs`; its provenance is
 whatever the datatug.io repository records for that file.
@@ -56,7 +65,8 @@ README, "Images".
 - **Composition:** the subject sits in the right 40 percent; the left and top are clean
   negative space for the headline; edges fade to the background colour so the picture
   can dissolve into the page. No text, numbers, logos, UI or markings on hulls and
-  containers, ever.
+  containers, except the explicitly approved `DATA` ship name on `p-hero-data-dawn` and
+  `p-hero-data-night`.
 
 ## How to generate
 
@@ -94,11 +104,27 @@ Used for: Hero, light theme (`--art-hero`); also the social cards (`scripts/make
 
 > The attached image is the existing DataTug brand illustration: use it as the STYLE reference (loose painterly gouache and watercolour, crisp white foam, saturated royal and cobalt blues, white paper showing through, the same blue-hulled tugboat with white wheelhouse, red funnel detail and small red flag). Create a NEW original illustration in exactly that style, wide 16:9, about 1920x1080. Scene: early morning; the same small sturdy tugboat, in the lower right, tows on a taut line an enormous container ship that looms behind it on the right, stacked with painted containers in cobalt, sky blue, white, teal and a few warm orange and coral ones; soft mist, a far lighthouse on a headland at the far right edge, gentle waves with white crests along the bottom. Composition: all vessels sit in the RIGHT 40 percent; the LEFT 60 percent and the top are clean white paper and very pale blue sky wash, almost pure white, as negative space for a headline; the bottom edge fades to white. A faint warm peach dawn glow low on the horizon behind the ship. No text, lettering, numbers, logos, UI, borders or watermarks; containers and hulls have no markings.
 
+### `p-hero-data-dawn`
+
+Used for: Hero, light theme (`--art-hero`). This is a separately generated iteration of
+the dawn composition above. The brief retained the original painted DataTug style and
+composition while naming the container ship `DATA` and making its cargo read as server
+containers. Source: the generated PNG recorded in Provenance and licensing above; model
+metadata was not available. The visible `DATA` lettering is intentional and approved.
+
 ### `p-hero-night`
 
 Used for: Hero, dark theme; backdrop of "Investigate, don't just generate SQL"; the DataTug tile in "How the pieces fit" (`--art-night`).
 
 > The attached image is the existing DataTug brand illustration: use it as the STYLE reference for the tugboat design and brushwork (painterly gouache and watercolour, the same blue-hulled tugboat with white wheelhouse, red funnel detail and small red flag). Create a NEW original illustration in that painterly style but at blue hour, wide 16:9, about 1920x1080. Scene: just before dawn; the small tugboat in the lower right, wheelhouse windows glowing warm amber, a searchlight beam ahead, tows on a taut line an enormous container ship looming behind it on the right, stacked with containers in deep cobalt, teal and a few warm orange ones, small navigation lights; calm dark sea with painted reflections; a distant lighthouse beam at the far right. Composition: vessels in the RIGHT 40 percent; the LEFT 60 percent and the top are deep navy night sky and water (#0a1a3a to #071230) with soft painted texture as negative space for a headline; the bottom and left edges fade to solid deep navy #071230. A thin band of electric blue and faint peach first light on the horizon behind the ship. No text, lettering, numbers, logos, UI, borders or watermarks; containers and hulls have no markings.
+
+### `p-hero-data-night`
+
+Used for: Hero, dark theme (`--art-hero`). Generated separately on 2026-10-20
+using the original night hero as a reference, with the same `DATA` ship and
+server-container cargo as `p-hero-data-dawn`. Source: the generated PNG recorded in
+Provenance and licensing above; model metadata was not available. The visible `DATA`
+lettering is intentional and approved.
 
 ### `p-harbour-graph`
 
