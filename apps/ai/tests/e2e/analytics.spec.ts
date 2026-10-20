@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { LIVE } from './helpers';
 import { bannerLayoutTests } from '../../../../packages/site-kit/e2e/banner-layout.ts';
 
 /**
@@ -234,6 +235,7 @@ for (const [w, h] of [
 }
 
 test("Enter on 'See how DataTug answers' lands where it does with no banner open: the helper leaves the page's own smooth scroll alone", async ({ page }) => {
+  test.skip(LIVE, 'in the live-demo build the link hands off to the app instead of scrolling');
   await interceptGoogle(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   const landed: number[] = [];
