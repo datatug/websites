@@ -6,7 +6,7 @@ import { bindBanner } from '../src/analytics/banner.ts';
 import { mountAnalytics } from '../src/analytics/mount.ts';
 import { trackOpenMenu, OPEN_MENUS } from '../src/analytics/menu.ts';
 import { reserveBannerSpace } from '../src/analytics/reserve.ts';
-import { keepFocusClear, CLEARANCE } from '../src/analytics/focus.ts';
+import { keepFocusClear, CLEARANCE, CORRECTIONS } from '../src/analytics/focus.ts';
 
 const ID = 'G-KG408HDWJX';
 
@@ -580,4 +580,14 @@ test('a card or bar that slides into place after the scroll is looked at when it
   const idle = focusRig();
   idle.fire('transitionend'); // nothing focused yet
   assert.deepEqual(idle.scrolls, []);
+});
+
+test('a page that keeps moving things cannot make the helper fight it: a fixed number of corrections per focus', () => {
+  const r = focusRig();
+  let top = 430;
+  r.focusIn({ getBoundingClientRect: () => ({ top, bottom: top + 40, left: 0, right: 100, height: 40 }) });
+  for (let i = 0; i < 10; i++) r.fire('scrollend'); // the control is under the banner every time
+  assert.equal(r.scrolls.length, CORRECTIONS);
+  r.focusIn({ getBoundingClientRect: () => ({ top, bottom: top + 40, left: 0, right: 100, height: 40 }) }); // a new focus starts afresh
+  assert.equal(r.scrolls.length, CORRECTIONS + 1);
 });
