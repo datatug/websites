@@ -61,7 +61,8 @@ const UNDER_BANNER = () => {
   if (r.width === 0 || r.height === 0) return { under: false, name };
   const overlaps = r.bottom > b.top && r.top < b.bottom && r.right > b.left && r.left < b.right;
   const tall = r.height > b.top - 16;
-  return { under: overlaps && !tall, name };
+  const where = `<${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}> rect ${[r.left, r.top, r.right, r.bottom].map(Math.round)} banner ${[b.left, b.top, b.right, b.bottom].map(Math.round)} scrollY ${Math.round(scrollY)}`;
+  return { under: overlaps && !tall, name: `${name} ${where}` };
 };
 
 /** Presses Tab (or Shift+Tab) through the whole page and returns the controls that were focused while under the banner. */
@@ -70,6 +71,8 @@ export async function walk(page: Page, key: 'Tab' | 'Shift+Tab'): Promise<string
   for (let i = 0; i < 220; i++) {
     await page.keyboard.press(key);
     if (i > 0 && (await page.evaluate(() => document.activeElement === document.body))) break;
+    // a bar that slides in (datatug.ai's) is measured where it ends up, not mid-transition
+    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))));
     const state = await page.evaluate(UNDER_BANNER);
     if (state?.under) under.push(`${key} #${i + 1}: ${state.name}`);
   }
