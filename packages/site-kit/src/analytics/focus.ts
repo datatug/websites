@@ -19,7 +19,11 @@ export interface FocusBanner {
   contains(node: unknown): boolean;
 }
 export interface FocusEnv {
-  win: { scrollBy(options: { top: number; behavior: 'instant' }): void };
+  win: {
+    scrollBy(options: { top: number; behavior: 'instant' }): void;
+    /** The browser scrolls a newly focused control into view AFTER the focus event, so the control is looked at again once it has. */
+    requestAnimationFrame(callback: () => void): unknown;
+  };
   doc: {
     addEventListener(type: string, listener: (event: { target: unknown }) => void, capture?: boolean): void;
     removeEventListener(type: string, listener: (event: { target: unknown }) => void, capture?: boolean): void;
@@ -39,9 +43,9 @@ export function keepFocusClear(banner: FocusBanner, { win, doc, visible }: Focus
   const keyDown = (): void => {
     pointer = false;
   };
-  const focusIn = (event: { target: unknown }): void => {
-    const target = event.target as Partial<FocusBanner> | null;
-    if (pointer || !target || typeof target.getBoundingClientRect !== 'function') return;
+  let last: unknown = null;
+  const clear = (target: Partial<FocusBanner>): void => {
+    if (pointer || typeof target.getBoundingClientRect !== 'function') return;
     if (banner.contains(target) || (visible && !visible(banner))) return;
     const bar = banner.getBoundingClientRect();
     const rect = target.getBoundingClientRect();
@@ -51,11 +55,20 @@ export function keepFocusClear(banner: FocusBanner, { win, doc, visible }: Focus
     // Never push the control's own top out of view: a control taller than the room above the banner shows its top.
     win.scrollBy({ top: Math.max(0, Math.min(excess, rect.top)), behavior: 'instant' });
   };
+  const focusIn = (event: { target: unknown }): void => {
+    const target = event.target as Partial<FocusBanner> | null;
+    if (!target) return;
+    last = target;
+    clear(target);
+    // The browser's own scroll-into-view (and a carousel or a card settling into place) happens after this event: look again once two frames have passed, if focus has not moved on.
+    win.requestAnimationFrame(() => win.requestAnimationFrame(() => last === target && clear(target)));
+  };
   doc.addEventListener('focusin', focusIn);
   doc.addEventListener('pointerdown', pointerDown, true);
   doc.addEventListener('touchstart', pointerDown, true);
   doc.addEventListener('keydown', keyDown, true);
   return () => {
+    last = null;
     doc.removeEventListener('focusin', focusIn);
     doc.removeEventListener('pointerdown', pointerDown, true);
     doc.removeEventListener('touchstart', pointerDown, true);

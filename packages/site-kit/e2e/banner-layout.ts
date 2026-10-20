@@ -68,13 +68,34 @@ const UNDER_BANNER = () => {
 /** Presses Tab (or Shift+Tab) through the whole page and returns the controls that were focused while under the banner. */
 export async function walk(page: Page, key: 'Tab' | 'Shift+Tab'): Promise<string[]> {
   const under: string[] = [];
+  // what the page did around each focus change, for the failure message: where the control was when it took focus, and where it was two frames later
+  await page.evaluate(() => {
+    const w = window as unknown as { __focusLog: string[] };
+    w.__focusLog = [];
+    document.addEventListener('focusin', (e) => {
+      const t = e.target as HTMLElement;
+      const at = t.getBoundingClientRect();
+      const y = scrollY;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const r = t.getBoundingClientRect();
+        w.__focusLog.push(`${t.tagName.toLowerCase()}.${String(t.className).split(' ')[0]} at-focus bottom ${Math.round(at.bottom)} y ${Math.round(y)} -> bottom ${Math.round(r.bottom)} y ${Math.round(scrollY)} max ${Math.round(document.documentElement.scrollHeight - innerHeight)}`);
+      }));
+    }, true);
+  });
   for (let i = 0; i < 220; i++) {
     await page.keyboard.press(key);
     if (i > 0 && (await page.evaluate(() => document.activeElement === document.body))) break;
     // a bar that slides in (datatug.ai's) is measured where it ends up, not mid-transition
-    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))));
+    await page.evaluate(async () => {
+      await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined)));
+      // the focus helper looks a second time two frames after focus
+      for (let i = 0; i < 3; i++) await new Promise((done) => requestAnimationFrame(done));
+    });
     const state = await page.evaluate(UNDER_BANNER);
-    if (state?.under) under.push(`${key} #${i + 1}: ${state.name}`);
+    if (state?.under) {
+      const log = await page.evaluate(() => (window as unknown as { __focusLog: string[] }).__focusLog.slice(-2).join(' | '));
+      under.push(`${key} #${i + 1}: ${state.name} [${log}]`);
+    }
   }
   return under;
 }
@@ -128,6 +149,7 @@ export function bannerLayoutTests({ test, expect, pages, ru, near, long }: Banne
   for (const [w, h] of VIEWPORTS) {
     for (const key of ['Tab', 'Shift+Tab'] as const) {
       test(`${key} never leaves a focused control under the banner at ${w}x${h}`, async ({ page }) => {
+        test.setTimeout(240_000); // every control of every page, each looked at after the page has settled
         await page.setViewportSize({ width: w, height: h });
         for (const path of pages) {
           await open(page, path);
