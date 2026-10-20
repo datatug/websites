@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { bannerLayoutTests } from '../../../../packages/site-kit/e2e/banner-layout.ts';
 
 /**
  * Google Analytics behind the consent banner, in a real browser against the built site served with its real headers (so the
@@ -124,10 +125,8 @@ test('at 320px the banner fits with a 16px gutter and does not push the page sid
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/en/');
   const box = (await banner(page).boundingBox())!;
-  expect(box.x).toBe(0);
-  expect(box.width).toBe(320);
-  const padding = await banner(page).evaluate((el) => getComputedStyle(el).paddingInline);
-  expect(padding).toBe('16px');
+  expect(box.x, 'a 16px gutter on the left').toBe(16);
+  expect(box.width, 'and on the right').toBe(288);
   for (const name of ['Accept analytics', 'Reject']) {
     const b = (await banner(page).getByRole('button', { name }).boundingBox())!;
     expect(b.x).toBeGreaterThanOrEqual(16);
@@ -180,7 +179,7 @@ for (const [path, viewport] of [
 
 test('positive control: the hit test does find menu items under the banner when the banner is not stepping aside', async ({ page }) => {
   await interceptGoogle(page);
-  await page.setViewportSize({ width: 320, height: 568 });
+  await page.setViewportSize({ width: 320, height: 420 });
   await page.goto('/ru/');
   await page.locator('.mobile-nav summary').click();
   await page.addStyleTag({ content: '.dt-consent { visibility: visible !important; }' });
@@ -268,4 +267,17 @@ test('a choice made in another tab while the keyboard focus is in this banner le
   await other.getByRole('button', { name: 'Accept analytics' }).click();
   await expect(banner(page)).toBeHidden();
   expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('MAIN');
+});
+// The banner's layout contract (corner card, phone bar, focus never under the banner, presses near its edge, no scroll on a choice).
+bannerLayoutTests({
+  test,
+  expect,
+  pages: ['/en/', '/ru/', '/en/privacy/'],
+  ru: '/ru/',
+  long: '/en/',
+  near: [
+    ['/en/', (page) => page.locator('main a[href]:visible').first()],
+    ['/en/', (page) => page.getByRole('contentinfo').getByRole('button', { name: 'Analytics choices' })],
+    ['/en/', (page) => page.locator('main button:visible, main input:visible').first()],
+  ],
 });

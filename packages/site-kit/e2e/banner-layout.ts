@@ -1,0 +1,266 @@
+import type { Locator, Page, expect as Expect, test as Test } from '@playwright/test';
+
+/**
+ * The consent banner's layout contract (4b), the same checks for every site that renders it (datatug.app's landing, datatug.io,
+ * datatug.ai). Each app's `tests/e2e/analytics.spec.ts` calls `bannerLayoutTests` with its own pages. `test` and `expect` are
+ * passed in, never imported here: a second copy of Playwright loaded from this package would not register the tests.
+ *
+ *  - corner card on wide screens (<= 28rem, bottom-right, 16px gutter), a bar with a 16px gutter on phones (<= 35% of the height)
+ *  - while the banner is open a control that takes KEYBOARD focus is never left under it (Tab and Shift+Tab, five viewports)
+ *  - a pointer press near the banner's edge still reaches click (mouse, touch, and a touch held for 700 ms)
+ *  - a first-visit choice does not scroll the page, and releases the reserved space
+ */
+export interface BannerLayoutConfig {
+  test: typeof Test;
+  expect: typeof Expect;
+  /** The main pages (the English ones and the Russian landing), walked with Tab at every viewport. */
+  pages: string[];
+  /** The Russian page: its banner text is the longest. */
+  ru: string;
+  /** Controls near the banner for the press tests: [path, how to find the control]. */
+  near: Array<[string, (page: Page) => Locator]>;
+  /** The page used for the "a choice does not scroll" test: long enough to scroll. */
+  long: string;
+}
+
+const GOOGLE = (url: URL) => /(^|\.)(googletagmanager\.com|google-analytics\.com|analytics\.google\.com)$/.test(url.hostname);
+export const VIEWPORTS = [
+  [320, 568],
+  [375, 667],
+  [390, 844],
+  [1280, 800],
+  [1366, 768],
+] as const;
+
+async function quiet(page: Page): Promise<void> {
+  await page.route(GOOGLE, (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: '/* stub gtag.js */' }));
+}
+
+/** Smooth scrolling moves the page after the event that started it: wait until it stops. */
+export async function settledScrollY(page: Page): Promise<number> {
+  let last = -1;
+  let still = 0;
+  for (let i = 0; i < 60 && still < 3; i++) {
+    const y = await page.evaluate(() => Math.round(window.scrollY));
+    still = y === last ? still + 1 : 0;
+    last = y;
+    await page.waitForTimeout(80);
+  }
+  return last;
+}
+
+/** Whether a control sits under the banner: it overlaps it, bar a control taller than the room above it (it cannot be both on screen and clear). */
+const UNDER_BANNER = () => {
+  const el = document.activeElement as HTMLElement | null;
+  const bar = document.querySelector('[data-analytics-consent]') as HTMLElement | null;
+  if (!el || el === document.body || !bar || bar.hidden || el.closest('[data-analytics-consent]')) return null;
+  if (getComputedStyle(bar).visibility === 'hidden') return null;
+  const r = el.getBoundingClientRect();
+  const b = bar.getBoundingClientRect();
+  const name = (el.textContent || el.getAttribute('aria-label') || el.id || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 40);
+  if (r.width === 0 || r.height === 0) return { under: false, name };
+  const overlaps = r.bottom > b.top && r.top < b.bottom && r.right > b.left && r.left < b.right;
+  const tall = r.height > b.top - 16;
+  return { under: overlaps && !tall, name };
+};
+
+/** Presses Tab (or Shift+Tab) through the whole page and returns the controls that were focused while under the banner. */
+export async function walk(page: Page, key: 'Tab' | 'Shift+Tab'): Promise<string[]> {
+  const under: string[] = [];
+  for (let i = 0; i < 220; i++) {
+    await page.keyboard.press(key);
+    if (i > 0 && (await page.evaluate(() => document.activeElement === document.body))) break;
+    const state = await page.evaluate(UNDER_BANNER);
+    if (state?.under) under.push(`${key} #${i + 1}: ${state.name}`);
+  }
+  return under;
+}
+
+export function bannerLayoutTests({ test, expect, pages, ru, near, long }: BannerLayoutConfig): void {
+  const banner = (page: Page) => page.locator('[data-analytics-consent]');
+  const open = async (page: Page, path: string) => {
+    await quiet(page);
+    await page.goto(path);
+    await expect(banner(page)).toBeVisible();
+  };
+
+  for (const [w, h] of VIEWPORTS) {
+    test(`layout at ${w}x${h}: ${w >= 768 ? 'a corner card, bottom-right, at most 28rem wide' : 'a bar with a 16px gutter, at most 35% of the height'}, and the end of the page is reserved`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      for (const path of pages) {
+        await open(page, path);
+        const b = (await banner(page).boundingBox())!;
+        expect(Math.abs(b.y + b.height - (h - 16)), `${path}: 16px bottom gutter`).toBeLessThanOrEqual(1);
+        expect(Math.abs(b.x + b.width - (w - 16)), `${path}: 16px right gutter`).toBeLessThanOrEqual(1);
+        if (w >= 768) expect(b.width, `${path}: a corner card`).toBeLessThanOrEqual(448 + 1);
+        else {
+          expect(Math.abs(b.x - 16), `${path}: 16px left gutter`).toBeLessThanOrEqual(1);
+          expect(b.height, `${path}: at most 35% of the viewport`).toBeLessThanOrEqual(h * 0.35 + 1);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path}: no horizontal scroll`).toBeLessThanOrEqual(w);
+        // everything at the end of the page stays reachable: the reserve is the banner's height plus its gutter
+        expect(await page.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom)), `${path}: reserve`).toBeGreaterThanOrEqual(b.height + 16);
+      }
+    });
+  }
+
+  for (const [w, h] of [
+    [320, 568],
+    [375, 667],
+  ] as const) {
+    test(`the Russian banner is at most 35% of the viewport's height at ${w}x${h}, both choices on one row, and nothing overflows`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, ru);
+      const b = (await banner(page).boundingBox())!;
+      expect(b.height).toBeLessThanOrEqual(h * 0.35 + 1);
+      const [accept, reject] = [(await banner(page).locator('[data-consent-accept]').boundingBox())!, (await banner(page).locator('[data-consent-reject]').boundingBox())!];
+      expect(Math.abs(accept.y - reject.y), 'one row').toBeLessThanOrEqual(1);
+      expect(Math.abs(accept.height - reject.height), 'equal weight').toBeLessThanOrEqual(1);
+      expect(accept.height).toBeGreaterThanOrEqual(24);
+      // the whole text is on screen without scrolling inside the banner
+      expect(await banner(page).evaluate((el) => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    });
+  }
+
+  for (const [w, h] of VIEWPORTS) {
+    for (const key of ['Tab', 'Shift+Tab'] as const) {
+      test(`${key} never leaves a focused control under the banner at ${w}x${h}`, async ({ page }) => {
+        await page.setViewportSize({ width: w, height: h });
+        for (const path of pages) {
+          await open(page, path);
+          expect(await walk(page, key), path).toEqual([]);
+        }
+      });
+    }
+  }
+
+  test('positive control: without the focus helper the same walk does find controls under the banner', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    // the helper's only effect is window.scrollBy; the browser's own scroll-into-view leaves the control under the banner
+    await page.addInitScript(() => {
+      window.scrollBy = () => {};
+    });
+    let found = 0;
+    for (const path of pages) {
+      await open(page, path);
+      found += (await walk(page, 'Tab')).length;
+    }
+    expect(found, 'the detector finds covered controls').toBeGreaterThan(0);
+  });
+
+  // A pointer press must reach click: focus that follows it may not scroll the page.
+  async function press(page: Page, locator: Locator, gap: number, how: 'mouse' | 'tap' | 'held'): Promise<void> {
+    const pos = await locator.evaluate((el, gap) => {
+      el.scrollIntoView({ block: 'end', behavior: 'instant' });
+      const bannerTop = (document.querySelector('[data-analytics-consent]') as HTMLElement).getBoundingClientRect().top;
+      window.scrollBy({ top: el.getBoundingClientRect().bottom - (bannerTop + gap), behavior: 'instant' });
+      (window as unknown as { __clicked: boolean }).__clicked = false;
+      el.addEventListener('click', (e) => { (window as unknown as { __clicked: boolean }).__clicked = true; e.preventDefault(); }, { once: true });
+      const r = el.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    }, gap);
+    const before = await settledScrollY(page);
+    if (how === 'held') {
+      // a press held for 700 ms: raw touch start, wait, touch end
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pos.x, y: pos.y }] });
+      await page.waitForTimeout(700);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    } else if (how === 'tap') await page.touchscreen.tap(pos.x, pos.y);
+    else await page.mouse.click(pos.x, pos.y);
+    await page.waitForTimeout(150);
+    expect(await page.evaluate(() => (window as unknown as { __clicked: boolean }).__clicked), 'the click fired').toBe(true);
+    expect(await settledScrollY(page), 'the page did not jump').toBe(before);
+  }
+
+  test.describe('mouse click at 1280x800', () => {
+    for (const gap of [-4, 6]) {
+      test(`controls whose edge is ${gap < 0 ? '4 px above' : '6 px under'} the banner's edge still receive the click`, async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        for (const [path, pick] of near) {
+          await open(page, path);
+          await press(page, pick(page), gap, 'mouse');
+        }
+      });
+    }
+  });
+
+  test.describe('touch at 375x667', () => {
+    test.use({ hasTouch: true, viewport: { width: 375, height: 667 } });
+    for (const gap of [-4, 6]) {
+      for (const how of ['tap', 'held'] as const) {
+        test(`controls whose edge is ${gap < 0 ? '4 px above' : '6 px under'} the banner's edge still receive the ${how === 'held' ? 'held (700 ms) ' : ''}tap`, async ({ page }) => {
+          for (const [path, pick] of near) {
+            await open(page, path);
+            await press(page, pick(page), gap, how);
+          }
+        });
+      }
+    }
+  });
+
+  for (const [w, h] of VIEWPORTS) {
+    test(`a first-visit choice does not scroll the page, releases the space and leaves no handler behind at ${w}x${h}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      for (const label of ['[data-consent-reject]', '[data-consent-accept]']) {
+        await open(page, long);
+        await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight / 2, behavior: 'instant' }));
+        const before = await settledScrollY(page);
+        expect(before).toBeGreaterThan(0);
+        await banner(page).locator(label).click();
+        await expect(banner(page)).toBeHidden();
+        expect(await settledScrollY(page), 'no scroll after the choice').toBe(before);
+        expect(await page.evaluate(() => document.activeElement?.tagName), 'focus goes to main').toBe('MAIN');
+        expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--dt-consent-h')), 'the variable is gone').toBe('');
+        expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe('0px');
+        // the focus helper is gone with the banner: keyboard focus on a control near the bottom edge scrolls nothing
+        await page.keyboard.press('Shift');
+        await page.evaluate(() => {
+          const probe = document.createElement('button');
+          probe.textContent = 'probe';
+          probe.style.cssText = 'position:fixed;left:8px;bottom:20px;z-index:1';
+          document.body.append(probe);
+          probe.focus({ preventScroll: true });
+        });
+        expect(await settledScrollY(page), 'no handler left to scroll on focus').toBe(before);
+        await page.evaluate(() => localStorage.clear());
+      }
+    });
+  }
+
+  /** Reopens the banner from the footer at the end of the page, scrolls back up, and chooses: focus returns to the footer control, far below. */
+  async function reopenAndChoose(page: Page): Promise<{ before: number; after: number }> {
+    await open(page, long);
+    await banner(page).locator('[data-consent-reject]').click();
+    await expect(banner(page)).toBeHidden();
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await page.getByRole('contentinfo').getByRole('button', { name: 'Analytics choices' }).click();
+    await expect(banner(page)).toBeVisible();
+    await page.evaluate(() => window.scrollTo({ top: 200, behavior: 'instant' }));
+    const before = await settledScrollY(page);
+    await banner(page).locator('[data-consent-accept]').click();
+    await expect(banner(page)).toBeHidden();
+    return { before, after: await settledScrollY(page) };
+  }
+
+  test('a choice on a banner reopened from the footer does not scroll the page either', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    const { before, after } = await reopenAndChoose(page);
+    expect(before).toBe(200);
+    expect(after).toBe(before);
+    expect(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'focus is back on the footer control').toMatch(/Analytics choices|Настройки аналитики/);
+  });
+
+  test('positive control: plain focus() after the choice does move the page, so the scroll assertion can fail', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    // the revert: focus without preventScroll
+    await page.addInitScript(() => {
+      const focus = HTMLElement.prototype.focus;
+      HTMLElement.prototype.focus = function () {
+        return focus.call(this);
+      };
+    });
+    const { before, after } = await reopenAndChoose(page);
+    expect(after, 'plain focus() scrolls to the footer control').not.toBe(before);
+  });
+}

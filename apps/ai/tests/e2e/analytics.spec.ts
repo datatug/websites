@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { bannerLayoutTests } from '../../../../packages/site-kit/e2e/banner-layout.ts';
 
 /**
  * Google Analytics behind the consent banner on datatug.ai, in a real browser against the built site served with its real headers
@@ -120,7 +121,7 @@ for (const [path, viewport] of [
 
 test('positive control: the hit test does find menu items under the banner when the banner is not stepping aside', async ({ page }) => {
   await interceptGoogle(page);
-  await page.setViewportSize({ width: 320, height: 568 });
+  await page.setViewportSize({ width: 320, height: 420 });
   await page.goto('/ru/');
   await page.locator('[data-menu-btn]').click();
   await page.addStyleTag({ content: '.dt-consent { visibility: visible !important; }' });
@@ -207,4 +208,17 @@ test('a menu left open while the window grows past the menu\'s breakpoint does n
   // and back at phone width the menu is still open and the banner steps aside again
   await page.setViewportSize({ width: 375, height: 667 });
   await expect(banner(page)).toBeHidden();
+});
+// The banner's layout contract (corner card, phone bar, focus never under the banner, presses near its edge, no scroll on a choice).
+bannerLayoutTests({
+  test,
+  expect,
+  pages: ['/', '/ru/'],
+  ru: '/ru/',
+  long: '/',
+  near: [
+    ['/', (page) => page.locator('main a[href]:visible').first()],
+    ['/', (page) => page.getByRole('contentinfo').getByRole('button', { name: 'Analytics choices' })],
+    ['/', (page) => page.locator('main button:visible, main input:visible').first()],
+  ],
 });

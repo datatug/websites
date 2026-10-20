@@ -5,6 +5,7 @@
 import { OPEN_MENUS } from '../analytics/menu.ts';
 import { mountAnalytics, type PageRoot } from '../analytics/mount.ts';
 import type { ConsentEnv } from '../analytics/consent.ts';
+import type { FocusEnv } from '../analytics/focus.ts';
 import type { ObserverConstructor } from '../analytics/reserve.ts';
 
 mountAnalytics(document as unknown as PageRoot, {
@@ -14,6 +15,13 @@ mountAnalytics(document as unknown as PageRoot, {
 }, {
   // the banner's height, for the padding that keeps the end of the page clear of it
   setReserve: (px) => document.documentElement.style.setProperty('--dt-consent-h', `${px}px`),
+  clearReserve: () => document.documentElement.style.removeProperty('--dt-consent-h'),
+  // while the banner is open, a control that takes keyboard focus under it is scrolled clear (analytics/focus.ts)
+  focus: {
+    win: window,
+    doc: document as unknown as FocusEnv['doc'],
+    visible: (banner) => getComputedStyle(banner as unknown as Element).visibility !== 'hidden',
+  },
   Observer: (globalThis as { ResizeObserver?: ObserverConstructor }).ResizeObserver,
   // The banner steps aside (data-dt-menu-shown on <html>, see AnalyticsBanner.astro) only while a mobile menu is on screen: a menu left open across a resize past its breakpoint is not.
   menu: {

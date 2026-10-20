@@ -6,14 +6,16 @@ import { bindBanner } from '../src/analytics/banner.ts';
 import { mountAnalytics } from '../src/analytics/mount.ts';
 import { trackOpenMenu, OPEN_MENUS } from '../src/analytics/menu.ts';
 import { reserveBannerSpace } from '../src/analytics/reserve.ts';
+import { keepFocusClear, CLEARANCE } from '../src/analytics/focus.ts';
 
 const ID = 'G-KG408HDWJX';
 
+const focusOptions = [];
 function button(log, name) {
   const handlers = [];
   return {
     hidden: false,
-    focus: () => log.push(`focus:${name}`),
+    focus: (options) => { log.push(`focus:${name}`); focusOptions.push(options); },
     addEventListener: (type, fn) => type === 'click' && handlers.push(fn),
     click: () => handlers.forEach((fn) => fn()),
   };
@@ -24,7 +26,7 @@ function setup(envOptions) {
   const log = [];
   const consent = createConsent(ID, f.env);
   consent.start();
-  const banner = { hidden: true, focus: () => log.push('focus:banner') };
+  const banner = { hidden: true, focus: (options) => { log.push('focus:banner'); focusOptions.push(options); } };
   const accept = button(log, 'accept');
   const reject = button(log, 'reject');
   const footer = button(log, 'footer');
@@ -179,7 +181,7 @@ function page({ withBanner = true, id = ID, withAccept = true, withReject = true
   const attributes = new Map();
   const main = { focus: (options) => log.push(`main:${JSON.stringify(options)}`), hasAttribute: (n) => attributes.has(n), setAttribute: (n, v) => attributes.set(n, v) };
   const parts = { '[data-consent-accept]': withAccept ? button(log, 'accept') : null, '[data-consent-reject]': withReject ? button(log, 'reject') : null };
-  const banner = { hidden: true, focus() {}, dataset: { measurementId: id }, contains: (node) => node === 'in-banner', addEventListener() {}, querySelector: (sel) => parts[sel], getBoundingClientRect: () => ({ height }) };
+  const banner = { hidden: true, focus() {}, dataset: { measurementId: id }, contains: (node) => node === 'in-banner', addEventListener() {}, querySelector: (sel) => parts[sel], getBoundingClientRect: () => ({ height, top: 400, bottom: 400 + height, left: 0, right: 320 }) };
   const openers = Array.from({ length: reopeners }, (_, i) => ({ ...button(log, `open${i}`), hidden: true }));
   const root = { activeElement: 'in-banner', querySelector: (sel) => (sel === 'main' ? (withMain ? main : null) : withBanner ? banner : null), querySelectorAll: () => openers };
   return { banner, parts, openers, root, log, attributes };
@@ -283,8 +285,10 @@ test('the page script mounts the banner from the globals it finds', async () => 
   const f = makeEnv({ stored: 'granted' });
   const p = page();
   const saved = { window: globalThis.window, document: globalThis.document };
-  globalThis.window = Object.assign(f.win, { localStorage: f.env.storage() });
+  const scrolls = [];
+  globalThis.window = Object.assign(f.win, { localStorage: f.env.storage(), scrollBy: (o) => scrolls.push(o) });
   const styles = [];
+  const docListeners = new Map();
   const attrs = [];
   const resizeListeners = [];
   const addListener = f.win.addEventListener;
@@ -292,8 +296,10 @@ test('the page script mounts the banner from the globals it finds', async () => 
   let menus = [];
   const watched = [];
   const pageDocument = globalThis.document = Object.assign(Object.create(f.doc), p.root, {
-    querySelectorAll: (selector) => (selector === OPEN_MENUS ? menus : []),
-    documentElement: { style: { setProperty: (name, value) => styles.push([name, value]) }, toggleAttribute: (name, on) => attrs.push([name, on]) },
+    querySelectorAll: (selector) => (selector === OPEN_MENUS ? menus : p.root.querySelectorAll(selector)),
+    addEventListener: (type, fn) => docListeners.set(type, fn),
+    removeEventListener: (type, fn) => docListeners.get(type) === fn && docListeners.delete(type),
+    documentElement: { style: { setProperty: (name, value) => styles.push([name, value]), removeProperty: (name) => styles.push([name, null]) }, toggleAttribute: (name, on) => attrs.push([name, on]) },
   });
   const savedObserver = globalThis.ResizeObserver;
   const savedMutation = globalThis.MutationObserver;
@@ -308,6 +314,23 @@ test('the page script mounts the banner from the globals it finds', async () => 
     globalThis.MutationObserver = savedMutation;
   }
   assert.deepEqual(styles, [['--dt-consent-h', '200px']], 'the banner height reaches the page as --dt-consent-h');
+  // reopening starts the focus helper on the page's document (keyboard focus under the banner scrolls clear, per the computed visibility), and a choice stops it and clears the variable
+  assert.equal(docListeners.size, 0);
+  const restoredDocument = globalThis.document;
+  globalThis.document = pageDocument; // the page script reads the global when a choice closes the banner
+  p.openers[0].click();
+  assert.deepEqual([...docListeners.keys()].sort(), ['focusin', 'keydown', 'pointerdown', 'touchstart']);
+  globalThis.getComputedStyle = () => ({ visibility: 'hidden' });
+  docListeners.get('focusin')({ target: { getBoundingClientRect: () => ({ top: 500, bottom: 520, left: 0, right: 50, height: 20 }) } });
+  assert.deepEqual(scrolls, [], 'the banner is stepping aside: nothing to clear');
+  globalThis.getComputedStyle = () => ({ visibility: 'visible' });
+  docListeners.get('focusin')({ target: { getBoundingClientRect: () => ({ top: 500, bottom: 520, left: 0, right: 50, height: 20 }) } });
+  assert.equal(scrolls.length, 1);
+  delete globalThis.getComputedStyle;
+  p.parts['[data-consent-reject]'].click();
+  assert.equal(docListeners.size, 0);
+  assert.deepEqual(styles.at(-1), ['--dt-consent-h', null], 'the variable is removed after a choice');
+  globalThis.document = restoredDocument;
   assert.equal(f.appended.length, 1, 'a stored grant loads the tag when the page script runs');
   assert.equal(p.banner.hidden, true);
   // the menu watch: checked at load, again on a resize and when a menu's open attribute changes
@@ -322,4 +345,132 @@ test('the page script mounts the banner from the globals it finds', async () => 
   resizeListeners[0]();
   globalThis.document = ambient.document;
   assert.deepEqual(attrs.at(-1), ['data-dt-menu-shown', false], 'a menu left open across a resize past its breakpoint no longer hides the banner');
+});
+
+// --- the focus helper ----------------------------------------------------------------------------------------------
+
+function focusRig({ visible } = {}) {
+  const listeners = new Map();
+  const scrolls = [];
+  const inside = { id: 'inside' };
+  const banner = { getBoundingClientRect: () => ({ top: 400, bottom: 568, left: 0, right: 320, height: 168 }), contains: (n) => n?.id === 'inside' };
+  const doc = {
+    addEventListener: (type, fn, capture) => listeners.set(type, { fn, capture }),
+    removeEventListener: (type, fn, capture) => {
+      const l = listeners.get(type);
+      if (l && l.fn === fn && l.capture === capture) listeners.delete(type);
+    },
+  };
+  const detach = keepFocusClear(banner, { win: { scrollBy: (o) => scrolls.push(o) }, doc, visible });
+  const rect = (top, height, left = 0, right = 100) => ({ getBoundingClientRect: () => ({ top, bottom: top + height, left, right, height }) });
+  const focusIn = (target) => listeners.get('focusin').fn({ target });
+  const fire = (type) => listeners.get(type).fn({});
+  return { listeners, scrolls, inside, detach, rect, focusIn, fire };
+}
+
+test('keyboard focus under the banner scrolls the control clear of it, by the least amount', () => {
+  const r = focusRig();
+  r.focusIn(r.rect(430, 40)); // bottom 470, banner top 400: 470 - (400 - 16) = 86
+  assert.deepEqual(r.scrolls, [{ top: 86, behavior: 'instant' }]);
+  r.focusIn(r.rect(300, 40)); // ends at 340, clear
+  r.focusIn(r.rect(360, 24)); // ends at 384 = top - CLEARANCE: clear
+  assert.equal(r.scrolls.length, 1);
+  assert.equal(CLEARANCE, 16);
+});
+
+test('a control taller than the room above the banner keeps its own top in view', () => {
+  const r = focusRig();
+  r.focusIn(r.rect(20, 600));
+  assert.deepEqual(r.scrolls, [{ top: 20, behavior: 'instant' }]);
+  r.focusIn(r.rect(-30, 600)); // already above the top: scrolling down would hide more of it
+  assert.deepEqual(r.scrolls.at(-1), { top: 0, behavior: 'instant' });
+});
+
+test('focus beside a corner card, inside the banner, or on a non-element never scrolls', () => {
+  const r = focusRig();
+  r.focusIn(r.rect(430, 40, 330, 400)); // right of the banner
+  r.focusIn(r.rect(430, 40, -100, 0)); // left of the banner
+  r.focusIn(r.inside);
+  r.focusIn(null);
+  r.focusIn({});
+  assert.deepEqual(r.scrolls, []);
+});
+
+test('a control inside the banner never scrolls, even when it reports a rect under it', () => {
+  const r = focusRig();
+  r.focusIn({ ...r.inside, getBoundingClientRect: r.rect(430, 40).getBoundingClientRect });
+  assert.deepEqual(r.scrolls, []);
+});
+
+test('a banner that is not on screen (a menu is open) is not cleared for', () => {
+  let shown = false;
+  const r = focusRig({ visible: () => shown });
+  r.focusIn(r.rect(430, 40));
+  assert.deepEqual(r.scrolls, []);
+  shown = true;
+  r.focusIn(r.rect(430, 40));
+  assert.equal(r.scrolls.length, 1);
+});
+
+test('focus that follows a press is left alone however long the press was held, until the next key press', () => {
+  const r = focusRig();
+  r.fire('pointerdown');
+  r.focusIn(r.rect(430, 40));
+  r.fire('touchstart');
+  r.focusIn(r.rect(430, 40));
+  assert.deepEqual(r.scrolls, [], 'no timer expires the flag');
+  r.fire('keydown');
+  r.focusIn(r.rect(430, 40));
+  assert.equal(r.scrolls.length, 1);
+  assert.equal(r.listeners.get('pointerdown').capture, true);
+  assert.equal(r.listeners.get('touchstart').capture, true);
+  assert.equal(r.listeners.get('keydown').capture, true);
+});
+
+test('detaching removes every listener it added, once', () => {
+  const r = focusRig();
+  assert.deepEqual([...r.listeners.keys()].sort(), ['focusin', 'keydown', 'pointerdown', 'touchstart']);
+  r.detach();
+  assert.equal(r.listeners.size, 0);
+  r.detach();
+  assert.equal(r.listeners.size, 0);
+});
+
+test('the banner opens and closes the helper: attached once per opening, removed on a choice, and the reserve is cleared', () => {
+  const attached = [];
+  const cleared = [];
+  const mk = () => {
+    const f = makeEnv();
+    const p = page();
+    const doc = { addEventListener: (t) => attached.push(`+${t}`), removeEventListener: (t) => attached.push(`-${t}`) };
+    return { f, p, doc };
+  };
+  const { f, p, doc } = mk();
+  mountAnalytics(p.root, f.env, { setReserve() {}, clearReserve: () => cleared.push('cleared'), focus: { win: { scrollBy() {} }, doc } });
+  assert.deepEqual(attached, ['+focusin', '+pointerdown', '+touchstart', '+keydown']);
+  p.parts['[data-consent-accept]'].click();
+  assert.deepEqual(attached.slice(4), ['-focusin', '-pointerdown', '-touchstart', '-keydown']);
+  assert.deepEqual(cleared, ['cleared']);
+  p.openers[0].click();
+  p.openers[0].click(); // reopening an open banner changes nothing: no second set of handlers
+  assert.equal(attached.length, 12);
+  // another tab's choice also closes it
+  f.otherTab('denied');
+  assert.equal(attached.length, 16);
+  assert.deepEqual(cleared, ['cleared', 'cleared']);
+  // no focus env, no clearReserve: the banner still works
+  const q = mk();
+  mountAnalytics(q.p.root, q.f.env, { setReserve() {} });
+  q.p.parts['[data-consent-reject]'].click();
+  assert.equal(q.p.banner.hidden, true);
+});
+
+test('focus after a choice never scrolls the page: the opener is focused with preventScroll', () => {
+  focusOptions.length = 0;
+  const s = setup({ stored: 'granted' });
+  s.footer.click();
+  s.reject.click();
+  assert.equal(s.log.at(-1), 'focus:footer');
+  assert.deepEqual(focusOptions.at(-1), { preventScroll: true });
+  assert.deepEqual(focusOptions, [{ preventScroll: true }, { preventScroll: true }], 'reopening and choosing both');
 });

@@ -66,7 +66,7 @@ test('the banner steps aside for the open mobile menu and the bottom bar rises a
   const html = read('index.html');
   assert.match(html, /html\[data-dt-menu-shown\] \.dt-consent \{ visibility: hidden; \}/);
   assert.match(html, /html:has\(#starlight__sidebar:popover-open\) \.dt-consent \{ visibility: hidden; \}/);
-  assert.match(html, /html:has\(\.dt-consent:not\(\[hidden\]\)\) \.dt-bar \{ bottom: calc\(var\(--dt-consent-h, 11rem\) \+ 14px\); \}/);
+  assert.match(html, /html:has\(\.dt-consent:not\(\[hidden\]\)\) \.dt-bar \{ bottom: calc\(var\(--dt-consent-h, 11rem\) \+ 16px \+ 16px\); \}/);
 });
 
 test('the banner speaks English on / and Russian on /ru/, and the link to the English-only notice says so on /ru/', opts, () => {
