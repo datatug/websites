@@ -42,8 +42,9 @@ const mode = DEMO_LIVE ? 'live' : 'preview';
 <Page locale={locale} title={t.meta.title} description={t.meta.description[mode]} siteDescription={t.meta.siteDescription[mode]} bar>
   <Fragment slot="head">
     {/* The hero painting is a CSS background, so the browser cannot discover it early: preload the one this viewport uses. */}
-    <link rel="preload" as="image" href="/img/p-hero-data-dawn-1280.avif" type="image/avif" media="(max-width: 899px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="/img/p-hero-data-dawn-1920.avif" type="image/avif" media="(min-width: 900px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/img/p-hero-data-panorama-800.avif" type="image/avif" media="(max-width: 600px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/img/p-hero-data-panorama-1280.avif" type="image/avif" media="(min-width: 601px) and (max-width: 1100px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/img/p-hero-data-panorama-1920.avif" type="image/avif" media="(min-width: 1101px)" fetchpriority="high" />
   </Fragment>
   <Hero locale={locale} />
   {/* What DataTug consists of, one line per part (the kit's strip, shared with datatug.io); "Three ways" below is the deeper how-to-use-it-with-AI section. */}

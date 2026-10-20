@@ -26,6 +26,13 @@ and
 `/Users/alex/.codex/generated_images/01a15a0f-6f99-7e73-b98d-8efa7dd6552d/exec-06043e8a-5325-473b-a9f6-fd96f00a61e9.png`;
 the optimized AVIF/WebP files are committed in `public/img/`.
 
+The approved panoramic hero `p-hero-data-panorama` was generated on 2026-10-20 from
+`/Users/alex/.codex/generated_images/01a15a0f-6f99-7e73-b98d-8efa7dd6552d/exec-a0b32a73-0152-4ff1-b6ad-267a64894df0.png`
+(2098 × 749). The image keeps the vessels on the right and open sky on the left; the
+container ship is marked `DATA`, carries server containers with visible rack sides, and
+is depicted as unmanned. Its AVIF and WebP delivery sizes are generated with
+`scripts/make-images.mjs` and committed in `public/img/`.
+
 `p-tug-coast` is **not generated here**: it is the existing datatug.io painting
 (`apps/io/public/tugboat-coast.png`) resized by `make-images.mjs`; its provenance is
 whatever the datatug.io repository records for that file.
@@ -65,8 +72,8 @@ README, "Images".
 - **Composition:** the subject sits in the right 40 percent; the left and top are clean
   negative space for the headline; edges fade to the background colour so the picture
   can dissolve into the page. No text, numbers, logos, UI or markings on hulls and
-  containers, except the explicitly approved `DATA` ship name on `p-hero-data-dawn` and
-  `p-hero-data-night`.
+  containers, except the explicitly approved `DATA` ship name on `p-hero-data-dawn`,
+  `p-hero-data-night` and `p-hero-data-panorama`.
 
 ## How to generate
 
@@ -125,6 +132,14 @@ using the original night hero as a reference, with the same `DATA` ship and
 server-container cargo as `p-hero-data-dawn`. Source: the generated PNG recorded in
 Provenance and licensing above; model metadata was not available. The visible `DATA`
 lettering is intentional and approved.
+
+### `p-hero-data-panorama`
+
+Used for: Hero in both light and dark themes (`--art-hero`). The approved 2098 × 749
+source is recorded in Provenance and licensing above. It retains the DataTug vessels
+and painterly style, places the unmanned `DATA` data-centre container ship and its
+server-rack sides on the right, and leaves the left side open for the headline. The
+visible `DATA` lettering is intentional and approved.
 
 ### `p-harbour-graph`
 
