@@ -88,8 +88,13 @@ export async function walk(page: Page, key: 'Tab' | 'Shift+Tab'): Promise<string
     // a bar that slides in (datatug.ai's) is measured where it ends up, not mid-transition
     await page.evaluate(async () => {
       await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined)));
-      // the focus helper looks a second time two frames after focus
-      for (let i = 0; i < 3; i++) await new Promise((done) => requestAnimationFrame(done));
+      // the browser's own scroll (smooth, where the page asks for it) and the focus helper's second look both finish before the control is measured
+      let last = -1;
+      for (let still = 0, i = 0; still < 6 && i < 200; i++) {
+        await new Promise((done) => requestAnimationFrame(done));
+        still = scrollY === last ? still + 1 : 0;
+        last = scrollY;
+      }
     });
     const state = await page.evaluate(UNDER_BANNER);
     if (state?.under) {
@@ -160,6 +165,7 @@ export function bannerLayoutTests({ test, expect, pages, ru, near, long }: Banne
   }
 
   test('positive control: without the focus helper the same walk does find controls under the banner', async ({ page }) => {
+    test.setTimeout(240_000);
     await page.setViewportSize({ width: 320, height: 568 });
     // the helper's only effect is window.scrollBy; the browser's own scroll-into-view leaves the control under the banner
     await page.addInitScript(() => {

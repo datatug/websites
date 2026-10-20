@@ -37,13 +37,16 @@ export const CLEARANCE = 16;
 
 export function keepFocusClear(banner: FocusBanner, { win, doc, visible }: FocusEnv): () => void {
   let pointer = false;
+  // The control that last took focus, until the visitor does something else (a key, a press, the wheel) or the scroll that focus started ends.
+  let last: Partial<FocusBanner> | null = null;
   const pointerDown = (): void => {
     pointer = true;
+    last = null;
   };
   const keyDown = (): void => {
     pointer = false;
+    last = null;
   };
-  let last: unknown = null;
   const clear = (target: Partial<FocusBanner>): void => {
     if (pointer || typeof target.getBoundingClientRect !== 'function') return;
     if (banner.contains(target) || (visible && !visible(banner))) return;
@@ -60,16 +63,28 @@ export function keepFocusClear(banner: FocusBanner, { win, doc, visible }: Focus
     if (!target) return;
     last = target;
     clear(target);
-    // The browser's own scroll-into-view (and a carousel or a card settling into place) happens after this event: look again once two frames have passed, if focus has not moved on.
+    // The browser scrolls a newly focused control into view AFTER this event, and smoothly where the page asks for smooth scrolling (it ignores the banner either way, and a smooth scroll may start many frames later): look again two frames on, and again when the scroll ends.
     win.requestAnimationFrame(() => win.requestAnimationFrame(() => last === target && clear(target)));
   };
+  const scrollEnd = (): void => {
+    const target = last;
+    last = null; // once per focus
+    if (target) clear(target);
+  };
+  const wheel = (): void => {
+    last = null; // the visitor's own scroll is theirs: not undone
+  };
   doc.addEventListener('focusin', focusIn);
+  doc.addEventListener('scrollend', scrollEnd, true);
+  doc.addEventListener('wheel', wheel, true);
   doc.addEventListener('pointerdown', pointerDown, true);
   doc.addEventListener('touchstart', pointerDown, true);
   doc.addEventListener('keydown', keyDown, true);
   return () => {
     last = null;
     doc.removeEventListener('focusin', focusIn);
+    doc.removeEventListener('scrollend', scrollEnd, true);
+    doc.removeEventListener('wheel', wheel, true);
     doc.removeEventListener('pointerdown', pointerDown, true);
     doc.removeEventListener('touchstart', pointerDown, true);
     doc.removeEventListener('keydown', keyDown, true);

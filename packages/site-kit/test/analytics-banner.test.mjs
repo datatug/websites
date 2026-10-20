@@ -319,7 +319,7 @@ test('the page script mounts the banner from the globals it finds', async () => 
   const restoredDocument = globalThis.document;
   globalThis.document = pageDocument; // the page script reads the global when a choice closes the banner
   p.openers[0].click();
-  assert.deepEqual([...docListeners.keys()].sort(), ['focusin', 'keydown', 'pointerdown', 'touchstart']);
+  assert.deepEqual([...docListeners.keys()].sort(), ['focusin', 'keydown', 'pointerdown', 'scrollend', 'touchstart', 'wheel']);
   globalThis.getComputedStyle = () => ({ visibility: 'hidden' });
   docListeners.get('focusin')({ target: { getBoundingClientRect: () => ({ top: 500, bottom: 520, left: 0, right: 50, height: 20 }) } });
   assert.deepEqual(scrolls, [], 'the banner is stepping aside: nothing to clear');
@@ -431,7 +431,7 @@ test('focus that follows a press is left alone however long the press was held, 
 
 test('detaching removes every listener it added, once', () => {
   const r = focusRig();
-  assert.deepEqual([...r.listeners.keys()].sort(), ['focusin', 'keydown', 'pointerdown', 'touchstart']);
+  assert.deepEqual([...r.listeners.keys()].sort(), ['focusin', 'keydown', 'pointerdown', 'scrollend', 'touchstart', 'wheel']);
   r.detach();
   assert.equal(r.listeners.size, 0);
   r.detach();
@@ -451,18 +451,18 @@ test('the banner opens and closes the helper: attached once per opening, removed
   };
   const { f, p, doc } = mk();
   mountAnalytics(p.root, f.env, { setReserve() {}, clearReserve: () => cleared.push('cleared'), focus: { win: { scrollBy: (o) => moved.push(o), requestAnimationFrame: (cb) => cb() }, doc } });
-  assert.deepEqual(attached, ['+focusin', '+pointerdown', '+touchstart', '+keydown']);
+  assert.deepEqual(attached, ['+focusin', '+scrollend', '+wheel', '+pointerdown', '+touchstart', '+keydown']);
   fns[0]({ target: { getBoundingClientRect: () => ({ top: 500, bottom: 520, left: 0, right: 50, height: 20 }) } });
   assert.equal(moved.length, 2, 'the helper is the one from the kit: it scrolls, and looks again after the frames');
   p.parts['[data-consent-accept]'].click();
-  assert.deepEqual(attached.slice(4), ['-focusin', '-pointerdown', '-touchstart', '-keydown']);
+  assert.deepEqual(attached.slice(6), ['-focusin', '-scrollend', '-wheel', '-pointerdown', '-touchstart', '-keydown']);
   assert.deepEqual(cleared, ['cleared']);
   p.openers[0].click();
   p.openers[0].click(); // reopening an open banner changes nothing: no second set of handlers
-  assert.equal(attached.length, 12);
+  assert.equal(attached.length, 18);
   // another tab's choice also closes it
   f.otherTab('denied');
-  assert.equal(attached.length, 16);
+  assert.equal(attached.length, 24);
   assert.deepEqual(cleared, ['cleared', 'cleared']);
   // no focus env, no clearReserve: the banner still works
   const q = mk();
@@ -511,4 +511,34 @@ test('the second look is skipped when focus has moved on, after a press, and aft
   d.detach();
   d.flush();
   assert.deepEqual(d.scrolls, []);
+});
+
+test('a smooth scroll the browser starts for the focused control is looked at again when it ends, once', () => {
+  const r = focusRig();
+  let top = 100;
+  const moving = { getBoundingClientRect: () => ({ top, bottom: top + 40, left: 0, right: 100, height: 40 }) };
+  r.focusIn(moving);
+  top = 200; // the smooth scroll starts late and is under way
+  r.flush();
+  r.flush();
+  assert.deepEqual(r.scrolls, [], 'mid-scroll the control is still clear');
+  top = 430; // the scroll ends with the control under the banner
+  r.fire('scrollend');
+  assert.deepEqual(r.scrolls, [{ top: 86, behavior: 'instant' }]);
+  r.fire('scrollend'); // a later scroll is not ours to undo
+  assert.equal(r.scrolls.length, 1);
+});
+
+test('the visitor\'s own input after a focus ends the wait for its scroll: a wheel turn, a key, a press', () => {
+  for (const input of ['wheel', 'keydown', 'pointerdown', 'touchstart']) {
+    const r = focusRig();
+    let top = 100;
+    r.focusIn({ getBoundingClientRect: () => ({ top, bottom: top + 40, left: 0, right: 100, height: 40 }) });
+    r.fire(input);
+    top = 430;
+    r.fire('scrollend');
+    r.flush();
+    r.flush();
+    assert.deepEqual(r.scrolls, [], input);
+  }
 });
