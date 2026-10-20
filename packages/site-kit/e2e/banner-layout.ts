@@ -102,13 +102,15 @@ export async function walk(page: Page, key: 'Tab' | 'Shift+Tab'): Promise<string
     await page.evaluate(async () => {
       // the browser's own scroll (smooth, where the page asks for it), cards that slide into place and the focus helper's later looks all finish before the control is measured
       for (let round = 0; round < 3; round++) {
-        await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined)));
+        const running = document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity);
+        await Promise.all(running.map((a) => a.finished.catch(() => undefined)));
         let last = -1;
-        for (let still = 0, i = 0; still < 6 && i < 200; i++) {
+        for (let still = 0, i = 0; still < 3 && i < 200; i++) {
           await new Promise((done) => requestAnimationFrame(done));
           still = scrollY === last ? still + 1 : 0;
           last = scrollY;
         }
+        if (running.length === 0) break; // nothing was moving: settled
       }
     });
     const state = await page.evaluate(UNDER_BANNER);
