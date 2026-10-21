@@ -5,7 +5,12 @@
 import { OPEN_MENUS } from '../analytics/menu.ts';
 import { mountAnalytics, type PageRoot } from '../analytics/mount.ts';
 import type { ConsentEnv } from '../analytics/consent.ts';
+import type { FocusEnv } from '../analytics/focus.ts';
 import type { ObserverConstructor } from '../analytics/reserve.ts';
+
+/** The elements matching `selector` that are displayed and not hidden right now (a bar that has not slid in is `visibility:hidden`). */
+const onScreen = (selector: string): HTMLElement[] =>
+  [...document.querySelectorAll<HTMLElement>(selector)].filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
 
 mountAnalytics(document as unknown as PageRoot, {
   win: window as unknown as ConsentEnv['win'],
@@ -14,6 +19,19 @@ mountAnalytics(document as unknown as PageRoot, {
 }, {
   // the banner's height, for the padding that keeps the end of the page clear of it
   setReserve: (px) => document.documentElement.style.setProperty('--dt-consent-h', `${px}px`),
+  clearReserve: () => document.documentElement.style.removeProperty('--dt-consent-h'),
+  // while the banner is open, a control that takes keyboard focus under it is scrolled clear (analytics/focus.ts)
+  focus: {
+    win: window,
+    doc: document as unknown as FocusEnv['doc'],
+    // datatug.ai's persistent bottom bar rises to just above the banner: a control must clear it too
+    bottomChrome: () => onScreen('.dt-bar').map((el) => el.getBoundingClientRect()),
+    // the sticky page header: a control is never scrolled up under it
+    topChrome: () => Math.max(0, ...onScreen('header.dt-header, header.site-header').map((el) => el.getBoundingClientRect().bottom)),
+    // the header's own links and the bar's own buttons are fixed where they are: never scrolled for
+    inChrome: (target) => (target as Element).closest?.('header.dt-header, header.site-header, .dt-bar') != null,
+    visible: (banner) => getComputedStyle(banner as unknown as Element).visibility !== 'hidden',
+  },
   Observer: (globalThis as { ResizeObserver?: ObserverConstructor }).ResizeObserver,
   // The banner steps aside (data-dt-menu-shown on <html>, see AnalyticsBanner.astro) only while a mobile menu is on screen: a menu left open across a resize past its breakpoint is not.
   menu: {
