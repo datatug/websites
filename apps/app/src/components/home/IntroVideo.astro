@@ -64,6 +64,8 @@ const YOUTUBE_ID = 'PjVOaOd-ero';
   .play { position: absolute; top: 50%; left: 50%; width: 52px; height: 36px; border-radius: 10px; background: #ff0033; transform: translate(-50%, -50%); box-shadow: 0 3px 12px rgb(0 0 0 / 0.4); transition: transform 0.15s ease; }
   .play::after { content: ''; position: absolute; top: 50%; left: 54%; border-style: solid; border-width: 8px 0 8px 14px; border-color: transparent transparent transparent #fff; transform: translate(-50%, -50%); }
   .intro-thumb:hover .play, .intro-thumb:focus-visible .play { transform: translate(-50%, -50%) scale(1.08); }
+  /* the narrowest phones: wrap rather than cut the title off (a longer language does not fit one line there) */
+  @media (max-width: 420px) { .label { white-space: normal; font-size: 14px; line-height: 1.2; } }
   .duration { position: absolute; z-index: 1; right: 8px; bottom: 14px; padding: 1px 5px; border-radius: 4px; background: rgb(0 0 0 / 0.8); color: #fff; font-size: 11px; font-weight: 600; line-height: 1.4; }
   .controls { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(transparent, rgb(0 0 0 / 0.6)); }
   .controls i { position: absolute; left: 6px; right: 6px; bottom: 3px; height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.35); }
