@@ -194,7 +194,7 @@ test('the banner steps aside for an open mobile menu (one that is on screen, and
   const page = html('index.html');
   assert.match(page, /html\[data-dt-menu-shown\] \.dt-consent \{ visibility: hidden; \}/);
   assert.match(page, /html:has\(#starlight__sidebar:popover-open\) \.dt-consent \{ visibility: hidden; \}/);
-  assert.match(page, /padding-bottom: calc\(var\(--dt-consent-h, 11rem\) \+ 8px\)/);
+  assert.match(page, /padding-bottom: calc\(var\(--dt-consent-h, 11rem\) \+ 16px \+ 8px\)/);
 });
 
 test('production checkout routes hand off without a payment or auth adapter', opts, () => {

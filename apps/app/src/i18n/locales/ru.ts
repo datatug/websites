@@ -168,6 +168,12 @@ export const ru: Dict = {
       },
     },
 
+    introVideo: {
+      title: 'Видео о DataTug · 1 мин (англ.)',
+      close: 'Закрыть видео',
+      play: 'Смотреть видео о DataTug',
+      player: 'Знакомство с DataTug',
+    },
     aiInvite: {
       eyebrow: 'ИИ и DataTug',
       title: ['ИИ, который работает с вашими данными.', 'DataTug, который работает с ИИ.'],

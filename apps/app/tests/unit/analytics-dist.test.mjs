@@ -82,7 +82,7 @@ test('the banner steps aside for an open mobile menu (one that is on screen, and
   const html = read('en/index.html');
   assert.match(html, /html\[data-dt-menu-shown\] \.dt-consent \{ visibility: hidden; \}/);
   assert.match(html, /html:has\(#starlight__sidebar:popover-open\) \.dt-consent \{ visibility: hidden; \}/);
-  assert.match(html, /padding-bottom: calc\(var\(--dt-consent-h, 11rem\) \+ 8px\)/);
+  assert.match(html, /padding-bottom: calc\(var\(--dt-consent-h, 11rem\) \+ 16px \+ 8px\)/);
 });
 
 test('the banner speaks English on /en/ and Russian on /ru/', opts, () => {

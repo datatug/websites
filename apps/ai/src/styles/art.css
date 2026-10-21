@@ -8,11 +8,9 @@
  * image dissolves into (it matches the artwork's own edge colour).
  */
 :root {
-  --art-hero: image-set(url('/img/p-hero-dawn-1920.avif') type('image/avif'), url('/img/p-hero-dawn-1920.webp') type('image/webp'));
-  --art-hero-m: image-set(url('/img/p-hero-dawn-1280.avif') type('image/avif'), url('/img/p-hero-dawn-1280.webp') type('image/webp'));
+  --art-hero: image-set(url('/img/p-hero-data-panorama-1920.avif') type('image/avif'), url('/img/p-hero-data-panorama-1920.webp') type('image/webp'));
+  --art-hero-m: image-set(url('/img/p-hero-data-panorama-1280.avif') type('image/avif'), url('/img/p-hero-data-panorama-1280.webp') type('image/webp'));
   --fade-hero: 255, 255, 255;
-  --art-hero-m-size: 215% auto;
-  --art-hero-m-pos: 96% 60%;
   --art-cargo: image-set(url('/img/p-cargo-1280.avif') type('image/avif'), url('/img/p-cargo-1280.webp') type('image/webp'));
   --art-close: image-set(url('/img/p-tug-coast-1920.avif') type('image/avif'), url('/img/p-tug-coast-1920.webp') type('image/webp'));
   --art-close-m: image-set(url('/img/p-tug-coast-1280.avif') type('image/avif'), url('/img/p-tug-coast-1280.webp') type('image/webp'));
@@ -22,9 +20,11 @@
   --art-night: image-set(url('/img/p-hero-night-1920.avif') type('image/avif'), url('/img/p-hero-night-1920.webp') type('image/webp'));
 }
 :root[data-theme='dark'] {
-  --art-hero: var(--art-night);
-  --art-hero-m: image-set(url('/img/p-hero-night-1280.avif') type('image/avif'), url('/img/p-hero-night-1280.webp') type('image/webp'));
+  --art-hero: image-set(url('/img/p-hero-data-panorama-1920.avif') type('image/avif'), url('/img/p-hero-data-panorama-1920.webp') type('image/webp'));
+  --art-hero-m: image-set(url('/img/p-hero-data-panorama-1280.avif') type('image/avif'), url('/img/p-hero-data-panorama-1280.webp') type('image/webp'));
   --fade-hero: 4, 18, 56;
+  --hero-art-dim: brightness(.58) saturate(.88);
+  --hero-scene-tint: rgba(4, 18, 56, .42);
 }
 
 /*
@@ -42,6 +42,9 @@ html.js [data-art]:not(.art-on) { --art-cargo: none; --art-close: none; --art-ha
     --art-night: image-set(url('/img/p-hero-night-1280.avif') type('image/avif'), url('/img/p-hero-night-1280.webp') type('image/webp'));
     --art-close: image-set(url('/img/p-tug-coast-1280.avif') type('image/avif'), url('/img/p-tug-coast-1280.webp') type('image/webp'));
   }
+  :root[data-theme='dark'] {
+    --art-hero: image-set(url('/img/p-hero-data-panorama-1280.avif') type('image/avif'), url('/img/p-hero-data-panorama-1280.webp') type('image/webp'));
+  }
 }
 @media (max-width: 600px) {
   :root {
@@ -50,4 +53,5 @@ html.js [data-art]:not(.art-on) { --art-cargo: none; --art-close: none; --art-ha
     --art-night: image-set(url('/img/p-hero-night-800.avif') type('image/avif'), url('/img/p-hero-night-800.webp') type('image/webp'));
     --art-cargo: image-set(url('/img/p-cargo-800.avif') type('image/avif'), url('/img/p-cargo-800.webp') type('image/webp'));
   }
+  :root, :root[data-theme='dark'] { --art-hero-m: image-set(url('/img/p-hero-data-panorama-800.avif') type('image/avif'), url('/img/p-hero-data-panorama-800.webp') type('image/webp')); }
 }

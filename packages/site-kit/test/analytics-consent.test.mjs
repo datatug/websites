@@ -246,6 +246,112 @@ test('storage events for other keys, and events that change nothing, are ignored
   assert.equal(f.calls().length, 4);
 });
 
+test('a persisted pageshow reads choices changed while this page was frozen', () => {
+  const f = makeEnv();
+  const c = createConsent(ID, f.env);
+  c.start();
+  const seen = [];
+  c.subscribe((choice) => seen.push(choice));
+
+  f.store.set(CONSENT_KEY, 'granted');
+  f.restore();
+  assert.equal(c.choice(), 'granted');
+  assert.equal(f.appended.length, 1);
+  assert.deepEqual(seen, ['granted']);
+
+  f.store.set(CONSENT_KEY, 'denied');
+  f.restore();
+  assert.equal(c.choice(), 'denied');
+  assert.equal(f.win[`ga-disable-${ID}`], true);
+  assert.deepEqual(f.calls().at(-1), DENY);
+  assert.deepEqual(seen, ['granted', 'denied']);
+
+  f.store.delete(CONSENT_KEY);
+  f.restore();
+  assert.equal(c.choice(), null);
+  assert.deepEqual(f.calls().at(-1), DENY);
+  assert.deepEqual(seen, ['granted', 'denied', null]);
+  assert.equal(f.appended.length, 1);
+});
+
+test('an unchanged persisted pageshow does not reload the tag or notify twice', () => {
+  const f = makeEnv({ stored: 'granted' });
+  const c = createConsent(ID, f.env);
+  c.start();
+  const seen = [];
+  c.subscribe((choice) => seen.push(choice));
+  const before = f.calls().length;
+
+  f.restore();
+
+  assert.equal(f.calls().length, before);
+  assert.equal(f.appended.length, 1);
+  assert.deepEqual(seen, []);
+});
+
+test('a memory-only choice survives persisted pageshow while storage remains unavailable', () => {
+  const f = makeEnv({ throwOnRead: true, throwOnWrite: true });
+  const c = createConsent(ID, f.env);
+  c.start();
+  c.accept();
+  f.restore();
+
+  assert.equal(c.choice(), 'granted');
+  assert.equal(f.appended.length, 1);
+});
+
+test('a memory-only choice survives restoration when storage writes fail', () => {
+  const f = makeEnv({ throwOnWrite: true });
+  const c = createConsent(ID, f.env);
+  c.start();
+  c.accept();
+  f.restore();
+
+  assert.equal(c.choice(), 'granted');
+  assert.equal(f.appended.length, 1);
+});
+
+test('a storage read failure during restoration preserves the current choice', () => {
+  const f = makeEnv({ stored: 'granted' });
+  const c = createConsent(ID, f.env);
+  c.start();
+  const before = f.calls().length;
+  const seen = [];
+  c.subscribe((choice) => seen.push(choice));
+  f.state.throwOnRead = true;
+
+  f.restore();
+
+  assert.equal(c.choice(), 'granted');
+  assert.equal(f.calls().length, before);
+  assert.deepEqual(seen, []);
+});
+
+test('a non-persisted pageshow does not re-read storage', () => {
+  const f = makeEnv();
+  const c = createConsent(ID, f.env);
+  c.start();
+  f.store.set(CONSENT_KEY, 'granted');
+  f.restore(false);
+
+  assert.equal(c.choice(), null);
+  assert.equal(f.appended.length, 0);
+});
+
+test('stop removes both restoration and storage listeners', () => {
+  const f = makeEnv();
+  const c = createConsent(ID, f.env);
+  c.start();
+  c.stop();
+  f.store.set(CONSENT_KEY, 'granted');
+  f.restore();
+
+  assert.equal(f.appended.length, 0);
+  assert.equal(f.listenerCount('storage'), 0);
+  assert.equal(f.listenerCount('pageshow'), 0);
+  assert.equal(f.win.dataLayer, undefined);
+});
+
 test('no measurement ID: no tag, no listeners, no storage read, and accept/reject do nothing', () => {
   for (const id of [null, undefined, '']) {
     const f = makeEnv({ stored: 'granted' });
@@ -253,6 +359,7 @@ test('no measurement ID: no tag, no listeners, no storage read, and accept/rejec
     c.start();
     c.accept();
     c.reject();
+    c.stop();
     assert.equal(c.enabled, false);
     assert.equal(c.choice(), null);
     assert.equal(f.storageListeners.length, 0);

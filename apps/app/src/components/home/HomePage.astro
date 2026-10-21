@@ -9,6 +9,7 @@ import { fmt } from '../../lib/format';
 import { DEMO_LIVE } from '../../lib/demo';
 import { aiSite, featureHref, LINKS, skillsHref } from '../../links';
 import EnOnly from '../EnOnly.astro';
+import IntroVideo from './IntroVideo.astro';
 import Illo from './Illo.astro';
 import AskDemo from './AskDemo.astro';
 import Incidentius from './Incidentius.astro';
@@ -100,11 +101,15 @@ const b = h.builder;
   <div class="home-v2">
   <section class="home-hero">
     <div class="home-wrap hero-grid">
+    {/* Its own row across the hero: one line where it fits on wide screens, the original three lines in one column */}
+    <h1 class="hero-title">{h.hero.title[0]}<br />{' '}{h.hero.title[1]}<br />{' '}<span>{h.hero.title[2]}</span></h1>
     <div class="hero-copy">
-      <h1>{h.hero.title[0]}<br />{h.hero.title[1]}<br /><span>{h.hero.title[2]}</span></h1>
       <p class="hero-intro">{h.hero.intro}</p>
       <ul class="benefits">{h.hero.benefits.map((item) => <li>{item}</li>)}</ul>
+      <div class="hero-cta">
       <div class="home-actions"><a class="home-button primary" href={LINKS.getStarted}>{h.hero.tryFree} <span aria-hidden="true">→</span></a><a class="home-button secondary" href="#explore">{h.hero.seeHow} <span aria-hidden="true">↗</span></a></div>
+      <IntroVideo locale={locale} />
+      </div>
       <p class="hero-fine">{h.hero.fine[0]} <span>·</span> {h.hero.fine[1]} <span>·</span> {h.hero.fine[2]}</p>
     </div>
     <div class="hero-visual">
@@ -129,6 +134,7 @@ const b = h.builder;
     <Illo name="waterline" class="waterline" w={1440} h={232} sizes="100vw" widths={[780, 1440, 2072]} eager />
     <Illo name="lighthouse" class="waterline-lighthouse" w={96} h={96} widths={[96, 120, 192, 240]} sizes="96px" eager />
   </section>
+
 
   {/* What DataTug consists of: the kit's strip, shared with datatug.io and datatug.ai. Its look is mapped onto this palette in home-extras.css. On this site the app card opens the app's start page and the others leave for datatug.io and datatug.ai (the kit's platform.ts). */}
   <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ agent: skillsHref(locale) }} />

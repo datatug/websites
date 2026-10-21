@@ -49,9 +49,9 @@ for (const lang of LANGS) {
         expect(tug.y, `tug is below the window at ${width}px`).toBeGreaterThan(win.y + win.height - 4);
         expect(tug.x, `tug stays on screen at ${width}px`).toBeGreaterThanOrEqual(0);
         if (width > 880) {
-          // the headline never wraps, so a wide language must be set smaller: its last line may not run under the window
-          const h1Right = await page.locator('.hero-copy h1').evaluate((h) => { const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().right; });
-          expect(h1Right, `the headline ends before the window at ${width}px`).toBeLessThan(win.x);
+          // the headline has its own row across the hero: it may never run into the window below it
+          const h1Bottom = await page.locator('.hero-title').evaluate((h) => { const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().bottom; });
+          expect(h1Bottom, `the headline ends above the window at ${width}px`).toBeLessThan(win.y);
         }
         await ctx.close();
       }
@@ -255,6 +255,8 @@ for (const lang of LANGS) {
     // footer and the Russian proof strip tighten, below 350px the Russian capability cards go to two columns. No width is allowed a pixel of sideways
     // scroll, and none may cut anything off inside <main>, 320px included.
     test('no horizontal overflow at the widths where a layout changes', async ({ browser }) => {
+      // 30 full-page loads and scrolls: with the intro video section the page outgrew the default 45 s budget
+      test.slow();
       for (const width of [320, 330, 340, 345, 349, 350, 359, 360, 370, 375, 378, 379, 380, 390, 600, 601, 850, 851, 880, 881, 950, 951, 1000, 1024, 1099, 1100, 1101, 1180, 1181, 1920]) {
         const ctx = await browser.newContext({ viewport: { width, height: 900 } });
         const page = await ctx.newPage();

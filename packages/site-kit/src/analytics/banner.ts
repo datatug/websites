@@ -9,7 +9,8 @@ import type { Consent } from './consent.ts';
 
 export interface BannerElement {
   hidden: boolean;
-  focus(): void;
+  /** Always called with `preventScroll`: moving focus after a choice must not move the page. */
+  focus(options?: { preventScroll: boolean }): void;
 }
 export interface ClickTarget extends BannerElement {
   addEventListener(type: 'click', listener: () => void): void;
@@ -26,14 +27,21 @@ export interface BannerParts {
   fallback?: { focus(): void } | null;
   /** Whether keyboard focus is inside the banner right now. */
   focusInside?: () => boolean;
+  /** Called when the banner opens (true) or closes (false): whatever only matters while it is open (the focus helper, the reserved space) follows it. */
+  onToggle?: (open: boolean) => void;
 }
 
-export function bindBanner({ consent, banner, accept, reject, reopeners, fallback, focusInside }: BannerParts): void {
+export function bindBanner({ consent, banner, accept, reject, reopeners, fallback, focusInside, onToggle }: BannerParts): void {
   let reopened = false;
   let opener: BannerElement | null = null;
   let choosing = false;
+  let open = false;
   const sync = (): void => {
     banner.hidden = consent.choice() !== null && !reopened;
+    if (open === banner.hidden) {
+      open = !banner.hidden;
+      onToggle?.(open);
+    }
   };
   const choose = (pick: () => void): void => {
     choosing = true;
@@ -45,7 +53,8 @@ export function bindBanner({ consent, banner, accept, reject, reopeners, fallbac
     reopened = false;
     sync();
     // Back to the control that opened the banner, or to the main landmark when it showed itself: a keyboard visitor keeps their place and does not restart from the top of the page.
-    (opener ?? fallback)?.focus();
+    if (opener) opener.focus({ preventScroll: true });
+    else fallback?.focus();
     opener = null;
   };
   accept.addEventListener('click', () => choose(() => consent.accept()));
@@ -55,7 +64,7 @@ export function bindBanner({ consent, banner, accept, reject, reopeners, fallbac
       reopened = true;
       opener = button;
       sync();
-      banner.focus();
+      banner.focus({ preventScroll: true });
     });
   }
   // Another tab chose: this page follows.

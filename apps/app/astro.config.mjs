@@ -25,6 +25,8 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   ["img-src 'self' data:", ...ga.img].join(' '),
   "font-src 'self'",
+  // the home page's intro video: the privacy-enhanced YouTube player, loaded only after a click (IntroVideo.astro)
+  "frame-src https://www.youtube-nocookie.com",
   ["connect-src 'self'", ...ga.connect].join(' '),
   `form-action 'self' ${APP_ORIGIN}`,
   "frame-ancestors 'none'",

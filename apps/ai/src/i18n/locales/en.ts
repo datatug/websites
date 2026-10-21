@@ -47,7 +47,7 @@ export const en = {
     proof: { openSource: 'Open source', licenceFallback: 'Apache-2.0', version: 'CLI {v}' },
     noteAsk: 'Ask in plain words',
     // The hero painting is the one image with a text alternative; every other painting is decorative (alt="").
-    artAlt: 'The DataTug tugboat towing a container ship.',
+    artAlt: 'A tugboat guiding DATA, an unmanned data-centre container ship with server-rack sides visible between its containers.',
     statsLabel: 'The real demo run in numbers',
     // Each label sits next to its number, so it carries its own plural forms.
     stats: {
