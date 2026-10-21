@@ -1,7 +1,8 @@
 ---
-// The intro video under the hero. The poster is a plain link to YouTube, so it works without JavaScript; with it, a
-// click swaps in the privacy-enhanced youtube-nocookie.com player, so nothing loads from YouTube before that click
-// (CSP frame-src in astro.config.mjs allows exactly that origin).
+// The intro video as a small hero thumbnail. The thumbnail is a plain link to YouTube, so it works without JavaScript;
+// with it, a click opens an overlay player from the privacy-enhanced youtube-nocookie.com, so nothing loads from
+// YouTube before that click (CSP frame-src in astro.config.mjs allows exactly that origin). Closing the overlay removes
+// the player, which stops playback.
 import { dict } from '../../i18n';
 
 interface Props {
@@ -11,43 +12,68 @@ const { locale } = Astro.props;
 const v = dict(locale).home.introVideo;
 const YOUTUBE_ID = 'PjVOaOd-ero';
 ---
-<section class="intro-video" aria-labelledby="intro-video-title">
-  <div class="home-wrap">
-    <h2 id="intro-video-title">{v.title}</h2>
-    <div class="frame" data-youtube-id={YOUTUBE_ID} data-player-title={v.player}>
-      <a class="poster" href={'https://youtu.be/' + YOUTUBE_ID} aria-label={v.play}>
-        <img src="/static/illustrations/intro-video-poster-1280.webp" alt="" width="1280" height="721" loading="lazy" />
-        <span class="play" aria-hidden="true"></span>
-      </a>
-    </div>
-    <p class="note">{v.note}</p>
-  </div>
-</section>
+<a class="intro-thumb" href={'https://youtu.be/' + YOUTUBE_ID} aria-label={v.play} data-youtube-id={YOUTUBE_ID}>
+  <span class="thumb">
+    <img src="/static/illustrations/intro-video-poster-1280.webp" alt="" width="1280" height="721" loading="lazy" />
+    <span class="play" aria-hidden="true"></span>
+    <span class="label">{v.title}</span>
+    <span class="duration" aria-hidden="true">0:52</span>
+    <span class="controls" aria-hidden="true"><i></i></span>
+  </span>
+</a>
+
+<dialog class="intro-dialog" aria-label={v.player}>
+  <button type="button" class="close" aria-label={v.close}>×</button>
+  <div class="frame" data-player-title={v.player}></div>
+</dialog>
 
 <script>
-  for (const frame of document.querySelectorAll<HTMLElement>('.intro-video .frame')) {
-    frame.querySelector('a.poster')?.addEventListener('click', (event) => {
+  const link = document.querySelector<HTMLAnchorElement>('.intro-thumb');
+  const dialog = document.querySelector<HTMLDialogElement>('.intro-dialog');
+  const frame = dialog?.querySelector<HTMLElement>('.frame');
+  if (link && dialog && frame && typeof dialog.showModal === 'function') {
+    link.addEventListener('click', (event) => {
       event.preventDefault();
       const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube-nocookie.com/embed/${frame.dataset.youtubeId}?autoplay=1&rel=0`;
+      iframe.src = `https://www.youtube-nocookie.com/embed/${link.dataset.youtubeId}?autoplay=1&rel=0`;
       iframe.title = frame.dataset.playerTitle ?? '';
       iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       iframe.allowFullscreen = true;
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';
       frame.replaceChildren(iframe);
-      iframe.focus();
+      dialog.showModal();
     });
+    dialog.querySelector('.close')?.addEventListener('click', () => dialog.close());
+    // a click on the backdrop (outside the player) closes it too
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => frame.replaceChildren());
   }
 </script>
 
 <style>
-  .intro-video { padding: 32px 0 8px; }
-  .intro-video h2 { margin: 0 0 16px; }
-  .frame { position: relative; aspect-ratio: 16 / 9; max-width: 960px; border-radius: 12px; overflow: hidden; background: #071230; box-shadow: 0 10px 40px rgb(7 18 48 / 0.25); }
-  .frame :global(iframe), .poster { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
-  .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .play { position: absolute; top: 50%; left: 50%; width: 84px; height: 84px; border-radius: 50%; background: rgb(255 255 255 / 0.92); transform: translate(-50%, -50%); box-shadow: 0 6px 24px rgb(0 0 0 / 0.35); transition: transform 0.15s ease; }
-  .play::after { content: ''; position: absolute; top: 50%; left: 54%; border-style: solid; border-width: 15px 0 15px 25px; border-color: transparent transparent transparent #0865e9; transform: translate(-50%, -50%); }
-  .poster:hover .play, .poster:focus-visible .play { transform: translate(-50%, -50%) scale(1.08); }
-  .note { margin: 10px 0 0; font-size: 0.875rem; opacity: 0.75; }
+  /* the hero's two buttons share the text column's width, and the card below matches it */
+  :global(.hero-cta) { display: grid; }
+  :global(.hero-cta .home-actions) { display: flex; }
+  :global(.hero-cta .home-actions > .home-button) { flex: 1 1 0; justify-content: center; text-align: center; }
+  /* width 0 + min-width 100%: the card takes the buttons' width instead of widening the column to its image */
+  .intro-thumb { box-sizing: border-box; width: 0; min-width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 0; margin: 20px 0 4px; padding: 0; border-radius: 14px; color: inherit; text-decoration: none; background: rgb(255 255 255 / 0.7); box-shadow: 0 4px 18px rgb(7 18 48 / 0.12); transition: box-shadow 0.15s ease, transform 0.15s ease; }
+  .intro-thumb:hover, .intro-thumb:focus-visible { box-shadow: 0 8px 26px rgb(7 18 48 / 0.2); transform: translateY(-1px); }
+  .thumb { position: relative; flex: none; width: 100%; aspect-ratio: 21 / 9; border-radius: 10px; overflow: hidden; background: #000; border: 3px solid #0e1b24; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 62%; display: block; filter: brightness(0.9); }
+  .thumb::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / 0.75)); }
+  .play { position: absolute; top: 50%; left: 50%; width: 52px; height: 36px; border-radius: 10px; background: #ff0033; transform: translate(-50%, -50%); box-shadow: 0 3px 12px rgb(0 0 0 / 0.4); transition: transform 0.15s ease; }
+  .play::after { content: ''; position: absolute; top: 50%; left: 54%; border-style: solid; border-width: 8px 0 8px 14px; border-color: transparent transparent transparent #fff; transform: translate(-50%, -50%); }
+  .intro-thumb:hover .play, .intro-thumb:focus-visible .play { transform: translate(-50%, -50%) scale(1.08); }
+  /* the narrowest phones: wrap rather than cut the title off (a longer language does not fit one line there) */
+  @media (max-width: 420px) { .label { white-space: normal; font-size: 14px; line-height: 1.2; } }
+  .duration { position: absolute; z-index: 1; right: 8px; bottom: 14px; padding: 1px 5px; border-radius: 4px; background: rgb(0 0 0 / 0.8); color: #fff; font-size: 11px; font-weight: 600; line-height: 1.4; }
+  .controls { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(transparent, rgb(0 0 0 / 0.6)); }
+  .controls i { position: absolute; left: 6px; right: 6px; bottom: 3px; height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.35); }
+  .controls i::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 18%; border-radius: 2px; background: #ff0033; }
+  .label { position: absolute; z-index: 1; left: 12px; right: 64px; bottom: 14px; color: #fff; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
+  .intro-dialog { width: min(1100px, 94vw); padding: 0; border: 0; border-radius: 12px; background: #000; overflow: visible; }
+  .intro-dialog::backdrop { background: rgb(4 18 56 / 0.8); }
+  .frame { aspect-ratio: 16 / 9; }
+  .frame :global(iframe) { width: 100%; height: 100%; border: 0; display: block; border-radius: 12px; }
+  .close { position: absolute; top: -44px; right: 0; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #fff; color: #102f3b; font-size: 24px; line-height: 1; cursor: pointer; }
 </style>
