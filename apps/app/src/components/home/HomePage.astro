@@ -9,6 +9,7 @@ import { fmt } from '../../lib/format';
 import { DEMO_LIVE } from '../../lib/demo';
 import { aiSite, featureHref, LINKS, skillsHref } from '../../links';
 import EnOnly from '../EnOnly.astro';
+import IntroVideo from './IntroVideo.astro';
 import Illo from './Illo.astro';
 import AskDemo from './AskDemo.astro';
 import Incidentius from './Incidentius.astro';
@@ -129,6 +130,8 @@ const b = h.builder;
     <Illo name="waterline" class="waterline" w={1440} h={232} sizes="100vw" widths={[780, 1440, 2072]} eager />
     <Illo name="lighthouse" class="waterline-lighthouse" w={96} h={96} widths={[96, 120, 192, 240]} sizes="96px" eager />
   </section>
+
+  <IntroVideo locale={locale} />
 
   {/* What DataTug consists of: the kit's strip, shared with datatug.io and datatug.ai. Its look is mapped onto this palette in home-extras.css. On this site the app card opens the app's start page and the others leave for datatug.io and datatug.ai (the kit's platform.ts). */}
   <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ agent: skillsHref(locale) }} />
