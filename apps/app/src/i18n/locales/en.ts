@@ -173,6 +173,12 @@ export const en = {
       },
     },
 
+    introVideo: {
+      title: 'Watch the one-minute intro',
+      play: 'Play the DataTug intro video',
+      player: 'DataTug introduction',
+      note: 'Plays from YouTube. Nothing loads from YouTube until you press play.',
+    },
     aiInvite: {
       eyebrow: 'AI and DataTug',
       title: ['AI that can work with your data.', 'DataTug that works with AI.'],
