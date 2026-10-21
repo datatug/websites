@@ -49,9 +49,9 @@ for (const lang of LANGS) {
         expect(tug.y, `tug is below the window at ${width}px`).toBeGreaterThan(win.y + win.height - 4);
         expect(tug.x, `tug stays on screen at ${width}px`).toBeGreaterThanOrEqual(0);
         if (width > 880) {
-          // the headline never wraps, so a wide language must be set smaller: its last line may not run under the window
-          const h1Right = await page.locator('.hero-copy h1').evaluate((h) => { const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().right; });
-          expect(h1Right, `the headline ends before the window at ${width}px`).toBeLessThan(win.x);
+          // the headline has its own row across the hero: it may never run into the window below it
+          const h1Bottom = await page.locator('.hero-title').evaluate((h) => { const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().bottom; });
+          expect(h1Bottom, `the headline ends above the window at ${width}px`).toBeLessThan(win.y);
         }
         await ctx.close();
       }
