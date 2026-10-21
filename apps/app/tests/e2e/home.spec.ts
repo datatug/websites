@@ -255,6 +255,8 @@ for (const lang of LANGS) {
     // footer and the Russian proof strip tighten, below 350px the Russian capability cards go to two columns. No width is allowed a pixel of sideways
     // scroll, and none may cut anything off inside <main>, 320px included.
     test('no horizontal overflow at the widths where a layout changes', async ({ browser }) => {
+      // 30 full-page loads and scrolls: with the intro video section the page outgrew the default 45 s budget
+      test.slow();
       for (const width of [320, 330, 340, 345, 349, 350, 359, 360, 370, 375, 378, 379, 380, 390, 600, 601, 850, 851, 880, 881, 950, 951, 1000, 1024, 1099, 1100, 1101, 1180, 1181, 1920]) {
         const ctx = await browser.newContext({ viewport: { width, height: 900 } });
         const page = await ctx.newPage();
