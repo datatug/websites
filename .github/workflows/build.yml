@@ -151,7 +151,7 @@ jobs:
           E2E_GREP: ${{ matrix.grep }}
         run: pnpm --filter datatug-ai test:e2e
       - if: failure()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-${{ strategy.job-index }}
           path: apps/ai/test-results
@@ -189,7 +189,7 @@ jobs:
       # the unit tests that read the build the Playwright step just made (the mode comes from the output)
       - run: pnpm --filter datatug-io test
       - if: failure()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-io-${{ strategy.job-index }}
           path: apps/io/test-results
@@ -239,7 +239,7 @@ jobs:
       - name: Playwright
         run: pnpm --filter datatug-app-landing test:e2e
       - if: failure()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-app-${{ strategy.job-index }}
           path: apps/app/test-results
@@ -268,7 +268,7 @@ jobs:
       # the unit tests of the same pages, read from the build the Playwright step just made
       - run: pnpm --filter datatug-app-landing exec node --test tests/unit/pricing-states.test.mjs
       - if: failure()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-app-pricing-states
           path: apps/app/test-results
