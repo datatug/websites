@@ -53,7 +53,9 @@ export const FEATURES = {
   'tui-app': f('available', 'interfaces'),
   // Project features of the web app, checked 2026-10-22 against datatug/datatug-apps@00ac4893 (origin/main) and the
   // deployed app at datatug.app (public demo project, signed out). Routes: libs/datatug/main/src/lib/routes/datatug-routing-proj.ts.
-  //   schema-browsing  dbmodel(s), browser-db/:connectionId/table/:table and search-schema routes; spec datatug/backstage spec/features/schema-browsing.
+  //   schema-browsing  works signed out on the public demo: /demo/sqlite/<db>/table/<table> and the query workspace's Sources/Related panels;
+  //                    -/dbmodels crashes there (fix in progress) and schema search is consent-gated Quick Search: preview.
+  //                    Spec datatug/backstage spec/features/schema-browsing (Implementing).
   //   query-workspace  query/** (query-page.component: Compose, SQL/TugQL, Preview SQL, Parameters, Sources, Related); spec backstage query-workspace.
   //   related-records  the Related tab and declared relationships of the query workspace (workspace-related-tab), live on the demo query.
   //   project-cards    cards, card/:cardId, cards/new (cards/card-page.component: builder with live preview); spec datatug-apps project-cards.
@@ -62,7 +64,7 @@ export const FEATURES = {
   //   http-queries     the HTTP query editor merged (datatug-apps#503, spec http-query-editor: Implementing); the cloud runner is not deployed.
   //   log-viewer       /demo/logs (pages/demo-logs, AG Grid) reads OVDB collections; works with a local OVDB source and an allowlisted
   //                    Cloud Logging pilot (my/cloud-logs); the hosted page has no public log source yet, so not general: preview.
-  'schema-browsing': f('available', 'interfaces'),
+  'schema-browsing': f('preview', 'interfaces'),
   'query-workspace': f('available', 'interfaces'),
   'related-records': f('available', 'data'),
   'project-cards': f('available', 'interfaces'),
@@ -70,6 +72,15 @@ export const FEATURES = {
   'column-meanings': f('available', 'meaning'),
   'http-queries': f('in-development', 'data'),
   'log-viewer': f('preview', 'data'),
+  //   public-data      the project public-data route exists (queries/public-data), but production Directory discovery and saved public-data
+  //                    execution stay closed pending canonical publication (its README): in development. Not `ovdb-directory`, which is
+  //                    automatic Directory discovery and stays planned.
+  //   project-incidents incident list, create, detail and resolution-record routes (pages/incidents, detective/hosted-incidents-page); the demo
+  //                    shows curated sample Incidents; private Incidents need sign-in and the signed web journey has not passed acceptance
+  //                    (public-demo order-evidence-map, Acts 6-9): in development. Not `incidentius-integration` (the wider Incidentius
+  //                    knowledge integration), which stays planned.
+  'public-data': f('in-development', 'data'),
+  'project-incidents': f('in-development', 'incidents'),
   'cli-chat': f('available', 'interfaces'),
   'browser-chat-byok': f('available', 'interfaces'),
   'cli-managed-ai': f('available', 'interfaces'),
@@ -96,17 +107,12 @@ export const FEATURES = {
   'meaninggraph-integration': f('planned', 'meaning'),
   'meaning-learning-loop': f('exploring', 'meaning'),
   // data
-  // ovdb-directory: the project public-data route exists at datatug-apps@00ac4893 (queries/public-data), but production
-  // Directory discovery and saved public-data execution stay closed pending canonical publication (its README): in development.
-  'ovdb-directory': f('in-development', 'data'),
+  'ovdb-directory': f('planned', 'data'),
   'project-data-ingitdb': f('planned', 'data'),
   // extend
   'uibubbles-runtime': f('planned', 'extend'),
   // incidents
-  // incidentius-integration: incident list, create, detail and resolution-record routes exist at datatug-apps@00ac4893
-  // (pages/incidents, detective/hosted-incidents-page); the demo shows curated sample Incidents and private Incidents need
-  // sign-in. The signed web journey has not passed acceptance (public-demo order-evidence-map, Acts 6-9): in development.
-  'incidentius-integration': f('in-development', 'incidents'),
+  'incidentius-integration': f('planned', 'incidents'),
   // safety
   'local-execution': f('available', 'safety'),
   'access-policies': f('available', 'safety'),

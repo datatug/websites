@@ -39,22 +39,23 @@ Every user-facing project capability of the DataTug web app or terminal app MUST
 entry in the section, and every entry MUST correspond to at least one top-level feature
 specification in a DataTug repository (`datatug/backstage`, `datatug/datatug-apps` or
 `datatug/datatug-cli` `spec/features/`). A capability without a specification gets a
-top-level one before, or together with, its page. Supporting features (authentication,
-accounts, billing, settings, repository linking) are out of scope.
+top-level one before, or together with, its page. A project capability that has no entry yet
+MUST be listed in the table below with the reason, so the gap is visible. Supporting features
+(authentication, accounts, billing, settings, repository linking) are out of scope.
 
 Current mapping (entry → specification):
 
 | Entry | Specification |
 |---|---|
-| find-your-data | backstage `schema-browsing` |
-| follow-related-records | backstage `related-data-navigation`, `query-workspace` |
+| find-your-data | backstage `schema-browsing` (lands with datatug/backstage#53) |
 | query-workspace | backstage `query-workspace` |
 | cards | datatug-apps `project-cards` |
-| http-queries | datatug-apps `http-query-editor` |
+| follow-related-records | backstage `related-data-navigation`, `query-workspace` |
 | work-across-sources | backstage `heterogeneous-sources` |
+| http-queries | datatug-apps `http-query-editor` |
 | public-data | backstage `public-data-fabric` |
 | dashboards | backstage `dashboards` |
-| log-viewer | backstage `log-viewer` |
+| log-viewer | backstage `log-viewer` (lands with datatug/backstage#53) |
 | investigate-production-issues | backstage `core-investigation-loop` |
 | incidents | backstage `incidents` |
 | detective-cases | backstage `investigation-context`, `evidence-records` |
@@ -62,11 +63,16 @@ Current mapping (entry → specification):
 | meanings | backstage `query-column-meanings` |
 | reusable-checks | backstage `checks` |
 | preserve-data-knowledge | backstage `executable-knowledge-library` |
+| *no entry yet:* project chat (`-/chat`) | datatug-apps `browser-chat-phase-1`, `browser-chat-phase-4-bookmarks`, `browser-chat-phase-5`; registry `browser-chat-byok`. Chat is presented on datatug.ai and the ways-to-use page today; a /features entry is a follow-up. |
+| *no entry yet:* project Quick Search (`quick-search`, `tags`, `search-schema`) | backstage `project-quick-search` (Implementing). Premium and consent-gated; an entry follows once its public-demo behavior is settled. |
 
 ### REQ: registry-statuses
 
 Every entry MUST show one availability pill rendered by the site kit's `StatusPill` from
-the shared registry (`packages/site-kit/src/features.ts`). No page hand-writes a status. A
+the shared registry (`packages/site-kit/src/features.ts`). No page hand-writes a status.
+When a /features entry covers a narrower capability than an existing id that other pages
+use (for example `public-data` versus `ovdb-directory`, `project-incidents` versus
+`incidentius-integration`), it gets its own id, so one id never means two capabilities. A
 registry status changes only with evidence from the product repositories' `origin/main`
 (and, where it matters, the deployed app), recorded in a comment next to the entry. A web
 workflow MUST carry a web status, never the status of a CLI-only capability.
@@ -82,12 +88,26 @@ used.
 
 ### REQ: one-demo-story
 
-Entries follow "The case of order 11045" (backstage `spec/features/public-demo`): each entry
-names its act and one line of that story, uses the story's identifiers (orders 11045,
-11062, 11038; Bottom-Dollar Markets) and never introduces its own order or fixture. Entries
-are numbered in story order, the index groups them by story stage, and each detail page
-links to the next entry, the last returning to the first. While the guided demo of the story
-is not live, every detail page says so.
+Entries follow "The case of order 11045" (backstage `spec/features/public-demo`). Every
+entry names its act and one line of that story using the story's identifiers (orders 11045,
+11062, 11038; Bottom-Dollar Markets). Illustrative workflows and illustrations added from
+2026-10-22 on use those identifiers too. Entries are numbered in story order (the act never
+decreases), the index groups them by story stage, and each detail page links to the next
+entry, the last returning to the first. While the guided demo of the story is not live, every
+detail page says so.
+
+Worked examples link to what runs in today's public demo project, which does not run the
+story's Northwind and Shipping sources in the hosted app yet. Until it does, these examples
+and illustrations keep their existing data and are grandfathered; they move to the story
+when its acts are live:
+
+- Chinook worked examples: find-your-data, query-workspace, follow-related-records,
+  work-across-sources, investigate-production-issues, preserve-data-knowledge.
+- Invoice-based examples: context-bag, detective-cases, reusable-checks.
+- Demo project content as it is: cards (Customer card), dashboards (Northwind showcase
+  board), incidents (sample Incident), meanings (Customer meanings).
+- Illustrations `schema`, `records`, `sources`, `debug`, `knowledge`, `detective`, `checks`
+  (Customer #42, invoices 318/1042 and similar).
 
 ## Acceptance Criteria
 
@@ -107,17 +127,20 @@ passes.
 
 ### AC: unavailable-is-labelled (verifies REQ:honest-examples)
 
-**Given** an entry whose registry status is not available
+**Given** an entry whose registry status is in development, planned or exploring
 **When** its detail page is rendered
-**Then** its example is not labelled *Worked example*, and its result says it is the
-intended workflow or an investigation plan rather than a live demo.
+**Then** its example is not labelled *Worked example* (curated read-only demo content is
+labelled *Sample content*), and an illustrative or planned example says it is the intended
+workflow or an investigation plan rather than a live demo. A *preview* entry may keep a
+worked example only when the example uses its working paths.
 
 ### AC: story-order (verifies REQ:one-demo-story)
 
 **Given** the feature data
 **When** the unit tests run
-**Then** entries are numbered 01..N in story order, each `related` points to the next
-entry, every entry has an act, and the index stages list every entry exactly once.
+**Then** entries are numbered 01..N in story order with acts that never decrease, each
+`related` points to the next entry, every entry has an act, and the index stages list every
+entry exactly once.
 
 ## Open Questions
 

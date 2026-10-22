@@ -92,8 +92,9 @@ test('Detective and Checks copy covers shipped capabilities without promising an
 test('features follow the order 11045 story: numbered in order, each linking to the next, grouped once by stage', () => {
   const slugs = features.map((feature) => feature.slug);
   assert.deepEqual(slugs, [
-    'find-your-data', 'follow-related-records', 'query-workspace', 'cards',
-    'http-queries', 'work-across-sources', 'public-data', 'dashboards',
+    'find-your-data', 'query-workspace', 'cards',
+    'follow-related-records', 'work-across-sources', 'http-queries',
+    'public-data', 'dashboards',
     'log-viewer', 'investigate-production-issues', 'incidents', 'detective-cases', 'context-bag',
     'meanings', 'reusable-checks', 'preserve-data-knowledge',
   ]);
@@ -103,21 +104,31 @@ test('features follow the order 11045 story: numbered in order, each linking to 
     assert.match(feature.story.act, /^Act [1-9] · /, feature.slug);
     assert.ok(feature.story.line.trim(), feature.slug);
   });
+  const act = (feature) => Number(feature.story.act.match(/^Act (\d)/)[1]);
+  for (let i = 1; i < features.length; i++) assert.ok(act(features[i]) >= act(features[i - 1]), `${features[i].slug}: the story never goes back an act`);
   assert.deepEqual(featureStages.flatMap((stage) => stage.slugs), slugs, 'every feature appears once, in order, in the stages');
 });
 
 test('every feature reads its availability from the shared registry, with statuses checked against the product code', () => {
   for (const feature of features) assert.ok(feature.statusFeature && FEATURES[feature.statusFeature], `${feature.slug}: registry status`);
   const status = (slug) => statusOf(features.find((item) => item.slug === slug).statusFeature, false);
-  for (const slug of ['find-your-data', 'follow-related-records', 'query-workspace', 'cards', 'dashboards', 'meanings']) assert.equal(status(slug), 'available', slug);
+  for (const slug of ['follow-related-records', 'query-workspace', 'cards', 'dashboards', 'meanings']) assert.equal(status(slug), 'available', slug);
   for (const slug of ['http-queries', 'public-data', 'incidents']) assert.equal(status(slug), 'in-development', slug);
-  assert.equal(status('log-viewer'), 'preview');
+  for (const slug of ['find-your-data', 'log-viewer']) assert.equal(status(slug), 'preview', slug);
+  // the /features entries use their own ids, so datatug.ai's wider claims keep theirs
+  assert.equal(features.find((item) => item.slug === 'public-data').statusFeature, 'public-data');
+  assert.equal(features.find((item) => item.slug === 'incidents').statusFeature, 'project-incidents');
+  for (const id of ['ovdb-directory', 'incidentius-integration']) assert.equal(statusOf(id, false), 'planned', id);
   assert.equal(features.find((item) => item.slug === 'follow-related-records').statusFeature, 'related-records', 'a web feature carries a web status, not the CLI one');
   assert.equal(features.find((item) => item.slug === 'preserve-data-knowledge').statusFeature, 'meaning-learning-loop');
   assert.equal(statusOf('meaning-learning-loop', false), 'exploring');
 });
 
 test('features that are not available say so in their example result instead of promising a live demo', () => {
+  for (const feature of features) {
+    if (['in-development', 'planned', 'exploring'].includes(statusOf(feature.statusFeature, false))) assert.notEqual(feature.example.label, 'Worked example', `${feature.slug}: not available, so not a worked example`);
+  }
+  assert.equal(features.find((item) => item.slug === 'incidents').example.label, 'Sample content');
   for (const slug of ['http-queries', 'log-viewer']) {
     const feature = features.find((item) => item.slug === slug);
     assert.equal(feature.example.label, 'Illustrative workflow', slug);
@@ -127,4 +138,6 @@ test('features that are not available say so in their example result instead of 
   assert.match(features.find((item) => item.slug === 'cards').example.result, /connection is unavailable/);
   const http = features.find((item) => item.slug === 'http-queries');
   assert.match(http.steps.map((step) => step.body).join(' '), /auth headers are never saved/);
+  assert.match(http.summary, /^In development:/);
+  assert.doesNotMatch(http.steps.map((step) => step.body).join(' '), /one click re-runs/);
 });

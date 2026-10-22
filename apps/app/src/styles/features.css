@@ -9,7 +9,7 @@
 .features-button--primary:hover { background: var(--color-accent-strong); color: #fff; }
 .features-story { max-width: 45rem; margin: 1rem 0 0; color: var(--color-fg-muted); line-height: 1.65; }
 .features-story strong { color: var(--color-fg); }
-.features-toc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 2rem; padding-bottom: clamp(2rem, 4vw, 3rem); }
+.features-toc { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem 2rem; padding-bottom: clamp(2rem, 4vw, 3rem); }
 .features-toc__title { display: grid; gap: .15rem; margin: 0 0 .5rem; color: var(--color-fg); font-size: .95rem; font-weight: 800; }
 .features-toc__title span { color: #2767b3; font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .features-toc ol { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
