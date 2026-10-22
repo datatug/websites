@@ -430,7 +430,7 @@ test('terms and privacy: the legal text, numbered, with the controller named and
   await expect(page.locator('main')).toContainText('Usage charges, prepaid capacity and separate add-ons are excluded.');
   await page.goto(path('privacy'));
   await expect(page.locator('main h2')).toHaveCount(10);
-  await expect(page.locator('main')).toContainText('Effective 19 October 2026.');
+  await expect(page.locator('main')).toContainText('Effective 23 October 2026.');
   await expect(page.locator('main a', { hasText: 'Terms of service' })).toHaveAttribute('href', '/en/terms/');
   // the editorial notes of the source are not in the page
   expect(await page.content()).not.toMatch(/Owner approved|Evidence: sneat-eu|Browser disable verified/);
