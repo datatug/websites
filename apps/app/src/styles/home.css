@@ -5,8 +5,9 @@ main:has(.home-hero) { color: var(--home-navy); background: #fff; overflow: hidd
 main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inline: auto; }
 .home-hero { background: radial-gradient(ellipse at 70% 53%, #fff 23%, #e7f5ff 100%); padding: 52px 0 46px; }
 .hero-grid { display: grid; grid-template-columns: minmax(300px, .36fr) minmax(0, .64fr); gap: 38px; align-items: center; }
-.hero-copy h1 { font-size: clamp(42px, 4vw, 61px); line-height: .99; letter-spacing: -.06em; margin: 0 0 27px; color: var(--home-navy); white-space: nowrap; }
-.hero-copy h1 span { color: #145abf; }
+.hero-title { grid-column: 1 / -1; font-size: clamp(42px, 4vw, 61px); line-height: .99; letter-spacing: -.06em; margin: 0 0 27px; color: var(--home-navy); white-space: nowrap; }
+@media (min-width: 881px) { .hero-title { white-space: normal; margin-bottom: 4px; } .hero-title br { display: none; } }
+.hero-title span { color: #145abf; }
 .hero-intro { font-size: clamp(15px, 1.15vw, 19px); line-height: 1.55; max-width: 510px; margin: 0 0 24px; }
 .benefits { list-style: none; padding: 0; margin: 0 0 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; font-size: 15px; }
 .benefits li::before, .lift-card li::before { content: '✓'; color: #008856; font-weight: 900; margin-right: 11px; }
@@ -155,7 +156,7 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 @media (max-width: 1180px) {
   main:has(.home-hero) .home-wrap { width: min(100% - 3rem,1510px); }
   .hero-grid { grid-template-columns: minmax(290px,.36fr) minmax(0,.64fr); gap: 25px; }
-  .hero-copy h1 { font-size: clamp(38px,4vw,49px); }
+  .hero-title { font-size: clamp(38px,4vw,49px); }
   .app-content { grid-template-columns: 118px minmax(0,1fr) 160px; }
   .app-tabs span:nth-of-type(n+3) { display: none; }
   /* fr, not %: three percentages that add up to 100% plus two 15px gaps are 30px wider than the row, and <main> clips that (881 to 1180px). */
@@ -164,7 +165,7 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 }
 @media (max-width: 880px) {
   .hero-grid { grid-template-columns: 1fr; }
-  .hero-copy h1 { font-size: clamp(44px,8vw,66px); }
+  .hero-title { font-size: clamp(44px,8vw,66px); }
   .hero-intro { max-width: 620px; }
   .hero-visual { margin-top: 25px; }
   .explore-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -177,7 +178,7 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 @media (max-width: 600px) {
   main:has(.home-hero) .home-wrap { width: min(100% - 2rem,1510px); }
   .home-hero { padding-top: 32px; }
-  .hero-copy h1 { font-size: clamp(36px,10vw,52px); }
+  .hero-title { font-size: clamp(36px,10vw,52px); }
   .hero-intro { font-size: 15px; }
   .benefits { grid-template-columns: 1fr 1fr; font-size: 12px; gap: 9px; }
   .home-button { font-size: 13px; padding: 10px 13px; gap: 9px; }

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { bannerLayoutTests } from '../../../../packages/site-kit/e2e/banner-layout.ts';
 
 /**
  * Google Analytics behind the consent banner on datatug.io, in a real browser against the built site. Every Google host is
@@ -104,7 +105,7 @@ for (const [path, viewport] of [
 
 test('positive control: the hit test does find menu items under the banner when the banner is not stepping aside', async ({ page }) => {
   await interceptGoogle(page);
-  await page.setViewportSize({ width: 320, height: 568 });
+  await page.setViewportSize({ width: 320, height: 420 });
   await page.goto('/ru/');
   await page.locator('.mobile-nav summary').click();
   await page.addStyleTag({ content: '.dt-consent { visibility: visible !important; }' });
@@ -209,4 +210,17 @@ test("with the docs' mobile menu open, the banner's controls are out of the tab 
   await page.keyboard.press('Escape');
   await expect(banner(page)).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('datatug.analytics-consent.v1'))).toBeNull();
+});
+// The banner's layout contract (corner card, phone bar, focus never under the banner, presses near its edge, no scroll on a choice).
+bannerLayoutTests({
+  test,
+  expect,
+  pages: ['/', '/ru/', '/en/docs/quickstart/'],
+  ru: '/ru/',
+  long: '/',
+  near: [
+    ['/', (page) => page.locator('main a[href]:visible').first()],
+    ['/', (page) => page.getByRole('contentinfo').getByRole('button', { name: 'Analytics choices' })],
+    ['/', (page) => page.locator('main button:visible, main input:visible').first()],
+  ],
 });

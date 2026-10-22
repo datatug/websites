@@ -5,9 +5,11 @@
 import { createConsent, type ConsentEnv } from './consent.ts';
 import { bindBanner, type ClickTarget } from './banner.ts';
 import { trackOpenMenu, type MenuWatch } from './menu.ts';
+import { keepFocusClear, type FocusBanner, type FocusEnv, type Rect } from './focus.ts';
 import { reserveBannerSpace, type Measurable, type ObserverConstructor } from './reserve.ts';
 
-export interface BannerRoot extends ClickTarget, Measurable {
+export interface BannerRoot extends ClickTarget, Measurable, FocusBanner {
+  getBoundingClientRect(): Rect;
   dataset: { measurementId?: string };
   contains(node: unknown): boolean;
   querySelector(selector: string): ClickTarget | null;
@@ -30,6 +32,10 @@ export interface Extras {
   Observer?: ObserverConstructor;
   /** How to find the open menus of the page, so that the banner steps aside only while one is really on screen. */
   menu?: MenuWatch;
+  /** Removes `--dt-consent-h` again once the banner closes. */
+  clearReserve?: () => void;
+  /** The window and document the focus helper listens on; without them no focus helper runs. */
+  focus?: FocusEnv;
 }
 
 export function mountAnalytics(page: PageRoot, env: ConsentEnv, extras?: Extras): void {
@@ -52,7 +58,18 @@ export function mountAnalytics(page: PageRoot, env: ConsentEnv, extras?: Extras)
         },
       }
     : null;
-  bindBanner({ consent, banner, accept, reject, reopeners, fallback, focusInside: () => banner.contains(page.activeElement) });
+  let detachFocus: (() => void) | null = null;
+  // What only matters while the banner is open: the focus helper's listeners, and the reserved space.
+  const onToggle = (open: boolean): void => {
+    if (open) {
+      if (extras?.focus) detachFocus = keepFocusClear(banner, extras.focus);
+    } else {
+      detachFocus?.();
+      detachFocus = null;
+      extras?.clearReserve?.();
+    }
+  };
+  bindBanner({ consent, banner, accept, reject, reopeners, fallback, focusInside: () => banner.contains(page.activeElement), onToggle });
   if (extras) reserveBannerSpace(banner, extras.setReserve, extras.Observer);
   if (extras?.menu) trackOpenMenu(extras.menu);
 }

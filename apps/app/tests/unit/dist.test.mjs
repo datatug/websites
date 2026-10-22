@@ -371,7 +371,7 @@ test('the Russian Ask note and pricing summary are this site\'s own words, not t
 
 test('the English page is the datatug.io home page: the headline and the intro the founder fixed', opts, () => {
   const html = homes['/en/'];
-  assert.match(html, /<h1>Any data\.<br>Your questions\.<br><span>Real answers\.<\/span><\/h1>/);
+  assert.match(html, /<h1 class="hero-title">Any data\.<br> Your questions\.<br> <span>Real answers\.<\/span><\/h1>/);
   assert.match(html, /explore, connect and analyse data across your sources/);
   assert.doesNotMatch(html, /from any source/);
   assert.match(html, /<title>[^<]*Any data\. Your questions\. Real answers\.[^<]*<\/title>/);

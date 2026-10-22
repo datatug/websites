@@ -2,11 +2,11 @@
    words are wider than the English ones, and the headline never wraps (`white-space: nowrap` in home.css): its longest line,
    "Настоящие ответы.", is 17 characters to the English 15 and about 28% wider at the same size. It is set about 16% smaller, per
    breakpoint, so that it keeps to its column as the English one does. */
-html[lang='ru'] .hero-copy h1 { font-size: clamp(35px, 3.35vw, 51px); }
-@media (max-width: 1180px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(29px, 3.35vw, 41px); } }
+html[lang='ru'] .hero-title { font-size: clamp(35px, 3.35vw, 51px); }
+@media (max-width: 1180px) { html[lang='ru'] .hero-title { font-size: clamp(29px, 3.35vw, 41px); } }
 /* one column: the headline has the whole width, so the English sizes fit */
-@media (max-width: 880px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(44px, 8vw, 66px); } }
-@media (max-width: 600px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(26px, 8.4vw, 44px); } }
+@media (max-width: 880px) { html[lang='ru'] .hero-title { font-size: clamp(44px, 8vw, 66px); } }
+@media (max-width: 600px) { html[lang='ru'] .hero-title { font-size: clamp(26px, 8.4vw, 44px); } }
 
 /* The header folds into its menu at 1100px in English and at 1279px in Russian (the rule below), which leaves the six Russian nav labels, the switcher and the two buttons room
    above it. On a narrow phone the tagline under the name is set a little smaller to leave room for the switcher. */
