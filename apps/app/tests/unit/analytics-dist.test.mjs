@@ -107,10 +107,10 @@ test('on /ru/ the link to the English-only privacy notice says so, like every ot
   assert.doesNotMatch(read('en/index.html').match(/<a class="dt-consent__link"[^>]*>[\s\S]*?<\/a>/)[0], /hreflang|en-only/);
 });
 
-test('the privacy notice: section 6 has the anchor, the wording and its own "Analytics choices" button; effective 19 October 2026', opts, () => {
+test('the privacy notice: section 6 has the anchor, the wording and its own "Analytics choices" button; effective 23 October 2026', opts, () => {
   const html = read('en/privacy/index.html');
   assert.match(html, /<h2 id="analytics">6\. Browser storage, analytics and diagnostics<\/h2>/);
-  assert.match(html, /Effective 19 October 2026\./);
+  assert.match(html, /Effective 23 October 2026\./);
   assert.match(html, /Google Analytics, provided by Google Ireland Limited, runs on datatug\.app, datatug\.io and datatug\.ai only if you choose &quot;Accept analytics&quot; in the analytics banner\.|Google Analytics, provided by Google Ireland Limited, runs on datatug\.app, datatug\.io and datatug\.ai only if you choose "Accept analytics" in the analytics banner\./);
   assert.match(html, /<p><button type="button" class="dt-analytics-choices" data-analytics-reopen hidden>Analytics choices<\/button><\/p>/);
   assert.doesNotMatch(html, /are disabled in the DataTug app for launch/);
