@@ -312,8 +312,12 @@ test('the live demo is ONE switch: it moves the demo and what it delivers, and n
   // everything else is the same in both builds, so a planned feature cannot be turned into "available" by the demo
   for (const id of FEATURE_IDS.filter((x) => !DEMO_FEATURE_IDS.includes(x))) assert.equal(statusOf(id, true), statusOf(id, false), id);
   // what stays ahead in BOTH modes
-  for (const id of ['meaninggraph-integration', 'meaning-learning-loop', 'jev-decisions', 'mcp-server', 'uibubbles-runtime', 'ovdb-directory', 'incidentius-integration', 'clone-demo', 'readonly-connections', 'approval-gates', 'meaning-masking', 'model-data-controls', 'audit-trail']) {
+  for (const id of ['meaninggraph-integration', 'meaning-learning-loop', 'jev-decisions', 'mcp-server', 'uibubbles-runtime', 'clone-demo', 'readonly-connections', 'approval-gates', 'meaning-masking', 'model-data-controls', 'audit-trail']) {
     for (const live of [true, false]) assert.ok(['planned', 'exploring'].includes(statusOf(id, live)), `${id} (live=${live}) must stay ahead`);
+  }
+  // code exists but is not generally usable (checked 2026-10-22, datatug-apps@00ac4893): in development in both modes, never moved by the demo
+  for (const id of ['ovdb-directory', 'incidentius-integration', 'http-queries']) {
+    for (const live of [true, false]) assert.equal(statusOf(id, live), 'in-development', `${id} (live=${live})`);
   }
   assert.equal(statusOf('web-managed-ai', true), 'in-development');
   assert.equal(statusOf('data-observations', true), 'in-development');

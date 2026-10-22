@@ -26,6 +26,10 @@ export const LINKS = {
   demoChinookCustomerInvoices: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/query/demodb%2Fchinook-customer-invoice-join?id=demodb%2Fchinook-customer-invoice-join&editor=text&env=local&example=customer-invoices',
   demoProject: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/overview',
   demoSavedQueries: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/queries?order-tags-by=count&tab=shared',
+  demoCustomerCard: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/card/customer',
+  demoShowcaseBoard: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/board/showcase',
+  demoIncidents: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/incidents',
+  demoMeanings: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/meanings',
 
   // stays on datatug.io
   docs: `${IO}/docs/`,

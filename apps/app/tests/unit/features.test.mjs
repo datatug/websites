@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { features } from '../../src/content/features.ts';
+import { features, featureStages } from '../../src/content/features.ts';
 import { featureScreenshots } from '../../src/content/feature-screenshots.ts';
 import { LINKS } from '../../src/links.ts';
-import { statusOf } from '../../../../packages/site-kit/src/features.ts';
+import { FEATURES, statusOf } from '../../../../packages/site-kit/src/features.ts';
 
 test('every feature offers a concrete question, steps, outcome, and a relevant starting point', () => {
   for (const feature of features) {
@@ -19,7 +19,7 @@ test('every feature offers a concrete question, steps, outcome, and a relevant s
     if (feature.slug === 'context-bag') {
       assert.equal(example.action.destination, 'features');
       assert.equal(destination.pathname, '/en/features/');
-    } else if (feature.slug === 'detective-cases' || feature.slug === 'reusable-checks') {
+    } else if (['detective-cases', 'reusable-checks', 'http-queries', 'log-viewer'].includes(feature.slug)) {
       assert.equal(example.action.destination, 'openApp', `${feature.slug}: no public seeded project for this capability`);
     } else {
       assert.ok(destination.pathname.startsWith('/project/github.com/datatug/datatug-demo-project/'), feature.slug);
@@ -86,8 +86,45 @@ test('Detective and Checks copy covers shipped capabilities without promising an
     assert.equal(statusOf(feature.statusFeature, false), 'in-development', `${feature.slug} fallback availability`);
     assert.equal(statusOf(feature.statusFeature, true), 'in-development', `${feature.slug} live availability`);
   }
-  assert.equal(features.find((item) => item.slug === 'investigate-production-issues').related, 'detective-cases');
-  assert.equal(features.find((item) => item.slug === 'preserve-data-knowledge').related, 'reusable-checks');
-  assert.equal(detective.related, 'reusable-checks');
   assert.equal(checks.related, 'preserve-data-knowledge');
+});
+
+test('features follow the order 11045 story: numbered in order, each linking to the next, grouped once by stage', () => {
+  const slugs = features.map((feature) => feature.slug);
+  assert.deepEqual(slugs, [
+    'find-your-data', 'follow-related-records', 'query-workspace', 'cards',
+    'http-queries', 'work-across-sources', 'public-data', 'dashboards',
+    'log-viewer', 'investigate-production-issues', 'incidents', 'detective-cases', 'context-bag',
+    'meanings', 'reusable-checks', 'preserve-data-knowledge',
+  ]);
+  features.forEach((feature, i) => {
+    assert.equal(feature.number, String(i + 1).padStart(2, '0'), feature.slug);
+    assert.equal(feature.related, slugs[(i + 1) % slugs.length], `${feature.slug}: related is the next feature in the story`);
+    assert.match(feature.story.act, /^Act [1-9] · /, feature.slug);
+    assert.ok(feature.story.line.trim(), feature.slug);
+  });
+  assert.deepEqual(featureStages.flatMap((stage) => stage.slugs), slugs, 'every feature appears once, in order, in the stages');
+});
+
+test('every feature reads its availability from the shared registry, with statuses checked against the product code', () => {
+  for (const feature of features) assert.ok(feature.statusFeature && FEATURES[feature.statusFeature], `${feature.slug}: registry status`);
+  const status = (slug) => statusOf(features.find((item) => item.slug === slug).statusFeature, false);
+  for (const slug of ['find-your-data', 'follow-related-records', 'query-workspace', 'cards', 'dashboards', 'meanings']) assert.equal(status(slug), 'available', slug);
+  for (const slug of ['http-queries', 'public-data', 'incidents']) assert.equal(status(slug), 'in-development', slug);
+  assert.equal(status('log-viewer'), 'preview');
+  assert.equal(features.find((item) => item.slug === 'follow-related-records').statusFeature, 'related-records', 'a web feature carries a web status, not the CLI one');
+  assert.equal(features.find((item) => item.slug === 'preserve-data-knowledge').statusFeature, 'meaning-learning-loop');
+  assert.equal(statusOf('meaning-learning-loop', false), 'exploring');
+});
+
+test('features that are not available say so in their example result instead of promising a live demo', () => {
+  for (const slug of ['http-queries', 'log-viewer']) {
+    const feature = features.find((item) => item.slug === slug);
+    assert.equal(feature.example.label, 'Illustrative workflow', slug);
+    assert.match(feature.example.result, /intended workflow, not a live demo/, slug);
+  }
+  assert.match(features.find((item) => item.slug === 'public-data').example.result, /^Evidence to assemble:.*in development/);
+  assert.match(features.find((item) => item.slug === 'cards').example.result, /connection is unavailable/);
+  const http = features.find((item) => item.slug === 'http-queries');
+  assert.match(http.steps.map((step) => step.body).join(' '), /auth headers are never saved/);
 });

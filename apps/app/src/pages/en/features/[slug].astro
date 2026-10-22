@@ -2,7 +2,7 @@
 import InnerLayout from '../../../layouts/InnerLayout.astro';
 import FeatureMedia from '../../../components/features/FeatureMedia.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
-import { features, featureBySlug, type Feature } from '../../../content/features';
+import { features, featureBySlug, STORY_TITLE, type Feature } from '../../../content/features';
 import { featureHref, LINKS } from '../../../links';
 import { DEMO_LIVE } from '../../../lib/demo';
 import '../../../styles/features.css';
@@ -32,6 +32,7 @@ const related = featureBySlug(feature.related)!;
           <a class="features-button features-button--primary" href={LINKS[feature.example.action.destination]}>{feature.example.action.label} <span aria-hidden="true">→</span></a>
         </section>
         <section class="feature-detail__outcome" aria-labelledby="outcome"><h2 id="outcome">What changes</h2><p>{feature.outcome}</p></section>
+        <section class="feature-story" aria-labelledby="story"><p class="feature-story__label">{STORY_TITLE} · {feature.story.act}</p><h2 id="story">In the demo story</h2><p>{feature.story.line}</p><p class="feature-story__note">The guided demo of this story is being built.{feature.example.label === 'Worked example' ? ' The worked example above runs in today’s demo project.' : ''}</p></section>
       </div>
       <aside class="feature-detail__visual"><FeatureMedia feature={feature} /></aside>
     </div>

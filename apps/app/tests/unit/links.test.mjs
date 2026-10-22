@@ -36,7 +36,7 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
   assert.ok(existsSync(new URL('../../src/pages/en/features/index.astro', import.meta.url)));
   assert.ok(existsSync(new URL('../../src/pages/en/features/[slug].astro', import.meta.url)));
   assert.equal(FEATURE_PAGES.length, features.length);
-  assert.equal(FEATURE_PAGES.at(-1), 'context-bag');
+  assert.equal(FEATURE_PAGES.at(-1), 'preserve-data-knowledge');
   for (const slug of FEATURE_PAGES) assert.equal(featureHref(slug), `/en/features/${slug}/`);
 });
 

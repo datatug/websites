@@ -2,23 +2,30 @@
 import InnerLayout from '../../../layouts/InnerLayout.astro';
 import FeatureMedia from '../../../components/features/FeatureMedia.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
-import { features } from '../../../content/features';
+import { features, featureStages, featureBySlug, STORY_TITLE } from '../../../content/features';
 import { featureHref, LINKS } from '../../../links';
 import { DEMO_LIVE } from '../../../lib/demo';
 import '../../../styles/features.css';
 ---
-<InnerLayout title="Features" description="Explore DataTug's browser and terminal workflows for data discovery, reusable Checks and Validators, typed investigation Cases, human-reviewed AI proposals, Scenarios, Incidentius links, and reviewed private knowledge handoffs.">
+<InnerLayout title="Features" description="DataTug features, from finding a record to keeping what you learned: schema browsing, saved queries, cards, HTTP queries, public data, dashboards, logs, Incidents, Detective Cases, meanings and Checks, each with an honest availability status.">
   <div class="features-page">
     <section class="features-hero container">
       <p class="eyebrow">Explore DataTug</p>
       <h1>Find the answer. Keep the path.</h1>
       <p class="features-lede">From the first look at an unfamiliar database to the next person who needs the same answer, each feature starts with a real investigation problem.</p>
+      <p class="features-story">Every feature follows one story, <strong>{STORY_TITLE}</strong>: a customer asks where their order is, and the team finds out, fixes it and keeps what it learned.</p>
       <div class="features-hero__actions"><a class="features-button features-button--primary" href={LINKS.openApp}>Open DataTug <span aria-hidden="true">→</span></a><a class="features-button" href={LINKS.waysToUse}>Ways to use DataTug</a></div>
     </section>
+    <nav class="container features-toc" aria-label="Features by stage of the story">
+      {featureStages.map((stage) => <div class="features-toc__stage">
+        <p class="features-toc__title"><span>{stage.acts}</span>{stage.title}</p>
+        <ol>{stage.slugs.map((slug) => { const item = featureBySlug(slug)!; return <li><a href={`#${item.slug}`}><span>{item.number}</span>{item.title}</a></li>; })}</ol>
+      </div>)}
+    </nav>
     <section class="features-list" aria-label="Feature list">
       <div class="container features-list__inner">
-        {features.map((feature) => <article class="features-card">
-          <div class="features-card__copy"><span class="features-card__number">{feature.number} / {String(features.length).padStart(2, '0')}</span><h2><a href={featureHref(feature.slug)}>{feature.title}</a></h2>{'statusFeature' in feature && feature.statusFeature && <p class="feature-availability"><span>{feature.statusTitle}</span><StatusPill feature={feature.statusFeature} demoLive={DEMO_LIVE} locale="en" /></p>}<p class="features-card__question">{feature.question}</p><p>{feature.summary}</p><a class="features-card__link" href={featureHref(feature.slug)} aria-label={`Explore ${feature.title}`}>Explore feature <span aria-hidden="true">→</span></a></div>
+        {features.map((feature) => <article class="features-card" id={feature.slug}>
+          <div class="features-card__copy"><span class="features-card__number">{feature.number} / {String(features.length).padStart(2, '0')}</span><span class="features-card__act">{feature.story.act}</span><h2><a href={featureHref(feature.slug)}>{feature.title}</a></h2>{'statusFeature' in feature && feature.statusFeature && <p class="feature-availability"><span>{feature.statusTitle}</span><StatusPill feature={feature.statusFeature} demoLive={DEMO_LIVE} locale="en" /></p>}<p class="features-card__question">{feature.question}</p><p>{feature.summary}</p><a class="features-card__link" href={featureHref(feature.slug)} aria-label={`Explore ${feature.title}`}>Explore feature <span aria-hidden="true">→</span></a></div>
           <div class="features-card__visual"><FeatureMedia feature={feature} compact /></div>
         </article>)}
       </div>
