@@ -93,7 +93,8 @@ const stats = [
   .hero__inner { position: relative; padding-block: clamp(1.8rem, 3.6vw, 3.2rem) clamp(2rem, 3.6vw, 3.2rem); }
   .hero__title { position: relative; z-index: 2; font-size: clamp(2.2rem, 1rem + 5.1vw, 4.7rem); }
   .hero__lede { position: relative; z-index: 2; margin: 1.2rem 0 0; max-width: 34rem; font-size: clamp(1.03rem, 0.95rem + 0.35vw, 1.2rem); }
-  .hero__lede a { text-decoration: underline; font-weight: 600; }
+  /* One line: a link that wraps has a bounding box whose centre is empty space, so a pointer press at its centre misses it. */
+  .hero__lede a { text-decoration: underline; font-weight: 600; white-space: nowrap; }
   .hero__ask { position: relative; z-index: 2; margin-top: clamp(1.4rem, 2.6vw, 2.2rem); }
   .hero__note { display: none; }
   .hero__art-frame { display: none; }
