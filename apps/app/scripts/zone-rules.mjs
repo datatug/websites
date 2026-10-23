@@ -7,12 +7,12 @@
  *   node scripts/zone-rules.mjs remove <group>... [--dry-run]
  *   node scripts/zone-rules.mjs probe  [--dry-run] [--probe-seconds N]
  *
- * Groups: root, root-fallback, locale-slash, pages, www  (remove also takes `probe`, for the rule an interrupted probe left).
+ * Groups: root, root-fallback, locale-slash, pages, www, demo  (remove also takes `probe`, for the rule an interrupted probe left).
  * Every command except `show --by-hand` needs CLOUDFLARE_API_TOKEN in the environment. The token is never printed.
  * `--dry-run` makes the READ calls it needs (it must know the zone) and prints each WRITING call instead of making it.
  *
  * Why zone rules: a Cloudflare Worker route cannot match a query string, so `datatug.app/?utm_source=x`, `datatug.app/en?x=1`
- * and the old datatug.io addresses cannot be routes, and `www.datatug.app` does not resolve. A rule matches a path whatever the query
+ * and the old datatug.io addresses cannot be routes, and `www.datatug.app` and `demo.datatug.app` do not resolve. A rule matches a path whatever the query
  * string. The design and the fallbacks: spec/ideas/datatug-domain-roles.md ("Cloudflare's rules shape the routes").
  *
  * Exit codes: 0 success; 1 an error (a refusal names the missing token permission, an invalid token is said to be invalid); 2 wrong usage;
@@ -49,7 +49,7 @@
  *   the redirect expressions see the original path, and a redirect and the root rewrite never act on the same request.
  * Expression fields: http.host, http.request.uri.path (no query string), http.request.uri.query (without the `?`):
  *   https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/http.request.uri.query/
- * The originless address for a proxied `www`: A 192.0.2.0 (or AAAA 100::), "reserved placeholder addresses for originless setups":
+ * The originless address for a proxied `www` (and `demo`): A 192.0.2.0 (or AAAA 100::), "reserved placeholder addresses for originless setups":
  *   https://developers.cloudflare.com/workers/configuration/routing/custom-domains/#redirect-between-www-and-root-domain
  *   https://developers.cloudflare.com/dns/manage-dns-records/how-to/create-dns-records/#originless-setups
  *   A redirect rule needs the hostname proxied (https://developers.cloudflare.com/rules/url-forwarding/single-redirects/create-api/ note).
@@ -58,7 +58,7 @@
  * Token permissions named in refusals: Single Redirect (Edit) for redirects; Transform Rules (Edit) for rewrites (the rewrite page lists the
  *   wording "Account > Transform Rules > Edit"; the API reference lists "Zone Transform Rules Write" - OPEN which a given token UI offers);
  *   DNS (Edit); Zone (Read) to find the zone.
- * Plan limits: Free allows 10 rewrite and 10 redirect rules; this script declares at most 1 and 7.
+ * Plan limits: Free allows 10 rewrite and 10 redirect rules; this script declares at most 1 and 8.
  * Length limits the documentation states for what is written (asserted in the tests, and refused by the fake the way the API is documented to):
  *   a DNS record's comment: 100 characters on the Free plan, 500 on the others (https://developers.cloudflare.com/dns/manage-dns-records/reference/record-attributes/);
  *   a rule expression (and so a dynamic target): 4,096 characters (https://developers.cloudflare.com/ruleset-engine/rules-language/expressions/).
@@ -71,14 +71,19 @@
 import { fileURLToPath } from 'node:url';
 import { LOCALES } from '../locales.mjs';
 import { APP_ROOT, HEADLINE, landingPageError } from './post-deploy-smoke.mjs';
-import { APP_HOST, PAGES, WWW_HOST } from './zone-config.mjs';
+import { APP_HOST, DEMO_HOST, DEMO_TARGET, PAGES, WWW_HOST } from './zone-config.mjs';
 
 export const ZONE_NAME = 'datatug.app';
-export { APP_HOST, WWW_HOST, PAGES };
+export { APP_HOST, DEMO_HOST, DEMO_TARGET, WWW_HOST, PAGES };
 export const API_BASE = 'https://api.cloudflare.com/client/v4';
 
-/** Every redirect is permanent (301) as of Task 15. */
+/** Every redirect is permanent (301) as of Task 15, except DEMO_REDIRECT_STATUS. */
 export const REDIRECT_STATUS = 301;
+/**
+ * demo.datatug.app is temporary (302): its target is the live demo's entry address, which may still move, and a browser keeps a 301 for good, so a
+ * changed rule would not reach anyone who has visited once. The Worker it replaces answered 302 for the same reason.
+ */
+export const DEMO_REDIRECT_STATUS = 302;
 
 /** PAGES (the names redirected to `/en/<name>/`) lives in zone-config.mjs, shared with the smoke test: adding `'pricing'` there is the whole change. */
 
@@ -86,7 +91,7 @@ export const REDIRECT_STATUS = 301;
 export const OWNER_PREFIX = 'datatug-app-zone-rules:';
 
 export const PHASES = { rewrite: 'http_request_transform', redirect: 'http_request_dynamic_redirect' };
-export const GROUPS = ['root', 'root-fallback', 'locale-slash', 'pages', 'www'];
+export const GROUPS = ['root', 'root-fallback', 'locale-slash', 'pages', 'www', 'demo'];
 const REMOVABLE = [...GROUPS, 'probe'];
 const PHASE_LABEL = { [PHASES.rewrite]: 'Rewrite rules (phase http_request_transform)', [PHASES.redirect]: 'Redirect rules (phase http_request_dynamic_redirect)' };
 const PERMISSION = {
@@ -96,23 +101,21 @@ const PERMISSION = {
   dns: 'Zone > DNS > Edit',
 };
 
-/** The one DNS record this script owns: a proxied `www` that points nowhere real, so that Cloudflare answers it and applies the `www` rule. */
-export const WWW_RECORD = {
-  type: 'A',
-  name: WWW_HOST,
-  content: '192.0.2.0',
-  proxied: true,
-  ttl: 1,
-  comment: `${OWNER_PREFIX} www - originless; the rule www:redirect sends it to ${APP_HOST}`,
-};
+/** An originless proxied record: it points nowhere real, so that Cloudflare answers the name and applies the group's redirect rule. */
+const originless = (name, comment) => ({ type: 'A', name, content: '192.0.2.0', proxied: true, ttl: 1, comment: `${OWNER_PREFIX} ${comment}` });
+/** The DNS records this script owns, one per group that needs a name of its own: `www` and `demo`. */
+export const WWW_RECORD = originless(WWW_HOST, `www - originless; the rule www:redirect sends it to ${APP_HOST}`);
+export const DEMO_RECORD = originless(DEMO_HOST, `demo - originless; the rule demo:redirect sends it to ${APP_HOST}/demo`);
+/** group -> its record; a group not named here has none. */
+export const RECORDS = { www: WWW_RECORD, demo: DEMO_RECORD };
 /** What the documentation states (see the header). The tests assert what the script writes against these, and the fake refuses past them. */
 export const LIMITS = { dnsCommentFree: 100, expression: 4096 };
 
 const q = (s) => JSON.stringify(s);
 const onHost = `http.host eq ${q(APP_HOST)}`;
-const redirect = (target, { dynamic = false } = {}) => ({
+const redirect = (target, { dynamic = false, status = REDIRECT_STATUS } = {}) => ({
   action: 'redirect',
-  action_parameters: { from_value: { target_url: dynamic ? { expression: target } : { value: target }, status_code: REDIRECT_STATUS, preserve_query_string: true } },
+  action_parameters: { from_value: { target_url: dynamic ? { expression: target } : { value: target }, status_code: status, preserve_query_string: true } },
 });
 
 /** The rules, in the order they are created. `group:name` is the key, written into the description. */
@@ -149,6 +152,12 @@ export function declaredRules() {
       summary: `redirect ${WWW_HOST} to https://${APP_HOST}, path and query string kept`,
       expression: `(http.host eq ${q(WWW_HOST)})`,
       ...redirect(`concat("https://${APP_HOST}", http.request.uri.path)`, { dynamic: true }),
+    },
+    {
+      key: 'demo:redirect', group: 'demo', phase: PHASES.redirect, kind: 'redirect',
+      summary: `redirect ${DEMO_HOST} to ${DEMO_TARGET} (${DEMO_REDIRECT_STATUS}), query string kept`,
+      expression: `(http.host eq ${q(DEMO_HOST)})`,
+      ...redirect(DEMO_TARGET, { status: DEMO_REDIRECT_STATUS }),
     },
   ];
 }
@@ -360,22 +369,27 @@ export class Zone {
       throw new ZoneRulesError(`removing the rule ${rule.id} (${keyOf(rule)}) of the ${phase} phase: Cloudflare answered 404, but the rule is STILL in the zone (read again just now). Nothing was removed.`);
     }
   }
-  /** Deletes a DNS record of ours, with the same care for a 404 as `deleteRule`. */
-  async deleteRecord(record) {
+  /** Deletes a DNS record of ours on `host`, with the same care for a 404 as `deleteRule`. */
+  async deleteRecord(record, host = WWW_HOST) {
     const need = PERMISSION.dns;
-    const json = await this.client.request('DELETE', `/zones/${this.id}/dns_records/${record.id}`, { need, doing: `removing the DNS record ${WWW_HOST}`, allow404: true });
+    const json = await this.client.request('DELETE', `/zones/${this.id}/dns_records/${record.id}`, { need, doing: `removing the DNS record ${host}`, allow404: true });
     if (json) return;
-    this.dns = undefined;
-    if ((await this.record()).some((r) => r.id === record.id)) {
-      throw new ZoneRulesError(`removing the DNS record ${WWW_HOST} (${record.id}): Cloudflare answered 404, but the record is STILL in the zone (read again just now). Nothing was removed.`);
+    this.forgetRecords(host);
+    if ((await this.record(host)).some((r) => r.id === record.id)) {
+      throw new ZoneRulesError(`removing the DNS record ${host} (${record.id}): Cloudflare answered 404, but the record is STILL in the zone (read again just now). Nothing was removed.`);
     }
   }
-  async record() {
-    if (this.dns === undefined) {
-      const json = await this.client.request('GET', `/zones/${this.id}/dns_records?name=${encodeURIComponent(WWW_HOST)}`, { need: PERMISSION.dns, doing: `reading the DNS records of ${WWW_HOST}` });
-      this.dns = json.result ?? [];
+  /** The DNS records of one name (read once, then memoised until `forgetRecords`). */
+  async record(host = WWW_HOST) {
+    this.dns ??= new Map();
+    if (!this.dns.has(host)) {
+      const json = await this.client.request('GET', `/zones/${this.id}/dns_records?name=${encodeURIComponent(host)}`, { need: PERMISSION.dns, doing: `reading the DNS records of ${host}` });
+      this.dns.set(host, json.result ?? []);
     }
-    return this.dns;
+    return this.dns.get(host);
+  }
+  forgetRecords(host) {
+    this.dns?.delete(host);
   }
 }
 
@@ -418,12 +432,13 @@ async function planRules(zone, groups, { removing = false } = {}) {
   return ops;
 }
 
-/** Only these record types on `www` stand in the way of a proxied A record (a TXT or MX on the name conflicts with nothing). */
+/** Only these record types on a name of ours stand in the way of a proxied A record (a TXT or MX on the name conflicts with nothing). */
 const CONFLICTING_TYPES = ['A', 'AAAA', 'CNAME'];
 
-async function planRecord(zone, mode) {
+async function planRecord(zone, mode, group) {
+  const want = RECORDS[group];
   const wantPresent = mode === 'apply';
-  const records = await zone.record();
+  const records = await zone.record(want.name);
   const owned = records.filter(isOurRecord);
   // remove: our record goes whatever else is on the name (the rule goes too, and a proxied record without its rule is the one state to avoid)
   if (!wantPresent) return { existing: owned[0], all: owned, op: owned.length ? 'delete' : 'keep' };
@@ -431,12 +446,12 @@ async function planRecord(zone, mode) {
   if (conflicts.length) {
     const f = conflicts[0];
     throw new ZoneRulesError(
-      `the zone already has a record ${WWW_HOST} that this script does not own (${f.type} ${f.content}, ${f.proxied ? 'proxied' : 'DNS only'}); it is left alone and the group www is refused.\n` +
+      `the zone already has a record ${want.name} that this script does not own (${f.type} ${f.content}, ${f.proxied ? 'proxied' : 'DNS only'}); it is left alone and the group ${group} is refused.\n` +
         `Remove it, or give it a comment that starts with "${OWNER_PREFIX}" if it is the originless record you want this script to manage.`,
     );
   }
   const existing = owned[0];
-  return { existing, all: owned, op: !existing ? 'create' : sameRecord(existing, WWW_RECORD) ? 'keep' : 'update' };
+  return { existing, all: owned, op: !existing ? 'create' : sameRecord(existing, want) ? 'keep' : 'update' };
 }
 
 /** `root` and `root-fallback` are never applied together (the fallback is the second best, used only when the probe fails). */
@@ -451,7 +466,7 @@ async function assertRootExclusive(zone, groups) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
-// apply / remove: a group is done completely or undone (the www rule and its record above all)
+// apply / remove: a group is done completely or undone (the www and demo rules and their records above all)
 
 async function rollback(undo, log) {
   const failed = [];
@@ -475,7 +490,9 @@ async function runGroup(zone, group, mode, log) {
     const steps = [];
     // remove: every rule we own in the group goes, declared or not; apply: create, update or keep the declared ones, drop the stale ones
     const ruleSteps = await planRules(zone, [group], { removing: mode === 'remove' });
-    const dnsPlan = group === 'www' ? await planRecord(zone, mode) : undefined;
+    const want = RECORDS[group];
+    const dnsPlan = want ? await planRecord(zone, mode, group) : undefined;
+    const host = want?.name;
 
     const doRules = async () => {
       for (const phase of [...new Set(ruleSteps.map((o) => o.phase))]) {
@@ -514,27 +531,27 @@ async function runGroup(zone, group, mode, log) {
       const need = PERMISSION.dns;
       const { existing, op } = dnsPlan;
       if (op === 'create') {
-        const json = await zone.client.request('POST', dns, { body: WWW_RECORD, need, doing: `creating the DNS record ${WWW_HOST}` });
-        log(`create   DNS ${WWW_HOST}`);
+        const json = await zone.client.request('POST', dns, { body: want, need, doing: `creating the DNS record ${host}` });
+        log(`create   DNS ${host}`);
         counts.created++;
-        undo.push({ label: `remove DNS ${WWW_HOST}`, run: () => zone.deleteRecord({ id: json.result.id }) });
+        undo.push({ label: `remove DNS ${host}`, run: () => zone.deleteRecord({ id: json.result.id }, host) });
       } else if (op === 'update') {
-        await zone.client.request('PATCH', `${dns}/${existing.id}`, { body: WWW_RECORD, need, doing: `updating the DNS record ${WWW_HOST}` });
-        log(`update   DNS ${WWW_HOST}`);
+        await zone.client.request('PATCH', `${dns}/${existing.id}`, { body: want, need, doing: `updating the DNS record ${host}` });
+        log(`update   DNS ${host}`);
         counts.updated++;
-        undo.push({ label: `restore DNS ${WWW_HOST}`, run: () => zone.client.request('PATCH', `${dns}/${existing.id}`, { body: recordFields(existing), need, doing: `restoring the DNS record ${WWW_HOST}` }) });
+        undo.push({ label: `restore DNS ${host}`, run: () => zone.client.request('PATCH', `${dns}/${existing.id}`, { body: recordFields(existing), need, doing: `restoring the DNS record ${host}` }) });
       } else if (op === 'delete') {
         for (const record of dnsPlan.all) {
-          await zone.deleteRecord(record);
-          log(`remove   DNS ${WWW_HOST}`);
+          await zone.deleteRecord(record, host);
+          log(`remove   DNS ${host}`);
           counts.removed++;
-          undo.push({ label: `re-create DNS ${WWW_HOST}`, run: () => zone.client.request('POST', dns, { body: recordFields(record), need, doing: `re-creating the DNS record ${WWW_HOST}` }) });
+          undo.push({ label: `re-create DNS ${host}`, run: () => zone.client.request('POST', dns, { body: recordFields(record), need, doing: `re-creating the DNS record ${host}` }) });
         }
-      } else log(`unchanged DNS ${WWW_HOST}`);
+      } else log(`unchanged DNS ${host}`);
     };
     // A proxied record without its rule turns "does not resolve" into an error page; a rule without its record does nothing.
     // So the rule comes first on the way in, and the record goes first on the way out.
-    steps.push(...(group === 'www' && mode === 'remove' ? [doRecord, doRules] : group === 'www' ? [doRules, doRecord] : [doRules]));
+    steps.push(...(want && mode === 'remove' ? [doRecord, doRules] : want ? [doRules, doRecord] : [doRules]));
     for (const step of steps) await step();
   } catch (e) {
     const failed = await rollback(undo, log);
@@ -593,7 +610,7 @@ export async function apply(zone, groups, log) {
   await runGroups(zone, groups, 'apply', log);
 }
 /**
- * `remove` ends by READING the zone and saying what is actually there, so that "removed" is an observation: the entry points (and the `www` record) are read
+ * `remove` ends by READING the zone and saying what is actually there, so that "removed" is an observation: the entry points (and the `www` and `demo` records) are read
  * again, and if a rule of ours in these groups is still in them this fails (exit 1). Not in a dry run, which removed nothing.
  */
 async function verifyRemoved(zone, groups, log) {
@@ -605,9 +622,10 @@ async function verifyRemoved(zone, groups, log) {
   for (const phase of phasesOf(groups)) {
     for (const r of ownedRules(await zone.reread(phase))) if (groups.includes(groupOf(keyOf(r)))) left.push(`${keyOf(r)} (rule ${r.id})`);
   }
-  if (groups.includes('www')) {
-    zone.dns = undefined;
-    for (const r of (await zone.record()).filter(isOurRecord)) left.push(`DNS ${WWW_HOST} (record ${r.id})`);
+  for (const group of groups.filter((g) => RECORDS[g])) {
+    const { name } = RECORDS[group];
+    zone.forgetRecords(name);
+    for (const r of (await zone.record(name)).filter(isOurRecord)) left.push(`DNS ${name} (record ${r.id})`);
   }
   if (left.length) throw new ZoneRulesError(`read back after removing: STILL IN THE ZONE: ${left.join(', ')}. Run \`node scripts/zone-rules.mjs show\` and look.`);
   log(`read back after removing: nothing of ${groups.join(', ')} is in the zone`);
@@ -649,18 +667,20 @@ export async function show(zone, log) {
       log(`  stale     ${keyOf(r)}: ours, but no longer declared (apply/remove of its group deletes it)`);
     }
   }
-  const records = await zone.record();
-  const ours = records.find(isOurRecord);
-  const conflicts = records.filter((r) => r !== ours && CONFLICTING_TYPES.includes(r.type));
   log('');
-  if (ours) {
-    const ok = sameRecord(ours, WWW_RECORD);
-    if (!ok) update++;
-    log(`DNS ${WWW_HOST}: ${ok ? 'ok       ' : 'differs  '} ${ours.type} ${ours.content}, ${ours.proxied ? 'proxied' : 'DNS only'} (ours)${conflicts.length ? `; also a record of someone else (${conflicts[0].type} ${conflicts[0].content}), never touched` : ''}`);
-  } else if (conflicts.length) log(`DNS ${WWW_HOST}: a record of someone else (${conflicts[0].type} ${conflicts[0].content}); never touched, and the group www is refused while it exists`);
-  else {
-    create++;
-    log(`DNS ${WWW_HOST}: missing   (would create A ${WWW_RECORD.content}, proxied)`);
+  for (const [group, want] of Object.entries(RECORDS)) {
+    const records = await zone.record(want.name);
+    const ours = records.find(isOurRecord);
+    const conflicts = records.filter((r) => r !== ours && CONFLICTING_TYPES.includes(r.type));
+    if (ours) {
+      const ok = sameRecord(ours, want);
+      if (!ok) update++;
+      log(`DNS ${want.name}: ${ok ? 'ok       ' : 'differs  '} ${ours.type} ${ours.content}, ${ours.proxied ? 'proxied' : 'DNS only'} (ours)${conflicts.length ? `; also a record of someone else (${conflicts[0].type} ${conflicts[0].content}), never touched` : ''}`);
+    } else if (conflicts.length) log(`DNS ${want.name}: a record of someone else (${conflicts[0].type} ${conflicts[0].content}); never touched, and the group ${group} is refused while it exists`);
+    else {
+      create++;
+      log(`DNS ${want.name}: missing   (would create A ${want.content}, proxied)`);
+    }
   }
   const rootBoth = ownedRules(await zone.entry(PHASES.rewrite)).some((r) => groupOf(keyOf(r)) === 'root') && ownedRules(await zone.entry(PHASES.redirect)).some((r) => groupOf(keyOf(r)) === 'root-fallback');
   log('');
@@ -674,9 +694,9 @@ export function byHand() {
   const lines = [];
   const rules = declaredRules();
   lines.push(
-    `Rules of ${ZONE_NAME}, by hand in the Cloudflare dashboard (zone ${ZONE_NAME}: Rules > Overview > Create rule). ${rules.length} rules and 1 DNS record.`,
+    `Rules of ${ZONE_NAME}, by hand in the Cloudflare dashboard (zone ${ZONE_NAME}: Rules > Overview > Create rule). ${rules.length} rules and ${Object.keys(RECORDS).length} DNS records.`,
     `Give each rule the Rule name below EXACTLY, with its prefix "${OWNER_PREFIX}": the script then recognises the rule as its own and \`show\`, \`apply\` and \`remove\` manage it.`,
-    'Group rules: `root` and `root-fallback` are alternatives (create one, never both); the `www` rule and the DNS record are created together, never one without the other.',
+    'Group rules: `root` and `root-fallback` are alternatives (create one, never both); the `www` rule and its DNS record, and the `demo` rule and its DNS record, are created together, never one without the other.',
     'Redirect rules run before rewrite rules. Click "Deploy" on each rule.',
     `The \`pages\` rules (${rules.map((r, i) => (r.group === 'pages' ? i + 1 : 0)).filter(Boolean).join(', ')} below) only once their targets are live pages of the landing: https://${APP_HOST}/en/<page>/ must answer 200 with the landing's page, because today /terms, /privacy and /compare are the app's and work.`,
     '',
@@ -707,13 +727,16 @@ export function byHand() {
     }
     lines.push('');
   });
-  lines.push(
-    `--- ${rules.length + 1}. DNS record for www   (group www; create it with the rule www:redirect)`,
-    '  DNS > Records > Add record',
-    `  Type: ${WWW_RECORD.type}    Name: www    IPv4 address: ${WWW_RECORD.content}    Proxy status: Proxied    TTL: Auto`,
-    `  Comment: ${WWW_RECORD.comment}`,
-    '  (192.0.2.0 is a reserved placeholder for "originless" records: the request never reaches it, Cloudflare answers with the rule.)',
-  );
+  Object.entries(RECORDS).forEach(([group, rec], i) => {
+    lines.push(
+      `--- ${rules.length + 1 + i}. DNS record for ${group}   (group ${group}; create it with the rule ${group}:redirect)`,
+      '  DNS > Records > Add record',
+      `  Type: ${rec.type}    Name: ${rec.name.slice(0, -(ZONE_NAME.length + 1))}    IPv4 address: ${rec.content}    Proxy status: Proxied    TTL: Auto`,
+      `  Comment: ${rec.comment}`,
+      '  (192.0.2.0 is a reserved placeholder for "originless" records: the request never reaches it, Cloudflare answers with the rule.)',
+      '',
+    );
+  });
   return lines.join('\n');
 }
 

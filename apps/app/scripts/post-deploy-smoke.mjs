@@ -3,7 +3,7 @@
  * Post-deploy smoke test for datatug.app's landing. Run by the deploy workflow after the worker is deployed; any mismatch
  * fails the job.
  *
- *   node scripts/post-deploy-smoke.mjs https://datatug.app [--bare-root-is-landing] [--root-is-landing | --root-fallback] [--locale-slash] [--pages-redirects] [--www]
+ *   node scripts/post-deploy-smoke.mjs https://datatug.app [--bare-root-is-landing] [--root-is-landing | --root-fallback] [--locale-slash] [--pages-redirects] [--www] [--demo]
  *                                      [--pro-checkout open|closed] [--indexable] [--attempts N] [--delay SECONDS] [--timeout SECONDS] [--deadline SECONDS]
  *
  * datatug.app is shared: this Worker answers a few paths (/en/*, /ru/*, /static/*, robots.txt and the favicons) and the app's
@@ -42,6 +42,7 @@
  * --pages-redirects   (rule group `pages`) each of PAGES (zone-config.mjs: terms, privacy, compare, later pricing), with and without the slash, and with a query
  *                     string, redirects to `/en/<page>/`, query string kept, AND `/en/<page>/` is a page of the landing with status 200 (not the app's page).
  * --www               (rule group `www`) `www.datatug.app/home?utm_source=smoke` redirects to `https://datatug.app/home?utm_source=smoke`.
+ * --demo              (rule group `demo`) `demo.datatug.app/smoke?utm_source=smoke` redirects to `https://datatug.app/demo?utm_source=smoke` (query string kept, path not).
  *
  * --pro-checkout     the state this deploy expects Pro's Subscribe to be in on /en/pricing/: `open` (a link to the checkout, with exactly the address datatug.io's page
  *                     opened before the page moved) or `closed` (no link). The deploy workflow passes it from the same repository variable the build is made from
@@ -58,7 +59,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { pricingPageProblem } from '../../../packages/site-kit/src/pricing/landing-page.mjs';
-import { PAGES, WWW_HOST } from './zone-config.mjs';
+import { DEMO_HOST, PAGES, WWW_HOST } from './zone-config.mjs';
 import { LOCALES } from '../locales.mjs';
 
 /** The element the app's page is built around (read from the live page, 2026-10-09). Nothing on the landing has it. */
@@ -148,7 +149,7 @@ function requestSignal(ms, deadlineSignal) {
  * `staticFile` is the path of a file of this build under /static/. `deadlineSignal` aborts every request in flight when the run's overall deadline
  * passes; checks not reached by then are reported as failures ("not checked before the deadline").
  */
-export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding = false, rootFallback = false, localeSlash = false, pagesRedirects = false, www = false, wwwBase = `https://${WWW_HOST}`, indexable = false, proCheckout, staticFile = staticFileOfBuild(), pricingControls = pricingControlsOfBuild(), timeoutMs = 15_000, deadlineSignal, log = console.log } = {}, fetchImpl = fetch) {
+export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding = false, rootFallback = false, localeSlash = false, pagesRedirects = false, www = false, wwwBase = `https://${WWW_HOST}`, demo = false, demoBase = `https://${DEMO_HOST}`, indexable = false, proCheckout, staticFile = staticFileOfBuild(), pricingControls = pricingControlsOfBuild(), timeoutMs = 15_000, deadlineSignal, log = console.log } = {}, fetchImpl = fetch) {
   if (rootIsLanding && rootFallback) throw new Error('--root-is-landing and --root-fallback are alternatives (the rewrite, or the redirect that is the first fallback): pass one');
   const failures = [];
   /** Every check is declared first and run in order, so that a deadline can name the ones it never reached. */
@@ -260,6 +261,10 @@ export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding
     // the rule of the group `www` and its proxied DNS record; the request goes to www.<domain>, the redirect must land on <base>
     check('/home?utm_source=smoke', `a redirect to ${new URL('/home?utm_source=smoke', base).href} (the www rule and record)`, redirectsToExactly('/home?utm_source=smoke', wwwBase), { origin: wwwBase });
   }
+  if (demo) {
+    // the rule of the group `demo` and its proxied DNS record; the request goes to demo.<domain>, the redirect must land on <base>/demo with the query string
+    check('/smoke?utm_source=smoke', `a redirect to ${new URL('/demo?utm_source=smoke', base).href} (the demo rule and record)`, redirectsToExactly('/demo?utm_source=smoke', demoBase), { origin: demoBase });
+  }
 
   const expired = () => deadlineSignal?.aborted === true;
   for (const spec of specs) {
@@ -341,7 +346,7 @@ export async function smoke(base, { attempts = 13, delayMs = 10_000, deadlineMs 
 export function parseArgs(args) {
   const states = ['open', 'closed'];
   const valueFlags = { '--attempts': 'integer', '--delay': 'integer', '--timeout': 'number', '--deadline': 'number' };
-  const bool = ['--root-is-landing', '--bare-root-is-landing', '--root-fallback', '--locale-slash', '--pages-redirects', '--www', '--indexable'];
+  const bool = ['--root-is-landing', '--bare-root-is-landing', '--root-fallback', '--locale-slash', '--pages-redirects', '--www', '--demo', '--indexable'];
   const nums = {};
   const positional = [];
   let proCheckout;
@@ -371,6 +376,7 @@ export function parseArgs(args) {
       localeSlash: args.includes('--locale-slash'),
       pagesRedirects: args.includes('--pages-redirects'),
       www: args.includes('--www'),
+      demo: args.includes('--demo'),
       indexable: args.includes('--indexable'),
       ...(proCheckout ? { proCheckout } : {}),
       ...('--attempts' in nums ? { attempts: nums['--attempts'] } : {}),

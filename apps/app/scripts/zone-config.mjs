@@ -11,3 +11,10 @@ export const WWW_HOST = 'www.datatug.app';
  * checks it, with no other change. (`/pricing/return` stays an application route: a rule matches the exact path only.)
  */
 export const PAGES = ['terms', 'privacy', 'compare', 'pricing'];
+
+/**
+ * demo.datatug.app: a vanity address for the live demo (founder 2026-10-23). The rule `demo:redirect` sends every request on it to DEMO_TARGET,
+ * query string kept (the path is not carried over: the demo has one entry address).
+ */
+export const DEMO_HOST = 'demo.datatug.app';
+export const DEMO_TARGET = `https://${APP_HOST}/demo`;
