@@ -315,7 +315,7 @@ test('the live demo is ONE switch: it moves the demo and what it delivers, and n
   for (const id of ['meaninggraph-integration', 'meaning-learning-loop', 'jev-decisions', 'mcp-server', 'uibubbles-runtime', 'ovdb-directory', 'incidentius-integration', 'clone-demo', 'readonly-connections', 'approval-gates', 'meaning-masking', 'model-data-controls', 'audit-trail']) {
     for (const live of [true, false]) assert.ok(['planned', 'exploring'].includes(statusOf(id, live)), `${id} (live=${live}) must stay ahead`);
   }
-  assert.equal(statusOf('web-managed-ai', true), 'in-development');
+  assert.equal(statusOf('web-managed-ai', true), 'available');
   assert.equal(statusOf('data-observations', true), 'in-development');
   // the grouped view the status list renders is built from the same function: every feature is in exactly one group
   for (const live of [true, false]) {
@@ -358,7 +358,7 @@ test('platform strip: no raw placeholder reaches the page, Russian is Russian, a
 test('platform strip: the statuses it shows are the registry\'s, checked against the product repositories (2026-10-03)', async () => {
   const { PLATFORM_PARTS } = await import('../src/platform.ts');
   const { FEATURES, statusOf } = await import('../src/features.ts');
-  const expected = { app: ['available', 'available', 'in-development'], terminal: ['available', 'available', 'available'], agent: ['available', 'planned', 'planned'] };
+  const expected = { app: ['available', 'available', 'available'], terminal: ['available', 'available', 'available'], agent: ['available', 'planned', 'planned'] };
   for (const part of PLATFORM_PARTS) {
     assert.deepEqual(part.features.map((f) => FEATURES[f].status), expected[part.id], part.id);
     // none of the four depends on the live demo, so every build says the same
