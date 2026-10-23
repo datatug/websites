@@ -204,9 +204,10 @@ test('skills page: statuses are honest, and commands live in the skeleton, never
   const status = (x) => (x.feature ? FEATURES[x.feature].status : x.status);
   // a skill that is ready says nothing about what is missing; one that is not carries a note and is not "available"
   for (const x of SKILLS) assert.equal(status(x) === 'available', !x.note, x.id);
-  // the query builder drives the MCP server of `datatug serve`: it takes the registry's status for it, and that is planned
-  assert.deepEqual(SKILLS.find((x) => x.id === 'builder').feature, 'mcp-server');
-  assert.equal(FEATURES['mcp-server'].status, 'planned');
+  // The UI query-builder contract stays planned independently of the local stdio MCP server.
+  assert.deepEqual(SKILLS.find((x) => x.id === 'builder').feature, 'query-builder-ai');
+  assert.equal(FEATURES['mcp-server'].status, 'available');
+  assert.equal(FEATURES['query-builder-ai'].status, 'planned');
   // Claude Code reads the registry; Codex and Cursor are not installable from the marketplace this page names
   assert.equal(AGENTS[0].feature, 'skills-plugin');
   for (const a of AGENTS.slice(1)) assert.notEqual(a.status, 'available', a.id);

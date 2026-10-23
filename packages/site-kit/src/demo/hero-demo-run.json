@@ -4,7 +4,7 @@
   "repository": "https://github.com/datatug/datatug-demo-projects",
   "commit": "0e5b98f86f37f00a3c3be5bbbb515d15620c63c6",
   "command": "scripts/run-hero-demo.sh --json",
-  "query": "demo-project-1/queries/sales/chinook-sales-per-capita.query.tugql.yaml",
+  "query": "demo-project-1/queries/sales/chinook-sales-per-capita.query.dtql",
   "capturedOn": "2026-10-02",
   "tools": {
    "datatug": "0.51.0",

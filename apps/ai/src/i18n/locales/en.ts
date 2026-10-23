@@ -366,7 +366,7 @@ export const en = {
         },
         builder: {
           text: 'Builds a read-only query with you in conversation, while the query shows live in the DataTug web app.',
-          note: 'It drives an MCP endpoint of `datatug serve`. The skill is written; the server it talks to is not built yet.',
+          note: 'It needs query-builder tabs and interactive editing tools. The local MCP server exposes schema discovery and saved SQL queries; it does not implement this UI contract.',
         },
       },
     },
@@ -728,7 +728,7 @@ export const en = {
     not: [
       'You need AI that already knows what your fields mean. MeaningGraph integration is planned.',
       'You need a dashboard builder for many teams. DataTug investigates; it is not a BI suite.',
-      'You want one-click MCP for every agent. The MCP server is planned; the skills plugin and the CLI are available.',
+      'You want one-click setup for every agent. The local MCP server needs a running DataTug daemon and a stdio client configuration.',
       'You need server-side masking and approval gates for production data. Both are planned.',
     ],
   },

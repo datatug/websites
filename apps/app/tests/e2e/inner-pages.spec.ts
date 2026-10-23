@@ -222,7 +222,7 @@ test('ways to use: three ways in with their honest statuses, the two jumps of th
   await page.goto(path('ways-to-use'));
   await expect(page.locator('.entry-card')).toHaveCount(3);
   await expect(page.locator('.entry-card:nth-child(3) [data-feature="skills-plugin"]')).toHaveAttribute('data-status', 'available');
-  await expect(page.locator('.status-list [data-feature="mcp-server"]')).toHaveAttribute('data-status', 'planned');
+  await expect(page.locator('.status-list [data-feature="mcp-server"]')).toHaveAttribute('data-status', 'available');
   // The browser, terminal and external AI-agent paths each retain their direct next step.
   const card = (n: number) => page.locator(`.entry-card:nth-child(${n}) .entry-body > a:not(.entry-doc-link)`);
   await expect(card(1)).toHaveAttribute('href', 'https://datatug.app/home');
@@ -415,7 +415,11 @@ test('compare: eight families and seven named tools, each with the badge where a
   await page.goto(path('compare'));
   await expect(page.locator('.cmp-family')).toHaveCount(8);
   await expect(page.locator('a.card.linked')).toHaveCount(7);
-  await expect(page.locator('.planned-badge')).toHaveCount(10);
+  await expect(page.locator('.planned-badge')).toHaveCount(9);
+  const agentFamily = page.locator('.cmp-family').filter({ has: page.locator('.cmp-family-name', { hasText: 'AI data agents' }) });
+  await expect(agentFamily.locator('dd').last()).toContainText('a local MCP server for project discovery, schemas, and saved SQL queries');
+  // Applicability-ranked query assets remain planned; the shipped MCP bridge has no Planned badge.
+  await expect(agentFamily.locator('.planned-badge')).toHaveCount(1);
   await expect(page.locator('a.card.linked').first()).toHaveAttribute('href', 'https://www.databricks.com/product/ai-bi/genie');
   await expect(page.locator('a.card.linked').first()).toHaveAttribute('rel', 'noopener');
 });

@@ -229,7 +229,10 @@ test('demo fixture: the recorded run is internally consistent (nothing typed by 
   assert.equal(COUNTRY_ROWS.filter((r) => r.match === 'exact').length, c.aliasesExact);
   assert.deepEqual(COUNTRY_ROWS.filter((r) => r.match === 'manual').map((r) => r.country).sort(), ['Czech Republic', 'Netherlands', 'USA']);
   assert.ok(HERO_RUN.log.some((l) => l.includes(`${c.invoices} rows`)), 'the invoice count must appear in the recorded log');
-  assert.match(HERO_RUN.source.commit, /^[0-9a-f]{40}$/);
+  assert.deepEqual({ commit: HERO_RUN.source.commit, query: HERO_RUN.source.query }, {
+    commit: '0e5b98f86f37f00a3c3be5bbbb515d15620c63c6',
+    query: 'demo-project-1/queries/sales/chinook-sales-per-capita.query.dtql',
+  }, 'the recorded query path belongs to the captured commit, before the TugQL rename');
   assert.equal(new Set(COUNTRY_ROWS.map((r) => r.iso3)).size, 24);
   for (const r of COUNTRY_ROWS) assert.equal(r.key, r.iso2.toLowerCase(), `${r.country}: the join key is the lower-case ISO alpha-2 code`);
   const ranked = byPerMillion();
@@ -287,9 +290,9 @@ test('honest statuses for what the page prototypes (without the live demo)', asy
 
 test('the three ways to use DataTug with AI: statuses checked against the code (review of 2026-10-02)', async () => {
   const { FEATURES, statusOf } = await import('../src/features.ts');
-  // inside your own agent: the CLI and its skills plugin ship; the MCP server and the MCP web app (UIBubbles) have no code yet
+  // The local stdio MCP bridge ships; the MCP web app (UIBubbles) remains planned.
   assert.equal(FEATURES['skills-plugin'].status, 'available');
-  assert.equal(FEATURES['mcp-server'].status, 'planned');
+  assert.equal(FEATURES['mcp-server'].status, 'available');
   assert.equal(FEATURES['uibubbles-runtime'].status, 'planned');
   // DataTug AI chat: `datatug chat`, the browser chat and the terminal-to-web session
   for (const id of ['cli-chat', 'browser-chat-byok', 'session-handoff']) assert.equal(FEATURES[id].status, 'available', id);
@@ -312,7 +315,7 @@ test('the live demo is ONE switch: it moves the demo and what it delivers, and n
   // everything else is the same in both builds, so a planned feature cannot be turned into "available" by the demo
   for (const id of FEATURE_IDS.filter((x) => !DEMO_FEATURE_IDS.includes(x))) assert.equal(statusOf(id, true), statusOf(id, false), id);
   // what stays ahead in BOTH modes
-  for (const id of ['meaninggraph-integration', 'meaning-learning-loop', 'jev-decisions', 'mcp-server', 'uibubbles-runtime', 'ovdb-directory', 'incidentius-integration', 'clone-demo', 'readonly-connections', 'approval-gates', 'meaning-masking', 'model-data-controls', 'audit-trail']) {
+  for (const id of ['meaninggraph-integration', 'meaning-learning-loop', 'jev-decisions', 'uibubbles-runtime', 'ovdb-directory', 'incidentius-integration', 'clone-demo', 'readonly-connections', 'approval-gates', 'meaning-masking', 'model-data-controls', 'audit-trail']) {
     for (const live of [true, false]) assert.ok(['planned', 'exploring'].includes(statusOf(id, live)), `${id} (live=${live}) must stay ahead`);
   }
   assert.equal(statusOf('web-managed-ai', true), 'available');
@@ -358,7 +361,7 @@ test('platform strip: no raw placeholder reaches the page, Russian is Russian, a
 test('platform strip: the statuses it shows are the registry\'s, checked against the product repositories (2026-10-03)', async () => {
   const { PLATFORM_PARTS } = await import('../src/platform.ts');
   const { FEATURES, statusOf } = await import('../src/features.ts');
-  const expected = { app: ['available', 'available', 'available'], terminal: ['available', 'available', 'available'], agent: ['available', 'planned', 'planned'] };
+  const expected = { app: ['available', 'available', 'available'], terminal: ['available', 'available', 'available'], agent: ['available', 'available', 'planned'] };
   for (const part of PLATFORM_PARTS) {
     assert.deepEqual(part.features.map((f) => FEATURES[f].status), expected[part.id], part.id);
     // none of the four depends on the live demo, so every build says the same

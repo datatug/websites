@@ -140,9 +140,9 @@ live demo is on and **In development** when it is off. Nothing else moves.
 | the trace section | "Real and planned steps": real steps happened; steps that depend on features ahead keep their Planned tags | "Prototype" |
 
 Whatever the demo does, these stay Planned or In development in **both** modes:
-MeaningGraph integration and the learning loop, Jev decisions, the MCP server, the
+MeaningGraph integration and the learning loop, Jev decisions, the
 UIBubbles runtime (the MCP web app), the AI assistants in the query builder and in schema discovery, automatic source discovery in DataTug through OVDB Directory, Incidentius, the planned safety controls,
-managed AI in the web app, sign-in to keep an investigation and cloning the demo
+sign-in to keep an investigation and cloning the demo
 project. The live copy never claims them. Tests (`modes.test.mjs`, the dist tests and
 the e2e suite, in both modes) fail if the registry and the copy tell different
 stories, or if a "no sign-up" sentence appears where the registry says the demo is
