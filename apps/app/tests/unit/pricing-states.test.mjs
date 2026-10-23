@@ -71,8 +71,8 @@ test('staged EUR address links Pro to its account-bound route while Business rem
   }
   // Only Pro's account-bound addresses, Free and contact links are present.
   const hrefs = [...main(html).matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1])).sort();
-  const expected = [appHomeUrl(builtAppOrigin(dist)), contactUrl(pricing), supportUrl(pricing), ...PERIODS.map((period) => subscribeUrl('pro', period, pricing))].sort();
-  assert.equal(expected.length, 5);
+  const expected = [appHomeUrl(builtAppOrigin(dist)), 'https://github.com/datatug/ai-plugin', contactUrl(pricing), supportUrl(pricing), ...PERIODS.map((period) => subscribeUrl('pro', period, pricing))].sort();
+  assert.equal(expected.length, 6);
   assert.deepEqual(hrefs, expected);
   assert.doesNotMatch(html, /promo_code|payment[-_ ]?link/i);
   assert.equal(href(card(html, 'enterprise').match(/<a\b[^>]*data-contact[^>]*>/)[0]), contactUrl(pricing));
