@@ -1,3 +1,5 @@
+tag: <a class="home-button primary" href="https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1">
+tag: <a href="https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1">
 tag: <div class="dt-ask dt-ask--split" data-tabs="inline" data-ask data-live="true" data-app-url="https://datatug.app" data-preview-href="https://datatug.io/ai/" data-locale="en" data-custom-id="custom">
 tag: <form class="dt-ask__form" method="get" action="https://datatug.app/demo" data-ask-form novalidate>
 tag: <textarea id="app-ask-q" name="q" class="dt-ask__input" rows="2" maxlength="400" required placeholder="Ask a question about this data" data-ask-input>
