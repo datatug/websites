@@ -621,7 +621,7 @@ export const en = {
     modelsText: 'DataTug AI is not tied to one provider.',
     models: {
       byok: { name: 'Bring your own key', text: 'Use your own API key with the provider you already trust, in the browser or the CLI.' },
-      managed: { name: 'Managed AI', text: 'DataTug-managed AI with no key to set up: in the CLI today, in the web app next. Your prompts, the schema and the query text go to the cloud. Row values do not.' },
+      managed: { name: 'Managed AI', text: 'DataTug-managed AI with no key to set up: in the CLI and the web app. Your prompts, the schema and the query text go to the cloud. Row values do not.' },
     },
   },
 
@@ -715,7 +715,7 @@ export const en = {
     best: [
       'You investigate data that lives in more than one place.',
       'You switch between terminal and browser and want the same session in both.',
-      'You want to bring your own model key, or use managed AI from the CLI.',
+      'You want to bring your own model key, or use managed AI in the CLI or browser.',
       'You like tools you can inspect, script and run yourself.',
       'You would rather shape meaning and provenance with us than wait for them.',
     ],
@@ -728,7 +728,6 @@ export const en = {
     not: [
       'You need AI that already knows what your fields mean. MeaningGraph integration is planned.',
       'You need a dashboard builder for many teams. DataTug investigates; it is not a BI suite.',
-      'You need managed AI in the browser today. It is in development; bring your own key, or use the CLI.',
       'You want one-click MCP for every agent. The MCP server is planned; the skills plugin and the CLI are available.',
       'You need server-side masking and approval gates for production data. Both are planned.',
     ],
