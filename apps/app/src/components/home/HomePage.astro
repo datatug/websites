@@ -35,21 +35,21 @@ const n0 = nf();
 const n2 = nf(2);
 const seconds = nf(2).format(0.42);
 
-// Checked against datatug/datatug-cli origin/main (3488863, 2026-10-23, datatug-cli#469):
-// SQLite, PostgreSQL, MySQL, Oracle, SQL Server and Firestore have drivers and schema
-// readers (scan, saved queries and `query run --sql`, read-only); inGitDB and HTTP
-// sources are dispatched by pkg/dbcopy; the rest have no code there yet. Keep this list true.
+// Checked against the "Supported databases" table of datatug/datatug-cli's README on origin/main
+// (3488863, 2026-10-23, datatug-cli#469): SQLite, PostgreSQL, MySQL, Oracle and SQL Server are
+// scanned and queried read-only; inGitDB is queried (its scan is not supported yet). Firestore is
+// "not supported yet" there, and HTTP / REST sources are not in the table. Keep this list true.
 const worksToday = [
   { name: 'SQLite', icon: 'sqlite' },
   { name: 'PostgreSQL', icon: 'postgresql' },
   { name: 'MySQL', icon: 'mysql' },
   { name: 'Oracle', letter: 'O', tone: 'red' },
   { name: 'SQL Server', letter: 'S', tone: 'green' },
-  { name: 'Firestore', letter: 'F', tone: 'orange' },
   { name: 'inGitDB', letter: 'i', tone: 'navy' },
-  { name: h.sources.http, letter: 'R', tone: 'blue' },
 ];
 const notYet = [
+  { name: 'Firestore', letter: 'F', tone: 'orange' },
+  { name: h.sources.http, letter: 'R', tone: 'blue' },
   { name: 'BigQuery', icon: 'googlebigquery' },
   { name: 'Snowflake', icon: 'snowflake' },
   { name: 'Databricks', icon: 'databricks' },
@@ -145,7 +145,7 @@ const b = h.builder;
     <strong class="strip-label">{h.sources.worksToday}</strong>
     {worksToday.map((item) => <span>{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + item.tone} aria-hidden="true">{item.letter}</b>}{item.name}</span>)}
     <strong class="strip-label not-yet">{h.sources.notYet}</strong>
-    {notYet.map((item) => <span class="not-yet"><img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" />{item.name}</span>)}
+    {notYet.map((item) => <span class="not-yet">{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + item.tone} aria-hidden="true">{item.letter}</b>}{item.name}</span>)}
   </div></div>
 
   <AskDemo locale={locale} />

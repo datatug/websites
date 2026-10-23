@@ -207,7 +207,7 @@ export const en = {
     },
 
     proof: {
-      sources: { value: '8', label: 'Source types the CLI reads today' },
+      sources: { value: '6', label: 'Source types the CLI reads today' },
       tugql: { value: '1', label: 'Portable query language, TugQL' },
       licence: { value: 'Free CLI', label: 'For personal and business use, within free limits' },
       quote: 'Bring scattered data together and turn questions into a clearer next step.',
