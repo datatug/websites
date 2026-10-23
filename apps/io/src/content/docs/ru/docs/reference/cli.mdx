@@ -113,7 +113,7 @@ datatug query run [--flags]
 | Параметр | Описание |
 |---|---|
 | `--as` | ID пользователя-субъекта; также задаёт `$currentUser` |
-| `--db` | URL базы (`sqlite://`, `ingitdb://`, `postgres://`, `http://`, `https://`); альтернатива `--project` |
+| `--db` | URL базы (`sqlite://`, `ingitdb://`, `http://`, `https://`) или `env:NAME` для URL PostgreSQL, MySQL, Oracle или SQL Server в переменной окружения; альтернатива `--project` |
 | `--env` | ID окружения для сохранённого запроса (по умолчанию — единственное окружение проекта); только с `--project`/`--query` |
 | `-f, --file` | Документ запроса TugQL (YAML или JSON); `-` читает stdin |
 | `--format` | Формат вывода: `grid`, `json`, `jsonl`, `yaml`, `csv` (по умолчанию `grid`) |
@@ -389,8 +389,8 @@ datatug db copy   --from <url> --to <url> [--include t1,t2 | --exclude t1] [--wh
 datatug db export --from <url> --to ingitdb://<new-folder> [--records-format json|jsonl|ingr|csv|yaml]
 ```
 
-Схемы URL из справки: `sqlite://`, `ingitdb://`, `postgres://` (предварительная версия, нужен
-`DATATUG_PREVIEW_POSTGRES=1`), `http(s)://` проект DataTug, `openvaultdb://` и `bigquery://` как цель
+Схемы URL из справки: `sqlite://`, `ingitdb://`, `postgres://` (как источник только
+для чтения), `http(s)://` проект DataTug, `openvaultdb://` и `bigquery://` как цель
 копирования. Существующая целевая таблица не перезаписывается, пока `--overwrite` не скажет, что делать.
 Целевой файл SQLite должен уже существовать (при его отсутствии ошибка гласит «source file does not exist»). Сегодня это надёжно для таблиц без столбцов с датами: представления и внешние ключи не копируются, а текст дат SQLite переписывается (см. страницу выше). Флаги: `datatug db copy -h`, `datatug db export -h`.
 
