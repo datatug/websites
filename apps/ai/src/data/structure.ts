@@ -8,7 +8,7 @@ import type { EcosystemId } from '@datatug/site-kit/ecosystem';
  */
 export const DIFFERS = [
   { id: 'meaning', feature: 'meaninggraph-integration' },
-  { id: 'sources', feature: 'dtql-joins' },
+  { id: 'sources', feature: 'tugql-joins' },
   { id: 'memory', feature: 'meaning-learning-loop' },
   { id: 'session', feature: 'session-handoff' },
 ] as const satisfies readonly { id: string; feature: FeatureId }[];

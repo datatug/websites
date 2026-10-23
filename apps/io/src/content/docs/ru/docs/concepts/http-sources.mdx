@@ -79,14 +79,14 @@ https://countriesnow.space/api/v0.1/countries/currency/q?country={name}
 [`fixtures/http/`](https://github.com/datatug/datatug-demo-project/tree/main/demo-project-1/fixtures/http):
 `country-facts.json` (`name=Canada`) и `currency-rate.json` (`to=CAD`). Поэтому примеры
 работают и без сети. В отличие от `customer-invoices`, к этим HTTP-запросам не приложены
-файлы `.query.tugql` или `.query.dtql`. Для запуска `query run -f` нужен небольшой
+файлы `.query.tugql` или `.query.tugql.yaml`. Для запуска `query run -f` нужен небольшой
 отдельный документ TugQL; используемый здесь вариант приведён ниже в разделе
 [Сведения о странах](#country-facts--countriesnow). Проверка выполнена двумя способами:
 
 **Живой запрос:** сеть доступна, оба эндпоинта возвращают актуальные данные:
 
 ```bash
-datatug query run --db http://demo-project-1 -f country-facts.dtql.yaml \
+datatug query run --db http://demo-project-1 -f country-facts.tugql.yaml \
   --var name=Canada --no-policies --format json
 # source: live country-facts (2026-09-09T12:48:56Z)
 # [{"$key":"Canada","name":"Canada","currency":"CAD","$provenance":{"source":"live","collection":"country-facts","fetchedAt":"2026-09-09T12:48:56Z"}}]
@@ -98,7 +98,7 @@ datatug query run --db http://demo-project-1 -f country-facts.dtql.yaml \
 
 ```
 $ echo 'https://countriesnow.invalid.example.test/api/...' > country-facts.query.http
-$ datatug query run --db http://demo-project-1 -f country-facts.dtql.yaml --var name=Canada --no-policies --format json
+$ datatug query run --db http://demo-project-1 -f country-facts.tugql.yaml --var name=Canada --no-policies --format json
 source: snapshot fixtures/http/country-facts.json (captured 2026-09-09)
 [{"$key":"Canada","name":"Canada","currency":"CAD","$provenance":{"source":"snapshot","collection":"country-facts","fetchedAt":"2026-09-09T00:00:00Z"}}]
 ```
@@ -121,10 +121,10 @@ source: snapshot fixtures/http/country-facts.json (captured 2026-09-09)
 Два отказа, проверенные на живом демонстрационном проекте:
 
 `ORDER BY` нельзя передать в URL этим адаптером. Для проверки в документ
-`country-facts.dtql.yaml` выше добавлен блок `orderBy: [{field: currency}]`:
+`country-facts.tugql.yaml` выше добавлен блок `orderBy: [{field: currency}]`:
 
 ```
-$ datatug query run --db http://demo-project-1 -f country-facts-orderby.dtql.yaml --var name=Canada --no-policies
+$ datatug query run --db http://demo-project-1 -f country-facts-orderby.tugql.yaml --var name=Canada --no-policies
 Not supported: collection "country-facts": ORDER BY is not supported (limit is applied after fetch; ordering is not).
 ```
 
@@ -154,7 +154,7 @@ scopes:
 ```
 
 ```
-$ datatug query run --db http://demo-project-1 -f country-facts.dtql.yaml --var name=France \
+$ datatug query run --db http://demo-project-1 -f country-facts.tugql.yaml --var name=France \
     --policies-dir .  # http-demo.yaml above allows query only where name == 'Canada'
 access: policy "http-demo" (.../http-demo.yaml) rule "canada-only" allows query on /country-facts: where name = 'Canada'; fields [name, currency]
 Not supported: collection "country-facts": conflicting equality constraints on "name".
@@ -178,7 +178,7 @@ SQLite и inGitDB. Формат файлов описан в разделе [П�
 - Параметр: `name` (строка запроса)
 - Изначально планировалось использовать REST Countries (`restcountries.com`), однако теперь все маршруты перенаправляют кодом 301 на статичную страницу об отказе от сервиса (проверено на живом узле). Вместо него используется CountriesNow — столь же общедоступный источник, не требующий ключа.
 
-`country-facts.dtql.yaml` содержит обычный фильтр равенства по объявленному параметру
+`country-facts.tugql.yaml` содержит обычный фильтр равенства по объявленному параметру
 запроса `name`. Этого файла нет в демонстрационном проекте; сохраните его локально,
 чтобы запустить пример:
 
@@ -196,7 +196,7 @@ where:
 
 ```bash
 datatug query run --db http://demo-project-1 \
-  -f country-facts.dtql.yaml --var name=Canada --no-policies --format json
+  -f country-facts.tugql.yaml --var name=Canada --no-policies --format json
 # [{"$key":"Canada","name":"Canada","currency":"CAD"}]
 ```
 
@@ -207,7 +207,7 @@ datatug query run --db http://demo-project-1 \
 - Параметр: `to` (строка запроса)
 - В исходном плане был указан узел `api.frankfurter.app`, который теперь перенаправляет кодом 301 на `api.frankfurter.dev` (проверено на живом узле). Демонстрационный проект сразу обращается к узлу `.dev`.
 
-`currency-rate.dtql.yaml` имеет ту же структуру, но использует параметр `to`:
+`currency-rate.tugql.yaml` имеет ту же структуру, но использует параметр `to`:
 
 ```yaml
 from:
@@ -225,7 +225,7 @@ where:
 
 ```bash
 datatug query run --db http://demo-project-1 \
-  -f currency-rate.dtql.yaml --var to=CAD --no-policies --format json
+  -f currency-rate.tugql.yaml --var to=CAD --no-policies --format json
 # [{"$key":"1","amount":1,"base":"USD","date":"2026-09-08","rates":{"CAD":1.3805}}]
 ```
 
