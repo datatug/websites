@@ -252,7 +252,8 @@ test('knowledge graph: the planned integration is marked planned and the example
   await expect(page.locator('#evidence-title')).toHaveText('An optional shared meaning');
   await expect(page.locator('#evidence-copy')).toContainText('A MeaningGraph DataModel can include or link a reusable meaning for a ModelSpec field.');
   await expect(page.locator('.kg-close .kg-button')).toHaveAttribute('href', '/en/ways-to-use/');
-  await expect(page.locator('.layer-card:nth-child(4) a')).toHaveAttribute('href', '/');
+  await expect(page.locator('.layer-card')).toHaveCount(3);
+  await expect(page.locator('.layer-card').getByRole('link', { name: 'DataTug · inventory & evidence', exact: true })).toHaveAttribute('href', '/');
   await scrollThrough(page);
   await expect.poll(() => page.locator('.kg-painted-art').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
   check();
