@@ -24,12 +24,12 @@ for (const lang of LANGS) {
       await expect(page.locator('h1')).toHaveText(w.h1);
       await expect(page.locator('.hero-intro')).toContainText(w.intro);
       await expect(page.locator('.benefits li')).toHaveCount(4);
-      // the first button opens the public demo project; the second opens the app's start page, not the domain's root (which is this landing)
-      const demo = 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1';
+      // the first button opens the live demo (DataTug.app/demo opens the public demo project); the second opens the app's start page, not the domain's root (which is this landing)
+      const demo = 'https://datatug.app/demo';
       const actions = page.locator('.hero-cta .home-actions');
       await expect(actions.getByRole('link', { name: w.tryDemo })).toHaveAttribute('href', demo);
       await expect(actions.getByRole('link', { name: w.openApp, exact: true })).toHaveAttribute('href', 'https://datatug.app/home');
-      // the product picture's caption also leads to the real demo project
+      // the product picture's caption also leads to the live demo
       await expect(page.locator('.hero-visual .illustration-note a')).toHaveAttribute('href', demo);
       // the painted pieces are decorative (alt="", hidden from assistive technology) and actually load
       await scrollThrough(page);
@@ -104,9 +104,10 @@ for (const lang of LANGS) {
       if (LIVE) {
         await expect(page.locator(composer)).not.toContainText(lang === 'ru' ? 'в разработке' : 'in development');
       } else {
-        // the fallback is a plain link to the AI page on datatug.io, as a full address (on datatug.app a path would be the app's)
-        await expect(cta).toHaveAttribute('href', 'https://datatug.io/ai/');
-        await expect(page.locator(composer)).toContainText(lang === 'ru' ? 'в разработке' : 'in development');
+        // the fallback is a plain link to the live demo, DataTug.app/demo, as a full address (founder 2026-10-23)
+        await expect(cta).toHaveAttribute('href', 'https://datatug.app/demo');
+        await expect(page.locator(composer)).toContainText(lang === 'ru' ? 'Живое демо открыто' : 'The live demo is open');
+        await expect(page.locator(composer)).not.toContainText(lang === 'ru' ? 'в разработке' : 'in development');
       }
       check();
     });
