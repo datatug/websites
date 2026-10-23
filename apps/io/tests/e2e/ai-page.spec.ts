@@ -29,8 +29,9 @@ test('/ai/: the shared three ways, in order, with registry statuses and supporti
       await expect(chips.nth(j)).toHaveText(k.status[statusOf(f, false)]);
     }
   }
-  // Planned agent capabilities stay inside the agent path; planned query assistance stays a supporting capability below.
-  for (const f of ['mcp-server', 'uibubbles-runtime']) await expect(items.locator(`[data-feature="${f}"]`)).toHaveText('Planned');
+  // The local server is available; MCP views and query assistance remain planned.
+  await expect(items.locator('[data-feature="mcp-server"]')).toHaveText('Available');
+  await expect(items.locator('[data-feature="uibubbles-runtime"]')).toHaveText('Planned');
   for (const f of ['query-builder-ai', 'schema-discovery-ai']) await expect(page.locator(`[data-feature="${f}"]`)).toHaveAttribute('data-status', 'planned');
   await expect(page.locator('[data-feature="session-handoff"]')).toHaveAttribute('data-status', 'available');
   const text = await page.locator('#three-ways').innerText();

@@ -38,8 +38,8 @@ for (const { locale, path, skills } of LOCALES) {
         await expect(pills.nth(j).locator('.dt-status__text')).toHaveText(kit.status[statusOf(f, LIVE)]);
       }
     }
-    // both products and their chat work; the skills plugin works; MCP server and embedded MCP views are planned
-    for (const [f, status] of [['web-app', 'available'], ['tui-app', 'available'], ['skills-plugin', 'available'], ['mcp-server', 'planned'], ['uibubbles-runtime', 'planned']] as const) {
+    // both products and their chat work; the skills plugin and local MCP server work; embedded MCP views remain planned
+    for (const [f, status] of [['web-app', 'available'], ['tui-app', 'available'], ['skills-plugin', 'available'], ['mcp-server', 'available'], ['uibubbles-runtime', 'planned']] as const) {
       await expect(page.locator(`#platform [data-feature="${f}"]`)).toHaveAttribute('data-status', status);
     }
     // the ledger files each feature where its chip says

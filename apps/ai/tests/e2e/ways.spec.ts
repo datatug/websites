@@ -42,7 +42,7 @@ for (const { locale, path } of LOCALES) {
       }
     }
     // what is not built is not labelled as built, whatever the build mode
-    for (const f of ['mcp-server', 'uibubbles-runtime', 'query-builder-ai', 'schema-discovery-ai']) {
+    for (const f of ['uibubbles-runtime', 'query-builder-ai', 'schema-discovery-ai']) {
       await expect(section.locator(`[data-feature="${f}"]`)).toHaveAttribute('data-status', 'planned');
       expect(FEATURES[f as keyof typeof FEATURES].status).toBe('planned');
     }

@@ -57,7 +57,10 @@ export const FEATURES = {
   'session-handoff': f('available', 'interfaces'),
   'embed-elements': f('available', 'interfaces'),
   'skills-plugin': f('available', 'interfaces'),
-  'mcp-server': f('planned', 'interfaces'),
+  // Local stdio MCP bridge to authenticated `datatug serve`; saved SQL execution and schema discovery.
+  // Release gate: publish only after the CLI release binary passes the real-process setup in apps/io/src/content/docs/en/docs/integrations/mcp.mdx.
+  // The query-builder skill and in-chat MCP views remain separate planned features.
+  'mcp-server': f('available', 'interfaces'),
   // AI help where you build: no code at origin/main of datatug-apps (the query builder has no AI; its join list is
   // foreign-key based and unfinished) or datatug-cli. Specs only (review of 2026-10-02): datatug-cli
   // spec/features/serve-brokered-query-builder (Approved), datatug/ai-plugin spec/features/query-builder.

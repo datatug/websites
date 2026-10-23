@@ -1,29 +1,161 @@
 ---
 title: MCP Server
-description: Wire DataTug into MCP-aware agents.
+description: Discover local projects and schemas, then run saved SQL queries from an MCP client.
 ---
 
-import Planned from '../../../../../components/Planned.astro';
+DataTug provides a **local stdio MCP server** for clients such as Claude Desktop and
+Codex. The client starts `datatug mcp`, which connects to a separately running
+`datatug serve` daemon. The daemon owns database connections, authentication, the
+serving principal, and access policies.
 
-<Planned block />
+## 1. Install or upgrade the CLI
 
-## Claude Desktop
+Follow [Install](/en/docs/install/) to install the latest release or rerun its
+installer to upgrade. Check that your binary includes MCP:
 
-Add this to your `claude_desktop_config.json`:
+```bash
+datatug --version
+datatug mcp --help
+```
+
+Use the absolute path to that binary in a desktop client's configuration if
+`datatug` is not on its PATH. On macOS/Linux the installer defaults to
+`~/.local/bin/datatug`; replace `~` with your full home directory in JSON.
+
+## 2. Start a local project daemon
+
+Use a real DataTug project containing sources, environments, and saved SQL queries.
+You can register an existing project for CLI use:
+
+```bash
+datatug projects add --project my-project --directory /absolute/path/to/project
+```
+
+Registration stores its location in your local settings. You can also serve the
+project directory directly, without registering it:
+
+```bash
+datatug serve --project /absolute/path/to/project --host 127.0.0.1 --port 8989 \
+  --as analyst --role sql-reader
+```
+
+Choose a principal and role declared in your project's `policies/` directory. The
+example role `sql-reader` is a placeholder, not a built-in role. Keep this terminal
+running; `datatug mcp` does not start or stop the daemon.
+
+The daemon's default read surface supports discovery. **Native SQL execution is
+refused by default.** To execute saved SQL, the serving role needs an explicit
+`opaqueQuery: true` permission for the `query` operation, and the daemon must also
+be started with `--allow-opaque-sql`. See [Native SQL access
+policies](/en/docs/concepts/access-policies/#native-sql-the-opaquequery-resource).
+This is a privileged SQL grant: row filters and column allow-lists are not applied
+to native SQL. Use a database account and saved queries appropriate for the data
+you intend to share with the agent.
+
+After granting that permission to the chosen role, stop the daemon with `Ctrl+C`
+and restart it with the SQL capability:
+
+```bash
+datatug serve --project /absolute/path/to/project --host 127.0.0.1 --port 8989 \
+  --as analyst --role sql-reader --allow-opaque-sql
+```
+
+## 3. Connect your MCP client
+
+Both processes must run as the same OS user and use the same local daemon state.
+DataTug reads the daemon's existing loopback key; you do not copy a bearer token or
+database credentials into the MCP configuration. If you set `DATATUG_DAEMON_DIR`
+for `serve`, give the MCP process the same value.
+
+### Claude Desktop
+
+Add the server to your `claude_desktop_config.json` and restart Claude Desktop:
 
 ```json
 {
   "mcpServers": {
     "datatug": {
-      "command": "datatug",
-      "args": ["mcp"]
+      "command": "/absolute/path/to/datatug",
+      "args": ["mcp", "--agent-url", "http://127.0.0.1:8989"]
     }
   }
 }
 ```
 
-Restart Claude Desktop. The DataTug tools appear in the available-tools list.
+### Codex
 
-## Verify
+Register the stdio command using the [Codex MCP
+configuration](https://developers.openai.com/codex/mcp):
 
-Ask: *"Use DataTug to introspect the demo project's schema."*
+```bash
+codex mcp add datatug -- /absolute/path/to/datatug mcp --agent-url http://127.0.0.1:8989
+```
+
+`--agent-url` is optional at the default address `http://127.0.0.1:8989`. For another
+port, use the daemon's loopback origin, with an explicit port and no `/datatug`
+path. Remote hosts and HTTPS origins are not supported by this bridge.
+
+## 4. Discover, inspect, then run
+
+Ask your agent:
+
+> Use DataTug to show the serving principal and SQL capability. List the projects,
+> discover one project's environments and sources, and show its saved SQL queries.
+> Inspect the selected query's SQL and declared parameters, then describe the
+> tables it uses. Ask me for missing parameter values before running that saved
+> query. Use IDs returned by the tools.
+
+The server exposes these eight tools:
+
+| Tool | Result |
+| --- | --- |
+| `datatug_agent_info` | Effective serving principal and SQL capability |
+| `datatug_list_projects` | Configured project IDs |
+| `datatug_describe_project` | Environment, source, and entity IDs; connection targets and credentials omitted |
+| `datatug_list_queries` | Saved SQL query IDs and parameter declarations |
+| `datatug_get_query` | Saved SQL and typed parameter declarations; defaults and connection targets omitted |
+| `datatug_list_tables` | Scanned source catalog |
+| `datatug_describe_table` | Table columns, keys, and allowed relationships |
+| `datatug_run_query` | Saved SQL results using bound parameter values and daemon authorization |
+
+For the public [demo project](/en/docs/quickstart/), discover the saved query
+`customers/customer-purchases-by-genre` before running it. Once the returned IDs
+match, a `datatug_run_query` call uses this shape:
+
+```json
+{
+  "project": "datatug-demo-project",
+  "environment": "local",
+  "source": "chinook-local",
+  "queryId": "customers/customer-purchases-by-genre",
+  "parameters": { "CustomerId": "1" },
+  "limit": 100
+}
+```
+
+`parameters` maps declared IDs to text values; numeric values use decimal text and
+booleans use `"true"` or `"false"`. `limit` defaults to 100 and cannot exceed 500.
+It bounds returned rows, not database work.
+
+Parameter values are supplied by declared ID and bound by the database driver;
+they are not inserted into SQL text. An unscanned source has no catalog entries:
+scan it using the existing [CLI tools](/en/docs/reference/cli/) or describe a known
+table. Query execution currently supports the native **SQL/SQLite** path. TugQL,
+arbitrary SQL text, writes, generic HTTP forwarding, interactive query-builder
+tabs, and MCP views are outside this tool set.
+
+Database connection credentials stay with the local daemon. Schema information,
+saved SQL, and query results are returned to your chosen MCP client; that client or
+its model provider may transmit or retain them under its own settings.
+
+## Troubleshooting
+
+- **Local agent unavailable:** start `serve`, keep it running, and match its host
+  and port in `--agent-url`.
+- **Authentication required:** run both processes as the same OS user with the
+  same `DATATUG_DAEMON_DIR`. Restart the MCP client after correcting its environment.
+- **Access denied:** inspect `datatug_agent_info`, the serving principal's policy,
+  and the explicit native SQL grant. A table-read permission does not authorize
+  opaque SQL.
+- **No queries or tables:** check the discovered project/source IDs. Only saved
+  SQL queries are listed, and table listing uses an existing scan.

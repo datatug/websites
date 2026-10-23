@@ -62,7 +62,7 @@ export const PLUGIN = {
  *   - install, init, projects, scan, validate, serve: the commands exist and run as the skill says (scan: flags match `datatug scan --help`; not run against a database);
  *   - datasets, dataset-def, dataset-data: the CLI has no flag to name a project (`-p` is "unknown shorthand flag"), so they stop at "either project name or project directory is required";
  *   - queries: `datatug queries` exited with `panic: not implemented` on 0.51.0. Rechecked 2026-10-15 on 0.78.0: it lists a project's saved queries (`--format json` too), but the skill's references/run.md still names a run subcommand that does not exist; saved queries run with `datatug query run`, which no skill wraps. The status stays in-development;
- *   - query-builder: drives an MCP endpoint of `datatug serve` that has no code in datatug-cli (spec only), so it carries the registry's `mcp-server` status.
+ *   - query-builder: needs the planned tab/apply_change/inspect/run UI contract. The local read-only MCP bridge does not implement it; it carries `query-builder-ai`, independently of `mcp-server`.
  * `status` is stated here (one-off pill); `feature` reads the shared registry. Change one only with the same kind of evidence.
  * The words for each id are in the dictionaries (`skills.list`); a `note` there says why a skill is not yet usable.
  */
@@ -75,7 +75,7 @@ export const SKILLS = [
   { id: 'serve', skill: 'datatug-serve', status: 'available' },
   { id: 'datasets', skill: 'datatug-datasets', status: 'in-development', note: true },
   { id: 'queries', skill: 'datatug-queries', status: 'in-development', note: true },
-  { id: 'builder', skill: 'datatug-query-builder', feature: 'mcp-server', note: true },
+  { id: 'builder', skill: 'datatug-query-builder', feature: 'query-builder-ai', note: true },
 ] as const satisfies readonly ({ id: string; skill: string; note?: true } & ({ status: Status; feature?: undefined } | { feature: FeatureId; status?: undefined }))[];
 
 /**

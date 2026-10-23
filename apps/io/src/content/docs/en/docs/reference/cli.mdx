@@ -407,6 +407,7 @@ detail on this page yet:
 | `init [project] [projectPath]` | Creates a new datatug project — known to panic unconditionally as of this build (`panic: var 'NewDatatugStore' is not initialized`, `datatug-core`'s `pkg/storage/vars.go`); see the current-state audit in the `datatug/datatug` hub repo |
 | `projects [command] [--flags]` | List & manage DataTug projects |
 | `queries` | Lists queries if no sub-command provided |
+| `mcp [--agent-url http://127.0.0.1:8989]` | Local stdio MCP bridge to a running `datatug serve`: projects, schemas, and saved SQL queries. [Setup](/en/docs/integrations/mcp/) |
 | `render` | Renders readme.md files |
 | `show` | Lists what a scan wrote into a project: environments, sources, schemas, tables, columns (`--format json` available) |
 | `ui [--flags]` | Starts Command Line UI |
@@ -424,6 +425,5 @@ documented, tagged, rather than silently dropped.
 - `datatug diff` — a snapshot-based diff; comparing two databases is [`datatug compare`](#datatug-compare), which exists today.<Planned />
 - `datatug schema` — introspect schemas, tables, columns.<Planned />
 - `datatug transform` — apply a named, deterministic transformation.<Planned />
-- `datatug mcp` — run as an MCP server.<Planned />
 
 Run `datatug --help` for the current, authoritative command tree.

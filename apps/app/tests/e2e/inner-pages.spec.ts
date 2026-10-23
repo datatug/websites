@@ -222,7 +222,7 @@ test('ways to use: three ways in with their honest statuses, the two jumps of th
   await page.goto(path('ways-to-use'));
   await expect(page.locator('.entry-card')).toHaveCount(3);
   await expect(page.locator('.entry-card:nth-child(3) [data-feature="skills-plugin"]')).toHaveAttribute('data-status', 'available');
-  await expect(page.locator('.status-list [data-feature="mcp-server"]')).toHaveAttribute('data-status', 'planned');
+  await expect(page.locator('.status-list [data-feature="mcp-server"]')).toHaveAttribute('data-status', 'available');
   // The browser, terminal and external AI-agent paths each retain their direct next step.
   const card = (n: number) => page.locator(`.entry-card:nth-child(${n}) .entry-body > a:not(.entry-doc-link)`);
   await expect(card(1)).toHaveAttribute('href', 'https://datatug.app/home');
