@@ -81,14 +81,14 @@ The demo project ships one fixture per HTTP query, under
 [`fixtures/http/`](https://github.com/datatug/datatug-demo-project/tree/main/demo-project-1/fixtures/http)
 — `country-facts.json` (`name=Canada`) and `currency-rate.json` (`to=CAD`) — so the demo
 still answers with the network disabled. Neither HTTP query ships a `.query.tugql`
-or `.query.dtql` sidecar (unlike `customer-invoices`), so a `query run -f` call needs a small ad hoc TugQL
+or `.query.tugql.yaml` sidecar (unlike `customer-invoices`), so a `query run -f` call needs a small ad hoc TugQL
 document — see [Country facts](#country-facts--countriesnow) below for the one used
 here. This was verified two ways:
 
 **Live**, network reachable, both endpoints answer today's real data:
 
 ```bash
-datatug query run --db http://demo-project-1 -f country-facts.dtql.yaml \
+datatug query run --db http://demo-project-1 -f country-facts.tugql.yaml \
   --var name=Canada --no-policies --format json
 # source: live country-facts (2026-09-09T12:48:56Z)
 # [{"$key":"Canada","name":"Canada","currency":"CAD","$provenance":{"source":"live","collection":"country-facts","fetchedAt":"2026-09-09T12:48:56Z"}}]
@@ -100,7 +100,7 @@ the checked-in fixture, and the stderr line and `$provenance` field both say so:
 
 ```
 $ echo 'https://countriesnow.invalid.example.test/api/...' > country-facts.query.http
-$ datatug query run --db http://demo-project-1 -f country-facts.dtql.yaml --var name=Canada --no-policies --format json
+$ datatug query run --db http://demo-project-1 -f country-facts.tugql.yaml --var name=Canada --no-policies --format json
 source: snapshot fixtures/http/country-facts.json (captured 2026-09-09)
 [{"$key":"Canada","name":"Canada","currency":"CAD","$provenance":{"source":"snapshot","collection":"country-facts","fetchedAt":"2026-09-09T00:00:00Z"}}]
 ```
@@ -122,11 +122,11 @@ rows a broader fetch would have included.
 
 Two refusals, verified live against the demo project:
 
-`ORDER BY`, which this adapter cannot push into a request URL — `country-facts.dtql.yaml`
+`ORDER BY`, which this adapter cannot push into a request URL — `country-facts.tugql.yaml`
 above, with an `orderBy: [{field: currency}]` block appended:
 
 ```
-$ datatug query run --db http://demo-project-1 -f country-facts-orderby.dtql.yaml --var name=Canada --no-policies
+$ datatug query run --db http://demo-project-1 -f country-facts-orderby.tugql.yaml --var name=Canada --no-policies
 Not supported: collection "country-facts": ORDER BY is not supported (limit is applied after fetch; ordering is not).
 ```
 
@@ -155,7 +155,7 @@ scopes:
 ```
 
 ```
-$ datatug query run --db http://demo-project-1 -f country-facts.dtql.yaml --var name=France \
+$ datatug query run --db http://demo-project-1 -f country-facts.tugql.yaml --var name=France \
     --policies-dir .  # http-demo.yaml above allows query only where name == 'Canada'
 access: policy "http-demo" (.../http-demo.yaml) rule "canada-only" allows query on /country-facts: where name = 'Canada'; fields [name, currency]
 Not supported: collection "country-facts": conflicting equality constraints on "name".
@@ -180,7 +180,7 @@ source) and fails the France request closed, exactly as shown above.
   now 301s to a static "deprecated" notice (verified live) — CountriesNow is the
   substitute, keyless and equally public.
 
-`country-facts.dtql.yaml` — a plain equality filter on the query's declared `name`
+`country-facts.tugql.yaml` — a plain equality filter on the query's declared `name`
 parameter (this file isn't shipped in the demo project; save it locally to run the
 example):
 
@@ -198,7 +198,7 @@ where:
 
 ```bash
 datatug query run --db http://demo-project-1 \
-  -f country-facts.dtql.yaml --var name=Canada --no-policies --format json
+  -f country-facts.tugql.yaml --var name=Canada --no-policies --format json
 # [{"$key":"Canada","name":"Canada","currency":"CAD"}]
 ```
 
@@ -210,7 +210,7 @@ datatug query run --db http://demo-project-1 \
 - The plan named `api.frankfurter.app`; that host now 301-redirects to
   `api.frankfurter.dev` (verified live) — the demo targets the `.dev` host directly.
 
-`currency-rate.dtql.yaml`, the same shape on the `to` parameter:
+`currency-rate.tugql.yaml`, the same shape on the `to` parameter:
 
 ```yaml
 from:
@@ -228,7 +228,7 @@ where:
 
 ```bash
 datatug query run --db http://demo-project-1 \
-  -f currency-rate.dtql.yaml --var to=CAD --no-policies --format json
+  -f currency-rate.tugql.yaml --var to=CAD --no-policies --format json
 # [{"$key":"1","amount":1,"base":"USD","date":"2026-09-08","rates":{"CAD":1.3805}}]
 ```
 

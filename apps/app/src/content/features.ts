@@ -56,7 +56,7 @@ export const features = [
       action: { destination: 'demoChinookCustomerInvoices', label: 'Try the customer invoice query' },
     },
     visual: 'records',
-    statusFeature: 'dtql-joins',
+    statusFeature: 'tugql-joins',
     statusTitle: 'TugQL joins in the CLI',
     note: 'The illustrated records show the investigation pattern; they are not live customer data.',
     related: 'investigate-production-issues',

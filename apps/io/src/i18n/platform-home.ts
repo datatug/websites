@@ -45,7 +45,7 @@ const en = {
   formatsIntro: 'Your data definitions, queries, and semantic metadata belong to you. DataTug uses human-readable, Git-versioned formats that teams can inspect, review, and reuse.',
   formats: [
     { title: 'Git-native projects', code: '.datatug/', body: 'Project definitions, environments, and saved queries can be kept as readable JSON or YAML in your Git repository. Branch, review changes in pull requests, and inspect their history with familiar tools.', link: 'Learn about Git-native projects' },
-    { title: 'TugQL query language', code: 'Tug Query Language · formerly DTQL', body: 'A portable query definition language for working across SQL, NoSQL, and file sources. It supports parameters, access policies, and query composition; source support and execution paths vary by release.', link: 'Learn about TugQL query language' },
+    { title: 'TugQL query language', code: 'Tug Query Language', body: 'A portable query definition language for working across SQL, NoSQL, and file sources. It supports parameters, access policies, and query composition; source support and execution paths vary by release.', link: 'Learn about TugQL query language' },
     { title: 'MeaningGraph registry', code: 'Structure, meaning, or both', body: 'MeaningGraph is an open registry for data models and semantic definitions. Publish a DataModel, a meaning, or both. ModelSpec remains the supported logical model format; semantic links are optional. DataTug integration is planned.', link: 'Explore the MeaningGraph registry' },
   ],
   incident: {
@@ -116,7 +116,7 @@ const ru = {
   formatsIntro: 'Определения данных, запросы и семантические метаданные принадлежат вам. DataTug использует читаемые форматы, которые можно хранить в Git, проверять и повторно использовать.',
   formats: [
     { title: 'Проекты в Git', code: '.datatug/', body: 'Определения проектов, окружения и сохранённые запросы можно хранить в репозитории Git в виде читаемых JSON или YAML. Создавайте ветки, проверяйте изменения в pull request и изучайте историю привычными инструментами.', link: 'Подробнее о проектах в Git' },
-    { title: 'Язык запросов TugQL', code: 'Tug Query Language · ранее DTQL', body: 'Переносимый формат запросов для SQL, NoSQL и файловых источников. Поддерживает параметры, политики доступа и композицию запросов; поддержка источников и способы выполнения зависят от версии.', link: 'Подробнее о TugQL' },
+    { title: 'Язык запросов TugQL', code: 'Tug Query Language', body: 'Переносимый формат запросов для SQL, NoSQL и файловых источников. Поддерживает параметры, политики доступа и композицию запросов; поддержка источников и способы выполнения зависят от версии.', link: 'Подробнее о TugQL' },
     { title: 'Реестр MeaningGraph', code: 'Модели данных + определения смысла', body: 'MeaningGraph — общий реестр моделей данных и семантических определений. DataModel может описывать структуру в формате ModelSpec и при необходимости включать определения смысла или ссылаться на них. Интеграция с DataTug запланирована.', link: 'Перейти к реестру MeaningGraph' },
   ],
   incident: {
