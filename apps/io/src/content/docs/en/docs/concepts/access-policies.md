@@ -151,7 +151,7 @@ run native SQL at all — that needs its own, explicit `opaqueQuery: true` scope
 demo's policy above now has.
 
 `datatug query run --project <dir> --query <id>` runs a project's saved library query
-(`SQL`, `TugQL` / `DTQL`, or `HTTP`) by ID against an environment's database, through this exact
+(`SQL`, `TugQL`, or `HTTP`) by ID against an environment's database, through this exact
 policy path — see [the CLI reference](/en/docs/reference/cli#running-a-saved-query-by-id)
 for its flags. The same `secureread.Executor` also backs `datatug serve`'s
 `exec/run_query` and `exec/execute_commands` endpoints, so this is one enforcement

@@ -64,7 +64,7 @@ export const FEATURES = {
   'query-builder-ai': f('planned', 'interfaces'),
   'schema-discovery-ai': f('planned', 'interfaces'),
   // ai + investigation
-  'dtql-joins': f('available', 'ai'),
+  'tugql-joins': f('available', 'ai'),
   'browser-cross-source': f('in-development', 'ai', 'available'),
   'investigation-trace': f('in-development', 'ai', 'available'),
   'detective-cases': f('in-development', 'incidents'),
