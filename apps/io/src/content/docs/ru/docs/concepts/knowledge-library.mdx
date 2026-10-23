@@ -190,7 +190,7 @@ support:
 **Уже реализовано:**
 
 - Модель `QueryDef` и параметров, включая семантическую метку `Meta`, и папки как единицы организации коллекций. Это настоящие Git-нативные файлы, доступные из CLI.
-- `TugQL` (и прежний `DTQL`) как допустимые значения `QueryDef.Type` в `datatug-core`; демонстрационный проект использует его в `customer-invoices.query.tugql.yaml`.
+- `TugQL` (ранее `DTQL`) как допустимое значение `QueryDef.Type` в `datatug-core`; демонстрационный проект использует его в `customer-invoices.query.tugql.yaml`.
 - Чистая функция `semantic.Applicable` с модульными тестами, которая делит запросы на применимые и неприменимые и возвращает цепочки разрешения.
 - Пять параметризованных запросов проекта: два `SQL` (`customer-purchases-by-genre`, `invoice-lines`), один `TugQL` (`customer-invoices`), два `HTTP` (`country-facts`, `currency-rate`), а также набор политик для `admin` и `support`.
 - Пакет `pkg/secureread` из `datatug-cli`: исполнитель с проверкой политик (`RunStructured`, `RunTugQL`, `RunNativeSQL`), который запускает все три типа запроса через DALgo с политиками доступа текущего сеанса. Библиотека выпущена и протестирована, но HTTP-слой `datatug serve` пока её не вызывает.
