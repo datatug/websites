@@ -162,7 +162,9 @@ jobs:
   e2e-io:
     name: e2e datatug.io (${{ matrix.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Include dependency setup and the full suite; run 39996801992 hit 20m
+    # after 113 passing tests. Match the landing suite's bounded allowance.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
