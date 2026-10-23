@@ -241,7 +241,7 @@ test('the home page carries the platform headline, one-line installer, interface
   assert.match(home, /id="interfaces"/);
   assert.match(home, /id="ecosystem"/);
   assert.match(home, new RegExp(`href="${appHomeUrl(APP_ORIGIN)}"`));
-  for (const format of ['Git-native projects', 'TugQL query language', 'ModelSpec data models', 'MeaningGraph semantics']) {
+  for (const format of ['Git-native projects', 'TugQL query language', 'MeaningGraph registry']) {
     assert.match(home, new RegExp(format));
   }
   for (const block of ['inGitDB', 'DALgo', 'SpecScore']) {
