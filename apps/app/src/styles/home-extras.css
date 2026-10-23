@@ -30,7 +30,7 @@
 /* Out of flow in the hero, so the window alone sets the row height and the tug's
    place under its corner never depends on the caption. */
 .home-v2 .hero-visual .illustration-note { position: absolute; left: 18px; top: 100%; }
-.home-v2 .hero-visual .illustration-note a { color: #0d63e9; font-weight: 600; }
+.home-v2 .hero-visual .illustration-note a { color: #0d397e; font-weight: 600; text-decoration: underline; }
 /* Two columns: the window keeps its natural height. When the copy is taller than the window the
    window sits at the bottom of the row, so the tug under its corner always clears the copy. */
 @media (min-width: 881px) {

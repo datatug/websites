@@ -9,7 +9,7 @@ const tab = (page: Page, id: string) => page.locator(`${composer} input[data-sce
 /** What each language's home page says in the places the tests pin. */
 const WORDS = {
   en: { h1: /Any data\.\s*Your questions\.\s*Real answers\./, intro: 'explore, connect and analyse data across your sources', tryDemo: 'Explore the demo project', openApp: 'Open DataTug', askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
-  ru: { h1: /Любые данные\.\s*Ваши вопросы\.\s*Настоящие ответы\./, intro: 'исследовать, соединять и анализировать данные из всех ваших источников', tryDemo: 'Открыть демо-проект', openApp: 'Открыть DataTug', askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
+  ru: { h1: /Любые данные\.\s*Ваши вопросы\.\s*Настоящие ответы\./, intro: 'исследовать, соединять и анализировать данные из всех ваших источников', tryDemo: 'Посмотреть демо-проект', openApp: 'Открыть DataTug', askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
 } as const;
 
 for (const lang of LANGS) {
@@ -41,6 +41,10 @@ for (const lang of LANGS) {
       }
       await expect(page.locator('.app-window')).toHaveAttribute('role', 'img');
       await expect(page.locator('.hero-visual .illustration-note')).toContainText(w.note);
+      // one column: the tug crosses under the window's corner, so the caption drops its link to stay clear of it
+      await page.setViewportSize({ width: 375, height: 812 });
+      await expect(page.locator('.hero-visual .illustration-note a')).toBeHidden();
+      await expect(page.locator('.hero-visual .illustration-note')).toBeVisible();
       check();
     });
 
