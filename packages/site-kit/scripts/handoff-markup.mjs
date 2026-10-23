@@ -64,7 +64,8 @@ function check(mode) {
       if (/\/start-chat\?/.test(html)) problems.push(`${name}: the page carries a start-chat address with a query (the question belongs after #; the no-JavaScript form's query is written by the browser, not by the page)`);
       if (!/<textarea[^>]*name="msg"/.test(now)) problems.push(`${name}: the question field is not named msg`);
       const tags = now.split('\n').filter((l) => l.startsWith('tag:')).join('\n');
-      if (/\/demo[?"]|scenario=|name="q"/.test(tags)) problems.push(`${name}: the old /demo hand-off is still in the markup:\n${tags}`);
+      // the plain /demo links (CTAs, preview href) are the live demo's front door and stay; the old hand-off is the form posting to /demo and its ?scenario=… address
+      if (/\/demo\?|scenario=|name="q"|<form[^>]*action="[^"]*\/demo"/.test(tags)) problems.push(`${name}: the old /demo hand-off is still in the markup:\n${tags}`);
       // datatug.io's home and datatug.app's have no closing call to action of this kind; datatug.ai's has
       if (name.startsWith('ai') && !/^tag: <a (?=[^>]*data-start-cta)(?=[^>]*\/start-chat#msg=)/m.test(tags)) problems.push(`${name}: the closing call to action does not go to the project's start-chat page with the question after #`);
       if (!/^script: `\$\{…\}\/project\/github\.com\/datatug\/datatug-demo-project\/demo-project-1\/start-chat#\$\{…\}`$/m.test(now)) problems.push(`${name}: the composer script has no project start-chat builder (question after #)`);
