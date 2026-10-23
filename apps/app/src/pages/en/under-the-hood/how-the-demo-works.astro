@@ -25,7 +25,7 @@ const sizes = '(max-width: 850px) calc(100vw - 48px), 832px';
           <track kind="captions" src="/static/video/datatug-demo-tour.en.vtt" srclang="en" label="English" />
           <p>Your browser cannot play this video. <a href="/static/video/datatug-demo-tour-720p.mp4">Download the tour (MP4, 7 MB)</a>.</p>
         </video>
-        <figcaption>The tour, recorded in the public demo project (2 min 53 s). The captions are part of the picture, and a captions track is available too.</figcaption>
+        <figcaption>The tour, recorded in the public demo project (2 min 52 s). The captions are part of the picture, and a captions track is available too.</figcaption>
       </figure>
       <aside class="hood-note" aria-label="Try it"><strong>Try it yourself</strong><p>Everything in the video is the live demo. Open <a href={LINKS.demoProjectStart}>the demo project</a>; no sign-in is needed to browse it or to run the queries shown here.</p></aside>
 
@@ -48,12 +48,12 @@ const sizes = '(max-width: 850px) calc(100vw - 48px), 832px';
       </section>
 
       <section aria-labelledby="search"><h2 id="search">Quick search runs on what is already loaded</h2>
-        <p>Typing "customer" in Quick Search suggests queries, a board, a table and its columns as you type. The search runs in memory, over the project metadata the app has already read to show the project: queries, boards, checks, entities, databases, sources, tables, columns and tags. Nothing is uploaded, and it only finds what you could already open.</p>
+        <p>Typing "customer" in Quick Search suggests queries, a board, a table and its columns as you type. The search runs in memory, over the project metadata the app has already read to show the project: queries, boards, entities, databases, sources, tables, columns and tags. Nothing is uploaded, and it only finds what you could already open.</p>
         <figure class="hood-art hood-art--chapter"><img {...shot('quick-search')} sizes={sizes} width="1440" height="810" alt="Quick Search for 'customer' showing matching queries, the Chinook customer insights board, the Customer table and its columns." loading="lazy" decoding="async" /><figcaption>Suggestions grouped by kind, with the matching words highlighted.</figcaption></figure>
       </section>
 
       <section aria-labelledby="tugql"><h2 id="tugql">TugQL, in two forms</h2>
-        <p><a href="https://tugql.org/">TugQL</a> is DataTug's query language. It describes what to read (sources, joins, filters, groups, columns) without tying the query to one database engine. Every query page links to the language guide from the "Learn about TugQL" link.</p>
+        <p><a href="https://tugql.org/">TugQL</a> is DataTug's query language. It describes what to read (sources, joins, filters, groups, columns) without tying the query to one database engine. Every TugQL query page links to the language guide from the "Learn about TugQL" link.</p>
         <p>A TugQL query is written in one of two forms, and the file name says which. The text form, <code>.tugql</code>, reads a little like SQL, and takes <code>--</code> and <code>//</code> end-of-line comments. The YAML form, <code>.tugql.yaml</code>, is the same query as structured data, with <code>#</code> comments. Both forms parse to the same query tree. A saved query has exactly one body file.</p>
         <figure class="hood-art hood-art--chapter"><img {...shot('tugql-text')} sizes={sizes} width="1440" height="810" alt="A TugQL text-form query with a required CustomerId parameter, a common table expression and a join, in the DataTug query editor." loading="lazy" decoding="async" /><figcaption>The text form: parameters, a common table expression, then <code>from … select</code>.</figcaption></figure>
         <figure class="hood-art hood-art--chapter"><img {...shot('tugql-yaml')} sizes={sizes} width="1440" height="810" alt="The YAML form of a TugQL query, opening with comments that explain which source each table comes from." loading="lazy" decoding="async" /><figcaption>The YAML form, with comments: the query from the video.</figcaption></figure>
@@ -62,7 +62,7 @@ const sizes = '(max-width: 850px) calc(100vw - 48px), 832px';
       <section aria-labelledby="where"><h2 id="where">Where a query runs</h2>
         <p>A saved query names a connection, and the connection decides where the query runs. In the demo that means three places.</p>
         <h3 id="browser">In your browser, on SQLite</h3>
-        <p>The SQL query in the video, Northwind orders by shipping country, never leaves your browser. The app downloads a pinned SQLite snapshot of the Northwind sample database, checks its SHA-256 fingerprint against the project's pin, and runs the query with SQLite compiled to WebAssembly, in a web worker. The limits are deliberate: one read-only <code>SELECT</code>, a file of at most 10 MiB, at most 1,000 rows and 1 MiB of results. The result is labelled "snapshot" because it comes from that pinned file, not from a live server. Pick a category column and a count column and the result becomes a chart.</p>
+        <p>The SQL query in the video, Northwind orders by shipping country, never leaves your browser. The app downloads a pinned SQLite snapshot of the Northwind sample database from DataTug.app itself, checks its SHA-256 fingerprint against the project's pin, and runs the query with SQLite compiled to WebAssembly, in a web worker. The limits are deliberate: one read-only <code>SELECT</code>, a file of at most 10 MiB, at most 1,000 rows and 1 MiB of results. The result is labelled "snapshot" because it comes from that pinned file, not from a live server. Pick a category column and a count column and the result becomes a chart.</p>
         <figure class="hood-art hood-art--chapter"><img {...shot('sql-browser-chart')} sizes={sizes} width="1440" height="810" alt="Results of a SQL query labelled 'snapshot', charted as horizontal bars of order counts by shipping country." loading="lazy" decoding="async" /><figcaption>SQL on an in-browser SQLite snapshot, charted from the result.</figcaption></figure>
         <h3 id="ovdb">On public OpenVaultDB databases</h3>
         <p><a href="https://openvaultdb.com">OpenVaultDB (OVDB)</a> gives a database an address, a manifest and a query endpoint. The demo's sample databases, Chinook and Northwind among them, are served read-only by an OVDB server at <code>cloud.openvaultdb.com</code>.</p>
@@ -84,12 +84,12 @@ const sizes = '(max-width: 850px) calc(100vw - 48px), 832px';
       </section>
 
       <section aria-labelledby="app"><h2 id="app">The app itself</h2>
-        <p>DataTug.app is an Angular and Ionic application. It runs without Zone.js: components keep their state in signals and tell Angular exactly what changed. The build is a set of static files served from Cloudflare's edge, and every route falls back to the same single page. For every step of this tour, the browser reads the project and its data directly: from GitHub, from the OVDB server, or from your own agent.</p>
+        <p>DataTug.app is an Angular and Ionic application. It runs without Zone.js: components keep their state in signals and tell Angular exactly what changed. The build is a set of static files served from Cloudflare's edge, and every route falls back to the same single page. For every step of this tour, the browser reads the project and its data directly: from GitHub, from the OVDB server, from DataTug.app's own static files (the SQLite snapshot), or from your own agent.</p>
       </section>
 
       <section aria-labelledby="safety"><h2 id="safety">Choices that keep the demo safe</h2>
         <ul class="hood-limits">
-          <li><strong>Read-only without an account.</strong> Signed out, the app can open and run the project's queries but cannot save anything, and the demo databases are served read-only.</li>
+          <li><strong>Read-only without an account.</strong> Signed out, the app can open and run the project's queries but cannot save changes to the project, and the demo databases are served read-only.</li>
           <li><strong>Analytics only with consent.</strong> Until you accept the analytics banner, no Google host is contacted and no analytics cookie is set. In the video we say no.</li>
           <li><strong>Nothing personal needed.</strong> You do not sign in or give an address to use the demo. The sample databases are public datasets whose people are fictional.</li>
           <li><strong>Pinned inputs.</strong> The browser SQLite file is checked against its SHA-256 pin, and GitHub files are read at one named commit.</li>

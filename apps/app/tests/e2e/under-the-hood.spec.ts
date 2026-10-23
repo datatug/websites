@@ -95,7 +95,7 @@ test('the developer story is reachable, refreshable, and links to open sources',
   await expect(page).toHaveURL(SECTION);
 });
 
-test('the demo article plays its own video and shows the screens it describes', async ({ page, request }) => {
+test('the demo article embeds its own video and shows the screens it describes', async ({ page, request }) => {
   const check = failOnConsoleErrors(page);
   await page.goto(SECTION);
   await page.getByRole('link', { name: 'How the DataTug demo works' }).click();
