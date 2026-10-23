@@ -15,7 +15,7 @@ interface Props {
   /** Analytics banner and tag. Off on the checkout hand-off pages, which carry payment-flow state in their address. */
   analytics?: boolean;
 }
-const { analytics = true, title, description = 'Explore, share, and automate your data — for analysts, engineers, and AI agents. ModelSpec structure and shared meanings help people and AI understand data.', noindex = false } = Astro.props;
+const { analytics = true, title, description = 'Explore, share, and automate your data — for analysts, engineers, and AI agents. ModelSpec describes data models; MeaningGraph is the umbrella registry for models and semantic definitions.', noindex = false } = Astro.props;
 const locale = Astro.props.locale ?? localeFromPath(Astro.url.pathname);
 const fullTitle = title === 'DataTug' ? title : `${title} — DataTug`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();

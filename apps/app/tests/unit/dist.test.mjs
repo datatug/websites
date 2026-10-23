@@ -515,7 +515,7 @@ const innerHtml = built ? Object.fromEntries(INNER_PAGES.map((p) => [p, read(inn
 /** The title and description datatug.io gives each page (apps/io/src/pages/<page>.astro): the page's name, then " — DataTug". */
 const INNER_HEAD = {
   'ways-to-use': ['Ways to use DataTug', 'Explore and chat with DataTug in the browser, work from the terminal, or integrate it into your AI agent. See the status of skills, MCP, and embedded views.'],
-  'knowledge-graph': ['Knowledge graph', 'How DataTug is building connections between ModelSpec structure, MeaningGraph concepts, OVDB Directory instances and data inventory, so people and AI can understand data.'],
+  'knowledge-graph': ['Knowledge graph', 'How DataTug is building toward a knowledge graph around MeaningGraph DataModels, optional semantic definitions, separate OVDB Directory instances and its own data inventory.'],
   pricing: ['Pricing', pricingDescription(PRICING)],
   compare: ['Compare', 'An honest, sourced comparison of DataTug against internal-tool builders, database clients, data catalogs, semantic layers, BI, observability, AI data agents and API tools.'],
   terms: ['Terms', 'Terms for the hosted DataTug service and Pro subscriptions.'],
