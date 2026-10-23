@@ -17,20 +17,21 @@ import '../../styles/ai-invite.css';
 // source list stay exactly as on the live site; only "from any source" in the
 // intro became "across your sources". Painted capability icons are the default.
 const benefits = ['Connect to anything', 'Join data in seconds', 'Visualise and explore', 'AI-powered insights', 'Open and extensible', 'Cloud or self-host'];
-// Checked against datatug/datatug-cli origin/main (2b6df4c, 2026-09-30):
-// SQLite, SQL Server and Firestore have drivers and schema readers, inGitDB and
-// HTTP sources are dispatched by pkg/dbcopy; PostgreSQL parses but returns
-// "not yet wired"; the rest have no code there yet. Keep this list true.
+// Checked against datatug/datatug-cli origin/main (3488863, 2026-10-23, datatug-cli#469):
+// SQLite, PostgreSQL, MySQL, Oracle, SQL Server and Firestore have drivers and schema
+// readers (scan, saved queries and `query run --sql`, read-only); inGitDB and HTTP
+// sources are dispatched by pkg/dbcopy; the rest have no code there yet. Keep this list true.
 const worksToday = [
   { name: 'SQLite', icon: 'sqlite' },
+  { name: 'PostgreSQL', icon: 'postgresql' },
+  { name: 'MySQL', icon: 'mysql' },
+  { name: 'Oracle', letter: 'O', tone: 'red' },
   { name: 'SQL Server', letter: 'S', tone: 'green' },
   { name: 'Firestore', letter: 'F', tone: 'orange' },
   { name: 'inGitDB', letter: 'i', tone: 'navy' },
   { name: 'HTTP / REST APIs', letter: 'R', tone: 'blue' },
 ];
 const notYet = [
-  { name: 'PostgreSQL', icon: 'postgresql' },
-  { name: 'MySQL', icon: 'mysql' },
   { name: 'BigQuery', icon: 'googlebigquery' },
   { name: 'Snowflake', icon: 'snowflake' },
   { name: 'Databricks', icon: 'databricks' },
@@ -122,7 +123,7 @@ const preview = process.env.PREVIEW_ROUTES === '1';
 
   <Incidentius />
 
-  <section class="proof-strip"><div class="home-wrap"><div><strong>5</strong><span>Source types the CLI reads today</span></div><div><strong>1</strong><span>Portable query language, TugQL</span></div><div><strong>Free CLI</strong><span>For personal and business use, within free limits</span></div><blockquote>Bring scattered data together and turn questions into a clearer next step.</blockquote></div></section>
+  <section class="proof-strip"><div class="home-wrap"><div><strong>8</strong><span>Source types the CLI reads today</span></div><div><strong>1</strong><span>Portable query language, TugQL</span></div><div><strong>Free CLI</strong><span>For personal and business use, within free limits</span></div><blockquote>Bring scattered data together and turn questions into a clearer next step.</blockquote></div></section>
 
   <section class="closing-section"><div class="home-wrap"><h2>Ready to pull more from your data?</h2><p>Join people who explore, analyse and build with DataTug.</p><div class="home-actions"><a class="home-button primary" href={APP_HOME_HREF}>Get started free <span aria-hidden="true">→</span></a><a class="home-button secondary" href="/docs">View documentation</a></div><a class="local-install" href="/install/">Prefer local? Install the CLI →</a><div class="project-search"><label for="project-query">Find public DataTug projects <span>Not available yet</span></label><div><input id="project-query" type="search" placeholder="Search public projects" /><button type="button" disabled>Search →</button></div></div></div></section>
   </div>

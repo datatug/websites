@@ -35,20 +35,21 @@ const n0 = nf();
 const n2 = nf(2);
 const seconds = nf(2).format(0.42);
 
-// Checked against datatug/datatug-cli origin/main (2b6df4c, 2026-09-30):
-// SQLite, SQL Server and Firestore have drivers and schema readers, inGitDB and
-// HTTP sources are dispatched by pkg/dbcopy; PostgreSQL parses but returns
-// "not yet wired"; the rest have no code there yet. Keep this list true.
+// Checked against datatug/datatug-cli origin/main (3488863, 2026-10-23, datatug-cli#469):
+// SQLite, PostgreSQL, MySQL, Oracle, SQL Server and Firestore have drivers and schema
+// readers (scan, saved queries and `query run --sql`, read-only); inGitDB and HTTP
+// sources are dispatched by pkg/dbcopy; the rest have no code there yet. Keep this list true.
 const worksToday = [
   { name: 'SQLite', icon: 'sqlite' },
+  { name: 'PostgreSQL', icon: 'postgresql' },
+  { name: 'MySQL', icon: 'mysql' },
+  { name: 'Oracle', letter: 'O', tone: 'red' },
   { name: 'SQL Server', letter: 'S', tone: 'green' },
   { name: 'Firestore', letter: 'F', tone: 'orange' },
   { name: 'inGitDB', letter: 'i', tone: 'navy' },
   { name: h.sources.http, letter: 'R', tone: 'blue' },
 ];
 const notYet = [
-  { name: 'PostgreSQL', icon: 'postgresql' },
-  { name: 'MySQL', icon: 'mysql' },
   { name: 'BigQuery', icon: 'googlebigquery' },
   { name: 'Snowflake', icon: 'snowflake' },
   { name: 'Databricks', icon: 'databricks' },
