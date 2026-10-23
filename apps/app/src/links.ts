@@ -23,12 +23,12 @@ export const LINKS = {
   signIn: APP_SIGN_IN_URL,
   getStarted: APP_HOME_URL,
   openApp: APP_HOME_URL,
-  demoChinookCustomerInvoices: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/query/demodb%2Fchinook-customer-invoice-join?id=demodb%2Fchinook-customer-invoice-join&editor=text&env=local&example=customer-invoices',
+  demoChinookCustomerInvoices: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/query/demodb%2Fchinook-customer-invoice-join?id=demodb%2Fchinook-customer-invoice-join&editor=text&env=local&example=customer-invoices',
   // the hero's first button: the demo project's own front door, open to everyone without an account
   // The live demo's own address: DataTug.app's /demo opens the demo project (founder 2026-10-23).
   demoProjectStart: 'https://datatug.app/demo',
-  demoProject: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/overview',
-  demoSavedQueries: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/queries?order-tags-by=count&tab=shared',
+  demoProject: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/overview',
+  demoSavedQueries: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/queries?order-tags-by=count&tab=shared',
 
   // stays on datatug.io
   docs: `${IO}/docs/`,

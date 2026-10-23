@@ -111,7 +111,7 @@ datatug query run [--flags]
 | Flag | Description |
 |---|---|
 | `--as` | Principal user ID; also sets `$currentUser` |
-| `--db` | Database URL (`sqlite://`, `ingitdb://`, `postgres://`, `http://`, `https://`) — alternative to `--project` |
+| `--db` | Database URL (`sqlite://`, `ingitdb://`, `http://`, `https://`), or `env:NAME` for a PostgreSQL, MySQL, Oracle or SQL Server URL in an environment variable — alternative to `--project` |
 | `--env` | Environment ID the saved query runs against (default: the project's only environment); `--project`/`--query` only |
 | `-f, --file` | TugQL query document (YAML or JSON); `-` reads stdin |
 | `--format` | Output format: `grid`, `json`, `jsonl`, `yaml`, `csv` (default `grid`) |
@@ -382,8 +382,8 @@ datatug db copy   --from <url> --to <url> [--include t1,t2 | --exclude t1] [--wh
 datatug db export --from <url> --to ingitdb://<new-folder> [--records-format json|jsonl|ingr|csv|yaml]
 ```
 
-URL schemes the help lists: `sqlite://`, `ingitdb://`, `postgres://` (preview, needs
-`DATATUG_PREVIEW_POSTGRES=1`), `http(s)://` DataTug project, `openvaultdb://`, and
+URL schemes the help lists: `sqlite://`, `ingitdb://`, `postgres://` (read-only as a
+source), `http(s)://` DataTug project, `openvaultdb://`, and
 `bigquery://` as a copy target. An existing target table is refused unless
 `--overwrite` says what to do. A SQLite target file must already exist (the error for a missing one says "source file does not exist"). Today it is dependable for tables without date columns: views and foreign keys are not copied, and SQLite date text is rewritten (see the page above). Flags: `datatug db copy -h`, `datatug db export -h`.
 

@@ -70,7 +70,8 @@ function check(mode) {
       if (!/^script: `\$\{…\}\/project\/github\.com\/datatug\/datatug-demo-project\/demo-project-1\/start-chat#\$\{…\}`$/m.test(now)) problems.push(`${name}: the composer script has no project start-chat builder (question after #)`);
       continue;
     }
-    if (/datatug-demo-project\/demo-project-1|data-project-live/.test(html)) problems.push(`${name}: the page mentions the project chat although PUBLIC_DEMO_PROJECT_LIVE is unset`);
+    // The plain demo project link (the hero button) is not a hand-off; only its (start-)chat page is.
+    if (/datatug-demo-project\/demo-project-1\/(?:-\/)?(?:start-)?chat|data-project-live/.test(html)) problems.push(`${name}: the page mentions the project chat although PUBLIC_DEMO_PROJECT_LIVE is unset`);
     const recorded = readFileSync(fixture(name), 'utf8');
     if (now !== recorded) {
       const a = recorded.split('\n');
