@@ -45,7 +45,7 @@ const en = {
   formatsIntro: 'Your data definitions, queries, and semantic metadata belong to you. DataTug uses human-readable, Git-versioned formats that teams can inspect, review, and reuse.',
   formats: [
     { title: 'Git-native projects', code: '.datatug/', body: 'Project definitions, environments, and saved queries can be kept as readable JSON or YAML in your Git repository. Branch, review changes in pull requests, and inspect their history with familiar tools.', link: 'Learn about Git-native projects' },
-    { title: 'TugQL query language', code: 'Tug Query Language · formerly TugQL', body: 'A portable query definition language for working across SQL, NoSQL, and file sources. It supports parameters, access policies, and query composition; source support and execution paths vary by release.', link: 'Learn about TugQL query language' },
+    { title: 'TugQL query language', code: 'Tug Query Language · formerly DTQL', body: 'A portable query definition language for working across SQL, NoSQL, and file sources. It supports parameters, access policies, and query composition; source support and execution paths vary by release.', link: 'Learn about TugQL query language' },
     { title: 'ModelSpec data models', code: 'Structured schema definitions', body: 'A declarative format for describing tables, fields, types, and constraints in a syntax that engineers and tools can inspect.', link: 'Learn about ModelSpec data models' },
     { title: 'MeaningGraph semantics', code: 'Shared domain meaning', body: 'A semantic knowledge graph connects business concepts, terms, and data objects across databases without changing upstream schemas. DataTug integration is planned.', link: 'Learn about MeaningGraph semantics' },
   ],
@@ -117,7 +117,7 @@ const ru = {
   formatsIntro: 'Определения данных, запросы и семантические метаданные принадлежат вам. DataTug использует читаемые форматы, которые можно хранить в Git, проверять и повторно использовать.',
   formats: [
     { title: 'Проекты в Git', code: '.datatug/', body: 'Определения проектов, окружения и сохранённые запросы можно хранить в репозитории Git в виде читаемых JSON или YAML. Создавайте ветки, проверяйте изменения в pull request и изучайте историю привычными инструментами.', link: 'Подробнее о проектах в Git' },
-    { title: 'Язык запросов TugQL', code: 'Tug Query Language · ранее TugQL', body: 'Переносимый формат запросов для SQL, NoSQL и файловых источников. Поддерживает параметры, политики доступа и композицию запросов; поддержка источников и способы выполнения зависят от версии.', link: 'Подробнее о TugQL' },
+    { title: 'Язык запросов TugQL', code: 'Tug Query Language · ранее DTQL', body: 'Переносимый формат запросов для SQL, NoSQL и файловых источников. Поддерживает параметры, политики доступа и композицию запросов; поддержка источников и способы выполнения зависят от версии.', link: 'Подробнее о TugQL' },
     { title: 'Модели данных ModelSpec', code: 'Структурированные определения схем', body: 'Декларативный формат для описания таблиц, полей, типов и ограничений в синтаксисе, понятном инженерам и инструментам.', link: 'Подробнее о моделях ModelSpec' },
     { title: 'Семантика MeaningGraph', code: 'Общий смысл предметной области', body: 'Семантический граф знаний связывает понятия бизнеса, термины и объекты данных в разных базах без изменения исходных схем. Интеграция с DataTug запланирована.', link: 'Подробнее о MeaningGraph' },
   ],

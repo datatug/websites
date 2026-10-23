@@ -229,7 +229,10 @@ test('demo fixture: the recorded run is internally consistent (nothing typed by 
   assert.equal(COUNTRY_ROWS.filter((r) => r.match === 'exact').length, c.aliasesExact);
   assert.deepEqual(COUNTRY_ROWS.filter((r) => r.match === 'manual').map((r) => r.country).sort(), ['Czech Republic', 'Netherlands', 'USA']);
   assert.ok(HERO_RUN.log.some((l) => l.includes(`${c.invoices} rows`)), 'the invoice count must appear in the recorded log');
-  assert.match(HERO_RUN.source.commit, /^[0-9a-f]{40}$/);
+  assert.deepEqual({ commit: HERO_RUN.source.commit, query: HERO_RUN.source.query }, {
+    commit: '0e5b98f86f37f00a3c3be5bbbb515d15620c63c6',
+    query: 'demo-project-1/queries/sales/chinook-sales-per-capita.query.dtql',
+  }, 'the recorded query path belongs to the captured commit, before the TugQL rename');
   assert.equal(new Set(COUNTRY_ROWS.map((r) => r.iso3)).size, 24);
   for (const r of COUNTRY_ROWS) assert.equal(r.key, r.iso2.toLowerCase(), `${r.country}: the join key is the lower-case ISO alpha-2 code`);
   const ranked = byPerMillion();
