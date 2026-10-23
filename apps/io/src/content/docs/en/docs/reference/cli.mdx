@@ -407,7 +407,7 @@ detail on this page yet:
 | `init [project] [projectPath]` | Creates a new datatug project — known to panic unconditionally as of this build (`panic: var 'NewDatatugStore' is not initialized`, `datatug-core`'s `pkg/storage/vars.go`); see the current-state audit in the `datatug/datatug` hub repo |
 | `projects [command] [--flags]` | List & manage DataTug projects |
 | `queries` | Lists queries if no sub-command provided |
-| `mcp [--agent-url http://127.0.0.1:8989]` | Local stdio MCP bridge to a running `datatug serve`: projects, schemas, and saved SQL queries. [Setup](/en/docs/integrations/mcp/) |
+| `mcp [--agent-url http://127.0.0.1:8989]` | Local stdio MCP bridge to a running `datatug serve`: projects, schemas, and saved SQL queries; MCP Apps developer preview through the contributor reference host. [Setup](/en/docs/integrations/mcp/) |
 | `render` | Renders readme.md files |
 | `show` | Lists what a scan wrote into a project: environments, sources, schemas, tables, columns (`--format json` available) |
 | `ui [--flags]` | Starts Command Line UI |

@@ -25,7 +25,7 @@ const { appHref, cliHref, aiHref, docsHref, illustrations, demoLive } = Astro.pr
 const ways: { n: string; title: string; copy: string; cta: string; href: string; art: string; features: FeatureId[] }[] = [
   { n: '01', title: 'In your browser', copy: 'Explore projects, inspect data, build queries, and chat with AI in the hosted DataTug app.', cta: 'Open DataTug.app', href: appHref, art: 'window', features: ['web-app', 'browser-chat-byok', 'web-managed-ai'] },
   { n: '02', title: 'In your terminal', copy: 'Explore with the interactive CLI, chat with AI, or run repeatable commands in scripts and pipelines.', cta: 'Install the CLI', href: cliHref, art: 'terminal', features: ['tui-app', 'cli-chat', 'cli-managed-ai'] },
-  { n: '03', title: 'Integrated into your AI agent', copy: 'Claude Code can use DataTug skills. The local MCP server exposes project discovery, schemas, and saved SQL queries to compatible agents. Interactive views inside an agent chat remain planned.', cta: 'See AI with DataTug', href: aiHref, art: 'agent', features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'] },
+  { n: '03', title: 'Integrated into your AI agent', copy: 'Claude Code can use DataTug skills. The local MCP server exposes project discovery, schemas, and saved SQL queries to compatible agents. The MCP Apps developer preview explores saved SQLite results in the contributor reference-host harness; this is not a tested desktop-client renderer.', cta: 'See AI with DataTug', href: aiHref, art: 'agent', features: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'] },
 ];
 const scenarios = [
   { title: 'Join data across sources', copy: 'Bring sales and country reference data together, then inspect the resulting rows.', art: 'join' },
