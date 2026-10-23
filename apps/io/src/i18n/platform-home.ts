@@ -46,8 +46,7 @@ const en = {
   formats: [
     { title: 'Git-native projects', code: '.datatug/', body: 'Project definitions, environments, and saved queries can be kept as readable JSON or YAML in your Git repository. Branch, review changes in pull requests, and inspect their history with familiar tools.', link: 'Learn about Git-native projects' },
     { title: 'TugQL query language', code: 'Tug Query Language · formerly DTQL', body: 'A portable query definition language for working across SQL, NoSQL, and file sources. It supports parameters, access policies, and query composition; source support and execution paths vary by release.', link: 'Learn about TugQL query language' },
-    { title: 'ModelSpec data models', code: 'Structured schema definitions', body: 'A declarative format for describing tables, fields, types, and constraints in a syntax that engineers and tools can inspect.', link: 'Learn about ModelSpec data models' },
-    { title: 'MeaningGraph semantics', code: 'Shared domain meaning', body: 'A semantic knowledge graph connects business concepts, terms, and data objects across databases without changing upstream schemas. DataTug integration is planned.', link: 'Learn about MeaningGraph semantics' },
+    { title: 'MeaningGraph registry', code: 'Structure, meaning, or both', body: 'MeaningGraph is an open registry for data models and semantic definitions. Publish a DataModel, a meaning, or both. ModelSpec remains the supported logical model format; semantic links are optional. DataTug integration is planned.', link: 'Explore the MeaningGraph registry' },
   ],
   incident: {
     kicker: 'A DATATUG PLATFORM PRODUCT', title: 'Incidents surface the truth. Incidentius preserves it.',
@@ -64,7 +63,7 @@ const en = {
     { name: 'SpecScore', badge: 'DataTug ecosystem', role: 'A specification and linting methodology used in the wider engineering ecosystem to make requirements and implementation traceable.', link: 'Visit SpecScore' },
   ],
   ecosystemAlt: 'Illustration of connected data paths across a harbour', ecosystemCaption: 'Connected data paths · Illustration',
-  dependencies: 'View the open-source dependencies list', wider: 'Also in the wider ecosystem: ModelSpec, MeaningGraph, OpenVaultDB, UIBubbles, and Incidentius.',
+  dependencies: 'View the open-source dependencies list', wider: 'Also in the wider ecosystem: MeaningGraph (including the ModelSpec format), OpenVaultDB, UIBubbles, and Incidentius.',
   ctaKicker: 'START WHERE YOU ARE', ctaTitle: 'Bring one data question.',
   ctaLede: 'Install the CLI, explore the docs, or open the browser workspace. Choose a path and see the current capability status as you go.',
   openApp: 'Open DataTug.app', exploreDocs: 'Explore documentation', cliOptions: 'CLI install options',
@@ -118,8 +117,7 @@ const ru = {
   formats: [
     { title: 'Проекты в Git', code: '.datatug/', body: 'Определения проектов, окружения и сохранённые запросы можно хранить в репозитории Git в виде читаемых JSON или YAML. Создавайте ветки, проверяйте изменения в pull request и изучайте историю привычными инструментами.', link: 'Подробнее о проектах в Git' },
     { title: 'Язык запросов TugQL', code: 'Tug Query Language · ранее DTQL', body: 'Переносимый формат запросов для SQL, NoSQL и файловых источников. Поддерживает параметры, политики доступа и композицию запросов; поддержка источников и способы выполнения зависят от версии.', link: 'Подробнее о TugQL' },
-    { title: 'Модели данных ModelSpec', code: 'Структурированные определения схем', body: 'Декларативный формат для описания таблиц, полей, типов и ограничений в синтаксисе, понятном инженерам и инструментам.', link: 'Подробнее о моделях ModelSpec' },
-    { title: 'Семантика MeaningGraph', code: 'Общий смысл предметной области', body: 'Семантический граф знаний связывает понятия бизнеса, термины и объекты данных в разных базах без изменения исходных схем. Интеграция с DataTug запланирована.', link: 'Подробнее о MeaningGraph' },
+    { title: 'Реестр MeaningGraph', code: 'Модели данных + определения смысла', body: 'MeaningGraph — общий реестр моделей данных и семантических определений. DataModel может описывать структуру в формате ModelSpec и при необходимости включать определения смысла или ссылаться на них. Интеграция с DataTug запланирована.', link: 'Перейти к реестру MeaningGraph' },
   ],
   incident: {
     kicker: 'ПРОДУКТ ПЛАТФОРМЫ DATATUG', title: 'Инциденты показывают правду. Incidentius сохраняет её.',
@@ -136,7 +134,7 @@ const ru = {
     { name: 'SpecScore', badge: 'Экосистема DataTug', role: 'Методология спецификаций и линтинга в инженерной экосистеме, которая помогает связать требования с реализацией.', link: 'Посетить SpecScore' },
   ],
   ecosystemAlt: 'Иллюстрация связей данных в гавани', ecosystemCaption: 'Связанные потоки данных · Иллюстрация',
-  dependencies: 'Открытые зависимости проекта', wider: 'Также в экосистеме: ModelSpec, MeaningGraph, OpenVaultDB, UIBubbles и Incidentius.',
+  dependencies: 'Открытые зависимости проекта', wider: 'Также в экосистеме: MeaningGraph (включая формат ModelSpec), OpenVaultDB, UIBubbles и Incidentius.',
   ctaKicker: 'НАЧНИТЕ С ТОГО, ЧТО УДОБНО', ctaTitle: 'Принесите один вопрос о данных.',
   ctaLede: 'Установите CLI, изучите документацию или откройте браузерное приложение. Выберите путь и смотрите актуальный статус возможностей.',
   openApp: 'Открыть DataTug.app', exploreDocs: 'Документация', cliOptions: 'Варианты установки CLI',
