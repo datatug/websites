@@ -398,7 +398,15 @@ test('the app\'s buttons: "Sign in" goes to /login; "Get started", "Open app" an
     assert.match(html, /data-part="app"[\s\S]*?<a class="dt-platform__link" href="https:\/\/datatug\.app\/home"/, `${url}: the app card of the platform strip`);
     assert.match(html, /<nav aria-label="[^"]*"><a href="https:\/\/datatug\.app\/home">/, `${url}: the pricing summary's "Open DataTug"`);
     assert.deepEqual(links.filter((l) => /^https:\/\/datatug\.app\/?$/.test(l)), [], `${url}: a link to the root of datatug.app is the landing itself`);
-    for (const l of links) if (l.startsWith('https://datatug.app')) assert.match(l, /^https:\/\/datatug\.app\/(home|login|project\/github\.com\/datatug\/datatug-demo-project\/\S+)$/, `${url}: ${l}`);
+    for (const l of links) if (l.startsWith('https://datatug.app')) assert.match(l, /^https:\/\/datatug\.app\/(home|login|project\/github\.com\/datatug\/datatug-demo-project\/tree\/HEAD\/demo-project-1)$/, `${url}: ${l}`);
+  }
+});
+
+test('the hero\'s "Install the CLI" and the closing section\'s install link open datatug.io\'s installer in the page\'s language', opts, () => {
+  for (const [url, install] of [['/', 'https://datatug.io/install/'], ['/en/', 'https://datatug.io/install/'], ['/ru/', 'https://datatug.io/ru/install/']]) {
+    const esc = install.replace(/[./]/g, '\\$&');
+    assert.match(homes[url], new RegExp(`<a class="hero-cli" href="${esc}"`), `${url}: the hero's CLI link`);
+    assert.match(homes[url], new RegExp(`<a class="local-install" href="${esc}"`), `${url}: the closing section's install link`);
   }
 });
 

@@ -17,10 +17,12 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 .home-button.primary:hover { background: #084dbd; color: #fff; }
 .home-button.secondary { color: #0d397e; background: #fff; }
 .home-button.secondary:hover { background: #edf5ff; color: #0d397e; }
-.hero-fine { margin: 12px 0 0; color: #345685; font-size: 12px; }
-/* each item stays whole: a line breaks between items, never inside one */
-.hero-fine span { white-space: nowrap; }
-.hero-fine i { font-style: normal; margin: 0 5px; }
+.hero-fine { list-style: none; padding: 0; color: #345685; font-size: 12px; display: flex; flex-wrap: wrap; overflow: hidden; margin: 12px 0 0; }
+/* Each item stays whole and carries its separator in front. Every item is pulled 14px left (and gives the 14px back
+   on its right), so the separator of whichever item starts a line falls outside the list and is clipped:
+   no dot is ever left dangling at either end of a line. */
+.hero-fine li { white-space: nowrap; margin: 0 14px 0 -14px; }
+.hero-fine li::before { content: '·'; content: '·' / ''; display: inline-block; width: 14px; text-align: center; }
 .hero-cli { display: inline-block; margin-top: 14px; color: #0d397e; font-size: 13px; font-weight: 600; }
 .hero-cli:hover { color: #084dbd; }
 .hero-visual { position: relative; min-width: 0; }
@@ -187,9 +189,6 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
   .benefits { grid-template-columns: 1fr 1fr; font-size: 12px; gap: 9px; }
   .home-button { font-size: 13px; padding: 10px 13px; gap: 9px; }
   .hero-fine { font-size: 10px; }
-  /* one item per line on phones: no separator left dangling at a line's end */
-  .hero-fine span { display: block; }
-  .hero-fine i { display: none; }
   .hero-visual { overflow: hidden; }
   .app-window { width: 680px; transform: scale(.49); transform-origin: top left; margin-bottom: -260px; }
   .hero-scribble { display: none; }

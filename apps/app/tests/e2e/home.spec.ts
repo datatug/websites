@@ -48,6 +48,24 @@ for (const lang of LANGS) {
       check();
     });
 
+    test('hero: the fine print never leaves a separator dot at the start or end of a line, at every layout', async ({ page }) => {
+      for (const width of [375, 768, 900, 1000, 1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(home);
+        // each item carries its dot in front and is pulled left by the dot's width: the item that starts a line has its dot
+        // outside the clipping list, every other item has its dot inside it, and no item runs past the list's right edge
+        const lines = await page.locator('.hero-fine').evaluate((ul) => {
+          const box = ul.getBoundingClientRect();
+          const items = [...ul.children].map((li) => li.getBoundingClientRect());
+          return items.map((b, i) => ({ startsLine: i === 0 || b.top > items[i - 1].top + 1, dotClipped: b.left < box.left - 0.5, overflows: b.right > box.right + 0.5 }));
+        });
+        for (const [i, item] of lines.entries()) {
+          expect(item.dotClipped, `${width}px, item ${i}`).toBe(item.startsLine);
+          expect(item.overflows, `${width}px, item ${i}`).toBe(false);
+        }
+      }
+    });
+
     test('hero: the headline stays in its column and clear of the product window, the tug sits under the window, at every layout', async ({ browser }) => {
       for (const width of [390, 768, 881, 1000, 1180, 1280, 1440, 1920]) {
         const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
