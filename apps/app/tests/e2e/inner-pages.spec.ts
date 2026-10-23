@@ -414,7 +414,11 @@ test('compare: eight families and seven named tools, each with the badge where a
   await page.goto(path('compare'));
   await expect(page.locator('.cmp-family')).toHaveCount(8);
   await expect(page.locator('a.card.linked')).toHaveCount(7);
-  await expect(page.locator('.planned-badge')).toHaveCount(10);
+  await expect(page.locator('.planned-badge')).toHaveCount(9);
+  const agentFamily = page.locator('.cmp-family').filter({ has: page.locator('.cmp-family-name', { hasText: 'AI data agents' }) });
+  await expect(agentFamily.locator('dd').last()).toContainText('a local MCP server for project discovery, schemas, and saved SQL queries');
+  // Applicability-ranked query assets remain planned; the shipped MCP bridge has no Planned badge.
+  await expect(agentFamily.locator('.planned-badge')).toHaveCount(1);
   await expect(page.locator('a.card.linked').first()).toHaveAttribute('href', 'https://www.databricks.com/product/ai-bi/genie');
   await expect(page.locator('a.card.linked').first()).toHaveAttribute('rel', 'noopener');
 });
