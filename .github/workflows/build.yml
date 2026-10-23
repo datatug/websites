@@ -53,6 +53,8 @@ jobs:
       - run: pnpm --filter datatug-io build
       - run: pnpm --filter datatug-ai build
       - run: pnpm --filter datatug-app-landing build
+      # no open-source or Apache claim in the built sites unless it sits next to a public repo in packages/site-kit/scripts/licence-claims-allowlist.json
+      - run: pnpm check:licence
       # unit tests of the kit, datatug.io, datatug.ai and datatug.app's landing (the ai and app tests read the builds above)
       - run: pnpm test
       # the analytics consent code keeps 100% line, branch and function coverage
