@@ -303,7 +303,7 @@ test('skills page: built in every locale, complete, in its own language, with th
     assert.equal(/<meta name="robots" content="noindex/.test(html), !indexable, `${l}: robots follows the build`);
     // nine skills, every one with a status pill; none is a registry feature other than the ones the skeleton names
     assert.equal((html.match(/<li class="sk-skill"/g) ?? []).length, 9, `${l}: nine skills`);
-    assert.match(html, /data-skill="datatug-query-builder"[\s\S]*?data-status="planned"[^>]*data-feature="mcp-server"/, `${l}: the query builder carries the registry's status for the MCP server`);
+    assert.match(html, /data-skill="datatug-query-builder"[\s\S]*?data-status="planned"[^>]*data-feature="query-builder-ai"/, `${l}: the query builder keeps its own planned status`);
     for (const id of ['claude', 'codex', 'cursor']) assert.match(html, new RegExp(`data-agent="${id}"`), `${l}: agent ${id}`);
     // the commands are the verified ones, in every language
     for (const cmd of ['/plugin marketplace add sneat-co/ai-marketplace', '/plugin install datatug@sneat-co', '/datatug:datatug-install']) assert.ok(html.includes(cmd), `${l}: ${cmd}`);

@@ -42,7 +42,7 @@ for (const { locale, path } of LOCALES) {
       }
     }
     // what is not built is not labelled as built, whatever the build mode
-    for (const f of ['mcp-server', 'uibubbles-runtime', 'query-builder-ai', 'schema-discovery-ai']) {
+    for (const f of ['uibubbles-runtime', 'query-builder-ai', 'schema-discovery-ai']) {
       await expect(section.locator(`[data-feature="${f}"]`)).toHaveAttribute('data-status', 'planned');
       expect(FEATURES[f as keyof typeof FEATURES].status).toBe('planned');
     }
@@ -120,5 +120,5 @@ test('the supporting interfaces section keeps embedded views and session handoff
   for (const f of ['skills-plugin', 'mcp-server']) await expect(ifc.locator(`[data-feature="${f}"]`)).toHaveCount(0);
   await expect(ifc.locator('[data-feature="browser-chat-byok"]')).toHaveCount(1);
   await expect(ifc.locator('.chan li')).toHaveCount(2);
-  await expect(ifc.locator('[data-feature="web-managed-ai"]')).toHaveAttribute('data-status', 'in-development');
+  await expect(ifc.locator('[data-feature="web-managed-ai"]')).toHaveAttribute('data-status', 'available');
 });

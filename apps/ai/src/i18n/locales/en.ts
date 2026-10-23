@@ -160,7 +160,7 @@ export const en = {
       directory: 'Found through OVDB Directory',
       compare: 'A difference in the data the run read. The run itself compared nothing: the alias table bridges the names',
       reference: 'Looked up in reference data kept as files in the project',
-      dtql: 'One deterministic TugQL query',
+      tugql: 'One deterministic TugQL query',
       arithmetic: 'Arithmetic inside the query, no model',
     },
     steps: {
@@ -366,7 +366,7 @@ export const en = {
         },
         builder: {
           text: 'Builds a read-only query with you in conversation, while the query shows live in the DataTug web app.',
-          note: 'It drives an MCP endpoint of `datatug serve`. The skill is written; the server it talks to is not built yet.',
+          note: 'It needs query-builder tabs and interactive editing tools. The local MCP server exposes schema discovery and saved SQL queries; it does not implement this UI contract.',
         },
       },
     },
@@ -621,7 +621,7 @@ export const en = {
     modelsText: 'DataTug AI is not tied to one provider.',
     models: {
       byok: { name: 'Bring your own key', text: 'Use your own API key with the provider you already trust, in the browser or the CLI.' },
-      managed: { name: 'Managed AI', text: 'DataTug-managed AI with no key to set up: in the CLI today, in the web app next. Your prompts, the schema and the query text go to the cloud. Row values do not.' },
+      managed: { name: 'Managed AI', text: 'DataTug-managed AI with no key to set up: in the CLI and the web app. Your prompts, the schema and the query text go to the cloud. Row values do not.' },
     },
   },
 
@@ -715,7 +715,7 @@ export const en = {
     best: [
       'You investigate data that lives in more than one place.',
       'You switch between terminal and browser and want the same session in both.',
-      'You want to bring your own model key, or use managed AI from the CLI.',
+      'You want to bring your own model key, or use managed AI in the CLI or browser.',
       'You like tools you can inspect, script and run yourself.',
       'You would rather shape meaning and provenance with us than wait for them.',
     ],
@@ -728,8 +728,7 @@ export const en = {
     not: [
       'You need AI that already knows what your fields mean. MeaningGraph integration is planned.',
       'You need a dashboard builder for many teams. DataTug investigates; it is not a BI suite.',
-      'You need managed AI in the browser today. It is in development; bring your own key, or use the CLI.',
-      'You want one-click MCP for every agent. The MCP server is planned; the skills plugin and the CLI are available.',
+      'You want one-click setup for every agent. The local MCP server needs a running DataTug daemon and a stdio client configuration.',
       'You need server-side masking and approval gates for production data. Both are planned.',
     ],
   },

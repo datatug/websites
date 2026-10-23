@@ -12,7 +12,7 @@ export const aiCopy = {
     ways: [
       { title: 'In your browser', text: 'Explore projects, inspect data, build queries, and chat with AI in the hosted DataTug app. Browser chat can use your own provider key or managed AI, depending on the configured path.', first: 'Open DataTug.app', label: 'Start with' },
       { title: 'In your terminal', text: 'Use the interactive TUI, chat about your data in plain words, or run repeatable commands in scripts and pipelines. The browser and terminal chat paths can hand a session across surfaces.', first: 'datatug chat', label: 'Start with' },
-      { title: 'Integrated into your AI agent', text: 'Claude Code skills support project setup, discovery, schema scans, and validation. The MCP server and MCP web apps for interactive views inside agent chats are planned; parameterized query and documentation workflows have their own readiness.', first: '/plugin marketplace add sneat-co/ai-marketplace', label: 'Start with' },
+      { title: 'Integrated into your AI agent', text: 'Claude Code skills support project setup, discovery, schema scans, and validation. The local MCP server exposes project discovery, schemas, and saved SQL queries. MCP web apps for interactive views inside agent chats are planned; parameterized query and documentation workflows have their own readiness.', first: '/plugin marketplace add sneat-co/ai-marketplace', label: 'Start with' },
     ],
     openApp: 'Open DataTug.app ↗', terminalGuide: 'Read the terminal app guide →', skillsGuide: 'Claude Code integration guide →', mcpGuide: 'MCP setup guide →',
     seeAi: 'See the three ways in action on DataTug.ai →', installSkills: 'Install the skills plugin', integrations: 'Integrations',
@@ -36,7 +36,7 @@ export const aiCopy = {
     ways: [
       { title: 'В браузере', text: 'Исследуйте проекты и данные, собирайте запросы и общайтесь с ИИ в облачном приложении DataTug. Для браузерного чата можно использовать собственный ключ провайдера или управляемую модель — в зависимости от настроек.', first: 'Открыть DataTug.app', label: 'Начать с' },
       { title: 'В терминале', text: 'Работайте в интерактивном TUI, задавайте вопросы о данных обычными словами или запускайте повторяемые команды в скриптах и пайплайнах. Сессию ИИ-чата можно передавать между браузером и терминалом.', first: 'datatug chat', label: 'Начать с' },
-      { title: 'Внутри ИИ-агента', text: 'Навыки Claude Code помогают настроить проект, изучить схемы, выполнить сканирование и проверить запросы. MCP-сервер и веб-приложения MCP для интерактивных видов в чате агента находятся в планах; параметризованные запросы и ведение документации имеют отдельные статусы.', first: '/plugin marketplace add sneat-co/ai-marketplace', label: 'Начать с' },
+      { title: 'Внутри ИИ-агента', text: 'Навыки Claude Code помогают настроить проект, изучить схемы, выполнить сканирование и проверить запросы. Локальный MCP-сервер предоставляет проекты, схемы и сохранённые SQL-запросы. Веб-приложения MCP для интерактивных видов в чате агента находятся в планах; параметризованные запросы и ведение документации имеют отдельные статусы.', first: '/plugin marketplace add sneat-co/ai-marketplace', label: 'Начать с' },
     ],
     openApp: 'Открыть DataTug.app ↗', terminalGuide: 'Руководство по терминальному приложению →', skillsGuide: 'Интеграция с Claude Code →', mcpGuide: 'Настройка MCP →',
     seeAi: 'Посмотреть примеры трёх способов на DataTug.ai →', installSkills: 'Установить плагин навыков', integrations: 'Интеграции (на английском)',

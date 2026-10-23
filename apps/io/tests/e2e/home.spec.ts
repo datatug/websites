@@ -111,7 +111,7 @@ test('interfaces section: three ways, with product chat and agent integrations g
   await expect(browser.locator('[data-feature="browser-chat-byok"]')).toHaveAttribute('data-status', 'available');
   await expect(terminal.locator('[data-feature="cli-chat"]')).toHaveAttribute('data-status', 'available');
   await expect(agent.locator('[data-feature="skills-plugin"]')).toHaveAttribute('data-status', 'available');
-  await expect(agent.locator('[data-feature="mcp-server"]')).toHaveAttribute('data-status', 'planned');
+  await expect(agent.locator('[data-feature="mcp-server"]')).toHaveAttribute('data-status', 'available');
   await expect(agent.locator('[data-feature="uibubbles-runtime"]')).toHaveAttribute('data-status', 'planned');
 
   // Existing routes remain discoverable from their related surface.
@@ -167,15 +167,22 @@ test('in-page navigation leaves the section heading visible below the sticky hea
   expect(top).toBeGreaterThanOrEqual(headerBottom + 8);
 });
 
-test('open formats section: Git-native, TugQL, ModelSpec, MeaningGraph', async ({ page }) => {
+test('open formats section: Git-native, TugQL, and the MeaningGraph registry', async ({ page }) => {
   await page.goto('/');
   const section = page.locator('#open-formats');
   await expect(section).toBeVisible();
-  await expect(section.locator('.platform-format')).toHaveCount(4);
+  const formats = section.locator('.platform-format');
+  await expect(formats).toHaveCount(3);
   await expect(section).toContainText('Git-native projects');
   await expect(section).toContainText('TugQL query language');
-  await expect(section).toContainText('ModelSpec data models');
-  await expect(section).toContainText('MeaningGraph semantics');
+  await expect(formats.nth(2)).toContainText('MeaningGraph registry');
+  await expect(formats.nth(0).locator('a')).toHaveAttribute('href', '/en/docs/quickstart/');
+  await expect(formats.nth(1).locator('a')).toHaveAttribute('href', '/en/docs/reference/cli/');
+  const registryCard = formats.nth(2);
+  await expect(registryCard).toContainText('Publish a DataModel, a meaning, or both.');
+  await expect(registryCard).toContainText('ModelSpec remains the supported logical model format');
+  await expect(registryCard).toContainText('semantic links are optional');
+  await expect(registryCard.locator('a')).toHaveAttribute('href', 'https://meaninggraph.io/');
   await expect(section.locator('[data-feature="project-data-ingitdb"]')).toHaveAttribute('data-status', 'planned');
   await expect(section.locator('[data-feature="meaninggraph-integration"]')).toHaveAttribute('data-status', 'planned');
 });

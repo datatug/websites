@@ -222,7 +222,7 @@ test('ways to use: three ways in with their honest statuses, the two jumps of th
   await page.goto(path('ways-to-use'));
   await expect(page.locator('.entry-card')).toHaveCount(3);
   await expect(page.locator('.entry-card:nth-child(3) [data-feature="skills-plugin"]')).toHaveAttribute('data-status', 'available');
-  await expect(page.locator('.status-list [data-feature="mcp-server"]')).toHaveAttribute('data-status', 'planned');
+  await expect(page.locator('.status-list [data-feature="mcp-server"]')).toHaveAttribute('data-status', 'available');
   // The browser, terminal and external AI-agent paths each retain their direct next step.
   const card = (n: number) => page.locator(`.entry-card:nth-child(${n}) .entry-body > a:not(.entry-doc-link)`);
   await expect(card(1)).toHaveAttribute('href', 'https://datatug.app/home');
@@ -249,25 +249,26 @@ test('knowledge graph: the planned integration is marked planned and the example
   await page.goto(path('knowledge-graph'));
   await expect(page.locator('.kg-status [data-feature="meaninggraph-integration"]')).toHaveAttribute('data-status', 'planned');
   await page.getByRole('button', { name: /Country MeaningGraph concept/ }).click();
-  await expect(page.locator('#evidence-title')).toHaveText('A shared concept');
-  await expect(page.locator('#evidence-copy')).toContainText('MeaningGraph can attach');
+  await expect(page.locator('#evidence-title')).toHaveText('An optional shared meaning');
+  await expect(page.locator('#evidence-copy')).toContainText('A MeaningGraph DataModel can include or link a reusable meaning for a ModelSpec field.');
   await expect(page.locator('.kg-close .kg-button')).toHaveAttribute('href', '/en/ways-to-use/');
-  await expect(page.locator('.layer-card:nth-child(4) a')).toHaveAttribute('href', '/');
+  await expect(page.locator('.layer-card')).toHaveCount(3);
+  await expect(page.locator('.layer-card').getByRole('link', { name: 'DataTug · inventory & evidence', exact: true })).toHaveAttribute('href', '/');
   await scrollThrough(page);
   await expect.poll(() => page.locator('.kg-painted-art').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
   check();
 });
 
-test('knowledge graph exposes each ecosystem project and its registry separately', async ({ page }) => {
+test('knowledge graph exposes ecosystem projects, the unified registry, and format documentation', async ({ page }) => {
   await page.goto(path('knowledge-graph'));
   const links = page.locator('.kg-ecosystem-links');
   for (const [name, href] of [
     ['OVDB (OpenVaultDB) ↗', 'https://openvaultdb.com/'],
     ['OVDB Directory ↗', 'https://directory.openvaultdb.com/'],
     ['MeaningGraph ↗', 'https://meaninggraph.io/'],
-    ['MeaningGraph Registry ↗', 'https://meaninggraph.io/graphs/'],
-    ['ModelSpec ↗', 'https://modelspec.org/'],
-    ['ModelSpec Registry ↗', 'https://modelspec.org/registry/'],
+    ['MeaningGraph Registry ↗', 'https://meaninggraph.io/registry/'],
+    ['ModelSpec technical docs ↗', 'https://modelspec.org/'],
+    ['ModelSpec source', 'https://github.com/specscore/modelspec'],
   ]) await expect(links.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
 });
 
@@ -414,7 +415,11 @@ test('compare: eight families and seven named tools, each with the badge where a
   await page.goto(path('compare'));
   await expect(page.locator('.cmp-family')).toHaveCount(8);
   await expect(page.locator('a.card.linked')).toHaveCount(7);
-  await expect(page.locator('.planned-badge')).toHaveCount(10);
+  await expect(page.locator('.planned-badge')).toHaveCount(9);
+  const agentFamily = page.locator('.cmp-family').filter({ has: page.locator('.cmp-family-name', { hasText: 'AI data agents' }) });
+  await expect(agentFamily.locator('dd').last()).toContainText('a local MCP server for project discovery, schemas, and saved SQL queries');
+  // Applicability-ranked query assets remain planned; the shipped MCP bridge has no Planned badge.
+  await expect(agentFamily.locator('.planned-badge')).toHaveCount(1);
   await expect(page.locator('a.card.linked').first()).toHaveAttribute('href', 'https://www.databricks.com/product/ai-bi/genie');
   await expect(page.locator('a.card.linked').first()).toHaveAttribute('rel', 'noopener');
 });

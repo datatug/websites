@@ -315,7 +315,7 @@ test('the Russian page carries no English prose (labels, aria text, alt text and
  * an English word that gets in through them (the pricing summary said «AI-провайдера» and «управляемый AI») is found here and nowhere else.
  */
 const LATIN_ON_RU = new Set([
-  'DataTug', 'datatug', 'DataTug.ai', 'DataTug.app', 'DataTug.io', 'DALgo', 'GitHub', 'YouTube', 'Incidentius', 'Incidentius.com', 'Claude', 'Code', 'Chinook', 'Context', 'Bag', 'DTQL', 'TugQL', 'CLI', 'MCP', 'API', 'HTTP', 'REST', 'CSV', 'SQL', 'Server', 'SQLite', 'OVDB', 'PostgreSQL', 'MySQL', 'BigQuery',
+  'DataTug', 'datatug', 'DataTug.ai', 'DataTug.app', 'DataTug.io', 'DALgo', 'GitHub', 'YouTube', 'Incidentius', 'Incidentius.com', 'Claude', 'Code', 'Chinook', 'Context', 'Bag', 'TugQL', 'CLI', 'MCP', 'API', 'HTTP', 'REST', 'CSV', 'SQL', 'Server', 'SQLite', 'OVDB', 'PostgreSQL', 'MySQL', 'BigQuery',
   'Snowflake', 'Databricks', 'Airtable', 'Google', 'Sheets', 'Firestore', 'GraphQL', 'Notion', 'inGitDB', 'Go', 'English', 'EN', 'RU', 'Free', 'Pro', 'Business', 'Enterprise',
   // the pictured data: Chinook's tables and columns, and people's names
   'Customer', 'Invoice', 'InvoiceLine', 'Country', 'Track', 'Album', 'Artist', 'Genre', 'Playlist', 'Employee', 'MediaType', 'Id', 'Name', 'Email', 'Total', 'CustomerId', 'InvoiceDate', 'InvoiceId', 'TrackId', 'UnitPrice', 'AlbumId', 'GenreId', 'Code', 'Region', 'Population',
@@ -384,18 +384,33 @@ const hrefs = (html) => [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m)
 /** One of this site's own inner pages, with or without a fragment. */
 const OWN_PAGE = new RegExp(`^/en/(?:(?:${INNER_PAGES.join('|')})|under-the-hood(?:/(?:${UNDER_THE_HOOD_PAGES.join('|')}))?|features(?:/(?:${FEATURE_PAGES.join('|')}))?)/(?:#[\\w-]+)?$`);
 
-test('the app\'s buttons: "Sign in" goes to /login; "Get started", "Open app" and the app card go to /home; no link goes to the bare domain', opts, () => {
+test('the app\'s buttons: "Sign in" goes to /login; "Get started", "Open app" and the app card go to /home; the hero\'s first button opens the demo project; no link goes to the bare domain', opts, () => {
   for (const url of Object.keys(homes)) {
     const html = homes[url];
     const links = hrefs(html);
     assert.ok(links.includes('https://datatug.app/login'), `${url}: Sign in`);
     assert.match(html, /class="header-signin" href="https:\/\/datatug\.app\/login"/);
     assert.match(html, /class="header-cta" href="https:\/\/datatug\.app\/home"/);
+    // the hero opens the public demo project first and the app's start page second; the closing section's primary button goes to /home
+    assert.match(html, /class="home-button primary" href="https:\/\/datatug\.app\/project\/github\.com\/datatug\/datatug-demo-project\/tree\/HEAD\/demo-project-1"/, `${url}: the hero's demo project button`);
+    assert.match(html, /class="home-button secondary" href="https:\/\/datatug\.app\/home"/, `${url}: the hero's "Open DataTug"`);
     assert.match(html, /class="home-button primary" href="https:\/\/datatug\.app\/home"/);
     assert.match(html, /data-part="app"[\s\S]*?<a class="dt-platform__link" href="https:\/\/datatug\.app\/home"/, `${url}: the app card of the platform strip`);
     assert.match(html, /<nav aria-label="[^"]*"><a href="https:\/\/datatug\.app\/home">/, `${url}: the pricing summary's "Open DataTug"`);
     assert.deepEqual(links.filter((l) => /^https:\/\/datatug\.app\/?$/.test(l)), [], `${url}: a link to the root of datatug.app is the landing itself`);
-    for (const l of links) if (l.startsWith('https://datatug.app')) assert.match(l, /^https:\/\/datatug\.app\/(home|login)$/, `${url}: ${l}`);
+    for (const l of links) if (l.startsWith('https://datatug.app')) assert.match(l, /^https:\/\/datatug\.app\/(home|login|project\/github\.com\/datatug\/datatug-demo-project\/tree\/HEAD\/demo-project-1)$/, `${url}: ${l}`);
+  }
+});
+
+test('every install link on the home page, the hero\'s "Install the CLI" and the closing section\'s among them, opens datatug.io\'s installer in the page\'s language', opts, () => {
+  for (const [url, install] of [['/', 'https://datatug.io/install/'], ['/en/', 'https://datatug.io/install/'], ['/ru/', 'https://datatug.io/ru/install/']]) {
+    const esc = install.replace(/[./]/g, '\\$&');
+    assert.match(homes[url], new RegExp(`<a class="hero-cli" href="${esc}"`), `${url}: the hero's CLI link`);
+    assert.match(homes[url], new RegExp(`<a class="local-install" href="${esc}"`), `${url}: the closing section's install link`);
+    // every install link on the page (hero, pricing summary, closing section, footer) is in the page's language
+    const installLinks = hrefs(homes[url]).filter((l) => /^https:\/\/datatug\.io\/(ru\/)?install\/$/.test(l));
+    assert.ok(installLinks.length >= 4, `${url}: ${installLinks.length} install links`);
+    assert.deepEqual([...new Set(installLinks)], [install], `${url}: install links`);
   }
 });
 
@@ -500,7 +515,7 @@ const innerHtml = built ? Object.fromEntries(INNER_PAGES.map((p) => [p, read(inn
 /** The title and description datatug.io gives each page (apps/io/src/pages/<page>.astro): the page's name, then " — DataTug". */
 const INNER_HEAD = {
   'ways-to-use': ['Ways to use DataTug', 'Explore and chat with DataTug in the browser, work from the terminal, or integrate it into your AI agent. See the status of skills, MCP, and embedded views.'],
-  'knowledge-graph': ['Knowledge graph', 'How DataTug is building connections between ModelSpec structure, MeaningGraph concepts, OVDB Directory instances and data inventory, so people and AI can understand data.'],
+  'knowledge-graph': ['Knowledge graph', 'How DataTug is building toward a knowledge graph around MeaningGraph DataModels, optional semantic definitions, separate OVDB Directory instances and its own data inventory.'],
   pricing: ['Pricing', pricingDescription(PRICING)],
   compare: ['Compare', 'An honest, sourced comparison of DataTug against internal-tool builders, database clients, data catalogs, semantic layers, BI, observability, AI data agents and API tools.'],
   terms: ['Terms', 'Terms for the hosted DataTug service and Pro subscriptions.'],

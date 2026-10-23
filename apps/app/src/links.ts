@@ -24,6 +24,8 @@ export const LINKS = {
   getStarted: APP_HOME_URL,
   openApp: APP_HOME_URL,
   demoChinookCustomerInvoices: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/query/demodb%2Fchinook-customer-invoice-join?id=demodb%2Fchinook-customer-invoice-join&editor=text&env=local&example=customer-invoices',
+  // the hero's first button: the demo project's own front door, open to everyone without an account
+  demoProjectStart: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1',
   demoProject: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/overview',
   demoSavedQueries: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/queries?order-tags-by=count&tab=shared',
 
@@ -72,6 +74,11 @@ export function featureHref(slug: FeatureSlug): string {
 /** DataTug.ai in the reader's language: it ships English at its root and Russian under /ru/. */
 export function aiSite(locale: string): string {
   return locale === 'ru' ? `${DOORS.ai}/ru/` : `${DOORS.ai}/`;
+}
+
+/** DataTug.io's CLI installer in the reader's language: English at /install/, Russian at /ru/install/. */
+export function installHref(locale: string): string {
+  return locale === 'ru' ? `${IO}/ru/install/` : LINKS.install;
 }
 
 /** DataTug.ai's page about the skills, in the reader's language (the kit's platform strip links the English page; datatug.ai has `/ru/skills/`). */

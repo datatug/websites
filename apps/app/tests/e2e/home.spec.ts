@@ -8,8 +8,8 @@ const tab = (page: Page, id: string) => page.locator(`${composer} input[data-sce
 
 /** What each language's home page says in the places the tests pin. */
 const WORDS = {
-  en: { h1: /Any data\.\s*Your questions\.\s*Real answers\./, intro: 'explore, connect and analyse data across your sources', tryFree: /Try DataTug free/, askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
-  ru: { h1: /Любые данные\.\s*Ваши вопросы\.\s*Настоящие ответы\./, intro: 'исследовать, соединять и анализировать данные из всех ваших источников', tryFree: /Попробовать бесплатно/, askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
+  en: { h1: /Any data\.\s*Your questions\.\s*Real answers\./, intro: 'explore, connect and analyse data across your sources', tryDemo: 'Explore the demo project', openApp: 'Open DataTug', askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
+  ru: { h1: /Любые данные\.\s*Ваши вопросы\.\s*Настоящие ответы\./, intro: 'исследовать, соединять и анализировать данные из всех ваших источников', tryDemo: 'Посмотреть демо-проект', openApp: 'Открыть DataTug', askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
 } as const;
 
 for (const lang of LANGS) {
@@ -23,9 +23,14 @@ for (const lang of LANGS) {
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await expect(page.locator('h1')).toHaveText(w.h1);
       await expect(page.locator('.hero-intro')).toContainText(w.intro);
-      await expect(page.locator('.benefits li')).toHaveCount(6);
-      // "Try DataTug free" is a get-started button: it opens the app's start page, not the domain's root (which is this landing)
-      await expect(page.getByRole('link', { name: w.tryFree })).toHaveAttribute('href', 'https://datatug.app/home');
+      await expect(page.locator('.benefits li')).toHaveCount(4);
+      // the first button opens the public demo project; the second opens the app's start page, not the domain's root (which is this landing)
+      const demo = 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1';
+      const actions = page.locator('.hero-cta .home-actions');
+      await expect(actions.getByRole('link', { name: w.tryDemo })).toHaveAttribute('href', demo);
+      await expect(actions.getByRole('link', { name: w.openApp, exact: true })).toHaveAttribute('href', 'https://datatug.app/home');
+      // the product picture's caption also leads to the real demo project
+      await expect(page.locator('.hero-visual .illustration-note a')).toHaveAttribute('href', demo);
       // the painted pieces are decorative (alt="", hidden from assistive technology) and actually load
       await scrollThrough(page);
       for (const sel of ['.tow-tug', '.waterline', '.waterline-lighthouse']) {
@@ -35,8 +40,32 @@ for (const lang of LANGS) {
         await expect.poll(() => art.locator('img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), sel).toBe(true);
       }
       await expect(page.locator('.app-window')).toHaveAttribute('role', 'img');
-      await expect(page.locator('.hero-visual .illustration-note')).toHaveText(w.note);
+      await expect(page.locator('.hero-visual .illustration-note')).toContainText(w.note);
+      // one column: the tug crosses under the window's corner, so the caption drops its link to stay clear of it
+      await page.setViewportSize({ width: 375, height: 812 });
+      await expect(page.locator('.hero-visual .illustration-note a')).toBeHidden();
+      await expect(page.locator('.hero-visual .illustration-note')).toBeVisible();
       check();
+    });
+
+    test('hero: the fine print never leaves a separator dot at the start or end of a line, at every layout', async ({ page }) => {
+      // the layout is CSS only: one load, then each width, measured once the web fonts have settled
+      await page.goto(home);
+      for (const width of [320, 375, 768, 900, 1000, 1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.evaluate(() => document.fonts.ready);
+        // each item carries its dot in front and is pulled left by the dot's width: the item that starts a line has its dot
+        // outside the clipping list, every other item has its dot inside it, and no item runs past the list's right edge
+        const lines = await page.locator('.hero-fine').evaluate((ul) => {
+          const box = ul.getBoundingClientRect();
+          const items = [...ul.children].map((li) => li.getBoundingClientRect());
+          return items.map((b, i) => ({ startsLine: i === 0 || b.top > items[i - 1].top + 1, dotClipped: b.left < box.left - 0.5, overflows: b.right > box.right + 0.5 }));
+        });
+        for (const [i, item] of lines.entries()) {
+          expect(item.dotClipped, `${width}px, item ${i}`).toBe(item.startsLine);
+          expect(item.overflows, `${width}px, item ${i}`).toBe(false);
+        }
+      }
     });
 
     test('hero: the headline stays in its column and clear of the product window, the tug sits under the window, at every layout', async ({ browser }) => {
