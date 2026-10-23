@@ -36,9 +36,10 @@ html[lang='ru'] .benefits li, html[lang='ru'] .lift-card li { display: flex; }
 
 /* The proof strip: three figures side by side from 380px up. Below that the Russian labels («CLI для личных и рабочих задач, в пределах бесплатного тарифа», «Типов источников, которые CLI читает
    уже сейчас») and the figure «Бесплатно» (a single unbreakable word) need more than a third of a 320px screen each, and <main> clips what sticks out.
-   Two columns for the first two figures, the licence on a row of its own, and a smaller figure. */
+   Two columns for the first two figures, the licence on a row of its own, no divider after the second figure (it would stand at the screen's edge), and a smaller figure. */
 @media (max-width: 379px) {
   html[lang='ru'] .proof-strip .home-wrap { grid-template-columns: 1fr 1fr; }
+  html[lang='ru'] .proof-strip .home-wrap > :nth-child(2) { border-right: 0; }
   html[lang='ru'] .proof-strip .home-wrap > :nth-child(3) { grid-column: 1 / -1; border: 0; }
   html[lang='ru'] .home-v2 .proof-strip strong { font-size: 21px; }
 }

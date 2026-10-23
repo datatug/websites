@@ -1,0 +1,19 @@
+{
+  "repos": [
+    "datatug/ai-plugin",
+    "filetug/filetug"
+  ],
+  "pages": [
+    "apps/app/dist/en/under-the-hood/"
+  ],
+  "phrases": [
+    "Developer process · Open source",
+    "how we build on open source and share our tools",
+    "Разработка · Открытый код",
+    "как мы опираемся на открытый код",
+    "Built on open-source foundations",
+    "The open-source building blocks DataTug stands on",
+    "View the open-source dependencies list",
+    "Современный быстрый файловый браузер"
+  ]
+}
