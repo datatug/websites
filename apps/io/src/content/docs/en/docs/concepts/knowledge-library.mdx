@@ -14,7 +14,7 @@ query in the library is not just SQL or an HTTP request — its parameters can c
 lets the library say a query is "useful right now" given the value on screen, and show
 *why* (`selected column → maps to entity field → query requires`), rather than making
 the user remember which query needs which parameter. Queries live as ordinary files in
-`queries/`, organized into folders; a query's declared type — `SQL`, `HTTP`, or `TugQL` (formerly `DTQL`) —
+`queries/`, organized into folders; a query's declared type — `SQL`, `HTTP`, or `TugQL` —
 also decides how much of the access-policy model actually applies to it when it runs.
 
 ## In project files
@@ -48,7 +48,7 @@ file. Its parameter carries the semantic tag that makes it applicable:
 ```
 
 A `TugQL` query follows the same `<id>.query.json` metadata shape, but its body is a
-declarative `<id>.query.tugql` or `<id>.query.dtql` YAML sidecar instead of SQL text — `customer-invoices`
+declarative `<id>.query.tugql` (text) or `<id>.query.tugql.yaml` (structured YAML) sidecar instead of SQL text — `customer-invoices`
 shipped as exactly that in this demo project:
 
 ```json title="queries/customers/customer-invoices.query.json"
@@ -67,7 +67,7 @@ shipped as exactly that in this demo project:
 }
 ```
 
-```yaml title="queries/customers/customer-invoices.query.dtql"
+```yaml title="queries/customers/customer-invoices.query.tugql.yaml"
 from:
   name: Invoice
   alias: i
@@ -136,7 +136,7 @@ resolution happens.
 
 ## TugQL vs native SQL — the access-policy difference
 
-`QueryDef.Type` accepts `SQL`, `HTTP`, `StructuredSQL` and `TugQL` (formerly `DTQL`). The distinction that
+`QueryDef.Type` accepts `SQL`, `HTTP`, `StructuredSQL` and `TugQL`. The distinction that
 matters most is not syntax, it's **enforcement**: DALgo can rewrite a structured query
 (TugQL, or any query built by the server itself, like a related-record lookup) to apply
 row and column policies — hide a column, filter rows to what a principal is allowed to
@@ -169,13 +169,13 @@ only allowed or refused at the source level, and labelled "row/column policies n
 applied to native SQL". A `TugQL` query over a policy-governed path with the same shape
 would instead come back missing `Email` and filtered to Canadian rows, silently for a
 Brazilian customer's request (zero rows, not an error). This demo project ships one
-`.dtql` file — `customer-invoices.query.dtql` (supported alongside `.query.tugql` for
-compatibility) — proving the declarative shape and its parser exist; it queries `Invoice`,
+`.tugql.yaml` file — `customer-invoices.query.tugql.yaml` (a text `.query.tugql` body is also
+supported) — proving the declarative shape and its parser exist; it queries `Invoice`,
 not the `Customer` path the policy excerpt above governs, so it doesn't itself exercise that
 Canada/Email rule. What still doesn't exist is an executor reachable from `datatug serve` that runs either shape
 against `policies/customers.yaml` end to end: `datatug-cli`'s `pkg/secureread` package
-ships `Executor.RunDTQL`/`RunStructured`/`RunNativeSQL` — a tested library that parses a
-TugQL/DTQL document and runs it through the same access-policy path as every other read — but
+ships `Executor.RunTugQL`/`RunStructured`/`RunNativeSQL` — a tested library that parses a
+TugQL document and runs it through the same access-policy path as every other read — but
 nothing in `datatug serve`'s HTTP layer calls it yet for a saved query by ID (see
 Planned below).
 
@@ -185,15 +185,15 @@ Planned below).
 
 - The `QueryDef`/parameter model, including the semantic `Meta` tag, and folders as the
   collection unit — real, Git-native files, usable from the CLI.
-- `TugQL` (and legacy `DTQL`) as a valid `QueryDef.Type` value in `datatug-core`, and this demo project's own
-  `customer-invoices.query.dtql` using it.
+- `TugQL` as a valid `QueryDef.Type` value in `datatug-core`, and this demo project's own
+  `customer-invoices.query.tugql.yaml` using it.
 - `semantic.Applicable`, a pure, unit-tested function producing applicable /
   not-yet-applicable splits with resolution chains.
 - This demo project's five parameterized queries — two `SQL`
   (`customer-purchases-by-genre`, `invoice-lines`), one `TugQL` (`customer-invoices`), two
   `HTTP` (`country-facts`, `currency-rate`) — and its `admin`/`support` policy set.
 - `datatug-cli`'s `pkg/secureread`: a policy-enforced executor (`RunStructured`,
-  `RunDTQL`, `RunNativeSQL`) that runs any of those three query shapes through DALgo and
+  `RunTugQL`, `RunNativeSQL`) that runs any of those three query shapes through DALgo and
   a fixed session's access policies — shipped as a tested library, not yet called from
   `datatug serve`'s HTTP layer.
 

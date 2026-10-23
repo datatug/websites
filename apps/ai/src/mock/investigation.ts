@@ -5,7 +5,7 @@ import { HERO_RUN, COUNTRY_ROWS } from '@datatug/site-kit/demo';
 /**
  * The investigation trace for the hero question, in two honest halves.
  *
- * REAL_RUN is what actually happened: the DataTug CLI executed one saved DTQL
+ * REAL_RUN is what actually happened: the DataTug CLI executed one saved TugQL
  * query (figures and log lines come from the recorded run in the site kit).
  *
  * TARGET_TRACE is a PROTOTYPE of the investigation DataTug.app will show. Each
@@ -38,7 +38,7 @@ export const REAL_RUN = {
     { k: 'rows', v: C.resultRows },
     { k: 'tokens', v: C.aiTokens },
   ],
-  feature: 'dtql-joins' as FeatureId,
+  feature: 'tugql-joins' as FeatureId,
 } as const;
 
 /** The sources the query joins: Chinook invoices, the alias table, the population snapshot. */
@@ -69,8 +69,8 @@ export interface TraceStep {
   link?: 'meaning' | 'result';
 }
 
-/** The join of the saved query, verbatim from chinook-sales-per-capita.query.dtql. */
-const DTQL = `from:
+/** The join of the saved query, verbatim from chinook-sales-per-capita.query.tugql.yaml. */
+const TUGQL = `from:
   database: chinook
   name: Invoice
   alias: i
@@ -158,13 +158,13 @@ export const TARGET_TRACE: readonly TraceStep[] = [
     happened: true,
     state: 'done',
     provenance: ['verified'],
-    feature: 'dtql-joins',
+    feature: 'tugql-joins',
     facts: [
       { k: 'path', v: 'Invoice.BillingCountry → country_aliases.alias → population_wb.country', mono: true },
       { k: 'source', v: '~chinookAndWorldBank' },
-      { k: 'mechanism', v: '@dtql' },
+      { k: 'mechanism', v: '@tugql' },
     ],
-    snippet: DTQL,
+    snippet: TUGQL,
   },
   {
     id: 'metric',

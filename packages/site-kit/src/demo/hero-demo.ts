@@ -7,7 +7,7 @@
  * records the query read. Nothing here is typed by hand: to refresh, re-run the
  * script and replace the JSON (`timing` is measured separately: see its `what`).
  *
- * What the run is: the DataTug CLI executes ONE saved DTQL query that joins
+ * What the run is: the DataTug CLI executes ONE saved TugQL query that joins
  * Chinook invoices to a country-alias table to a World Bank population snapshot.
  * No model is called.
  */

@@ -211,7 +211,7 @@ type Candidate = {
 };
 type ExecutionRequest = {
   project: string; environment: string; securityContextId: string; source?: string;
-  queryId?: string; dtql?: string; // exactly one required
+  queryId?: string; tugql?: string; // exactly one required
   parameters: {[parameterId:string]: TypedValue};
   bindingOrigins: {parameterId:string; origin:Binding['origin']; factId?:string}[];
   mode: 'live' | 'snapshot'; snapshotId?: string;
@@ -485,7 +485,7 @@ type ExecutionRequest = {
   "environment": "local",
   "securityContextId": "sc-abc123",
   "source": "chinook-local",
-  "dtql": "select:\n  from: Customer\n",
+  "tugql": "select:\n  from: Customer\n",
   "parameters": {},
   "bindingOrigins": [],
   "mode": "live"
