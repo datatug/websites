@@ -17,7 +17,7 @@ export type PlatformPartId = 'app' | 'terminal' | 'agent';
 export const PLATFORM_PARTS = [
   { id: 'app', features: ['web-app', 'browser-chat-byok', 'web-managed-ai'] },
   { id: 'terminal', features: ['tui-app', 'cli-chat', 'cli-managed-ai'] },
-  { id: 'agent', features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'] },
+  { id: 'agent', features: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'] },
 ] as const satisfies readonly { id: PlatformPartId; features: readonly FeatureId[] }[];
 
 /** The sites that show the strip. */

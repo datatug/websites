@@ -39,7 +39,7 @@ for (const { locale, path, skills } of LOCALES) {
       }
     }
     // both products and their chat work; the skills plugin and local MCP server work; embedded MCP views remain planned
-    for (const [f, status] of [['web-app', 'available'], ['tui-app', 'available'], ['skills-plugin', 'available'], ['mcp-server', 'available'], ['uibubbles-runtime', 'planned']] as const) {
+    for (const [f, status] of [['web-app', 'available'], ['tui-app', 'available'], ['skills-plugin', 'available'], ['mcp-server', 'available'], ['mcp-apps-explorer', 'preview']] as const) {
       await expect(page.locator(`#platform [data-feature="${f}"]`)).toHaveAttribute('data-status', status);
     }
     // the ledger files each feature where its chip says

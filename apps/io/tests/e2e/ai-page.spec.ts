@@ -8,7 +8,7 @@ import { failOnConsoleErrors, overflowX } from './helpers';
 const WAYS = [
   { title: 'In your browser', features: ['web-app', 'browser-chat-byok', 'web-managed-ai'] },
   { title: 'In your terminal', features: ['tui-app', 'cli-chat', 'cli-managed-ai'] },
-  { title: 'Integrated into your AI agent', features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'] },
+  { title: 'Integrated into your AI agent', features: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'] },
 ] as const;
 
 test('/ai/: the shared three ways, in order, with registry statuses and supporting AI capabilities retained', async ({ page }) => {
@@ -31,12 +31,12 @@ test('/ai/: the shared three ways, in order, with registry statuses and supporti
   }
   // The local server is available; MCP views and query assistance remain planned.
   await expect(items.locator('[data-feature="mcp-server"]')).toHaveText('Available');
-  await expect(items.locator('[data-feature="uibubbles-runtime"]')).toHaveText('Planned');
+  await expect(items.locator('[data-feature="mcp-apps-explorer"]')).toHaveText('Preview');
   for (const f of ['query-builder-ai', 'schema-discovery-ai']) await expect(page.locator(`[data-feature="${f}"]`)).toHaveAttribute('data-status', 'planned');
   await expect(page.locator('[data-feature="session-handoff"]')).toHaveAttribute('data-status', 'available');
   const text = await page.locator('#three-ways').innerText();
   expect(text).toContain('Claude Code skills');
-  expect(text).toContain('interactive views inside agent chats');
+  expect(text).toContain('developer preview');
   expect(text).not.toMatch(/\bJev\b/);
   await expect(page.getByRole('link', { name: /See the three ways in action on DataTug\.ai/ })).toHaveAttribute('href', 'https://datatug.ai/#three-ways');
   check();

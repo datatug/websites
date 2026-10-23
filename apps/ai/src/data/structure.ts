@@ -21,7 +21,7 @@ export const DIFFERS = [
 export const WAYS = [
   { id: 'browser', command: 'DataTug.app', features: ['web-app', 'browser-chat-byok', 'web-managed-ai', 'session-handoff'], art: 'p-way-chat' },
   { id: 'terminal', command: 'datatug chat', features: ['tui-app', 'cli-chat', 'cli-managed-ai'], art: 'p-way-chat' },
-  { id: 'agent', command: '/plugin install datatug@sneat-co', features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'], art: 'p-way-agent' },
+  { id: 'agent', command: '/plugin install datatug@sneat-co', features: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'], art: 'p-way-agent' },
 ] as const satisfies readonly { id: string; command: string; features: readonly FeatureId[]; art: string }[];
 
 /** The skills page (`/skills/`, `/ru/skills/`): the first way's "how do I start" page. Routes go through `i18n.localeHref`. */

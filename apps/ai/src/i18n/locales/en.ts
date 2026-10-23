@@ -275,7 +275,7 @@ export const en = {
     },
     agent: {
       title: 'Integrated into your AI agent',
-      text: 'Claude Code skills support project setup, discovery, schema scans, and validation. The MCP server and interactive MCP views (UIBubbles) have separate status labels below.',
+      text: 'Claude Code skills support project setup, discovery, schema scans, and validation. The MCP server and MCP Apps explorer developer preview have separate status labels below. The preview uses a contributor reference-host harness; desktop-client rendering is not yet accepted. UIBubbles composition remains planned.',
       surface: 'Your agent',
       installed: 'Skills for the datatug CLI are installed.',
       running: 'Running',
