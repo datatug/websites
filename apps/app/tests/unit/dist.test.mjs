@@ -392,13 +392,13 @@ test('the app\'s buttons: "Sign in" goes to /login; "Get started", "Open app" an
     assert.match(html, /class="header-signin" href="https:\/\/datatug\.app\/login"/);
     assert.match(html, /class="header-cta" href="https:\/\/datatug\.app\/home"/);
     // the hero opens the public demo project first and the app's start page second; the closing section's primary button goes to /home
-    assert.match(html, /class="home-button primary" href="https:\/\/datatug\.app\/project\/github\.com\/datatug\/datatug-demo-project\/tree\/HEAD\/demo-project-1"/, `${url}: the hero's demo project button`);
+    assert.match(html, /class="home-button primary" href="https:\/\/datatug\.app\/project\/github\.com\/datatug\/datatug-demo-project\/demo-project-1"/, `${url}: the hero's demo project button`);
     assert.match(html, /class="home-button secondary" href="https:\/\/datatug\.app\/home"/, `${url}: the hero's "Open DataTug"`);
     assert.match(html, /class="home-button primary" href="https:\/\/datatug\.app\/home"/);
     assert.match(html, /data-part="app"[\s\S]*?<a class="dt-platform__link" href="https:\/\/datatug\.app\/home"/, `${url}: the app card of the platform strip`);
     assert.match(html, /<nav aria-label="[^"]*"><a href="https:\/\/datatug\.app\/home">/, `${url}: the pricing summary's "Open DataTug"`);
     assert.deepEqual(links.filter((l) => /^https:\/\/datatug\.app\/?$/.test(l)), [], `${url}: a link to the root of datatug.app is the landing itself`);
-    for (const l of links) if (l.startsWith('https://datatug.app')) assert.match(l, /^https:\/\/datatug\.app\/(home|login|project\/github\.com\/datatug\/datatug-demo-project\/tree\/HEAD\/demo-project-1)$/, `${url}: ${l}`);
+    for (const l of links) if (l.startsWith('https://datatug.app')) assert.match(l, /^https:\/\/datatug\.app\/(home|login|project\/github\.com\/datatug\/datatug-demo-project\/demo-project-1)$/, `${url}: ${l}`);
   }
 });
 

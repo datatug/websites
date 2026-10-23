@@ -28,7 +28,7 @@ if (built && (modes.size !== 1 || modes.has(undefined))) throw new Error(`the bu
 const live = modes.has('live');
 /** The hand-off address, read from the output: the project's start-chat page only in a build made with PUBLIC_DEMO_PROJECT_LIVE. */
 const projectChat = built && LOCALES.every((l) => /<div class="dt-ask[^"]*"[^>]*data-project-live="true"/.test(page(l)));
-if (built && !projectChat && LOCALES.some((l) => /data-project-live|datatug-demo-project\/demo-project-1/.test(page(l)))) throw new Error('the built pages disagree about the hand-off address');
+if (built && !projectChat && LOCALES.some((l) => /data-project-live|datatug-demo-project\/demo-project-1\/(?:-\/)?(?:start-)?chat/.test(page(l)))) throw new Error('the built pages disagree about the hand-off address');
 const indexable = built && !/<meta name="robots" content="noindex/.test(page('en'));
 
 /** Text a visitor can see or a screen reader can announce: text nodes plus label-like attributes; code samples excluded. */
