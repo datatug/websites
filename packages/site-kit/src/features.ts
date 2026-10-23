@@ -72,7 +72,9 @@ export const FEATURES = {
   'context-bag': f('in-development', 'data'),
   'jev-decisions': f('planned', 'ai'),
   'data-observations': f('in-development', 'ai'),
-  'web-managed-ai': f('in-development', 'ai'),
+  // App PR #531, datatug-apps@ebb2ec3d: signed-in real gateway query + follow-up accepted locally (2026-10-23).
+  // Website publication waits for the app's deployed acceptance; this is not a deployment receipt.
+  'web-managed-ai': f('available', 'ai'),
   // meaning
   'meaninggraph-integration': f('planned', 'meaning'),
   'meaning-learning-loop': f('exploring', 'meaning'),

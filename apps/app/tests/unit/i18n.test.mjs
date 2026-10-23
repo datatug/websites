@@ -70,8 +70,11 @@ test('English is datatug.io\'s home page, word for word where the founder fixed 
   assert.deepEqual(h.hero.title, ['Any data.', 'Your questions.', 'Real answers.']);
   assert.match(h.hero.intro, /explore, connect and analyse data across your sources/);
   assert.doesNotMatch(h.hero.intro, /from any source/);
-  assert.deepEqual(h.hero.benefits, ['Connect to anything', 'Join data in seconds', 'Visualise and explore', 'AI-powered insights', 'Open and extensible', 'Cloud or self-host']);
-  assert.deepEqual(h.hero.fine, ['No credit card required', 'Free to start', 'Works on your data']);
+  assert.deepEqual(h.hero.benefits, ['Connect to anything', 'Join data in seconds', 'AI-powered insights', 'Cloud or self-host']);
+  assert.equal(h.hero.tryDemo, 'Explore the demo project');
+  assert.equal(h.hero.openApp, 'Open DataTug');
+  // free is a usage tier, not a trial
+  assert.deepEqual(h.hero.fine, ['No sign-up for the demo', 'Free for personal and public projects', 'No credit card']);
   assert.deepEqual(h.hero.illustrationNote, 'Product illustration');
   assert.equal(h.ask.title, 'Ask it in plain words.');
   assert.deepEqual(h.features.map((f) => f.title), ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share']);
