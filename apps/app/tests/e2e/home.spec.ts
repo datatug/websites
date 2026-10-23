@@ -25,7 +25,7 @@ for (const lang of LANGS) {
       await expect(page.locator('.hero-intro')).toContainText(w.intro);
       await expect(page.locator('.benefits li')).toHaveCount(4);
       // the first button opens the public demo project; the second opens the app's start page, not the domain's root (which is this landing)
-      const demo = 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1';
+      const demo = 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1';
       const actions = page.locator('.hero-cta .home-actions');
       await expect(actions.getByRole('link', { name: w.tryDemo })).toHaveAttribute('href', demo);
       await expect(actions.getByRole('link', { name: w.openApp, exact: true })).toHaveAttribute('href', 'https://datatug.app/home');
