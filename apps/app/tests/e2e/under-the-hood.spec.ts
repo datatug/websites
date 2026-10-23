@@ -5,6 +5,7 @@ import { WIDE_FONT, expectNoClipping, failOnConsoleErrors, scrollThrough } from 
 const SECTION = '/en/under-the-hood/';
 const ARTICLE = `${SECTION}ovdb-session-storage/`;
 const TOOLS = `${SECTION}tools-we-built/`;
+const DEMO = `${SECTION}how-the-demo-works/`;
 
 test('the home page introduces the article and marks its English destination in Russian', async ({ page }) => {
   await page.goto('/#under-the-hood');
@@ -94,7 +95,35 @@ test('the developer story is reachable, refreshable, and links to open sources',
   await expect(page).toHaveURL(SECTION);
 });
 
-for (const path of [SECTION, ARTICLE, TOOLS]) {
+test('the demo article plays its own video and shows the screens it describes', async ({ page, request }) => {
+  const check = failOnConsoleErrors(page);
+  await page.goto(SECTION);
+  await page.getByRole('link', { name: 'How the DataTug demo works' }).click();
+  await expect(page).toHaveURL(DEMO);
+  await page.reload();
+  await expect(page).toHaveTitle('How the DataTug demo works — DataTug');
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://datatug.app${DEMO}`);
+  const video = page.locator('figure.hood-video video');
+  await expect(video).toHaveAttribute('poster', '/static/video/datatug-demo-tour-poster.webp');
+  for (const src of ['/static/video/datatug-demo-tour-720p.mp4', '/static/video/datatug-demo-tour.en.vtt', '/static/video/datatug-demo-tour-poster.webp']) {
+    const response = await request.get(src);
+    expect(response.status(), src).toBe(200);
+  }
+  await expect(video.locator('source')).toHaveAttribute('type', 'video/mp4');
+  await expect(video.locator('track[kind="captions"]')).toHaveAttribute('srclang', 'en');
+  const shots = page.locator('article figure.hood-art img');
+  await expect(shots).toHaveCount(10);
+  for (const img of await shots.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  }
+  await page.getByRole('link', { name: 'All Under the hood articles' }).click();
+  await expect(page).toHaveURL(SECTION);
+  check();
+});
+
+for (const path of [SECTION, ARTICLE, TOOLS, DEMO]) {
   test(`${path}: readable at narrow widths and with a wider font`, async ({ page }) => {
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
