@@ -76,6 +76,11 @@ export function aiSite(locale: string): string {
   return locale === 'ru' ? `${DOORS.ai}/ru/` : `${DOORS.ai}/`;
 }
 
+/** DataTug.io's CLI installer in the reader's language: English at /install/, Russian at /ru/install/. */
+export function installHref(locale: string): string {
+  return locale === 'ru' ? `${IO}/ru/install/` : LINKS.install;
+}
+
 /** DataTug.ai's page about the skills, in the reader's language (the kit's platform strip links the English page; datatug.ai has `/ru/skills/`). */
 export function skillsHref(locale: string): string {
   return `${aiSite(locale)}skills/`;

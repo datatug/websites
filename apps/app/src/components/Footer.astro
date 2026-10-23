@@ -5,7 +5,7 @@ import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import PoweredByDalgo from './PoweredByDalgo.astro';
 import { dict } from '../i18n';
 import { fmt } from '../lib/format';
-import { aiSite, LINKS } from '../links';
+import { aiSite, installHref, LINKS } from '../links';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -31,7 +31,7 @@ const en = locale === 'en' ? undefined : 'en';
         <ul>
           <li><a href={LINKS.docs}>{t.resources.docs}</a></li>
           <li><a href={LINKS.underTheHood} hreflang={en}>{t.resources.underTheHood}<EnOnly locale={locale} /></a></li>
-          <li><a href={LINKS.install}>{t.resources.install}</a></li>
+          <li><a href={installHref(locale)}>{t.resources.install}</a></li>
           <li><a href={LINKS.compare} hreflang={en}>{t.resources.compare}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.pricing} hreflang={en}>{t.resources.pricing}<EnOnly locale={locale} /></a></li>
         </ul>
