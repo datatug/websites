@@ -16,7 +16,7 @@ export const siteCopy = {
       dataTug: 'DataTug', resources: 'Resources', ecosystem: 'Ecosystem', legal: 'Legal',
       ways: 'Ways to use', knowledge: 'Knowledge graph', ai: 'AI and DataTug ↗', github: 'GitHub ↗',
       docs: 'Docs', install: 'Install CLI', compare: 'Compare', pricing: 'Pricing', builtWith: 'Built with',
-      app: 'datatug.app ↗', privacy: 'Privacy', terms: 'Terms', copyright: 'Open source. Built with care.',
+      app: 'datatug.app ↗', privacy: 'Privacy', terms: 'Terms', copyright: 'Built with care.',
     },
   },
   ru: {
@@ -34,7 +34,7 @@ export const siteCopy = {
       dataTug: 'DataTug', resources: 'Материалы', ecosystem: 'Экосистема', legal: 'Правовая информация',
       ways: 'Как работать с DataTug (на английском)', knowledge: 'Граф знаний (на английском)', ai: 'ИИ и DataTug ↗', github: 'GitHub ↗',
       docs: 'Документация', install: 'Установить CLI', compare: 'Сравнение (на английском)', pricing: 'Цены (на английском)', builtWith: 'Технологии',
-      app: 'datatug.app ↗', privacy: 'Конфиденциальность (на английском)', terms: 'Условия (на английском)', copyright: 'Открытый исходный код. Сделано с заботой.',
+      app: 'datatug.app ↗', privacy: 'Конфиденциальность (на английском)', terms: 'Условия (на английском)', copyright: 'Сделано с заботой.',
     },
   },
 } satisfies Record<Locale, Record<string, unknown>>;

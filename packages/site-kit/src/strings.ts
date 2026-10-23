@@ -124,7 +124,7 @@ export const en: KitStrings = {
     github: 'GitHub',
     privacy: 'Privacy',
     terms: 'Terms',
-    note: 'Open source, built with care.',
+    note: 'Built with care.',
     languages: 'Languages',
   },
   analytics: {
@@ -291,7 +291,7 @@ export const ru: KitStrings = {
     github: 'GitHub',
     privacy: 'Конфиденциальность',
     terms: 'Условия',
-    note: 'Открытый код, сделано с заботой.',
+    note: 'Сделано с заботой.',
     languages: 'Языки',
   },
   analytics: {

@@ -13,7 +13,7 @@ export const ECOSYSTEM: readonly { id: EcosystemId; name: string; href: string }
 export const GITHUB = {
   org: 'https://github.com/datatug',
   /** Repository whose star count the star treatment shows. */
-  starRepo: 'datatug/datatug-cli',
+  starRepo: 'datatug/datatug',
 } as const;
 
 /** The three front doors of one platform. */

@@ -43,7 +43,7 @@ test('every locale has exactly the same keys, list lengths and placeholders as E
  * Product names, commands, the licence and symbols are the same in every language. A string is "neutral" when every word in it
  * is one of these (so a Russian sentence that merely mentions DataTug is NOT neutral and must be Russian).
  */
-const NEUTRAL_WORDS = new Set(['DataTug', 'DataTug.ai', 'DALgo', 'GitHub', 'Apache-2.0', 'API', 'DTQL', 'TugQL', 'CLI', 'SQLite', 'Chinook', 'HTTP', 'REST', 'CSV', 'Customer', 'Country', 'EN']);
+const NEUTRAL_WORDS = new Set(['DataTug', 'DataTug.ai', 'DALgo', 'GitHub', 'API', 'DTQL', 'TugQL', 'CLI', 'SQLite', 'Chinook', 'HTTP', 'REST', 'CSV', 'Customer', 'Country', 'EN']);
 const isNeutral = (v) => v.split(/[^A-Za-z0-9.\-]+/).filter((w) => /[A-Za-z]/.test(w)).every((w) => NEUTRAL_WORDS.has(w));
 
 test('Russian copy is Russian: every prose string contains Cyrillic', () => {
@@ -71,7 +71,7 @@ test('English is datatug.io\'s home page, word for word where the founder fixed 
   assert.match(h.hero.intro, /explore, connect and analyse data across your sources/);
   assert.doesNotMatch(h.hero.intro, /from any source/);
   assert.deepEqual(h.hero.benefits, ['Connect to anything', 'Join data in seconds', 'Visualise and explore', 'AI-powered insights', 'Open and extensible', 'Cloud or self-host']);
-  assert.deepEqual(h.hero.fine, ['No credit card required', 'Open source friendly', 'Works on your data']);
+  assert.deepEqual(h.hero.fine, ['No credit card required', 'Free to start', 'Works on your data']);
   assert.deepEqual(h.hero.illustrationNote, 'Product illustration');
   assert.equal(h.ask.title, 'Ask it in plain words.');
   assert.deepEqual(h.features.map((f) => f.title), ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share']);

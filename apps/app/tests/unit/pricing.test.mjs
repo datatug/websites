@@ -388,6 +388,7 @@ test('/pricing: the links in the page\'s content are exactly the set the data gi
   const expected = [
     ...(PRICING.currency === '€' ? PERIODS.flatMap((period) => [proCheckoutLink(period), businessCheckoutLink(period)]) : []),
     appHomeUrl(builtAppOrigin(join(root, 'dist'))),
+    'https://github.com/datatug/ai-plugin',
     contactUrl(),
     supportUrl(),
   ].filter(Boolean);
@@ -568,8 +569,10 @@ test('/pricing: the rule about limits keeps what a paying customer bought and do
 test('/pricing: licence statements remain below the plan cards', opts, () => {
   const html = page();
   const section = html.match(/<h2>Limits and licence<\/h2>[\s\S]*?<\/section>/)?.[0] ?? assert.fail('no licence section');
-  assert.match(text(section), /The CLI, terminal app and skills are free and open source under Apache 2\.0, including commercial use/);
-  assert.match(text(section), /The web UI is source-available\. Its licence will be announced\./);
+  assert.match(text(section), /The CLI and terminal app are free to use, for personal and for business use, within the Free plan's limits shown above\./);
+  assert.match(text(section), /The DataTug AI skills are open source \(MIT\)/);
+  assert.match(section, /href="https:\/\/github\.com\/datatug\/ai-plugin"/);
+  assert.doesNotMatch(text(html), /Apache|source-available|web UI is|web app is open|CLI[^.]*open source/i, 'no false open-source or licence claim');
   assert.doesNotMatch(text(html), /Works today|Included in every plan/);
 });
 
@@ -579,7 +582,7 @@ test('/pricing: Business invitations are not seats, while AI has no unlimited pr
   assert.doesNotMatch(main(page()), /data-plan="team"|data-plan="company"|Up to \d+ contributors/);
   assert.doesNotMatch(text(page().match(/<h2>AI<\/h2>[\s\S]*?<\/section>/)?.[0] ?? assert.fail('no AI section')), /unlimited/i);
   assert.doesNotMatch(t, /No paid tier|rug-pull|free for personal use/i);
-  assert.match(t, /CLI, terminal app and skills are free and open source/);
+  assert.match(t, /CLI and terminal app are free to use/);
   assert.match(t, /bring your own key|your own key/i);
   assert.doesNotMatch(t, /forever|10% to 50%/i, 'the old invitations range is gone');
 });

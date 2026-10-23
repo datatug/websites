@@ -15,8 +15,8 @@ export const en = {
     title: 'DataTug.ai: Your data has meaning. Let AI understand it.',
     // The build has two modes (PUBLIC_DEMO_LIVE): what the page may claim depends on whether the live demo exists.
     description: {
-      live: 'DataTug is an open-source workspace where you and AI investigate connected data. Answers across sources, with their evidence, work today. Shared meaning and memory are being built in the open.',
-      preview: 'DataTug is an open-source workspace where you and AI investigate connected data. Answers across sources work today in the CLI. The evidence trail, shared meaning and memory are being built in the open.',
+      live: 'DataTug is a workspace where you and AI investigate connected data. Answers across sources, with their evidence, work today. Shared meaning and memory are being built in the open.',
+      preview: 'DataTug is a workspace where you and AI investigate connected data. Answers across sources work today in the CLI. The evidence trail, shared meaning and memory are being built in the open.',
     },
     siteDescription: {
       live: 'DataTug.ai: investigate connected data with AI, with the evidence behind the answer.',
@@ -39,12 +39,12 @@ export const en = {
     title: 'Your data has meaning.',
     accent: 'Let AI understand it.',
     lede: {
-      live: 'DataTug is an open-source workspace where you and AI investigate connected data: in the web app, in the terminal, or inside your own coding agent with the {skills}. Answers across sources, with their evidence, work today. Shared meaning and memory are what we are building next.',
-      preview: 'DataTug is an open-source workspace where you and AI investigate connected data: in the web app, in the terminal, or inside your own coding agent with the {skills}. Answers across sources work today in the CLI. The evidence trail, shared meaning and memory are what we are building next.',
+      live: 'DataTug is a workspace where you and AI investigate connected data: in the web app, in the terminal, or inside your own coding agent with the {skills}. Answers across sources, with their evidence, work today. Shared meaning and memory are what we are building next.',
+      preview: 'DataTug is a workspace where you and AI investigate connected data: in the web app, in the terminal, or inside your own coding agent with the {skills}. Answers across sources work today in the CLI. The evidence trail, shared meaning and memory are what we are building next.',
     },
     // The text of the link that replaces `{skills}` in the lede; it goes to the skills page.
     skillsLink: 'DataTug AI skills',
-    proof: { openSource: 'Open source', licenceFallback: 'Apache-2.0', version: 'CLI {v}' },
+    proof: { freeCli: 'Free CLI', freeCliScope: 'personal and business use', version: 'CLI {v}' },
     noteAsk: 'Ask in plain words',
     // The hero painting is the one image with a text alternative; every other painting is decorative (alt="").
     artAlt: 'A tugboat guiding DATA, an unmanned data-centre container ship with server-rack sides visible between its containers.',
@@ -769,7 +769,10 @@ export const en = {
       inspect: { name: 'Inspect', text: 'Open any step of the investigation and see the result as a grid and a chart.' },
       keep: { name: 'Keep it', text: 'Keeping an investigation, cloning the demo project and connecting your own data are planned.' },
     },
-    openSource: 'DataTug is open source under {licence}.',
+    free: 'The CLI is free for personal and business use within the Free plan limits.',
+    freeLink: 'See pricing',
+    skills: 'The AI skills are open source (MIT).',
+    skillsLink: 'Skills on GitHub',
   },
 } as const;
 

@@ -34,8 +34,8 @@ html[lang='ru'] .benefits li, html[lang='ru'] .lift-card li { display: flex; }
 /* The English-only marks keep the last word of each link together. With the feature link added, the two Russian footer columns exceed a narrow phone's width. */
 @media (max-width: 479px) { html[lang='ru'] .footer-grid { grid-template-columns: minmax(0, 1fr); } }
 
-/* The proof strip: three figures side by side from 380px up. Below that the Russian labels («Открытая лицензия CLI», «Типов источников, которые CLI читает
-   уже сейчас») and the figure «Apache-2.0» (a single unbreakable word) need more than a third of a 320px screen each, and <main> clips what sticks out.
+/* The proof strip: three figures side by side from 380px up. Below that the Russian labels («CLI для личных и рабочих задач, в пределах бесплатного тарифа», «Типов источников, которые CLI читает
+   уже сейчас») and the figure «Бесплатно» (a single unbreakable word) need more than a third of a 320px screen each, and <main> clips what sticks out.
    Two columns for the first two figures, the licence on a row of its own, and a smaller figure. */
 @media (max-width: 379px) {
   html[lang='ru'] .proof-strip .home-wrap { grid-template-columns: 1fr 1fr; }
