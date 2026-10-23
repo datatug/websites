@@ -15,14 +15,14 @@ parameters, where the rows live in the JSON body — into a `dal.DB` collection,
 HTTP endpoint gets the same `dal.Query` model and the same access policies as SQL,
 SQLite, Firestore or inGitDB. `datatug-cli` wires it in as `pkg/httpsource`, dispatched
 whenever a `--db` URL starts with `http://` or `https://` (merged
-[PR #196](https://github.com/datatug/datatug-cli/pull/196)). The demo knowledge project,
+PR #196). The demo knowledge project,
 [`demo-project-1`](https://github.com/datatug/datatug-demo-project), ships two HTTP
 `QueryDef`s built on it — country facts and currency rates — both runnable today with
 `datatug query run`.
 
 Every command and error message on this page was actually run against
 [`datatug-demo-project/demo-project-1`](https://github.com/datatug/datatug-demo-project)
-on `datatug-cli` main (build `9cef1e2`, after [PR #204](https://github.com/datatug/datatug-cli/pull/204) landed).
+on `datatug-cli` main (build `9cef1e2`, after PR #204 landed).
 
 ## What an HTTP reference source is
 
@@ -58,7 +58,7 @@ the real remote URLs.
 `RowsPath` and `KeyField` aren't in the `QueryDef` JSON schema either, so
 `pkg/httpsource` infers sensible defaults from the project's recorded fixture (see
 below) against the declared columns — the policy is documented in
-[`pkg/httpsource/rowshape.go`](https://github.com/datatug/datatug-cli/blob/main/pkg/httpsource/rowshape.go)
+`pkg/httpsource/rowshape.go`
 on `datatug-cli`.
 
 ## Live vs. snapshot provenance
@@ -73,7 +73,7 @@ from a reachable server is real data, not something stale should paper over.
 `query run` reports `Source` itself: one line on stderr (`source: live <collection>
 (<time>)` or `source: snapshot fixtures/http/<collection>.json (captured <date>)`), plus
 a `$provenance` field on every row of `--format json`/`jsonl` output — wired in
-[PR #204](https://github.com/datatug/datatug-cli/pull/204), which also fixed `--db
+PR #204, which also fixed `--db
 --help`'s scheme list (see [Shipped today vs Planned](#shipped-today-vs-planned) below
 for both).
 
@@ -253,7 +253,7 @@ the general `-f`/`--var` shape.
 - `query run` reporting whether a result was `live` or `snapshot` — a `source: live|snapshot
   ...` line on stderr plus a `$provenance` field on every row of `--format json`/`jsonl`
   output (verified above; landed in
-  [PR #204](https://github.com/datatug/datatug-cli/pull/204)).
+  PR #204).
 - `datatug query run --help`'s own `--db` flag description, which now lists every scheme
   the dispatcher accepts, `http://`/`https://` included, generated from the dispatcher's
   own scheme list so it can't drift out of sync again (same PR).

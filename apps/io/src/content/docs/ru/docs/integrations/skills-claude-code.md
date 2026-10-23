@@ -5,7 +5,7 @@ description: Установите плагин навыков DataTug в Claude 
 
 ## Предварительные требования
 
-Сначала установите [CLI DataTug](https://github.com/datatug/datatug-cli#installation)
+Сначала установите [CLI DataTug](/ru/docs/install)
 и убедитесь, что он доступен через `PATH`: навыки плагина используют CLI `datatug`.
 Проверьте установку командой `datatug --help`.
 

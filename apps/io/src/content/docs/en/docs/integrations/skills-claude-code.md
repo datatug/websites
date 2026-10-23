@@ -5,7 +5,7 @@ description: Install the DataTug skills plugin into Claude Code.
 
 ## Prerequisite
 
-The [DataTug CLI](https://github.com/datatug/datatug-cli#installation) must be installed and on your `PATH` first — the plugin's skills wrap the `datatug` CLI. Verify with `datatug --help`.
+The [DataTug CLI](/en/docs/install) must be installed and on your `PATH` first — the plugin's skills wrap the `datatug` CLI. Verify with `datatug --help`.
 
 ## Install
 

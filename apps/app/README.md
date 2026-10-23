@@ -147,7 +147,7 @@ and product names keep the database's spelling. The one prose line inside the co
 
 `src/styles/locale-ru.css` holds the only adjustments Russian needs on top of the shared styles: the headline (which never wraps) is set
 smaller, the footer is one column below 360px (and its gap halves below 380px) because «Конфиденциальность» is a single word of 160 to 170px that
-the two-column grid must fit, the proof strip has two columns below 380px (the figure «Apache-2.0» and the labels need more than a third of a 320px
+the two-column grid must fit, the proof strip has two columns below 380px (the figure «Бесплатно» and the labels need more than a third of a 320px
 screen), the six capability cards have two columns below 350px, and the note on the visual query builder is set smaller and lifted. The header, in both
 languages, folds the nav and the two buttons ("Sign in", "Get started") into its menu at 1100px and below in English (`global.css`) and at 1279px and below in Russian
 (`locale-ru.css`, whose six longer labels need the room; the three English-only pages carry a small raised «EN» in the bar, and «(англ.)» in the menu and the footer, where there is room

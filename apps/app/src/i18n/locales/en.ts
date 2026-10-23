@@ -46,7 +46,7 @@ export const en = {
     resources: { title: 'Resources', docs: 'Docs', underTheHood: 'Under the hood', install: 'Install CLI', compare: 'Compare', pricing: 'Pricing' },
     ecosystem: { title: 'Ecosystem', builtWith: 'Built With', dalgo: 'DALgo ↗', app: 'Open app ↗', github: 'GitHub ↗' },
     legal: { title: 'Legal', privacy: 'Privacy', terms: 'Terms' },
-    copyright: '© {year} DataTug. Open source. Built with care.',
+    copyright: '© {year} DataTug. Built with care.',
     poweredBy: { prefix: 'Powered by', name: 'DALgo', label: 'Powered by DALgo, the database abstraction layer for Go' },
   },
 
@@ -57,7 +57,7 @@ export const en = {
       benefits: ['Connect to anything', 'Join data in seconds', 'Visualise and explore', 'AI-powered insights', 'Open and extensible', 'Cloud or self-host'],
       tryFree: 'Try DataTug free',
       seeHow: 'See how it works',
-      fine: ['No credit card required', 'Open source friendly', 'Works on your data'],
+      fine: ['No credit card required', 'Free to start', 'Works on your data'],
       scribble: ['Any data.', 'Your journey. ↙'],
       illustrationNote: 'Product illustration',
     },
@@ -205,7 +205,7 @@ export const en = {
     proof: {
       sources: { value: '5', label: 'Source types the CLI reads today' },
       dtql: { value: '1', label: 'Portable query language, TugQL' },
-      licence: { value: 'Apache-2.0', label: 'Open-source CLI licence' },
+      licence: { value: 'Free CLI', label: 'For personal and business use, within free limits' },
       quote: 'Bring scattered data together and turn questions into a clearer next step.',
     },
 

@@ -13,7 +13,7 @@ import Planned from '../../../../../components/Planned.astro';
 Так HTTP-эндпоинт использует ту же модель `dal.Query` и те же политики доступа, что и SQL,
 SQLite, Firestore или inGitDB. `datatug-cli` подключает его как `pkg/httpsource`; пакет
 вызывается, когда URL `--db` начинается с `http://` или `https://` (объединён
-[PR #196](https://github.com/datatug/datatug-cli/pull/196)). В демонстрационном проекте
+PR #196). В демонстрационном проекте
 [`demo-project-1`](https://github.com/datatug/datatug-demo-project) есть два HTTP-объекта
 `QueryDef`: сведения о странах и курсы валют. Оба уже можно запускать командой
 `datatug query run`.
@@ -21,7 +21,7 @@ SQLite, Firestore или inGitDB. `datatug-cli` подключает его ка
 Каждая команда и сообщение об ошибке на этой странице были получены при запуске на
 [`datatug-demo-project/demo-project-1`](https://github.com/datatug/datatug-demo-project)
 из основной ветки `datatug-cli` (сборка `9cef1e2`, после слияния
-[PR #204](https://github.com/datatug/datatug-cli/pull/204)).
+PR #204).
 
 ## Что такое HTTP-источник данных
 
@@ -56,7 +56,7 @@ https://countriesnow.space/api/v0.1/countries/currency/q?country={name}
 `RowsPath` и `KeyField` также отсутствуют в JSON-схеме `QueryDef`. Поэтому
 `pkg/httpsource` выводит разумные значения по умолчанию из fixture, сохранённой в проекте
 (см. ниже), сверяясь с объявленными столбцами. Это правило описано в
-[`pkg/httpsource/rowshape.go`](https://github.com/datatug/datatug-cli/blob/main/pkg/httpsource/rowshape.go)
+`pkg/httpsource/rowshape.go`
 репозитория `datatug-cli`.
 
 ## Происхождение живых данных и снимков
@@ -71,7 +71,7 @@ https://countriesnow.space/api/v0.1/countries/currency/q?country={name}
 Команда `query run` сообщает значение `Source`: выводит в stderr строку `source: live
 <collection> (<time>)` или `source: snapshot fixtures/http/<collection>.json (captured <date>)`,
 а также добавляет `$provenance` в каждую строку результата с `--format json` или `jsonl`.
-Это реализовано в [PR #204](https://github.com/datatug/datatug-cli/pull/204), где также
+Это реализовано в PR #204, где также
 исправлен список схем в справке `--db --help`. Оба изменения описаны ниже в разделе
 [Уже выпущено и запланировано](#shipped-today-vs-planned).
 
@@ -242,7 +242,7 @@ datatug query run --db http://demo-project-1 \
 - Диспетчеризация `http://`/`https://` в `pkg/dbcopy/url.go`, доступная в `datatug query run --db http://<project>` (проверено выше) и `datatug db copy --from http://<project>`.
 - Оба демонстрационных источника — сведения о странах и курсы валют — с сохранёнными в репозитории fixture, поэтому примеры работают без сети.
 - Политики доступа (условия строк и списки разрешённых полей) применяются к HTTP-источнику так же, как к SQLite или inGitDB (проверено выше).
-- Команда `query run` сообщает, получен ли результат из источника `live` или `snapshot`: выводит строку `source: live|snapshot ...` в stderr и добавляет `$provenance` к каждой строке в выводе `--format json`/`jsonl` (проверено выше; вошло в [PR #204](https://github.com/datatug/datatug-cli/pull/204)).
+- Команда `query run` сообщает, получен ли результат из источника `live` или `snapshot`: выводит строку `source: live|snapshot ...` в stderr и добавляет `$provenance` к каждой строке в выводе `--format json`/`jsonl` (проверено выше; вошло в PR #204).
 - Описание параметра `--db` в справке `datatug query run --help`: теперь в нём перечислены все схемы, принимаемые диспетчером, включая `http://`/`https://`. Список формируется самим диспетчером, поэтому не может рассинхронизироваться (тот же PR).
 
 **Запланировано:**

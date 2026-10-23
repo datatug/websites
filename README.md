@@ -98,7 +98,7 @@ The build emits 23 static pages (16 marketing routes + 6 docs pages + 404 + site
 - `/apps` + `/apps/cli` (TUI vs CLI-with-params, install snippets, command cards), `/apps/web` (datatug.app handoff), `/apps/ios`, `/apps/android` (coming-soon stubs).
 - `/integrations` — MCP, JSON-RPC/HTTP, function-calling, AI-coding-agent skills plugins.
 - `/compare` — Four-row differentiation table (vs BI, SQL assistants, ETL, AI chat DB tools).
-- `/pricing` — the plans (Free, Pro, Team, Business, Company, Enterprise), the Founding Customer offer and the Subscribe buttons; the CLI is free and open source. Moved to `https://datatug.app/en/pricing/` on 2026-10-09 (`apps/app`); `/pricing` here redirects there (302, query string kept). Prices and subscribe addresses: `packages/site-kit/src/pricing/data.mjs`.
+- `/pricing` — the plans (Free, Pro, Team, Business, Company, Enterprise), the Founding Customer offer and the Subscribe buttons; the CLI is free for personal and business use within the Free plan's limits; the AI skills are open source (MIT). Moved to `https://datatug.app/en/pricing/` on 2026-10-09 (`apps/app`); `/pricing` here redirects there (302, query string kept). Prices and subscribe addresses: `packages/site-kit/src/pricing/data.mjs`.
 - `/built-with` — Cards with `we built this` badges for inGitDB, DALgo, SpecScore, Synchestra.
 - `/blog` — Reserved route; one launch post in v1.
 - `/privacy`, `/terms` — Legal placeholders required by App Store / Play Store listings.
