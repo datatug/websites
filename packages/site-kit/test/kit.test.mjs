@@ -293,6 +293,8 @@ test('the three ways to use DataTug with AI: statuses checked against the code (
   // The local stdio MCP bridge ships; the MCP web app (UIBubbles) remains planned.
   assert.equal(FEATURES['skills-plugin'].status, 'available');
   assert.equal(FEATURES['mcp-server'].status, 'available');
+  assert.equal(FEATURES['mcp-apps-explorer'].status, 'preview');
+  for (const live of [false, true]) assert.equal(statusOf('mcp-apps-explorer', live), 'preview');
   assert.equal(FEATURES['uibubbles-runtime'].status, 'planned');
   // DataTug AI chat: `datatug chat`, the browser chat and the terminal-to-web session
   for (const id of ['cli-chat', 'browser-chat-byok', 'session-handoff']) assert.equal(FEATURES[id].status, 'available', id);
@@ -361,7 +363,7 @@ test('platform strip: no raw placeholder reaches the page, Russian is Russian, a
 test('platform strip: the statuses it shows are the registry\'s, checked against the product repositories (2026-10-03)', async () => {
   const { PLATFORM_PARTS } = await import('../src/platform.ts');
   const { FEATURES, statusOf } = await import('../src/features.ts');
-  const expected = { app: ['available', 'available', 'available'], terminal: ['available', 'available', 'available'], agent: ['available', 'available', 'planned'] };
+  const expected = { app: ['available', 'available', 'available'], terminal: ['available', 'available', 'available'], agent: ['available', 'available', 'preview'] };
   for (const part of PLATFORM_PARTS) {
     assert.deepEqual(part.features.map((f) => FEATURES[f].status), expected[part.id], part.id);
     // none of the four depends on the live demo, so every build says the same
