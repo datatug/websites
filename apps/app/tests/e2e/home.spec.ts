@@ -8,8 +8,8 @@ const tab = (page: Page, id: string) => page.locator(`${composer} input[data-sce
 
 /** What each language's home page says in the places the tests pin. */
 const WORDS = {
-  en: { h1: /Any data\.\s*Your questions\.\s*Real answers\./, intro: 'explore, connect and analyse data across your sources', tryFree: /Try DataTug free/, askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
-  ru: { h1: /Любые данные\.\s*Ваши вопросы\.\s*Настоящие ответы\./, intro: 'исследовать, соединять и анализировать данные из всех ваших источников', tryFree: /Попробовать бесплатно/, askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
+  en: { h1: /Any data\.\s*Your questions\.\s*Real answers\./, intro: 'explore, connect and analyse data across your sources', tryDemo: 'Explore the demo project', openApp: 'Open DataTug', askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
+  ru: { h1: /Любые данные\.\s*Ваши вопросы\.\s*Настоящие ответы\./, intro: 'исследовать, соединять и анализировать данные из всех ваших источников', tryDemo: 'Открыть демо-проект', openApp: 'Открыть DataTug', askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
 } as const;
 
 for (const lang of LANGS) {
@@ -23,9 +23,14 @@ for (const lang of LANGS) {
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await expect(page.locator('h1')).toHaveText(w.h1);
       await expect(page.locator('.hero-intro')).toContainText(w.intro);
-      await expect(page.locator('.benefits li')).toHaveCount(6);
-      // "Try DataTug free" is a get-started button: it opens the app's start page, not the domain's root (which is this landing)
-      await expect(page.getByRole('link', { name: w.tryFree })).toHaveAttribute('href', 'https://datatug.app/home');
+      await expect(page.locator('.benefits li')).toHaveCount(4);
+      // the first button opens the public demo project; the second opens the app's start page, not the domain's root (which is this landing)
+      const demo = 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1';
+      const actions = page.locator('.hero-cta .home-actions');
+      await expect(actions.getByRole('link', { name: w.tryDemo })).toHaveAttribute('href', demo);
+      await expect(actions.getByRole('link', { name: w.openApp, exact: true })).toHaveAttribute('href', 'https://datatug.app/home');
+      // the product picture's caption also leads to the real demo project
+      await expect(page.locator('.hero-visual .illustration-note a')).toHaveAttribute('href', demo);
       // the painted pieces are decorative (alt="", hidden from assistive technology) and actually load
       await scrollThrough(page);
       for (const sel of ['.tow-tug', '.waterline', '.waterline-lighthouse']) {
@@ -35,7 +40,7 @@ for (const lang of LANGS) {
         await expect.poll(() => art.locator('img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), sel).toBe(true);
       }
       await expect(page.locator('.app-window')).toHaveAttribute('role', 'img');
-      await expect(page.locator('.hero-visual .illustration-note')).toHaveText(w.note);
+      await expect(page.locator('.hero-visual .illustration-note')).toContainText(w.note);
       check();
     });
 

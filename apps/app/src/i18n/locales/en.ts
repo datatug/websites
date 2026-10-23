@@ -54,12 +54,16 @@ export const en = {
     hero: {
       title: ['Any data.', 'Your questions.', 'Real answers.'],
       intro: 'DataTug helps you explore, connect and analyse data across your sources using a powerful query language, visual tools and AI assistance.',
-      benefits: ['Connect to anything', 'Join data in seconds', 'Visualise and explore', 'AI-powered insights', 'Open and extensible', 'Cloud or self-host'],
-      tryFree: 'Try DataTug free',
-      seeHow: 'See how it works',
-      fine: ['No credit card required', 'Free to start', 'Works on your data'],
+      benefits: ['Connect to anything', 'Join data in seconds', 'AI-powered insights', 'Cloud or self-host'],
+      // the first button opens the public demo project (no account needed); the second opens the app's start page
+      tryDemo: 'Explore the demo project',
+      openApp: 'Open DataTug',
+      // free is a usage tier, not a trial: say who it is free for rather than "free to start"
+      fine: ['No sign-up for the demo', 'Free for personal and public projects', 'No credit card'],
+      installCli: 'Prefer the terminal? Install the CLI',
       scribble: ['Any data.', 'Your journey. ↙'],
       illustrationNote: 'Product illustration',
+      illustrationLink: 'Open the real demo project',
     },
 
     // The pictured product window in the hero: interface text is translated, data (Chinook's tables, columns and people) and code are not.

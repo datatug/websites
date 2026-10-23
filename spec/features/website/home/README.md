@@ -24,7 +24,7 @@ Visitors need to understand what DataTug helps them do before reading about its 
 
 Top-to-bottom layout:
 
-1. **Hero** — Three-line promise, brief explanation, six benefits, "Try DataTug free" and "See how it works" actions beside an illustrative product workspace.
+1. **Hero** — Three-line promise, brief explanation, four benefits, an "Explore the demo project" action (the public demo project, no account needed) and an "Open DataTug" action, a line saying who DataTug is free for, the intro video and a terminal link to the CLI installer, beside an illustrative product workspace whose caption also links to the demo project.
 2. **Data ecosystem strip** — Recognizable provider logos as a visual overview, without implying a verified connector matrix.
 3. **Explore and join** — Relationship diagram, explanation, and five benefit points.
 4. **Capabilities** — Connect, Explore, Query, Analyse, AI Chat, and Share.

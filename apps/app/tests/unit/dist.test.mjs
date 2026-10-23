@@ -384,18 +384,21 @@ const hrefs = (html) => [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m)
 /** One of this site's own inner pages, with or without a fragment. */
 const OWN_PAGE = new RegExp(`^/en/(?:(?:${INNER_PAGES.join('|')})|under-the-hood(?:/(?:${UNDER_THE_HOOD_PAGES.join('|')}))?|features(?:/(?:${FEATURE_PAGES.join('|')}))?)/(?:#[\\w-]+)?$`);
 
-test('the app\'s buttons: "Sign in" goes to /login; "Get started", "Open app" and the app card go to /home; no link goes to the bare domain', opts, () => {
+test('the app\'s buttons: "Sign in" goes to /login; "Get started", "Open app" and the app card go to /home; the hero\'s first button opens the demo project; no link goes to the bare domain', opts, () => {
   for (const url of Object.keys(homes)) {
     const html = homes[url];
     const links = hrefs(html);
     assert.ok(links.includes('https://datatug.app/login'), `${url}: Sign in`);
     assert.match(html, /class="header-signin" href="https:\/\/datatug\.app\/login"/);
     assert.match(html, /class="header-cta" href="https:\/\/datatug\.app\/home"/);
+    // the hero opens the public demo project first and the app's start page second; the closing section's primary button goes to /home
+    assert.match(html, /class="home-button primary" href="https:\/\/datatug\.app\/project\/github\.com\/datatug\/datatug-demo-project\/tree\/HEAD\/demo-project-1"/, `${url}: the hero's demo project button`);
+    assert.match(html, /class="home-button secondary" href="https:\/\/datatug\.app\/home"/, `${url}: the hero's "Open DataTug"`);
     assert.match(html, /class="home-button primary" href="https:\/\/datatug\.app\/home"/);
     assert.match(html, /data-part="app"[\s\S]*?<a class="dt-platform__link" href="https:\/\/datatug\.app\/home"/, `${url}: the app card of the platform strip`);
     assert.match(html, /<nav aria-label="[^"]*"><a href="https:\/\/datatug\.app\/home">/, `${url}: the pricing summary's "Open DataTug"`);
     assert.deepEqual(links.filter((l) => /^https:\/\/datatug\.app\/?$/.test(l)), [], `${url}: a link to the root of datatug.app is the landing itself`);
-    for (const l of links) if (l.startsWith('https://datatug.app')) assert.match(l, /^https:\/\/datatug\.app\/(home|login)$/, `${url}: ${l}`);
+    for (const l of links) if (l.startsWith('https://datatug.app')) assert.match(l, /^https:\/\/datatug\.app\/(home|login|project\/github\.com\/datatug\/datatug-demo-project\/\S+)$/, `${url}: ${l}`);
   }
 });
 
