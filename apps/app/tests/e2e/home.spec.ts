@@ -49,9 +49,11 @@ for (const lang of LANGS) {
     });
 
     test('hero: the fine print never leaves a separator dot at the start or end of a line, at every layout', async ({ page }) => {
-      for (const width of [375, 768, 900, 1000, 1280, 1440, 1920]) {
+      // the layout is CSS only: one load, then each width, measured once the web fonts have settled
+      await page.goto(home);
+      for (const width of [320, 375, 768, 900, 1000, 1280, 1440, 1920]) {
         await page.setViewportSize({ width, height: 900 });
-        await page.goto(home);
+        await page.evaluate(() => document.fonts.ready);
         // each item carries its dot in front and is pulled left by the dot's width: the item that starts a line has its dot
         // outside the clipping list, every other item has its dot inside it, and no item runs past the list's right edge
         const lines = await page.locator('.hero-fine').evaluate((ul) => {

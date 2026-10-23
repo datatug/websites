@@ -402,11 +402,15 @@ test('the app\'s buttons: "Sign in" goes to /login; "Get started", "Open app" an
   }
 });
 
-test('the hero\'s "Install the CLI" and the closing section\'s install link open datatug.io\'s installer in the page\'s language', opts, () => {
+test('every install link on the home page, the hero\'s "Install the CLI" and the closing section\'s among them, opens datatug.io\'s installer in the page\'s language', opts, () => {
   for (const [url, install] of [['/', 'https://datatug.io/install/'], ['/en/', 'https://datatug.io/install/'], ['/ru/', 'https://datatug.io/ru/install/']]) {
     const esc = install.replace(/[./]/g, '\\$&');
     assert.match(homes[url], new RegExp(`<a class="hero-cli" href="${esc}"`), `${url}: the hero's CLI link`);
     assert.match(homes[url], new RegExp(`<a class="local-install" href="${esc}"`), `${url}: the closing section's install link`);
+    // every install link on the page (hero, pricing summary, closing section, footer) is in the page's language
+    const installLinks = hrefs(homes[url]).filter((l) => /^https:\/\/datatug\.io\/(ru\/)?install\/$/.test(l));
+    assert.ok(installLinks.length >= 4, `${url}: ${installLinks.length} install links`);
+    assert.deepEqual([...new Set(installLinks)], [install], `${url}: install links`);
   }
 });
 
