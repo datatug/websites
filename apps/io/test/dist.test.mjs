@@ -254,7 +254,7 @@ test('/ai/: the same three platform paths are built, in order, with registry sta
   const page = html('en', 'ai', 'index.html');
   const ways = [...page.matchAll(/<li class="way[^"]*" data-way="(\d)"[\s\S]*?<\/ul>\s*<\/li>/g)];
   assert.deepEqual(ways.map((w) => w[1]), ['1', '2', '3']);
-  const expected = [['web-app', 'browser-chat-byok', 'web-managed-ai'], ['tui-app', 'cli-chat', 'cli-managed-ai'], ['skills-plugin', 'mcp-server', 'uibubbles-runtime']];
+  const expected = [['web-app', 'browser-chat-byok', 'web-managed-ai'], ['tui-app', 'cli-chat', 'cli-managed-ai'], ['skills-plugin', 'mcp-server', 'mcp-apps-explorer']];
   ways.forEach((w, i) => {
     const chips = [...w[0].matchAll(/data-feature="([\w-]+)" data-status="([\w-]+)"/g)].map((m) => [m[1], m[2]]);
     assert.deepEqual(chips.map((c) => c[0]), expected[i]);
@@ -327,8 +327,8 @@ test('the wording matches the products: a bare `datatug` starts the TUI, the plu
   // Codex is planned, not installable from the marketplace: the "Three ways" card does not say it runs DataTug
   const ai = html('en', 'ai', 'index.html');
   assert.doesNotMatch(ai, /Codex or any coding agent/);
-  assert.match(ai, /MCP web apps/);
-  assert.doesNotMatch(ai, /MCP apps/);
+  assert.match(ai, /MCP Apps/);
+  assert.match(ai, /developer preview/);
 });
 
 /** Links that may point at the bare origin, because they NAME the site rather than open the app. Each is listed by page and text; `*` is every page (the footer). */

@@ -249,7 +249,7 @@ test('three ways: present in every locale, in order, three cards, each pill equa
   const ways = [
     ['web-app', 'browser-chat-byok', 'web-managed-ai', 'session-handoff'],
     ['tui-app', 'cli-chat', 'cli-managed-ai'],
-    ['skills-plugin', 'mcp-server', 'uibubbles-runtime'],
+    ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'],
   ];
   for (const l of LOCALES) {
     const html = page(l);
@@ -268,7 +268,7 @@ test('three ways: present in every locale, in order, three cards, each pill equa
 });
 
 test('platform strip: present in every locale directly after the hero, three parts in order, each chip equal to the registry, links in the page\'s language', opts, () => {
-  const expected = { app: ['web-app', 'browser-chat-byok', 'web-managed-ai'], terminal: ['tui-app', 'cli-chat', 'cli-managed-ai'], agent: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'] };
+  const expected = { app: ['web-app', 'browser-chat-byok', 'web-managed-ai'], terminal: ['tui-app', 'cli-chat', 'cli-managed-ai'], agent: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'] };
   for (const l of LOCALES) {
     const html = page(l);
     const ids = [...html.matchAll(/<section[^>]* id="([a-z-]+)"/g)].map((m) => m[1]);
