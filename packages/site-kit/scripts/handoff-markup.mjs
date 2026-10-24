@@ -37,7 +37,7 @@ export const PAGES = [
 ];
 
 /** A start tag that takes part in the hand-off. */
-const HANDOFF_TAG = /data-ask(?:-form|-input|-cta)?[\s>=]|data-start-cta|data-bar-cta|\/demo[?"]|\/project\/|name="(?:q|msg|lang)"/;
+const HANDOFF_TAG = /data-ask(?:-form|-input|-cta)?[\s>=]|data-start-cta|data-bar-cta|\/demo(?:\/start)?[?"]|\/project\/|name="(?:q|msg|lang)"/;
 
 /**
  * One line per hand-off start tag (whitespace collapsed), then one per URL template literal in

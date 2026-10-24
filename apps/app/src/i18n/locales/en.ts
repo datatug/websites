@@ -121,7 +121,7 @@ export const en = {
       title: 'Ask it in plain words.',
       text: 'Pick a question about the Chinook music store, or write your own. DataTug plans the query, runs it across sources and shows the evidence behind the answer.',
       scribble: 'Pick a question ↝',
-      // the sentence under the question while the question hand-off is off: the button opens the live demo, DataTug.app/demo (the kit's own note says the prototype is on the page)
+      // the sentence under the question while the question hand-off is off: the button opens the live demo, DataTug.app/demo/start (the kit's own note says the prototype is on the page)
       previewNote: 'The live demo is open in DataTug.app. The button opens the demo project, no account needed.',
     },
 

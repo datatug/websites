@@ -20,6 +20,7 @@ import { INNER_PAGES, FEATURE_PAGES, UNDER_THE_HOOD_PAGES } from '../../src/link
 import { features } from '../../src/content/features.ts';
 import { featureScreenshots } from '../../src/content/feature-screenshots.ts';
 import { LINKS } from '../../src/links.ts';
+import { DEMO_PAGE_LOCALES, demoPageCopy } from '../../src/i18n/demo-page.ts';
 import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
 import { pricingDescription } from '@datatug/site-kit/pricing/lib.mjs';
 const LANG_CATALOG = {
@@ -93,13 +94,13 @@ test('every file that is not an HTML page is under /static/, except the few that
 
 test('every HTML page is one the Worker has a route for: home, English pages, and 404', opts, () => {
   const pages = files().filter((f) => f.endsWith('.html') && f !== PLAIN_TEXT_404).sort();
-  const expected = ['404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), 'en/under-the-hood/index.html', ...UNDER_THE_HOOD_PAGES.map((p) => `en/under-the-hood/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`)].sort();
-  assert.deepEqual(pages, expected, 'there is no /ru/<page>/: the inner pages are English only');
+  const expected = ['404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), 'en/under-the-hood/index.html', ...UNDER_THE_HOOD_PAGES.map((p) => `en/under-the-hood/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`), ...DEMO_PAGE_LOCALES.map((l) => `${l}/demo/index.html`)].sort();
+  assert.deepEqual(pages, expected, 'there is no /ru/<page>/: the inner pages are English only (the demo page, /en/demo/ and /ru/demo/, is the one page in two languages)');
 });
 
 test('the root holds only the pages, the three static files the Worker routes by name, the edge rules, /static/, /install/ and the locale folders', opts, () => {
   const rootEntries = readdirSync(dist).sort();
-  assert.deepEqual(rootEntries, ['404.html', '_headers', ...LOCALES, 'favicon.ico', 'favicon.svg', 'index.html', 'install', 'robots.txt', 'sitemap-0.xml', 'sitemap-index.xml', 'static'].sort());
+  assert.deepEqual(rootEntries, ['404.html', '_headers', '_redirects', ...LOCALES, 'favicon.ico', 'favicon.svg', 'index.html', 'install', 'robots.txt', 'sitemap-0.xml', 'sitemap-index.xml', 'static'].sort());
   assert.equal(LOCALES.length, 14);
 });
 
@@ -349,6 +350,8 @@ const LATIN_ON_RU = new Set([
   'Espa', 'ol', 'Deutsch', 'ais', 'Italiano', 'Polski', 'Portugu', 'BR', 'rk',
   // the pictured data: Chinook's tables and columns, and people's names
   'Customer', 'Invoice', 'InvoiceLine', 'Country', 'Track', 'Album', 'Artist', 'Genre', 'Playlist', 'Employee', 'MediaType', 'Id', 'Name', 'Email', 'Total', 'CustomerId', 'InvoiceDate', 'InvoiceId', 'TrackId', 'UnitPrice', 'AlbumId', 'GenreId', 'Code', 'Region', 'Population',
+  // the demo page (/ru/demo/): the second sample database, the query language's second form, and the demo's environments
+  'Northwind', 'YAML', 'LOCAL', 'PROD', 'Git',
   'Customer.Id', 'Invoice.CustomerId', 'Helena', 'Hol', 'Gruber', 'Astrid', 'Daan', 'Peeters', 'Tremblay', 'Fran', 'ois', 'Lu', 'Gon', 'alves',
 ]);
 /** The Russian analytics banner's wording is fixed by the contract shared with the app: «Google Analytics», and «Cookie» in Latin letters. That exemption is for the banner alone. */
@@ -435,13 +438,13 @@ test('the app\'s buttons: "Sign in" goes to /login; "Get started", "Open app" an
     assert.match(html, /class="header-signin" href="https:\/\/datatug\.app\/login"/);
     assert.match(html, /class="header-cta" href="https:\/\/datatug\.app\/home"/);
     // the hero opens the public demo project first and the app's start page second; the closing section's primary button goes to /home
-    assert.match(html, /class="home-button primary" href="https:\/\/datatug\.app\/demo"/, `${url}: the hero's demo button opens the live demo, DataTug.app/demo`);
+    assert.match(html, /class="home-button primary" href="https:\/\/datatug\.app\/demo\/start"/, `${url}: the hero's demo button opens the live demo, DataTug.app/demo/start`);
     assert.match(html, /class="home-button secondary" href="https:\/\/datatug\.app\/home"/, `${url}: the hero's "Open DataTug"`);
     assert.match(html, /class="home-button primary" href="https:\/\/datatug\.app\/home"/);
     assert.match(html, /data-part="app"[\s\S]*?<a class="dt-platform__link" href="https:\/\/datatug\.app\/home"/, `${url}: the app card of the platform strip`);
     assert.match(html, /<nav aria-label="[^"]*"><a href="https:\/\/datatug\.app\/home">/, `${url}: the pricing summary's "Open DataTug"`);
     assert.deepEqual(links.filter((l) => /^https:\/\/datatug\.app\/?$/.test(l)), [], `${url}: a link to the root of datatug.app is the landing itself`);
-    for (const l of links) if (l.startsWith('https://datatug.app')) assert.match(l, /^https:\/\/datatug\.app\/(home|login|demo)$/, `${url}: ${l}`);
+    for (const l of links) if (l.startsWith('https://datatug.app')) assert.match(l, /^https:\/\/datatug\.app\/(home|login|demo\/start)$/, `${url}: ${l}`);
   }
 });
 
@@ -514,7 +517,7 @@ test('the Ask section: a plain link to the AI page on datatug.io unless the demo
       assert.match(html, new RegExp(`lang=${l}`));
     } else {
       assert.ok(!handoff && !project, `${url}: a fallback build hands nothing off`);
-      assert.match(html, /<a[^>]*href="https:\/\/datatug\.app\/demo"[^>]*data-ask-cta/, `${url}: the button is a plain link to the live demo, DataTug.app/demo, as a full address`);
+      assert.match(html, /<a[^>]*href="https:\/\/datatug\.app\/demo\/start"[^>]*data-ask-cta/, `${url}: the button is a plain link to the live demo, DataTug.app/demo/start, as a full address`);
     }
   }
 });
@@ -750,5 +753,58 @@ test('the feature journey links the homepage, index, and every detail page; each
     for (const html of [index, read(`en/features/${slug}/index.html`)]) {
       assert.match(html, new RegExp(`data-status="${live ? 'available' : 'in-development'}" data-feature="${capability}"`), `${slug}: status comes from the shared registry and demo switch`);
     }
+  }
+});
+
+// ---- 6. the demo page (founder 2026-10-24: "implement demo landing page and short demo opening URL") ----
+
+const demoPages = built ? Object.fromEntries(DEMO_PAGE_LOCALES.map((l) => [l, read(`${l}/demo/index.html`)])) : {};
+
+test('bare /demo is ONE temporary redirect to the English demo page (dist/_redirects; the exact route datatug.app/demo brings only the bare address here)', opts, () => {
+  assert.equal(read('_redirects'), '/demo /en/demo/ 302\n');
+});
+
+test('the demo page: in English and Russian, its button opens /demo/start, it links the article and its video, and names its two versions', opts, () => {
+  const canonical = (html) => [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]);
+  const cluster = (html) => [...html.matchAll(/<link rel="alternate" hreflang="([^"]*)" href="([^"]*)"/g)].map((m) => `${m[1]} ${m[2]}`).sort();
+  for (const [l, html] of Object.entries(demoPages)) {
+    assert.match(html, new RegExp(`<html lang="${LANG_CATALOG[l].tag}"`), l);
+    assert.deepEqual(canonical(html), [`https://datatug.app/${l}/demo/`], l);
+    assert.deepEqual(cluster(html), ['en https://datatug.app/en/demo/', 'ru https://datatug.app/ru/demo/', 'x-default https://datatug.app/en/demo/'], l);
+    assert.match(html, new RegExp(`<title>${demoPageCopy[l].title} — DataTug</title>`), l);
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${l}: one h1`);
+    // the button above the fold and once more at the end: both the app's short opening address
+    assert.equal((html.match(/class="demo-cta" href="https:\/\/datatug\.app\/demo\/start"/g) ?? []).length, 2, `${l}: two buttons to /demo/start`);
+    assert.match(html, /<a class="demo-cta" href="https:\/\/datatug\.app\/demo\/start" data-demo-cta>/, `${l}: the first button is the one the smoke test looks for`);
+    assert.match(html, new RegExp(`href="${LINKS.howTheDemoWorks}"${l === 'en' ? '' : ' hreflang="en"'}>`), `${l}: the article`);
+    assert.match(html, new RegExp(`href="${LINKS.demoTour}"${l === 'en' ? '' : ' hreflang="en"'}>`), `${l}: its video`);
+    assert.match(html, /href="https:\/\/github\.com\/datatug\/datatug-demo-project"/, `${l}: the repository`);
+    for (const item of demoPageCopy[l].inside) assert.ok(html.includes(item.title), `${l}: ${item.title}`);
+    // the switcher opens the page in the other language, and the home page in every other
+    assert.match(html, new RegExp(`href="/${l === 'en' ? 'ru' : 'en'}/demo/"`), `${l}: the switcher's other version`);
+    assert.match(html, /href="\/de\/"/, `${l}: German opens the German home page`);
+  }
+  // the video the page links to is in the article, under that id
+  assert.match(read('en/under-the-hood/how-the-demo-works/index.html'), /<figure class="hood-video" id="tour">/);
+});
+
+test('the Russian demo page carries no English prose, and every Latin word on it is a name', opts, () => {
+  const html = demoPages.ru;
+  const english = /\b(the|and|with|your|from|this|that|are|is|of|to|for|by|not|you)\b/i;
+  assert.deepEqual(visibleText(html).filter((t) => !/[А-Яа-яЁё]/.test(t) && english.test(t)), [], 'English text on /ru/demo/');
+  assert.deepEqual(latinWords(html).filter((w) => !LATIN_ON_RU.has(w)), [], 'a Latin word on /ru/demo/ that is not a name');
+  for (const s of Object.values(demoPageCopy.en).flatMap((v) => (typeof v === 'string' ? [v] : v.flatMap((x) => Object.values(x))))) {
+    if (!/[A-Za-z]{4,}/.test(s) || ['TugQL'].includes(s)) continue;
+    assert.ok(!html.includes(s), `English string on /ru/demo/: ${s}`);
+  }
+});
+
+test('the sitemap gives the demo page its two versions, not a cluster of fourteen', opts, () => {
+  const sitemap = read('sitemap-0.xml');
+  for (const l of DEMO_PAGE_LOCALES) {
+    const entry = sitemap.match(new RegExp(`<url><loc>https://datatug\\.app/${l}/demo/</loc>([\\s\\S]*?)</url>`));
+    assert.ok(entry, `${l}: the demo page is in the sitemap`);
+    const langs = [...entry[1].matchAll(/hreflang="([^"]+)"/g)].map((m) => m[1]).sort();
+    assert.deepEqual(langs, ['en', 'ru', 'x-default'], l);
   }
 });

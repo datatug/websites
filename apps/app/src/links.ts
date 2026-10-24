@@ -15,6 +15,7 @@
  */
 import { APP_HOME_URL, APP_SIGN_IN_URL, DOORS, PRICING_PATH } from '@datatug/site-kit/ecosystem';
 import { features, type FeatureSlug } from './content/features.ts';
+import { DEMO_PAGE_LOCALES } from './i18n/demo-page.ts';
 
 const IO = DOORS.io;
 
@@ -25,8 +26,10 @@ export const LINKS = {
   openApp: APP_HOME_URL,
   demoChinookCustomerInvoices: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/query/demodb%2Fchinook-customer-invoice-join?id=demodb%2Fchinook-customer-invoice-join&editor=text&env=local&example=customer-invoices',
   // the hero's first button: the demo project's own front door, open to everyone without an account
-  // The live demo's own address: DataTug.app's /demo opens the demo project (founder 2026-10-23).
-  demoProjectStart: 'https://datatug.app/demo',
+  // The live demo's short opening address: DataTug.app's /demo/start opens the demo project (founder 2026-10-24; it behaves exactly as `/demo?…`
+  // did, and bare `/demo` is now this site's demo page, see `demoPage` below and DEMO_REDIRECT in astro.config.mjs).
+  demoProjectStart: 'https://datatug.app/demo/start',
+  demoRepo: 'https://github.com/datatug/datatug-demo-project',
   demoProject: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/overview',
   demoSavedQueries: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/queries?order-tags-by=count&tab=shared',
 
@@ -44,6 +47,10 @@ export const LINKS = {
   ovdbSessionStorage: '/en/under-the-hood/ovdb-session-storage/',
   toolsWeBuilt: '/en/under-the-hood/tools-we-built/',
   howTheDemoWorks: '/en/under-the-hood/how-the-demo-works/',
+  /** The demo tour video, in the article above (the figure's id). */
+  demoTour: '/en/under-the-hood/how-the-demo-works/#tour',
+  /** The demo's landing page in English; `demoPageHref` gives the Russian one. Bare datatug.app/demo redirects here. */
+  demoPage: '/en/demo/',
   waysToUse: '/en/ways-to-use/',
   waysToUseUseCases: '/en/ways-to-use/#use-cases',
   waysToUseIntegrations: '/en/ways-to-use/#integrations',
@@ -71,6 +78,11 @@ export const UNDER_THE_HOOD_PAGES = ['ovdb-session-storage', 'tools-we-built', '
 
 export function featureHref(slug: FeatureSlug): string {
   return `${LINKS.features}${slug}/`;
+}
+
+/** The demo's landing page in the reader's language: English and Russian exist (src/i18n/demo-page.ts); every other language gets the English page. */
+export function demoPageHref(locale: string): string {
+  return (DEMO_PAGE_LOCALES as readonly string[]).includes(locale) ? `/${locale}/demo/` : LINKS.demoPage;
 }
 
 /** DataTug.ai in the reader's language: it ships English at its root and other languages under /<code>/. */

@@ -105,7 +105,7 @@ const PERMISSION = {
 const originless = (name, comment) => ({ type: 'A', name, content: '192.0.2.0', proxied: true, ttl: 1, comment: `${OWNER_PREFIX} ${comment}` });
 /** The DNS records this script owns, one per group that needs a name of its own: `www` and `demo`. */
 export const WWW_RECORD = originless(WWW_HOST, `www - originless; the rule www:redirect sends it to ${APP_HOST}`);
-export const DEMO_RECORD = originless(DEMO_HOST, `demo - originless; the rule demo:redirect sends it to ${APP_HOST}/demo`);
+export const DEMO_RECORD = originless(DEMO_HOST, `demo - originless; rule demo:redirect sends it to ${APP_HOST}/demo/start`);
 /** group -> its record; a group not named here has none. */
 export const RECORDS = { www: WWW_RECORD, demo: DEMO_RECORD };
 /** What the documentation states (see the header). The tests assert what the script writes against these, and the fake refuses past them. */

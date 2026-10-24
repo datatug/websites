@@ -19,6 +19,8 @@ holds the domain.
 | `/en/` | the English home page |
 | `/ru/` | the Russian home page |
 | `/` | the same English home page (`dist/index.html`), served by an exact route for the bare root; with a query string the root still reaches the app. See "The root" |
+| `/en/demo/`, `/ru/demo/` | the demo's landing page (founder 2026-10-24): what the public demo is, what is inside, why it may matter, and a big "Open the live demo" button to the app's short opening address `https://datatug.app/demo/start`. English and Russian only (`src/i18n/demo-page.ts`, `src/components/demo/DemoPage.astro`). See "The demo" |
+| `/demo` | bare (no query string): a **302 to `/en/demo/`**, by an exact route of this Worker (`datatug.app/demo`) and `dist/_redirects`. `/demo?…` (the sites' hand-off), `/demo/start` and every other `/demo/…` are the app's |
 | `/en/404/`, `/ru/404/`, `404.html` | the not-found page in the site's style, with a link to the home page and to the app |
 | `/static/*` | every file that is not an HTML page: the bundled scripts and styles (`build.assets: static/_astro`), the illustrations, the logo |
 | `/install/get-cli`, `/install/get-cli.ps1`, `/install/*` | the CLI install scripts (`public/install/`), `text/plain`, never indexed, never a redirect: `curl -fsSL https://datatug.app/install/get-cli \| sh`. **This is their one canonical home and the one source** (founder decision, 2026-10-15): datatug.io/install/get-cli and get-cli.ps1 are permanent 301 redirects to these addresses (`apps/io/redirects.mjs`), and no other site carries a copy. A miss under `/install/` is the plain-text 404 of `public/install/404.html` (the nearest `404.html` answers it), not the HTML page |
@@ -27,7 +29,7 @@ holds the domain.
 
 Nothing else is emitted at the root except `_headers`. `tests/unit/dist.test.mjs` fails if a non-HTML file lands outside `/static/`, if a
 page appears anywhere else, and if any page or stylesheet links to a root-relative address other than this site's own (`/`, `/en/…`,
-`/ru/…`, `/static/…`, the favicons) and the app's own routes (`/home`, `/login`, `/demo`, `/project/…`, `/subscribe`). That second rule
+`/ru/…`, `/static/…`, the favicons) and the app's own routes (`/home`, `/login`, `/demo/start` and `/demo?…`, `/project/…`, `/subscribe`). That second rule
 matters because a wrong link on datatug.app never shows up as broken: the app answers it with 200. For the same reason every link to a
 page that is not this site's own is a **full address** (`https://datatug.io/…`); they are all in `src/links.ts`.
 
@@ -37,6 +39,7 @@ page that is not this site's own is a **full address** (`https://datatug.io/…`
 datatug.app/en/*   datatug.app/ru/*   datatug.app/static/*          wildcard routes: any query string
 datatug.app/en     datatug.app/ru                                     exact: redirect to /en/ and /ru/
 datatug.app/install/*   datatug.app/robots.txt   datatug.app/favicon.ico   datatug.app/favicon.svg
+datatug.app/demo                                                     exact: bare /demo only, redirected to /en/demo/ (dist/_redirects)
 ```
 
 `html_handling: auto-trailing-slash`, `not_found_handling: 404-page` (a miss under `/ru/` gets the Russian 404, anywhere else the English
@@ -79,7 +82,7 @@ on the matching smoke flag in the same change.
 | `locale-slash` | redirect `/en` and `/ru` to `/en/` and `/ru/`, query string kept | `--locale-slash` |
 | `pages` | redirect `/terms`, `/privacy`, `/compare`, `/pricing` (with or without the slash) to `/en/<page>/`, query string kept; the list is `PAGES` in `scripts/zone-config.mjs` (`'pricing'` joined it when the pricing page moved here; `/pricing/return` stays the app's, because a rule matches the exact path only). **Apply it only after the inner pages are live** (Task 5 of the plan): today `/terms`, `/privacy` and `/compare` are the app's and answer 200, and `/en/<page>/` is a 404, so the script refuses (it requests each target and wants the landing's own page, status 200); the smoke flag checks the same | `--pages-redirects` |
 | `www` | redirect `www.datatug.app` to `datatug.app`, path and query string kept, **and** a proxied `www` DNS record; created and removed together | `--www` |
-| `demo` | redirect `demo.datatug.app` (any path) to `https://datatug.app/demo`, query string kept, **temporary (302)**, **and** a proxied `demo` DNS record; created and removed together. Replaces the Worker `datatug-demo-redirect` (the account is at the Free plan's 100 Workers) | `--demo` |
+| `demo` | redirect `demo.datatug.app` (any path) to `https://datatug.app/demo/start` (the app's short opening address; it was `/demo` until 2026-10-24, when bare `/demo` became the demo page: re-run `apply demo` to move a live rule, it is updated in place), query string kept, **temporary (302)**, **and** a proxied `demo` DNS record; created and removed together. Replaces the Worker `datatug-demo-redirect` (the account is at the Free plan's 100 Workers) | `--demo` |
 
 ```bash
 node scripts/zone-rules.mjs show [--by-hand]     # what exists, what would be created, the difference (--by-hand: the dashboard fields, no token needed)
@@ -120,9 +123,30 @@ Google Analytics 4 (stream `G-DESWRP39RY`, shared with the app: datatug.app is o
   (the two agree). A visitor who goes from the landing into the app, which is the same origin on datatug.app, arrives with the landing's
   full address in `document.referrer`; the app reads it to offer a "back to the site" link (it recognises `https://datatug.app/`, `/en…`
   and `/ru…`). Any other site gets no referrer at all, as datatug.io's `no-referrer` gave it. datatug.io's own pages keep `no-referrer`.
-* **The Ask section** behaves as it does on datatug.io in production: unless `PUBLIC_DEMO_LIVE` is set the button is a plain link to
-  `https://datatug.io/ai/`; with it set the hand-off goes to the app as the kit builds it (`/demo?scenario=…&q=…&lang=en|ru`, or the demo
-  project's start-chat page with `PUBLIC_DEMO_PROJECT_LIVE`).
+* **The Ask section**: unless `PUBLIC_DEMO_LIVE` is set the button is a plain link to the live demo, `https://datatug.app/demo/start`
+  (`src/lib/demo.ts`, `PREVIEW_HREF`); with it set the hand-off goes to the app as the kit builds it (`/demo?scenario=…&q=…&lang=en|ru`, or the demo
+  project's start-chat page with `PUBLIC_DEMO_PROJECT_LIVE`). The kit's hand-off keeps `/demo?…`: with a query string the exact route `datatug.app/demo`
+  does not match and the app answers it, as before, and the address is shared with datatug.io and datatug.ai. (After the app strips the question, the
+  holding page's address is bare `/demo`, so a reload of it lands on the demo page; moving the kit to `/demo/start?…` is a separate, three-site change.)
+
+### The demo
+
+Founder, 2026-10-24: "I agree, implement demo landing page and short demo opening URL". Three addresses:
+
+| Address | Owner | What it does |
+| ------- | ----- | ------------ |
+| `datatug.app/en/demo/`, `/ru/demo/` | this site | the demo's landing page: one line on what it is (a real project served from github.com/datatug/datatug-demo-project, live sample databases, no sign-up), what is inside (Chinook and Northwind, about 70 saved queries, TugQL, five environments, tables, queries and boards, Quick Search: what the project and the article "How the demo works" show), why it may matter, the article and its video (`#tour`) |
+| `datatug.app/demo` (bare) | this site | a 302 to `/en/demo/`: the exact route `datatug.app/demo` plus `dist/_redirects` (`DEMO_REDIRECT` in `astro.config.mjs`). There is no locale negotiation on this site (the bare root is English too), so it is always English |
+| `datatug.app/demo/start` | the app (`datatug/datatug-apps`) | opens the demo project, exactly as `/demo?…` does (the same hand-off, `?scenario=…&q=…&lang=…` included). Every "try it" link on this site goes here (`LINKS.demoProjectStart`) |
+| `demo.datatug.app` | zone rule `demo` | 302 to `datatug.app/demo/start`, query string kept |
+
+The redirect is a route and an assets rule, not a zone rule, because it ships and rolls back with this Worker's deploy (no token, no manual step), its smoke
+check runs after every deploy, and it needs no new Worker (the account is at its 100-Worker cap). A route cannot see a query string, which is exactly the split
+wanted: only the bare address is the page.
+
+**Deploy order.** (1) The app's `/demo/start` route is live (datatug/datatug-apps). (2) `node scripts/zone-rules.mjs apply demo --dry-run`, then `apply demo`
+(updates `demo:redirect` to `/demo/start`), then the smoke test by hand with `--demo`. (3) Merge this site's change: its smoke test requires bare `/demo` to be
+the redirect, both demo pages, and `--demo` to land on `/demo/start`.
 
 ## Not indexed yet
 
@@ -194,7 +218,7 @@ All optional; the defaults are what production uses before the cutover.
 
 | Variable | Effect |
 | -------- | ------ |
-| `PUBLIC_DEMO_LIVE` | unset (default): the Ask section's button is a plain link to `https://datatug.io/ai/` and every sentence about the demo says it is in development. `true` or `1`: it hands off to `${PUBLIC_DATATUG_APP_URL}/demo?scenario=…&q=…&lang=…` and the sentences say it is live. Set it only after the demo on DataTug.app has been verified. |
+| `PUBLIC_DEMO_LIVE` | unset (default): the Ask section's button is a plain link to the live demo, `https://datatug.app/demo/start`. `true` or `1`: it hands off to `${PUBLIC_DATATUG_APP_URL}/demo?scenario=…&q=…&lang=…` and the sentences say it is live. Set it only after the demo on DataTug.app has been verified. |
 | `PUBLIC_DEMO_PROJECT_LIVE` | `true` or `1` (with the above): the hand-off goes to the demo project's `…/start-chat#msg=…&lang=…` page instead of `/demo`. Only a deploy workflow sets it. |
 | `PUBLIC_DATATUG_APP_URL` | where the hand-off goes (default `https://datatug.app`; `http://localhost:4200` for a local app). It does not move "Sign in" or "Get started". |
 | `PUBLIC_SITE_INDEXABLE` | `true` or `1`: drop `noindex` (meta tag and header). Default off. |
@@ -212,9 +236,9 @@ The same variable is told to the smoke test as `--pro-checkout open|closed` (`de
 datatug.io's deploy (`deploy-io.yml`) has a **gate** in front of it: it deploys only once `https://datatug.app/en/pricing/` is this site's pricing page with Pro's Subscribe in the state that variable asks for, because it redirects `/pricing/` there (`apps/io/scripts/await-landing-pricing.mjs`; it waits up to 10 minutes). The reading of the page is one module for both (`packages/site-kit/src/pricing/landing-page.mjs`).
 
 `scripts/post-deploy-smoke.mjs <origin>` checks both halves of the shared domain: `/en/` is HTML with the English headline and the `noindex`
-header, `/ru/` has Cyrillic text, `/en` and `/ru` redirect to `/en/` and `/ru/`, a hashed file of the build under `/static/` is not HTML, `/robots.txt` is
+header, `/ru/` has Cyrillic text, `/en` and `/ru` redirect to `/en/` and `/ru/`, bare `/demo` is one redirect to `/en/demo/` and `/en/demo/` and `/ru/demo/` are the demo page with its button to `/demo/start`, a hashed file of the build under `/static/` is not HTML, `/robots.txt` is
 text, `/favicon.svg` and `/favicon.ico` are images, and a missing page under `/en/`, under `/ru/` (in Russian) and a missing file under `/static/` are 404s;
-and the app is still the app: `/my`, `/home` and `/login` have the app's root element (`<sneat-datatug-root>`), `/__/firebase/init.json` is JSON, and, with
+and the app is still the app: `/my`, `/home`, `/login`, `/demo/start` and `/demo?utm_source=smoke` have the app's root element (`<sneat-datatug-root>`), `/__/firebase/init.json` is JSON, and, with
 neither root flag, `/` is the app's. Those last checks tie this deploy to another repository (`datatug/datatug-apps`), and a failure says so. `--root-is-landing` requires `/` and
 `/?utm_source=smoke` to be the English home page instead; the workflow does **not** pass it, because the root with a query string is still the app's until a
 zone rule covers it (an exact route matches the bare root only), and **the change that adds the zone rule must add this flag to `smoke-command` in

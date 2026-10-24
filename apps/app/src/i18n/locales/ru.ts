@@ -114,7 +114,7 @@ export const ru: Dict = {
       title: 'Спросите обычными словами.',
       text: 'Выберите вопрос о музыкальном магазине Chinook или напишите свой. DataTug спланирует запрос, выполнит его по всем источникам и покажет, на чём основан ответ.',
       scribble: 'Выберите вопрос ↝',
-      // the kit's note says the prototype opens "here, on the page" (true on datatug.ai); here the button opens the live demo, DataTug.app/demo
+      // the kit's note says the prototype opens "here, on the page" (true on datatug.ai); here the button opens the live demo, DataTug.app/demo/start
       previewNote: 'Живое демо открыто в DataTug.app. Кнопка открывает демо-проект, без регистрации.',
     },
 

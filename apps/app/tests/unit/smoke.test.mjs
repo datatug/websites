@@ -21,6 +21,13 @@ const controlsHtml = (armed = false) => ['pro', 'business'].flatMap((plan) => ['
   : `<button type="button" class="btn btn-soon" data-subscribe="unavailable" data-plan="${plan}" data-period="${period}" disabled>Unavailable</button>`))).join('');
 const pricingPage = (armed = false) => innerPage('pricing').replace('</main>', `${controlsHtml(armed)}</main>`);
 const PRICING_CONTROLS = pricingCheckoutState(pricingPage());
+/** The demo's landing page as the landing builds it: its language, and the button to the app's short opening address. */
+const demoPage = (lang) => `<!doctype html><html lang="${lang}"><body><h1>${lang === 'ru' ? 'DataTug на настоящем проекте' : 'See DataTug on a real project'}</h1><a class="demo-cta" href="https://datatug.app/demo/start" data-demo-cta>Open</a></body></html>`;
+const demoRoutes = {
+  '/demo': [302, 'text/plain', '', { location: '/en/demo/' }],
+  '/en/demo/': [200, 'text/html', demoPage('en'), NOINDEX],
+  '/ru/demo/': [200, 'text/html', demoPage('ru'), NOINDEX],
+};
 const innerRoutes = Object.fromEntries(Object.keys(INNER_PAGES).map((slug) => [`/en/${slug}/`, [200, 'text/html', slug === 'pricing' ? pricingPage() : innerPage(slug), NOINDEX]]));
 
 /** A stand-in for datatug.app with the landing in front of the app; `overrides` break individual paths. */
@@ -35,6 +42,7 @@ function site(overrides = {}, { root = 'app' } = {}) {
     '/?utm_source=smoke': root === 'landing' ? [200, 'text/html', english, NOINDEX] : [200, 'text/html', appPage, {}],
     ...localeRoutes,
     ...innerRoutes,
+    ...demoRoutes,
     '/static/_astro/app.css': [200, 'text/css', 'a{}', {}],
     '/robots.txt': [200, 'text/plain', 'User-agent: *\nAllow: /\n', {}],
     '/install/get-cli': [200, 'text/plain; charset=utf-8', '#!/bin/sh\necho', { 'x-robots-tag': 'noindex, nofollow' }],
@@ -113,6 +121,15 @@ test('smoke fails on each kind of mismatch, and only on that one', async () => {
     'the root is no longer the app\'s (and --root-is-landing is not passed)': { '/': [200, 'text/html', english, NOINDEX] },
     'the sign-in helper is HTML': { '/__/firebase/init.json': [200, 'text/html', appPage, {}] },
     'the sign-in helper is not JSON': { '/__/firebase/init.json': [200, 'application/json', 'nope', {}] },
+    // the demo's landing page (founder 2026-10-24)
+    'bare /demo is the app (the exact route is missing)': { '/demo': [200, 'text/html', appPage, {}] },
+    'bare /demo redirects to the app\'s /demo/start': { '/demo': [302, 'text/plain', '', { location: '/demo/start' }] },
+    '/en/demo/ is the app': { '/en/demo/': [200, 'text/html', appPage, {}] },
+    '/en/demo/ lost its button to /demo/start': { '/en/demo/': [200, 'text/html', demoPage('en').replace('/demo/start', '/demo'), NOINDEX] },
+    '/ru/demo/ is English': { '/ru/demo/': [200, 'text/html', demoPage('en').replace('lang="en"', 'lang="ru"'), NOINDEX] },
+    '/ru/demo/ is missing (a 404)': { '/ru/demo/': [404, 'text/html', russian, NOINDEX] },
+    '/demo with a query string is the landing (a rule or route took the hand-off from the app)': { '/demo?utm_source=smoke': [302, 'text/plain', '', { location: '/en/demo/' }] },
+    '/demo/start is not the app': { '/demo/start': [404, 'text/html', english, NOINDEX] },
   };
   for (const [name, overrides] of Object.entries(cases)) {
     const failures = await run(overrides);
@@ -134,15 +151,15 @@ test('--root-is-landing: / and /?utm_source=smoke must be the English home page,
 });
 
 test('--indexable expects the opposite: no noindex header anywhere', async () => {
-  assert.equal((await run({}, { indexable: true })).length, 8, '/en/, /ru/ and the six inner pages still say noindex');
-  const clean = { '/en/': [200, 'text/html', english, {}], '/ru/': [200, 'text/html', russian, {}], '/en/no-such-page/': [404, 'text/html', russian, {}], ...Object.fromEntries(Object.keys(INNER_PAGES).map((slug) => [`/en/${slug}/`, [200, 'text/html', (slug === 'pricing' ? pricingPage() : innerPage(slug)), {}]])) };
+  assert.equal((await run({}, { indexable: true })).length, 10, "/en/, /ru/, the six inner pages and the two demo pages still say noindex");
+  const clean = { '/en/': [200, 'text/html', english, {}], '/ru/': [200, 'text/html', russian, {}], '/en/no-such-page/': [404, 'text/html', russian, {}], ...Object.fromEntries(Object.keys(INNER_PAGES).map((slug) => [`/en/${slug}/`, [200, 'text/html', (slug === 'pricing' ? pricingPage() : innerPage(slug)), {}]])), '/en/demo/': [200, 'text/html', demoPage('en'), {}], '/ru/demo/': [200, 'text/html', demoPage('ru'), {}] };
   // (the 404 pages stay noindex on an indexable build too, but the smoke test does not look at them)
   assert.deepEqual(await run(clean, { indexable: true }), []);
 });
 
 test('smoke reports an unreachable site as failures, not as a crash', async () => {
   const failures = await smoke('http://127.0.0.1:1', options);
-  assert.equal(failures.length, 26);
+  assert.equal(failures.length, 31);
 });
 
 test('smoke names a file of the build under /static/, and fails if it has none to ask for', async () => {
@@ -167,7 +184,7 @@ test('a failure of an app-side check says that the app is another repository\'s'
 test('a fetch that hangs is a failure after the timeout, not a stuck job', async () => {
   const hang = (url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(new Error('timed out'))));
   const failures = await smokeOnce('http://127.0.0.1:1', { ...options, timeoutMs: 20 }, hang);
-  assert.equal(failures.length, 26);
+  assert.equal(failures.length, 31);
   assert.ok(failures.every((f) => /timed out/.test(f)));
 });
 
@@ -234,7 +251,7 @@ test('retry: it fails only when the LAST attempt fails, with that attempt\'s fai
 test('retry: the defaults are about two minutes (13 attempts, 10 seconds apart), and --attempts 1 is a single pass', async () => {
   const sleeps = [];
   const failures = await smoke('http://127.0.0.1:1', { staticFile: '/static/_astro/app.css', pricingControls: PRICING_CONTROLS, log: () => {}, sleep: async (ms) => sleeps.push(ms), timeoutMs: 50 });
-  assert.equal(failures.length, 26);
+  assert.equal(failures.length, 31);
   assert.equal(sleeps.length, 12);
   assert.ok(sleeps.every((ms) => ms === 10_000));
   assert.equal(sleeps.length * 10, 120, 'two minutes of waiting');
@@ -272,7 +289,7 @@ function withRules() {
     '/en/?utm_source=smoke': [200, 'text/html', english, NOINDEX],
     ...Object.fromEntries(LOCALES.map((l) => [`/${l}?x=1`, redirect(`@BASE@/${l}/?x=1`)])),
     '/home?utm_source=smoke': redirect('@BASE@/home?utm_source=smoke'),
-    '/smoke?utm_source=smoke': redirect('@BASE@/demo?utm_source=smoke'),
+    '/smoke?utm_source=smoke': redirect('@BASE@/demo/start?utm_source=smoke'),
   };
   for (const name of PAGES) {
     routes[`/en/${name}/`] = [200, 'text/html', name === 'pricing' ? pricingPage() : innerPage(name), NOINDEX]; // the landing's page the rule sends to: one of the inner pages (every name in PAGES is one, tested below)
@@ -392,11 +409,12 @@ test('--www: www.<domain>/home?utm_source=smoke redirects to the bare domain wit
   }
 });
 
-test('--demo: demo.<domain>/smoke?utm_source=smoke redirects to <domain>/demo with the query string; no answer, or the wrong place, fails', async () => {
+test('--demo: demo.<domain>/smoke?utm_source=smoke redirects to <domain>/demo/start with the query string; no answer, or the wrong place, fails', async () => {
   assert.deepEqual(await runWith({ demo: true }), []);
   const cases = {
     'demo answers with the app (no redirect)': { '/smoke?utm_source=smoke': [200, 'text/html', appPage, {}] },
-    'the query string is dropped': { '/smoke?utm_source=smoke': redirect('@BASE@/demo') },
+    'the query string is dropped': { '/smoke?utm_source=smoke': redirect('@BASE@/demo/start') },
+    'it still goes to /demo, the landing\'s demo page now (the rule was not re-applied)': { '/smoke?utm_source=smoke': redirect('@BASE@/demo?utm_source=smoke') },
     'it keeps the path instead (the old Worker)': { '/smoke?utm_source=smoke': redirect('@BASE@/demo/smoke?utm_source=smoke') },
     'it redirects to the apex root': { '/smoke?utm_source=smoke': redirect('@BASE@/?utm_source=smoke') },
   };
@@ -431,7 +449,7 @@ test('a request is cut at --timeout even when the server sends the headers and t
   try {
     const t = Date.now();
     const failures = await smokeOnce(`http://127.0.0.1:${server.address().port}`, { ...options, timeoutMs: 80 });
-    assert.equal(failures.length, 26, 'every check failed, none hung');
+    assert.equal(failures.length, 31, 'every check failed, none hung');
     assert.ok(Date.now() - t < 8_000, `took ${Date.now() - t} ms`);
   } finally {
     server.closeAllConnections();
@@ -446,7 +464,7 @@ test('the overall deadline: a domain that hangs ends the run at the deadline, na
   assert.ok(Date.now() - t < 5_000, `took ${Date.now() - t} ms, the per-request timeout was a minute`);
   assert.match(failures[0], /overall deadline of 0\.15s was reached during attempt 1 of 13/);
   const named = failures.slice(1);
-  assert.equal(named.length, 26, 'all twenty-six checks are named');
+  assert.equal(named.length, 31, 'all thirty-one checks are named');
   for (const p of ['/en/', '/ru/', '/my', '/home', '/login', '/__/firebase/init.json', '/robots.txt']) assert.ok(named.some((f) => f.startsWith(`${p}:`)), p);
   assert.ok(named.some((f) => /stopped by the overall deadline/.test(f)), 'the one in flight');
   assert.ok(named.some((f) => /not checked before the overall deadline/.test(f)), 'the ones never reached');
@@ -460,7 +478,7 @@ test('the overall deadline: checks that passed are not listed, those that did no
     const slowAfter = (u, i) => (++n > 4 ? hang(u, i) : fetch(u, i));
     const failures = await smoke(s.base, { ...options, deadlineMs: 300, timeoutMs: 60_000 }, slowAfter);
     assert.match(failures[0], /deadline/);
-    assert.equal(failures.length, 1 + (26 - 4), 'the four that passed are not named');
+    assert.equal(failures.length, 1 + (31 - 4), 'the four that passed are not named');
     // the four that passed are the first four checks: /en/, /ru/ and the first two inner pages
     assert.ok(!failures.some((f) => ['/en/:', '/ru/:', '/en/ways-to-use/:', '/en/knowledge-graph/:'].some((p) => f.startsWith(p))));
   } finally {

@@ -35,7 +35,8 @@ const CSP = [
 ].join('; ');
 
 /**
- * The edge rules, written next to the pages (there is no worker script). dist/_headers for Workers Assets: security
+ * The edge rules, written next to the pages (there is no worker script). dist/_redirects: bare /demo to the demo page (DEMO_REDIRECT below).
+ * dist/_headers for Workers Assets: security
  * headers on every response, a long immutable cache for the content-hashed files in /static/_astro/, and, until
  * launch, `X-Robots-Tag: noindex`. No HSTS: that is the zone's decision, and a browser cannot be told to forget it.
  *
@@ -48,6 +49,7 @@ const edgeRules = {
   hooks: {
     'astro:build:done': ({ dir }) => {
       for (const l of LOCALES) copyFileSync(new URL(`./${l}/404/index.html`, dir), new URL(`./${l}/404.html`, dir));
+      writeFileSync(new URL('./_redirects', dir), `${DEMO_REDIRECT.from} ${DEMO_REDIRECT.to} ${DEMO_REDIRECT.status}\n`);
       writeFileSync(
         new URL('./_headers', dir),
         [
@@ -83,7 +85,15 @@ const edgeRules = {
   },
 };
 
-const sitemapConfig = createSitemapConfig({
+/**
+ * Bare `datatug.app/demo` is the demo's landing page (founder 2026-10-24): the exact route `datatug.app/demo` (wrangler.jsonc) brings that one
+ * address, with no query string, to this Worker, and `dist/_redirects` sends it to the English page, temporarily (302: the entry address may still move,
+ * and a browser keeps a 301 for good). With a query string (`/demo?scenario=…&q=…`, the sites' hand-off) the route does not match and the app answers,
+ * as before; `/demo/start` is the app's short opening address. tests/unit/dist.test.mjs pins the file.
+ */
+const DEMO_REDIRECT = { from: '/demo', to: '/en/demo/', status: 302 };
+
+const siteSitemap = createSitemapConfig({
   site: SITE,
   locales: LOCALES,
   defaultLocale: DEFAULT_LOCALE,
@@ -91,6 +101,25 @@ const sitemapConfig = createSitemapConfig({
   exclude: ['/directions/'],
   localeIndependent: ['/en/'],
 });
+/**
+ * The demo page exists in English and Russian only (src/i18n/demo-page.ts, DEMO_PAGE_LOCALES; repeated here because this file cannot import TypeScript):
+ * its sitemap entries name those two and x-default, the same cluster as its <head> (layouts/Layout.astro, `translations`), not one of fourteen.
+ */
+const DEMO_PAGE = { route: '/demo/', locales: ['en', 'ru'] };
+const sitemapConfig = {
+  ...siteSitemap,
+  serialize(item) {
+    const { pathname } = new URL(item.url);
+    if (DEMO_PAGE.locales.some((l) => pathname === `/${l}${DEMO_PAGE.route}`)) {
+      item.links = [
+        ...DEMO_PAGE.locales.map((l) => ({ lang: l, url: new URL(`/${l}${DEMO_PAGE.route}`, SITE).href })),
+        { lang: 'x-default', url: new URL(`/en${DEMO_PAGE.route}`, SITE).href },
+      ];
+      return item;
+    }
+    return siteSitemap.serialize(item);
+  },
+};
 
 // https://astro.build/config
 export default defineConfig({
