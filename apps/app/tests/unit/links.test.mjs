@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { INNER_PAGES, FEATURE_PAGES, LINKS, aiSite, featureHref } from '../../src/links.ts';
+import { INNER_PAGES, FEATURE_PAGES, LINKS, aiSite, demoPageHref, featureHref } from '../../src/links.ts';
 import { features } from '../../src/content/features.ts';
 import { APP_HOME_URL, APP_SIGN_IN_URL, PRICING_PATH, PRICING_URL } from '@datatug/site-kit/ecosystem';
 
@@ -41,7 +41,7 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
 });
 
 test('no destination is a path except this site\'s own pages: on datatug.app a path the landing does not own is answered by the app, so it would never show as broken', () => {
-  const ownPages = /^\/(?:en\/(?:features(?:\/[a-z0-9-]+)?|under-the-hood(?:\/(?:ovdb-session-storage|tools-we-built|how-the-demo-works))?|ways-to-use|knowledge-graph|pricing|compare|terms|privacy)\/(?:#[\w-]+)?)?$/;
+  const ownPages = /^\/(?:en\/(?:features(?:\/[a-z0-9-]+)?|under-the-hood(?:\/(?:ovdb-session-storage|tools-we-built|how-the-demo-works))?|ways-to-use|knowledge-graph|pricing|compare|terms|privacy|demo)\/(?:#[\w-]+)?)?$/;
   for (const [key, value] of Object.entries(LINKS)) assert.match(value, value.startsWith('/') ? ownPages : /^https:\/\//, key);
   assert.equal(aiSite('en'), 'https://datatug.ai/');
   assert.equal(aiSite('ru'), 'https://datatug.ai/ru/');
@@ -65,4 +65,16 @@ test('customer invoice actions opt into the editable public demo example', () =>
   assert.equal(url.searchParams.get('example'), 'customer-invoices');
   assert.equal(url.searchParams.get('id'), 'demodb/chinook-customer-invoice-join');
   assert.equal(url.searchParams.get('env'), 'local');
+});
+
+test('the demo: the button opens the app\'s short opening address /demo/start, and the demo page is /en/demo/ or /ru/demo/ (founder 2026-10-24)', () => {
+  assert.equal(LINKS.demoProjectStart, 'https://datatug.app/demo/start');
+  assert.equal(LINKS.demoPage, '/en/demo/');
+  assert.equal(demoPageHref('en'), '/en/demo/');
+  assert.equal(demoPageHref('ru'), '/ru/demo/');
+  // the page exists in English and Russian only: every other language gets the English one
+  assert.equal(demoPageHref('de'), '/en/demo/');
+  assert.equal(LINKS.demoTour, `${LINKS.howTheDemoWorks}#tour`);
+  assert.equal(LINKS.demoRepo, 'https://github.com/datatug/datatug-demo-project');
+  assert.ok(existsSync(fileURLToPath(new URL('../../src/pages/[locale]/demo.astro', import.meta.url))));
 });

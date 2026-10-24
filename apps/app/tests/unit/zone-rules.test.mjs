@@ -247,8 +247,8 @@ test('the declared rules: names, the locale list from locales.mjs, the pages con
   assert.equal(DEMO_REDIRECT_STATUS, 302, 'temporary: the demo\'s entry address may still move, and a browser keeps a 301 for good');
   const demo = rules.find((r) => r.key === 'demo:redirect');
   assert.equal(demo.expression, `(http.host eq "${DEMO_HOST}")`);
-  assert.deepEqual(demo.action_parameters.from_value.target_url, { value: 'https://datatug.app/demo' });
-  assert.equal(DEMO_TARGET, 'https://datatug.app/demo');
+  assert.deepEqual(demo.action_parameters.from_value.target_url, { value: 'https://datatug.app/demo/start' });
+  assert.equal(DEMO_TARGET, 'https://datatug.app/demo/start');
   assert.deepEqual(DEMO_RECORD, { type: 'A', name: 'demo.datatug.app', content: '192.0.2.0', proxied: true, ttl: 1, comment: DEMO_RECORD.comment });
   assert.deepEqual(Object.keys(RECORDS), ['www', 'demo']);
   for (const p of PAGES) {

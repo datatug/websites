@@ -15,9 +15,12 @@
  *                 canonical address, one h1, `noindex`) and not the app's, the pricing page's checkout controls (every Subscribe and Early access button: its tag, plan,
  *                 period, availability, address, disabled or not) are those of THIS build, so the deploy's activation state (PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED) is what was built, /en and /ru redirect to /en/ and
  *                 /ru/, a file of this build under /static/ is served with a type that is not HTML, robots.txt is text, both favicons
- *                 are images, and a missing page under /en/, under /ru/ (in Russian) and a missing file under /static/ are real 404s;
+ *                 are images, and a missing page under /en/, under /ru/ (in Russian) and a missing file under /static/ are real 404s; the demo's landing page:
+ *                 bare /demo is ONE redirect to /en/demo/ (the exact route datatug.app/demo and dist/_redirects), /en/demo/ and /ru/demo/ are the landing's pages
+ *                 in their language, and their button opens the app's short opening address /demo/start;
  *   the app       is still the app: /my, /home and /login are the app's page (its root element, <sneat-datatug-root>, which no page of the
- *                 landing has), /, with neither root flag, is the app's too, and /__/firebase/init.json, the
+ *                 landing has), /, with neither root flag, is the app's too, /demo with a query string (the sites' hand-off: the exact route misses it) and
+ *                 /demo/start are the app's page, and /__/firebase/init.json, the
  *                 sign-in helper that another Worker owns, is JSON. These checks tie this deploy to ANOTHER repository's output
  *                 (datatug/datatug-apps), and a failure says so: it means the app changed, or is down, not this site.
  *
@@ -42,7 +45,8 @@
  * --pages-redirects   (rule group `pages`) each of PAGES (zone-config.mjs: terms, privacy, compare, later pricing), with and without the slash, and with a query
  *                     string, redirects to `/en/<page>/`, query string kept, AND `/en/<page>/` is a page of the landing with status 200 (not the app's page).
  * --www               (rule group `www`) `www.datatug.app/home?utm_source=smoke` redirects to `https://datatug.app/home?utm_source=smoke`.
- * --demo              (rule group `demo`) `demo.datatug.app/smoke?utm_source=smoke` redirects to `https://datatug.app/demo?utm_source=smoke` (query string kept, path not).
+ * --demo              (rule group `demo`) `demo.datatug.app/smoke?utm_source=smoke` redirects to `https://datatug.app/demo/start?utm_source=smoke` (query string kept,
+ *                     path not): DEMO_TARGET in zone-config.mjs, the demo's short opening address.
  *
  * --pro-checkout     the state this deploy expects Pro's Subscribe to be in on /en/pricing/: `open` (a link to the checkout, with exactly the address datatug.io's page
  *                     opened before the page moved) or `closed` (no link). The deploy workflow passes it from the same repository variable the build is made from
@@ -59,7 +63,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { pricingPageProblem } from '../../../packages/site-kit/src/pricing/landing-page.mjs';
-import { DEMO_HOST, PAGES, WWW_HOST } from './zone-config.mjs';
+import { DEMO_HOST, DEMO_TARGET, PAGES, WWW_HOST } from './zone-config.mjs';
 import { LOCALES } from '../locales.mjs';
 
 /** The element the app's page is built around (read from the live page, 2026-10-09). Nothing on the landing has it. */
@@ -76,6 +80,8 @@ export const INNER_PAGES = {
   privacy: 'Privacy — DataTug',
 };
 const CANONICAL_ROOT = /<link\b(?=[^>]*\brel="canonical")[^>]*\bhref="https:\/\/datatug\.app\/"/;
+/** The demo's landing page (src/components/demo/DemoPage.astro): its button, which opens the app's short opening address. */
+export const DEMO_PAGE_CTA = /<a\b(?=[^>]*\bdata-demo-cta\b)[^>]*\bhref="https:\/\/datatug\.app\/demo\/start"/;
 
 const isHtml = (type) => /text\/html/i.test(type);
 
@@ -210,11 +216,20 @@ export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding
   check('/en/no-such-page/', 'a 404', (r) => (r.status === 404 ? '' : `status ${r.status} (a missing page must be a 404)`));
   check('/ru/no-such-page/', 'a 404 in Russian', (r) => (r.status === 404 && /<html[^>]*\blang="ru"/.test(r.body) ? '' : `status ${r.status} (a missing page under /ru/ must be a 404, in Russian)`));
   check('/static/no-such-file.png', 'a 404', (r) => (r.status === 404 ? '' : `status ${r.status} (a missing file under /static/ must be a 404, not the app's page)`));
+  // the demo's landing page: bare /demo (the exact route datatug.app/demo) is ONE redirect to it; its button opens the app's /demo/start
+  check('/demo', 'ONE redirect to /en/demo/ (the exact route datatug.app/demo and dist/_redirects)', redirectsToExactly('/en/demo/'));
+  for (const [path, lang] of [['/en/demo/', 'en'], ['/ru/demo/', 'ru']]) {
+    check(path, `the landing's demo page (HTML, lang="${lang}", a button to https://datatug.app/demo/start), not the app's`, (r) =>
+      landingPageError(r) || (new RegExp(`<html[^>]*\\blang="${lang}"`).test(r.body) ? '' : `not lang="${lang}"`) || (lang === 'ru' && !CYRILLIC.test(r.body) ? 'no Cyrillic text' : '') || (DEMO_PAGE_CTA.test(r.body) ? '' : 'no button to https://datatug.app/demo/start') || robotsError(r));
+  }
 
   // the app is still the app: it answers every other path
   check('/my', `the app's page (${APP_ROOT}>)`, appPage, { note: APP_SIDE });
   check('/home', `the app's start page (${APP_ROOT}>)`, appPage, { note: APP_SIDE });
   check('/login', `the app's sign-in page (${APP_ROOT}>)`, appPage, { note: APP_SIDE });
+  // /demo with a query string is the sites' hand-off: the exact route datatug.app/demo misses it, so the app answers; /demo/start is the app's too
+  check('/demo?utm_source=smoke', `the app's page (${APP_ROOT}>): the exact route /demo misses a query string, so the hand-off still reaches the app`, appPage, { note: APP_SIDE });
+  check('/demo/start', `the app's page (${APP_ROOT}>): the demo's short opening address`, appPage, { note: APP_SIDE });
   check(
     '/__/firebase/init.json',
     'JSON from the sign-in helper',
@@ -262,8 +277,10 @@ export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding
     check('/home?utm_source=smoke', `a redirect to ${new URL('/home?utm_source=smoke', base).href} (the www rule and record)`, redirectsToExactly('/home?utm_source=smoke', wwwBase), { origin: wwwBase });
   }
   if (demo) {
-    // the rule of the group `demo` and its proxied DNS record; the request goes to demo.<domain>, the redirect must land on <base>/demo with the query string
-    check('/smoke?utm_source=smoke', `a redirect to ${new URL('/demo?utm_source=smoke', base).href} (the demo rule and record)`, redirectsToExactly('/demo?utm_source=smoke', demoBase), { origin: demoBase });
+    // the rule of the group `demo` and its proxied DNS record; the request goes to demo.<domain>, the redirect must land on <base>/demo/start (DEMO_TARGET's path)
+    // with the query string
+    const target = `${new URL(DEMO_TARGET).pathname}?utm_source=smoke`;
+    check('/smoke?utm_source=smoke', `a redirect to ${new URL(target, base).href} (the demo rule and record)`, redirectsToExactly(target, demoBase), { origin: demoBase });
   }
 
   const expired = () => deadlineSignal?.aborted === true;

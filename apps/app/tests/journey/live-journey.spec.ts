@@ -56,11 +56,11 @@ test.describe('Live Production Journey (Task 14)', () => {
     await expect(page.locator('body')).toContainText(/Любые данные|вопросы|ответы/i);
   });
 
-  test('Step 3: Ask section button opens the live demo, DataTug.app/demo, while the question hand-off is off', async ({ page }) => {
+  test('Step 3: Ask section button opens the live demo, DataTug.app/demo/start, while the question hand-off is off', async ({ page }) => {
     await page.goto('https://datatug.app/');
     const askButton = page.locator('#ask [data-ask-cta]').first();
     await expect(askButton).toBeVisible();
-    await expect(askButton).toHaveAttribute('href', 'https://datatug.app/demo');
+    await expect(askButton).toHaveAttribute('href', 'https://datatug.app/demo/start');
   });
 
   test('Step 4: Pricing is on datatug.app/en/pricing/; Subscribe link targets /subscribe without leak', async ({ page }) => {

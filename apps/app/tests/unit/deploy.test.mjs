@@ -23,6 +23,8 @@ const ALWAYS = [
   'datatug.app/.well-known/*',
   'datatug.app/de',
   'datatug.app/de/*',
+  // exact: bare /demo only (dist/_redirects sends it to /en/demo/); /demo?…, /demo/start and the rest of /demo/… stay the app's
+  'datatug.app/demo',
   'datatug.app/en',
   'datatug.app/en/*',
   'datatug.app/es',

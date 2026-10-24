@@ -1,6 +1,6 @@
-tag: <a class="home-button primary" href="https://datatug.app/demo">
-tag: <a href="https://datatug.app/demo">
-tag: <div class="dt-ask dt-ask--split" data-tabs="stacked" data-ask data-live="true" data-app-url="https://datatug.app" data-preview-href="https://datatug.app/demo" data-locale="ru" data-custom-id="custom">
+tag: <a class="home-button primary" href="https://datatug.app/demo/start">
+tag: <a href="https://datatug.app/demo/start">
+tag: <div class="dt-ask dt-ask--split" data-tabs="stacked" data-ask data-live="true" data-app-url="https://datatug.app" data-preview-href="https://datatug.app/demo/start" data-locale="ru" data-custom-id="custom">
 tag: <form class="dt-ask__form" method="get" action="https://datatug.app/demo" data-ask-form novalidate>
 tag: <textarea id="app-ask-q" name="q" class="dt-ask__input" rows="2" maxlength="400" required placeholder="Задайте вопрос об этих данных" data-ask-input>
 tag: <input type="hidden" name="lang" value="ru">

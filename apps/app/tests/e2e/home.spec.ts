@@ -25,8 +25,8 @@ for (const lang of LANGS) {
       await expect(page.locator('h1')).toHaveText(w.h1);
       await expect(page.locator('.hero-intro')).toContainText(w.intro);
       await expect(page.locator('.benefits li')).toHaveCount(4);
-      // the first button opens the live demo (DataTug.app/demo opens the public demo project); the second opens the app's start page, not the domain's root (which is this landing)
-      const demo = 'https://datatug.app/demo';
+      // the first button opens the live demo (DataTug.app/demo/start, the app's short opening address, opens the public demo project); the second opens the app's start page, not the domain's root (which is this landing)
+      const demo = 'https://datatug.app/demo/start';
       const actions = page.locator('.hero-cta .home-actions');
       await expect(actions.getByRole('link', { name: w.tryDemo })).toHaveAttribute('href', demo);
       await expect(actions.getByRole('link', { name: w.openApp, exact: true })).toHaveAttribute('href', 'https://datatug.app/home');
@@ -105,8 +105,8 @@ for (const lang of LANGS) {
       if (LIVE) {
         await expect(page.locator(composer)).not.toContainText(lang === 'ru' ? 'в разработке' : 'in development');
       } else {
-        // the fallback is a plain link to the live demo, DataTug.app/demo, as a full address (founder 2026-10-23)
-        await expect(cta).toHaveAttribute('href', 'https://datatug.app/demo');
+        // the fallback is a plain link to the live demo, DataTug.app/demo/start, as a full address (founder 2026-10-23, 2026-10-24)
+        await expect(cta).toHaveAttribute('href', 'https://datatug.app/demo/start');
         await expect(page.locator(composer)).toContainText(lang === 'ru' ? 'Живое демо открыто' : 'The live demo is open');
         await expect(page.locator(composer)).not.toContainText(lang === 'ru' ? 'в разработке' : 'in development');
       }

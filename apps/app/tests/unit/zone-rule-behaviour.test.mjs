@@ -20,7 +20,7 @@ const rulesOf = (groups, all = declaredRules()) => all.filter((r) => groups.incl
 const APEX = 'datatug.app';
 const WWW = 'www.datatug.app';
 const DEMO = 'demo.datatug.app';
-const TO_DEMO = (q = '') => ({ kind: 'redirect', location: `https://${APEX}/demo${q}`, status: 302 });
+const TO_DEMO = (q = '') => ({ kind: 'redirect', location: `https://${APEX}/demo/start${q}`, status: 302 });
 const at = (address, host) => parseAddress(address, host);
 const LANDING = (p) => ({ kind: 'redirect', location: `https://${APEX}${p}`, status: 301 });
 const NONE = { kind: 'none' };

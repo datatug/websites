@@ -14,11 +14,16 @@ interface Props {
   ownPath?: string;
   /** The inner page being shown (its folder name, "ways-to-use"), marked as the current one in the navigation. */
   current?: string;
+  /** A page in some languages only (layouts/Layout.astro): the switcher opens it in those languages, and the home page in every other. */
+  translations?: Record<string, string>;
 }
-const { locale, ownPath, current } = Astro.props;
+const { locale, ownPath, current, translations } = Astro.props;
 const t = dict(locale).chrome;
 // The inner pages' switcher: the same component, with non-English entries routing to the respective locale's home page.
-const switcherI18n = ownPath === undefined ? i18n : {
+const switcherI18n = translations ? {
+  ...i18n,
+  localeHref: (code: string) => translations[code] ?? i18n.localeHref(code, '/'),
+} : ownPath === undefined ? i18n : {
   ...i18n,
   langs: i18n.langs.map((l) => (l.code === 'ru' ? { ...l, label: t.homeInRussian } : l)),
   localeHref: (code: string) => (code === 'en' ? ownPath : i18n.localeHref(code, '/')),
