@@ -20,8 +20,9 @@ export function localePath(pathname: string, target: Locale): string {
   const suffix = pathname.slice(suffixAt);
   const clean = pathname.slice(0, suffixAt).replace(/\/+$/, '') || '/';
   const match = clean.match(/^\/([a-z]{2}(?:-[a-z]{2})?)$/);
-  if (clean === '/' || match) return `${target === 'en' ? '/' : `/${target}/`}${suffix}`;
-  const relative = clean.replace(new RegExp(`^\\/(?:${LOCALES.join('|')})\\/`), '').replace(/^\/+/, '');
+  const isLocaleHome = match && (LOCALES as readonly string[]).includes(match[1]);
+  if (clean === '/' || isLocaleHome) return `${target === 'en' ? '/' : `/${target}/`}${suffix}`;
+  const relative = clean.replace(new RegExp(`^\\/(?:${LOCALES.join('|')})(?=\\/|$)`), '').replace(/^\/+/, '');
   return `/${target}/${relative}/${suffix}`;
 }
 

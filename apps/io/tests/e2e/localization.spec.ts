@@ -74,6 +74,8 @@ test('language dropdown works with keyboard, closes on outside click and Escape,
   await expect(dropdown.getByRole('menuitem', { name: 'Русский' })).toBeHidden();
 
   await trigger.click();
+  await expect(dropdown.getByRole('menuitem', { name: 'Русский' })).toBeVisible();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.lang-menu')!).opacity === '1');
   const axe = await new AxeBuilder({ page }).include('.site-header .lang').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 
