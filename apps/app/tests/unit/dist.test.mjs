@@ -351,7 +351,7 @@ test('the Russian page says «ИИ», never «AI», and every Latin word on it i
   assert.match(visibleText(homes['/en/']).join('\n'), /\bAI\b/);
 });
 
-test('the Russian Ask note and pricing summary are this site\'s own words, not the kit\'s: the button opens datatug.io\'s AI page, not a prototype "on the page"', opts, () => {
+test('the Russian Ask note and pricing summary are this site\'s own words, not the kit\'s: the button opens the live demo on DataTug.app, not a prototype "on the page"', opts, () => {
   const html = homes['/ru/'];
   const ruText = visibleText(html).join('\n');
   assert.doesNotMatch(ruText, /здесь, на странице/);
@@ -392,13 +392,13 @@ test('the app\'s buttons: "Sign in" goes to /login; "Get started", "Open app" an
     assert.match(html, /class="header-signin" href="https:\/\/datatug\.app\/login"/);
     assert.match(html, /class="header-cta" href="https:\/\/datatug\.app\/home"/);
     // the hero opens the public demo project first and the app's start page second; the closing section's primary button goes to /home
-    assert.match(html, /class="home-button primary" href="https:\/\/datatug\.app\/project\/github\.com\/datatug\/datatug-demo-project\/demo-project-1"/, `${url}: the hero's demo project button`);
+    assert.match(html, /class="home-button primary" href="https:\/\/datatug\.app\/demo"/, `${url}: the hero's demo button opens the live demo, DataTug.app/demo`);
     assert.match(html, /class="home-button secondary" href="https:\/\/datatug\.app\/home"/, `${url}: the hero's "Open DataTug"`);
     assert.match(html, /class="home-button primary" href="https:\/\/datatug\.app\/home"/);
     assert.match(html, /data-part="app"[\s\S]*?<a class="dt-platform__link" href="https:\/\/datatug\.app\/home"/, `${url}: the app card of the platform strip`);
     assert.match(html, /<nav aria-label="[^"]*"><a href="https:\/\/datatug\.app\/home">/, `${url}: the pricing summary's "Open DataTug"`);
     assert.deepEqual(links.filter((l) => /^https:\/\/datatug\.app\/?$/.test(l)), [], `${url}: a link to the root of datatug.app is the landing itself`);
-    for (const l of links) if (l.startsWith('https://datatug.app')) assert.match(l, /^https:\/\/datatug\.app\/(home|login|project\/github\.com\/datatug\/datatug-demo-project\/demo-project-1)$/, `${url}: ${l}`);
+    for (const l of links) if (l.startsWith('https://datatug.app')) assert.match(l, /^https:\/\/datatug\.app\/(home|login|demo)$/, `${url}: ${l}`);
   }
 });
 
@@ -467,7 +467,7 @@ test('the Ask section: a plain link to the AI page on datatug.io unless the demo
       assert.match(html, new RegExp(`lang=${l}`));
     } else {
       assert.ok(!handoff && !project, `${url}: a fallback build hands nothing off`);
-      assert.match(html, /<a[^>]*href="https:\/\/datatug\.io\/ai\/"[^>]*data-ask-cta/, `${url}: the button is a plain link to the AI page, as a full address`);
+      assert.match(html, /<a[^>]*href="https:\/\/datatug\.app\/demo"[^>]*data-ask-cta/, `${url}: the button is a plain link to the live demo, DataTug.app/demo, as a full address`);
     }
   }
 });
