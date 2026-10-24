@@ -498,7 +498,7 @@ test('the language switcher: all languages are real links with hreflang, the cur
 
 test('the Ask section: a plain link to the AI page on datatug.io unless the demo is live, then the hand-off to the app; the element ids are this site\'s own', opts, () => {
   for (const [url, html] of Object.entries(homes)) {
-    const l = url === '/ru/' ? 'ru' : 'en';
+    const l = url === '/' ? 'en' : url.slice(1, -1);
     assert.doesNotMatch(html, /io-ask/, `${url}: an id of datatug.io's page`);
     assert.match(html, /id="app-ask-q"/, `${url}: the composer's own ids start with app-ask`);
     assert.equal(demoMode(html), live ? 'true' : 'false', `${url}: the pages disagree about the demo mode`);
