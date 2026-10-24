@@ -270,6 +270,7 @@ function withRules() {
     '/en?x=1': redirect('@BASE@/en/?x=1'),
     '/ru?x=1': redirect('@BASE@/ru/?x=1'),
     '/home?utm_source=smoke': redirect('@BASE@/home?utm_source=smoke'),
+    '/smoke?utm_source=smoke': redirect('@BASE@/demo?utm_source=smoke'),
   };
   for (const name of PAGES) {
     routes[`/en/${name}/`] = [200, 'text/html', name === 'pricing' ? pricingPage() : innerPage(name), NOINDEX]; // the landing's page the rule sends to: one of the inner pages (every name in PAGES is one, tested below)
@@ -283,7 +284,7 @@ async function runWith(flags, extra = {}) {
   const { overrides, siteOpts } = flagged(extra);
   const s = await site(overrides, siteOpts);
   try {
-    return await smoke(s.base, { ...options, wwwBase: s.base, bareRootIsLanding: true, ...flags });
+    return await smoke(s.base, { ...options, wwwBase: s.base, demoBase: s.base, bareRootIsLanding: true, ...flags });
   } finally {
     s.close();
   }
@@ -387,6 +388,31 @@ test('--www: www.<domain>/home?utm_source=smoke redirects to the bare domain wit
   } finally {
     s.close();
   }
+});
+
+test('--demo: demo.<domain>/smoke?utm_source=smoke redirects to <domain>/demo with the query string; no answer, or the wrong place, fails', async () => {
+  assert.deepEqual(await runWith({ demo: true }), []);
+  const cases = {
+    'demo answers with the app (no redirect)': { '/smoke?utm_source=smoke': [200, 'text/html', appPage, {}] },
+    'the query string is dropped': { '/smoke?utm_source=smoke': redirect('@BASE@/demo') },
+    'it keeps the path instead (the old Worker)': { '/smoke?utm_source=smoke': redirect('@BASE@/demo/smoke?utm_source=smoke') },
+    'it redirects to the apex root': { '/smoke?utm_source=smoke': redirect('@BASE@/?utm_source=smoke') },
+  };
+  for (const [name, extra] of Object.entries(cases)) {
+    const failures = await runWith({ demo: true }, extra);
+    assert.equal(failures.length, 1, `${name}: ${failures.join(' | ')}`);
+  }
+  const { overrides, siteOpts } = flagged();
+  const s = await site(overrides, siteOpts);
+  try {
+    const noDemo = (u, i) => (new URL(u).host.startsWith('demo.') ? Promise.reject(new TypeError('fetch failed')) : fetch(u, i));
+    const failures = await smoke(s.base, { ...options, bareRootIsLanding: true, demo: true, demoBase: 'https://demo.datatug.app' }, noDemo);
+    assert.equal(failures.length, 1);
+    assert.match(failures[0], /^demo\.datatug\.app\/smoke\?utm_source=smoke: fetch failed/);
+  } finally {
+    s.close();
+  }
+  assert.equal(parseArgs(['http://x', '--demo']).options.demo, true);
 });
 
 // ---- limits: one request, and the whole run ----
