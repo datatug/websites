@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { LOCALES } from '../../locales.mjs';
 import { APP_URL, WIDE_FONT, HANDOFF_PARAMS, HANDOFF_PATH, HOME, LANGS, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, START_CHAT_PATH, captureHandoff, expectNoClipping, failOnConsoleErrors, handoffParams, handoffRaw, handoffUrl, overflowX, scrollThrough, type Lang } from './helpers';
 
 const composer = '#ask [data-ask]';
@@ -321,8 +322,10 @@ test('language switcher: English to Russian and back keeps the visitor on the ho
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   // every alternate is a real link in the page, whether the menu is open or not
   const items = page.locator('.site-header .lang-menu a');
-  await expect(items).toHaveCount(2);
-  expect(await items.evaluateAll((els) => els.map((e) => [e.getAttribute('hreflang'), e.getAttribute('href')]))).toEqual([['en', '/'], ['ru', '/ru/']]); // the English home page's address is the bare root, its canonical one
+  await expect(items).toHaveCount(14);
+  const hrefs = await items.evaluateAll((els) => els.map((e) => [e.getAttribute('hreflang'), e.getAttribute('href')]));
+  expect(hrefs).toContainEqual(['en', '/']); // the English home page's address is the bare root, its canonical one
+  expect(hrefs).toContainEqual(['ru', '/ru/']);
   await page.locator('.site-header .lang-trigger').click();
   await page.locator('.site-header .lang-menu a[hreflang="ru"]').click();
   await expect(page).toHaveURL(/\/ru\/$/);
@@ -357,7 +360,7 @@ test('language switcher: by keyboard, and without JavaScript', async ({ page, br
 test('language switcher: on a not-found page it leads to the other language\'s not-found page', async ({ page }) => {
   await page.goto('/ru/net-takoj-stranicy/');
   const items = page.locator('.site-header .lang-menu a');
-  expect(await items.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['/en/404/', '/ru/404/']);
+  expect(await items.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(LOCALES.map((l) => `/${l}/404/`));
   await page.locator('.site-header .lang-trigger').click();
   await items.first().click();
   await expect(page).toHaveURL(/\/en\/404\/$/);

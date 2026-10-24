@@ -73,14 +73,14 @@ export function featureHref(slug: FeatureSlug): string {
   return `${LINKS.features}${slug}/`;
 }
 
-/** DataTug.ai in the reader's language: it ships English at its root and Russian under /ru/. */
+/** DataTug.ai in the reader's language: it ships English at its root and other languages under /<code>/. */
 export function aiSite(locale: string): string {
-  return locale === 'ru' ? `${DOORS.ai}/ru/` : `${DOORS.ai}/`;
+  return locale === 'en' ? `${DOORS.ai}/` : `${DOORS.ai}/${locale}/`;
 }
 
-/** DataTug.io's CLI installer in the reader's language: English at /install/, Russian at /ru/install/. */
+/** DataTug.io's CLI installer in the reader's language: English at /install/, others at /<code>/install/. */
 export function installHref(locale: string): string {
-  return locale === 'ru' ? `${IO}/ru/install/` : LINKS.install;
+  return locale === 'en' ? LINKS.install : `${IO}/${locale}/install/`;
 }
 
 /** DataTug.ai's page about the skills, in the reader's language (the kit's platform strip links the English page; datatug.ai has `/ru/skills/`). */

@@ -6,6 +6,7 @@ import test from 'node:test';
 import { smoke, smokeOnce, staticFileOfBuild, APP_ROOT, INNER_PAGES, landingPageError, parseArgs, pricingCheckoutState, pricingControlsOfBuild } from '../../scripts/post-deploy-smoke.mjs';
 import { PAGES } from '../../scripts/zone-config.mjs';
 import { PAGES as RULE_PAGES } from '../../scripts/zone-rules.mjs';
+import { LOCALES } from '../../locales.mjs';
 
 const headline = '<h1>Any data.<br>Your questions.<br><span>Real answers.</span></h1>';
 const english = `<!doctype html><html lang="en"><head><link rel="canonical" href="https://datatug.app/"></head><body>${headline}</body></html>`;
@@ -24,14 +25,16 @@ const innerRoutes = Object.fromEntries(Object.keys(INNER_PAGES).map((slug) => [`
 
 /** A stand-in for datatug.app with the landing in front of the app; `overrides` break individual paths. */
 function site(overrides = {}, { root = 'app' } = {}) {
+  const localeRoutes = Object.fromEntries(LOCALES.flatMap((l) => [
+    [`/${l}/`, [200, 'text/html', l === 'ru' ? russian : english, NOINDEX]],
+    [`/${l}`, [308, 'text/plain', '', { location: `/${l}/` }]],
+    [`/${l}/no-such-page/`, [404, 'text/html', l === 'ru' ? russian : english, NOINDEX]],
+  ]));
   const routes = {
     '/': root === 'landing' ? [200, 'text/html', english, NOINDEX] : [200, 'text/html', appPage, {}],
     '/?utm_source=smoke': root === 'landing' ? [200, 'text/html', english, NOINDEX] : [200, 'text/html', appPage, {}],
-    '/en/': [200, 'text/html', english, NOINDEX],
-    '/ru/': [200, 'text/html', russian, NOINDEX],
+    ...localeRoutes,
     ...innerRoutes,
-    '/en': [308, 'text/plain', '', { location: '/en/' }],
-    '/ru': [308, 'text/plain', '', { location: '/ru/' }],
     '/static/_astro/app.css': [200, 'text/css', 'a{}', {}],
     '/robots.txt': [200, 'text/plain', 'User-agent: *\nAllow: /\n', {}],
     '/install/get-cli': [200, 'text/plain; charset=utf-8', '#!/bin/sh\necho', { 'x-robots-tag': 'noindex, nofollow' }],
@@ -267,8 +270,7 @@ function withRules() {
   const routes = {
     '/?utm_source=smoke': redirect('@BASE@/en/?utm_source=smoke'),
     '/en/?utm_source=smoke': [200, 'text/html', english, NOINDEX],
-    '/en?x=1': redirect('@BASE@/en/?x=1'),
-    '/ru?x=1': redirect('@BASE@/ru/?x=1'),
+    ...Object.fromEntries(LOCALES.map((l) => [`/${l}?x=1`, redirect(`@BASE@/${l}/?x=1`)])),
     '/home?utm_source=smoke': redirect('@BASE@/home?utm_source=smoke'),
     '/smoke?utm_source=smoke': redirect('@BASE@/demo?utm_source=smoke'),
   };

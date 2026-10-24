@@ -28,7 +28,7 @@ test('header: "Sign in" and "Open app" are reachable at every width, in the bar 
       }
       await page.locator('.site-header .brand').focus();
       let reached = false;
-      for (let i = 0; i < 20 && !reached; i++) {
+      for (let i = 0; i < 40 && !reached; i++) {
         await page.keyboard.press('Tab');
         reached = await link.evaluate((el) => el === document.activeElement);
       }

@@ -1,0 +1,378 @@
+import type { Dict } from './en';
+
+export const zhCn: Dict = {
+  "meta": {
+    "title": "DataTug：连接任意数据，提出你的问题，获取真实答案。",
+    "description": "连接任意数据，提出你的问题，获取真实答案。借助可视化工具、TugQL 与 AI 助手探索、关联并分析数据。",
+    "notFoundTitle": "页面未找到",
+    "notFoundHeading": "该页面不存在。",
+    "notFoundText": "链接可能已失效或页面已被移动。一切始于首页。",
+    "notFoundHome": "返回 DataTug 首页",
+    "notFoundApp": "打开应用"
+  },
+  "chrome": {
+    "homeLabel": "DataTug 首页",
+    "tagline": "深度发掘数据潜能",
+    "nav": {
+      "features": "功能特性",
+      "waysToUse": "使用方式",
+      "knowledgeGraph": "知识图谱",
+      "pricing": "价格方案",
+      "docs": "文档",
+      "github": "GitHub ↗"
+    },
+    "mainNav": "主导航",
+    "mobileNav": "移动端导航",
+    "openMenu": "打开菜单",
+    "signIn": "登录",
+    "getStarted": "立即开始",
+    "language": "切换语言",
+    "homeInRussian": "俄语 (首页)",
+    "englishOnly": "(英文)",
+    "englishOnlyCompact": "EN",
+    "englishOnlyLabel": "(英文页面)"
+  },
+  "footer": {
+    "datatug": {
+      "title": "DataTug",
+      "features": "功能特性",
+      "waysToUse": "使用方式",
+      "knowledgeGraph": "知识图谱",
+      "ai": "AI 与 DataTug ↗",
+      "github": "GitHub ↗"
+    },
+    "resources": {
+      "title": "资源",
+      "docs": "文档",
+      "underTheHood": "技术内幕",
+      "install": "安装 CLI",
+      "compare": "产品对比",
+      "pricing": "价格方案"
+    },
+    "ecosystem": {
+      "title": "生态系统",
+      "builtWith": "技术构建",
+      "dalgo": "DALgo ↗",
+      "app": "打开应用 ↗",
+      "github": "GitHub ↗"
+    },
+    "legal": {
+      "title": "法律信息",
+      "privacy": "隐私政策",
+      "terms": "服务条款"
+    },
+    "copyright": "© {year} DataTug。倾心构建。",
+    "poweredBy": {
+      "prefix": "技术支持：",
+      "name": "DALgo",
+      "label": "采用 DALgo（Go 语言数据库抽象层）提供支持"
+    }
+  },
+  "home": {
+    "hero": {
+      "title": [
+        "任意数据。",
+        "你的问题。",
+        "真实答案。"
+      ],
+      "intro": "DataTug 借助强大的查询语言、直观的可视化工具与 AI 助手，助你在多个数据源之间轻松探索、关联和分析数据。",
+      "benefits": [
+        "连接任意数据源",
+        "秒级完成数据关联",
+        "AI 驱动的深度洞察",
+        "支持云端或私有部署"
+      ],
+      "tryDemo": "探索演示项目",
+      "openApp": "打开 DataTug",
+      "fine": [
+        "演示免注册体验",
+        "个人与开源公开项目完全免费",
+        "无需信用卡"
+      ],
+      "installCli": "习惯终端操作？安装 CLI",
+      "scribble": [
+        "任意数据。",
+        "探索之旅。 ↙"
+      ],
+      "illustrationNote": "产品界面示意",
+      "illustrationLink": "进入真实演示项目"
+    },
+    "window": {
+      "label": "包含数据源、查询编辑器、结果集、AI 助手和图表的 DataTug 界面展示",
+      "workspace": "我的工作区",
+      "sources": {
+        "title": "数据源",
+        "connect": "连接",
+        "search": "搜索数据源...",
+        "local": "本地",
+        "cloud": "云端",
+        "apis": "API",
+        "files": "CSV / 文件"
+      },
+      "tabs": [
+        "查询",
+        "结果",
+        "图表",
+        "AI 对话",
+        "架构"
+      ],
+      "run": "运行",
+      "queryComment": "按国家统计的客户总消费排行",
+      "resultTabs": [
+        "表格",
+        "图表",
+        "摘要",
+        "洞察"
+      ],
+      "columns": [
+        "#",
+        "国家",
+        "发票数",
+        "总消费额"
+      ],
+      "foot": "{n, plural, other {{n} 行}} ({s}秒)",
+      "openTab": "↗ 在新标签页中打开",
+      "ai": {
+        "title": "✦ AI 助手",
+        "question": "展示按国家统计的客户总消费排行",
+        "found": "已找到 10 个国家。你还可以：",
+        "actions": [
+          "按城市细分",
+          "查看月度趋势",
+          "生成可视化图表"
+        ],
+        "followUp": "继续提问...",
+        "chartTabs": [
+          "柱状图",
+          "饼图",
+          "地图"
+        ]
+      }
+    },
+    "sources": {
+      "worksToday": "现已支持",
+      "notYet": "即将推出",
+      "http": "REST API"
+    },
+    "pricingActions": "方案操作",
+    "pricing": {
+      "title": "免费探索体验。随业务增长选用云端方案。",
+      "body": "通过本地 CLI 免费上手。为个人及团队对比云端方案。可接入你自有的 AI 服务商，或直接选用开箱即用的托管 AI。",
+      "month": " / 月",
+      "priceFormat": "{currency}{amount}",
+      "businessFormat": "{price}{month} {usage}"
+    },
+    "ask": {
+      "title": "用日常语言自然提问。",
+      "text": "挑选一个关于 Chinook 唱片店的问题，或输入你自己的问题。DataTug 会自动规划查询、跨源执行，并展现回答背后的完整数据依据。",
+      "scribble": "选择一个问题 ↝",
+      "previewNote": "实时演示已在 DataTug.app 上线。点击按钮免注册直接体验演示项目。"
+    },
+    "explore": {
+      "title": "探索。关联。发现。",
+      "text": "直观的可视化工具、智能的关联建议与强大的查询语言 (TugQL)，让你即使面对结构迥异的不同系统，也能轻松建立数据连接、挖掘全新洞察。",
+      "seeHow": "查看工作原理",
+      "joinScribble": [
+        "拖拽即可关联",
+        "或由 DataTug",
+        "智能建议 ↝"
+      ],
+      "diagramLabel": "Customer、Invoice、InvoiceLine 表连接至 Country、Track 与 Genre 表的数据拓扑",
+      "rows": "{n, plural, other {{shown} 行}}",
+      "lift": {
+        "title": "繁重的数据工作交由 DataTug 处理",
+        "items": [
+          "自动推荐表连接与关联查找",
+          "实时预览数据与关系拓扑",
+          "在表格、图表与明细间自如切换",
+          "获取 AI 提取的关键洞察与操作建议",
+          "保存、分享并重复利用查询资产"
+        ]
+      },
+      "decisionScribble": [
+        "从纷繁数据",
+        "到清晰决策。 ↶"
+      ]
+    },
+    "features": [
+      {
+        "title": "连接",
+        "body": "涵盖数据库、文件、API 以及主流云服务。"
+      },
+      {
+        "title": "探索",
+        "body": "浏览数据、查看架构定义并挖掘潜在关联。"
+      },
+      {
+        "title": "查询",
+        "body": "支持可视化构建器或 TugQL。筛选、关联与聚合。"
+      },
+      {
+        "title": "分析",
+        "body": "统计图表、汇总视图与异常值自动识别。"
+      },
+      {
+        "title": "AI 对话",
+        "body": "自由提问、获取数据洞察并自动生成查询。"
+      },
+      {
+        "title": "协作",
+        "body": "保存查询、打标签并与团队成员共享协同。"
+      }
+    ],
+    "featuresLink": "探索全部功能特性",
+    "builder": {
+      "label": "DataTug 可视化查询构建器展示：包含数据浏览器、关联的 Customer 与 Invoice 表、结果和 Context Bag",
+      "explorer": {
+        "title": "数据浏览器",
+        "search": "搜索数据表...",
+        "tables": "数据表"
+      },
+      "builder": {
+        "title": "查询构建器",
+        "joinType": "连接类型",
+        "innerJoin": "内连接 (Inner join)",
+        "on": "关联字段",
+        "addCondition": "＋ 添加过滤条件",
+        "scribble": "可视化构建查询... ↘",
+        "options": [
+          {
+            "label": "选择列",
+            "value": "已选 4 列"
+          },
+          {
+            "label": "过滤条件",
+            "value": "0 项条件"
+          },
+          {
+            "label": "分组依据",
+            "value": "1 个字段"
+          },
+          {
+            "label": "排序方式",
+            "value": "总额 降序"
+          }
+        ],
+        "preview": "预览结果",
+        "runQuery": "执行查询",
+        "save": "保存"
+      },
+      "output": {
+        "tabs": [
+          "结果集",
+          "图表",
+          "洞察"
+        ],
+        "columns": [
+          "#",
+          "客户",
+          "国家",
+          "总额"
+        ],
+        "foot": "{n, plural, other {{n} 行}} ({s}秒)"
+      },
+      "context": {
+        "title": "Context Bag",
+        "items": [
+          "Chinook (SQLite)",
+          "Customer (已过滤)",
+          "近 30 天发票",
+          "高价值客户",
+          "关联建议: Country"
+        ],
+        "scribble": [
+          "留存核心",
+          "关键信息 ↶"
+        ]
+      }
+    },
+    "introVideo": {
+      "title": "观看 1 分钟快速介绍",
+      "close": "关闭视频",
+      "play": "播放 DataTug 简介视频",
+      "player": "DataTug 视频介绍"
+    },
+    "aiInvite": {
+      "eyebrow": "AI 与 DataTug",
+      "title": [
+        "能真正理解业务数据的 AI。",
+        "专为 AI 时代打造的 DataTug。"
+      ],
+      "text": "直接使用 DataTug 内置的 AI 对话，或通过 Claude Code 技能为你的代码 Agent 赋予 DataTug 能力。更深层的语义图谱融合正在推进中。",
+      "link": "这项探索值得拥有专属空间。前往探索",
+      "destination": "DataTug.ai ↗",
+      "seeAi": "体验 DataTug 与 AI 的融合",
+      "integrations": "Agent 技能集成",
+      "art": [
+        "人类 ＋ AI",
+        "↗ 一张共享地图"
+      ]
+    },
+    "incidentius": {
+      "title": "故障揭示系统真相。将其沉淀为经验。",
+      "text": "线上事故是系统与数据暴露出真实问题的关键时刻。DataTug 助你在排障中快速探查，Incidentius 则保存故障全貌、排查证据与最终方案，让每一次教训都转化为长期资产。",
+      "visit": "访问 Incidentius.com",
+      "status": "建设进度",
+      "rows": [
+        {
+          "what": "Incidentius 官方网站",
+          "state": "已上线"
+        },
+        {
+          "what": "事故排查工作区",
+          "state": "开发中"
+        },
+        {
+          "what": "DataTug 深度集成",
+          "state": "规划中"
+        }
+      ]
+    },
+    "proof": {
+      "sources": {
+        "value": "8",
+        "label": "CLI 当前已支持接入的数据源类型"
+      },
+      "tugql": {
+        "value": "1",
+        "label": "轻量且可移植的查询语言 TugQL"
+      },
+      "licence": {
+        "value": "免费 CLI",
+        "label": "支持个人及商业使用，尊享免费额度"
+      },
+      "quote": "汇聚孤岛数据，将模糊疑问转化为清晰有力的下一步决策。"
+    },
+    "underTheHood": {
+      "eyebrow": "DataTug 运行架构",
+      "title": "技术内幕",
+      "text": "支撑 DataTug 稳定可靠的工程架构、开源标准与技术抉择。",
+      "all": "查阅所有技术工程文章",
+      "read": "阅读文章",
+      "tools": {
+        "kicker": "研发工程流程 · 开源生态",
+        "title": "打造 DataTug 过程中所自研的工具矩阵",
+        "text": "从需求提出到代码落地：我们如何拥抱开源生态并向开发者社区反哺工程工具。"
+      },
+      "storage": {
+        "kicker": "存储机制 · 持续演进的架构",
+        "title": "为何 DataTug 选择 OVDB 作为运行时工作上下文",
+        "text": "解析我们如何结合本地 SQLite 与托管 Firestore 妥善管理会话、Context Bag 及执行记录。"
+      }
+    },
+    "closing": {
+      "title": "准备好深度发掘你的数据价值了吗？",
+      "text": "加入众多正在使用 DataTug 探索、分析与构建系统的专业团队。",
+      "getStarted": "免费体验",
+      "docs": "查阅文档",
+      "local": "更喜欢本地运行？安装 CLI →",
+      "search": {
+        "label": "发现公开 DataTug 项目",
+        "badge": "即将开放",
+        "placeholder": "搜索公开项目",
+        "button": "搜索 →"
+      }
+    }
+  }
+};
+export { zhCn as 'zh-cn' };

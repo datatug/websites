@@ -1,0 +1,377 @@
+import type { Dict } from './en';
+
+export const de: Dict = {
+  "meta": {
+    "title": "DataTug: Beliebige Daten. Ihre Fragen. Echte Antworten.",
+    "description": "Beliebige Daten. Ihre Fragen. Echte Antworten. Erkunden, verbinden und analysieren Sie Daten mit visuellen Werkzeugen, TugQL und KI-Unterstützung.",
+    "notFoundTitle": "Seite nicht gefunden",
+    "notFoundHeading": "Diese Seite existiert nicht.",
+    "notFoundText": "Der Link ist möglicherweise veraltet oder die Seite wurde verschoben. Alles beginnt auf der Startseite.",
+    "notFoundHome": "Zurück zur DataTug-Startseite",
+    "notFoundApp": "App öffnen"
+  },
+  "chrome": {
+    "homeLabel": "DataTug-Startseite",
+    "tagline": "Holen Sie mehr aus Ihren Daten heraus",
+    "nav": {
+      "features": "Funktionen",
+      "waysToUse": "Einsatzmöglichkeiten",
+      "knowledgeGraph": "Wissensgraph",
+      "pricing": "Preise",
+      "docs": "Dokumentation",
+      "github": "GitHub ↗"
+    },
+    "mainNav": "Hauptnavigation",
+    "mobileNav": "Mobile Navigation",
+    "openMenu": "Menü öffnen",
+    "signIn": "Anmelden",
+    "getStarted": "Jetzt starten",
+    "language": "Sprache ändern",
+    "homeInRussian": "Russisch (Startseite)",
+    "englishOnly": "(auf Englisch)",
+    "englishOnlyCompact": "EN",
+    "englishOnlyLabel": "(Seite auf Englisch)"
+  },
+  "footer": {
+    "datatug": {
+      "title": "DataTug",
+      "features": "Funktionen",
+      "waysToUse": "Einsatzmöglichkeiten",
+      "knowledgeGraph": "Wissensgraph",
+      "ai": "KI und DataTug ↗",
+      "github": "GitHub ↗"
+    },
+    "resources": {
+      "title": "Ressourcen",
+      "docs": "Dokumentation",
+      "underTheHood": "Unter der Haube",
+      "install": "CLI installieren",
+      "compare": "Vergleich",
+      "pricing": "Preise"
+    },
+    "ecosystem": {
+      "title": "Ökosystem",
+      "builtWith": "Entwickelt mit",
+      "dalgo": "DALgo ↗",
+      "app": "App öffnen ↗",
+      "github": "GitHub ↗"
+    },
+    "legal": {
+      "title": "Rechtliches",
+      "privacy": "Datenschutz",
+      "terms": "Nutzungsbedingungen"
+    },
+    "copyright": "© {year} DataTug. Mit Sorgfalt entwickelt.",
+    "poweredBy": {
+      "prefix": "Unterstützt von",
+      "name": "DALgo",
+      "label": "Unterstützt von DALgo, der Datenbankabstraktionsschicht für Go"
+    }
+  },
+  "home": {
+    "hero": {
+      "title": [
+        "Beliebige Daten.",
+        "Ihre Fragen.",
+        "Echte Antworten."
+      ],
+      "intro": "DataTug hilft Ihnen, Daten aus unterschiedlichen Quellen mithilfe einer leistungsstarken Abfragesprache, visueller Werkzeuge und KI-Unterstützung zu erkunden, zu verbinden und zu analysieren.",
+      "benefits": [
+        "Mit beliebigen Quellen verbinden",
+        "Daten in Sekundenschnelle verknüpfen",
+        "KI-gestützte Erkenntnisse",
+        "Cloud oder selbst gehostet"
+      ],
+      "tryDemo": "Demo-Projekt erkunden",
+      "openApp": "DataTug öffnen",
+      "fine": [
+        "Keine Registrierung für die Demo nötig",
+        "Kostenlos für persönliche und öffentliche Projekte",
+        "Keine Kreditkarte erforderlich"
+      ],
+      "installCli": "Bevorzugen Sie das Terminal? CLI installieren",
+      "scribble": [
+        "Beliebige Daten.",
+        "Ihre Entdeckungsreise. ↙"
+      ],
+      "illustrationNote": "Produktabbildung",
+      "illustrationLink": "Echtes Demo-Projekt öffnen"
+    },
+    "window": {
+      "label": "Abbildung von DataTug mit Datenquellen, Abfrage-Editor, Ergebnissen, KI-Assistent und Diagramm",
+      "workspace": "Mein Arbeitsbereich",
+      "sources": {
+        "title": "Datenquellen",
+        "connect": "Verbinden",
+        "search": "Quellen durchsuchen...",
+        "local": "Lokal",
+        "cloud": "Cloud",
+        "apis": "APIs",
+        "files": "CSV / Dateien"
+      },
+      "tabs": [
+        "Abfrage",
+        "Ergebnisse",
+        "Diagramm",
+        "KI-Chat",
+        "Schema"
+      ],
+      "run": "Ausführen",
+      "queryComment": "Top-Kunden nach Land mit Gesamtausgaben",
+      "resultTabs": [
+        "Tabelle",
+        "Diagramm",
+        "Zusammenfassung",
+        "Erkenntnisse"
+      ],
+      "columns": [
+        "#",
+        "Land",
+        "Rechnungen",
+        "Gesamtausgaben"
+      ],
+      "foot": "{n, plural, one {{n} Zeile} other {{n} Zeilen}} in {s}s",
+      "openTab": "↗ In neuem Tab öffnen",
+      "ai": {
+        "title": "✦ KI-Assistent",
+        "question": "Zeige mir die Top-Kunden nach Land mit Gesamtausgaben",
+        "found": "Ich habe 10 Länder gefunden. Sie können auch:",
+        "actions": [
+          "Nach Stadt aufschlüsseln",
+          "Monatlichen Trend anzeigen",
+          "Diagramm erstellen"
+        ],
+        "followUp": "Folgefrage stellen...",
+        "chartTabs": [
+          "Balken",
+          "Kreis",
+          "Karte"
+        ]
+      }
+    },
+    "sources": {
+      "worksToday": "Funktioniert bereits",
+      "notYet": "Noch nicht unterstützt",
+      "http": "REST-APIs"
+    },
+    "pricingActions": "Preise anzeigen",
+    "pricing": {
+      "title": "Kostenlos erkunden. Cloud-Tarife bei wachsendem Bedarf.",
+      "body": "Starten Sie kostenlos mit der lokalen CLI. Vergleichen Sie Cloud-Tarife für Einzelpersonen und Teams. Bringen Sie Ihren eigenen KI-Anbieter mit oder nutzen Sie verwaltete KI.",
+      "month": "/ Monat",
+      "priceFormat": "{currency}{amount}",
+      "businessFormat": "{price}{month} {usage}"
+    },
+    "ask": {
+      "title": "Fragen Sie in einfachen Worten.",
+      "text": "Wählen Sie eine Frage zum Chinook-Musikladen oder stellen Sie eine eigene. DataTug plant die Abfrage, führt sie über Quellen hinweg aus und zeigt die Belege hinter der Antwort.",
+      "scribble": "Frage auswählen ↝",
+      "previewNote": "Die Live-Demo ist in DataTug.app geöffnet. Die Schaltfläche öffnet das Demo-Projekt ohne Registrierung."
+    },
+    "explore": {
+      "title": "Erkunden. Verknüpfen. Entdecken.",
+      "text": "Visuelle Werkzeuge, intelligente Vorschläge und eine leistungsfähige Abfragesprache (TugQL) erleichtern das Finden von Beziehungen, das Verknüpfen von Daten und das Aufdecken von Erkenntnissen – selbst über unterschiedliche Systeme hinweg.",
+      "seeHow": "Funktionsweise ansehen",
+      "joinScribble": [
+        "Verknüpfung ziehen",
+        "oder DataTug",
+        "vorschlagen lassen ↝"
+      ],
+      "diagramLabel": "Tabellen Customer, Invoice und InvoiceLine verknüpft mit Tabellen Country, Track und Genre",
+      "rows": "{n, plural, one {{shown} Zeile} other {{shown} Zeilen}}",
+      "lift": {
+        "title": "Lassen Sie DataTug die schwere Arbeit erledigen",
+        "items": [
+          "Automatische Vorschläge für Joins und Lookups",
+          "Vorschau von Daten und Beziehungen",
+          "Zwischen Tabelle, Diagramm und Details wechseln",
+          "KI-gestützte Erkenntnisse und nächste Schritte erhalten",
+          "Abfragen speichern, teilen und wiederverwenden"
+        ]
+      },
+      "decisionScribble": [
+        "Von Daten",
+        "zu Entscheidungen. ↶"
+      ]
+    },
+    "features": [
+      {
+        "title": "Verbinden",
+        "body": "Datenbanken, Dateien, APIs und Cloud-Dienste."
+      },
+      {
+        "title": "Erkunden",
+        "body": "Daten durchsuchen, Schema anzeigen und Beziehungen finden."
+      },
+      {
+        "title": "Abfragen",
+        "body": "Visueller Builder oder TugQL. Filtern, verknüpfen und aggregieren."
+      },
+      {
+        "title": "Analysieren",
+        "body": "Diagramme, Zusammenfassungen und Ausreißererkennung."
+      },
+      {
+        "title": "KI-Chat",
+        "body": "Fragen stellen, Erkenntnisse erhalten und Abfragen generieren."
+      },
+      {
+        "title": "Teilen",
+        "body": "Speichern, taggen und im Team zusammenarbeiten."
+      }
+    ],
+    "featuresLink": "Alle Funktionen erkunden",
+    "builder": {
+      "label": "Abbildung des visuellen DataTug-Abfrage-Builders mit Daten-Explorer, verknüpften Tabellen Customer und Invoice, Ergebnissen und Context Bag",
+      "explorer": {
+        "title": "Daten-Explorer",
+        "search": "Tabellen suchen...",
+        "tables": "Tabellen"
+      },
+      "builder": {
+        "title": "Abfrage-Builder",
+        "joinType": "Join-Typ",
+        "innerJoin": "Inner Join",
+        "on": "Über",
+        "addCondition": "＋ Bedingung hinzufügen",
+        "scribble": "Abfragen visuell erstellen... ↘",
+        "options": [
+          {
+            "label": "Spalten",
+            "value": "4 ausgewählt"
+          },
+          {
+            "label": "Filter",
+            "value": "0 Bedingungen"
+          },
+          {
+            "label": "Gruppieren",
+            "value": "1 Spalte"
+          },
+          {
+            "label": "Sortieren",
+            "value": "Gesamt absteigend"
+          }
+        ],
+        "preview": "Ergebnisse ansehen",
+        "runQuery": "Abfrage ausführen",
+        "save": "Speichern"
+      },
+      "output": {
+        "tabs": [
+          "Ergebnisse",
+          "Diagramm",
+          "Erkenntnisse"
+        ],
+        "columns": [
+          "#",
+          "Kunde",
+          "Land",
+          "Gesamt"
+        ],
+        "foot": "{n, plural, one {{n} Zeile} other {{n} Zeilen}} ({s}s)"
+      },
+      "context": {
+        "title": "Context Bag",
+        "items": [
+          "Chinook (SQLite)",
+          "Customer (gefiltert)",
+          "Rechnungen der letzten 30 Tage",
+          "Top-Kunden",
+          "Join-Vorschlag: Country"
+        ],
+        "scribble": [
+          "Wichtiges",
+          "behalten ↶"
+        ]
+      }
+    },
+    "introVideo": {
+      "title": "1-minütige Einführung ansehen",
+      "close": "Video schließen",
+      "play": "DataTug-Einführungsvideo abspielen",
+      "player": "DataTug-Einführung"
+    },
+    "aiInvite": {
+      "eyebrow": "KI und DataTug",
+      "title": [
+        "KI, die mit Ihren Daten arbeitet.",
+        "DataTug, das mit KI funktioniert."
+      ],
+      "text": "Nutzen Sie den integrierten KI-Chat in DataTug oder erweitern Sie Ihren Programmier-Agenten über die Claude Code Skills. Eine tiefere semantische Integration ist in Entwicklung.",
+      "link": "Dieser Bereich verdient ein eigenes Zuhause. Entdecken Sie",
+      "destination": "DataTug.ai ↗",
+      "seeAi": "KI mit DataTug entdecken",
+      "integrations": "Agenten-Integrationen",
+      "art": [
+        "MENSCH + KI",
+        "↗ eine gemeinsame Landkarte"
+      ]
+    },
+    "incidentius": {
+      "title": "Vorfälle bringen die Wahrheit ans Licht. Bewahren Sie sie.",
+      "text": "Vorfälle sind kritische Momente, in denen wichtige Wahrheiten über Systeme und Daten sichtbar werden. DataTug hilft Ihnen bei der Untersuchung. Incidentius speichert den Vorfall, die Belege und die Lösung, damit das Gelernte dauerhaft erhalten bleibt.",
+      "visit": "Incidentius.com besuchen",
+      "status": "Aktueller Stand",
+      "rows": [
+        {
+          "what": "Incidentius-Landingpage",
+          "state": "Verfügbar"
+        },
+        {
+          "what": "Vorfall-Arbeitsbereich",
+          "state": "In Entwicklung"
+        },
+        {
+          "what": "DataTug-Integration",
+          "state": "Geplant"
+        }
+      ]
+    },
+    "proof": {
+      "sources": {
+        "value": "8",
+        "label": "Quellentypen, die die CLI heute unterstützt"
+      },
+      "tugql": {
+        "value": "1",
+        "label": "Portierbare Abfragesprache TugQL"
+      },
+      "licence": {
+        "value": "Kostenlose CLI",
+        "label": "Für private und geschäftliche Nutzung im kostenfreien Rahmen"
+      },
+      "quote": "Führen Sie verstreute Daten zusammen und verwandeln Sie Fragen in klare nächste Schritte."
+    },
+    "underTheHood": {
+      "eyebrow": "So funktioniert DataTug",
+      "title": "Unter der Haube",
+      "text": "Die Werkzeuge, offenen Standards und technischen Entscheidungen, die DataTug vertrauenswürdig machen.",
+      "all": "Alle technischen Artikel lesen",
+      "read": "Artikel lesen",
+      "tools": {
+        "kicker": "Entwicklungsprozess · Open Source",
+        "title": "Die Werkzeuge, die wir gebaut haben, um DataTug zu entwickeln",
+        "text": "Von der Feature-Idee bis zum geprüften Code: Wie wir auf Open Source aufbauen und unsere Tools teilen."
+      },
+      "storage": {
+        "kicker": "Speicher · Architektur in Arbeit",
+        "title": "Warum DataTug OVDB für den Arbeitskontext nutzt",
+        "text": "Wie wir Sitzungen, Context Bags und Eingaben mit lokalem SQLite und gehostetem Firestore zusammenhalten."
+      }
+    },
+    "closing": {
+      "title": "Bereit, mehr aus Ihren Daten herauszuholen?",
+      "text": "Schließen Sie sich Teams an, die mit DataTug erkunden, analysieren und entwickeln.",
+      "getStarted": "Kostenlos starten",
+      "docs": "Dokumentation lesen",
+      "local": "Lieber lokal? CLI installieren →",
+      "search": {
+        "label": "Öffentliche DataTug-Projekte finden",
+        "badge": "Noch nicht verfügbar",
+        "placeholder": "Öffentliche Projekte suchen",
+        "button": "Suchen →"
+      }
+    }
+  }
+};

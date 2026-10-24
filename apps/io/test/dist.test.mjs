@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { parse as parseHtml } from 'parse5';
+import { siteCopy } from '../src/i18n/site.ts';
 import { SKILLS_MOVED_TO_AI } from '../redirects.mjs';
 import { appHomeUrl, appSignInUrl } from '@datatug/site-kit/ecosystem';
 import { builtAppOrigin } from './app-origin.mjs';
@@ -368,7 +369,11 @@ test('the header\'s menu has "Sign in" and "Open app" as two links, to the sign-
     if (!/<header\b[^>]*class="site-header"/.test(page)) continue; // the documentation has its own header
     const menu = page.match(/<details\b[^>]*class="[^"]*\bmobile-nav\b[^"]*"[^>]*>[\s\S]*?<\/details>/)?.[0];
     assert.ok(menu, `${f}: the site header has no menu`);
-    const [signInLabel, appLabel] = f.startsWith('ru/') ? ['Войти', 'Открыть приложение'] : ['Sign in', 'Open app'];
+    const locMatch = f.match(/^([a-z\-]+)\//);
+    const loc = locMatch ? locMatch[1] : 'en';
+    const copy = siteCopy[loc] || siteCopy.en;
+    const signInLabel = copy.signIn;
+    const appLabel = copy.openApp;
     assert.ok(menu.includes(`<a href="${appSignInUrl(APP_ORIGIN)}">${signInLabel}</a><a href="${appHomeUrl(APP_ORIGIN)}">${appLabel} ↗</a>`), f);
     checked++;
   }

@@ -2,6 +2,18 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { en } from '../../src/i18n/locales/en.ts';
 import { ru } from '../../src/i18n/locales/ru.ts';
+import { de } from '../../src/i18n/locales/de.ts';
+import { es } from '../../src/i18n/locales/es.ts';
+import { fr } from '../../src/i18n/locales/fr.ts';
+import { it } from '../../src/i18n/locales/it.ts';
+import { ja } from '../../src/i18n/locales/ja.ts';
+import { ko } from '../../src/i18n/locales/ko.ts';
+import { pl } from '../../src/i18n/locales/pl.ts';
+import { ptBr } from '../../src/i18n/locales/pt-br.ts';
+import { tr } from '../../src/i18n/locales/tr.ts';
+import { uk } from '../../src/i18n/locales/uk.ts';
+import { zhCn } from '../../src/i18n/locales/zh-cn.ts';
+import { zhTw } from '../../src/i18n/locales/zh-tw.ts';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
 import { DIFFERS, WAYS, CHANNELS, MODELS, HOMES, SAFETY, JOURNEY, SKILLS, AGENTS, PLUGIN, SKILLS_ROUTE } from '../../src/data/structure.ts';
 import { fmt, placeholdersOf } from '../../src/lib/format.ts';
@@ -11,7 +23,22 @@ import { observations } from '../../src/mock/observations.ts';
 import { FEATURES } from '@datatug/site-kit/features';
 import { COUNTRY_ROWS, HERO_RUN } from '@datatug/site-kit/demo';
 
-const DICTS = { en, ru };
+const DICTS = {
+  en,
+  ru,
+  de,
+  es,
+  fr,
+  it,
+  ja,
+  ko,
+  pl,
+  'pt-br': ptBr,
+  tr,
+  uk,
+  'zh-cn': zhCn,
+  'zh-tw': zhTw,
+};
 
 /** Flatten to "path -> value" for leaves; arrays index by position. */
 function leaves(node, path = '', out = new Map()) {
@@ -29,12 +56,15 @@ test('there is a dictionary for every configured locale, and English is the defa
 
 test('every locale has exactly the same keys, list lengths and placeholders as English', () => {
   const a = leaves(en);
-  const b = leaves(ru);
-  assert.deepEqual([...b.keys()].sort(), [...a.keys()].sort());
-  for (const [k, v] of a) {
-    if (typeof v !== 'string') continue;
-    assert.equal(placeholders(b.get(k)), placeholders(v), `placeholder mismatch at ${k}`);
-    assert.ok(String(b.get(k)).trim().length > 0, `empty ru string at ${k}`);
+  for (const [code, d] of Object.entries(DICTS)) {
+    if (code === 'en') continue;
+    const b = leaves(d);
+    assert.deepEqual([...b.keys()].sort(), [...a.keys()].sort(), `key mismatch in ${code}`);
+    for (const [k, v] of a) {
+      if (typeof v !== 'string') continue;
+      assert.equal(placeholders(b.get(k)), placeholders(v), `placeholder mismatch at ${k} in ${code}`);
+      assert.ok(String(b.get(k)).trim().length > 0, `empty string at ${k} in ${code}`);
+    }
   }
 });
 
@@ -87,7 +117,7 @@ test('honesty: the copy claims what is true today', () => {
 });
 
 test('the hero lede carries the {skills} placeholder once in every locale and mode, and the link text is a non-empty string with no markup', () => {
-  for (const [loc, d] of [['en', en], ['ru', ru]]) {
+  for (const [loc, d] of Object.entries(DICTS)) {
     for (const mode of ['live', 'preview']) {
       const lede = d.hero.lede[mode];
       assert.equal(lede.split('{skills}').length - 1, 1, `${loc} ${mode}: {skills} exactly once`);
@@ -109,7 +139,7 @@ test('the header names the skills page with the page\'s own word in both languag
 });
 
 test('page skeleton ids are all named in the dictionaries (locales cannot reorder or drop items)', () => {
-  for (const d of [en, ru]) {
+  for (const d of Object.values(DICTS)) {
     for (const x of DIFFERS) assert.ok(d.investigate.differs[x.id], x.id);
     for (const x of WAYS) assert.ok(d.ways[x.id].title && d.ways[x.id].text, x.id);
     for (const x of CHANNELS) assert.ok(d.interfaces.channels[x.id], x.id);

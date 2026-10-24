@@ -16,6 +16,40 @@ import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
 import { DEMO_FEATURE_IDS, statusOf } from '@datatug/site-kit/features';
 import { appHomeUrl } from '@datatug/site-kit/ecosystem';
 import { resolveAppUrl } from '@datatug/site-kit/ask';
+import { kitStrings } from '@datatug/site-kit/strings';
+import { en } from '../../src/i18n/locales/en.ts';
+import { ru } from '../../src/i18n/locales/ru.ts';
+import { de } from '../../src/i18n/locales/de.ts';
+import { es } from '../../src/i18n/locales/es.ts';
+import { fr } from '../../src/i18n/locales/fr.ts';
+import { it } from '../../src/i18n/locales/it.ts';
+import { ja } from '../../src/i18n/locales/ja.ts';
+import { ko } from '../../src/i18n/locales/ko.ts';
+import { pl } from '../../src/i18n/locales/pl.ts';
+import { ptBr } from '../../src/i18n/locales/pt-br.ts';
+import { tr } from '../../src/i18n/locales/tr.ts';
+import { uk } from '../../src/i18n/locales/uk.ts';
+import { zhCn } from '../../src/i18n/locales/zh-cn.ts';
+import { zhTw } from '../../src/i18n/locales/zh-tw.ts';
+
+const DICTS = {
+  en,
+  ru,
+  de,
+  es,
+  fr,
+  it,
+  ja,
+  ko,
+  pl,
+  'pt-br': ptBr,
+  tr,
+  uk,
+  'zh-cn': zhCn,
+  'zh-tw': zhTw,
+};
+
+const tag = (l) => ({ 'pt-br': 'pt-BR', 'zh-cn': 'zh-CN', 'zh-tw': 'zh-TW' }[l] || l);
 
 const dist = fileURLToPath(new URL('../../dist/', import.meta.url));
 const built = existsSync(join(dist, 'index.html'));
@@ -71,10 +105,11 @@ test('the Russian page carries no English prose (labels, aria text, alt text and
 });
 
 test('each locale declares its language and the full hreflang cluster', opts, () => {
+  const tag = (l) => ({ 'pt-br': 'pt-BR', 'zh-cn': 'zh-CN', 'zh-tw': 'zh-TW' }[l] || l);
   for (const l of LOCALES) {
     const html = page(l);
-    assert.match(html, new RegExp(`<html[^>]+lang="${l}"`));
-    for (const other of LOCALES) assert.match(html, new RegExp(`hreflang="${other}"`), `${l} page lacks hreflang ${other}`);
+    assert.match(html, new RegExp(`<html[^>]+lang="${tag(l)}"`));
+    for (const other of LOCALES) assert.match(html, new RegExp(`hreflang="${tag(other)}"`), `${l} page lacks hreflang ${tag(other)}`);
     assert.match(html, /hreflang="x-default"/);
   }
 });
@@ -135,7 +170,7 @@ test('edge rules: /en/ folds into the root, and every locale folder has its own 
   assert.match(readFileSync(join(dist, '404.html'), 'utf8'), new RegExp(`<html[^>]+lang="${DEFAULT_LOCALE}"`));
   for (const l of LOCALES.filter((x) => x !== DEFAULT_LOCALE)) {
     const html = readFileSync(join(dist, l, '404.html'), 'utf8');
-    assert.match(html, new RegExp(`<html[^>]+lang="${l}"`));
+    assert.match(html, new RegExp(`<html[^>]+lang="${tag(l)}"`));
     assert.match(html, /noindex/);
   }
 });
@@ -210,7 +245,7 @@ test('fallback build: the demo is "in development" everywhere it appears, and no
     const { ledger } = pillsAndLedger(html);
     for (const id of DEMO_FEATURE_IDS) assert.equal(ledger[id], 'in-development', `${l}: ${id}`);
     const start = html.match(/<section id="start"[\s\S]*?<\/section>/)[0];
-    assert.match(start, /in development|в разработке/i, `${l}: the Start section says the demo is in development`);
+    assert.ok(start.includes(kitStrings(l).status['in-development']), `${l}: the Start section says the demo is in development`);
     assert.doesNotMatch(html.match(/<div class="dt-ask[\s\S]*?<\/form>/)[0], /Opens the live demo|Открывает живое демо/);
   }
 });
@@ -222,7 +257,7 @@ test('the hero lede and the meta description follow the mode (the CLI qualifier 
     const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
     for (const text of [lede, desc]) {
       if (live) assert.doesNotMatch(text, /in the CLI|работают в CLI/, `${l} live: ${text}`);
-      else assert.match(text, /in the CLI|в CLI/, `${l} fallback: ${text}`);
+      else assert.match(text, /\bCLI\b/, `${l} fallback: ${text}`);
     }
   }
 });
@@ -293,11 +328,11 @@ const skillsPage = (l) => readFileSync(join(dist, l === DEFAULT_LOCALE ? '' : l,
 test('skills page: built in every locale, complete, in its own language, with the full hreflang cluster and a canonical address', opts, () => {
   for (const l of LOCALES) {
     const html = skillsPage(l);
-    assert.match(html, new RegExp(`<html[^>]+lang="${l}"`));
+    assert.match(html, new RegExp(`<html[^>]+lang="${tag(l)}"`));
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${l}: one h1`);
     const url = (loc) => `https://datatug.ai${loc === DEFAULT_LOCALE ? '' : `/${loc}`}/skills/`;
     assert.ok(html.includes(`<link rel="canonical" href="${url(l)}">`), `${l}: canonical`);
-    for (const other of LOCALES) assert.ok(html.includes(`<link rel="alternate" hreflang="${other}" href="${url(other)}">`), `${l}: hreflang ${other}`);
+    for (const other of LOCALES) assert.ok(html.includes(`<link rel="alternate" hreflang="${tag(other)}" href="${url(other)}">`), `${l}: hreflang ${other}`);
     assert.ok(html.includes(`<link rel="alternate" hreflang="x-default" href="${url(DEFAULT_LOCALE)}">`), `${l}: x-default`);
     // the privacy contract is the home page's: noindex until launch
     assert.equal(/<meta name="robots" content="noindex/.test(html), !indexable, `${l}: robots follows the build`);
@@ -341,20 +376,22 @@ test('the sitemap lists the skills pages, and every address in it (loc and hrefl
 });
 
 test('hero lede: the {skills} placeholder is a real link to the skills page, with the dictionary text, and none is left raw', opts, () => {
-  const want = { en: ['/skills/', 'DataTug AI skills'], ru: ['/ru/skills/', 'навыков DataTug для ИИ'] };
   for (const l of LOCALES) {
+    const wantHref = l === DEFAULT_LOCALE ? '/skills/' : `/${l}/skills/`;
+    const wantText = DICTS[l].hero.skillsLink;
     const lede = page(l).match(/class="dt-lede hero__lede">([\s\S]*?)<\/p>/)?.[1] ?? '';
     const links = [...lede.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)];
     assert.equal(links.length, 1, `${l}: one link in the lede`);
-    assert.match(links[0][1], new RegExp(`href="${want[l][0]}"`), `${l}: href`);
-    assert.equal(links[0][2], want[l][1], `${l}: link text`);
+    assert.match(links[0][1], new RegExp(`href="${wantHref}"`), `${l}: href`);
+    assert.equal(links[0][2], wantText, `${l}: link text`);
     assert.doesNotMatch(lede, /[{}]/, `${l}: raw placeholder left in the lede`);
   }
 });
 
-test('header: Skills sits right after the AI door in the desktop and the mobile menu, in both languages', opts, () => {
-  const want = { en: [['/skills/', 'Skills']], ru: [['/ru/skills/', 'Навыки']] };
+test('header: Skills sits right after the AI door in the desktop and the mobile menu, in all languages', opts, () => {
   for (const l of LOCALES) {
+    const wantHref = l === DEFAULT_LOCALE ? '/skills/' : `/${l}/skills/`;
+    const wantLabel = kitStrings(l).chrome.skills;
     for (const file of [join(l === DEFAULT_LOCALE ? '' : l, 'index.html'), join(l === DEFAULT_LOCALE ? '' : l, 'skills', 'index.html')]) {
       const html = readFileSync(join(dist, file), 'utf8');
       const desktop = html.match(/<nav class="dt-doors"[\s\S]*?<\/nav>/)[0];
@@ -362,7 +399,7 @@ test('header: Skills sits right after the AI door in the desktop and the mobile 
       for (const nav of [desktop, mobile]) {
         const items = [...nav.matchAll(/<a href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]]);
         assert.equal(items.length, 6, `${file}: six items including pricing`);
-        assert.deepEqual(items[2], want[l][0], `${file}: Skills is third, after the AI door`);
+        assert.deepEqual(items[2], [wantHref, wantLabel], `${file}: Skills is third, after the AI door`);
         assert.equal(items[1][0], l === DEFAULT_LOCALE ? '/' : `/${l}/`, `${file}: AI door before it`);
       }
     }

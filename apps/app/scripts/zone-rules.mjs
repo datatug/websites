@@ -137,7 +137,7 @@ export function declaredRules() {
     },
     {
       key: 'locale-slash:redirect', group: 'locale-slash', phase: PHASES.redirect, kind: 'redirect',
-      summary: `redirect ${locales.join(' and ')} to the same path with a slash, query string kept`,
+      summary: 'redirect locale home paths to trailing slash form, query string kept',
       expression: `(${onHost} and http.request.uri.path in {${locales.map(q).join(' ')}})`,
       ...redirect(`concat("https://${APP_HOST}", http.request.uri.path, "/")`, { dynamic: true }),
     },

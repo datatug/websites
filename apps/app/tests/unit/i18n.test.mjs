@@ -4,12 +4,39 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { en } from '../../src/i18n/locales/en.ts';
 import { ru } from '../../src/i18n/locales/ru.ts';
+import { de } from '../../src/i18n/locales/de.ts';
+import { es } from '../../src/i18n/locales/es.ts';
+import { fr } from '../../src/i18n/locales/fr.ts';
+import { it } from '../../src/i18n/locales/it.ts';
+import { pl } from '../../src/i18n/locales/pl.ts';
+import { ptBr } from '../../src/i18n/locales/pt-br.ts';
+import { tr } from '../../src/i18n/locales/tr.ts';
+import { uk } from '../../src/i18n/locales/uk.ts';
+import { ja } from '../../src/i18n/locales/ja.ts';
+import { zhCn } from '../../src/i18n/locales/zh-cn.ts';
+import { zhTw } from '../../src/i18n/locales/zh-tw.ts';
+import { ko } from '../../src/i18n/locales/ko.ts';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
 import { fmt, placeholdersOf, pluralCategories, pluralFormsOf } from '../../src/lib/format.ts';
 import { ru as kitRu } from '@datatug/site-kit/strings';
 import { readFileSync } from 'node:fs';
 
-const DICTS = { en, ru };
+const DICTS = {
+  en,
+  ru,
+  de,
+  es,
+  fr,
+  it,
+  pl,
+  'pt-br': ptBr,
+  tr,
+  uk,
+  ja,
+  'zh-cn': zhCn,
+  'zh-tw': zhTw,
+  ko,
+};
 
 /** Flatten to "path -> value" for leaves; arrays index by position. */
 function leaves(node, path = '', out = new Map()) {
@@ -29,13 +56,16 @@ test('there is a dictionary for every configured locale, and English is the defa
 
 test('every locale has exactly the same keys, list lengths and placeholders as English', () => {
   const a = leaves(en);
-  const b = leaves(ru);
-  assert.deepEqual([...b.keys()].sort(), [...a.keys()].sort());
-  for (const [k, v] of a) {
-    // a pattern for the kit, in each language's own order: «{price}{month} {usage}» leaves out the English `{base}` on purpose
-    if (!k.endsWith('.businessFormat')) assert.equal(placeholders(b.get(k)), placeholders(v), `placeholder mismatch at ${k}`);
-    assert.ok(String(b.get(k)).trim().length > 0, `empty ru string at ${k}`);
-    assert.ok(String(v).trim().length > 0, `empty en string at ${k}`);
+  for (const [code, bDict] of Object.entries(DICTS)) {
+    if (code === 'en') continue;
+    const b = leaves(bDict);
+    assert.deepEqual([...b.keys()].sort(), [...a.keys()].sort(), `key mismatch in ${code}`);
+    for (const [k, v] of a) {
+      // a pattern for the kit, in each language's own order: «{price}{month} {usage}» leaves out the English `{base}` on purpose
+      if (!k.endsWith('.businessFormat')) assert.equal(placeholders(b.get(k)), placeholders(v), `placeholder mismatch at ${code}.${k}`);
+      assert.ok(String(b.get(k)).trim().length > 0, `empty ${code} string at ${k}`);
+      assert.ok(String(v).trim().length > 0, `empty en string at ${k}`);
+    }
   }
 });
 
@@ -93,7 +123,7 @@ test('the Russian headline says the same three things in the same order', () => 
 test('plurals: every locale\'s forms cover what its language needs, and the pictured counts agree with their nouns', () => {
   const plural = [...leaves(ru)].filter(([, v]) => typeof v === 'string' && pluralFormsOf(v).length);
   assert.ok(plural.length >= 3, 'row counts of the pictured data');
-  for (const [dict, locale] of [[en, 'en'], [ru, 'ru']]) {
+  for (const [locale, dict] of Object.entries(DICTS)) {
     for (const [k, v] of leaves(dict)) {
       if (typeof v !== 'string') continue;
       for (const forms of pluralFormsOf(v)) for (const cat of pluralCategories(locale)) assert.ok(forms.includes(cat), `${locale} ${k}: no "${cat}" form`);
