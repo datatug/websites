@@ -28,7 +28,8 @@ for (const { locale, path, skills } of LOCALES) {
       const li = parts.nth(i);
       await expect(li).toHaveAttribute('data-part', part.id);
       await expect(li.locator('h3')).toHaveText(new RegExp(`^${k.parts[part.id].name}`));
-      await expect(li.locator('.dt-platform__line')).toHaveText(k.parts[part.id].line);
+      const line = k.parts[part.id].line + (part.id === 'agent' ? ` ${k.mcpGuide}` : '');
+      await expect(li.locator('.dt-platform__line')).toHaveText(line);
       const pills = li.locator('[data-feature][data-status]');
       await expect(pills).toHaveCount(part.features.length);
       for (const [j, f] of part.features.entries()) {
@@ -59,6 +60,7 @@ for (const { locale, path, skills } of LOCALES) {
       const link = page.locator(`#platform [data-part="${part.id}"] [data-part-link]`);
       await expect(link).toHaveAttribute('href', expected[part.id]);
     }
+    await expect(page.locator('#platform .dt-platform__setup')).toHaveAttribute('href', `https://datatug.io/${locale}/docs/integrations/mcp/`);
     // on this site: the agent integration links to the skills page in the page's language
     expect((await request.get(skills)).status()).toBe(200);
     await expect(page.locator('#way-agent')).toHaveCount(1);
