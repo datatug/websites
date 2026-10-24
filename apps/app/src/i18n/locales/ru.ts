@@ -95,7 +95,7 @@ export const ru: Dict = {
     sources: {
       worksToday: 'Уже работает',
       notYet: 'Пока не поддерживается',
-      http: 'HTTP / REST API',
+      http: 'REST API',
     },
 
     pricingActions: 'Действия с тарифами',
@@ -200,7 +200,7 @@ export const ru: Dict = {
     },
 
     proof: {
-      sources: { value: '6', label: 'Типов источников, которые CLI читает уже сейчас' },
+      sources: { value: '8', label: 'Типов источников, которые CLI читает уже сейчас' },
       tugql: { value: '1', label: 'Переносимый язык запросов TugQL' },
       licence: { value: 'Бесплатно', label: 'CLI для личных и рабочих задач, в пределах бесплатного тарифа' },
       quote: 'Соберите разрозненные данные вместе и превратите вопросы в понятный следующий шаг.',
