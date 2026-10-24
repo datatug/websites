@@ -61,7 +61,7 @@ Then merge: the deploy overwrites the zone's routes with the configured ones (Cl
 override them in the next deploy"), and the smoke test, which now expects the app on `/`, is red if the route survived. The unit tests check that the two agree
 instead of freezing one state: `tests/unit/deploy.test.mjs` pins the eight routes that are always there, accepts `datatug.app/` as present or absent, and requires
 `--bare-root-is-landing` in the smoke command exactly when the route is present (so the verify job fails if only one of the two edits is made). The query-string flags
-(`--root-is-landing`, `--root-fallback`, `--locale-slash`, `--pages-redirects`, `--www`) are allowed either way. If a zone rule also serves the root
+(`--root-is-landing`, `--root-fallback`, `--locale-slash`, `--pages-redirects`, `--www`, `--demo`) are allowed either way. If a zone rule also serves the root
 (`root` or `root-fallback`, see "Zone rules" below), remove it too (`node scripts/zone-rules.mjs remove root`, or `root-fallback`) and drop its smoke flag (`--root-is-landing` or
 `--root-fallback`) in that commit, or the smoke test goes red on `/?utm_source=smoke`. Or revert the commit that added the route. A route changed outside the
 configuration is overwritten by the next deploy.
@@ -79,6 +79,7 @@ on the matching smoke flag in the same change.
 | `locale-slash` | redirect `/en` and `/ru` to `/en/` and `/ru/`, query string kept | `--locale-slash` |
 | `pages` | redirect `/terms`, `/privacy`, `/compare`, `/pricing` (with or without the slash) to `/en/<page>/`, query string kept; the list is `PAGES` in `scripts/zone-config.mjs` (`'pricing'` joined it when the pricing page moved here; `/pricing/return` stays the app's, because a rule matches the exact path only). **Apply it only after the inner pages are live** (Task 5 of the plan): today `/terms`, `/privacy` and `/compare` are the app's and answer 200, and `/en/<page>/` is a 404, so the script refuses (it requests each target and wants the landing's own page, status 200); the smoke flag checks the same | `--pages-redirects` |
 | `www` | redirect `www.datatug.app` to `datatug.app`, path and query string kept, **and** a proxied `www` DNS record; created and removed together | `--www` |
+| `demo` | redirect `demo.datatug.app` (any path) to `https://datatug.app/demo`, query string kept, **temporary (302)**, **and** a proxied `demo` DNS record; created and removed together. Replaces the Worker `datatug-demo-redirect` (the account is at the Free plan's 100 Workers) | `--demo` |
 
 ```bash
 node scripts/zone-rules.mjs show [--by-hand]     # what exists, what would be created, the difference (--by-hand: the dashboard fields, no token needed)
@@ -92,11 +93,12 @@ node scripts/zone-rules.mjs remove <group> [--dry-run]
 1. `show`: expect "no ruleset for this phase yet" twice and the `www` record missing.
 2. `probe --dry-run`, then `probe`, then **`show` again**: it must not list `probe:rewrite` (the probe takes its rule out and reads the zone back, and says so; if it ever says the rule is still there, run `remove probe`). Press Ctrl-C once at most and wait; closing the terminal is the same as Ctrl-C. If the verdict is "the landing did not answer within 180 s", run the probe once more before choosing `root-fallback`: that verdict is a timer, not an observation (the app answers that path before any rule exists, and Cloudflare gives no bound for a rule reaching the edge). `--probe-seconds N` changes the wait.
 3. **One group per `apply`, each with `--dry-run` first**: `apply root --dry-run`, `apply root` (or `root-fallback` if the probe says so), then `locale-slash`, then `www`. After each, run the smoke test **by hand** with that group's flag (`node scripts/post-deploy-smoke.mjs https://datatug.app --bare-root-is-landing --root-is-landing --attempts 3`, with `--root-fallback`, `--locale-slash`, `--www` for the others, keeping the flags of the groups already applied), and only when it passes put the flag into `smoke-command` in `deploy-app.yml`, in the change that lands it. After `apply www`, `show` must say the `www:redirect` rule and the record are both there (or both missing: the script undoes a half).
-4. `pages` last, and only after the inner pages (Task 5 of the plan) are deployed: the script refuses before that (see its row).
-5. **After every `remove`, run `show`.** `remove` ends by reading the zone back and says what is there, and exits non-zero if a rule of the group is still in it, but the roll-back of the root is the one to look at yourself.
+4. `demo` (added after the first run, which applied the others): `apply demo --dry-run`, `apply demo`, `show` (the `demo:redirect` rule and the `demo.datatug.app` record both there), then the smoke test by hand with `--demo` added to the flags already in `smoke-command`, and only when it passes add `--demo` to `smoke-command` in `deploy-app.yml`.
+5. `pages` last, and only after the inner pages (Task 5 of the plan) are deployed: the script refuses before that (see its row).
+6. **After every `remove`, run `show`.** `remove` ends by reading the zone back and says what is there, and exits non-zero if a rule of the group is still in it, but the roll-back of the root is the one to look at yourself.
 
 The script marks its rules with the description prefix `datatug-app-zone-rules:` and touches no other rule or record; `apply` is idempotent; a refusal ("request is not
-authorized") names the token permission that is missing, and an invalid token is reported as such. A `www` DNS record's comment is within the Free plan's 100 characters, and the record is recognised by its comment's prefix only. All redirects are permanent (301), through one constant (`REDIRECT_STATUS`). Its tests run the real code against a
+authorized") names the token permission that is missing, and an invalid token is reported as such. A `www` DNS record's comment is within the Free plan's 100 characters, and the record is recognised by its comment's prefix only. All redirects are permanent (301), through one constant (`REDIRECT_STATUS`), except `demo:redirect`, which is temporary (302, `DEMO_REDIRECT_STATUS`): the demo's entry address may still move, and a browser keeps a 301 for good. Its tests run the real code against a
 fake Cloudflare (`tests/unit/zone-rules.test.mjs`). The script has never run against the live zone: its first live use is the probe.
 
 ### Analytics

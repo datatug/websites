@@ -8,7 +8,7 @@ import { LIVE, failOnConsoleErrors, overflowX } from './helpers';
 const WAYS = [
   { id: 'browser', features: ['web-app', 'browser-chat-byok', 'web-managed-ai', 'session-handoff'], first: 'DataTug.app', label: { en: 'Start with', ru: 'Начните с' } },
   { id: 'terminal', features: ['tui-app', 'cli-chat', 'cli-managed-ai'], first: 'datatug chat', label: { en: 'Start with', ru: 'Начните с' } },
-  { id: 'agent', features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'], first: '/plugin install datatug@sneat-co', label: { en: 'Start with', ru: 'Начните с' } },
+  { id: 'agent', features: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'], first: '/plugin install datatug@sneat-co', label: { en: 'Start with', ru: 'Начните с' } },
 ] as const;
 const LOCALES = [{ locale: 'en', path: '/' }, { locale: 'ru', path: '/ru/' }] as const;
 
@@ -42,14 +42,15 @@ for (const { locale, path } of LOCALES) {
       }
     }
     // what is not built is not labelled as built, whatever the build mode
-    for (const f of ['uibubbles-runtime', 'query-builder-ai', 'schema-discovery-ai']) {
+    for (const f of ['query-builder-ai', 'schema-discovery-ai']) {
       await expect(section.locator(`[data-feature="${f}"]`)).toHaveAttribute('data-status', 'planned');
       expect(FEATURES[f as keyof typeof FEATURES].status).toBe('planned');
     }
-    // The MCP web views remain supporting agent capabilities; nobody else's product is named.
+    // The developer preview is distinct from planned UIBubbles composition.
+    await expect(page.locator('#bubbles [data-feature="uibubbles-runtime"]')).toHaveAttribute('data-status', 'planned');
     const text = await section.innerText();
-    if (locale === 'en') expect(text.match(/interactive MCP views/g)).toHaveLength(1);
-    else expect(text.match(/интерактивных видов MCP/g)).toHaveLength(1);
+    if (locale === 'en') expect(text).toContain('developer preview');
+    else expect(text).toContain('для разработчиков');
     expect(text).not.toMatch(/\bJev\b/);
     // the ledger files each feature where its pill says
     const ledger = await page.locator('#status [data-status-group]').evaluateAll((groups) =>

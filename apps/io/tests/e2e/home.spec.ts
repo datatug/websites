@@ -112,7 +112,7 @@ test('interfaces section: three ways, with product chat and agent integrations g
   await expect(terminal.locator('[data-feature="cli-chat"]')).toHaveAttribute('data-status', 'available');
   await expect(agent.locator('[data-feature="skills-plugin"]')).toHaveAttribute('data-status', 'available');
   await expect(agent.locator('[data-feature="mcp-server"]')).toHaveAttribute('data-status', 'available');
-  await expect(agent.locator('[data-feature="uibubbles-runtime"]')).toHaveAttribute('data-status', 'planned');
+  await expect(agent.locator('[data-feature="mcp-apps-explorer"]')).toHaveAttribute('data-status', 'preview');
 
   // Existing routes remain discoverable from their related surface.
   await expect(terminal.locator('a[href="/en/apps/cli/"]')).toBeVisible();

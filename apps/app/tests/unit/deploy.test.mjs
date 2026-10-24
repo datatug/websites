@@ -62,7 +62,7 @@ function smokeCommand() {
   const flags = tokens.slice(3);
   return { flags: new Set(flags.filter((t) => t.startsWith('--'))), all: flags, expressions };
 }
-const SMOKE_FLAGS = ['--pro-checkout', '--bare-root-is-landing', '--root-is-landing', '--root-fallback', '--locale-slash', '--pages-redirects', '--www', '--indexable'];
+const SMOKE_FLAGS = ['--pro-checkout', '--bare-root-is-landing', '--root-is-landing', '--root-fallback', '--locale-slash', '--pages-redirects', '--www', '--demo', '--indexable'];
 const SMOKE_VALUE_FLAGS = ['--attempts', '--delay', '--timeout', '--deadline'];
 
 test('deploy-app.yml: a verify job (check, build, test) and then the same pinned reusable deploy as datatug.io, from apps/app, with the landing\'s smoke test', () => {

@@ -41,7 +41,7 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
 });
 
 test('no destination is a path except this site\'s own pages: on datatug.app a path the landing does not own is answered by the app, so it would never show as broken', () => {
-  const ownPages = /^\/(?:en\/(?:features(?:\/[a-z0-9-]+)?|under-the-hood(?:\/(?:ovdb-session-storage|tools-we-built))?|ways-to-use|knowledge-graph|pricing|compare|terms|privacy)\/(?:#[\w-]+)?)?$/;
+  const ownPages = /^\/(?:en\/(?:features(?:\/[a-z0-9-]+)?|under-the-hood(?:\/(?:ovdb-session-storage|tools-we-built|how-the-demo-works))?|ways-to-use|knowledge-graph|pricing|compare|terms|privacy)\/(?:#[\w-]+)?)?$/;
   for (const [key, value] of Object.entries(LINKS)) assert.match(value, value.startsWith('/') ? ownPages : /^https:\/\//, key);
   assert.equal(aiSite('en'), 'https://datatug.ai/');
   assert.equal(aiSite('ru'), 'https://datatug.ai/ru/');

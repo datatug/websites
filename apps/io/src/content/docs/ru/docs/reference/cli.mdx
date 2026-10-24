@@ -413,7 +413,7 @@ datatug db export --from <url> --to ingitdb://<new-folder> [--records-format jso
 | `init [project] [projectPath]` | Создать проект datatug. В этой сборке команда всегда завершается panic (`panic: var 'NewDatatugStore' is not initialized`, `pkg/storage/vars.go` в `datatug-core`); см. аудит текущего состояния в репозитории-хабе `datatug/datatug` |
 | `projects [command] [--flags]` | Список проектов DataTug и управление ими |
 | `queries` | Вывести запросы, если подкоманда не указана |
-| `mcp [--agent-url http://127.0.0.1:8989]` | Локальный stdio-мост MCP к запущенному `datatug serve`: проекты, схемы и сохранённые SQL-запросы. [Настройка](/ru/docs/integrations/mcp/) |
+| `mcp [--agent-url http://127.0.0.1:8989]` | Локальный stdio-мост MCP к запущенному `datatug serve`: проекты, схемы и сохранённые SQL-запросы; MCP Apps для разработчиков через эталонный тестовый клиент. [Настройка](/ru/docs/integrations/mcp/) |
 | `render` | Сформировать файлы readme.md |
 | `show` | Показывает, что скан записал в проект: окружения, источники, схемы, таблицы, столбцы (есть `--format json`) |
 | `ui [--flags]` | Запустить интерфейс командной строки |
