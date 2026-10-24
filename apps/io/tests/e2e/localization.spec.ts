@@ -26,7 +26,7 @@ for (const [english, russian] of MARKETING_PAIRS) {
       await expect(trigger).toBeVisible();
       await expect(trigger.locator('.lang-label')).toHaveText(currentName);
       const links = switcher.locator('.lang-menu a');
-      await expect(links).toHaveCount(2);
+      await expect(links).toHaveCount(14);
       await expect(switcher.locator(`.lang-item[hreflang="${lang}"]`)).toHaveAttribute('aria-current', 'true');
       await expect(switcher.locator(`.lang-item[hreflang="${lang === 'en' ? 'ru' : 'en'}"]`)).toHaveAttribute('href', alternate);
       await trigger.click();

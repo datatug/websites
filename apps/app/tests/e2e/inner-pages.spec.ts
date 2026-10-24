@@ -130,11 +130,12 @@ for (const p of PAGES) {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(path(p.slug));
       const items = page.locator('.site-header .lang-menu a');
-      await expect(items).toHaveCount(2);
+      await expect(items).toHaveCount(14);
       await expect(items.nth(0)).toHaveAttribute('href', path(p.slug));
       await expect(items.nth(0)).toHaveAttribute('aria-current', 'true');
-      await expect(items.nth(1)).toHaveAttribute('href', '/ru/');
-      await expect(items.nth(1)).toHaveAttribute('lang', 'ru');
+      const ruItem = items.filter({ hasText: 'Русский' });
+      await expect(ruItem).toHaveAttribute('href', '/ru/');
+      await expect(ruItem).toHaveAttribute('lang', 'ru');
       await expect(page.getByRole('menuitem', { name: 'Русский (главная)', includeHidden: true })).toHaveAttribute('href', '/ru/');
       // the only link on the page to a Russian address is that entry, and the head names no Russian alternate
       expect(await page.locator('a[href^="/ru"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['/ru/']);
@@ -142,7 +143,7 @@ for (const p of PAGES) {
       expect((await request.get(`/ru/${p.slug}/`)).status(), `/ru/${p.slug}/ does not exist`).toBe(404);
       // and it works: the entry opens the Russian home page
       await page.locator('.site-header .lang-trigger').click();
-      await items.nth(1).click();
+      await ruItem.click();
       await expect(page).toHaveURL((u) => u.pathname === '/ru/');
       await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
     });

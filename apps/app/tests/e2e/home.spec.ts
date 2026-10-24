@@ -321,8 +321,10 @@ test('language switcher: English to Russian and back keeps the visitor on the ho
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   // every alternate is a real link in the page, whether the menu is open or not
   const items = page.locator('.site-header .lang-menu a');
-  await expect(items).toHaveCount(2);
-  expect(await items.evaluateAll((els) => els.map((e) => [e.getAttribute('hreflang'), e.getAttribute('href')]))).toEqual([['en', '/'], ['ru', '/ru/']]); // the English home page's address is the bare root, its canonical one
+  await expect(items).toHaveCount(14);
+  const hrefs = await items.evaluateAll((els) => els.map((e) => [e.getAttribute('hreflang'), e.getAttribute('href')]));
+  expect(hrefs).toContainEqual(['en', '/']); // the English home page's address is the bare root, its canonical one
+  expect(hrefs).toContainEqual(['ru', '/ru/']);
   await page.locator('.site-header .lang-trigger').click();
   await page.locator('.site-header .lang-menu a[hreflang="ru"]').click();
   await expect(page).toHaveURL(/\/ru\/$/);
