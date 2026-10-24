@@ -443,7 +443,37 @@ export const ru: KitStrings = {
   },
 };
 
-const DICTS: Record<string, KitStrings> = { en, ru };
+import { es } from './locales/es.ts';
+import { de } from './locales/de.ts';
+import { fr } from './locales/fr.ts';
+import { it } from './locales/it.ts';
+import { pl } from './locales/pl.ts';
+import { ptbr } from './locales/pt-br.ts';
+import { tr } from './locales/tr.ts';
+import { uk } from './locales/uk.ts';
+import { ja } from './locales/ja.ts';
+import { zhcn } from './locales/zh-cn.ts';
+import { zhtw } from './locales/zh-tw.ts';
+import { ko } from './locales/ko.ts';
+
+export { es, de, fr, it, pl, ptbr as ptBr, tr, uk, ja, zhcn as zhCn, zhtw as zhTw, ko };
+
+const DICTS: Record<string, Deep<KitStrings>> = {
+  en,
+  ru,
+  es,
+  de,
+  fr,
+  it,
+  pl,
+  'pt-br': ptbr,
+  tr,
+  uk,
+  ja,
+  'zh-cn': zhcn,
+  'zh-tw': zhtw,
+  ko,
+};
 
 type Deep<T> = { [K in keyof T]?: T[K] extends object ? Deep<T[K]> : T[K] };
 
@@ -459,8 +489,9 @@ function merge<T extends object>(base: T, over: Deep<T> | undefined): T {
 
 /** Strings for a locale, falling back to English key-by-key. */
 export function kitStrings(locale: string | undefined): KitStrings {
-  const l = (locale ?? 'en').split('-')[0];
-  return l === 'en' ? en : merge(en, DICTS[l] as Deep<KitStrings> | undefined);
+  const code = (locale ?? 'en').toLowerCase();
+  const dict = DICTS[code] ?? DICTS[code.split('-')[0]];
+  return !dict || code === 'en' ? en : merge(en, dict as Deep<KitStrings>);
 }
 
 /** Display name of a demo country in a locale: the localized name when the kit has one, else the name as Chinook stores it. */

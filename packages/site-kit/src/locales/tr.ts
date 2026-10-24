@@ -1,0 +1,253 @@
+import type { KitStrings } from '../strings';
+
+type Deep<T> = { [K in keyof T]?: T[K] extends object ? Deep<T[K]> : T[K] };
+
+export const tr: Deep<KitStrings> = {
+  "chrome": {
+    "skipToContent": "İçeriğe atla",
+    "primaryNav": "Ana gezinme",
+    "menuOpen": "Menüyü aç",
+    "menuClose": "Menüyü kapat",
+    "themeToDark": "Karanlık temaya geç",
+    "themeToLight": "Aydınlık temaya geç",
+    "language": "Dili değiştir",
+    "doors": {
+      "io": "Platform",
+      "ai": "Yapay Zeka",
+      "app": "Uygulama",
+      "docs": "Belgeler",
+      "pricing": "Fiyatlandırma"
+    },
+    "skills": "Beceriler"
+  },
+  "github": {
+    "star": "GitHub'da Yıldızla",
+    "stars": "yıldız",
+    "dismiss": "Kapat"
+  },
+  "footer": {
+    "tagline": "Karmaşık veriler. Sakin arayüz.",
+    "product": "DataTug",
+    "ecosystem": "Ekosistem",
+    "resources": "Kaynaklar",
+    "legal": "Yasal",
+    "install": "CLI'yi kur",
+    "docs": "Belgeler",
+    "skills": "Beceri eklentisi",
+    "github": "GitHub",
+    "privacy": "Gizlilik",
+    "terms": "Koşullar",
+    "note": "Özenle geliştirildi.",
+    "languages": "Diller"
+  },
+  "analytics": {
+    "label": "Analitik tercihi",
+    "text": "Ziyaretleri saymak ve hangi sayfaların faydalı olduğunu görmek için Google Analytics kullanmak istiyoruz. Çerezler yalnızca onaylarsanız yerleştirilir.",
+    "accept": "Analitiği kabul et",
+    "reject": "Reddet",
+    "privacy": "Gizlilik bildirimi",
+    "choices": "Analitik tercihleri"
+  },
+  "status": {
+    "available": "Kullanılabilir",
+    "preview": "Önizleme",
+    "in-development": "Geliştirilme aşamasında",
+    "planned": "Planlandı",
+    "exploring": "Değerlendiriliyor",
+    "concept": "Konsept"
+  },
+  "statusTitle": "Durum",
+  "platform": {
+    "id": "platform",
+    "title": "Tek platform,",
+    "accent": "üç farklı erişim.",
+    "lede": "Tarayıcıda keşfedin ve sohbet edin, terminalde çalışın veya bir yapay zeka ajanını bağlayın. Her yeteneğin durumu burada gösterilmektedir.",
+    "label": "DataTug'ın parçaları",
+    "statusLabel": "Durum",
+    "mcpGuide": "MCP ve gezgini yapılandırın →",
+    "whole": {
+      "label": "Tüm platform:",
+      "link": "datatug.io"
+    },
+    "parts": {
+      "app": {
+        "name": "DataTug.app",
+        "line": "Tarayıcıda verilerinizi keşfedin, sorgulayın ve yapay zeka ile sohbet edin.",
+        "chips": [
+          "Web uygulaması",
+          "Yapay zeka sohbeti",
+          "Yönetilen yapay zeka"
+        ]
+      },
+      "terminal": {
+        "name": "Terminal Arayüzü ve CLI",
+        "line": "Projeleri inceleyin, TugQL çalıştırın, yapay zeka sohbetini kullanın veya işleri otomatikleştirin.",
+        "chips": [
+          "Terminal uygulaması",
+          "Yapay zeka sohbeti",
+          "Yönetilen yapay zeka"
+        ]
+      },
+      "agent": {
+        "name": "Yapay zeka ajanınıza entegre",
+        "line": "Claude Code'da becerileri kullanın, MCP araçlarını bağlayın veya kayıtlı SQLite sonuçlarını MCP Apps gezginiyle inceleyin.",
+        "chips": [
+          "Beceri eklentisi",
+          "MCP sunucusu",
+          "MCP Apps gezgini"
+        ]
+      }
+    }
+  },
+  "provenance": {
+    "schema": {
+      "name": "Şemadan bilinen",
+      "blurb": "Doğrudan veritabanı tarafından bildirilen: tipler, anahtarlar, kısıtlamalar."
+    },
+    "declared": {
+      "name": "Bildirilmiş",
+      "blurb": "Bir kişi veya API açıklaması tarafından yazılmış."
+    },
+    "confirmed": {
+      "name": "İnsan tarafından onaylanmış",
+      "blurb": "Ekipteki biri kontrol edip onayladı."
+    },
+    "verified": {
+      "name": "Doğrulanmış",
+      "blurb": "Gerçek verilere karşı deterministik olarak denetlendi."
+    },
+    "observed": {
+      "name": "Gözlemlenmiş",
+      "blurb": "Sorgularda ve gezinmede defalarca görüldü."
+    },
+    "inferred": {
+      "name": "Verilerden çıkarılmış",
+      "blurb": "Değerlerdeki örüntüler buna işaret ediyor."
+    },
+    "ai": {
+      "name": "Yapay zeka önerisi",
+      "blurb": "Bir model önerdi. Hâlâ kontrol edilmesi gerekiyor."
+    },
+    "hypothesis": {
+      "name": "Hipotez",
+      "blurb": "Test edilmeye değer bir tahmin, asla sessizce yeniden kullanılmaz."
+    }
+  },
+  "tiers": {
+    "authoritative": {
+      "name": "Otoriter",
+      "blurb": "Sormadan yeniden kullanılır."
+    },
+    "corroborated": {
+      "name": "Doğrulanmış",
+      "blurb": "Kanıtlar görünür durumdayken yeniden kullanılır."
+    },
+    "suggested": {
+      "name": "Önerilen",
+      "blurb": "Gösterilir, asla sessizce güvenilmez."
+    }
+  },
+  "ecosystem": {
+    "datatug": {
+      "job": "Araştır ve öğren",
+      "blurb": "Sizin ve yapay zekanın bağlantılı veriler üzerinde çalıştığı alan."
+    },
+    "meaninggraph": {
+      "job": "Anla",
+      "blurb": "Alanların, değerlerin ve ilişkilerin ne anlama geldiği ve kanıtları."
+    },
+    "ovdb": {
+      "job": "Eriş ve paylaş",
+      "blurb": "Çok farklı kaynaklardaki verilere ulaşmanın ve yayınlamanın birleşik yolu."
+    },
+    "ingitdb": {
+      "job": "Veriyi kalıcılaştır ve sürümle",
+      "blurb": "Git'te okunabilir dosyalar olarak referans veriler ve anlık görüntüler."
+    },
+    "uibubbles": {
+      "job": "Etkileşim kur ve genişlet",
+      "blurb": "Doğrudan yanıtın içinde görünen tablolar, grafikler ve denetçiler."
+    },
+    "incidentius": {
+      "job": "Olay derslerini sakla",
+      "blurb": "Olay bağlamı ve yanıtı, böylece kazanılan deneyim olay sonrasında da kalıcı olur."
+    }
+  },
+  "ask": {
+    "label": "Chinook müzik mağazası hakkında soru sorun",
+    "placeholder": "Bu veriler hakkında bir soru sorun",
+    "suggestions": "Veya bunlardan biriyle başlayın",
+    "empty": "Lütfen önce bir soru yazın.",
+    "live": {
+      "cta": "DataTug'a Sor",
+      "note": "Sorunuz önceden sorulmuş olarak DataTug.app canlı demosunu açar. Hesap gerekmez.",
+      "bar": "Canlı demo, hesapsız"
+    },
+    "preview": {
+      "cta": "DataTug'ın nasıl yanıtladığını görün",
+      "note": "DataTug.app canlı demosu geliştirme aşamasındadır. Şimdilik araştırmanın bir prototipini açar.",
+      "bar": "Geliştirilmekte olan canlı demo"
+    },
+    "scenarios": {
+      "countries-music-per-capita": {
+        "label": "Kişi başına satış",
+        "q": "Nüfuslarına oranla en çok müzik satın alan ülkeler hangileridir?",
+        "shows": "Chinook satışlarını Dünya Bankası nüfus verileriyle ülke adları tablosu üzerinden bağlar."
+      },
+      "jazz-artists": {
+        "label": "Caz dinleyicileri",
+        "q": "Caz satın alan müşteriler arasında en popüler sanatçılar hangileridir?",
+        "shows": "İlgili tabloları ve birleştirme yollarını seçer, emin olmadığında size sorar."
+      },
+      "customer-artist-path": {
+        "label": "Bağlantıları anlama",
+        "q": "Bu verilerde bir müşteri ile bir sanatçı nasıl bağlantılıdır?",
+        "shows": "Customer, Invoice, InvoiceLine, Track, Album, Artist yolunu ve her bağlantının anlamını açıklar."
+      }
+    },
+    "answer": {
+      "label": "Yanıtın önizlemesi",
+      "title": "Milyon kişi başına satış",
+      "unit": "Milyon kişi başına USD",
+      "realBadge": "Gerçek demo çalıştırması",
+      "preparedBadge": "Hazırlanmış görselleştirme",
+      "insight": "ABD toplamda en çok satın alımı yapar ancak kişi başına {rank}. sırada yer alır.",
+      "jazzTitle": "Caz alıcıları arasında en popüler sanatçılar",
+      "jazzUnit": "müşteri",
+      "pathTitle": "Müşteriden sanatçıya",
+      "pathLinks": [
+        "oluşturur",
+        "içerir",
+        "ilgilidir",
+        "aittir",
+        "tarafındandır"
+      ]
+    }
+  },
+  "countries": {
+    "IRL": "İrlanda",
+    "CZE": "Çekya",
+    "FIN": "Finlandiya",
+    "CAN": "Kanada",
+    "PRT": "Portekiz",
+    "NOR": "Norveç",
+    "DNK": "Danimarka",
+    "HUN": "Macaristan",
+    "AUT": "Avusturya",
+    "SWE": "İsveç",
+    "BEL": "Belçika",
+    "FRA": "Fransa",
+    "CHL": "Şili",
+    "NLD": "Hollanda",
+    "DEU": "Almanya",
+    "GBR": "Birleşik Krallık",
+    "USA": "ABD",
+    "AUS": "Avustralya",
+    "POL": "Polonya",
+    "BRA": "Brezilya",
+    "ARG": "Arjantin",
+    "ESP": "İspanya",
+    "ITA": "İtalya",
+    "IND": "Hindistan"
+  }
+};

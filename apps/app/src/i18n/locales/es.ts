@@ -1,0 +1,377 @@
+import type { Dict } from './en';
+
+export const es: Dict = {
+  "meta": {
+    "title": "DataTug: Cualquier dato. Tus preguntas. Respuestas reales.",
+    "description": "Cualquier dato. Tus preguntas. Respuestas reales. Explora, conecta y analiza datos con herramientas visuales, TugQL y asistencia de IA.",
+    "notFoundTitle": "Página no encontrada",
+    "notFoundHeading": "Esta página no está aquí.",
+    "notFoundText": "El enlace puede estar desactualizado o la página se ha movido. Todo comienza en la página de inicio.",
+    "notFoundHome": "Volver a la página principal de DataTug",
+    "notFoundApp": "Abrir la aplicación"
+  },
+  "chrome": {
+    "homeLabel": "Inicio de DataTug",
+    "tagline": "Extrae más valor de tus datos",
+    "nav": {
+      "features": "Características",
+      "waysToUse": "Formas de uso",
+      "knowledgeGraph": "Grafo de conocimiento",
+      "pricing": "Precios",
+      "docs": "Documentación",
+      "github": "GitHub ↗"
+    },
+    "mainNav": "Navegación principal",
+    "mobileNav": "Navegación móvil",
+    "openMenu": "Abrir menú",
+    "signIn": "Iniciar sesión",
+    "getStarted": "Comenzar",
+    "language": "Cambiar idioma",
+    "homeInRussian": "Ruso (página principal)",
+    "englishOnly": "(en inglés)",
+    "englishOnlyCompact": "EN",
+    "englishOnlyLabel": "(página en inglés)"
+  },
+  "footer": {
+    "datatug": {
+      "title": "DataTug",
+      "features": "Características",
+      "waysToUse": "Formas de uso",
+      "knowledgeGraph": "Grafo de conocimiento",
+      "ai": "IA y DataTug ↗",
+      "github": "GitHub ↗"
+    },
+    "resources": {
+      "title": "Recursos",
+      "docs": "Documentación",
+      "underTheHood": "Bajo el capó",
+      "install": "Instalar CLI",
+      "compare": "Comparar",
+      "pricing": "Precios"
+    },
+    "ecosystem": {
+      "title": "Ecosistema",
+      "builtWith": "Construido con",
+      "dalgo": "DALgo ↗",
+      "app": "Abrir aplicación ↗",
+      "github": "GitHub ↗"
+    },
+    "legal": {
+      "title": "Legal",
+      "privacy": "Privacidad",
+      "terms": "Términos"
+    },
+    "copyright": "© {year} DataTug. Construido con cuidado.",
+    "poweredBy": {
+      "prefix": "Desarrollado con",
+      "name": "DALgo",
+      "label": "Desarrollado con DALgo, la capa de abstracción de bases de datos para Go"
+    }
+  },
+  "home": {
+    "hero": {
+      "title": [
+        "Cualquier dato.",
+        "Tus preguntas.",
+        "Respuestas reales."
+      ],
+      "intro": "DataTug te ayuda a explorar, conectar y analizar datos de todas tus fuentes mediante un potente lenguaje de consulta, herramientas visuales y asistencia de IA.",
+      "benefits": [
+        "Conecta con cualquier fuente",
+        "Une datos en segundos",
+        "Información impulsada por IA",
+        "Nube o autoalojado"
+      ],
+      "tryDemo": "Explorar proyecto de demostración",
+      "openApp": "Abrir DataTug",
+      "fine": [
+        "Sin registro para la demostración",
+        "Gratis para proyectos personales y públicos",
+        "Sin tarjeta de crédito"
+      ],
+      "installCli": "¿Prefieres la terminal? Instala la CLI",
+      "scribble": [
+        "Cualquier dato.",
+        "Tu camino. ↙"
+      ],
+      "illustrationNote": "Ilustración del producto",
+      "illustrationLink": "Abrir el proyecto de demostración real"
+    },
+    "window": {
+      "label": "Ilustración de DataTug con fuentes de datos, editor de consultas, resultados, asistente de IA y gráfico",
+      "workspace": "Mi espacio de trabajo",
+      "sources": {
+        "title": "Fuentes de datos",
+        "connect": "Conectar",
+        "search": "Buscar fuentes...",
+        "local": "Local",
+        "cloud": "Nube",
+        "apis": "APIs",
+        "files": "CSV / Archivos"
+      },
+      "tabs": [
+        "Consulta",
+        "Resultados",
+        "Gráfico",
+        "Chat de IA",
+        "Esquema"
+      ],
+      "run": "Ejecutar",
+      "queryComment": "Principales clientes por país con gasto total",
+      "resultTabs": [
+        "Tabla",
+        "Gráfico",
+        "Resumen",
+        "Conclusiones"
+      ],
+      "columns": [
+        "#",
+        "País",
+        "Facturas",
+        "Gasto total"
+      ],
+      "foot": "{n, plural, one {{n} fila} many {{n} filas} other {{n} filas}} en {s} s",
+      "openTab": "↗ Abrir en nueva pestaña",
+      "ai": {
+        "title": "✦ Asistente de IA",
+        "question": "Muéstrame los principales clientes por país con gasto total",
+        "found": "Encontré 10 países. También puedes:",
+        "actions": [
+          "Desglosar por ciudad",
+          "Ver tendencia mensual",
+          "Crear un gráfico"
+        ],
+        "followUp": "Hacer una pregunta de seguimiento...",
+        "chartTabs": [
+          "Barras",
+          "Circular",
+          "Mapa"
+        ]
+      }
+    },
+    "sources": {
+      "worksToday": "Funciona hoy",
+      "notYet": "Aún no compatible",
+      "http": "APIs REST"
+    },
+    "pricingActions": "Acciones de precios",
+    "pricing": {
+      "title": "Explora gratis. Consulta planes en la nube según tus necesidades.",
+      "body": "Comienza gratis con la CLI local. Compara planes en la nube para particulares y equipos. Usa tu propio proveedor de IA o elige IA gestionada si está disponible.",
+      "month": "/ mes",
+      "priceFormat": "{currency}{amount}",
+      "businessFormat": "{price}{month} {usage}"
+    },
+    "ask": {
+      "title": "Pregunta en palabras sencillas.",
+      "text": "Elige una pregunta sobre la tienda de música Chinook o escribe la tuya. DataTug planifica la consulta, la ejecuta en distintas fuentes y muestra las evidencias tras la respuesta.",
+      "scribble": "Elige una pregunta ↝",
+      "previewNote": "La demo en vivo está disponible en DataTug.app. El botón abre el proyecto de demostración sin registro."
+    },
+    "explore": {
+      "title": "Explora. Une. Descubre.",
+      "text": "Herramientas visuales, sugerencias inteligentes y un potente lenguaje de consulta (TugQL) facilitan encontrar relaciones, unir datos y descubrir perspectivas, incluso entre sistemas distintos.",
+      "seeHow": "Ver cómo funciona",
+      "joinScribble": [
+        "Arrastra para unir",
+        "o deja que DataTug",
+        "lo sugiera ↝"
+      ],
+      "diagramLabel": "Tablas de datos Customer, Invoice e InvoiceLine conectadas con tablas Country, Track y Genre",
+      "rows": "{n, plural, one {{shown} fila} many {{shown} filas} other {{shown} filas}}",
+      "lift": {
+        "title": "Deja que DataTug haga el trabajo pesado",
+        "items": [
+          "Sugerencias automáticas de uniones y búsquedas",
+          "Vista previa de datos y relaciones",
+          "Cambia entre tabla, gráfico y detalles",
+          "Obtén conclusiones y siguientes pasos con IA",
+          "Guarda, comparte y reutiliza consultas"
+        ]
+      },
+      "decisionScribble": [
+        "De los datos",
+        "a las decisiones. ↶"
+      ]
+    },
+    "features": [
+      {
+        "title": "Conectar",
+        "body": "Bases de datos, archivos, APIs y servicios en la nube."
+      },
+      {
+        "title": "Explorar",
+        "body": "Navega por datos, consulta esquemas y encuentra relaciones."
+      },
+      {
+        "title": "Consultar",
+        "body": "Constructor visual o TugQL. Filtra, une y agrega."
+      },
+      {
+        "title": "Analizar",
+        "body": "Gráficos, resúmenes y detección de valores atípicos."
+      },
+      {
+        "title": "Chat de IA",
+        "body": "Haz preguntas, obtén conclusiones y genera consultas."
+      },
+      {
+        "title": "Compartir",
+        "body": "Guarda, etiqueta y colabora con tu equipo."
+      }
+    ],
+    "featuresLink": "Explorar todas las características",
+    "builder": {
+      "label": "Ilustración del constructor visual de consultas de DataTug con explorador de datos, tablas Customer e Invoice unidas, resultados y Context Bag",
+      "explorer": {
+        "title": "Explorador de datos",
+        "search": "Buscar tablas...",
+        "tables": "Tablas"
+      },
+      "builder": {
+        "title": "Constructor de consultas",
+        "joinType": "Tipo de unión",
+        "innerJoin": "Inner join",
+        "on": "En",
+        "addCondition": "＋ Añadir condición",
+        "scribble": "Construye consultas visualmente... ↘",
+        "options": [
+          {
+            "label": "Columnas",
+            "value": "4 seleccionadas"
+          },
+          {
+            "label": "Filtro",
+            "value": "0 condiciones"
+          },
+          {
+            "label": "Agrupar por",
+            "value": "1 columna"
+          },
+          {
+            "label": "Ordenar",
+            "value": "Total desc."
+          }
+        ],
+        "preview": "Vista previa de resultados",
+        "runQuery": "Ejecutar consulta",
+        "save": "Guardar"
+      },
+      "output": {
+        "tabs": [
+          "Resultados",
+          "Gráfico",
+          "Conclusiones"
+        ],
+        "columns": [
+          "#",
+          "Cliente",
+          "País",
+          "Total"
+        ],
+        "foot": "{n, plural, one {{n} fila} many {{n} filas} other {{n} filas}} ({s} s)"
+      },
+      "context": {
+        "title": "Context Bag",
+        "items": [
+          "Chinook (SQLite)",
+          "Customer (filtrado)",
+          "Facturas últimos 30 días",
+          "Clientes más valiosos",
+          "Sugerencia de unión: Country"
+        ],
+        "scribble": [
+          "Conserva lo",
+          "que importa ↶"
+        ]
+      }
+    },
+    "introVideo": {
+      "title": "Ver introducción de 1 minuto",
+      "close": "Cerrar vídeo",
+      "play": "Reproducir vídeo de introducción de DataTug",
+      "player": "Introducción a DataTug"
+    },
+    "aiInvite": {
+      "eyebrow": "IA y DataTug",
+      "title": [
+        "IA que trabaja con tus datos.",
+        "DataTug que funciona con IA."
+      ],
+      "text": "Usa el chat de IA disponible en DataTug o conecta tu agente de programación a DataTug mediante los skills de Claude Code. Una integración semántica más profunda está en camino.",
+      "link": "Este trabajo merece su propio espacio. Explora",
+      "destination": "DataTug.ai ↗",
+      "seeAi": "Ver IA con DataTug",
+      "integrations": "Integraciones con agentes",
+      "art": [
+        "PERSONAS + IA",
+        "↗ un mapa compartido"
+      ]
+    },
+    "incidentius": {
+      "title": "Los incidentes revelan la verdad. Presérvala.",
+      "text": "Los incidentes son momentos críticos donde salen a la luz aspectos clave de sistemas y datos. DataTug te ayuda a investigar mientras ocurren. Incidentius guarda el incidente, las evidencias y la resolución para que el aprendizaje perdure.",
+      "visit": "Visitar Incidentius.com",
+      "status": "Estado actual",
+      "rows": [
+        {
+          "what": "Página de inicio de Incidentius",
+          "state": "Disponible"
+        },
+        {
+          "what": "Espacio de trabajo para incidentes",
+          "state": "En desarrollo"
+        },
+        {
+          "what": "Integración con DataTug",
+          "state": "Planificada"
+        }
+      ]
+    },
+    "proof": {
+      "sources": {
+        "value": "8",
+        "label": "Tipos de fuentes que la CLI lee actualmente"
+      },
+      "tugql": {
+        "value": "1",
+        "label": "Lenguaje de consulta portable TugQL"
+      },
+      "licence": {
+        "value": "CLI gratuita",
+        "label": "Para uso personal y profesional, dentro de límites gratuitos"
+      },
+      "quote": "Une datos dispersos y convierte preguntas en el siguiente paso más claro."
+    },
+    "underTheHood": {
+      "eyebrow": "Cómo funciona DataTug",
+      "title": "Bajo el capó",
+      "text": "Herramientas, estándares abiertos y decisiones de ingeniería que hacen que DataTug sea confiable.",
+      "all": "Explora los artículos de ingeniería",
+      "read": "Leer el artículo",
+      "tools": {
+        "kicker": "Proceso de desarrollo · Código abierto",
+        "title": "Las herramientas que creamos para construir DataTug",
+        "text": "Desde una idea de función hasta código revisado: cómo nos basamos en código abierto y compartimos nuestras herramientas."
+      },
+      "storage": {
+        "kicker": "Almacenamiento · Arquitectura en curso",
+        "title": "Por qué DataTug usa OVDB para el contexto de trabajo",
+        "text": "Cómo mantenemos sesiones, Context Bags y entradas de ejecución con SQLite local y perfiles de Firestore alojados."
+      }
+    },
+    "closing": {
+      "title": "¿Listo para extraer más de tus datos?",
+      "text": "Únete a profesionales que exploran, analizan y construyen con DataTug.",
+      "getStarted": "Comenzar gratis",
+      "docs": "Ver documentación",
+      "local": "¿Prefieres local? Instala la CLI →",
+      "search": {
+        "label": "Buscar proyectos públicos de DataTug",
+        "badge": "Aún no disponible",
+        "placeholder": "Buscar proyectos públicos",
+        "button": "Buscar →"
+      }
+    }
+  }
+};

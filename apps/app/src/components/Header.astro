@@ -17,12 +17,11 @@ interface Props {
 }
 const { locale, ownPath, current } = Astro.props;
 const t = dict(locale).chrome;
-// The inner pages' switcher: the same component, with the Russian entry's address and name replaced. Its text names what it opens, so a reader and a screen reader are not
-// told it is this page in Russian.
+// The inner pages' switcher: the same component, with non-English entries routing to the respective locale's home page.
 const switcherI18n = ownPath === undefined ? i18n : {
   ...i18n,
   langs: i18n.langs.map((l) => (l.code === 'ru' ? { ...l, label: t.homeInRussian } : l)),
-  localeHref: (code: string) => (code === 'ru' ? i18n.localeHref('ru', '/') : ownPath),
+  localeHref: (code: string) => (code === 'en' ? ownPath : i18n.localeHref(code, '/')),
 };
 // `own`: one of this site's English-only inner pages (the Russian page marks the link as English, components/EnOnly.astro); `page`: its folder name
 const nav = [

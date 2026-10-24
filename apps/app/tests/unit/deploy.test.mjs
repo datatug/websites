@@ -19,7 +19,43 @@ test('the Worker is a static one named datatug-app-landing: assets from ./dist, 
   assert.equal(wrangler.preview_urls, false);
 });
 
-const ALWAYS = ['datatug.app/.well-known/*', 'datatug.app/en', 'datatug.app/en/*', 'datatug.app/favicon.ico', 'datatug.app/favicon.svg', 'datatug.app/install/*', 'datatug.app/robots.txt', 'datatug.app/ru', 'datatug.app/ru/*', 'datatug.app/sitemap*', 'datatug.app/static/*'];
+const ALWAYS = [
+  'datatug.app/.well-known/*',
+  'datatug.app/de',
+  'datatug.app/de/*',
+  'datatug.app/en',
+  'datatug.app/en/*',
+  'datatug.app/es',
+  'datatug.app/es/*',
+  'datatug.app/favicon.ico',
+  'datatug.app/favicon.svg',
+  'datatug.app/fr',
+  'datatug.app/fr/*',
+  'datatug.app/install/*',
+  'datatug.app/it',
+  'datatug.app/it/*',
+  'datatug.app/ja',
+  'datatug.app/ja/*',
+  'datatug.app/ko',
+  'datatug.app/ko/*',
+  'datatug.app/pl',
+  'datatug.app/pl/*',
+  'datatug.app/pt-br',
+  'datatug.app/pt-br/*',
+  'datatug.app/robots.txt',
+  'datatug.app/ru',
+  'datatug.app/ru/*',
+  'datatug.app/sitemap*',
+  'datatug.app/static/*',
+  'datatug.app/tr',
+  'datatug.app/tr/*',
+  'datatug.app/uk',
+  'datatug.app/uk/*',
+  'datatug.app/zh-cn',
+  'datatug.app/zh-cn/*',
+  'datatug.app/zh-tw',
+  'datatug.app/zh-tw/*',
+];
 const ROOT_ROUTE = 'datatug.app/';
 
 test('the routes are the landing\'s paths on the datatug.app zone, and nothing that would take a path of the app', () => {

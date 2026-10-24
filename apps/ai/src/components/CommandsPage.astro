@@ -28,7 +28,7 @@ const t = dict(locale);
 const s = t.commands;
 const rich = (text: string) => text.split('`').map((part, i) => ({ code: i % 2 === 1, part }));
 const home = `${i18n.localeHref(locale, '/')}#${t.ways.id}`;
-const ioHref = (path: string) => `${DOORS.io}/${locale === 'ru' ? 'ru' : 'en'}${path}`;
+const ioHref = (path: string) => `${DOORS.io}/${locale}${path}`;
 const checked = fmt(s.checked, { version: CHECKED_WITH.version, date: CHECKED_WITH.date }, locale);
 const skillLabel = (c: (typeof COMMANDS)[number]) => (c.id === 'scanShow' ? s.list.skillPart : c.skill ? s.list.skillYes : s.list.skillNo);
 ---

@@ -1,0 +1,377 @@
+import type { Dict } from './en';
+
+export const ja: Dict = {
+  "meta": {
+    "title": "DataTug: あらゆるデータ。あなたの問い。確かな答え。",
+    "description": "あらゆるデータ。あなたの問い。確かな答え。ビジュアルツール、TugQL、AIアシスタントでデータを探索、結合、分析します。",
+    "notFoundTitle": "ページが見つかりません",
+    "notFoundHeading": "お探しのページは見つかりませんでした。",
+    "notFoundText": "リンクが古いか、ページが移動した可能性があります。すべての探索はホームページから始まります。",
+    "notFoundHome": "DataTug ホームに戻る",
+    "notFoundApp": "アプリを開く"
+  },
+  "chrome": {
+    "homeLabel": "DataTug ホーム",
+    "tagline": "データからさらなる価値を引き出す",
+    "nav": {
+      "features": "機能",
+      "waysToUse": "活用方法",
+      "knowledgeGraph": "ナレッジグラフ",
+      "pricing": "料金",
+      "docs": "ドキュメント",
+      "github": "GitHub ↗"
+    },
+    "mainNav": "メインナビゲーション",
+    "mobileNav": "モバイルナビゲーション",
+    "openMenu": "メニューを開く",
+    "signIn": "サインイン",
+    "getStarted": "始める",
+    "language": "言語を変更",
+    "homeInRussian": "ロシア語 (ホーム)",
+    "englishOnly": "(英語)",
+    "englishOnlyCompact": "EN",
+    "englishOnlyLabel": "(英語ページ)"
+  },
+  "footer": {
+    "datatug": {
+      "title": "DataTug",
+      "features": "機能",
+      "waysToUse": "活用方法",
+      "knowledgeGraph": "ナレッジグラフ",
+      "ai": "AI と DataTug ↗",
+      "github": "GitHub ↗"
+    },
+    "resources": {
+      "title": "リソース",
+      "docs": "ドキュメント",
+      "underTheHood": "仕組みと設計",
+      "install": "CLI をインストール",
+      "compare": "比較",
+      "pricing": "料金"
+    },
+    "ecosystem": {
+      "title": "エコシステム",
+      "builtWith": "開発基盤",
+      "dalgo": "DALgo ↗",
+      "app": "アプリを開く ↗",
+      "github": "GitHub ↗"
+    },
+    "legal": {
+      "title": "法的情報",
+      "privacy": "プライバシー",
+      "terms": "利用規約"
+    },
+    "copyright": "© {year} DataTug. 心を込めて構築されています。",
+    "poweredBy": {
+      "prefix": "Powered by",
+      "name": "DALgo",
+      "label": "Go 言語向けデータベース抽象化レイヤー DALgo を採用"
+    }
+  },
+  "home": {
+    "hero": {
+      "title": [
+        "あらゆるデータ。",
+        "あなたの問い。",
+        "確かな答え。"
+      ],
+      "intro": "DataTug は、強力なクエリ言語、ビジュアルツール、AI アシスタントを活用して、複数のデータソースにまたがるデータの探索、結合、分析をサポートします。",
+      "benefits": [
+        "あらゆるソースに接続",
+        "数秒でデータを結合",
+        "AI によるインサイト",
+        "クラウドまたはセルフホスト"
+      ],
+      "tryDemo": "デモプロジェクトを試す",
+      "openApp": "DataTug を開く",
+      "fine": [
+        "デモ利用に登録不要",
+        "個人および公開プロジェクトは無料",
+        "クレジットカード不要"
+      ],
+      "installCli": "ターミナルがお好みですか？ CLI をインストール",
+      "scribble": [
+        "あらゆるデータ。",
+        "あなたの道標。 ↙"
+      ],
+      "illustrationNote": "製品イラスト",
+      "illustrationLink": "実際のデモプロジェクトを開く"
+    },
+    "window": {
+      "label": "データソース、クエリエディタ、結果、AI アシスタント、グラフを備えた DataTug の画面イラスト",
+      "workspace": "マイワークスペース",
+      "sources": {
+        "title": "データソース",
+        "connect": "接続",
+        "search": "ソースを検索...",
+        "local": "ローカル",
+        "cloud": "クラウド",
+        "apis": "API",
+        "files": "CSV / ファイル"
+      },
+      "tabs": [
+        "クエリ",
+        "結果",
+        "グラフ",
+        "AI チャット",
+        "スキーマ"
+      ],
+      "run": "実行",
+      "queryComment": "国別の総支出額上位顧客",
+      "resultTabs": [
+        "テーブル",
+        "グラフ",
+        "サマリー",
+        "インサイト"
+      ],
+      "columns": [
+        "#",
+        "国",
+        "請求書数",
+        "総支出額"
+      ],
+      "foot": "{n, plural, other {{n} 行}} ({s}秒)",
+      "openTab": "↗ 新しいタブで開く",
+      "ai": {
+        "title": "✦ AI アシスタント",
+        "question": "国別の総支出額上位顧客を表示してください",
+        "found": "10 カ国が見つかりました。以下の操作も可能です:",
+        "actions": [
+          "都市別に内訳を表示",
+          "月次推移を表示",
+          "グラフを作成"
+        ],
+        "followUp": "追加の質問をする...",
+        "chartTabs": [
+          "棒グラフ",
+          "円グラフ",
+          "マップ"
+        ]
+      }
+    },
+    "sources": {
+      "worksToday": "現在利用可能",
+      "notYet": "今後対応予定",
+      "http": "REST API"
+    },
+    "pricingActions": "料金プランの確認",
+    "pricing": {
+      "title": "無料で探索。ニーズの拡大に合わせてクラウドプランへ。",
+      "body": "ローカル CLI から無料で始められます。個人およびチーム向けのクラウドプランを比較してください。独自の AI プロバイダーを利用するか、マネージド AI を選択できます。",
+      "month": " / 月",
+      "priceFormat": "{currency}{amount}",
+      "businessFormat": "{price}{month} {usage}"
+    },
+    "ask": {
+      "title": "自然な言葉で問いかける。",
+      "text": "Chinook 音楽ストアに関する質問を選ぶか、自由に入力してください。DataTug がクエリを設計し、ソースをまたいで実行し、回答を裏付ける根拠を明示します。",
+      "scribble": "質問を選ぶ ↝",
+      "previewNote": "DataTug.app でライブデモが稼働中です。ボタンを押すと登録不要でデモプロジェクトが開きます。"
+    },
+    "explore": {
+      "title": "探索。結合。発見。",
+      "text": "直感的なビジュアルツール、スマートなサジェスト、そして柔軟なクエリ言語 (TugQL) により、異なるシステム間でも関連性の特定、データの結合、新たなインサイトの発見が簡単に行えます。",
+      "seeHow": "仕組みを見る",
+      "joinScribble": [
+        "ドラッグして結合",
+        "または DataTug に",
+        "おまかせ ↝"
+      ],
+      "diagramLabel": "Country、Track、Genre テーブルに接続された Customer、Invoice、InvoiceLine テーブル",
+      "rows": "{n, plural, other {{shown} 行}}",
+      "lift": {
+        "title": "手間のかかる作業は DataTug に任せる",
+        "items": [
+          "結合と参照の自動サジェスト",
+          "データとリレーションのプレビュー",
+          "テーブル、グラフ、詳細ビューの切り替え",
+          "AI によるインサイトと次のステップ提案",
+          "クエリの保存、共有、再利用"
+        ]
+      },
+      "decisionScribble": [
+        "データから",
+        "意思決定へ。 ↶"
+      ]
+    },
+    "features": [
+      {
+        "title": "接続",
+        "body": "データベース、ファイル、API、クラウドサービス。"
+      },
+      {
+        "title": "探索",
+        "body": "データの閲覧、スキーマの確認、関連性の発見。"
+      },
+      {
+        "title": "クエリ",
+        "body": "ビジュアルビルダーまたは TugQL。フィルタ、結合、集計。"
+      },
+      {
+        "title": "分析",
+        "body": "グラフ、統計サマリー、外れ値の検出。"
+      },
+      {
+        "title": "AI チャット",
+        "body": "質問、インサイトの抽出、クエリ生成。"
+      },
+      {
+        "title": "共有",
+        "body": "保存、タグ付け、チームでの共同作業。"
+      }
+    ],
+    "featuresLink": "すべての機能を見る",
+    "builder": {
+      "label": "データエクスプローラー、結合された Customer と Invoice テーブル、結果、Context Bag を備えた DataTug ビジュアルクエリビルダーのイラスト",
+      "explorer": {
+        "title": "データエクスプローラー",
+        "search": "テーブルを検索...",
+        "tables": "テーブル"
+      },
+      "builder": {
+        "title": "クエリビルダー",
+        "joinType": "結合タイプ",
+        "innerJoin": "内部結合 (Inner join)",
+        "on": "結合条件",
+        "addCondition": "＋ 条件を追加",
+        "scribble": "視覚的にクエリを構築... ↘",
+        "options": [
+          {
+            "label": "列",
+            "value": "4 件選択"
+          },
+          {
+            "label": "フィルタ",
+            "value": "0 条件"
+          },
+          {
+            "label": "グループ化",
+            "value": "1 列"
+          },
+          {
+            "label": "並べ替え",
+            "value": "合計 降順"
+          }
+        ],
+        "preview": "結果をプレビュー",
+        "runQuery": "クエリを実行",
+        "save": "保存"
+      },
+      "output": {
+        "tabs": [
+          "結果",
+          "グラフ",
+          "インサイト"
+        ],
+        "columns": [
+          "#",
+          "顧客",
+          "国",
+          "合計"
+        ],
+        "foot": "{n, plural, other {{n} 行}} ({s}秒)"
+      },
+      "context": {
+        "title": "Context Bag",
+        "items": [
+          "Chinook (SQLite)",
+          "Customer (フィルタ済み)",
+          "過去30日間の請求書",
+          "優良顧客",
+          "結合候補: Country"
+        ],
+        "scribble": [
+          "大事なものを",
+          "手元に残す ↶"
+        ]
+      }
+    },
+    "introVideo": {
+      "title": "1分間の紹介を見る",
+      "close": "動画を閉じる",
+      "play": "DataTug 紹介動画を再生",
+      "player": "DataTug 紹介"
+    },
+    "aiInvite": {
+      "eyebrow": "AI と DataTug",
+      "title": [
+        "あなたのデータを理解する AI。",
+        "AI と協調動作する DataTug。"
+      ],
+      "text": "DataTug の AI チャットを利用するか、Claude Code スキルを通じてコーディングエージェントに DataTug を接続できます。意味論に基づくさらなる連携機能も計画中です。",
+      "link": "この構想には独自の拠点があります。詳しく見る:",
+      "destination": "DataTug.ai ↗",
+      "seeAi": "DataTug での AI 連携を見る",
+      "integrations": "エージェント連携",
+      "art": [
+        "人間 ＋ AI",
+        "↗ 一つの共通マップ"
+      ]
+    },
+    "incidentius": {
+      "title": "インシデントは真実を浮き彫りにする。それを記録に残す。",
+      "text": "インシデントは、システムとデータに関する重要な真実が露わになる局面です。DataTug は発生時の調査を支え、Incidentius はその経緯、証拠、解決策を保存して知見を未来に残します。",
+      "visit": "Incidentius.com を訪問",
+      "status": "進捗状況",
+      "rows": [
+        {
+          "what": "Incidentius ランディングページ",
+          "state": "公開中"
+        },
+        {
+          "what": "インシデントワークスペース",
+          "state": "開発中"
+        },
+        {
+          "what": "DataTug 統合",
+          "state": "計画中"
+        }
+      ]
+    },
+    "proof": {
+      "sources": {
+        "value": "8",
+        "label": "現在 CLI が対応しているデータソース種類"
+      },
+      "tugql": {
+        "value": "1",
+        "label": "ポータブルなクエリ言語 TugQL"
+      },
+      "licence": {
+        "value": "無料 CLI",
+        "label": "無料枠の範囲内で個人・商用問わず利用可能"
+      },
+      "quote": "散在するデータを結びつけ、漠然とした疑問を明確なアクションへと変える。"
+    },
+    "underTheHood": {
+      "eyebrow": "DataTug のアーキテクチャ",
+      "title": "仕組みと設計",
+      "text": "信頼できる DataTug を支えるツール、オープン標準、そしてエンジニアリングの意思決定。",
+      "all": "技術記事をすべて読む",
+      "read": "記事を読む",
+      "tools": {
+        "kicker": "開発プロセス · オープンソース",
+        "title": "DataTug を作るために開発した内部ツール",
+        "text": "アイデアからレビュー済みコードまで: オープンソースを基盤とし、作成したツールを開発者コミュニティへ還元するアプローチ。"
+      },
+      "storage": {
+        "kicker": "ストレージ · アーキテクチャの進化",
+        "title": "作業コンテキストに OVDB を採用した理由",
+        "text": "ローカル SQLite とホスト型 Firestore を併用し、セッションや Context Bag、実行入力を維持する仕組み。"
+      }
+    },
+    "closing": {
+      "title": "データからさらなる価値を引き出す準備はできましたか？",
+      "text": "DataTug で探索、分析、構築を進める開発者・アナリストの仲間に加わりましょう。",
+      "getStarted": "無料で始める",
+      "docs": "ドキュメントを見る",
+      "local": "ローカルがお好みですか？ CLI をインストール →",
+      "search": {
+        "label": "公開 DataTug プロジェクトを検索",
+        "badge": "準備中",
+        "placeholder": "公開プロジェクトを検索",
+        "button": "検索 →"
+      }
+    }
+  }
+};
