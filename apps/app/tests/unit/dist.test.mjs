@@ -324,12 +324,25 @@ const LATIN_ON_RU = new Set([
 /** The Russian analytics banner's wording is fixed by the contract shared with the app: «Google Analytics», and «Cookie» in Latin letters. That exemption is for the banner alone. */
 const BANNER = /<section class="dt-consent"[\s\S]*?<\/section>/;
 const LATIN_IN_BANNER = new Set(['Google', 'Analytics', 'Cookie']);
+// The protocol name is a compound proper name; standalone «Apps» remains untranslated prose.
+const MCP_APPS_NAME = /(?<![A-Za-z0-9._-])MCP Apps(?![A-Za-z0-9_-]|\.[A-Za-z0-9])/g;
 const latinWords = (html) => {
   html = html.replace(BANNER, ' ');
   const meta = ['og:title', 'og:description', 'description'].map((prop) => html.match(new RegExp(`<meta[^>]+(?:property|name)="${prop}"[^>]+content="([^"]*)"`))?.[1] ?? '');
-  return [...new Set([...visibleText(html), ...meta].flatMap((t) => t.match(/[A-Za-z][A-Za-z0-9._-]*/g) ?? []).map((w) => w.replace(/[.-]+$/, '')))]
+  return [...new Set([...visibleText(html), ...meta].flatMap((t) => t.replace(MCP_APPS_NAME, 'MCP').match(/[A-Za-z][A-Za-z0-9._-]*/g) ?? []).map((w) => w.replace(/[.-]+$/, '')))]
     .filter((w) => w.length > 1);
 };
+
+test('the Russian Latin-word guard accepts the exact MCP Apps name while rejecting generic English', () => {
+  const unlocalized = (html) => latinWords(html).filter((word) => !LATIN_ON_RU.has(word));
+  assert.deepEqual(unlocalized('<p>Обозреватель MCP Apps.</p><meta name="description" content="Настройка MCP Apps">'), []);
+  assert.deepEqual(unlocalized('<p>Apps</p>'), ['Apps']);
+  assert.deepEqual(unlocalized('<p>MCP Apps and tools</p>'), ['and', 'tools']);
+  assert.deepEqual(unlocalized('<p>MCP AppsExtra</p>'), ['AppsExtra']);
+  assert.deepEqual(unlocalized('<p>MCP Apps-extra</p>'), ['Apps-extra']);
+  assert.deepEqual(unlocalized('<p>MCP Apps.example</p>'), ['Apps.example']);
+  assert.deepEqual(unlocalized('<p>MCP</p><p>Apps</p>'), ['Apps']);
+});
 
 test('the banner is the only place on the Russian page that may say «Analytics» or «Cookie»', opts, () => {
   const html = homes['/ru/'];
