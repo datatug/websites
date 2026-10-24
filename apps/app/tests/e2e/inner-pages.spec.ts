@@ -4,6 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LOCALES } from '../../locales.mjs';
 import { INDEXABLE, WIDE_FONT, expectNoClipping, type KnownClip, failOnConsoleErrors, overflowX, scrollThrough } from './helpers';
 
 // The six English-only inner pages: /en/ways-to-use/, /en/knowledge-graph/, /en/pricing/, /en/compare/, /en/terms/, /en/privacy/. The same pages as datatug.io's (pricing: as datatug.io's was before it moved), in the landing's
@@ -85,11 +86,12 @@ for (const p of PAGES) {
     test('keyboard: the header\'s navigation and the footer\'s links are reached with Tab, in order, at 1280px', async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(path(p.slug));
-      const seen = await tabbedHrefs(page, 90);
-      const nav = ['/', '/en/features/', '/en/ways-to-use/', '/en/knowledge-graph/', '/en/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/', path(p.slug), '/ru/', 'https://datatug.app/login', 'https://datatug.app/home'];
+      const seen = await tabbedHrefs(page, 110);
+      const switcherHrefs = [path(p.slug), ...LOCALES.filter((l) => l !== 'en').map((l) => `/${l}/`)];
+      const nav = ['/', '/en/features/', '/en/ways-to-use/', '/en/knowledge-graph/', '/en/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/', ...switcherHrefs, 'https://datatug.app/login', 'https://datatug.app/home'];
       // the analytics banner (first visit, no choice yet) is the first stop: its link to the privacy notice, after its two buttons
       expect(seen[0]).toBe('/en/privacy/#analytics');
-      // then the brand, the navigation, the language switcher's two entries and the two buttons, in that order
+      // then the brand, the navigation, the language switcher's entries and the two buttons, in that order
       expect(seen.slice(1, nav.length + 1)).toEqual(nav);
       // and the footer's links come after the page
       for (const href of ['/en/compare/', '/en/privacy/', '/en/terms/']) expect(seen, href).toContain(href);
@@ -115,7 +117,7 @@ for (const p of PAGES) {
       for (const href of hrefs) {
         if (href.startsWith('#') || href.startsWith('mailto:')) continue;
         if (href.startsWith('/')) {
-          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s Russian home page)').toMatch(/^\/(?:ru\/|en\/(?:features(?:\/[a-z0-9-]+)?|under-the-hood(?:\/(?:ovdb-session-storage|tools-we-built))?|ways-to-use|knowledge-graph|pricing|compare|terms|privacy)\/(?:#[\w-]+)?)?$/);
+          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s locale home page)').toMatch(new RegExp(`^\\/(?:(?:${LOCALES.filter((l) => l !== 'en').join('|')})\\/|en\\/(?:features(?:\\/[a-z0-9-]+)?|under-the-hood(?:\\/(?:ovdb-session-storage|tools-we-built))?|ways-to-use|knowledge-graph|pricing|compare|terms|privacy)\\/(?:#[\\w-]+)?)?$`));
           const r = await request.get(href.replace(/#.*$/, ''));
           expect(r.status(), href).toBe(200);
           expect(await r.text(), href).not.toContain('sneat-datatug-root');
@@ -605,12 +607,15 @@ for (const [what, url] of [['the Russian home page', '/ru/'], ['an English inner
           expect(Math.round(box.width)).toBe(url === '/ru/' ? 250 : 215);
           await summary.click();
         }
-        // the switcher's list (on a Russian or an English page it has two entries; on an inner page the second is «Русский (главная)»)
+        // the switcher's list (all supported languages; on an inner page the Russian entry is «Русский (главная)»)
         await page.locator('.site-header .lang-trigger').hover();
         const items = await oneLine('.site-header .lang-menu a')(page);
-        expect(items).toHaveLength(2);
+        expect(items).toHaveLength(LOCALES.length);
         expect(items.filter((e) => e.lines !== 1), 'entries of the switcher on more than one line').toEqual([]);
-        if (url === '/en/terms/') expect(items.map((e) => e.text)).toEqual(['English', 'Русский (главная)']);
+        if (url === '/en/terms/') {
+          expect(items.find((i) => i.text.startsWith('English'))?.text).toBe('English');
+          expect(items.find((i) => i.text.startsWith('Русский'))?.text).toBe('Русский (главная)');
+        }
         const list = (await page.locator('.site-header .lang-menu').boundingBox())!;
         expect(list.x).toBeGreaterThanOrEqual(0);
         expect(list.x + list.width).toBeLessThanOrEqual(width);
