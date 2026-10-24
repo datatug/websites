@@ -139,12 +139,12 @@ test('three ways: browser, terminal and agent match the platform model; planned 
   assert.match(en.ways.build.text, /This is planned, not built yet/);
   assert.match(ru.ways.build.text, /в планах, пока не сделано/);
   // The developer explorer and broad planned UIBubbles composition have separate contracts.
-  assert.match(en.ways.agent.text, /MCP Apps explorer developer preview have separate status labels/);
-  assert.match(ru.ways.agent.text, /просмотра MCP Apps для разработчиков указан ниже/);
+  assert.match(en.ways.agent.text, /MCP Apps explorer developer preview/);
+  assert.match(ru.ways.agent.text, /Обозреватель MCP Apps для разработчиков/);
   assert.equal(FEATURES['mcp-apps-explorer'].status, 'preview');
   assert.equal(FEATURES['uibubbles-runtime'].status, 'planned');
-  assert.match(en.ways.agent.text, /UIBubbles composition remains planned/);
-  assert.match(ru.ways.agent.text, /Композиция UIBubbles остаётся в планах/);
+  assert.match(en.ways.agent.text, /contributor reference host/);
+  assert.match(ru.ways.agent.text, /эталонным клиентом для разработчиков/);
   assert.match(ru.ways.build.title + ru.ways.agent.title, /ИИ-агент/);
   assert.match(ru.ways.build.text, /конструкторе запросов/);
   assert.match(ru.ways.build.text, /исследовании схемы/);

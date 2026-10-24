@@ -61,7 +61,7 @@ export const FEATURES = {
   // Release gate: publish only after the CLI release binary passes the real-process setup in apps/io/src/content/docs/en/docs/integrations/mcp.mdx.
   // The saved-query MCP Apps developer preview has its own status; query-builder/UIBubbles composition remains planned.
   'mcp-server': f('available', 'interfaces'),
-  // Developer/reference-host preview only. Publication is held until exact released-binary acceptance.
+  // Released-binary acceptance passed in the contributor reference host; desktop-client rendering is unverified.
   'mcp-apps-explorer': f('preview', 'interfaces'),
   // AI help where you build: no code at origin/main of datatug-apps (the query builder has no AI; its join list is
   // foreign-key based and unfinished) or datatug-cli. Specs only (review of 2026-10-02): datatug-cli

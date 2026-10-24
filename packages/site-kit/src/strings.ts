@@ -63,6 +63,7 @@ export interface KitStrings {
     /** Accessible name of the list of parts. */
     label: string;
     statusLabel: string;
+    mcpGuide: string;
     /** The last line of the intro on DataTug.ai: where the whole platform lives (datatug.io). Not shown on datatug.io itself. */
     whole: { label: string; link: string };
     parts: Record<PlatformPartId, { name: string; line: string; /** Names of the status chips of a part that has several, in registry order. */ chips?: string[] }>;
@@ -189,11 +190,12 @@ export const en: KitStrings = {
     lede: 'Explore and chat in the browser, work from the terminal, or connect an AI agent. The status of each capability is shown here.',
     label: 'The parts of DataTug',
     statusLabel: 'Status',
+    mcpGuide: 'Set up MCP & the explorer →',
     whole: { label: 'The whole platform:', link: 'datatug.io' },
     parts: {
       app: { name: 'DataTug.app', line: 'Explore, query and chat over your data in the browser.', chips: ['Web app', 'AI chat', 'Managed AI'] },
       terminal: { name: 'Terminal UI & CLI', line: 'Explore projects, run TugQL, use AI chat, or script repeatable work.', chips: ['Terminal app', 'AI chat', 'Managed AI'] },
-      agent: { name: 'Integrated into your AI agent', line: 'Use DataTug skills in Claude Code; MCP server and in-chat view status appears below.', chips: ['Skills plugin', 'MCP server', 'MCP views'] },
+      agent: { name: 'Integrated into your AI agent', line: 'Use skills in Claude Code, connect MCP tools, or explore saved SQLite results with the MCP Apps explorer.', chips: ['Skills plugin', 'MCP server', 'MCP Apps explorer'] },
     },
   },
   provenance: {
@@ -357,11 +359,12 @@ export const ru: KitStrings = {
     lede: 'Исследуйте данные и общайтесь с ИИ в браузере, работайте в терминале или подключите ИИ-агента. Статус каждой возможности указан отдельно.',
     label: 'Части DataTug',
     statusLabel: 'Статус',
+    mcpGuide: 'Настроить MCP и обозреватель →',
     whole: { label: 'Вся платформа:', link: 'datatug.io' },
     parts: {
       app: { name: 'DataTug.app', line: 'Исследуйте данные, выполняйте запросы и общайтесь с ИИ в браузере.', chips: ['Веб-приложение', 'ИИ-чат', 'Управляемый ИИ'] },
       terminal: { name: 'Терминальный интерфейс и CLI', line: 'Исследуйте проекты, запускайте TugQL, общайтесь с ИИ или автоматизируйте повторяющиеся задачи.', chips: ['Терминальное приложение', 'ИИ-чат', 'Управляемый ИИ'] },
-      agent: { name: 'Интеграция с ИИ-агентом', line: 'Навыки DataTug в Claude Code; статус MCP-сервера и видов в чате указан ниже.', chips: ['Плагин навыков', 'MCP-сервер', 'Виды MCP'] },
+      agent: { name: 'Интеграция с ИИ-агентом', line: 'Используйте навыки в Claude Code, подключайте MCP-инструменты или изучайте результаты SQLite в обозревателе MCP Apps.', chips: ['Плагин навыков', 'MCP-сервер', 'Обозреватель MCP Apps'] },
     },
   },
   provenance: {

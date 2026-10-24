@@ -38,7 +38,7 @@ for (const { locale, path, skills } of LOCALES) {
         await expect(pills.nth(j).locator('.dt-status__text')).toHaveText(kit.status[statusOf(f, LIVE)]);
       }
     }
-    // both products and their chat work; the skills plugin and local MCP server work; embedded MCP views remain planned
+    // both products and their chat work; the skills plugin and local MCP server work; the MCP Apps explorer remains a developer preview
     for (const [f, status] of [['web-app', 'available'], ['tui-app', 'available'], ['skills-plugin', 'available'], ['mcp-server', 'available'], ['mcp-apps-explorer', 'preview']] as const) {
       await expect(page.locator(`#platform [data-feature="${f}"]`)).toHaveAttribute('data-status', status);
     }
