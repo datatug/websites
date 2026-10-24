@@ -275,7 +275,7 @@ export const en = {
     },
     agent: {
       title: 'Integrated into your AI agent',
-      text: 'Claude Code skills support project setup, discovery, schema scans, and validation. The MCP server and MCP Apps explorer developer preview have separate status labels below. The preview uses a contributor reference-host harness; desktop-client rendering is not yet accepted. UIBubbles composition remains planned.',
+      text: 'Claude Code skills support project setup, discovery, schema scans, and validation. Connect MCP tools for schemas and saved queries. The MCP Apps explorer developer preview adds table and record views, sorting, paging, and parameter reruns for saved SQLite queries. Tested with the contributor reference host; follow the MCP setup guide for supported scope.',
       surface: 'Your agent',
       installed: 'Skills for the datatug CLI are installed.',
       running: 'Running',

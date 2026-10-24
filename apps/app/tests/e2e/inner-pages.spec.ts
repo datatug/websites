@@ -228,7 +228,7 @@ test('ways to use: three ways in with their honest statuses, the two jumps of th
   await expect(card(1)).toHaveAttribute('href', 'https://datatug.app/home');
   await expect(card(2)).toHaveAttribute('href', 'https://datatug.io/apps/cli/');
   await expect(card(3)).toHaveAttribute('href', 'https://datatug.io/ai/');
-  await expect(page.locator('.entry-card:nth-child(3) .entry-doc-link')).toHaveAttribute('href', 'https://datatug.io/docs/');
+  await expect(page.locator('.entry-card:nth-child(3) .entry-doc-link')).toHaveAttribute('href', 'https://datatug.io/en/docs/integrations/mcp/');
   await expect(page.locator('.entry-card:nth-child(1) .entry-status [data-feature="browser-chat-byok"]')).toHaveAttribute('data-status', 'available');
   await expect(page.locator('.entry-card:nth-child(2) .entry-status [data-feature="cli-chat"]')).toHaveAttribute('data-status', 'available');
   await expect(page.locator('.ways-close .ways-button')).toHaveAttribute('href', 'https://datatug.ai/');
