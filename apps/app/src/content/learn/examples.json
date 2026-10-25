@@ -37,7 +37,8 @@
         "Hansen",
         "Norway"
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   },
   "invoices": {
     "id": "invoices",
@@ -95,7 +96,8 @@
         "2025-08-07 00:00:00",
         8.91
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   },
   "join": {
     "id": "join",
@@ -215,7 +217,8 @@
         "François",
         391
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   },
   "distinct": {
     "id": "distinct",
@@ -241,7 +244,8 @@
         3,
         "François"
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   },
   "exists": {
     "id": "exists",
@@ -267,7 +271,8 @@
         3,
         "François"
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   },
   "in": {
     "id": "in",
@@ -293,7 +298,8 @@
         3,
         "François"
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   },
   "left": {
     "id": "left",
@@ -333,7 +339,8 @@
         null,
         null
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   },
   "scalar": {
     "id": "scalar",
@@ -368,7 +375,8 @@
         "Bjørn",
         0
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   },
   "derived": {
     "id": "derived",
@@ -403,7 +411,8 @@
         "Bjørn",
         0
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   },
   "none": {
     "id": "none",
@@ -421,7 +430,8 @@
         4,
         "Bjørn"
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   },
   "null-in": {
     "id": "null-in",
@@ -433,7 +443,8 @@
     "columns": [
       "Candidate"
     ],
-    "rows": []
+    "rows": [],
+    "sqliteVersion": "3.8.3+"
   },
   "null-exists": {
     "id": "null-exists",
@@ -449,7 +460,8 @@
       [
         2
       ]
-    ]
+    ],
+    "sqliteVersion": "3.8.3+"
   },
   "uncorrelated": {
     "id": "uncorrelated",
@@ -479,7 +491,8 @@
         4,
         "Bjørn"
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   },
   "cross": {
     "id": "cross",
@@ -495,7 +508,8 @@
       [
         84
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   },
   "join-ex1": {
     "id": "join-ex1",
@@ -521,7 +535,8 @@
         3,
         "François"
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   },
   "join-ex2": {
     "id": "join-ex2",
@@ -551,7 +566,8 @@
         4,
         0
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   },
   "join-ex3": {
     "id": "join-ex3",
@@ -573,7 +589,8 @@
         3,
         39.62
       ]
-    ]
+    ],
+    "sqliteVersion": "3.8.3+"
   },
   "group": {
     "id": "group",
@@ -599,7 +616,8 @@
         3,
         39.62
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   },
   "window": {
     "id": "window",
@@ -741,7 +759,8 @@
         0.99,
         39.62
       ]
-    ]
+    ],
+    "sqliteVersion": "3.25.0+"
   },
   "over": {
     "id": "over",
@@ -861,7 +880,8 @@
         0.99,
         0.85
       ]
-    ]
+    ],
+    "sqliteVersion": "3.25.0+"
   },
   "running": {
     "id": "running",
@@ -926,7 +946,8 @@
         8.91,
         39.62
       ]
-    ]
+    ],
+    "sqliteVersion": "3.25.0+"
   },
   "moving": {
     "id": "moving",
@@ -991,7 +1012,8 @@
         8.91,
         8.25
       ]
-    ]
+    ],
+    "sqliteVersion": "3.25.0+"
   },
   "neighbors": {
     "id": "neighbors",
@@ -1057,7 +1079,8 @@
         null,
         -4.95
       ]
-    ]
+    ],
+    "sqliteVersion": "3.25.0+"
   },
   "ties": {
     "id": "ties",
@@ -1123,7 +1146,8 @@
         2,
         2
       ]
-    ]
+    ],
+    "sqliteVersion": "3.25.0+"
   },
   "frames": {
     "id": "frames",
@@ -1189,7 +1213,8 @@
         20,
         20
       ]
-    ]
+    ],
+    "sqliteVersion": "3.25.0+"
   },
   "top": {
     "id": "top",
@@ -1259,7 +1284,8 @@
         5.94,
         3
       ]
-    ]
+    ],
+    "sqliteVersion": "3.25.0+"
   },
   "window-ex1": {
     "id": "window-ex1",
@@ -1379,7 +1405,8 @@
         3,
         7
       ]
-    ]
+    ],
+    "sqliteVersion": "3.25.0+"
   },
   "window-ex2": {
     "id": "window-ex2",
@@ -1521,7 +1548,8 @@
         0.99,
         39.62
       ]
-    ]
+    ],
+    "sqliteVersion": "3.25.0+"
   },
   "window-ex3": {
     "id": "window-ex3",
@@ -1573,7 +1601,8 @@
         8.91,
         2
       ]
-    ]
+    ],
+    "sqliteVersion": "3.25.0+"
   },
   "all-invoices": {
     "id": "all-invoices",
@@ -1715,6 +1744,7 @@
         "2025-09-20 00:00:00",
         0.99
       ]
-    ]
+    ],
+    "sqliteVersion": "3+"
   }
 }
