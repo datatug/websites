@@ -17,7 +17,7 @@ for (const widget of document.querySelectorAll<HTMLElement>('[data-comparison]')
   const panels = widget.querySelectorAll<HTMLElement>('[data-panel]');
   const update = () => {
     for (const panel of panels) panel.hidden = panel.dataset.panel !== select.value;
-    status.textContent = `Showing ${select.selectedOptions[0].textContent}. Results are precomputed from the downloadable fixture; this does not execute SQL in your browser.`;
+    status.textContent = `Showing ${select.selectedOptions[0].textContent}. Results are precomputed from the downloadable Chinook database; this does not execute SQL in your browser.`;
   };
   select.addEventListener('change', update); update();
   widget.querySelector<HTMLSelectElement>('[data-highlight]')?.addEventListener('change', event => {

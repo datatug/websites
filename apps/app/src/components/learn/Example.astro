@@ -4,6 +4,7 @@ import examples from '../../content/learn/examples.json';
 import ResultTable from './ResultTable.astro';
 import Chart from './Chart.astro';
 import { createLearnRunHref } from '../../lib/learn-run-link.mjs';
+import { createSqlTableLinkTransformer } from '../../lib/learn-sql-tables.mjs';
 interface Props { id: keyof typeof examples; compact?: boolean; }
 const { id, compact = false } = Astro.props;
 const example = examples[id];
@@ -15,23 +16,17 @@ const chart = 'chart' in example ? example.chart : undefined;
   <p>{example.question}</p>
   <div class="sql-code">
     <div class="sql-code-header">
-      <span class="example-source">SQLite {example.sqliteVersion} · {example.source}</span>
+      <span class="example-source">SQLite {example.sqliteVersion} · {example.source === 'Chinook' ? <a href="https://chinook.demodb.dev/" target="_blank" rel="noopener" aria-label="Chinook on DemoDB (opens in a new tab)">Chinook</a> : example.source}</span>
     </div>
-    <Code code={example.sql} lang="sql" theme="github-dark" />
+    <Code code={example.sql} lang="sql" theme="github-dark" transformers={[createSqlTableLinkTransformer(example.sql)]} />
     <div class="sql-code-actions">
-      <div class="sql-full-option">
-        <a class="run-full" href={createLearnRunHref(example.sql, 'full')} target="_blank" rel="noopener" aria-label="Run on full database (Chinook; results may differ; opens in a new tab)">Run on full database</a>
-        <small class="full-results-note">Results may differ</small>
-      </div>
-      <div class="sql-primary-actions">
-        <a class="run-sql" href={runHref} target="_blank" rel="noopener" aria-label="Run example in DataTug (teaching dataset; opens in a new tab)" title="Reproduce the expected result on the teaching dataset">
+        <a class="run-sql" href={runHref} target="_blank" rel="noopener" aria-label="Run in DataTug (Chinook; opens in a new tab)" title="Run the exact query on Chinook">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M7 4.5 19 12 7 19.5Z" fill="currentColor" /></svg>
-          <span>Run example</span>
+          <span>Run</span>
         </a>
         <button type="button" class="copy-sql" aria-label="Copy SQL" title="Copy SQL" hidden>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M15 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2h4" /></svg>
         </button>
-      </div>
     </div>
     <span class="copy-status" role="status" aria-live="polite"></span>
   </div>
