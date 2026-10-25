@@ -1,0 +1,14 @@
+{
+  "source": "datatug/datatug-apps/apps/datatug-app/src/assets/showcase/chinook.sqlite",
+  "sourceSha256": "7651ba378ac2fcd0dfc3c66fb101f7a7eed3ba39a612ec642b96e20702061f15",
+  "extract": "CustomerId <= 4; Invoice.CustomerId <= 3; projection documented in SQL",
+  "upstream": "https://github.com/lerocha/chinook-database",
+  "sourceRightsFile": "datatug/datatug-apps/apps/datatug-app/src/assets/showcase/chinook-source-rights.json",
+  "provider": {
+    "repository": "https://github.com/demo-db/chinook",
+    "revision": "85ad3b4d4014dd5a6ee506410beee99771801811",
+    "path": "artifacts/data/chinook.sqlite",
+    "bytes": 1007616
+  },
+  "licence": "MIT; see public/static/learn/chinook-LICENSE.md"
+}

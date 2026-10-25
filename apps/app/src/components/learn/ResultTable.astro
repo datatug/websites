@@ -1,0 +1,12 @@
+---
+interface Props { columns: string[]; rows: (string | number | null)[][]; caption: string; }
+const { columns, rows, caption } = Astro.props;
+---
+<div class="learn-table" tabindex="0" role="region" aria-label={caption}>
+  <table>
+    <caption>{caption} · {rows.length} {rows.length === 1 ? 'row' : 'rows'}</caption>
+    <thead><tr>{columns.map(column => <th scope="col">{column}</th>)}</tr></thead>
+    <tbody>{rows.map(row => <tr data-customer={columns.includes('CustomerId') ? String(row[columns.indexOf('CustomerId')]) : undefined}>{row.map(value => <td>{value === null ? <span class="null-value">NULL</span> : value}</td>)}</tr>)}</tbody>
+  </table>
+  {rows.length === 0 && <p>No rows returned.</p>}
+</div>

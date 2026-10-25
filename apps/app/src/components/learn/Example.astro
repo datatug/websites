@@ -1,0 +1,23 @@
+---
+import { Code } from 'astro:components';
+import examples from '../../content/learn/examples.json';
+import ResultTable from './ResultTable.astro';
+import Chart from './Chart.astro';
+interface Props { id: keyof typeof examples; compact?: boolean; }
+const { id, compact = false } = Astro.props;
+const example = examples[id];
+const chart = 'chart' in example ? example.chart : undefined;
+---
+<div class="sql-example" data-example={id}>
+  <h3>{example.title}</h3>
+  <p>{example.question}</p>
+  <p class="example-source">SQLite 3.25+ · {example.source}</p>
+  <div class="sql-code">
+    <button type="button" class="copy-sql" hidden>Copy SQL</button>
+    <Code code={example.sql} lang="sql" theme="github-dark" />
+    <span class="copy-status" role="status" aria-live="polite"></span>
+  </div>
+  {chart && <Chart example={example} config={chart} />}
+  {compact ? <details><summary>Expected results ({example.rows.length} rows)</summary><ResultTable columns={example.columns} rows={example.rows} caption={`${example.title}: expected result`} /></details> : <ResultTable columns={example.columns} rows={example.rows} caption={`${example.title}: expected result`} />}
+  {example.note && <p class="example-note">{example.note}</p>}
+</div>

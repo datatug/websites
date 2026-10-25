@@ -1,0 +1,15 @@
+---
+import Example from './Example.astro';
+import examples from '../../content/learn/examples.json';
+interface Props { title: string; ids: (keyof typeof examples)[]; highlight?: boolean; }
+const { title, ids, highlight = false } = Astro.props;
+---
+<div class="learn-comparison" data-comparison>
+  <h3>{title}</h3>
+  <div class="comparison-controls" hidden>
+    <label>Compare approach <select data-approach>{ids.map(id => <option value={id}>{examples[id].title}</option>)}</select></label>
+    {highlight && <label>Highlight customer <select data-highlight><option value="">All customers</option>{[1,2,3,4].map(n => <option value={n}>{n}</option>)}</select></label>}
+  </div>
+  <p class="comparison-status" role="status" aria-live="polite"></p>
+  {ids.map(id => <section class="comparison-panel" data-panel={id}><Example id={id} /></section>)}
+</div>
