@@ -94,7 +94,7 @@ for (const p of PAGES) {
       // then the brand, the navigation, the language switcher's entries and the two buttons, in that order
       expect(seen.slice(1, nav.length + 1)).toEqual(nav);
       // and the footer's links come after the page
-      for (const href of ['/en/compare/', '/en/privacy/', '/en/terms/']) expect(seen, href).toContain(href);
+      for (const href of ['/en/learn/', '/en/compare/', '/en/privacy/', '/en/terms/']) expect(seen, href).toContain(href);
     });
 
     test('keyboard: at 390px the menu opens with Enter and its links are reached with Tab', async ({ page }) => {
@@ -117,7 +117,7 @@ for (const p of PAGES) {
       for (const href of hrefs) {
         if (href.startsWith('#') || href.startsWith('mailto:')) continue;
         if (href.startsWith('/')) {
-          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s locale home page)').toMatch(new RegExp(`^\\/(?:(?:${LOCALES.filter((l) => l !== 'en').join('|')})\\/|en\\/(?:features(?:\\/[a-z0-9-]+)?|under-the-hood(?:\\/(?:ovdb-session-storage|tools-we-built))?|ways-to-use|knowledge-graph|pricing|compare|terms|privacy)\\/(?:#[\\w-]+)?)?$`));
+          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s locale home page)').toMatch(new RegExp(`^\\/(?:(?:${LOCALES.filter((l) => l !== 'en').join('|')})\\/|en\\/(?:features(?:\\/[a-z0-9-]+)?|under-the-hood(?:\\/(?:ovdb-session-storage|tools-we-built))?|learn|ways-to-use|knowledge-graph|pricing|compare|terms|privacy)\\/(?:#[\\w-]+)?)?$`));
           const r = await request.get(href.replace(/#.*$/, ''));
           expect(r.status(), href).toBe(200);
           expect(await r.text(), href).not.toContain('sneat-datatug-root');

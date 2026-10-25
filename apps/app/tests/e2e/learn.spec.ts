@@ -74,3 +74,17 @@ test('window comparisons and chart controls preserve exact-result fallback', asy
   await expect(chart.locator('[data-series="MovingAverage"]')).toBeVisible();
   await expect(page.locator('[data-example="moving"] table')).toBeVisible();
 });
+
+for (const [locale, name] of [['en', 'Learn'], ['ru', 'Обучение (страница на английском)']] as const) {
+  test(`learning is discoverable from the ${locale} footer without crowding the primary header`, async ({ page }) => {
+    await page.goto(`/${locale}/`);
+    const link = page.locator('.site-footer a[href="/en/learn/"]');
+    await expect(link).toHaveAccessibleName(name);
+    if (locale !== 'en') await expect(link).toHaveAttribute('hreflang', 'en');
+    await expect(page.locator('.site-header a[href="/en/learn/"]')).toHaveCount(0);
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL('/en/learn/');
+    await expect(page.locator('h1')).toHaveText('Learn SQL, databases and AI-assisted data work');
+  });
+}

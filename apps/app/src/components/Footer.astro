@@ -12,6 +12,7 @@ const { locale } = Astro.props;
 const t = dict(locale).footer;
 // the hreflang of a link to one of this site's English-only inner pages: on the Russian page it says the destination is English (and EnOnly says so aloud)
 const en = locale === 'en' ? undefined : 'en';
+const learnLabels: Record<string, string> = { en: 'Learn', ru: 'Обучение', de: 'Lernen', es: 'Aprender', fr: 'Apprendre', it: 'Impara', ja: '学ぶ', ko: '학습', pl: 'Nauka', 'pt-br': 'Aprender', tr: 'Öğren', uk: 'Навчання', 'zh-cn': '学习', 'zh-tw': '學習' };
 ---
 <footer class="site-footer">
   <div class="container">
@@ -30,6 +31,7 @@ const en = locale === 'en' ? undefined : 'en';
         <h2>{t.resources.title}</h2>
         <ul>
           <li><a href={LINKS.docs}>{t.resources.docs}</a></li>
+          <li><a href={LINKS.learn} hreflang={en}>{learnLabels[locale]}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.underTheHood} hreflang={en}>{t.resources.underTheHood}<EnOnly locale={locale} /></a></li>
           <li><a href={installHref(locale)}>{t.resources.install}</a></li>
           <li><a href={LINKS.compare} hreflang={en}>{t.resources.compare}<EnOnly locale={locale} /></a></li>
