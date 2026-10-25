@@ -34,9 +34,11 @@ for (const slug of slugs) {
     await expect(page.locator('.comparison-panel').first()).toBeVisible();
     await expect(page.locator('.comparison-panel').nth(1)).toBeVisible();
     const solution = page.locator('.learn-exercise details').filter({ has: page.locator('summary', { hasText: 'Solution and checked result' }) }).first();
-    await solution.locator('summary').click();
+    await solution.locator(':scope > summary').click();
     await expect(solution.locator('table')).toBeVisible();
     await expect(page.locator('.copy-sql').first()).toBeHidden();
+    await expect(page.locator('.run-full').first()).toBeVisible();
+    await expect(page.locator('.open-result').first()).toBeVisible();
     await context.close();
   });
 }
@@ -44,7 +46,9 @@ test('JOIN comparison changes rows, highlights customer and copies exact SQL', a
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/en/learn/sql/joins-vs-subqueries/');
   const widget = page.locator('[data-comparison]').first();
-  await expect(widget.locator('[data-panel="join"] tbody tr')).toHaveCount(21);
+  await expect(widget.locator('[data-panel="join"] tbody tr:visible')).toHaveCount(10);
+  await widget.locator('[data-panel="join"] .result-disclosure summary').click();
+  await expect(widget.locator('[data-panel="join"] tbody tr:visible')).toHaveCount(21);
   await widget.locator('[data-highlight]').selectOption('1');
   await expect(widget.locator('[data-panel="join"] .matched-row')).toHaveCount(7);
   await widget.locator('[data-approach]').selectOption('exists');
@@ -61,7 +65,9 @@ test('window comparisons and chart controls preserve exact-result fallback', asy
   await grain.locator('[data-approach]').selectOption('group');
   await expect(grain.locator('[data-panel="group"] tbody tr')).toHaveCount(3);
   await grain.locator('[data-approach]').selectOption('window');
-  await expect(grain.locator('[data-panel="window"] tbody tr')).toHaveCount(21);
+  await expect(grain.locator('[data-panel="window"] tbody tr:visible')).toHaveCount(10);
+  await grain.locator('[data-panel="window"] .result-disclosure summary').click();
+  await expect(grain.locator('[data-panel="window"] tbody tr:visible')).toHaveCount(21);
   await grain.locator('[data-highlight]').selectOption('2');
   await expect(grain.locator('[data-panel="window"] .matched-row')).toHaveCount(7);
   const ranking = page.locator('[data-comparison]').nth(1);
@@ -92,20 +98,39 @@ for (const [locale, name] of [['en', 'Learn'], ['ru', 'Обучение (стр�
 for (const slug of slugs) {
   test(`${slug}: SQL source headers and responsive RUN/copy controls`, async ({ page }) => {
     await page.goto(`/en/learn/sql/${slug}/`);
+    const rejectAnalytics = page.getByRole('button', { name: 'Reject', exact: true });
+    if (await rejectAnalytics.isVisible()) await rejectAnalytics.click();
     const frames = page.locator('.sql-code');
     expect(await frames.count()).toBeGreaterThan(5);
     for (const frame of await frames.all()) {
-      await expect(frame.locator('.sql-code-header .example-source')).toContainText('SQLite 3.25+');
+      const query = (await frame.locator('code').textContent())!;
+      const minimum = /\bOVER\s*\(/i.test(query) ? '3.25.0+' : /\b(?:WITH|VALUES)\b/i.test(query) ? '3.8.3+' : '3+';
+      await expect(frame.locator('.sql-code-header .example-source')).toContainText(`SQLite ${minimum}`);
       const run = frame.getByRole('link', { name: 'Run SQL in DataTug (opens in a new tab)', includeHidden: true });
       await expect(run).toHaveAttribute('target', '_blank');
       await expect(run.locator('svg')).toHaveCount(1);
       const target = new URL((await run.getAttribute('href'))!);
-      const fragment = new URLSearchParams(target.hash.slice(1));
+      const fragment = target.searchParams;
       expect(target.origin).toBe('https://datatug.app');
-      expect(target.search).toBe('');
-      expect(fragment.get('sql')).toBe(await frame.locator('code').textContent());
-      expect(fragment.get('connection')).toBe('chinook-sqlite');
+      expect(target.hash).toBe('');
+      expect(target.pathname).toContain('/sql-lessons/-/query');
+      expect(fragment.get('queryType')).toBe('sql');
+      expect(fragment.get('ref')).toMatch(/^[a-f0-9]{40}$/);
+      expect(fragment.has('sql')).toBe(false);
+      expect(fragment.get('q')).toBe(await frame.locator('code').textContent());
+      expect(fragment.get('connection')).toBe('chinook-teaching-sqlite');
+      const full = new URL((await frame.locator('.run-full').getAttribute('href'))!);
+      expect(full.searchParams.get('connection')).toBe('chinook-sqlite');
+      expect(full.searchParams.get('q')).toBe(fragment.get('q'));
+      expect(full.searchParams.get('queryType')).toBe('sql');
       expect(fragment.get('run')).toBe('1');
+      const resultLink = frame.locator('xpath=..').locator('.open-result');
+      await expect(resultLink).toHaveAttribute('href', (await run.getAttribute('href'))!);
+      await expect(resultLink).toHaveAttribute('target', '_blank');
+      await expect(resultLink).toHaveText('Open in DataTug app');
+      await expect(resultLink).toHaveAttribute('aria-label', /^Open in DataTug app \(/);
+      if (await resultLink.isVisible()) await expect(resultLink).toHaveAccessibleName(/^Open in DataTug app \(/);
+      await expect(resultLink.locator('svg')).toHaveCount(1);
       const copy = frame.getByRole('button', { name: 'Copy SQL', includeHidden: true });
       await expect(copy.locator('svg')).toHaveCount(1);
       expect((await copy.textContent())?.trim()).toBe('');
@@ -121,6 +146,26 @@ for (const slug of slugs) {
       if (width <= 600) expect(controls.y).toBeGreaterThanOrEqual(code.y + code.height - 1);
       else expect(Math.abs(controls.y - header.y)).toBeLessThanOrEqual(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      await first.screenshot({ path: test.info().outputPath(`sql-controls-${width}.png`) });
+      await first.locator('xpath=..').screenshot({ path: test.info().outputPath(`query-and-results-${width}.png`) });
     }
   });
 }
+
+test('long results show ten records and expand/collapse without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(`${test.info().project.use.baseURL}/en/learn/sql/joins-vs-subqueries/`);
+  const long = page.locator('[data-example="join"]').first();
+  await expect(long.locator('tbody tr:visible')).toHaveCount(10);
+  await expect(long.locator('caption')).toContainText('21 rows · showing first 10');
+  await long.getByText('Show all 21 records', { exact: true }).click();
+  await expect(long.locator('tbody tr:visible')).toHaveCount(21);
+  await expect(long.locator('.result-preview-note')).toBeHidden();
+  await expect(long.locator('caption')).toHaveText('INNER JOIN: every matching invoice: expected result · 21 rows', { useInnerText: true });
+  await long.getByText('Show first 10 records', { exact: true }).click();
+  await expect(long.locator('tbody tr:visible')).toHaveCount(10);
+  await expect(page.locator('[data-example="customers"]').first().locator('.result-disclosure')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  await context.close();
+});
