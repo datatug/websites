@@ -1,5 +1,7 @@
 # Educational articles: implementation report
 
+This records pre-publication verification. The user subsequently authorised merge and live publication on 25 October 2026; publication copy and structured dates were updated accordingly. The candidate receipts below remain historical; deployment will be verified separately.
+
 25 October 2026. Implemented in datatug/websites on WB branch `datatug-seo-articles`. No production deployment or main merge occurred. Main changes automatically deploy apps/app, so this candidate remains unmerged until publication is authorised.
 
 ## Delivered

@@ -10,7 +10,11 @@ for (const slug of slugs) {
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://datatug.app/en/learn/sql/${slug}/`);
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
     const schemas = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '[]');
-    expect(schemas.some((item: { '@type': string[] }) => item['@type'].includes('Article'))).toBeTruthy();
+    const article = schemas.find((item: { '@type': string[] }) => item['@type'].includes('Article'));
+    expect(article.datePublished).toBe('2026-10-25');
+    expect(article.dateModified).toBe('2026-10-25');
+    await expect(page.locator('.learn-header time')).toHaveAttribute('datetime', article.datePublished);
+    await expect(page.locator('.learn-shell')).not.toContainText('Publication pending');
     const hrefs = await page.locator('.learn-shell a[href^="/"]').evaluateAll(links => [...new Set(links.map(a => a.getAttribute('href')!.split('#')[0]))]);
     for (const href of hrefs) expect((await request.get(href)).ok(), href).toBeTruthy();
     for (const width of [320, 390, 1280]) {
