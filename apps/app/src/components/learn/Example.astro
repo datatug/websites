@@ -19,14 +19,19 @@ const chart = 'chart' in example ? example.chart : undefined;
     </div>
     <Code code={example.sql} lang="sql" theme="github-dark" />
     <div class="sql-code-actions">
-        <a class="run-sql" href={runHref} target="_blank" rel="noopener" aria-label="Run SQL in DataTug (opens in a new tab)" title="Run on the teaching dataset to reproduce the expected result">
+      <div class="sql-full-option">
+        <a class="run-full" href={createLearnRunHref(example.sql, 'full')} target="_blank" rel="noopener" aria-label="Run on full database (Chinook; results may differ; opens in a new tab)">Run on full database</a>
+        <small class="full-results-note">Results may differ</small>
+      </div>
+      <div class="sql-primary-actions">
+        <a class="run-sql" href={runHref} target="_blank" rel="noopener" aria-label="Run example in DataTug (teaching dataset; opens in a new tab)" title="Reproduce the expected result on the teaching dataset">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M7 4.5 19 12 7 19.5Z" fill="currentColor" /></svg>
-          <span>RUN</span>
+          <span>Run example</span>
         </a>
-        <a class="run-full" href={createLearnRunHref(example.sql, 'full')} target="_blank" rel="noopener" aria-label="Run SQL on full Chinook in DataTug (results may differ; opens in a new tab)">Full Chinook</a>
         <button type="button" class="copy-sql" aria-label="Copy SQL" title="Copy SQL" hidden>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M15 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h4" /></svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M15 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2h4" /></svg>
         </button>
+      </div>
     </div>
     <span class="copy-status" role="status" aria-live="polite"></span>
   </div>
