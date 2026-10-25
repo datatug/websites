@@ -37,7 +37,8 @@ for (const slug of slugs) {
     await solution.locator(':scope > summary').click();
     await expect(solution.locator('table')).toBeVisible();
     await expect(page.locator('.copy-sql').first()).toBeHidden();
-    await expect(page.locator('.run-full').first()).toBeVisible();
+    await expect(page.locator('.run-full')).toHaveCount(0);
+    await expect(page.locator('code .sql-table-link').first()).toBeVisible();
     await expect(page.locator('.open-result').first()).toBeVisible();
     await context.close();
   });
@@ -48,12 +49,12 @@ test('JOIN comparison changes rows, highlights customer and copies exact SQL', a
   const widget = page.locator('[data-comparison]').first();
   await expect(widget.locator('[data-panel="join"] tbody tr:visible')).toHaveCount(10);
   await widget.locator('[data-panel="join"] .result-disclosure summary').click();
-  await expect(widget.locator('[data-panel="join"] tbody tr:visible')).toHaveCount(21);
+  await expect(widget.locator('[data-panel="join"] tbody tr:visible')).toHaveCount(412);
   await widget.locator('[data-highlight]').selectOption('1');
   await expect(widget.locator('[data-panel="join"] .matched-row')).toHaveCount(7);
   await widget.locator('[data-approach]').selectOption('exists');
   await expect(widget.locator('[data-panel="join"]')).toBeHidden();
-  await expect(widget.locator('[data-panel="exists"] tbody tr')).toHaveCount(3);
+  await expect(widget.locator('[data-panel="exists"] tbody tr')).toHaveCount(59);
   const code = widget.locator('[data-panel="exists"] .sql-code');
   await code.locator('button').click();
   await expect(code.locator('[role=status]')).toHaveText('SQL copied.');
@@ -63,11 +64,11 @@ test('window comparisons and chart controls preserve exact-result fallback', asy
   await page.goto('/en/learn/sql/window-functions/');
   const grain = page.locator('[data-comparison]').first();
   await grain.locator('[data-approach]').selectOption('group');
-  await expect(grain.locator('[data-panel="group"] tbody tr')).toHaveCount(3);
+  await expect(grain.locator('[data-panel="group"] tbody tr')).toHaveCount(59);
   await grain.locator('[data-approach]').selectOption('window');
   await expect(grain.locator('[data-panel="window"] tbody tr:visible')).toHaveCount(10);
   await grain.locator('[data-panel="window"] .result-disclosure summary').click();
-  await expect(grain.locator('[data-panel="window"] tbody tr:visible')).toHaveCount(21);
+  await expect(grain.locator('[data-panel="window"] tbody tr:visible')).toHaveCount(412);
   await grain.locator('[data-highlight]').selectOption('2');
   await expect(grain.locator('[data-panel="window"] .matched-row')).toHaveCount(7);
   const ranking = page.locator('[data-comparison]').nth(1);
@@ -106,28 +107,37 @@ for (const slug of slugs) {
       const query = (await frame.locator('code').textContent())!;
       const minimum = /\bOVER\s*\(/i.test(query) ? '3.25.0+' : /\b(?:WITH|VALUES)\b/i.test(query) ? '3.8.3+' : '3+';
       await expect(frame.locator('.sql-code-header .example-source')).toContainText(`SQLite ${minimum}`);
-      const run = frame.getByRole('link', { name: 'Run example in DataTug (teaching dataset; opens in a new tab)', includeHidden: true });
+      const run = frame.getByRole('link', { name: 'Run in DataTug (Chinook; opens in a new tab)', includeHidden: true });
       await expect(run).toHaveAttribute('target', '_blank');
       await expect(run.locator('svg')).toHaveCount(1);
-      await expect(run).toHaveText('Run example');
-      await expect(frame.locator('.sql-code-actions > .sql-full-option:first-child .run-full')).toHaveText('Run on full database');
-      await expect(frame.locator('.sql-full-option .full-results-note')).toHaveText('Results may differ');
-      await expect(frame.locator('.sql-primary-actions:last-child > .run-sql + .copy-sql')).toHaveCount(1);
-      await expect(frame.locator('.sql-primary-actions > *')).toHaveCount(2);
+      await expect(run).toHaveText('Run');
+      await expect(frame.locator('.run-full, .full-results-note')).toHaveCount(0);
+      await expect(frame.locator('.sql-code-actions > .run-sql + .copy-sql')).toHaveCount(1);
+      await expect(frame.locator('.sql-code-actions > *')).toHaveCount(2);
+      const source = frame.locator('.example-source a');
+      if (!/WITH (?:candidates|sales)\(/.test(query)) {
+        await expect(source).toHaveText('Chinook');
+        await expect(source).toHaveAttribute('href', 'https://chinook.demodb.dev/');
+        expect(await frame.locator('code .sql-table-link').count()).toBeGreaterThan(0);
+      } else await expect(frame.locator('code .sql-table-link')).toHaveCount(0);
+      for (const tableLink of await frame.locator('code .sql-table-link').all()) {
+        const table = (await tableLink.textContent())!;
+        expect(['Customer', 'Invoice']).toContain(table);
+        const href = new URL((await tableLink.getAttribute('href'))!);
+        expect(href.pathname).toBe('/project/github.com/datatug/datatug-demo-project/demo-project-1/-/search-schema/chinook');
+        expect([...href.searchParams]).toEqual([['schema', 'main'], ['table', table]]);
+        await expect(tableLink).toHaveAttribute('target', '_blank');
+      }
       const target = new URL((await run.getAttribute('href'))!);
       const fragment = target.searchParams;
       expect(target.origin).toBe('https://datatug.app');
       expect(target.hash).toBe('');
-      expect(target.pathname).toContain('/sql-lessons/-/query');
+      expect(target.pathname).toContain('/demo-project-1/-/query');
       expect(fragment.get('queryType')).toBe('sql');
-      expect(fragment.get('ref')).toMatch(/^[a-f0-9]{40}$/);
+      expect(fragment.has('ref')).toBe(false);
       expect(fragment.has('sql')).toBe(false);
       expect(fragment.get('q')).toBe(await frame.locator('code').textContent());
-      expect(fragment.get('connection')).toBe('chinook-teaching-sqlite');
-      const full = new URL((await frame.locator('.run-full').getAttribute('href'))!);
-      expect(full.searchParams.get('connection')).toBe('chinook-sqlite');
-      expect(full.searchParams.get('q')).toBe(fragment.get('q'));
-      expect(full.searchParams.get('queryType')).toBe('sql');
+      expect(fragment.get('connection')).toBe('chinook-sqlite');
       expect(fragment.get('run')).toBe('1');
       const resultLink = frame.locator('xpath=..').locator('.open-result');
       await expect(resultLink).toHaveAttribute('href', (await run.getAttribute('href'))!);
@@ -147,24 +157,21 @@ for (const slug of slugs) {
       const header = (await first.locator('.sql-code-header').boundingBox())!;
       const code = (await first.locator('pre').boundingBox())!;
       const controls = (await first.locator('.sql-code-actions').boundingBox())!;
-      const fullOption = (await first.locator('.sql-full-option').boundingBox())!;
       const runButton = (await first.locator('.run-sql').boundingBox())!;
       const copyButton = (await first.locator('.copy-sql').boundingBox())!;
-      const fullLink = (await first.locator('.run-full').boundingBox())!;
-      await expect(first.locator('.full-results-note')).toBeVisible();
       expect(Math.abs(runButton.y - copyButton.y)).toBeLessThanOrEqual(1);
       expect(copyButton.x - (runButton.x + runButton.width)).toBeGreaterThanOrEqual(0);
       expect(copyButton.x - (runButton.x + runButton.width)).toBeLessThanOrEqual(9);
-      for (const button of [runButton, copyButton, fullLink]) expect(button.height).toBeGreaterThanOrEqual(44);
-      if (fullOption.y + fullOption.height <= runButton.y + 1) {
-        expect(fullOption.y).toBeLessThan(runButton.y);
-      } else {
-        expect(fullOption.x + fullOption.width).toBeLessThanOrEqual(runButton.x);
-      }
+      for (const button of [runButton, copyButton]) expect(button.height).toBeGreaterThanOrEqual(44);
       expect(header.y + header.height).toBeLessThanOrEqual(code.y + 1);
       if (width <= 600) expect(controls.y).toBeGreaterThanOrEqual(code.y + code.height - 1);
       else expect(Math.abs(controls.y - header.y)).toBeLessThanOrEqual(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      const previewNote = first.locator('xpath=..').locator('.result-preview-note');
+      if (await previewNote.isVisible()) {
+        const note = (await previewNote.boundingBox())!;
+        expect(note.x + note.width).toBeLessThanOrEqual(width);
+      }
       await first.screenshot({ path: test.info().outputPath(`sql-controls-${width}.png`) });
       await first.locator('xpath=..').screenshot({ path: test.info().outputPath(`query-and-results-${width}.png`) });
     }
@@ -177,14 +184,14 @@ test('long results show ten records and expand/collapse without JavaScript', asy
   await page.goto(`${test.info().project.use.baseURL}/en/learn/sql/joins-vs-subqueries/`);
   const long = page.locator('[data-example="join"]').first();
   await expect(long.locator('tbody tr:visible')).toHaveCount(10);
-  await expect(long.locator('caption')).toContainText('21 rows · showing first 10');
-  await long.getByText('Show all 21 records', { exact: true }).click();
-  await expect(long.locator('tbody tr:visible')).toHaveCount(21);
+  await expect(long.locator('caption')).toContainText('Showing 10 of 412 records for clarity');
+  await long.getByText('Show all 412 records', { exact: true }).click();
+  await expect(long.locator('tbody tr:visible')).toHaveCount(412);
   await expect(long.locator('.result-preview-note')).toBeHidden();
-  await expect(long.locator('caption')).toHaveText('INNER JOIN: every matching invoice: expected result · 21 rows', { useInnerText: true });
+  await expect(long.locator('caption')).toHaveText('INNER JOIN: every matching invoice: expected result · 412 records', { useInnerText: true });
   await long.getByText('Show first 10 records', { exact: true }).click();
   await expect(long.locator('tbody tr:visible')).toHaveCount(10);
-  await expect(page.locator('[data-example="customers"]').first().locator('.result-disclosure')).toHaveCount(0);
+  await expect(page.locator('[data-example="invoices"]').first().locator('.result-disclosure')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   await context.close();
 });

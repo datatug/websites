@@ -1,37 +1,27 @@
--- Load chinook-teaching.sql into an EMPTY SQLite database first.
--- Each SELECT is independent. Synthetic CTE fixtures are self-contained.
-
--- Customer source rows
--- Chinook teaching extract
-SELECT CustomerId, FirstName, LastName, Country
-FROM Customer ORDER BY CustomerId;
+-- Open the complete chinook.sqlite database in SQLite 3.25.0 or later.
+-- Each SELECT is independent. Synthetic VALUES CTEs are self-contained.
 
 -- Invoice source rows
--- Chinook teaching extract
+-- Chinook
 SELECT InvoiceId, CustomerId, InvoiceDate, Total
 FROM Invoice WHERE CustomerId = 1
 ORDER BY InvoiceDate, InvoiceId;
 
--- GROUP BY output
--- Chinook teaching extract
-SELECT CustomerId, ROUND(SUM(Total), 2) AS CustomerTotal
-FROM Invoice GROUP BY CustomerId ORDER BY CustomerId;
+-- OVER() without a partition
+-- Chinook
+SELECT InvoiceId, Total,
+ ROUND(100.0 * Total / SUM(Total) OVER (), 2) AS PercentOfRevenue
+FROM Invoice ORDER BY InvoiceId;
 
 -- Window output
--- Chinook teaching extract
+-- Chinook
 SELECT InvoiceId, CustomerId, Total,
  ROUND(SUM(Total) OVER (PARTITION BY CustomerId), 2) AS CustomerTotal
 FROM Invoice
 ORDER BY CustomerId, InvoiceDate, InvoiceId;
 
--- OVER() without a partition
--- Chinook teaching extract
-SELECT InvoiceId, Total,
- ROUND(100.0 * Total / SUM(Total) OVER (), 2) AS PercentOfRevenue
-FROM Invoice ORDER BY InvoiceId;
-
 -- Running revenue
--- Chinook teaching extract
+-- Chinook
 SELECT InvoiceId, InvoiceDate, Total,
  ROUND(SUM(Total) OVER (
  ORDER BY InvoiceDate, InvoiceId
@@ -41,7 +31,7 @@ FROM Invoice WHERE CustomerId = 1
 ORDER BY InvoiceDate, InvoiceId;
 
 -- Three-invoice moving average
--- Chinook teaching extract
+-- Chinook
 SELECT InvoiceId, InvoiceDate, Total,
  ROUND(AVG(Total) OVER (
  ORDER BY InvoiceDate, InvoiceId
@@ -51,7 +41,7 @@ FROM Invoice WHERE CustomerId = 1
 ORDER BY InvoiceDate, InvoiceId;
 
 -- LAG and LEAD
--- Chinook teaching extract
+-- Chinook
 SELECT InvoiceId, Total,
  LAG(Total) OVER (ORDER BY InvoiceDate, InvoiceId) AS PreviousTotal,
  LEAD(Total) OVER (ORDER BY InvoiceDate, InvoiceId) AS NextTotal,
@@ -60,20 +50,8 @@ SELECT InvoiceId, Total,
 FROM Invoice WHERE CustomerId = 1
 ORDER BY InvoiceDate, InvoiceId;
 
--- Ranking with ties
--- Synthetic edge-case VALUES fixture (self-contained)
-WITH sales(SaleId, Team, Amount) AS (
- VALUES (1, 'A', 10), (2, 'A', 10), (3, 'A', 20),
- (4, 'B', 5), (5, 'B', 15), (6, 'A', 5)
-)
-SELECT SaleId, Team, Amount,
- ROW_NUMBER() OVER (PARTITION BY Team ORDER BY Amount DESC, SaleId) AS RowNumber,
- RANK() OVER (PARTITION BY Team ORDER BY Amount DESC) AS RankWithGaps,
- DENSE_RANK() OVER (PARTITION BY Team ORDER BY Amount DESC) AS DenseRank
-FROM sales ORDER BY Team, Amount DESC, SaleId;
-
 -- ROWS versus RANGE
--- Synthetic edge-case VALUES fixture (self-contained)
+-- Synthetic VALUES
 WITH sales(SaleId, Team, Amount) AS (
  VALUES (1, 'A', 10), (2, 'A', 10), (3, 'A', 20),
  (4, 'B', 5), (5, 'B', 15), (6, 'A', 5)
@@ -87,7 +65,7 @@ SELECT SaleId, Team, Amount,
 FROM sales ORDER BY Team, Amount, SaleId;
 
 -- Top three per customer
--- Chinook teaching extract
+-- Chinook
 WITH numbered AS (
  SELECT InvoiceId, CustomerId, Total,
  ROW_NUMBER() OVER (
@@ -99,13 +77,13 @@ FROM numbered WHERE Position <= 3
 ORDER BY CustomerId, Position;
 
 -- Beginner solution
--- Chinook teaching extract
+-- Chinook
 SELECT InvoiceId, CustomerId,
  COUNT(*) OVER (PARTITION BY CustomerId) AS InvoiceCount
 FROM Invoice ORDER BY CustomerId, InvoiceId;
 
 -- Intermediate solution
--- Chinook teaching extract
+-- Chinook
 SELECT InvoiceId, CustomerId, Total,
  ROUND(SUM(Total) OVER (
  PARTITION BY CustomerId ORDER BY InvoiceDate, InvoiceId
@@ -114,7 +92,7 @@ SELECT InvoiceId, CustomerId, Total,
 FROM Invoice ORDER BY CustomerId, InvoiceDate, InvoiceId;
 
 -- Advanced solution
--- Chinook teaching extract
+-- Chinook
 WITH ranked AS (
  SELECT InvoiceId, CustomerId, Total,
  DENSE_RANK() OVER (
@@ -126,6 +104,24 @@ FROM ranked WHERE AmountRank <= 2
 ORDER BY CustomerId, AmountRank, InvoiceId;
 
 -- All invoice source rows
+-- Chinook
 SELECT InvoiceId, CustomerId, InvoiceDate, Total
 FROM Invoice
 ORDER BY CustomerId, InvoiceDate, InvoiceId;
+
+-- GROUP BY output
+-- Chinook
+SELECT CustomerId, ROUND(SUM(Total), 2) AS CustomerTotal
+FROM Invoice GROUP BY CustomerId ORDER BY CustomerId;
+
+-- Ranking with ties
+-- Synthetic VALUES
+WITH sales(SaleId, Team, Amount) AS (
+ VALUES (1, 'A', 10), (2, 'A', 10), (3, 'A', 20),
+ (4, 'B', 5), (5, 'B', 15), (6, 'A', 5)
+)
+SELECT SaleId, Team, Amount,
+ ROW_NUMBER() OVER (PARTITION BY Team ORDER BY Amount DESC, SaleId) AS RowNumber,
+ RANK() OVER (PARTITION BY Team ORDER BY Amount DESC) AS RankWithGaps,
+ DENSE_RANK() OVER (PARTITION BY Team ORDER BY Amount DESC) AS DenseRank
+FROM sales ORDER BY Team, Amount DESC, SaleId;

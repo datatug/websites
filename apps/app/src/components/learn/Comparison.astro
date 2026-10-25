@@ -8,7 +8,7 @@ const { title, ids, highlight = false } = Astro.props;
   <h3>{title}</h3>
   <div class="comparison-controls" hidden>
     <label>Compare approach <select data-approach>{ids.map(id => <option value={id}>{examples[id].title}</option>)}</select></label>
-    {highlight && <label>Highlight customer <select data-highlight><option value="">All customers</option>{[1,2,3,4].map(n => <option value={n}>{n}</option>)}</select></label>}
+    {highlight && <label>Highlight customer <select data-highlight><option value="">All customers</option>{examples.customers.rows.map(row => <option value={String(row[0])}>{row[0]}</option>)}</select></label>}
   </div>
   <p class="comparison-status" role="status" aria-live="polite"></p>
   {ids.map(id => <section class="comparison-panel" data-panel={id}><Example id={id} /></section>)}

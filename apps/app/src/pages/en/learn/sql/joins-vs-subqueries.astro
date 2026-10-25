@@ -12,7 +12,7 @@ const toc = [{id:'question',label:'Start with the result grain'},{id:'dataset',l
 <h2>Find customers who have placed at least one order</h2>
 <p>A support engineer needs a list of paying customers. In Chinook, a completed purchase is represented by an invoice. The question sounds simple: “Which customers have at least one invoice?” But should the report contain one row per customer, or one row per invoice? That choice—the <strong>result grain</strong>—matters more than choosing a favourite SQL keyword.</p>
 <p><strong>A JOIN combines rows from two table expressions using a relationship.</strong> <strong>A subquery is a query nested inside another SQL statement.</strong> They are not opposing categories: a JOIN can join a subquery. Use a join when you need related columns, and consider <code>EXISTS</code> when you only need to know whether a related row exists.</p>
-<p>The examples show why three queries identify the same customers while another returns seven times as many rows. They also show why “joins are always faster” is not a useful rule. SQL semantics determine correctness; the engine’s plan and measurements determine performance.</p>
+<p>The examples show why three queries identify the same customers while another returns 412 invoice matches for 59 customers. They also show why “joins are always faster” is not a useful rule. SQL semantics determine correctness; the engine’s plan and measurements determine performance.</p>
 </section>
 <Reproduce /><Example id="customers" /><Example id="invoices" />
 <section id="joins">
@@ -38,7 +38,7 @@ const toc = [{id:'question',label:'Start with the result grain'},{id:'dataset',l
 </section>
 <section id="compare">
 <h2>Compare equivalent lists and different row counts</h2>
-<p>The customer-only <code>DISTINCT JOIN</code>, <code>EXISTS</code> and positive <code>IN</code> return IDs 1, 2 and 3. Their equivalence depends on selected columns and the question. The raw join includes <code>InvoiceId</code> and has 21 rows. Switch approaches and highlight a customer to follow multiplication. Without JavaScript, all alternatives remain visible.</p>
+<p>The customer-only <code>DISTINCT JOIN</code>, <code>EXISTS</code> and positive <code>IN</code> return all 59 customer IDs. Their equivalence depends on selected columns and the question. The raw join includes <code>InvoiceId</code> and has 412 rows. Switch approaches and highlight a customer to follow multiplication. Without JavaScript, all alternatives remain visible.</p>
 <Comparison title="Same population, different result grain" ids={['join','distinct','exists','in']} highlight />
 <p><code>DISTINCT</code> is appropriate for a distinct set of projected values. It is a poor emergency fix for an unexplained join: it can hide missing conditions or merge different customers sharing a name. Decide whether you need invoice detail, customer membership or a customer summary before removing repeats.</p>
 </section>
@@ -46,6 +46,7 @@ const toc = [{id:'question',label:'Start with the result grain'},{id:'dataset',l
 <h2>NULL, missing conditions and hidden multiplication</h2>
 <p>For “customers with no invoices”, <code>NOT EXISTS</code> states absence directly. Another approach is a left join followed by checking a non-nullable right-side key for NULL. Avoid checking an optional attribute: a real matching row might have a null attribute too.</p>
 <Example id="none" />
+<p>Here every customer has an invoice, so the absence query returns no records. The LEFT JOIN example above uses the visible condition <code>i.Total &gt; 20</code> to demonstrate customers without a qualifying invoice. A missing correlation can also be hidden by a dataset where every customer already has a match.</p>
 <p><code>NOT IN</code> is not generally interchangeable with <code>NOT EXISTS</code> when the subquery can produce NULL. SQL has three-valued logic: true, false or unknown. To say “2 is not in this set”, every equality must be false. A null comparison leaves uncertainty, so the predicate does not pass WHERE.</p>
 <Comparison title="A deliberately nullable synthetic set" ids={['null-in','null-exists']} />
 <p>If your rule excludes unknown values, explicitly filter nulls from the membership set and consider nullable outer values separately. If your rule is “no equal record exists”, equality-based NOT EXISTS expresses it directly. Neither form decides your business policy for missing identifiers.</p>
@@ -57,7 +58,7 @@ const toc = [{id:'question',label:'Start with the result grain'},{id:'dataset',l
 <p>There is no universal winner. Optimisers can transform some membership and existence tests into <strong>semi-join</strong> strategies: preserve a left row if a match exists without outputting every matching pair. Correlation can become an efficient indexed lookup; it can also cause repeated scans. Available rewrites depend on the engine, query shape, nullability and statistics.</p>
 <p>An index beginning with <code>Invoice.CustomerId</code> may help equality probes or grouped summaries. Selectivity matters: if nearly all customers qualify, scanning may be cheaper. JOIN plus DISTINCT may require sorting or a temporary structure, but another engine may avoid it. Derived aggregates may materialize or flatten. Read the plan rather than inferring execution from indentation.</p>
 <ol><li>Verify identical semantics, including duplicates and NULL.</li><li>Inspect <a href="https://www.sqlite.org/eqp.html">SQLite EXPLAIN QUERY PLAN</a> or your engine’s equivalent for scans, index searches and temporary structures.</li><li>Measure representative row counts, skew, indexes and current statistics. Record engine/version and relevant warm/cold cache conditions.</li><li>Recheck correctness after tuning. A faster query dropping unmatched customers answers a different question.</li></ol>
-<p>This tiny extract teaches semantics; it is not a benchmark. No timing claims are made. Adding an index here would not establish production performance.</p>
+<p>This sample database teaches semantics; it is not a production benchmark. No timing claims are made. Adding an index here would not establish production performance.</p>
 </section>
 <section id="choose">
 <h2>A practical decision guide</h2>
@@ -67,9 +68,9 @@ const toc = [{id:'question',label:'Start with the result grain'},{id:'dataset',l
 <p>For the opening question, EXISTS communicates intent directly. If you next need invoice dates and amounts, a join is natural. To preserve invoice details while adding customer totals, a <a href="/en/learn/sql/window-functions/">window function</a> may fit better than a grouped join or repeated scalar expression.</p>
 </section>
 <section id="exercises">
-<h2>Practise: state the grain first</h2><p>Use the extract unchanged. Predict the row count and whether customer 4 should appear before revealing a solution.</p>
+<h2>Practise: state the grain first</h2><p>Use the complete database unchanged. Predict which customers have invoices over 20 and which should receive a zero count before revealing a solution.</p>
 <Exercise id="join-ex1" level="Beginner · qualifying customers" hint="You need membership, not invoice columns. Put the key comparison and amount condition inside EXISTS." />
-<Exercise id="join-ex2" level="Intermediate · count including zero" hint="Preserve unmatched customers. Count the right-side primary key, not the null-extended row." />
+<Exercise id="join-ex2" level="Intermediate · count qualifying invoices including zero" hint="Put the amount condition in ON to preserve customers without a qualifying invoice. Count the right-side primary key, not the null-extended row." />
 <Exercise id="join-ex3" level="Advanced · define the population" hint="Group Invoice to customer spending. Average those grouped amounts; do not average invoices." />
 </section>
 <section id="references">
