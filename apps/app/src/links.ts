@@ -42,6 +42,7 @@ export const LINKS = {
 
   // this site: the home page, and the inner pages (English only)
   home: '/',
+  learn: '/en/learn/',
   features: '/en/features/',
   underTheHood: '/en/under-the-hood/',
   ovdbSessionStorage: '/en/under-the-hood/ovdb-session-storage/',

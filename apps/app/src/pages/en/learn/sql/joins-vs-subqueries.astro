@@ -1,0 +1,81 @@
+---
+import LearnLayout from '../../../../layouts/LearnLayout.astro';
+import Example from '../../../../components/learn/Example.astro';
+import Comparison from '../../../../components/learn/Comparison.astro';
+import Diagram from '../../../../components/learn/Diagram.astro';
+import Exercise from '../../../../components/learn/Exercise.astro';
+import Reproduce from '../../../../components/learn/Reproduce.astro';
+const toc = [{id:'question',label:'Start with the result grain'},{id:'dataset',label:'Dataset and source rows'},{id:'joins',label:'JOIN relationships'},{id:'subqueries',label:'Subquery shapes'},{id:'compare',label:'Compare JOIN, EXISTS and IN'},{id:'mistakes',label:'Duplicates, NULL and mistakes'},{id:'performance',label:'Performance and plans'},{id:'choose',label:'Decision guide'},{id:'exercises',label:'Three exercises'},{id:'references',label:'References and next steps'}];
+---
+<LearnLayout title="SQL JOINs vs Subqueries: When to Use Each (and Why)" description="Choose JOIN, EXISTS, IN or a scalar subquery by the rows you need. Compare real Chinook results, understand duplicates and NULL, and practise with tested SQLite examples." article toc={toc}>
+<section id="question">
+<h2>Find customers who have placed at least one order</h2>
+<p>A support engineer needs a list of paying customers. In Chinook, a completed purchase is represented by an invoice. The question sounds simple: “Which customers have at least one invoice?” But should the report contain one row per customer, or one row per invoice? That choice—the <strong>result grain</strong>—matters more than choosing a favourite SQL keyword.</p>
+<p><strong>A JOIN combines rows from two table expressions using a relationship.</strong> <strong>A subquery is a query nested inside another SQL statement.</strong> They are not opposing categories: a JOIN can join a subquery. Use a join when you need related columns, and consider <code>EXISTS</code> when you only need to know whether a related row exists.</p>
+<p>The examples show why three queries identify the same customers while another returns seven times as many rows. They also show why “joins are always faster” is not a useful rule. SQL semantics determine correctness; the engine’s plan and measurements determine performance.</p>
+</section>
+<Reproduce /><Example id="customers" /><Example id="invoices" />
+<section id="joins">
+<h2>JOINs describe relationships, not deduplication</h2>
+<p>An <code>INNER JOIN</code> emits a row for each pair satisfying its condition. A customer with seven invoices participates in seven matching pairs. A customer with none participates in none. Selecting only the customer’s name does not change how many pairs exist.</p>
+<Diagram title="One customer, many matching invoices" steps={['Customer 1: Luís (one source row)','Invoice.CustomerId = 1: seven source rows','INNER JOIN: seven rows with CustomerId 1']} caption="The customer repeats once per matching invoice. These are distinct pairs, even when a customer-only projection looks duplicated." />
+<Example id="join" />
+<p>A <code>LEFT JOIN</code> also keeps a left-side row when no right-side match exists. Right-side columns become <code>NULL</code>. It does not promise one row per left record: multiple matches still multiply rows. Use it when unmatched records belong in the report.</p>
+<Example id="left" />
+<p>Conditions in <code>ON</code> decide which invoice can match. A condition on <code>i.Total</code> in the outer <code>WHERE</code> runs after null extension; unknown comparisons are discarded. Moving that condition can remove customers without qualifying invoices. That is a correctness change, not a formatting preference.</p>
+</section>
+<section id="subqueries">
+<h2>A subquery can return a value, a set, or a table</h2>
+<p>A <strong>scalar subquery</strong> supplies one value, usable in a selected expression or comparison. A <strong>non-correlated subquery</strong> does not refer to outer-query columns. A <strong>correlated subquery</strong> does: its meaning depends on the current outer row. These describe dependencies, not a guarantee that the engine physically reruns a query for every row.</p>
+<Diagram title="Correlated EXISTS: a per-customer question" steps={['Read the outer customer identifier','Ask whether any invoice has that CustomerId','Keep the customer once if yes']} caption="This is logical evaluation. The optimiser may use an indexed probe, a semi-join strategy or another equivalent plan." />
+<Example id="exists" />
+<p><code>EXISTS</code> ignores selected values: even a selected <code>NULL</code> establishes existence if a row exists. The correlation predicate does the essential work. <code>IN</code> tests whether an expression belongs to a single-column subquery result. Both are useful in <code>WHERE</code>; choose the one making the relationship clearest.</p>
+<Example id="in" />
+<p>For “show each customer and their spending”, a scalar aggregate expresses one summary per customer. The aggregate guarantees one result row. Beware scalar queries simply selecting an invoice amount: a customer can have many invoices, and engines differ in handling multi-row scalar results.</p>
+<Example id="scalar" />
+<p>A subquery in <code>FROM</code>, a <strong>derived table</strong>, can establish the grain before a join. The inner grouping creates one row per customer, so the outer join preserves that summary grain. This is often clearer when you need several aggregates from the same input.</p>
+<Example id="derived" />
+</section>
+<section id="compare">
+<h2>Compare equivalent lists and different row counts</h2>
+<p>The customer-only <code>DISTINCT JOIN</code>, <code>EXISTS</code> and positive <code>IN</code> return IDs 1, 2 and 3. Their equivalence depends on selected columns and the question. The raw join includes <code>InvoiceId</code> and has 21 rows. Switch approaches and highlight a customer to follow multiplication. Without JavaScript, all alternatives remain visible.</p>
+<Comparison title="Same population, different result grain" ids={['join','distinct','exists','in']} highlight />
+<p><code>DISTINCT</code> is appropriate for a distinct set of projected values. It is a poor emergency fix for an unexplained join: it can hide missing conditions or merge different customers sharing a name. Decide whether you need invoice detail, customer membership or a customer summary before removing repeats.</p>
+</section>
+<section id="mistakes">
+<h2>NULL, missing conditions and hidden multiplication</h2>
+<p>For “customers with no invoices”, <code>NOT EXISTS</code> states absence directly. Another approach is a left join followed by checking a non-nullable right-side key for NULL. Avoid checking an optional attribute: a real matching row might have a null attribute too.</p>
+<Example id="none" />
+<p><code>NOT IN</code> is not generally interchangeable with <code>NOT EXISTS</code> when the subquery can produce NULL. SQL has three-valued logic: true, false or unknown. To say “2 is not in this set”, every equality must be false. A null comparison leaves uncertainty, so the predicate does not pass WHERE.</p>
+<Comparison title="A deliberately nullable synthetic set" ids={['null-in','null-exists']} />
+<p>If your rule excludes unknown values, explicitly filter nulls from the membership set and consider nullable outer values separately. If your rule is “no equal record exists”, equality-based NOT EXISTS expresses it directly. Neither form decides your business policy for missing identifiers.</p>
+<Example id="uncorrelated" /><Example id="cross" />
+<p>Two independent one-to-many joins can be worse: joining a customer’s invoices and support tickets produces every invoice–ticket pair for that customer. Aggregates may overcount both. Aggregate each relationship to the desired grain first, or use independent existence checks. More nesting is not automatically safer: it should clarify a real dependency.</p>
+</section>
+<section id="performance">
+<h2>Which is faster? Inspect the actual plan</h2>
+<p>There is no universal winner. Optimisers can transform some membership and existence tests into <strong>semi-join</strong> strategies: preserve a left row if a match exists without outputting every matching pair. Correlation can become an efficient indexed lookup; it can also cause repeated scans. Available rewrites depend on the engine, query shape, nullability and statistics.</p>
+<p>An index beginning with <code>Invoice.CustomerId</code> may help equality probes or grouped summaries. Selectivity matters: if nearly all customers qualify, scanning may be cheaper. JOIN plus DISTINCT may require sorting or a temporary structure, but another engine may avoid it. Derived aggregates may materialize or flatten. Read the plan rather than inferring execution from indentation.</p>
+<ol><li>Verify identical semantics, including duplicates and NULL.</li><li>Inspect <a href="https://www.sqlite.org/eqp.html">SQLite EXPLAIN QUERY PLAN</a> or your engine’s equivalent for scans, index searches and temporary structures.</li><li>Measure representative row counts, skew, indexes and current statistics. Record engine/version and relevant warm/cold cache conditions.</li><li>Recheck correctness after tuning. A faster query dropping unmatched customers answers a different question.</li></ol>
+<p>This tiny extract teaches semantics; it is not a benchmark. No timing claims are made. Adding an index here would not establish production performance.</p>
+</section>
+<section id="choose">
+<h2>A practical decision guide</h2>
+<div class="learn-table" tabindex="0" role="region" aria-label="Decision guide"><table><caption>Choose by the shape of the answer</caption><thead><tr><th scope="col">Need</th><th scope="col">Starting point</th><th scope="col">Check</th></tr></thead><tbody>
+<tr><td>Columns on every match</td><td>INNER JOIN</td><td>One-to-many multiplication</td></tr><tr><td>Unmatched left records too</td><td>LEFT JOIN</td><td>ON versus WHERE</td></tr><tr><td>At least one related record</td><td>EXISTS</td><td>Correct correlation</td></tr><tr><td>Single-column membership</td><td>IN</td><td>NULL policy for negation</td></tr><tr><td>No equal related record</td><td>NOT EXISTS</td><td>Nullable-key business rules</td></tr><tr><td>One summary per outer row</td><td>Scalar aggregate</td><td>Cardinality and missing values</td></tr><tr><td>Several summaries at known grain</td><td>Derived table + JOIN</td><td>Unique grouping key</td></tr>
+</tbody></table></div>
+<p>For the opening question, EXISTS communicates intent directly. If you next need invoice dates and amounts, a join is natural. To preserve invoice details while adding customer totals, a <a href="/en/learn/sql/window-functions/">window function</a> may fit better than a grouped join or repeated scalar expression.</p>
+</section>
+<section id="exercises">
+<h2>Practise: state the grain first</h2><p>Use the extract unchanged. Predict the row count and whether customer 4 should appear before revealing a solution.</p>
+<Exercise id="join-ex1" level="Beginner · qualifying customers" hint="You need membership, not invoice columns. Put the key comparison and amount condition inside EXISTS." />
+<Exercise id="join-ex2" level="Intermediate · count including zero" hint="Preserve unmatched customers. Count the right-side primary key, not the null-extended row." />
+<Exercise id="join-ex3" level="Advanced · define the population" hint="Group Invoice to customer spending. Average those grouped amounts; do not average invoices." />
+</section>
+<section id="references">
+<h2>References and next steps</h2><ul><li><a href="https://www.sqlite.org/lang_select.html">SQLite SELECT and joins</a></li><li><a href="https://www.sqlite.org/lang_expr.html#the_in_and_not_in_operators">SQLite IN, NOT IN, EXISTS and subqueries</a></li><li><a href="https://www.sqlite.org/optoverview.html">SQLite optimiser overview</a></li><li><a href="https://www.postgresql.org/docs/current/functions-subquery.html">PostgreSQL subquery-expression semantics</a></li></ul>
+<p><a href="/static/learn/joins-vs-subqueries.sql" download>Download every example and solution</a> · <a href="/en/learn/sql/window-functions/">Next: Window Functions Explained</a> · <a href="/en/learn/sql/">SQL &amp; Data Skills</a>.</p>
+<aside class="learn-cta"><h3>Explore a real database</h3><p><a href="/en/demo/">Explore the DataTug demo overview</a> for the existing Chinook workflow. The link opens an overview; it does not preload these lesson queries.</p></aside>
+<p class="editorial-note">Corrections: <a href="https://github.com/datatug/websites/issues">report an article issue</a> with the query, SQLite version and expected result. AI-assisted writing with automated SQL checks and independent technical review.</p>
+</section>
+</LearnLayout>

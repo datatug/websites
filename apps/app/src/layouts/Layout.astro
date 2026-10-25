@@ -12,6 +12,7 @@ import { homeAddress, homeAlternates } from '../lib/seo';
 import { LINKS } from '../links';
 
 interface Props {
+  article?: boolean;
   locale: string;
   title: string;
   description: string;
@@ -33,7 +34,7 @@ interface Props {
   /** The page's referrer policy: the site's `same-origin`, or `no-referrer`. The pricing page sends none, as it did on datatug.io: Subscribe leaves for the app's checkout, and the address of the page (with whatever its query string holds) is not the app's business. */
   referrer?: 'same-origin' | 'no-referrer';
 }
-const { locale, title, description, notFound = false, inner = false, current, translations, referrer = 'same-origin' } = Astro.props;
+const { locale, title, description, notFound = false, inner = false, current, translations, referrer = 'same-origin', article = false } = Astro.props;
 const lang = i18n.langByCode(locale);
 // `@sneat/astro`'s SeoHead always writes the page's own path as canonical, but `/` and `/en/` are one page that names `/`:
 // the head is written here.
@@ -65,7 +66,7 @@ const noindex = notFound || !INDEXABLE;
     <meta property="og:site_name" content="DataTug" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
     {!notFound && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content={lang.ogLocale} />

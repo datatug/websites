@@ -1,0 +1,11 @@
+---
+import Example from './Example.astro';
+import examples from '../../content/learn/examples.json';
+interface Props { id: keyof typeof examples; level: string; hint: string; }
+const { id, level, hint } = Astro.props;
+---
+<section class="learn-exercise">
+  <h3>{level}</h3><p>{examples[id].question}</p>
+  <details><summary>Hint</summary><p>{hint}</p></details>
+  <details><summary>Solution and checked result</summary><Example id={id} /></details>
+</section>

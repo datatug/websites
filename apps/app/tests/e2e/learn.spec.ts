@@ -1,0 +1,90 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+const slugs = ['joins-vs-subqueries', 'window-functions'];
+for (const slug of slugs) {
+  test(`${slug}: semantic metadata, links, accessibility and responsive layout`, async ({ page, request }) => {
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(`/en/learn/sql/${slug}/`);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://datatug.app/en/learn/sql/${slug}/`);
+    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
+    const schemas = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '[]');
+    const article = schemas.find((item: { '@type': string[] }) => item['@type'].includes('Article'));
+    expect(article.datePublished).toBe('2026-10-25');
+    expect(article.dateModified).toBe('2026-10-25');
+    await expect(page.locator('.learn-header time')).toHaveAttribute('datetime', article.datePublished);
+    await expect(page.locator('.learn-shell')).not.toContainText('Publication pending');
+    const hrefs = await page.locator('.learn-shell a[href^="/"]').evaluateAll(links => [...new Set(links.map(a => a.getAttribute('href')!.split('#')[0]))]);
+    for (const href of hrefs) expect((await request.get(href)).ok(), href).toBeTruthy();
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `overflow at ${width}`).toBeLessThanOrEqual(1);
+    }
+    const violations = (await new AxeBuilder({ page }).include('.learn-shell').analyze()).violations.filter(v => ['serious', 'critical'].includes(v.impact ?? ''));
+    expect(violations).toEqual([]);
+    expect(errors).toEqual([]);
+    const sitemap = await (await request.get('/sitemap-0.xml')).text();
+    expect(sitemap).toContain(`https://datatug.app/en/learn/sql/${slug}/`);
+  });
+  test(`${slug}: no-JavaScript reading and exercise solutions`, async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(`${test.info().project.use.baseURL}/en/learn/sql/${slug}/`);
+    await expect(page.locator('.comparison-panel').first()).toBeVisible();
+    await expect(page.locator('.comparison-panel').nth(1)).toBeVisible();
+    const solution = page.locator('.learn-exercise details').filter({ has: page.locator('summary', { hasText: 'Solution and checked result' }) }).first();
+    await solution.locator('summary').click();
+    await expect(solution.locator('table')).toBeVisible();
+    await expect(page.locator('.copy-sql').first()).toBeHidden();
+    await context.close();
+  });
+}
+test('JOIN comparison changes rows, highlights customer and copies exact SQL', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/en/learn/sql/joins-vs-subqueries/');
+  const widget = page.locator('[data-comparison]').first();
+  await expect(widget.locator('[data-panel="join"] tbody tr')).toHaveCount(21);
+  await widget.locator('[data-highlight]').selectOption('1');
+  await expect(widget.locator('[data-panel="join"] .matched-row')).toHaveCount(7);
+  await widget.locator('[data-approach]').selectOption('exists');
+  await expect(widget.locator('[data-panel="join"]')).toBeHidden();
+  await expect(widget.locator('[data-panel="exists"] tbody tr')).toHaveCount(3);
+  const code = widget.locator('[data-panel="exists"] .sql-code');
+  await code.locator('button').click();
+  await expect(code.locator('[role=status]')).toHaveText('SQL copied.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('WHERE EXISTS');
+});
+test('window comparisons and chart controls preserve exact-result fallback', async ({ page }) => {
+  await page.goto('/en/learn/sql/window-functions/');
+  const grain = page.locator('[data-comparison]').first();
+  await grain.locator('[data-approach]').selectOption('group');
+  await expect(grain.locator('[data-panel="group"] tbody tr')).toHaveCount(3);
+  await grain.locator('[data-approach]').selectOption('window');
+  await expect(grain.locator('[data-panel="window"] tbody tr')).toHaveCount(21);
+  await grain.locator('[data-highlight]').selectOption('2');
+  await expect(grain.locator('[data-panel="window"] .matched-row')).toHaveCount(7);
+  const ranking = page.locator('[data-comparison]').nth(1);
+  await ranking.locator('[data-approach]').selectOption('frames');
+  await expect(ranking.locator('[data-panel="frames"]')).toBeVisible();
+  const chart = page.locator('[data-example="moving"] [data-learn-chart]');
+  await chart.getByLabel('MovingAverage', { exact: true }).uncheck();
+  await expect(chart.locator('[data-series="MovingAverage"]')).toBeHidden();
+  await chart.getByLabel('MovingAverage', { exact: true }).check();
+  await expect(chart.locator('[data-series="MovingAverage"]')).toBeVisible();
+  await expect(page.locator('[data-example="moving"] table')).toBeVisible();
+});
+
+for (const [locale, name] of [['en', 'Learn'], ['ru', 'Обучение (страница на английском)']] as const) {
+  test(`learning is discoverable from the ${locale} footer without crowding the primary header`, async ({ page }) => {
+    await page.goto(`/${locale}/`);
+    const link = page.locator('.site-footer a[href="/en/learn/"]');
+    await expect(link).toHaveAccessibleName(name);
+    if (locale !== 'en') await expect(link).toHaveAttribute('hreflang', 'en');
+    await expect(page.locator('.site-header a[href="/en/learn/"]')).toHaveCount(0);
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL('/en/learn/');
+    await expect(page.locator('h1')).toHaveText('Learn SQL, databases and AI-assisted data work');
+  });
+}

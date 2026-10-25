@@ -31,7 +31,7 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
   assert.equal(LINKS.waysToUseUseCases, '/en/ways-to-use/#use-cases');
   assert.equal(LINKS.waysToUseIntegrations, '/en/ways-to-use/#integrations');
   // and nothing else is built there: a page without a link here is a page nobody can reach
-  assert.deepEqual(readdirSync(new URL('../../src/pages/en/', import.meta.url)).map((f) => f.replace(/\.astro$/, '')).sort(), [...INNER_PAGES, 'features', 'under-the-hood'].sort());
+  assert.deepEqual(readdirSync(new URL('../../src/pages/en/', import.meta.url)).map((f) => f.replace(/\.astro$/, '')).sort(), [...INNER_PAGES, 'features', 'under-the-hood', 'learn'].sort());
   assert.equal(LINKS.features, '/en/features/');
   assert.ok(existsSync(new URL('../../src/pages/en/features/index.astro', import.meta.url)));
   assert.ok(existsSync(new URL('../../src/pages/en/features/[slug].astro', import.meta.url)));
@@ -41,7 +41,7 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
 });
 
 test('no destination is a path except this site\'s own pages: on datatug.app a path the landing does not own is answered by the app, so it would never show as broken', () => {
-  const ownPages = /^\/(?:en\/(?:features(?:\/[a-z0-9-]+)?|under-the-hood(?:\/(?:ovdb-session-storage|tools-we-built|how-the-demo-works))?|ways-to-use|knowledge-graph|pricing|compare|terms|privacy|demo)\/(?:#[\w-]+)?)?$/;
+  const ownPages = /^\/(?:en\/(?:features(?:\/[a-z0-9-]+)?|under-the-hood(?:\/(?:ovdb-session-storage|tools-we-built|how-the-demo-works))?|ways-to-use|knowledge-graph|pricing|compare|terms|privacy|demo|learn)\/(?:#[\w-]+)?)?$/;
   for (const [key, value] of Object.entries(LINKS)) assert.match(value, value.startsWith('/') ? ownPages : /^https:\/\//, key);
   assert.equal(aiSite('en'), 'https://datatug.ai/');
   assert.equal(aiSite('ru'), 'https://datatug.ai/ru/');

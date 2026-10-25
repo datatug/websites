@@ -1,0 +1,75 @@
+---
+import LearnLayout from '../../../../layouts/LearnLayout.astro';
+import Example from '../../../../components/learn/Example.astro';
+import Comparison from '../../../../components/learn/Comparison.astro';
+import Diagram from '../../../../components/learn/Diagram.astro';
+import Exercise from '../../../../components/learn/Exercise.astro';
+import Reproduce from '../../../../components/learn/Reproduce.astro';
+const toc = [{id:'question',label:'Preserve detail'},{id:'dataset',label:'Reproduce examples'},{id:'grouping',label:'GROUP BY versus windows'},{id:'over',label:'OVER and PARTITION BY'},{id:'ordering',label:'Two orderings'},{id:'ranking',label:'Ranking and ties'},{id:'running',label:'Running totals'},{id:'moving',label:'Moving averages'},{id:'neighbors',label:'LAG and LEAD'},{id:'frames',label:'ROWS and RANGE'},{id:'top',label:'Top N per group'},{id:'mistakes',label:'Mistakes and performance'},{id:'exercises',label:'Exercises'},{id:'references',label:'References'}];
+---
+<LearnLayout title="SQL Window Functions Explained with Practical Examples" description="Keep individual rows while calculating totals, ranks and trends. Learn OVER, PARTITION BY, ROWS frames, LAG and top N with tested Chinook SQLite examples and charts." article toc={toc}>
+<section id="question"><h2>Show every sale alongside customer spending</h2>
+<p>An analyst wants one invoice per row, with the customer’s total spending beside it. GROUP BY provides totals but removes invoice detail. Joining a grouped subquery adds that detail back. A window aggregate often states the request more directly.</p>
+<p><strong>A window function calculates a value over a related set of query rows while preserving individual rows.</strong> OVER defines that set, its ordering and, for frame-sensitive functions, the portion used in the calculation. Think of it as adding an analytical column without automatically collapsing the input.</p>
+<p>We will move from customer totals to ranks, cumulative revenue, moving averages and neighboring invoices. The hard part is choosing the correct population, tie policy and frame—not remembering a function name.</p></section>
+<Reproduce /><Example id="invoices" />
+<section id="grouping"><h2>GROUP BY collapses; a window annotates</h2>
+<Diagram parallel title="One input, two output grains" steps={['21 invoice rows across 3 customers','GROUP BY: 3 customer summary rows','Window SUM: 21 invoice rows with customer totals']} caption="These are alternative output shapes. Choose whether the consumer needs summaries or invoice detail." />
+<p>A grouped aggregate returns one row per group. A window aggregate computes across a partition but retains input rows. Compare the source and outputs, and highlight a customer to see how their total repeats.</p>
+<Comparison title="Source, summary and annotated detail" ids={['all-invoices','group','window']} highlight />
+<p>All three panels use the same 21 invoices. Highlight customer 1 to compare their seven source invoices, one summary row and seven annotated window rows. Do not sum a repeated customer-total column as if it were an invoice amount.</p>
+<p>Windows see rows surviving the current WHERE and grouping. Filter to one customer first and an unpartitioned total means that customer’s total. Group first and the window sees grouped rows; it does not reach back into every raw table row.</p></section>
+<section id="over"><h2>OVER() and PARTITION BY define the population</h2>
+<p><code>SUM(Total) OVER ()</code> uses one partition containing the current result. It is useful for shares of a grand total. PARTITION BY CustomerId divides input into customer-specific sets, restarting the calculation for each customer. Partitioning removes no rows.</p>
+<Example id="over" /><Example id="window" compact />
+<Diagram parallel title="Independent customer partitions" steps={['Customer 1: 7 invoices → total 39.62','Customer 2: 7 invoices → total 37.62','Customer 3: 7 invoices → total 39.62']} caption="Each customer receives their own total. Customer 4 has no invoice input row, so Invoice-based windows do not create one." />
+<p>Partition keys can be composite, such as customer and year. Adding a partition changes the denominator, not just formatting. If you need one row per customer, GROUP BY remains simpler.</p></section>
+<section id="ordering"><h2>Calculation order and display order differ</h2>
+<p>ORDER BY inside OVER defines the sequence for ranking, neighboring-row functions and ordered aggregates. The final query ORDER BY controls displayed rows. Neither guarantees the other. Request a final order when reports or applications rely on it.</p>
+<p>Our chronology uses InvoiceDate, InvoiceId. The date is the business order; unique InvoiceId resolves equal-date ties. InvoiceId alone is deterministic but not necessarily chronological. Decide what timestamp and tie policy “latest” means for your report.</p>
+<Diagram title="Conceptual processing order" steps={['FROM / JOIN → WHERE → GROUP BY / HAVING','Window calculations over surviving rows','Outer filtering if needed → final ORDER BY']} caption="Logical processing is not the physical execution plan. Use a CTE or derived table to filter a computed rank at a new query level." />
+</section>
+<section id="ranking"><h2>ROW_NUMBER, RANK and DENSE_RANK disagree on ties</h2>
+<p>ROW_NUMBER assigns consecutive positions; make its ordering unique for deterministic ties. RANK gives equal values the same position and leaves gaps. DENSE_RANK shares positions without gaps. Choose the business rule: exactly three rows, three competition places, or three distinct values?</p>
+<p>The synthetic fixture deliberately has a tie followed by a lower amount. Switch to the frame view to see how the same peers affect aggregates.</p>
+<Comparison title="A tied dataset: ranking and frame views" ids={['ties','frames']} />
+<p>Adding SaleId to RANK’s ordering makes every tuple unique and destroys the intended amount tie. Here it belongs only in ROW_NUMBER’s ordering. Do not add a unique key mechanically to every ranking expression.</p></section>
+<section id="running"><h2>Running totals need an explicit frame</h2>
+<p>A running total answers “how much has accumulated through this invoice?” The frame starts at the first row and ends at the current one. <code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> makes this visible.</p>
+<Example id="running" />
+<p>Invoice amounts rise and fall; cumulative revenue only rises here because amounts are positive. Refunds could make it fall. The chart uses equally spaced invoices: a long calendar gap occupies no extra width. All exact values remain in the table.</p></section>
+<section id="moving"><h2>Moving averages smooth a row sequence</h2>
+<Diagram title="A frame slides with each row" steps={['Invoice 1: average row 1 only','Invoice 2: average rows 1–2','Later: current row and 2 preceding rows']} caption="ROWS counts records, not days. Early rows use a shorter available frame; no zeroes are inserted." />
+<Example id="moving" />
+<p>Use the series controls to compare the smoothed trend with individual invoices. A large invoice affects three adjacent full frames, then leaves the window. A three-day average needs date-aware logic and a missing-day policy; a ROWS frame cannot express that by changing its number alone.</p>
+<p>AVG ignores NULL amounts: a three-row frame can average fewer than three values. Our totals are non-null, but check another schema. To require exactly three observations, calculate a frame count and filter at a later query level.</p></section>
+<section id="neighbors"><h2>LAG and LEAD compare neighbors</h2>
+<Example id="neighbors" />
+<p>LAG reads a previous ordered row; LEAD reads a following row. Use them for invoice changes, status transitions or event gaps. “Previous” means the previous observed row, not yesterday. Partition by customer if neighbors must belong to the same customer; here we filter to customer 1 first.</p>
+<p>A missing neighbor is NULL. Replacing it with zero makes the first invoice appear to increase from zero, which could be a useful baseline or misleading. Treat that as a reporting decision.</p></section>
+<section id="frames"><h2>ROWS, RANGE and default peers</h2>
+<p><strong>A partition is the whole calculation group; a frame is a moving subset.</strong> For ordered aggregate windows, SQLite defaults to <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>, including peers. With no ORDER BY, all rows are peers and the frame covers the partition. State the frame when reviewing cumulative logic.</p>
+<Example id="frames" />
+<p>ROWS counts positions. RANGE includes equal ordering values as peers at CURRENT ROW, giving tied sales the same cumulative value. Value-offset RANGE has extra restrictions: SQLite requires one ORDER BY expression, and offset/type behavior varies by engine. Here we use only unbounded RANGE.</p>
+<p>Ranking and LAG/LEAD do not use aggregate frames like SUM/AVG. LAST_VALUE is frame-sensitive: a default frame ending at the current row often surprises people expecting the last value of the entire partition. Check each function’s documented behavior.</p></section>
+<section id="top"><h2>Top N per group: filter one level later</h2>
+<Example id="top" />
+<p>The CTE gives Position a name before the outer WHERE filters it. SQLite cannot filter a window result in the same SELECT’s WHERE and does not support QUALIFY, available in some other engines. An outer query is a clear, widely usable pattern.</p>
+<p>This query keeps at most three invoices per customer. For “all invoices with one of the three highest amounts”, DENSE_RANK is a different rule and may return more rows. For detail plus totals, windows can avoid joining a grouped summary back to detail. For a yes/no related-row test, <a href="/en/learn/sql/joins-vs-subqueries/">EXISTS is usually clearer</a>.</p></section>
+<section id="mistakes"><h2>Correctness traps and performance</h2>
+<ul><li><strong>Missing ordering:</strong> a row number needs a meaningful sequence. An unordered window sum is a whole-partition total, not cumulative.</li><li><strong>Unexpected ties:</strong> choose exact row counts versus rank bands first.</li><li><strong>Wrong frame:</strong> default peers can make cumulative sums jump; three rows are not three days.</li><li><strong>Wrong filtering level:</strong> filtering before a window changes its population. A computed rank requires outer filtering in SQLite.</li><li><strong>Confused orderings:</strong> window ordering does not promise presentation ordering.</li><li><strong>Portability:</strong> check frames, NULL ordering, QUALIFY and date arithmetic in your engine. These queries target SQLite 3.25+, where window functions were introduced.</li></ul>
+<p>Windows often require sorting on partition and order keys. Matching indexes may help but do not guarantee avoiding a sort. Several windows with different orders may require different work. Large partitions and wide intermediate rows increase memory or temporary-storage pressure. Inspect plans with representative data before declaring a window faster than a self-join or correlated subquery.</p>
+<p>No benchmark is inferred from the tiny fixture. The maintainability benefit is directly expressing analytical intent; performance remains an engine-specific measurement.</p></section>
+<section id="exercises"><h2>Three exercises, three decisions</h2>
+<p>Use the unchanged extract. State the population, partition, ordering, frame and tie policy before writing SQL.</p>
+<Exercise id="window-ex1" level="Beginner · count without collapsing" hint="Use COUNT(*) with a customer partition. No ordering is needed for a whole-customer count." />
+<Exercise id="window-ex2" level="Intermediate · cumulative spending" hint="Add customer partitioning to the running total. Keep chronological ordering and an explicit ROWS frame." />
+<Exercise id="window-ex3" level="Advanced · tied amount bands" hint="DENSE_RANK counts distinct amounts. Omit InvoiceId from its ordering and filter at an outer level." />
+</section>
+<section id="references"><h2>References and next steps</h2>
+<ul><li><a href="https://www.sqlite.org/windowfunctions.html">SQLite window functions and frames</a></li><li><a href="https://www.sqlite.org/lang_select.html">SQLite SELECT processing</a></li><li><a href="https://www.sqlite.org/eqp.html">SQLite EXPLAIN QUERY PLAN</a></li><li><a href="https://www.postgresql.org/docs/current/tutorial-window.html">PostgreSQL window-function tutorial</a></li></ul>
+<p><a href="/static/learn/window-functions.sql" download>Download every example and solution</a> · <a href="/en/learn/sql/joins-vs-subqueries/">Related: JOINs vs Subqueries</a> · <a href="/en/learn/sql/">SQL &amp; Data Skills</a>.</p>
+<aside class="learn-cta"><h3>Inspect the data behind a calculation</h3><p><a href="/en/demo/">Explore the DataTug demo overview</a> for the existing Chinook workflow. This link does not preload lesson queries; download them for your SQLite environment.</p></aside>
+<p class="editorial-note">Corrections: <a href="https://github.com/datatug/websites/issues">report an issue</a> with the query, SQLite version and expected result. AI-assisted writing with automated SQL checks and independent technical review.</p>
+</section>
+</LearnLayout>

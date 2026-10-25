@@ -1,0 +1,1720 @@
+{
+  "customers": {
+    "id": "customers",
+    "title": "Customer source rows",
+    "question": "Who are the four customers?",
+    "sql": "SELECT CustomerId, FirstName, LastName, Country\nFROM Customer ORDER BY CustomerId;",
+    "note": "",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "CustomerId",
+      "FirstName",
+      "LastName",
+      "Country"
+    ],
+    "rows": [
+      [
+        1,
+        "Luís",
+        "Gonçalves",
+        "Brazil"
+      ],
+      [
+        2,
+        "Leonie",
+        "Köhler",
+        "Germany"
+      ],
+      [
+        3,
+        "François",
+        "Tremblay",
+        "Canada"
+      ],
+      [
+        4,
+        "Bjørn",
+        "Hansen",
+        "Norway"
+      ]
+    ]
+  },
+  "invoices": {
+    "id": "invoices",
+    "title": "Invoice source rows",
+    "question": "Which invoices belong to customer 1?",
+    "sql": "SELECT InvoiceId, CustomerId, InvoiceDate, Total\nFROM Invoice WHERE CustomerId = 1\nORDER BY InvoiceDate, InvoiceId;",
+    "note": "",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "InvoiceId",
+      "CustomerId",
+      "InvoiceDate",
+      "Total"
+    ],
+    "rows": [
+      [
+        98,
+        1,
+        "2022-03-11 00:00:00",
+        3.98
+      ],
+      [
+        121,
+        1,
+        "2022-06-13 00:00:00",
+        3.96
+      ],
+      [
+        143,
+        1,
+        "2022-09-15 00:00:00",
+        5.94
+      ],
+      [
+        195,
+        1,
+        "2023-05-06 00:00:00",
+        0.99
+      ],
+      [
+        316,
+        1,
+        "2024-10-27 00:00:00",
+        1.98
+      ],
+      [
+        327,
+        1,
+        "2024-12-07 00:00:00",
+        13.86
+      ],
+      [
+        382,
+        1,
+        "2025-08-07 00:00:00",
+        8.91
+      ]
+    ]
+  },
+  "join": {
+    "id": "join",
+    "title": "INNER JOIN: every matching invoice",
+    "question": "Which customers have invoices? Inspect every match.",
+    "sql": "SELECT c.CustomerId, c.FirstName, i.InvoiceId\nFROM Customer AS c\nINNER JOIN Invoice AS i ON i.CustomerId = c.CustomerId\nORDER BY c.CustomerId, i.InvoiceId;",
+    "note": "21 rows: seven invoices each for customers 1, 2 and 3. Repeated customer identifiers are the correct one-to-many result, not duplicate invoices.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "CustomerId",
+      "FirstName",
+      "InvoiceId"
+    ],
+    "rows": [
+      [
+        1,
+        "Luís",
+        98
+      ],
+      [
+        1,
+        "Luís",
+        121
+      ],
+      [
+        1,
+        "Luís",
+        143
+      ],
+      [
+        1,
+        "Luís",
+        195
+      ],
+      [
+        1,
+        "Luís",
+        316
+      ],
+      [
+        1,
+        "Luís",
+        327
+      ],
+      [
+        1,
+        "Luís",
+        382
+      ],
+      [
+        2,
+        "Leonie",
+        1
+      ],
+      [
+        2,
+        "Leonie",
+        12
+      ],
+      [
+        2,
+        "Leonie",
+        67
+      ],
+      [
+        2,
+        "Leonie",
+        196
+      ],
+      [
+        2,
+        "Leonie",
+        219
+      ],
+      [
+        2,
+        "Leonie",
+        241
+      ],
+      [
+        2,
+        "Leonie",
+        293
+      ],
+      [
+        3,
+        "François",
+        99
+      ],
+      [
+        3,
+        "François",
+        110
+      ],
+      [
+        3,
+        "François",
+        165
+      ],
+      [
+        3,
+        "François",
+        294
+      ],
+      [
+        3,
+        "François",
+        317
+      ],
+      [
+        3,
+        "François",
+        339
+      ],
+      [
+        3,
+        "François",
+        391
+      ]
+    ]
+  },
+  "distinct": {
+    "id": "distinct",
+    "title": "JOIN with DISTINCT",
+    "question": "Return each matching customer once.",
+    "sql": "SELECT DISTINCT c.CustomerId, c.FirstName\nFROM Customer AS c\nJOIN Invoice AS i ON i.CustomerId = c.CustomerId\nORDER BY c.CustomerId;",
+    "note": "DISTINCT compares the entire selected row. Adding InvoiceId restores 21 distinct rows. Keep CustomerId: two people can share a name.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "CustomerId",
+      "FirstName"
+    ],
+    "rows": [
+      [
+        1,
+        "Luís"
+      ],
+      [
+        2,
+        "Leonie"
+      ],
+      [
+        3,
+        "François"
+      ]
+    ]
+  },
+  "exists": {
+    "id": "exists",
+    "title": "EXISTS: test for a match",
+    "question": "Which customers have at least one invoice?",
+    "sql": "SELECT c.CustomerId, c.FirstName\nFROM Customer AS c\nWHERE EXISTS (\n SELECT 1 FROM Invoice AS i\n WHERE i.CustomerId = c.CustomerId\n)\nORDER BY c.CustomerId;",
+    "note": "The correlation links invoices to the current outer customer. The value 1 is irrelevant: EXISTS tests the presence of a row.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "CustomerId",
+      "FirstName"
+    ],
+    "rows": [
+      [
+        1,
+        "Luís"
+      ],
+      [
+        2,
+        "Leonie"
+      ],
+      [
+        3,
+        "François"
+      ]
+    ]
+  },
+  "in": {
+    "id": "in",
+    "title": "IN: membership",
+    "question": "Which customer IDs occur in Invoice?",
+    "sql": "SELECT CustomerId, FirstName\nFROM Customer\nWHERE CustomerId IN (SELECT CustomerId FROM Invoice)\nORDER BY CustomerId;",
+    "note": "Repeated IDs inside IN do not multiply outer rows. This positive membership test selects the same customers here; both keys are non-null.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "CustomerId",
+      "FirstName"
+    ],
+    "rows": [
+      [
+        1,
+        "Luís"
+      ],
+      [
+        2,
+        "Leonie"
+      ],
+      [
+        3,
+        "François"
+      ]
+    ]
+  },
+  "left": {
+    "id": "left",
+    "title": "LEFT JOIN: preserve unmatched customers",
+    "question": "Who has an invoice over 10 units, while keeping everyone visible?",
+    "sql": "SELECT c.CustomerId, c.FirstName, i.InvoiceId, i.Total\nFROM Customer AS c\nLEFT JOIN Invoice AS i\n ON i.CustomerId = c.CustomerId AND i.Total > 10\nORDER BY c.CustomerId, i.InvoiceId;",
+    "note": "Customer 4 gets a null-extended row. Moving i.Total > 10 to WHERE removes that row: the filter then behaves like an inner join.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "CustomerId",
+      "FirstName",
+      "InvoiceId",
+      "Total"
+    ],
+    "rows": [
+      [
+        1,
+        "Luís",
+        327,
+        13.86
+      ],
+      [
+        2,
+        "Leonie",
+        12,
+        13.86
+      ],
+      [
+        3,
+        "François",
+        110,
+        13.86
+      ],
+      [
+        4,
+        "Bjørn",
+        null,
+        null
+      ]
+    ]
+  },
+  "scalar": {
+    "id": "scalar",
+    "title": "Scalar subquery",
+    "question": "Show each customer’s spending, including zero.",
+    "sql": "SELECT c.CustomerId, c.FirstName,\n COALESCE((SELECT ROUND(SUM(i.Total), 2)\n FROM Invoice AS i WHERE i.CustomerId = c.CustomerId), 0) AS Spending\nFROM Customer AS c\nORDER BY c.CustomerId;",
+    "note": "SUM without GROUP BY always returns one row; its value is NULL for no matches, converted to zero here. SQLite takes the first row of a multi-row scalar subquery; many engines reject it. Use a query guaranteed to produce at most one value.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "CustomerId",
+      "FirstName",
+      "Spending"
+    ],
+    "rows": [
+      [
+        1,
+        "Luís",
+        39.62
+      ],
+      [
+        2,
+        "Leonie",
+        37.62
+      ],
+      [
+        3,
+        "François",
+        39.62
+      ],
+      [
+        4,
+        "Bjørn",
+        0
+      ]
+    ]
+  },
+  "derived": {
+    "id": "derived",
+    "title": "Subquery in FROM",
+    "question": "Summarize invoices before joining customers.",
+    "sql": "SELECT c.CustomerId, c.FirstName, COALESCE(s.Spending, 0) AS Spending\nFROM Customer AS c\nLEFT JOIN (\n SELECT CustomerId, ROUND(SUM(Total), 2) AS Spending\n FROM Invoice GROUP BY CustomerId\n) AS s ON s.CustomerId = c.CustomerId\nORDER BY c.CustomerId;",
+    "note": "One summary row per CustomerId makes this a many-to-one join. The derived table is non-correlated: it never refers to c.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "CustomerId",
+      "FirstName",
+      "Spending"
+    ],
+    "rows": [
+      [
+        1,
+        "Luís",
+        39.62
+      ],
+      [
+        2,
+        "Leonie",
+        37.62
+      ],
+      [
+        3,
+        "François",
+        39.62
+      ],
+      [
+        4,
+        "Bjørn",
+        0
+      ]
+    ]
+  },
+  "none": {
+    "id": "none",
+    "title": "NOT EXISTS",
+    "question": "Who has no invoices in this extract?",
+    "sql": "SELECT c.CustomerId, c.FirstName\nFROM Customer AS c\nWHERE NOT EXISTS (\n SELECT 1 FROM Invoice AS i WHERE i.CustomerId = c.CustomerId\n)\nORDER BY c.CustomerId;",
+    "note": "Customer 4 is outside the extract’s invoice population. This is not a claim about the complete Chinook database.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "CustomerId",
+      "FirstName"
+    ],
+    "rows": [
+      [
+        4,
+        "Bjørn"
+      ]
+    ]
+  },
+  "null-in": {
+    "id": "null-in",
+    "title": "NOT IN with NULL",
+    "question": "Is 2 absent from a nullable set?",
+    "sql": "WITH candidates(value) AS (VALUES (1), (NULL))\nSELECT 2 AS Candidate\nWHERE 2 NOT IN (SELECT value FROM candidates);",
+    "note": "No rows. The comparison involving NULL is unknown; WHERE retains only true predicates.",
+    "source": "Synthetic edge-case VALUES fixture (self-contained)",
+    "columns": [
+      "Candidate"
+    ],
+    "rows": []
+  },
+  "null-exists": {
+    "id": "null-exists",
+    "title": "NOT EXISTS with NULL",
+    "question": "Does any candidate equal 2?",
+    "sql": "WITH candidates(value) AS (VALUES (1), (NULL))\nSELECT 2 AS Candidate\nWHERE NOT EXISTS (SELECT 1 FROM candidates WHERE value = 2);",
+    "note": "One row, 2. NULL does not equal 2. For nullable outer keys too, decide explicitly whether unknown values should count as matches.",
+    "source": "Synthetic edge-case VALUES fixture (self-contained)",
+    "columns": [
+      "Candidate"
+    ],
+    "rows": [
+      [
+        2
+      ]
+    ]
+  },
+  "uncorrelated": {
+    "id": "uncorrelated",
+    "title": "Missing correlation: executable but wrong",
+    "question": "What happens if we forget the customer link?",
+    "sql": "SELECT c.CustomerId, c.FirstName\nFROM Customer AS c\nWHERE EXISTS (SELECT 1 FROM Invoice AS i)\nORDER BY c.CustomerId;",
+    "note": "All four customers appear because some invoice exists anywhere. This intentionally incorrect example is tested to expose the mistake.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "CustomerId",
+      "FirstName"
+    ],
+    "rows": [
+      [
+        1,
+        "Luís"
+      ],
+      [
+        2,
+        "Leonie"
+      ],
+      [
+        3,
+        "François"
+      ],
+      [
+        4,
+        "Bjørn"
+      ]
+    ]
+  },
+  "cross": {
+    "id": "cross",
+    "title": "Missing join condition",
+    "question": "How many rows does every possible combination produce?",
+    "sql": "SELECT COUNT(*) AS Combinations\nFROM Customer AS c CROSS JOIN Invoice AS i;",
+    "note": "4 × 21 = 84. CROSS JOIN makes the Cartesian product explicit; a forgotten predicate in an implicit comma join does the same.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "Combinations"
+    ],
+    "rows": [
+      [
+        84
+      ]
+    ]
+  },
+  "join-ex1": {
+    "id": "join-ex1",
+    "title": "Beginner solution",
+    "question": "Find each customer with an invoice over 10, once.",
+    "sql": "SELECT c.CustomerId, c.FirstName\nFROM Customer AS c\nWHERE EXISTS (\n SELECT 1 FROM Invoice AS i\n WHERE i.CustomerId = c.CustomerId AND i.Total > 10\n)\nORDER BY c.CustomerId;",
+    "note": "",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "CustomerId",
+      "FirstName"
+    ],
+    "rows": [
+      [
+        1,
+        "Luís"
+      ],
+      [
+        2,
+        "Leonie"
+      ],
+      [
+        3,
+        "François"
+      ]
+    ]
+  },
+  "join-ex2": {
+    "id": "join-ex2",
+    "title": "Intermediate solution",
+    "question": "Count invoices for every customer, including zero.",
+    "sql": "SELECT c.CustomerId, COUNT(i.InvoiceId) AS InvoiceCount\nFROM Customer AS c\nLEFT JOIN Invoice AS i ON i.CustomerId = c.CustomerId\nGROUP BY c.CustomerId\nORDER BY c.CustomerId;",
+    "note": "COUNT(i.InvoiceId) ignores the null-extended row. COUNT(*) would incorrectly report one invoice for customer 4.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "CustomerId",
+      "InvoiceCount"
+    ],
+    "rows": [
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        4,
+        0
+      ]
+    ]
+  },
+  "join-ex3": {
+    "id": "join-ex3",
+    "title": "Advanced solution",
+    "question": "Find invoiced customers spending more than the mean of invoiced customers.",
+    "sql": "WITH spending AS (\n SELECT CustomerId, SUM(Total) AS Amount\n FROM Invoice GROUP BY CustomerId\n)\nSELECT CustomerId, ROUND(Amount, 2) AS Spending\nFROM spending\nWHERE Amount > (SELECT AVG(Amount) FROM spending)\nORDER BY CustomerId;",
+    "note": "The denominator is three invoiced customers. Including customer 4 with zero changes the business question and average.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "CustomerId",
+      "Spending"
+    ],
+    "rows": [
+      [
+        1,
+        39.62
+      ],
+      [
+        3,
+        39.62
+      ]
+    ]
+  },
+  "group": {
+    "id": "group",
+    "title": "GROUP BY output",
+    "question": "Find total spending per customer.",
+    "sql": "SELECT CustomerId, ROUND(SUM(Total), 2) AS CustomerTotal\nFROM Invoice GROUP BY CustomerId ORDER BY CustomerId;",
+    "note": "21 invoice rows become 3 summary rows. Customer 4 is absent because the query starts from Invoice.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "CustomerId",
+      "CustomerTotal"
+    ],
+    "rows": [
+      [
+        1,
+        39.62
+      ],
+      [
+        2,
+        37.62
+      ],
+      [
+        3,
+        39.62
+      ]
+    ]
+  },
+  "window": {
+    "id": "window",
+    "title": "Window output",
+    "question": "Show every invoice alongside its customer’s total.",
+    "sql": "SELECT InvoiceId, CustomerId, Total,\n ROUND(SUM(Total) OVER (PARTITION BY CustomerId), 2) AS CustomerTotal\nFROM Invoice\nORDER BY CustomerId, InvoiceDate, InvoiceId;",
+    "note": "All 21 rows remain. Each total repeats on seven invoice rows; summing CustomerTotal again would count it seven times.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "InvoiceId",
+      "CustomerId",
+      "Total",
+      "CustomerTotal"
+    ],
+    "rows": [
+      [
+        98,
+        1,
+        3.98,
+        39.62
+      ],
+      [
+        121,
+        1,
+        3.96,
+        39.62
+      ],
+      [
+        143,
+        1,
+        5.94,
+        39.62
+      ],
+      [
+        195,
+        1,
+        0.99,
+        39.62
+      ],
+      [
+        316,
+        1,
+        1.98,
+        39.62
+      ],
+      [
+        327,
+        1,
+        13.86,
+        39.62
+      ],
+      [
+        382,
+        1,
+        8.91,
+        39.62
+      ],
+      [
+        1,
+        2,
+        1.98,
+        37.62
+      ],
+      [
+        12,
+        2,
+        13.86,
+        37.62
+      ],
+      [
+        67,
+        2,
+        8.91,
+        37.62
+      ],
+      [
+        196,
+        2,
+        1.98,
+        37.62
+      ],
+      [
+        219,
+        2,
+        3.96,
+        37.62
+      ],
+      [
+        241,
+        2,
+        5.94,
+        37.62
+      ],
+      [
+        293,
+        2,
+        0.99,
+        37.62
+      ],
+      [
+        99,
+        3,
+        3.98,
+        39.62
+      ],
+      [
+        110,
+        3,
+        13.86,
+        39.62
+      ],
+      [
+        165,
+        3,
+        8.91,
+        39.62
+      ],
+      [
+        294,
+        3,
+        1.98,
+        39.62
+      ],
+      [
+        317,
+        3,
+        3.96,
+        39.62
+      ],
+      [
+        339,
+        3,
+        5.94,
+        39.62
+      ],
+      [
+        391,
+        3,
+        0.99,
+        39.62
+      ]
+    ]
+  },
+  "over": {
+    "id": "over",
+    "title": "OVER() without a partition",
+    "question": "What fraction of extracted revenue is each invoice?",
+    "sql": "SELECT InvoiceId, Total,\n ROUND(100.0 * Total / SUM(Total) OVER (), 2) AS PercentOfRevenue\nFROM Invoice ORDER BY InvoiceId;",
+    "note": "Empty OVER() treats all 21 rows as one partition. 100.0 avoids integer division on engines where integer / integer truncates. Rounded percentages need not sum to exactly 100.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "InvoiceId",
+      "Total",
+      "PercentOfRevenue"
+    ],
+    "rows": [
+      [
+        1,
+        1.98,
+        1.69
+      ],
+      [
+        12,
+        13.86,
+        11.86
+      ],
+      [
+        67,
+        8.91,
+        7.62
+      ],
+      [
+        98,
+        3.98,
+        3.41
+      ],
+      [
+        99,
+        3.98,
+        3.41
+      ],
+      [
+        110,
+        13.86,
+        11.86
+      ],
+      [
+        121,
+        3.96,
+        3.39
+      ],
+      [
+        143,
+        5.94,
+        5.08
+      ],
+      [
+        165,
+        8.91,
+        7.62
+      ],
+      [
+        195,
+        0.99,
+        0.85
+      ],
+      [
+        196,
+        1.98,
+        1.69
+      ],
+      [
+        219,
+        3.96,
+        3.39
+      ],
+      [
+        241,
+        5.94,
+        5.08
+      ],
+      [
+        293,
+        0.99,
+        0.85
+      ],
+      [
+        294,
+        1.98,
+        1.69
+      ],
+      [
+        316,
+        1.98,
+        1.69
+      ],
+      [
+        317,
+        3.96,
+        3.39
+      ],
+      [
+        327,
+        13.86,
+        11.86
+      ],
+      [
+        339,
+        5.94,
+        5.08
+      ],
+      [
+        382,
+        8.91,
+        7.62
+      ],
+      [
+        391,
+        0.99,
+        0.85
+      ]
+    ]
+  },
+  "running": {
+    "id": "running",
+    "title": "Running revenue",
+    "question": "How does customer 1’s revenue accumulate?",
+    "sql": "SELECT InvoiceId, InvoiceDate, Total,\n ROUND(SUM(Total) OVER (\n ORDER BY InvoiceDate, InvoiceId\n ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n ), 2) AS RunningTotal\nFROM Invoice WHERE CustomerId = 1\nORDER BY InvoiceDate, InvoiceId;",
+    "note": "WHERE selects seven invoices before the window runs. The final total is 39.62. ISO-sortable dates determine chronology; InvoiceId breaks any date ties.",
+    "source": "Chinook teaching extract",
+    "chart": {
+      "x": "InvoiceId",
+      "series": [
+        "Total",
+        "RunningTotal"
+      ]
+    },
+    "columns": [
+      "InvoiceId",
+      "InvoiceDate",
+      "Total",
+      "RunningTotal"
+    ],
+    "rows": [
+      [
+        98,
+        "2022-03-11 00:00:00",
+        3.98,
+        3.98
+      ],
+      [
+        121,
+        "2022-06-13 00:00:00",
+        3.96,
+        7.94
+      ],
+      [
+        143,
+        "2022-09-15 00:00:00",
+        5.94,
+        13.88
+      ],
+      [
+        195,
+        "2023-05-06 00:00:00",
+        0.99,
+        14.87
+      ],
+      [
+        316,
+        "2024-10-27 00:00:00",
+        1.98,
+        16.85
+      ],
+      [
+        327,
+        "2024-12-07 00:00:00",
+        13.86,
+        30.71
+      ],
+      [
+        382,
+        "2025-08-07 00:00:00",
+        8.91,
+        39.62
+      ]
+    ]
+  },
+  "moving": {
+    "id": "moving",
+    "title": "Three-invoice moving average",
+    "question": "Smooth customer 1’s invoice amounts over three consecutive invoices.",
+    "sql": "SELECT InvoiceId, InvoiceDate, Total,\n ROUND(AVG(Total) OVER (\n ORDER BY InvoiceDate, InvoiceId\n ROWS BETWEEN 2 PRECEDING AND CURRENT ROW\n ), 2) AS MovingAverage\nFROM Invoice WHERE CustomerId = 1\nORDER BY InvoiceDate, InvoiceId;",
+    "note": "The first frame has one row, the second two, later frames three. This is a three-invoice average, not a three-day average: dates are irregular.",
+    "source": "Chinook teaching extract",
+    "chart": {
+      "x": "InvoiceId",
+      "series": [
+        "Total",
+        "MovingAverage"
+      ]
+    },
+    "columns": [
+      "InvoiceId",
+      "InvoiceDate",
+      "Total",
+      "MovingAverage"
+    ],
+    "rows": [
+      [
+        98,
+        "2022-03-11 00:00:00",
+        3.98,
+        3.98
+      ],
+      [
+        121,
+        "2022-06-13 00:00:00",
+        3.96,
+        3.97
+      ],
+      [
+        143,
+        "2022-09-15 00:00:00",
+        5.94,
+        4.63
+      ],
+      [
+        195,
+        "2023-05-06 00:00:00",
+        0.99,
+        3.63
+      ],
+      [
+        316,
+        "2024-10-27 00:00:00",
+        1.98,
+        2.97
+      ],
+      [
+        327,
+        "2024-12-07 00:00:00",
+        13.86,
+        5.61
+      ],
+      [
+        382,
+        "2025-08-07 00:00:00",
+        8.91,
+        8.25
+      ]
+    ]
+  },
+  "neighbors": {
+    "id": "neighbors",
+    "title": "LAG and LEAD",
+    "question": "Compare each invoice with its previous and following invoices.",
+    "sql": "SELECT InvoiceId, Total,\n LAG(Total) OVER (ORDER BY InvoiceDate, InvoiceId) AS PreviousTotal,\n LEAD(Total) OVER (ORDER BY InvoiceDate, InvoiceId) AS NextTotal,\n ROUND(Total - LAG(Total) OVER (\n ORDER BY InvoiceDate, InvoiceId), 2) AS ChangeFromPrevious\nFROM Invoice WHERE CustomerId = 1\nORDER BY InvoiceDate, InvoiceId;",
+    "note": "The first previous and last next values are NULL: no neighbor, not zero sales. LAG/LEAD address ordered rows; changing an aggregate frame does not change those offsets.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "InvoiceId",
+      "Total",
+      "PreviousTotal",
+      "NextTotal",
+      "ChangeFromPrevious"
+    ],
+    "rows": [
+      [
+        98,
+        3.98,
+        null,
+        3.96,
+        null
+      ],
+      [
+        121,
+        3.96,
+        3.98,
+        5.94,
+        -0.02
+      ],
+      [
+        143,
+        5.94,
+        3.96,
+        0.99,
+        1.98
+      ],
+      [
+        195,
+        0.99,
+        5.94,
+        1.98,
+        -4.95
+      ],
+      [
+        316,
+        1.98,
+        0.99,
+        13.86,
+        0.99
+      ],
+      [
+        327,
+        13.86,
+        1.98,
+        8.91,
+        11.88
+      ],
+      [
+        382,
+        8.91,
+        13.86,
+        null,
+        -4.95
+      ]
+    ]
+  },
+  "ties": {
+    "id": "ties",
+    "title": "Ranking with ties",
+    "question": "Should tied sales share a position?",
+    "sql": "WITH sales(SaleId, Team, Amount) AS (\n VALUES (1, 'A', 10), (2, 'A', 10), (3, 'A', 20),\n (4, 'B', 5), (5, 'B', 15), (6, 'A', 5)\n)\nSELECT SaleId, Team, Amount,\n ROW_NUMBER() OVER (PARTITION BY Team ORDER BY Amount DESC, SaleId) AS RowNumber,\n RANK() OVER (PARTITION BY Team ORDER BY Amount DESC) AS RankWithGaps,\n DENSE_RANK() OVER (PARTITION BY Team ORDER BY Amount DESC) AS DenseRank\nFROM sales ORDER BY Team, Amount DESC, SaleId;",
+    "note": "Team A amounts 20, 10, 10, 5 receive row numbers 1,2,3,4; ranks 1,2,2,4; dense ranks 1,2,2,3. SaleId breaks ROW_NUMBER ties only: adding it to RANK would remove the tie.",
+    "source": "Synthetic edge-case VALUES fixture (self-contained)",
+    "columns": [
+      "SaleId",
+      "Team",
+      "Amount",
+      "RowNumber",
+      "RankWithGaps",
+      "DenseRank"
+    ],
+    "rows": [
+      [
+        3,
+        "A",
+        20,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        "A",
+        10,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        "A",
+        10,
+        3,
+        2,
+        2
+      ],
+      [
+        6,
+        "A",
+        5,
+        4,
+        4,
+        3
+      ],
+      [
+        5,
+        "B",
+        15,
+        1,
+        1,
+        1
+      ],
+      [
+        4,
+        "B",
+        5,
+        2,
+        2,
+        2
+      ]
+    ]
+  },
+  "frames": {
+    "id": "frames",
+    "title": "ROWS versus RANGE",
+    "question": "Why does a running total jump across peers?",
+    "sql": "WITH sales(SaleId, Team, Amount) AS (\n VALUES (1, 'A', 10), (2, 'A', 10), (3, 'A', 20),\n (4, 'B', 5), (5, 'B', 15), (6, 'A', 5)\n)\nSELECT SaleId, Team, Amount,\n SUM(Amount) OVER (PARTITION BY Team ORDER BY Amount) AS DefaultRange,\n SUM(Amount) OVER (PARTITION BY Team ORDER BY Amount\n RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS ExplicitRange,\n SUM(Amount) OVER (PARTITION BY Team ORDER BY Amount, SaleId\n ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS ExplicitRows\nFROM sales ORDER BY Team, Amount, SaleId;",
+    "note": "The team-A sales of 10 both include the preceding 5 and both 10s: RANGE returns 25. ROWS steps through 15 then 25. DefaultRange equals ExplicitRange in SQLite.",
+    "source": "Synthetic edge-case VALUES fixture (self-contained)",
+    "columns": [
+      "SaleId",
+      "Team",
+      "Amount",
+      "DefaultRange",
+      "ExplicitRange",
+      "ExplicitRows"
+    ],
+    "rows": [
+      [
+        6,
+        "A",
+        5,
+        5,
+        5,
+        5
+      ],
+      [
+        1,
+        "A",
+        10,
+        25,
+        25,
+        15
+      ],
+      [
+        2,
+        "A",
+        10,
+        25,
+        25,
+        25
+      ],
+      [
+        3,
+        "A",
+        20,
+        45,
+        45,
+        45
+      ],
+      [
+        4,
+        "B",
+        5,
+        5,
+        5,
+        5
+      ],
+      [
+        5,
+        "B",
+        15,
+        20,
+        20,
+        20
+      ]
+    ]
+  },
+  "top": {
+    "id": "top",
+    "title": "Top three per customer",
+    "question": "Keep at most three largest invoices per customer.",
+    "sql": "WITH numbered AS (\n SELECT InvoiceId, CustomerId, Total,\n ROW_NUMBER() OVER (\n PARTITION BY CustomerId ORDER BY Total DESC, InvoiceId\n ) AS Position FROM Invoice\n)\nSELECT InvoiceId, CustomerId, Total, Position\nFROM numbered WHERE Position <= 3\nORDER BY CustomerId, Position;",
+    "note": "A CTE computes positions before the outer WHERE filters them. RANK/DENSE_RANK can keep more than three invoices if ties are included; that is a different business rule.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "InvoiceId",
+      "CustomerId",
+      "Total",
+      "Position"
+    ],
+    "rows": [
+      [
+        327,
+        1,
+        13.86,
+        1
+      ],
+      [
+        382,
+        1,
+        8.91,
+        2
+      ],
+      [
+        143,
+        1,
+        5.94,
+        3
+      ],
+      [
+        12,
+        2,
+        13.86,
+        1
+      ],
+      [
+        67,
+        2,
+        8.91,
+        2
+      ],
+      [
+        241,
+        2,
+        5.94,
+        3
+      ],
+      [
+        110,
+        3,
+        13.86,
+        1
+      ],
+      [
+        165,
+        3,
+        8.91,
+        2
+      ],
+      [
+        339,
+        3,
+        5.94,
+        3
+      ]
+    ]
+  },
+  "window-ex1": {
+    "id": "window-ex1",
+    "title": "Beginner solution",
+    "question": "Preserve every invoice and add its customer’s invoice count.",
+    "sql": "SELECT InvoiceId, CustomerId,\n COUNT(*) OVER (PARTITION BY CustomerId) AS InvoiceCount\nFROM Invoice ORDER BY CustomerId, InvoiceId;",
+    "note": "",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "InvoiceId",
+      "CustomerId",
+      "InvoiceCount"
+    ],
+    "rows": [
+      [
+        98,
+        1,
+        7
+      ],
+      [
+        121,
+        1,
+        7
+      ],
+      [
+        143,
+        1,
+        7
+      ],
+      [
+        195,
+        1,
+        7
+      ],
+      [
+        316,
+        1,
+        7
+      ],
+      [
+        327,
+        1,
+        7
+      ],
+      [
+        382,
+        1,
+        7
+      ],
+      [
+        1,
+        2,
+        7
+      ],
+      [
+        12,
+        2,
+        7
+      ],
+      [
+        67,
+        2,
+        7
+      ],
+      [
+        196,
+        2,
+        7
+      ],
+      [
+        219,
+        2,
+        7
+      ],
+      [
+        241,
+        2,
+        7
+      ],
+      [
+        293,
+        2,
+        7
+      ],
+      [
+        99,
+        3,
+        7
+      ],
+      [
+        110,
+        3,
+        7
+      ],
+      [
+        165,
+        3,
+        7
+      ],
+      [
+        294,
+        3,
+        7
+      ],
+      [
+        317,
+        3,
+        7
+      ],
+      [
+        339,
+        3,
+        7
+      ],
+      [
+        391,
+        3,
+        7
+      ]
+    ]
+  },
+  "window-ex2": {
+    "id": "window-ex2",
+    "title": "Intermediate solution",
+    "question": "Restart cumulative spending for each customer.",
+    "sql": "SELECT InvoiceId, CustomerId, Total,\n ROUND(SUM(Total) OVER (\n PARTITION BY CustomerId ORDER BY InvoiceDate, InvoiceId\n ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n ), 2) AS RunningTotal\nFROM Invoice ORDER BY CustomerId, InvoiceDate, InvoiceId;",
+    "note": "Without PARTITION BY, spending leaks across customers. Without final ORDER BY, display order is not guaranteed.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "InvoiceId",
+      "CustomerId",
+      "Total",
+      "RunningTotal"
+    ],
+    "rows": [
+      [
+        98,
+        1,
+        3.98,
+        3.98
+      ],
+      [
+        121,
+        1,
+        3.96,
+        7.94
+      ],
+      [
+        143,
+        1,
+        5.94,
+        13.88
+      ],
+      [
+        195,
+        1,
+        0.99,
+        14.87
+      ],
+      [
+        316,
+        1,
+        1.98,
+        16.85
+      ],
+      [
+        327,
+        1,
+        13.86,
+        30.71
+      ],
+      [
+        382,
+        1,
+        8.91,
+        39.62
+      ],
+      [
+        1,
+        2,
+        1.98,
+        1.98
+      ],
+      [
+        12,
+        2,
+        13.86,
+        15.84
+      ],
+      [
+        67,
+        2,
+        8.91,
+        24.75
+      ],
+      [
+        196,
+        2,
+        1.98,
+        26.73
+      ],
+      [
+        219,
+        2,
+        3.96,
+        30.69
+      ],
+      [
+        241,
+        2,
+        5.94,
+        36.63
+      ],
+      [
+        293,
+        2,
+        0.99,
+        37.62
+      ],
+      [
+        99,
+        3,
+        3.98,
+        3.98
+      ],
+      [
+        110,
+        3,
+        13.86,
+        17.84
+      ],
+      [
+        165,
+        3,
+        8.91,
+        26.75
+      ],
+      [
+        294,
+        3,
+        1.98,
+        28.73
+      ],
+      [
+        317,
+        3,
+        3.96,
+        32.69
+      ],
+      [
+        339,
+        3,
+        5.94,
+        38.63
+      ],
+      [
+        391,
+        3,
+        0.99,
+        39.62
+      ]
+    ]
+  },
+  "window-ex3": {
+    "id": "window-ex3",
+    "title": "Advanced solution",
+    "question": "Keep the two highest distinct invoice amounts per customer, including ties.",
+    "sql": "WITH ranked AS (\n SELECT InvoiceId, CustomerId, Total,\n DENSE_RANK() OVER (\n PARTITION BY CustomerId ORDER BY Total DESC\n ) AS AmountRank FROM Invoice\n)\nSELECT InvoiceId, CustomerId, Total, AmountRank\nFROM ranked WHERE AmountRank <= 2\nORDER BY CustomerId, AmountRank, InvoiceId;",
+    "note": "This keeps two amount bands, not necessarily two rows. RANK <= 2 may omit the second distinct amount if the highest amount is tied.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "InvoiceId",
+      "CustomerId",
+      "Total",
+      "AmountRank"
+    ],
+    "rows": [
+      [
+        327,
+        1,
+        13.86,
+        1
+      ],
+      [
+        382,
+        1,
+        8.91,
+        2
+      ],
+      [
+        12,
+        2,
+        13.86,
+        1
+      ],
+      [
+        67,
+        2,
+        8.91,
+        2
+      ],
+      [
+        110,
+        3,
+        13.86,
+        1
+      ],
+      [
+        165,
+        3,
+        8.91,
+        2
+      ]
+    ]
+  },
+  "all-invoices": {
+    "id": "all-invoices",
+    "title": "All invoice source rows",
+    "question": "Inspect the exact input population for the grouped and window outputs.",
+    "sql": "SELECT InvoiceId, CustomerId, InvoiceDate, Total\nFROM Invoice\nORDER BY CustomerId, InvoiceDate, InvoiceId;",
+    "note": "All 21 invoices across customers 1–3. Every row is retained by the detail-preserving window example.",
+    "source": "Chinook teaching extract",
+    "columns": [
+      "InvoiceId",
+      "CustomerId",
+      "InvoiceDate",
+      "Total"
+    ],
+    "rows": [
+      [
+        98,
+        1,
+        "2022-03-11 00:00:00",
+        3.98
+      ],
+      [
+        121,
+        1,
+        "2022-06-13 00:00:00",
+        3.96
+      ],
+      [
+        143,
+        1,
+        "2022-09-15 00:00:00",
+        5.94
+      ],
+      [
+        195,
+        1,
+        "2023-05-06 00:00:00",
+        0.99
+      ],
+      [
+        316,
+        1,
+        "2024-10-27 00:00:00",
+        1.98
+      ],
+      [
+        327,
+        1,
+        "2024-12-07 00:00:00",
+        13.86
+      ],
+      [
+        382,
+        1,
+        "2025-08-07 00:00:00",
+        8.91
+      ],
+      [
+        1,
+        2,
+        "2021-01-01 00:00:00",
+        1.98
+      ],
+      [
+        12,
+        2,
+        "2021-02-11 00:00:00",
+        13.86
+      ],
+      [
+        67,
+        2,
+        "2021-10-12 00:00:00",
+        8.91
+      ],
+      [
+        196,
+        2,
+        "2023-05-19 00:00:00",
+        1.98
+      ],
+      [
+        219,
+        2,
+        "2023-08-21 00:00:00",
+        3.96
+      ],
+      [
+        241,
+        2,
+        "2023-11-23 00:00:00",
+        5.94
+      ],
+      [
+        293,
+        2,
+        "2024-07-13 00:00:00",
+        0.99
+      ],
+      [
+        99,
+        3,
+        "2022-03-11 00:00:00",
+        3.98
+      ],
+      [
+        110,
+        3,
+        "2022-04-21 00:00:00",
+        13.86
+      ],
+      [
+        165,
+        3,
+        "2022-12-20 00:00:00",
+        8.91
+      ],
+      [
+        294,
+        3,
+        "2024-07-26 00:00:00",
+        1.98
+      ],
+      [
+        317,
+        3,
+        "2024-10-28 00:00:00",
+        3.96
+      ],
+      [
+        339,
+        3,
+        "2025-01-30 00:00:00",
+        5.94
+      ],
+      [
+        391,
+        3,
+        "2025-09-20 00:00:00",
+        0.99
+      ]
+    ]
+  }
+}
