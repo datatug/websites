@@ -106,9 +106,14 @@ for (const slug of slugs) {
       const query = (await frame.locator('code').textContent())!;
       const minimum = /\bOVER\s*\(/i.test(query) ? '3.25.0+' : /\b(?:WITH|VALUES)\b/i.test(query) ? '3.8.3+' : '3+';
       await expect(frame.locator('.sql-code-header .example-source')).toContainText(`SQLite ${minimum}`);
-      const run = frame.getByRole('link', { name: 'Run SQL in DataTug (opens in a new tab)', includeHidden: true });
+      const run = frame.getByRole('link', { name: 'Run example in DataTug (teaching dataset; opens in a new tab)', includeHidden: true });
       await expect(run).toHaveAttribute('target', '_blank');
       await expect(run.locator('svg')).toHaveCount(1);
+      await expect(run).toHaveText('Run example');
+      await expect(frame.locator('.sql-code-actions > .sql-full-option:first-child .run-full')).toHaveText('Run on full database');
+      await expect(frame.locator('.sql-full-option .full-results-note')).toHaveText('Results may differ');
+      await expect(frame.locator('.sql-primary-actions:last-child > .run-sql + .copy-sql')).toHaveCount(1);
+      await expect(frame.locator('.sql-primary-actions > *')).toHaveCount(2);
       const target = new URL((await run.getAttribute('href'))!);
       const fragment = target.searchParams;
       expect(target.origin).toBe('https://datatug.app');
@@ -142,6 +147,20 @@ for (const slug of slugs) {
       const header = (await first.locator('.sql-code-header').boundingBox())!;
       const code = (await first.locator('pre').boundingBox())!;
       const controls = (await first.locator('.sql-code-actions').boundingBox())!;
+      const fullOption = (await first.locator('.sql-full-option').boundingBox())!;
+      const runButton = (await first.locator('.run-sql').boundingBox())!;
+      const copyButton = (await first.locator('.copy-sql').boundingBox())!;
+      const fullLink = (await first.locator('.run-full').boundingBox())!;
+      await expect(first.locator('.full-results-note')).toBeVisible();
+      expect(Math.abs(runButton.y - copyButton.y)).toBeLessThanOrEqual(1);
+      expect(copyButton.x - (runButton.x + runButton.width)).toBeGreaterThanOrEqual(0);
+      expect(copyButton.x - (runButton.x + runButton.width)).toBeLessThanOrEqual(9);
+      for (const button of [runButton, copyButton, fullLink]) expect(button.height).toBeGreaterThanOrEqual(44);
+      if (fullOption.y + fullOption.height <= runButton.y + 1) {
+        expect(fullOption.y).toBeLessThan(runButton.y);
+      } else {
+        expect(fullOption.x + fullOption.width).toBeLessThanOrEqual(runButton.x);
+      }
       expect(header.y + header.height).toBeLessThanOrEqual(code.y + 1);
       if (width <= 600) expect(controls.y).toBeGreaterThanOrEqual(code.y + code.height - 1);
       else expect(Math.abs(controls.y - header.y)).toBeLessThanOrEqual(1);
