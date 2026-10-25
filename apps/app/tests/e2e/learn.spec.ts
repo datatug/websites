@@ -88,3 +88,39 @@ for (const [locale, name] of [['en', 'Learn'], ['ru', 'Обучение (стр�
     await expect(page.locator('h1')).toHaveText('Learn SQL, databases and AI-assisted data work');
   });
 }
+
+for (const slug of slugs) {
+  test(`${slug}: SQL source headers and responsive RUN/copy controls`, async ({ page }) => {
+    await page.goto(`/en/learn/sql/${slug}/`);
+    const frames = page.locator('.sql-code');
+    expect(await frames.count()).toBeGreaterThan(5);
+    for (const frame of await frames.all()) {
+      await expect(frame.locator('.sql-code-header .example-source')).toContainText('SQLite 3.25+');
+      const run = frame.getByRole('link', { name: 'Run SQL in DataTug (opens in a new tab)', includeHidden: true });
+      await expect(run).toHaveAttribute('target', '_blank');
+      await expect(run.locator('svg')).toHaveCount(1);
+      const target = new URL((await run.getAttribute('href'))!);
+      const fragment = new URLSearchParams(target.hash.slice(1));
+      expect(target.origin).toBe('https://datatug.app');
+      expect(target.search).toBe('');
+      expect(fragment.get('sql')).toBe(await frame.locator('code').textContent());
+      expect(fragment.get('connection')).toBe('chinook-sqlite');
+      expect(fragment.get('run')).toBe('1');
+      const copy = frame.getByRole('button', { name: 'Copy SQL', includeHidden: true });
+      await expect(copy.locator('svg')).toHaveCount(1);
+      expect((await copy.textContent())?.trim()).toBe('');
+    }
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const first = frames.first();
+      await first.scrollIntoViewIfNeeded();
+      const header = (await first.locator('.sql-code-header').boundingBox())!;
+      const code = (await first.locator('pre').boundingBox())!;
+      const controls = (await first.locator('.sql-code-actions').boundingBox())!;
+      expect(header.y + header.height).toBeLessThanOrEqual(code.y + 1);
+      if (width <= 600) expect(controls.y).toBeGreaterThanOrEqual(code.y + code.height - 1);
+      else expect(Math.abs(controls.y - header.y)).toBeLessThanOrEqual(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    }
+  });
+}
