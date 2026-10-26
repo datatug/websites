@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 const slugs = ['joins-vs-subqueries', 'window-functions', 'where-vs-having', 'group-by-and-having'];
 for (const slug of slugs) {
@@ -102,61 +102,76 @@ for (const [locale, name] of [['en', 'Learn'], ['ru', 'Обучение (стр�
   });
 }
 
+async function expectSqlFrameContract(frame: Locator) {
+  const query = (await frame.locator('code').textContent())!;
+  const minimum = /\bOVER\s*\(/i.test(query) ? '3.25.0+' : /\b(?:WITH|VALUES)\b/i.test(query) ? '3.8.3+' : '3+';
+  await expect(frame.locator('.sql-code-header .example-source')).toContainText(`SQLite ${minimum}`);
+  const run = frame.getByRole('link', { name: 'Run in DataTug (Chinook; opens in a new tab)', includeHidden: true });
+  await expect(run).toHaveAttribute('target', '_blank');
+  await expect(run.locator('svg')).toHaveCount(1);
+  await expect(run).toHaveText('Run');
+  await expect(frame.locator('.run-full, .full-results-note')).toHaveCount(0);
+  await expect(frame.locator('.sql-code-actions > .run-sql + .copy-sql')).toHaveCount(1);
+  await expect(frame.locator('.sql-code-actions > *')).toHaveCount(2);
+  const source = frame.locator('.example-source a');
+  if (!/WITH (?:candidates|sales)\(/.test(query)) {
+    await expect(source).toHaveText('Chinook');
+    await expect(source).toHaveAttribute('href', 'https://chinook.demodb.dev/');
+    expect(await frame.locator('code .sql-table-link').count()).toBeGreaterThan(0);
+  } else await expect(frame.locator('code .sql-table-link')).toHaveCount(0);
+  for (const tableLink of await frame.locator('code .sql-table-link').all()) {
+    const table = (await tableLink.textContent())!;
+    expect(['Customer', 'Invoice']).toContain(table);
+    const href = new URL((await tableLink.getAttribute('href'))!);
+    expect(href.pathname).toBe('/project/github.com/datatug/datatug-demo-project/demo-project-1/-/search-schema/chinook');
+    expect([...href.searchParams]).toEqual([['schema', 'main'], ['table', table]]);
+    await expect(tableLink).toHaveAttribute('target', '_blank');
+  }
+  const target = new URL((await run.getAttribute('href'))!);
+  const fragment = target.searchParams;
+  expect(target.origin).toBe('https://datatug.app');
+  expect(target.hash).toBe('');
+  expect(target.pathname).toContain('/demo-project-1/-/query');
+  expect(fragment.get('queryType')).toBe('sql');
+  expect(fragment.has('ref')).toBe(false);
+  expect(fragment.has('sql')).toBe(false);
+  expect(fragment.get('q')).toBe(await frame.locator('code').textContent());
+  expect(fragment.get('connection')).toBe('chinook-sqlite');
+  expect(fragment.get('run')).toBe('1');
+  const resultLink = frame.locator('xpath=..').locator('.open-result');
+  await expect(resultLink).toHaveAttribute('href', (await run.getAttribute('href'))!);
+  await expect(resultLink).toHaveAttribute('target', '_blank');
+  await expect(resultLink).toHaveText('Open in DataTug app');
+  await expect(resultLink).toHaveAttribute('aria-label', /^Open in DataTug app \(/);
+  if (await resultLink.isVisible()) await expect(resultLink).toHaveAccessibleName(/^Open in DataTug app \(/);
+  await expect(resultLink.locator('svg')).toHaveCount(1);
+  const copy = frame.getByRole('button', { name: 'Copy SQL', includeHidden: true });
+  await expect(copy.locator('svg')).toHaveCount(1);
+  expect((await copy.textContent())?.trim()).toBe('');
+}
+
 for (const slug of slugs) {
-  test(`${slug}: SQL source headers and responsive RUN/copy controls`, async ({ page }) => {
-    await page.goto(`/en/learn/sql/${slug}/`);
-    const rejectAnalytics = page.getByRole('button', { name: 'Reject', exact: true });
-    if (await rejectAnalytics.isVisible()) await rejectAnalytics.click();
-    const frames = page.locator('.sql-code');
-    expect(await frames.count()).toBeGreaterThan(5);
-    for (const frame of await frames.all()) {
-      const query = (await frame.locator('code').textContent())!;
-      const minimum = /\bOVER\s*\(/i.test(query) ? '3.25.0+' : /\b(?:WITH|VALUES)\b/i.test(query) ? '3.8.3+' : '3+';
-      await expect(frame.locator('.sql-code-header .example-source')).toContainText(`SQLite ${minimum}`);
-      const run = frame.getByRole('link', { name: 'Run in DataTug (Chinook; opens in a new tab)', includeHidden: true });
-      await expect(run).toHaveAttribute('target', '_blank');
-      await expect(run.locator('svg')).toHaveCount(1);
-      await expect(run).toHaveText('Run');
-      await expect(frame.locator('.run-full, .full-results-note')).toHaveCount(0);
-      await expect(frame.locator('.sql-code-actions > .run-sql + .copy-sql')).toHaveCount(1);
-      await expect(frame.locator('.sql-code-actions > *')).toHaveCount(2);
-      const source = frame.locator('.example-source a');
-      if (!/WITH (?:candidates|sales)\(/.test(query)) {
-        await expect(source).toHaveText('Chinook');
-        await expect(source).toHaveAttribute('href', 'https://chinook.demodb.dev/');
-        expect(await frame.locator('code .sql-table-link').count()).toBeGreaterThan(0);
-      } else await expect(frame.locator('code .sql-table-link')).toHaveCount(0);
-      for (const tableLink of await frame.locator('code .sql-table-link').all()) {
-        const table = (await tableLink.textContent())!;
-        expect(['Customer', 'Invoice']).toContain(table);
-        const href = new URL((await tableLink.getAttribute('href'))!);
-        expect(href.pathname).toBe('/project/github.com/datatug/datatug-demo-project/demo-project-1/-/search-schema/chinook');
-        expect([...href.searchParams]).toEqual([['schema', 'main'], ['table', table]]);
-        await expect(tableLink).toHaveAttribute('target', '_blank');
+  for (let group = 0; group < 3; group++) {
+    test(`${slug}: SQL source headers and responsive RUN/copy controls — frame group ${group} of 3 (indices ≡ ${group} mod 3)`, async ({ page }) => {
+      await page.goto(`/en/learn/sql/${slug}/`);
+      const rejectAnalytics = page.getByRole('button', { name: 'Reject', exact: true });
+      if (await rejectAnalytics.isVisible()) await rejectAnalytics.click();
+      const frames = page.locator('.sql-code');
+      const frameCount = await frames.count();
+      expect(frameCount).toBeGreaterThan(5);
+      for (let index = group; index < frameCount; index += 3) {
+        await expectSqlFrameContract(frames.nth(index));
       }
-      const target = new URL((await run.getAttribute('href'))!);
-      const fragment = target.searchParams;
-      expect(target.origin).toBe('https://datatug.app');
-      expect(target.hash).toBe('');
-      expect(target.pathname).toContain('/demo-project-1/-/query');
-      expect(fragment.get('queryType')).toBe('sql');
-      expect(fragment.has('ref')).toBe(false);
-      expect(fragment.has('sql')).toBe(false);
-      expect(fragment.get('q')).toBe(await frame.locator('code').textContent());
-      expect(fragment.get('connection')).toBe('chinook-sqlite');
-      expect(fragment.get('run')).toBe('1');
-      const resultLink = frame.locator('xpath=..').locator('.open-result');
-      await expect(resultLink).toHaveAttribute('href', (await run.getAttribute('href'))!);
-      await expect(resultLink).toHaveAttribute('target', '_blank');
-      await expect(resultLink).toHaveText('Open in DataTug app');
-      await expect(resultLink).toHaveAttribute('aria-label', /^Open in DataTug app \(/);
-      if (await resultLink.isVisible()) await expect(resultLink).toHaveAccessibleName(/^Open in DataTug app \(/);
-      await expect(resultLink.locator('svg')).toHaveCount(1);
-      const copy = frame.getByRole('button', { name: 'Copy SQL', includeHidden: true });
-      await expect(copy.locator('svg')).toHaveCount(1);
-      expect((await copy.textContent())?.trim()).toBe('');
-    }
-    for (const width of [320, 390, 1280]) {
+    });
+  }
+
+  for (const width of [320, 390, 1280]) {
+    test(`${slug}: responsive RUN/copy geometry, overflow and screenshots at ${width}px`, async ({ page }) => {
+      await page.goto(`/en/learn/sql/${slug}/`);
+      const rejectAnalytics = page.getByRole('button', { name: 'Reject', exact: true });
+      if (await rejectAnalytics.isVisible()) await rejectAnalytics.click();
+      const frames = page.locator('.sql-code');
+      expect(await frames.count()).toBeGreaterThan(5);
       await page.setViewportSize({ width, height: 900 });
       const first = frames.first();
       await first.scrollIntoViewIfNeeded();
@@ -180,8 +195,8 @@ for (const slug of slugs) {
       }
       await first.screenshot({ path: test.info().outputPath(`sql-controls-${width}.png`) });
       await first.locator('xpath=..').screenshot({ path: test.info().outputPath(`query-and-results-${width}.png`) });
-    }
-  });
+    });
+  }
 }
 
 test('long results show ten records and expand/collapse without JavaScript', async ({ browser }) => {
