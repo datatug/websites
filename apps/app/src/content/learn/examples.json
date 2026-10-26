@@ -18954,5 +18954,1116 @@
       ]
     ],
     "sqliteVersion": "3+"
+  },
+  "filter-where": {
+    "id": "filter-where",
+    "title": "WHERE: filter input rows",
+    "question": "What did customers 1–3 spend across all their invoices?",
+    "sql": "SELECT CustomerId, COUNT(*) AS InvoiceCount, ROUND(SUM(Total), 2) AS CustomerTotal\nFROM Invoice\nWHERE CustomerId <= 3\nGROUP BY CustomerId\nORDER BY CustomerId;",
+    "note": "",
+    "source": "Chinook",
+    "columns": [
+      "CustomerId",
+      "InvoiceCount",
+      "CustomerTotal"
+    ],
+    "rows": [
+      [
+        1,
+        7,
+        39.62
+      ],
+      [
+        2,
+        7,
+        37.62
+      ],
+      [
+        3,
+        7,
+        39.62
+      ]
+    ],
+    "sqliteVersion": "3+"
+  },
+  "filter-having": {
+    "id": "filter-having",
+    "title": "HAVING: filter groups",
+    "question": "Can a group-key condition return exactly the same result?",
+    "sql": "SELECT CustomerId, COUNT(*) AS InvoiceCount, ROUND(SUM(Total), 2) AS CustomerTotal\nFROM Invoice\nGROUP BY CustomerId\nHAVING CustomerId <= 3\nORDER BY CustomerId;",
+    "note": "",
+    "source": "Chinook",
+    "columns": [
+      "CustomerId",
+      "InvoiceCount",
+      "CustomerTotal"
+    ],
+    "rows": [
+      [
+        1,
+        7,
+        39.62
+      ],
+      [
+        2,
+        7,
+        37.62
+      ],
+      [
+        3,
+        7,
+        39.62
+      ]
+    ],
+    "sqliteVersion": "3+"
+  },
+  "filter-population": {
+    "id": "filter-population",
+    "title": "Count the population before aggregation",
+    "question": "How many invoices and customer groups are eligible?",
+    "sql": "SELECT COUNT(*) AS AllInvoices, COUNT(DISTINCT CustomerId) AS AllCustomers,\n       COUNT(CASE WHEN CustomerId <= 3 THEN 1 END) AS EligibleInvoices,\n       COUNT(DISTINCT CASE WHEN CustomerId <= 3 THEN CustomerId END) AS EligibleCustomers\nFROM Invoice;",
+    "note": "",
+    "source": "Chinook",
+    "columns": [
+      "AllInvoices",
+      "AllCustomers",
+      "EligibleInvoices",
+      "EligibleCustomers"
+    ],
+    "rows": [
+      [
+        412,
+        59,
+        21,
+        3
+      ]
+    ],
+    "sqliteVersion": "3+"
+  },
+  "filter-aggregate": {
+    "id": "filter-aggregate",
+    "title": "Keep customers whose total exceeds 45",
+    "question": "Which customers spent more than 45 across all invoices?",
+    "sql": "SELECT CustomerId, COUNT(*) AS InvoiceCount, ROUND(SUM(Total), 2) AS CustomerTotal\nFROM Invoice\nGROUP BY CustomerId\nHAVING SUM(Total) > 45\nORDER BY CustomerId;",
+    "note": "",
+    "source": "Chinook",
+    "columns": [
+      "CustomerId",
+      "InvoiceCount",
+      "CustomerTotal"
+    ],
+    "rows": [
+      [
+        6,
+        7,
+        49.62
+      ],
+      [
+        26,
+        7,
+        47.62
+      ],
+      [
+        45,
+        7,
+        45.62
+      ],
+      [
+        46,
+        7,
+        45.62
+      ],
+      [
+        57,
+        7,
+        46.62
+      ]
+    ],
+    "sqliteVersion": "3+"
+  },
+  "filter-annual": {
+    "id": "filter-annual",
+    "title": "Combine WHERE and HAVING",
+    "question": "Which customers spent more than 10 during 2025?",
+    "sql": "SELECT CustomerId, COUNT(*) AS InvoiceCount, ROUND(SUM(Total), 2) AS CustomerTotal\nFROM Invoice\nWHERE InvoiceDate >= '2025-01-01' AND InvoiceDate < '2026-01-01'\nGROUP BY CustomerId\nHAVING SUM(Total) > 10\nORDER BY CustomerId;",
+    "note": "",
+    "source": "Chinook",
+    "columns": [
+      "CustomerId",
+      "InvoiceCount",
+      "CustomerTotal"
+    ],
+    "rows": [
+      [
+        6,
+        2,
+        27.84
+      ],
+      [
+        10,
+        2,
+        15.84
+      ],
+      [
+        12,
+        3,
+        11.88
+      ],
+      [
+        14,
+        2,
+        15.84
+      ],
+      [
+        18,
+        2,
+        22.77
+      ],
+      [
+        27,
+        2,
+        15.84
+      ],
+      [
+        29,
+        3,
+        11.88
+      ],
+      [
+        31,
+        2,
+        15.84
+      ],
+      [
+        33,
+        3,
+        11.88
+      ],
+      [
+        35,
+        3,
+        24.75
+      ],
+      [
+        39,
+        2,
+        22.77
+      ],
+      [
+        44,
+        2,
+        15.84
+      ],
+      [
+        48,
+        2,
+        15.84
+      ],
+      [
+        50,
+        3,
+        11.88
+      ],
+      [
+        52,
+        2,
+        15.84
+      ],
+      [
+        54,
+        3,
+        11.88
+      ],
+      [
+        56,
+        3,
+        24.75
+      ],
+      [
+        58,
+        3,
+        11.89
+      ]
+    ],
+    "sqliteVersion": "3+"
+  },
+  "filter-outer": {
+    "id": "filter-outer",
+    "title": "Filter an already grouped CTE",
+    "question": "Can WHERE filter totals at a different query level?",
+    "sql": "WITH CustomerTotals AS (\n  SELECT CustomerId, COUNT(*) AS InvoiceCount, SUM(Total) AS CustomerTotal\n  FROM Invoice\n  GROUP BY CustomerId\n)\nSELECT CustomerId, InvoiceCount, ROUND(CustomerTotal, 2) AS CustomerTotal\nFROM CustomerTotals\nWHERE CustomerTotal > 45\nORDER BY CustomerId;",
+    "note": "",
+    "source": "Chinook",
+    "columns": [
+      "CustomerId",
+      "InvoiceCount",
+      "CustomerTotal"
+    ],
+    "rows": [
+      [
+        6,
+        7,
+        49.62
+      ],
+      [
+        26,
+        7,
+        47.62
+      ],
+      [
+        45,
+        7,
+        45.62
+      ],
+      [
+        46,
+        7,
+        45.62
+      ],
+      [
+        57,
+        7,
+        46.62
+      ]
+    ],
+    "sqliteVersion": "3.8.3+"
+  },
+  "filter-ex1": {
+    "id": "filter-ex1",
+    "title": "Exercise solution: customers 1–3 with totals over 38",
+    "question": "Return customers 1–3 whose all-time spending exceeds 38.",
+    "sql": "SELECT CustomerId, ROUND(SUM(Total), 2) AS CustomerTotal\nFROM Invoice\nWHERE CustomerId <= 3\nGROUP BY CustomerId\nHAVING SUM(Total) > 38\nORDER BY CustomerId;",
+    "note": "",
+    "source": "Chinook",
+    "columns": [
+      "CustomerId",
+      "CustomerTotal"
+    ],
+    "rows": [
+      [
+        1,
+        39.62
+      ],
+      [
+        3,
+        39.62
+      ]
+    ],
+    "sqliteVersion": "3+"
+  },
+  "filter-ex2": {
+    "id": "filter-ex2",
+    "title": "Exercise solution: at least two invoices in 2025",
+    "question": "Return customers with at least two invoices in 2025; show the invoice count.",
+    "sql": "SELECT CustomerId, COUNT(*) AS InvoiceCount\nFROM Invoice\nWHERE InvoiceDate >= '2025-01-01' AND InvoiceDate < '2026-01-01'\nGROUP BY CustomerId\nHAVING COUNT(*) >= 2\nORDER BY CustomerId;",
+    "note": "",
+    "source": "Chinook",
+    "columns": [
+      "CustomerId",
+      "InvoiceCount"
+    ],
+    "rows": [
+      [
+        3,
+        2
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        10,
+        2
+      ],
+      [
+        12,
+        3
+      ],
+      [
+        14,
+        2
+      ],
+      [
+        16,
+        2
+      ],
+      [
+        18,
+        2
+      ],
+      [
+        20,
+        2
+      ],
+      [
+        25,
+        2
+      ],
+      [
+        27,
+        2
+      ],
+      [
+        29,
+        3
+      ],
+      [
+        31,
+        2
+      ],
+      [
+        33,
+        3
+      ],
+      [
+        35,
+        3
+      ],
+      [
+        37,
+        2
+      ],
+      [
+        39,
+        2
+      ],
+      [
+        41,
+        2
+      ],
+      [
+        44,
+        2
+      ],
+      [
+        46,
+        2
+      ],
+      [
+        48,
+        2
+      ],
+      [
+        50,
+        3
+      ],
+      [
+        52,
+        2
+      ],
+      [
+        54,
+        3
+      ],
+      [
+        56,
+        3
+      ],
+      [
+        58,
+        3
+      ]
+    ],
+    "sqliteVersion": "3+"
+  },
+  "filter-redundant": {
+    "id": "filter-redundant",
+    "title": "Same result with a redundant aggregate",
+    "question": "Can an equivalent expression lead to more work?",
+    "sql": "SELECT CustomerId, COUNT(*) AS InvoiceCount, ROUND(SUM(Total), 2) AS CustomerTotal\nFROM Invoice\nGROUP BY CustomerId\nHAVING MAX(CustomerId) <= 3\nORDER BY CustomerId;",
+    "note": "",
+    "source": "Chinook",
+    "columns": [
+      "CustomerId",
+      "InvoiceCount",
+      "CustomerTotal"
+    ],
+    "rows": [
+      [
+        1,
+        7,
+        39.62
+      ],
+      [
+        2,
+        7,
+        37.62
+      ],
+      [
+        3,
+        7,
+        39.62
+      ]
+    ],
+    "sqliteVersion": "3+"
+  },
+  "aggregate-overall": {
+    "id": "aggregate-overall",
+    "title": "One summary for all invoices",
+    "question": "What are the invoice count, revenue and average invoice amount?",
+    "sql": "SELECT COUNT(*) AS InvoiceCount, ROUND(SUM(Total), 2) AS Revenue,\n       ROUND(AVG(Total), 2) AS AverageInvoice\nFROM Invoice;",
+    "note": "",
+    "source": "Chinook",
+    "columns": [
+      "InvoiceCount",
+      "Revenue",
+      "AverageInvoice"
+    ],
+    "rows": [
+      [
+        412,
+        2328.6,
+        5.65
+      ]
+    ],
+    "sqliteVersion": "3+"
+  },
+  "aggregate-country": {
+    "id": "aggregate-country",
+    "title": "One summary per billing country",
+    "question": "How many invoices and how much revenue belong to each billing country?",
+    "sql": "SELECT BillingCountry, COUNT(*) AS InvoiceCount,\n       ROUND(SUM(Total), 2) AS Revenue, ROUND(AVG(Total), 2) AS AverageInvoice\nFROM Invoice\nGROUP BY BillingCountry\nORDER BY BillingCountry;",
+    "note": "",
+    "source": "Chinook",
+    "columns": [
+      "BillingCountry",
+      "InvoiceCount",
+      "Revenue",
+      "AverageInvoice"
+    ],
+    "rows": [
+      [
+        "Argentina",
+        7,
+        37.62,
+        5.37
+      ],
+      [
+        "Australia",
+        7,
+        37.62,
+        5.37
+      ],
+      [
+        "Austria",
+        7,
+        42.62,
+        6.09
+      ],
+      [
+        "Belgium",
+        7,
+        37.62,
+        5.37
+      ],
+      [
+        "Brazil",
+        35,
+        190.1,
+        5.43
+      ],
+      [
+        "Canada",
+        56,
+        303.96,
+        5.43
+      ],
+      [
+        "Chile",
+        7,
+        46.62,
+        6.66
+      ],
+      [
+        "Czech Republic",
+        14,
+        90.24,
+        6.45
+      ],
+      [
+        "Denmark",
+        7,
+        37.62,
+        5.37
+      ],
+      [
+        "Finland",
+        7,
+        41.62,
+        5.95
+      ],
+      [
+        "France",
+        35,
+        195.1,
+        5.57
+      ],
+      [
+        "Germany",
+        28,
+        156.48,
+        5.59
+      ],
+      [
+        "Hungary",
+        7,
+        45.62,
+        6.52
+      ],
+      [
+        "India",
+        13,
+        75.26,
+        5.79
+      ],
+      [
+        "Ireland",
+        7,
+        45.62,
+        6.52
+      ],
+      [
+        "Italy",
+        7,
+        37.62,
+        5.37
+      ],
+      [
+        "Netherlands",
+        7,
+        40.62,
+        5.8
+      ],
+      [
+        "Norway",
+        7,
+        39.62,
+        5.66
+      ],
+      [
+        "Poland",
+        7,
+        37.62,
+        5.37
+      ],
+      [
+        "Portugal",
+        14,
+        77.24,
+        5.52
+      ],
+      [
+        "Spain",
+        7,
+        37.62,
+        5.37
+      ],
+      [
+        "Sweden",
+        7,
+        38.62,
+        5.52
+      ],
+      [
+        "USA",
+        91,
+        523.06,
+        5.75
+      ],
+      [
+        "United Kingdom",
+        21,
+        112.86,
+        5.37
+      ]
+    ],
+    "sqliteVersion": "3+"
+  },
+  "aggregate-composite": {
+    "id": "aggregate-composite",
+    "title": "One summary per country and city",
+    "question": "How does a second grouping key change the output grain?",
+    "sql": "SELECT BillingCountry, BillingCity, COUNT(*) AS InvoiceCount,\n       ROUND(SUM(Total), 2) AS Revenue\nFROM Invoice\nGROUP BY BillingCountry, BillingCity\nORDER BY BillingCountry, BillingCity;",
+    "note": "",
+    "source": "Chinook",
+    "columns": [
+      "BillingCountry",
+      "BillingCity",
+      "InvoiceCount",
+      "Revenue"
+    ],
+    "rows": [
+      [
+        "Argentina",
+        "Buenos Aires",
+        7,
+        37.62
+      ],
+      [
+        "Australia",
+        "Sidney",
+        7,
+        37.62
+      ],
+      [
+        "Austria",
+        "Vienne",
+        7,
+        42.62
+      ],
+      [
+        "Belgium",
+        "Brussels",
+        7,
+        37.62
+      ],
+      [
+        "Brazil",
+        "Brasília",
+        7,
+        37.62
+      ],
+      [
+        "Brazil",
+        "Rio de Janeiro",
+        7,
+        37.62
+      ],
+      [
+        "Brazil",
+        "São José dos Campos",
+        7,
+        39.62
+      ],
+      [
+        "Brazil",
+        "São Paulo",
+        14,
+        75.24
+      ],
+      [
+        "Canada",
+        "Edmonton",
+        7,
+        37.62
+      ],
+      [
+        "Canada",
+        "Halifax",
+        7,
+        37.62
+      ],
+      [
+        "Canada",
+        "Montréal",
+        7,
+        39.62
+      ],
+      [
+        "Canada",
+        "Ottawa",
+        7,
+        37.62
+      ],
+      [
+        "Canada",
+        "Toronto",
+        7,
+        37.62
+      ],
+      [
+        "Canada",
+        "Vancouver",
+        7,
+        38.62
+      ],
+      [
+        "Canada",
+        "Winnipeg",
+        7,
+        37.62
+      ],
+      [
+        "Canada",
+        "Yellowknife",
+        7,
+        37.62
+      ],
+      [
+        "Chile",
+        "Santiago",
+        7,
+        46.62
+      ],
+      [
+        "Czech Republic",
+        "Prague",
+        14,
+        90.24
+      ],
+      [
+        "Denmark",
+        "Copenhagen",
+        7,
+        37.62
+      ],
+      [
+        "Finland",
+        "Helsinki",
+        7,
+        41.62
+      ],
+      [
+        "France",
+        "Bordeaux",
+        7,
+        39.62
+      ],
+      [
+        "France",
+        "Dijon",
+        7,
+        40.62
+      ],
+      [
+        "France",
+        "Lyon",
+        7,
+        37.62
+      ],
+      [
+        "France",
+        "Paris",
+        14,
+        77.24
+      ],
+      [
+        "Germany",
+        "Berlin",
+        14,
+        75.24
+      ],
+      [
+        "Germany",
+        "Frankfurt",
+        7,
+        43.62
+      ],
+      [
+        "Germany",
+        "Stuttgart",
+        7,
+        37.62
+      ],
+      [
+        "Hungary",
+        "Budapest",
+        7,
+        45.62
+      ],
+      [
+        "India",
+        "Bangalore",
+        6,
+        36.64
+      ],
+      [
+        "India",
+        "Delhi",
+        7,
+        38.62
+      ],
+      [
+        "Ireland",
+        "Dublin",
+        7,
+        45.62
+      ],
+      [
+        "Italy",
+        "Rome",
+        7,
+        37.62
+      ],
+      [
+        "Netherlands",
+        "Amsterdam",
+        7,
+        40.62
+      ],
+      [
+        "Norway",
+        "Oslo",
+        7,
+        39.62
+      ],
+      [
+        "Poland",
+        "Warsaw",
+        7,
+        37.62
+      ],
+      [
+        "Portugal",
+        "Lisbon",
+        7,
+        39.62
+      ],
+      [
+        "Portugal",
+        "Porto",
+        7,
+        37.62
+      ],
+      [
+        "Spain",
+        "Madrid",
+        7,
+        37.62
+      ],
+      [
+        "Sweden",
+        "Stockholm",
+        7,
+        38.62
+      ],
+      [
+        "USA",
+        "Boston",
+        7,
+        37.62
+      ],
+      [
+        "USA",
+        "Chicago",
+        7,
+        43.62
+      ],
+      [
+        "USA",
+        "Cupertino",
+        7,
+        38.62
+      ],
+      [
+        "USA",
+        "Fort Worth",
+        7,
+        47.62
+      ],
+      [
+        "USA",
+        "Madison",
+        7,
+        42.62
+      ],
+      [
+        "USA",
+        "Mountain View",
+        14,
+        77.24
+      ],
+      [
+        "USA",
+        "New York",
+        7,
+        37.62
+      ],
+      [
+        "USA",
+        "Orlando",
+        7,
+        39.62
+      ],
+      [
+        "USA",
+        "Redmond",
+        7,
+        39.62
+      ],
+      [
+        "USA",
+        "Reno",
+        7,
+        37.62
+      ],
+      [
+        "USA",
+        "Salt Lake City",
+        7,
+        43.62
+      ],
+      [
+        "USA",
+        "Tucson",
+        7,
+        37.62
+      ],
+      [
+        "United Kingdom",
+        "Edinburgh ",
+        7,
+        37.62
+      ],
+      [
+        "United Kingdom",
+        "London",
+        14,
+        75.24
+      ]
+    ],
+    "sqliteVersion": "3+"
+  },
+  "aggregate-nulls": {
+    "id": "aggregate-nulls",
+    "title": "Count rows versus known values",
+    "question": "How many customers have a company value?",
+    "sql": "SELECT COUNT(*) AS CustomerCount, COUNT(Company) AS KnownCompanies,\n       COUNT(*) - COUNT(Company) AS MissingCompanies\nFROM Customer;",
+    "note": "",
+    "source": "Chinook",
+    "columns": [
+      "CustomerCount",
+      "KnownCompanies",
+      "MissingCompanies"
+    ],
+    "rows": [
+      [
+        59,
+        10,
+        49
+      ]
+    ],
+    "sqliteVersion": "3+"
+  },
+  "aggregate-ex1": {
+    "id": "aggregate-ex1",
+    "title": "Exercise solution: countries with at least 20 invoices",
+    "question": "Return billing countries with at least 20 invoices, showing count and total revenue.",
+    "sql": "SELECT BillingCountry, COUNT(*) AS InvoiceCount, ROUND(SUM(Total), 2) AS Revenue\nFROM Invoice\nGROUP BY BillingCountry\nHAVING COUNT(*) >= 20\nORDER BY BillingCountry;",
+    "note": "",
+    "source": "Chinook",
+    "columns": [
+      "BillingCountry",
+      "InvoiceCount",
+      "Revenue"
+    ],
+    "rows": [
+      [
+        "Brazil",
+        35,
+        190.1
+      ],
+      [
+        "Canada",
+        56,
+        303.96
+      ],
+      [
+        "France",
+        35,
+        195.1
+      ],
+      [
+        "Germany",
+        28,
+        156.48
+      ],
+      [
+        "USA",
+        91,
+        523.06
+      ],
+      [
+        "United Kingdom",
+        21,
+        112.86
+      ]
+    ],
+    "sqliteVersion": "3+"
+  },
+  "aggregate-ex2": {
+    "id": "aggregate-ex2",
+    "title": "Exercise solution: city groups in 2025",
+    "question": "Return country/city groups with more than 15 revenue from invoices dated in 2025.",
+    "sql": "SELECT BillingCountry, BillingCity, ROUND(SUM(Total), 2) AS Revenue\nFROM Invoice\nWHERE InvoiceDate >= '2025-01-01' AND InvoiceDate < '2026-01-01'\nGROUP BY BillingCountry, BillingCity\nHAVING SUM(Total) > 15\nORDER BY BillingCountry, BillingCity;",
+    "note": "",
+    "source": "Chinook",
+    "columns": [
+      "BillingCountry",
+      "BillingCity",
+      "Revenue"
+    ],
+    "rows": [
+      [
+        "Argentina",
+        "Buenos Aires",
+        24.75
+      ],
+      [
+        "Brazil",
+        "São Paulo",
+        16.83
+      ],
+      [
+        "Canada",
+        "Edmonton",
+        15.84
+      ],
+      [
+        "Canada",
+        "Halifax",
+        15.84
+      ],
+      [
+        "Czech Republic",
+        "Prague",
+        36.75
+      ],
+      [
+        "Finland",
+        "Helsinki",
+        15.84
+      ],
+      [
+        "France",
+        "Paris",
+        22.77
+      ],
+      [
+        "Netherlands",
+        "Amsterdam",
+        15.84
+      ],
+      [
+        "Portugal",
+        "Porto",
+        24.75
+      ],
+      [
+        "USA",
+        "Mountain View",
+        16.83
+      ],
+      [
+        "USA",
+        "New York",
+        22.77
+      ],
+      [
+        "USA",
+        "Tucson",
+        15.84
+      ],
+      [
+        "United Kingdom",
+        "London",
+        16.83
+      ]
+    ],
+    "sqliteVersion": "3+"
   }
 }

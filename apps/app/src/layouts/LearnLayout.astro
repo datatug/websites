@@ -1,9 +1,9 @@
 ---
 import Layout from './Layout.astro';
 import '../styles/learn.css';
-interface Props { title: string; description: string; article?: boolean; toc?: { id: string; label: string }[]; }
-const { title, description, article = false, toc = [] } = Astro.props;
-const publishedDate = '2026-10-25';
+interface Props { title: string; description: string; article?: boolean; publishedDate?: string; toc?: { id: string; label: string }[]; }
+const { title, description, article = false, publishedDate = '2026-10-25', toc = [] } = Astro.props;
+const publishedLabel = new Date(`${publishedDate}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const canonical = new URL(Astro.url.pathname, Astro.site!).href;
 const breadcrumbs = [{ name: 'Home', item: 'https://datatug.app/' }, { name: 'Learn', item: 'https://datatug.app/en/learn/' }, ...(article ? [{ name: 'SQL & Data Skills', item: 'https://datatug.app/en/learn/sql/' }] : []), ...(Astro.url.pathname === '/en/learn/' ? [] : [{ name: title, item: canonical }])];
 const structured = [
@@ -15,7 +15,7 @@ const structured = [
   <div class="learn-shell">
     <nav class="learn-breadcrumbs" aria-label="Breadcrumb">{breadcrumbs.map((b, i) => <>{i > 0 && <span aria-hidden="true"> / </span>}{i === breadcrumbs.length - 1 ? <span aria-current="page">{b.name}</span> : <a href={b.item}>{b.name}</a>}</>)}</nav>
     <header class="learn-header"><p class="eyebrow">Learn with DataTug · English</p><h1>{title}</h1><p class="learn-lede">{description}</p>
-      {article && <p class="editorial-note">By DataTug · AI-assisted writing · Published <time datetime={publishedDate}>25 October 2026</time>. SQL examples are checked against the downloadable Chinook SQLite database.</p>}
+      {article && <p class="editorial-note">By DataTug · AI-assisted writing · Published <time datetime={publishedDate}>{publishedLabel}</time>. SQL examples are checked against the downloadable Chinook SQLite database.</p>}
     </header>
     <div class:list={['learn-body', { 'has-toc': toc.length > 0 }]}>
       {toc.length > 0 && <aside class="learn-toc"><nav aria-label="On this page"><h2>On this page</h2><ol>{toc.map(item => <li><a href={`#${item.id}`}>{item.label}</a></li>)}</ol></nav></aside>}

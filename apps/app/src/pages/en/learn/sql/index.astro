@@ -1,8 +1,21 @@
 ---
 import LearnLayout from '../../../../layouts/LearnLayout.astro';
+const lessons = [
+ { slug: 'group-by-and-having', title: 'SQL GROUP BY and HAVING: Aggregation Made Simple', goal: 'Start with SELECT basics; choose the output grain, calculate summaries and filter groups.' },
+ { slug: 'where-vs-having', title: 'SQL WHERE vs HAVING: Same Results, Different Filtering Stages', goal: 'Build on aggregation to choose row versus group predicates and inspect their cost.' },
+ { slug: 'joins-vs-subqueries', title: 'SQL JOINs vs Subqueries: When to Use Each (and Why)', goal: 'Combine tables and compare JOIN, EXISTS and IN without overcounting.' },
+ { slug: 'window-functions', title: 'SQL Window Functions Explained with Practical Examples', goal: 'Build on grouping and filtering to add totals, ranks and trends while preserving detail.' },
+];
+const collection = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'SQL Learning Hub', url: 'https://datatug.app/en/learn/sql/', mainEntity: { '@type': 'ItemList', itemListElement: lessons.map((lesson, index) => ({ '@type': 'ListItem', position: index + 1, name: lesson.title, url: `https://datatug.app/en/learn/sql/${lesson.slug}/` })) } };
 ---
-<LearnLayout title="SQL & Data Skills" description="Learn to choose the right query, preserve the right rows and explain the result. Practical SQLite lessons with real Chinook data and reproducible examples.">
-<p>These lessons cover common decisions developers and analysts face when investigating relational data.</p>
-<nav class="learn-cards" aria-label="SQL lessons"><a href="/en/learn/sql/joins-vs-subqueries/"><h2>SQL JOINs vs Subqueries: When to Use Each (and Why)</h2><p>Compare JOIN, EXISTS and IN; follow one-to-many rows, avoid NULL traps and choose a query by its result grain.</p></a><a href="/en/learn/sql/window-functions/"><h2>SQL Window Functions Explained with Practical Examples</h2><p>Preserve invoice detail while adding customer totals, rankings, running sums and moving averages.</p></a></nav>
-<p>New to the sample database? Both lessons explain its schema and link the same downloadable Chinook SQLite database. Start with JOINs, then use windows to add analysis without collapsing detail.</p>
+<LearnLayout title="SQL Learning Hub" description="A connected SQL learning path from grouped summaries and filtering to JOINs, subqueries and window functions, with reproducible Chinook examples and practical exercises.">
+<p>Follow the path from foundations to analytics, or jump to the decision in front of you. Each lesson links its prerequisites, related topics and exercises with checked solutions.</p>
+<section aria-labelledby="learning-path"><h2 id="learning-path">Your SQL learning path</h2>
+<ol>{lessons.map(lesson => <li><h3><a href={`/en/learn/sql/${lesson.slug}/`}>{lesson.title}</a></h3><p>{lesson.goal} <a href={`/en/learn/sql/${lesson.slug}/#exercises`}>Practice this lesson</a>.</p></li>)}</ol>
+</section>
+<section><h2>Choose by the result you need</h2>
+<ul><li><a href="/en/learn/sql/group-by-and-having/">One summary per customer or country</a>: GROUP BY and aggregates.</li><li><a href="/en/learn/sql/where-vs-having/">The right rows or the right totals</a>: WHERE and HAVING.</li><li><a href="/en/learn/sql/joins-vs-subqueries/">Related-table detail or an existence test</a>: JOINs and subqueries.</li><li><a href="/en/learn/sql/window-functions/">Detail rows with totals, ranks or running calculations</a>: windows.</li></ul>
+</section>
+<p>Every lesson uses the same complete, unchanged Chinook SQLite database, with exact result tables and downloadable SQL. Start with basic SELECT, FROM and WHERE knowledge; no setup is required to read the results.</p>
+<script type="application/ld+json" set:html={JSON.stringify(collection).replace(/</g, '\u003c')} />
 </LearnLayout>

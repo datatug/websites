@@ -14,6 +14,7 @@ const toc = [{id:'question',label:'Start with the result grain'},{id:'dataset',l
 <p><strong>A JOIN combines rows from two table expressions using a relationship.</strong> <strong>A subquery is a query nested inside another SQL statement.</strong> They are not opposing categories: a JOIN can join a subquery. Use a join when you need related columns, and consider <code>EXISTS</code> when you only need to know whether a related row exists.</p>
 <p>The examples show why three queries identify the same customers while another returns 412 invoice matches for 59 customers. They also show why “joins are always faster” is not a useful rule. SQL semantics determine correctness; the engine’s plan and measurements determine performance.</p>
 </section>
+<p><strong>Prerequisite:</strong> basic SELECT and WHERE; <a href="/en/learn/sql/group-by-and-having/">GROUP BY foundations</a> helps with summaries. <strong>Related:</strong> <a href="/en/learn/sql/group-by-and-having/">Aggregation</a> · <a href="/en/learn/sql/where-vs-having/">Filtering</a> · <a href="/en/learn/sql/window-functions/">Windows</a>. <strong>Practice:</strong> <a href="#exercises">this lesson’s exercises</a>. Follow the <a href="/en/learn/sql/">SQL Learning Hub</a> path.</p>
 <Reproduce /><Example id="customers" /><Example id="invoices" />
 <section id="joins">
 <h2>JOINs describe relationships, not deduplication</h2>
