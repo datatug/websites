@@ -32,6 +32,10 @@ import { PAGES as ZONE_PAGES } from '../../scripts/zone-config.mjs';
 const read = (p) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8');
 const exists = (p) => existsSync(fileURLToPath(new URL(p, import.meta.url)));
 const source = (p) => read(`../../src/${p}`);
+const literal = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const COUNT_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five'];
+/** The one string LearnLayout emits as both the visible lede and the meta description. */
+const hubDescription = () => source('pages/en/learn/index.astro').match(/<LearnLayout[^>]*description="([^"]+)"/)?.[1];
 
 const LESSONS = ['group-by-and-having', 'where-vs-having', 'joins-vs-subqueries', 'window-functions'];
 
@@ -116,6 +120,28 @@ test('the hub page renders the data, not hand-written status claims or a fake pl
   assert.equal((hub.match(/data-released-exercise/g) ?? []).length, 1);
   // no control that would imply a platform exists
   assert.doesNotMatch(hub, /<form|<input|<button/i);
+});
+
+test('the visible lede and meta description describe the four groups the page actually shows', () => {
+  const description = hubDescription();
+  assert.ok(description, 'the hub passes a description to LearnLayout');
+  assert.match(description, new RegExp(`\\b${COUNT_WORDS[GROUPS.length]}\\b learning groups`, 'i'));
+  // the page it describes is one SQL group plus three non-SQL groups, so it must not say "SQL groups"
+  assert.doesNotMatch(description, /\bSQL (?:learning )?groups\b/i);
+  assert.ok(GROUPS.filter((group) => /SQL/i.test(group.title)).length < GROUPS.length);
+});
+
+const DIST_LEARN = '../../dist/en/learn/index.html';
+
+test('the built hub emits that exact copy as the visible lede and the meta description', { skip: exists(DIST_LEARN) ? false : 'dist/ not built (run `pnpm build`)' }, () => {
+  const description = hubDescription();
+  assert.ok(description, 'the hub passes a description to LearnLayout');
+  // LearnLayout emits this one string twice: as the visible lede and as the meta description
+  const built = read(DIST_LEARN);
+  assert.equal((built.match(new RegExp(`<p class="learn-lede">${literal(description)}</p>`, 'g')) ?? []).length, 1);
+  assert.equal((built.match(new RegExp(`<meta name="description" content="${literal(description)}">`, 'g')) ?? []).length, 1);
+  // and no visitor sees the rejected "four SQL groups" claim any more
+  assert.doesNotMatch(built, /Four SQL groups/i);
 });
 
 test('the Incident Replay landing is a dedicated page that explains the problem, the plan and the boundary', () => {
