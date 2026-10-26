@@ -31,6 +31,9 @@ export const LINKS = {
   demoProjectStart: 'https://datatug.app/demo/start',
   demoRepo: 'https://github.com/datatug/datatug-demo-project',
   demoProject: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/overview',
+  // The one graded exercise released today. Pinned by the demo-project commit, the challenge
+  // revision and its nine fixtures: a mutable "latest" address would not be the same exercise.
+  challengeDeleteDuplicates: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/challenge/delete-duplicates/v/1?commit=2367ff86532b01bb2309a5b5b6e79713446e4862',
   demoSavedQueries: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/queries?order-tags-by=count&tab=shared',
 
   // stays on datatug.io
@@ -44,6 +47,8 @@ export const LINKS = {
   home: '/',
   learn: '/en/learn/',
   features: '/en/features/',
+  /** The Incident Replay landing: a feature page shaped like the others, but describing planned work. Bare `/features/incident-replay` redirects here (astro.config.mjs, wrangler.jsonc). */
+  incidentReplay: '/en/features/incident-replay/',
   underTheHood: '/en/under-the-hood/',
   ovdbSessionStorage: '/en/under-the-hood/ovdb-session-storage/',
   toolsWeBuilt: '/en/under-the-hood/tools-we-built/',
@@ -73,6 +78,14 @@ export const INNER_PAGES = ['ways-to-use', 'knowledge-graph', 'pricing', 'compar
 
 /** Product feature pages are English only, like the other inner pages. */
 export const FEATURE_PAGES = features.map((feature) => feature.slug);
+
+/**
+ * Feature-shaped pages that describe planned work rather than a shipped capability, so they are
+ * deliberately NOT part of the typed feature registry (which is the single source of shipped
+ * claims). They are built at `/en/features/<slug>/` like the feature pages, and named here so
+ * the build tests can pin them.
+ */
+export const CHALLENGE_LANDING_PAGES = ['incident-replay'] as const;
 
 /** Engineering articles, English only. Kept separate from product feature pages. */
 export const UNDER_THE_HOOD_PAGES = ['ovdb-session-storage', 'tools-we-built', 'how-the-demo-works'] as const;

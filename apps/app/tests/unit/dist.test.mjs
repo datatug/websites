@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 import { headerBlocks } from '../../scripts/headers-file.mjs';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
-import { INNER_PAGES, FEATURE_PAGES, UNDER_THE_HOOD_PAGES } from '../../src/links.ts';
+import { INNER_PAGES, FEATURE_PAGES, CHALLENGE_LANDING_PAGES, UNDER_THE_HOOD_PAGES } from '../../src/links.ts';
 import { features } from '../../src/content/features.ts';
 import { featureScreenshots } from '../../src/content/feature-screenshots.ts';
 import { LINKS } from '../../src/links.ts';
@@ -94,7 +94,7 @@ test('every file that is not an HTML page is under /static/, except the few that
 
 test('every HTML page is one the Worker has a route for: home, English pages, and 404', opts, () => {
   const pages = files().filter((f) => f.endsWith('.html') && f !== PLAIN_TEXT_404).sort();
-  const expected = ['en/learn/index.html', 'en/learn/sql/index.html', 'en/learn/ai/index.html', 'en/learn/sql/joins-vs-subqueries/index.html', 'en/learn/sql/window-functions/index.html', 'en/learn/sql/where-vs-having/index.html', 'en/learn/sql/group-by-and-having/index.html', '404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), 'en/under-the-hood/index.html', ...UNDER_THE_HOOD_PAGES.map((p) => `en/under-the-hood/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`), ...DEMO_PAGE_LOCALES.map((l) => `${l}/demo/index.html`)].sort();
+  const expected = ['en/learn/index.html', 'en/learn/sql/index.html', 'en/learn/ai/index.html', 'en/learn/sql/joins-vs-subqueries/index.html', 'en/learn/sql/window-functions/index.html', 'en/learn/sql/where-vs-having/index.html', 'en/learn/sql/group-by-and-having/index.html', '404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), 'en/under-the-hood/index.html', ...UNDER_THE_HOOD_PAGES.map((p) => `en/under-the-hood/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`), ...CHALLENGE_LANDING_PAGES.map((p) => `en/features/${p}/index.html`), ...DEMO_PAGE_LOCALES.map((l) => `${l}/demo/index.html`)].sort();
   assert.deepEqual(pages, expected, 'there is no /ru/<page>/: the inner pages are English only (the demo page, /en/demo/ and /ru/demo/, is the one page in two languages)');
 });
 
@@ -225,6 +225,7 @@ test('the sitemap lists the pages and every address in it is a built page', opts
   }
   for (const page of INNER_PAGES) assert.match(sitemap, new RegExp(`<loc>https://datatug\\.app/en/${page}/</loc>`));
   for (const slug of FEATURE_PAGES) assert.match(sitemap, new RegExp(`<loc>https://datatug\\.app/en/features/${slug}/</loc>`));
+  for (const slug of CHALLENGE_LANDING_PAGES) assert.match(sitemap, new RegExp(`<loc>https://datatug\\.app/en/features/${slug}/</loc>`));
   assert.doesNotMatch(sitemap, /directions|\/404/);
   // every address in the sitemap is a built page
   const urls = new Set([...sitemap.matchAll(/(?:<loc>|href=")(https:\/\/datatug\.app[^<"]*)/g)].map((m) => m[1]));
@@ -760,8 +761,13 @@ test('the feature journey links the homepage, index, and every detail page; each
 
 const demoPages = built ? Object.fromEntries(DEMO_PAGE_LOCALES.map((l) => [l, read(`${l}/demo/index.html`)])) : {};
 
-test('bare /demo is ONE temporary redirect to the English demo page (dist/_redirects; the exact route datatug.app/demo brings only the bare address here)', opts, () => {
-  assert.equal(read('_redirects'), '/demo /en/demo/ 302\n');
+test('bare /demo and bare /features/incident-replay are ONE temporary redirect each (dist/_redirects; the exact routes bring only the bare addresses here)', opts, () => {
+  // the original /demo assertion stays: the demo page's entry address may still move, so it is temporary
+  const redirects = read('_redirects').split('\n').filter(Boolean);
+  assert.ok(redirects.includes('/demo /en/demo/ 302'), 'bare /demo is one 302 to the English demo page');
+  // the Incident Replay landing's logical entry, the same narrow policy: exact bare path only, query-free, no trailing slash
+  assert.ok(redirects.includes('/features/incident-replay /en/features/incident-replay/ 302'), 'bare /features/incident-replay is one 302 to the canonical landing');
+  assert.deepEqual(redirects, ['/demo /en/demo/ 302', '/features/incident-replay /en/features/incident-replay/ 302'], 'no other redirect is generated');
 });
 
 test('the demo page: in English and Russian, its button opens /demo/start, it links the article and its video, and names its two versions', opts, () => {

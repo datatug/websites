@@ -35,7 +35,8 @@ const CSP = [
 ].join('; ');
 
 /**
- * The edge rules, written next to the pages (there is no worker script). dist/_redirects: bare /demo to the demo page (DEMO_REDIRECT below).
+ * The edge rules, written next to the pages (there is no worker script). dist/_redirects: the exact bare addresses that belong to this site
+ * (/demo and /features/incident-replay) to their English pages (DEMO_REDIRECT and INCIDENT_REPLAY_REDIRECT below).
  * dist/_headers for Workers Assets: security
  * headers on every response, a long immutable cache for the content-hashed files in /static/_astro/, and, until
  * launch, `X-Robots-Tag: noindex`. No HSTS: that is the zone's decision, and a browser cannot be told to forget it.
@@ -49,7 +50,7 @@ const edgeRules = {
   hooks: {
     'astro:build:done': ({ dir }) => {
       for (const l of LOCALES) copyFileSync(new URL(`./${l}/404/index.html`, dir), new URL(`./${l}/404.html`, dir));
-      writeFileSync(new URL('./_redirects', dir), `${DEMO_REDIRECT.from} ${DEMO_REDIRECT.to} ${DEMO_REDIRECT.status}\n`);
+      writeFileSync(new URL('./_redirects', dir), [DEMO_REDIRECT, INCIDENT_REPLAY_REDIRECT].map((r) => `${r.from} ${r.to} ${r.status}`).join('\n') + '\n');
       writeFileSync(
         new URL('./_headers', dir),
         [
@@ -92,6 +93,16 @@ const edgeRules = {
  * as before; `/demo/start` is the app's short opening address. tests/unit/dist.test.mjs pins the file.
  */
 const DEMO_REDIRECT = { from: '/demo', to: '/en/demo/', status: 302 };
+
+/**
+ * The Incident Replay landing's logical entry: the exact bare `/features/incident-replay` (no query string, no trailing
+ * slash) is registered in wrangler.jsonc and redirected here, temporarily, to its canonical English page. The policy
+ * mirrors /demo exactly: a query string (`/features/incident-replay?ref=…`) does not match the exact route and stays the
+ * app's, the bare trailing-slash variant and every subpath also stay the app's, and every newly published link uses the
+ * canonical `/en/features/incident-replay/` address, which the `/en/*` route already owns (query strings included).
+ * No `/features/*` wildcard and no zone rule is added. tests/unit/dist.test.mjs and tests/unit/challenge-hub.test.mjs pin it.
+ */
+const INCIDENT_REPLAY_REDIRECT = { from: '/features/incident-replay', to: '/en/features/incident-replay/', status: 302 };
 
 const siteSitemap = createSitemapConfig({
   site: SITE,

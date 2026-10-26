@@ -25,6 +25,9 @@ const ALWAYS = [
   'datatug.app/de/*',
   // exact: bare /demo only (dist/_redirects sends it to /en/demo/); /demo?…, /demo/start and the rest of /demo/… stay the app's
   'datatug.app/demo',
+  // exact: the Incident Replay landing's bare logical entry only (dist/_redirects sends it to /en/features/incident-replay/);
+  // its query-bearing, trailing-slash and subpath variants stay the app's, and there is no /features/* wildcard
+  'datatug.app/features/incident-replay',
   'datatug.app/en',
   'datatug.app/en/*',
   'datatug.app/es',
