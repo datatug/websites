@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-const slugs = ['joins-vs-subqueries', 'window-functions'];
+const slugs = ['joins-vs-subqueries', 'window-functions', 'where-vs-having', 'group-by-and-having'];
 for (const slug of slugs) {
   test(`${slug}: semantic metadata, links, accessibility and responsive layout`, async ({ page, request }) => {
     const errors: string[] = [];
@@ -11,8 +11,8 @@ for (const slug of slugs) {
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
     const schemas = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '[]');
     const article = schemas.find((item: { '@type': string[] }) => item['@type'].includes('Article'));
-    expect(article.datePublished).toBe('2026-10-25');
-    expect(article.dateModified).toBe('2026-10-25');
+    expect(article.datePublished).toBe(['where-vs-having', 'group-by-and-having'].includes(slug) ? '2026-10-26' : '2026-10-25');
+    expect(article.dateModified).toBe(article.datePublished);
     await expect(page.locator('.learn-header time')).toHaveAttribute('datetime', article.datePublished);
     await expect(page.locator('.learn-shell')).not.toContainText('Publication pending');
     const hrefs = await page.locator('.learn-shell a[href^="/"]').evaluateAll(links => [...new Set(links.map(a => a.getAttribute('href')!.split('#')[0]))]);
@@ -31,8 +31,10 @@ for (const slug of slugs) {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto(`${test.info().project.use.baseURL}/en/learn/sql/${slug}/`);
-    await expect(page.locator('.comparison-panel').first()).toBeVisible();
-    await expect(page.locator('.comparison-panel').nth(1)).toBeVisible();
+    if (slug !== 'group-by-and-having') {
+      await expect(page.locator('.comparison-panel').first()).toBeVisible();
+      await expect(page.locator('.comparison-panel').nth(1)).toBeVisible();
+    } else await expect(page.locator('[data-example=aggregate-country] table')).toBeVisible();
     const solution = page.locator('.learn-exercise details').filter({ has: page.locator('summary', { hasText: 'Solution and checked result' }) }).first();
     await solution.locator(':scope > summary').click();
     await expect(solution.locator('table')).toBeVisible();
@@ -194,4 +196,36 @@ test('long results show ten records and expand/collapse without JavaScript', asy
   await expect(page.locator('[data-example="invoices"]').first().locator('.result-disclosure')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   await context.close();
+});
+
+ test('where-vs-having: exact query copy, equivalent groups and full annual results', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/en/learn/sql/where-vs-having/');
+  const comparison = page.locator('[data-comparison]').first();
+  await expect(comparison.locator('[data-panel="filter-where"] tbody tr')).toHaveCount(3);
+  await comparison.locator('[data-approach]').selectOption('filter-having');
+  const having = comparison.locator('[data-panel="filter-having"]');
+  await expect(having.locator('tbody tr')).toHaveCount(3);
+  await having.locator('.copy-sql').click();
+  await expect(having.locator('[role=status]')).toHaveText('SQL copied.');
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toBe(await having.locator('pre code').textContent());
+  const run = new URL((await having.locator('.run-sql').getAttribute('href'))!);
+  expect(run.searchParams.get('q')).toBe(copied);
+  const annual = page.locator('[data-example="filter-annual"]');
+  await expect(annual.locator('tbody tr:visible')).toHaveCount(10);
+  await annual.locator('.result-disclosure summary').click();
+  await expect(annual.locator('tbody tr:visible')).toHaveCount(18);
+});
+
+test('SQL hub links four lessons and their exercises in learning order', async ({ page }) => {
+  await page.goto('/en/learn/sql/');
+  await expect(page.locator('h1')).toHaveText('SQL Learning Hub');
+  const path = page.locator('section[aria-labelledby="learning-path"]');
+  const order = ['group-by-and-having', 'where-vs-having', 'joins-vs-subqueries', 'window-functions'];
+  expect(await path.locator('h3 a').evaluateAll(elements => elements.map(element => element.getAttribute('href')))).toEqual(order.map(slug => `/en/learn/sql/${slug}/`));
+  for (const slug of order) await expect(path.locator(`a[href="/en/learn/sql/${slug}/#exercises"]`)).toHaveCount(1);
+  const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const collection = schemas.map(text => JSON.parse(text)).find(value => value['@type'] === 'CollectionPage');
+  expect(collection.mainEntity.itemListElement).toHaveLength(4);
 });

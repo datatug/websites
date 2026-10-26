@@ -54,10 +54,29 @@ assert examples['running']['rows'][-1][-1] == 39.62
 assert [row[4] for row in examples['ties']['rows'][:4]] == [1, 2, 2, 4]
 assert [row[5] for row in examples['ties']['rows'][:4]] == [1, 2, 2, 3]
 assert all(row[3] == row[4] for row in examples['frames']['rows'])
+assert examples['filter-where']['rows'] == examples['filter-having']['rows'] == [[1, 7, 39.62], [2, 7, 37.62], [3, 7, 39.62]]
+assert examples['filter-redundant']['rows'] == examples['filter-where']['rows']
+assert examples['filter-population']['rows'] == [[412, 59, 21, 3]]
+assert examples['filter-aggregate']['rows'] == examples['filter-outer']['rows']
+assert [row[0] for row in examples['filter-aggregate']['rows']] == [6, 26, 45, 46, 57]
+assert len(examples['filter-annual']['rows']) == 18
+assert len(examples['filter-ex2']['rows']) == 26
+try:
+    db.execute('SELECT CustomerId FROM Invoice WHERE SUM(Total) > 45 GROUP BY CustomerId')
+except sqlite3.OperationalError as error:
+    assert 'aggregate' in str(error).lower()
+else:
+    raise AssertionError('same-level WHERE must reject its aggregate condition')
+assert examples['aggregate-overall']['rows'] == [[412, 2328.6, 5.65]]
+assert examples['aggregate-nulls']['rows'] == [[59, 10, 49]]
+assert len(examples['aggregate-country']['rows']) == 24
+assert len(examples['aggregate-composite']['rows']) == 53
+assert sum(row[1] for row in examples['aggregate-country']['rows']) == 412
+assert sum(row[2] for row in examples['aggregate-composite']['rows']) == 412
 for page in (ROOT / 'src/pages/en/learn/sql').glob('*.astro'):
     for key in re.findall(r'<(?:Example|Exercise) id="([^"]+)"', page.read_text()):
         assert key in examples, (page, key)
-for slug in ['joins-vs-subqueries', 'window-functions']:
+for slug in ['joins-vs-subqueries', 'window-functions', 'where-vs-having', 'group-by-and-having']:
     sql = (ROOT / f'public/static/learn/{slug}.sql').read_text()
     db.executescript(sql)
     page = (ROOT / f'src/pages/en/learn/sql/{slug}.astro').read_text()
@@ -65,4 +84,4 @@ for slug in ['joins-vs-subqueries', 'window-functions']:
     used += [key for group in re.findall(r'ids=\{\[([^]]+)\]\}', page) for key in re.findall(r"'([^']+)'", group)]
     for key in used:
         assert examples[key]['sql'] in sql, (slug, key)
-print(f'PASS: {len(examples)} SQL examples + full Chinook RUN parity + both downloads; 59 customers / 412 invoices; SQLite {sqlite3.sqlite_version}')
+print(f'PASS: {len(examples)} SQL examples + full Chinook RUN parity + all four downloads; 59 customers / 412 invoices; SQLite {sqlite3.sqlite_version}')
