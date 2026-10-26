@@ -25,7 +25,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   fullyParallel: true,
   // Two browsers in CI: the suite's serial run outgrew the job's 30-minute budget (the tests are independent, so they split
-  // across workers). Locally the default (one worker per CPU core) stands.
+  // across workers). The local default worker limit stays unchanged.
   workers: process.env.CI ? 2 : undefined,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
