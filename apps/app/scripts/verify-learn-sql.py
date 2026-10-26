@@ -34,8 +34,12 @@ for key, example in examples.items():
     assert [list(row) for row in cursor.fetchall()] == example['rows'], (key, 'full Chinook result parity')
 # Counterexamples to overgeneralized aggregate and NULL rules.
 assert db.execute('SELECT COUNT(*), SUM(Total), AVG(Total) FROM Invoice WHERE 0').fetchall() == [(0, None, None)]
-for suffix in ['HAVING 0', 'LIMIT 0', 'LIMIT 1 OFFSET 1']:
+for suffix in ['LIMIT 0', 'LIMIT 1 OFFSET 1']:
     assert db.execute(f'SELECT SUM(Total) FROM Invoice WHERE 0 {suffix}').fetchall() == []
+# HAVING without GROUP BY was added in SQLite 3.39.0; displayed examples
+# remain compatible with the earlier feature floors recorded above.
+if sqlite3.sqlite_version_info >= (3, 39, 0):
+    assert db.execute('SELECT SUM(Total) FROM Invoice WHERE 0 HAVING 0').fetchall() == []
 assert db.execute('SELECT NULL = NULL, NULL <> 1, NULL < 1, NULL > 1, NULL IS NULL, NULL IS NOT NULL').fetchone() == (None, None, None, None, 1, 0)
 assert db.execute('''SELECT COUNT(*) FROM (
  SELECT SUM(Total) OVER (ORDER BY InvoiceDate, InvoiceId) AS DefaultTotal,
