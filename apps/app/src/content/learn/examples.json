@@ -3634,7 +3634,7 @@
     "title": "Scalar subquery",
     "question": "Show each customer’s total spending.",
     "sql": "SELECT c.CustomerId, c.FirstName,\n COALESCE((SELECT ROUND(SUM(i.Total), 2)\n FROM Invoice AS i WHERE i.CustomerId = c.CustomerId), 0) AS Spending\nFROM Customer AS c\nORDER BY c.CustomerId;",
-    "note": "All 59 customers have invoices here, so every spending total is positive. SUM without GROUP BY always returns one row; for no matches its value is NULL, converted to zero by COALESCE. SQLite takes the first row of a multi-row scalar subquery; many engines reject it. Use a query guaranteed to produce at most one value.",
+    "note": "All 59 customers have invoices here, so every spending total is positive. This aggregate subquery has no GROUP BY, HAVING, LIMIT or OFFSET and returns one row; for no matches its value is NULL, converted to zero by COALESCE. SQLite takes the first row of a multi-row scalar subquery; PostgreSQL raises an error. Use a query guaranteed to produce at most one value.",
     "source": "Chinook",
     "columns": [
       "CustomerId",
@@ -9769,7 +9769,7 @@
     "title": "Running revenue",
     "question": "How does customer 1’s revenue accumulate?",
     "sql": "SELECT InvoiceId, InvoiceDate, Total,\n ROUND(SUM(Total) OVER (\n ORDER BY InvoiceDate, InvoiceId\n ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n ), 2) AS RunningTotal\nFROM Invoice WHERE CustomerId = 1\nORDER BY InvoiceDate, InvoiceId;",
-    "note": "WHERE selects seven invoices before the window runs. The final total is 39.62. ISO-sortable dates determine chronology; InvoiceId breaks any date ties.",
+    "note": "WHERE selects seven invoices before the window runs. The final total is 39.62. The uniformly formatted YYYY-MM-DD HH:MM:SS dates determine chronology; InvoiceId breaks any date ties.",
     "source": "Chinook",
     "chart": {
       "x": "InvoiceId",

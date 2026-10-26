@@ -7,10 +7,10 @@ import Exercise from '../../../../components/learn/Exercise.astro';
 import Reproduce from '../../../../components/learn/Reproduce.astro';
 const toc = [{id:'question',label:'Start with the result grain'},{id:'dataset',label:'Dataset and source rows'},{id:'joins',label:'JOIN relationships'},{id:'subqueries',label:'Subquery shapes'},{id:'compare',label:'Compare JOIN, EXISTS and IN'},{id:'mistakes',label:'Duplicates, NULL and mistakes'},{id:'performance',label:'Performance and plans'},{id:'choose',label:'Decision guide'},{id:'exercises',label:'Three exercises'},{id:'references',label:'References and next steps'}];
 ---
-<LearnLayout title="SQL JOINs vs Subqueries: When to Use Each (and Why)" description="Choose JOIN, EXISTS, IN or a scalar subquery by the rows you need. Compare real Chinook results, understand duplicates and NULL, and practise with tested SQLite examples." article toc={toc}>
+<LearnLayout title="SQL JOINs vs Subqueries: When to Use Each (and Why)" description="Choose JOIN, EXISTS, IN or a scalar subquery by the rows you need. Compare real Chinook results, understand duplicates and NULL, and practise with tested SQLite examples." article modifiedDate="2026-10-26" toc={toc}>
 <section id="question">
-<h2>Find customers who have placed at least one order</h2>
-<p>A support engineer needs a list of paying customers. In Chinook, a completed purchase is represented by an invoice. The question sounds simple: “Which customers have at least one invoice?” But should the report contain one row per customer, or one row per invoice? That choice—the <strong>result grain</strong>—matters more than choosing a favourite SQL keyword.</p>
+<h2>Find customers with at least one invoice</h2>
+<p>A support engineer needs a list of customers with invoices. In Chinook, each invoice refers to its customer. The question sounds simple: “Which customers have at least one invoice?” But should the report contain one row per customer, or one row per invoice? That choice—the <strong>result grain</strong>—matters more than choosing a favourite SQL keyword.</p>
 <p><strong>A JOIN combines rows from two table expressions using a relationship.</strong> <strong>A subquery is a query nested inside another SQL statement.</strong> They are not opposing categories: a JOIN can join a subquery. Use a join when you need related columns, and consider <code>EXISTS</code> when you only need to know whether a related row exists.</p>
 <p>The examples show why three queries identify the same customers while another returns 412 invoice matches for 59 customers. They also show why “joins are always faster” is not a useful rule. SQL semantics determine correctness; the engine’s plan and measurements determine performance.</p>
 </section>
@@ -32,7 +32,7 @@ const toc = [{id:'question',label:'Start with the result grain'},{id:'dataset',l
 <Example id="exists" />
 <p><code>EXISTS</code> ignores selected values: even a selected <code>NULL</code> establishes existence if a row exists. The correlation predicate does the essential work. <code>IN</code> tests whether an expression belongs to a single-column subquery result. Both are useful in <code>WHERE</code>; choose the one making the relationship clearest.</p>
 <Example id="in" />
-<p>For “show each customer and their spending”, a scalar aggregate expresses one summary per customer. The aggregate guarantees one result row. Beware scalar queries simply selecting an invoice amount: a customer can have many invoices, and engines differ in handling multi-row scalar results.</p>
+<p>For “show each customer and their spending”, a scalar aggregate expresses one summary per customer. This aggregate subquery has no GROUP BY, HAVING, LIMIT or OFFSET, so it returns one result row even when no invoice matches. Beware scalar queries simply selecting an invoice amount: a customer can have many invoices. SQLite takes the first row of a multi-row scalar subquery; PostgreSQL raises an error.</p>
 <Example id="scalar" />
 <p>A subquery in <code>FROM</code>, a <strong>derived table</strong>, can establish the grain before a join. The inner grouping creates one row per customer, so the outer join preserves that summary grain. This is often clearer when you need several aggregates from the same input.</p>
 <Example id="derived" />

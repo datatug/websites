@@ -8,7 +8,7 @@ const toc = [{id:'grain',label:'Choose the output grain'},{id:'dataset',label:'R
 <LearnLayout title="SQL GROUP BY and HAVING: Aggregation Made Simple" description="Turn invoice rows into useful summaries with GROUP BY, COUNT, SUM, AVG and HAVING. Choose the right grouping keys, handle NULLs and practice on tested Chinook SQLite examples." article publishedDate="2026-10-26" toc={toc}>
 <section id="grain"><h2>First decide what one result row means</h2>
 <p>A sales report starts with a question: do you need one row per invoice, per customer, or per billing country? This is the <strong>output grain</strong>. GROUP BY collects eligible input rows with matching keys and produces one summary row per group.</p>
-<p>Our source contains 412 invoices belonging to 59 customers. A customer summary has 59 rows; each row describes all invoices for one customer. A country summary groups different customers together. Choose the grain before adding totals.</p>
+<p>Our source contains 412 invoices belonging to 59 customers. A customer summary has 59 rows; each row describes all invoices for one customer. A country summary can combine invoices from multiple customers. Choose the grain before adding totals.</p>
 <p><strong>Prerequisite:</strong> recognize SELECT, FROM and WHERE. No earlier lesson is required. If your report combines tables, read <a href="/en/learn/sql/joins-vs-subqueries/">JOINs vs Subqueries</a> and check row multiplicity before aggregating. You can <a href="#exercises">practice with checked exercises</a> after the examples.</p></section>
 <Reproduce />
 <section id="aggregates"><h2>COUNT, SUM and AVG summarize the input</h2>
@@ -21,7 +21,7 @@ const toc = [{id:'grain',label:'Choose the output grain'},{id:'dataset',label:'R
 <Example id="aggregate-country" />
 <p>BillingCountry answers where invoices were billed, rather than the customer's current profile country. Use the field that matches your business question. Select each grouping key or an aggregate; an ungrouped invoice ID beside a country total cannot identify all contributing invoices.</p>
 <Example id="aggregate-composite" />
-<p>Two keys define one group for each distinct country/city pair. Including the country avoids accidentally combining cities with the same name in different countries. Adding a key makes the grain more detailed; removing one combines groups. For real customer reporting, use a stable CustomerId rather than assuming names are unique.</p>
+<p>Two keys define one group for each distinct country/city pair. Including the country avoids accidentally combining cities with the same name in different countries. Adding a key can split groups; removing one can merge them. A redundant or functionally dependent key need not change group membership. For real customer reporting, use a stable CustomerId rather than assuming names are unique.</p>
 <p>Grouping depends on the engine's equality and collation rules. Different spellings and letter case can form different groups. Normalize deliberately when the report needs that behavior; do not silently merge business identities.</p></section>
 <section id="having"><h2>HAVING keeps groups that meet a condition</h2>
 <Example id="filter-aggregate" />
@@ -35,10 +35,10 @@ const toc = [{id:'grain',label:'Choose the output grain'},{id:'dataset',label:'R
 <section id="nulls"><h2>COUNT, NULLs and missing groups</h2>
 <Example id="aggregate-nulls" />
 <p>COUNT(*) counts all 59 customer rows. COUNT(Company) counts only non-NULL company values. An empty string is still a non-NULL value; decide whether your data model treats it as missing.</p>
-<p>SUM and AVG ignore NULL inputs. If every value in a group is NULL, SUM and AVG return NULL, while COUNT(*) still counts its rows. A comparison against NULL is unknown, so it does not pass HAVING. SQLite groups NULL keys together; NULL grouping is not the same as the expression NULL = NULL being true.</p>
-<p>An aggregate query without GROUP BY still returns one row on empty input: COUNT(*) is zero and SUM/AVG are NULL. A grouped query with no eligible rows returns no groups. It does not invent customers or countries with zero invoices.</p>
+<p>SUM and AVG ignore NULL inputs. If every value in a group is NULL, SUM and AVG return NULL, while COUNT(*) still counts its rows. Ordinary comparisons such as =, &lt;&gt;, &lt; or &gt; against NULL are unknown, so those predicates do not pass HAVING. IS NULL and IS NOT NULL test for missing values instead. SQLite groups NULL keys together; NULL grouping is not the same as the expression NULL = NULL being true.</p>
+<p>Without GROUP BY, an aggregate query forms one implicit summary even on empty input: COUNT(*) is zero and SUM/AVG are NULL. HAVING can discard that summary, and LIMIT or OFFSET can suppress its output row. A grouped query with no eligible rows returns no groups. It does not invent customers or countries with zero invoices.</p>
 <Example id="join-ex2" />
-<p>This existing lesson query starts with Customer and LEFT JOINs invoices above 20 to retain customers with no matching invoice. COUNT(i.InvoiceId) counts matches; COUNT(*) would also count the preserved customer row and give at least one. The invoice condition stays in ON so unmatched customers survive. See <a href="/en/learn/sql/joins-vs-subqueries/#exercises">JOIN exercises</a> for that distinction.</p>
+<p>This existing lesson query starts with Customer and LEFT JOINs invoices above 20 to retain customers with no matching invoice. COUNT(i.InvoiceId) counts matches because InvoiceId cannot be NULL. For an unmatched customer, the LEFT JOIN produces one null-extended row: COUNT(*) is one, while COUNT(i.InvoiceId) is zero. The invoice condition stays in ON so unmatched customers survive. See <a href="/en/learn/sql/joins-vs-subqueries/#exercises">JOIN exercises</a> for that distinction.</p>
 <p>Joining invoices to invoice lines can repeat invoice amounts. Summing the repeated invoice Total would overcount revenue. Check the grain after every join, and aggregate at the grain required by your question.</p></section>
 <section id="exercises"><h2>Practice: choose keys, population and threshold</h2>
 <Exercise id="aggregate-ex1" level="Beginner · country summaries" hint="Group by BillingCountry, count invoices, and test COUNT(*) in HAVING." />

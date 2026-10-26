@@ -19,11 +19,14 @@ test('learning metadata records the authorised publication date', () => {
   for (const slug of ['joins-vs-subqueries', 'window-functions']) {
     const page = readFileSync(new URL(`src/pages/en/learn/sql/${slug}.astro`, root), 'utf8');
     assert.doesNotMatch(page, /publishedDate=/, `${slug} preserves its original default date`);
+    assert.match(page, /modifiedDate="2026-10-26"/);
   }
   const newArticle = readFileSync(new URL('src/pages/en/learn/sql/where-vs-having.astro', root), 'utf8');
   assert.match(newArticle, /publishedDate="2026-10-26"/);
   assert.match(layout, />\{publishedLabel\}<\/time>/);
-  assert.match(layout, /datePublished: publishedDate, dateModified: publishedDate/);
+  assert.match(layout, /datePublished: publishedDate, dateModified: modifiedDate/);
+  assert.match(layout, /modifiedDate = publishedDate/);
+  assert.match(layout, /Updated <time datetime=\{modifiedDate\}/);
   assert.doesNotMatch(layout, /Publication pending/);
   assert.match(layout, /Published <time datetime=\{publishedDate\}/);
 });

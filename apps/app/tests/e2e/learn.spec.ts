@@ -12,8 +12,12 @@ for (const slug of slugs) {
     const schemas = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '[]');
     const article = schemas.find((item: { '@type': string[] }) => item['@type'].includes('Article'));
     expect(article.datePublished).toBe(['where-vs-having', 'group-by-and-having'].includes(slug) ? '2026-10-26' : '2026-10-25');
-    expect(article.dateModified).toBe(article.datePublished);
-    await expect(page.locator('.learn-header time')).toHaveAttribute('datetime', article.datePublished);
+    expect(article.dateModified).toBe('2026-10-26');
+    await expect(page.locator('.learn-header time').first()).toHaveAttribute('datetime', article.datePublished);
+    if (article.datePublished !== article.dateModified) {
+      await expect(page.locator('.learn-header time').last()).toHaveAttribute('datetime', article.dateModified);
+      await expect(page.locator('.learn-header .editorial-note')).toContainText('Updated 26 October 2026');
+    }
     await expect(page.locator('.learn-shell')).not.toContainText('Publication pending');
     const hrefs = await page.locator('.learn-shell a[href^="/"]').evaluateAll(links => [...new Set(links.map(a => a.getAttribute('href')!.split('#')[0]))]);
     for (const href of hrefs) expect((await request.get(href)).ok(), href).toBeTruthy();

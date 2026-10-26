@@ -32,6 +32,16 @@ for key, example in examples.items():
     cursor = db.execute(example['sql'])
     assert [col[0] for col in cursor.description] == example['columns'], key
     assert [list(row) for row in cursor.fetchall()] == example['rows'], (key, 'full Chinook result parity')
+# Counterexamples to overgeneralized aggregate and NULL rules.
+assert db.execute('SELECT COUNT(*), SUM(Total), AVG(Total) FROM Invoice WHERE 0').fetchall() == [(0, None, None)]
+for suffix in ['HAVING 0', 'LIMIT 0', 'LIMIT 1 OFFSET 1']:
+    assert db.execute(f'SELECT SUM(Total) FROM Invoice WHERE 0 {suffix}').fetchall() == []
+assert db.execute('SELECT NULL = NULL, NULL <> 1, NULL < 1, NULL > 1, NULL IS NULL, NULL IS NOT NULL').fetchone() == (None, None, None, None, 1, 0)
+assert db.execute('''SELECT COUNT(*) FROM (
+ SELECT SUM(Total) OVER (ORDER BY InvoiceDate, InvoiceId) AS DefaultTotal,
+ SUM(Total) OVER (ORDER BY InvoiceDate, InvoiceId ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS RowsTotal
+ FROM Invoice
+) WHERE DefaultTotal IS NOT RowsTotal''').fetchone() == (0,)
 # Independent full-database and pedagogical invariants beyond frozen snapshots.
 assert db.execute('SELECT COUNT(*) FROM Customer').fetchone()[0] == 59
 assert db.execute('SELECT COUNT(*) FROM Invoice').fetchone()[0] == 412
