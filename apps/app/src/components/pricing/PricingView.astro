@@ -196,6 +196,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
             </div>
           ) : (
             periods.map((period) => {
+              const unavailableText = plan.id === 'business' ? 'Early access' : 'Subscribe unavailable';
               // Keep non-EUR and preview data closed for Business. Each live rail has its own arm.
               const url = pricing.currency !== '€' ? null
                 : plan.id === 'business'
@@ -210,7 +211,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
                   {url ? (
                     <a class="btn btn-primary" href={url} rel="noreferrer" data-test-checkout-url={plan.id === 'business' ? businessCheckoutUrl(period.id, true, APP_URL) : undefined} data-subscribe="available" data-plan={plan.id} data-period={period.id} >Subscribe {period.button}<span class="sr-only"> to {plan.name}</span></a>
                   ) : (
-                    <button type="button" class="btn btn-soon" data-subscribe="unavailable" data-plan={plan.id} data-period={period.id} disabled aria-label={`${plan.name}, ${period.button}: checkout unavailable`}>{plan.id === 'business' ? 'Early access' : 'Subscribe unavailable'}</button>
+                    <button type="button" class="btn btn-soon" data-subscribe="unavailable" data-plan={plan.id} data-period={period.id} disabled aria-label={`${unavailableText}: ${plan.name}, ${period.button}; checkout unavailable`}>{unavailableText}</button>
                   )}
                 </div>
               );
