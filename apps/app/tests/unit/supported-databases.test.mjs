@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { databases, implementation, evidencePaths, evidenceURL } from '../../src/data/supported-databases.mjs';
+import { databases, implementation, release, evidencePaths, evidencePrefixes, evidenceURL } from '../../src/data/supported-databases.mjs';
 const source = path => readFileSync(new URL(path, import.meta.url),'utf8');
 test('catalogue pins auditable implementation evidence for every source', () => {
  assert.match(implementation.revision,/^[a-f0-9]{40}$/);
@@ -16,9 +16,9 @@ test('Firestore, BigQuery, DuckDB and HTTP retain operation boundaries',()=>{
  assert.match(find('Redis').query,/Native query redis reads/);
  assert.match(find('Redis').note,/DataTug application policies.*unavailable/);
  for(const name of ['Firestore','MongoDB','Redis']) {
-  assert.equal(find(name).group,'limited');
-  assert.match(find(name).query,/merged main; source build/);
-  assert.match(find(name).note,/no released CLI version is verified here/);
+  assert.equal(find(name).group,'implemented');
+  assert.match(find(name).query,/CLI 0\.125\.1/);
+  assert.match(find(name).note,/Available in DataTug CLI 0\.125\.1/);
   assert.match(find(name).note,/Browser and hosted availability are unverified/);
  }
  assert.match(find('BigQuery').note,/not the generic --db/);
@@ -61,6 +61,10 @@ test('public evidence and dated hosted check receipt are disclosed; terminal Fir
  assert.match(html,/<time datetime="2026-10-27"[^>]*>27 October 2026<\/time>/);
  assert.doesNotMatch(html,/first hosted run is pending verification/);
  assert.match(html,/Implementation evidence links are public/);
+ assert.match(html,/href="https:\/\/github\.com\/datatug\/datatug-cli"[^>]*>DataTug CLI is open source/);
+ assert.ok(html.includes(evidenceURL('LICENSE')));
+ assert.match(html,/Apache License 2.0/);
+ assert.ok(evidencePrefixes.includes('LICENSE'));
  assert.doesNotMatch(html,/Restricted source|restricted source|Implementation links currently require repository access/);
 });
 
@@ -71,4 +75,15 @@ test('scheduled evidence uses the existing App with only implementation reposito
  assert.match(workflow,/secrets.SNEAT_RELEASER_PRIVATE_KEY/);
  assert.ok(!workflow.includes('DATATUG_IMPLEMENTATION_READ_TOKEN'));
  assert.ok(!workflow.includes('DATABASE_EVIDENCE_MONITOR_ENABLED'));
+});
+
+
+test('native query release evidence pins the verified public release and exact source',()=>{
+ assert.equal(release.version,'0.125.1');
+ assert.equal(release.revision,implementation.revision);
+ assert.equal(release.url,'https://github.com/datatug/datatug/releases/tag/v0.125.1');
+ const html=source('../../dist/en/supported-databases/index.html');
+ assert.ok(html.includes(release.url));
+ assert.match(html,/DataTug CLI 0\.125\.1/);
+ assert.doesNotMatch(html,/source build|no released CLI version is verified here/);
 });
