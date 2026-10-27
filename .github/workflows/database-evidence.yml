@@ -3,12 +3,16 @@ on:
   schedule:
     - cron: '17 8 * * 1'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/database-evidence.yml'
+      - 'apps/app/scripts/check-database-evidence.mjs'
+      - 'apps/app/src/data/supported-databases.mjs'
 permissions:
   contents: read
 jobs:
   evidence:
-    # Opt in only after configuring the private-repository credential.
-    if: github.event_name == 'workflow_dispatch' || vars.DATABASE_EVIDENCE_MONITOR_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -16,18 +20,18 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with: { node-version: '24' }
-      # No cross-repository credential is currently configured. A fine-grained token
-      # must have Contents: read on datatug/datatug-cli only. Never use github.token:
-      # this workflow repository's token cannot read that private repository.
-      - name: Require explicit private implementation read access
-        env:
-          GH_TOKEN: ${{ secrets.DATATUG_IMPLEMENTATION_READ_TOKEN }}
-        run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo '::error::Evidence automation needs DATATUG_IMPLEMENTATION_READ_TOKEN (Contents read on datatug/datatug-cli). No support verdict produced.'
-            exit 1
-          fi
+      # Reuse the existing release App and organization key; mint only a read
+      # token for this one repository. The action revokes it during cleanup.
+      - name: Mint implementation repository read token
+        id: implementation
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
+        with:
+          client-id: Iv23li26w131Kv6u3IdM
+          private-key: ${{ secrets.SNEAT_RELEASER_PRIVATE_KEY }}
+          owner: datatug
+          repositories: datatug-cli
+          permission-contents: read
       - name: Flag implementation drift for catalogue review
         env:
-          GH_TOKEN: ${{ secrets.DATATUG_IMPLEMENTATION_READ_TOKEN }}
+          GH_TOKEN: ${{ steps.implementation.outputs.token }}
         run: node apps/app/scripts/check-database-evidence.mjs

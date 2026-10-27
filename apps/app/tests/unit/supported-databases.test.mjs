@@ -41,10 +41,19 @@ test('drift detects native SQL, scan wiring, Firestore views and newly added pro
  assert.deepEqual(changedEvidence([], [{path:'docs/news.md',type:'blob',sha:'b'}]),[]);
  assert.throws(()=>checkEvidence(path=>path.endsWith('main')?{sha:'a'.repeat(40)}:{truncated:true}),/truncated/);
 });
-test('restricted evidence and inactive automation are disclosed; terminal Firestore browsing is explicit',()=>{
+test('restricted evidence and unverified automation are disclosed; terminal Firestore browsing is explicit',()=>{
  assert.equal(implementation.restricted,true);
  assert.match(databases.find(db=>db.name==='Firestore').note,/100 documents/);
  const html=source('../../dist/en/supported-databases/index.html');
- assert.match(html,/scheduled checking is not active/);
+ assert.match(html,/first hosted run is pending verification/);
  assert.match(html,/Restricted source/);
+});
+
+test('scheduled evidence uses the existing App with only implementation repository read access',()=>{
+ const workflow=source('../../../../.github/workflows/database-evidence.yml');
+ assert.match(workflow,/repositories: datatug-cli/);
+ assert.match(workflow,/permission-contents: read/);
+ assert.match(workflow,/secrets.SNEAT_RELEASER_PRIVATE_KEY/);
+ assert.ok(!workflow.includes('DATATUG_IMPLEMENTATION_READ_TOKEN'));
+ assert.ok(!workflow.includes('DATABASE_EVIDENCE_MONITOR_ENABLED'));
 });

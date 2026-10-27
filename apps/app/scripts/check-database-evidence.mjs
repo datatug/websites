@@ -25,7 +25,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
    process.exitCode = 1;
   } else console.log(`Implementation evidence unchanged at ${head}; no capability upgrade inferred.`);
  } catch {
-  console.error('Evidence check unavailable. Authenticate gh with read access to datatug/datatug-cli, or configure DATATUG_IMPLEMENTATION_READ_TOKEN in website Actions secrets. No capability verdict produced.');
+  console.error('Evidence check unavailable. Authenticate gh with read access to datatug/datatug-cli, or verify the scheduled workflow’s repository-scoped GitHub App read access. No capability verdict produced.');
   process.exitCode = 2;
  }
 }
