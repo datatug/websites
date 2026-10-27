@@ -55,6 +55,6 @@
     "@types/fontkit": "^2.0.9",
     "ag-grid-community": "^36.2.0",
     "astro": "^7.3.2",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.0"
   }
 }
