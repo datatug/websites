@@ -6,15 +6,15 @@
  *
  * "Next to" means: within WINDOW characters of the claim, in the page's HTML, there is a link to a repository listed in
  * licence-claims-allowlist.json (`repos`), or the page is listed in `pages` (a page whose every claim is about tools that
- * have their own public repository, such as the Built With and Under the hood articles). Anything else is a claim about
- * DataTug itself. Every repository must be verified individually; a public CLI
- * or AI plugin does not establish that the private web app is open source.
+ * have their own public repository, such as the Built With and Under the hood articles).
+ * DataTug CLI (datatug/datatug-cli) is public under Apache-2.0, verified on 2026-10-27.
+ * Its licence does not establish a licence for the workspace, web app or other repositories.
  *
  * `phrases` lists exact sentences (case-insensitive substrings of the page text) that were checked by hand to be about
  * tools with public repositories, not about DataTug itself.
  *
  * The allowlist is the only place to change what is allowed. Add a repo only after
- * `gh repo view <repo> --json visibility` says PUBLIC.
+ * `gh repo view <repo> --json visibility,licenseInfo` confirms public visibility and the claimed licence.
  * Usage: node check-licence-claims.mjs [root]   (default: the repository root)
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -62,7 +62,7 @@ for (const app of readdirSync(join(root, 'apps'))) {
 }
 if (failures.length) {
   console.error(`Licence-claim guard: ${failures.length} claim(s) without a public repo next to them.`);
-  console.error('Only individually verified repos in licence-claims-allowlist.json support an open-source claim.\n');
+  console.error('Licence claims require a nearby verified public repository from licence-claims-allowlist.json. The Apache-2.0 CLI licence does not cover other repositories or the hosted app.\n');
   for (const f of failures) console.error(`  ${f}`);
   process.exit(1);
 }
