@@ -7,6 +7,8 @@ permissions:
   contents: read
 jobs:
   evidence:
+    # Opt in only after configuring the private-repository credential.
+    if: github.event_name == 'workflow_dispatch' || vars.DATABASE_EVIDENCE_MONITOR_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
