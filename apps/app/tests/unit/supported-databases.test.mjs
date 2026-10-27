@@ -41,11 +41,14 @@ test('drift detects native SQL, scan wiring, Firestore views and newly added pro
  assert.deepEqual(changedEvidence([], [{path:'docs/news.md',type:'blob',sha:'b'}]),[]);
  assert.throws(()=>checkEvidence(path=>path.endsWith('main')?{sha:'a'.repeat(40)}:{truncated:true}),/truncated/);
 });
-test('restricted evidence and unverified automation are disclosed; terminal Firestore browsing is explicit',()=>{
+test('restricted evidence and dated hosted check receipt are disclosed; terminal Firestore browsing is explicit',()=>{
  assert.equal(implementation.restricted,true);
  assert.match(databases.find(db=>db.name==='Firestore').note,/100 documents/);
  const html=source('../../dist/en/supported-databases/index.html');
- assert.match(html,/first hosted run is pending verification/);
+ assert.match(html,/first hosted evidence check completed successfully/);
+ assert.match(html,/href="https:\/\/github\.com\/datatug\/websites\/actions\/runs\/40511984264"/);
+ assert.match(html,/<time datetime="2026-10-27"[^>]*>27 October 2026<\/time>/);
+ assert.doesNotMatch(html,/first hosted run is pending verification/);
  assert.match(html,/Restricted source/);
 });
 
