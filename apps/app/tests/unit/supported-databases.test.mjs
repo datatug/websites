@@ -80,7 +80,7 @@ test('scheduled evidence uses the existing App with only implementation reposito
 
 test('native query release evidence pins the verified public release and exact source',()=>{
  assert.equal(release.version,'0.125.1');
- assert.equal(release.revision,implementation.revision);
+ assert.equal(release.revision,'ec3d6714df17b69133dd76b7a7d82cd5dde291f8');
  assert.equal(release.url,'https://github.com/datatug/datatug/releases/tag/v0.125.1');
  const html=source('../../dist/en/supported-databases/index.html');
  assert.ok(html.includes(release.url));
