@@ -180,3 +180,18 @@ html:not(.js) .dt-js-only { display: none !important; }
 
 /* the illustration scrolls sideways on phones: reachable by keyboard */
 .builder-window:focus-visible { outline: 2px solid #0d63e9; outline-offset: 2px; }
+
+/* Source groups stay on distinct rows, including when the names wrap. */
+.sources-rows { display: grid; gap: 12px; }
+.sources-strip .strip-label.not-yet { margin-left: 0; white-space: normal; }
+.sources-rows, .sources-strip .integrations-inner { min-width: 0; }
+.pain-intro { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.pain-illustration { width: clamp(120px, 17vw, 200px); flex: none; }
+.home-pain-grid a { display: flex; align-items: center; gap: 14px; }
+.pain-number { color: #315b91; font-size: 12px; letter-spacing: .08em; }
+.pain-arrow { margin-left: auto; font-size: 20px; }
+.builder-scribble, html[lang='ru'] .builder-scribble { transform: none; }
+@media (max-width: 600px) { .pain-illustration { width: 100px; } .pain-intro { gap: 12px; } }
+
+.sources-strip .source-group-caption { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; max-width: 100%; }
+.sources-strip .source-availability { font-size: .75rem; font-weight: 400; text-transform: none; letter-spacing: normal; }

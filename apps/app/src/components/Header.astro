@@ -19,6 +19,7 @@ interface Props {
 }
 const { locale, ownPath, current, translations } = Astro.props;
 const t = dict(locale).chrome;
+const openApp = locale === 'en' ? 'Open app' : dict(locale).home.hero.openApp;
 // The inner pages' switcher: the same component, with non-English entries routing to the respective locale's home page.
 const switcherI18n = translations ? {
   ...i18n,
@@ -44,8 +45,8 @@ const nav = [
     <nav class="nav" aria-label={t.mainNav}>{nav.map((item) => <a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} hreflang={item.own && locale !== 'en' ? 'en' : undefined} class={item.page && item.page === current ? 'active' : undefined} aria-current={item.page && item.page === current ? 'page' : undefined}>{item.label}{item.own && <EnOnly locale={locale} compact />}</a>)}</nav>
     <div class="header-tools">
       <LangSwitcher i18n={switcherI18n} locale={locale} label={t.language} />
-      <div class="header-actions"><a class="header-signin" href={LINKS.signIn}>{t.signIn}</a><a class="header-cta" href={LINKS.getStarted}>{t.getStarted} <span aria-hidden="true">→</span></a></div>
-      <details class="mobile-nav"><summary aria-label={t.openMenu}>☰</summary><nav aria-label={t.mobileNav}>{nav.map((item) => <a href={item.href} hreflang={item.own && locale !== 'en' ? 'en' : undefined} aria-current={item.page && item.page === current ? 'page' : undefined}>{item.label}{item.own && <EnOnly locale={locale} />}</a>)}<a href={LINKS.signIn}>{t.signIn}</a><a href={LINKS.getStarted}>{t.getStarted} →</a></nav></details>
+      <div class="header-actions"><a class="header-cta" href={LINKS.getStarted}>{openApp} <span aria-hidden="true">→</span></a></div>
+      <details class="mobile-nav"><summary aria-label={t.openMenu}>☰</summary><nav aria-label={t.mobileNav}>{nav.map((item) => <a href={item.href} hreflang={item.own && locale !== 'en' ? 'en' : undefined} aria-current={item.page && item.page === current ? 'page' : undefined}>{item.label}{item.own && <EnOnly locale={locale} />}</a>)}<a href={LINKS.getStarted}>{openApp} →</a></nav></details>
     </div>
   </div>
 </header>

@@ -14,7 +14,7 @@ const APP_PUBLIC = join(__dirname, '../../public');
  *   2. Step 2: Russian language version at /ru/ with Cyrillic text and lang="ru".
  *   3. Step 3: Ask section button opens DataTug.ai while live demo is in fallback mode.
  *   4. Step 4: Pricing page shows prices on datatug.app; Subscribe link targets /subscribe (guarded by mock).
- *   5. Step 5 & 6: "Sign in" on all 3 sites reaches /login; "Open app" reaches /home; signed-out /home survives reload.
+ *   5. Step 5 & 6: landing entry links reach the app; signed-out /home survives reload.
  *   6. Step 7: DataTug.io platform home renders; its old install addresses redirect to datatug.app, whose get-cli and get-cli.ps1 match repository bytes.
  *   7. Step 8: Moved DataTug.io pages redirect to DataTug.app in exactly one hop; zone redirects on datatug.app.
  *   8. Step 9: Legacy CLI link datatug.app/#project=... forwards to datatug.app/home#project=...
@@ -97,11 +97,11 @@ test.describe('Live Production Journey (Task 14)', () => {
     expect(await testProYearly.getAttribute('href')).toBe('https://datatug.app/subscribe?plan=pro&period=yearly&checkout=test');
   });
 
-  test('Step 5 & 6: Sign in leads to /login; Open app leads to /home; signed-out /home reloads cleanly', async ({ page }) => {
-    // Sign in from datatug.app
+  test('Step 5 & 6: landing app entry and sign-in links are correct; signed-out /home reloads cleanly', async ({ page }) => {
+    // The app landing opens /home; authentication is offered inside the app.
     await page.goto('https://datatug.app/');
-    const appSignIn = page.locator('.site-header a[href*="/login"]').first();
-    await expect(appSignIn).toHaveAttribute('href', 'https://datatug.app/login');
+    await expect(page.locator('.site-header a[href*="/login"]')).toHaveCount(0);
+    await expect(page.locator('.site-header a[href="https://datatug.app/home"]').first()).toBeVisible();
 
     // Sign in from datatug.io
     await page.goto('https://datatug.io/');
