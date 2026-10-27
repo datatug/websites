@@ -345,6 +345,8 @@ test('the Russian page carries no English prose (labels, aria text, alt text and
  * an English word that gets in through them (the pricing summary said «AI-провайдера» and «управляемый AI») is found here and nowhere else.
  */
 const LATIN_ON_RU = new Set([
+  // Database and file-format names in the CLI support list retain their official spelling.
+  'DuckDB', 'Parquet',
   'DataTug', 'datatug', 'DataTug.ai', 'DataTug.app', 'DataTug.io', 'DALgo', 'GitHub', 'YouTube', 'Incidentius', 'Incidentius.com', 'Claude', 'Code', 'Chinook', 'Context', 'Bag', 'TugQL', 'CLI', 'MCP', 'API', 'HTTP', 'REST', 'CSV', 'SQL', 'Server', 'SQLite', 'OVDB', 'PostgreSQL', 'MySQL', 'Oracle', 'BigQuery',
   'Snowflake', 'Databricks', 'Airtable', 'Google', 'Sheets', 'Firestore', 'GraphQL', 'Notion', 'inGitDB', 'Go', 'English', 'EN', 'RU', 'Free', 'Pro', 'Business', 'Enterprise',
   // the language switcher's native labels
