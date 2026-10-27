@@ -89,10 +89,10 @@ for (const p of PAGES) {
       await page.goto(path(p.slug));
       const seen = await tabbedHrefs(page, 110);
       const switcherHrefs = [path(p.slug), ...LOCALES.filter((l) => l !== 'en').map((l) => `/${l}/`)];
-      const nav = ['/', '/en/features/', '/en/ways-to-use/', '/en/knowledge-graph/', '/en/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/', ...switcherHrefs, 'https://datatug.app/login', 'https://datatug.app/home'];
+      const nav = ['/', '/en/features/', '/en/ways-to-use/', '/en/knowledge-graph/', '/en/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/', ...switcherHrefs, 'https://datatug.app/home'];
       // the analytics banner (first visit, no choice yet) is the first stop: its link to the privacy notice, after its two buttons
       expect(seen[0]).toBe('/en/privacy/#analytics');
-      // then the brand, the navigation, the language switcher's entries and the two buttons, in that order
+      // then the brand, the navigation, the language switcher's entries and the app link, in that order
       expect(seen.slice(1, nav.length + 1)).toEqual(nav);
       // and the footer's links come after the page
       for (const href of ['/en/learn/', '/en/compare/', '/en/privacy/', '/en/terms/']) expect(seen, href).toContain(href);
@@ -151,10 +151,10 @@ for (const p of PAGES) {
       await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
     });
 
-    test('the buttons go where the home page\'s go: Sign in to /login, Get started and Open app to /home', async ({ page }) => {
+    test('app navigation uses the expected destinations', async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(path(p.slug));
-      await expect(page.locator('.header-signin')).toHaveAttribute('href', 'https://datatug.app/login');
+      await expect(page.locator('.header-signin')).toHaveCount(0);
       await expect(page.locator('.header-cta')).toHaveAttribute('href', 'https://datatug.app/home');
       await expect(page.locator('.site-footer a', { hasText: 'Open app' })).toHaveAttribute('href', 'https://datatug.app/home');
       await expect(page.locator('.brand')).toHaveAttribute('href', '/');
@@ -630,7 +630,7 @@ for (const [what, url] of [['the Russian home page', '/ru/'], ['an English inner
 test('supported databases: linked catalogue loads and its wide table remains scrollable on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('/en/');
-  await page.locator('.sources-strip a.strip-label').click();
+  await page.locator('.sources-strip a.strip-label').first().click();
   await expect(page).toHaveURL(/\/en\/supported-databases\/$/);
   await expect(page).toHaveTitle('Supported databases — DataTug');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Supported databases');
