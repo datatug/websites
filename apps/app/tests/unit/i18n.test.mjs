@@ -81,6 +81,8 @@ test('Russian copy is Russian: every prose string contains Cyrillic', () => {
   for (const [k, v] of leaves(ru)) {
     if (typeof v !== 'string') continue;
     if (k.endsWith('.priceFormat') || k.endsWith('.businessFormat')) continue; // patterns for the kit (`{amount} {currency}`), not prose
+    // English-only home promo. The section is not rendered outside /en/; the keys stay so Dict matches.
+    if (k.startsWith('home.painPoints')) continue;
     if (/[А-Яа-яЁё]/.test(v)) russian++;
     else assert.ok(isNeutral(v), `ru string at ${k} is not Russian: ${v}`);
   }

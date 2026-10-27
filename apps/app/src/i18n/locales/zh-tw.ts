@@ -44,6 +44,7 @@ export const zhTw: Dict = {
     "resources": {
       "title": "資源",
       "docs": "說明文件",
+      "painPoints": "痛點",
       "underTheHood": "技術內幕",
       "install": "安裝 CLI",
       "compare": "產品比較",
@@ -221,6 +222,17 @@ export const zhTw: Dict = {
       }
     ],
     "featuresLink": "探索所有功能特色",
+    "painPoints": {
+      "title": "The usual tools leave the hard part with you",
+      "lead": "An export disagrees with the other export. A generated query was never checked. An agent holds a database password, or each engine opens in its own client. These are ordinary weeks, and the tool did the job it was built for.",
+      "cards": [
+        "An agent that can query the database can also change a row, and the password often lives in the prompt.",
+        "Ask for customers and the model picks a column. The definition never appears in the answer.",
+        "A generated query that returns zero can be a true zero, or a denial the chat never names.",
+        "Two files, one fact, and a weekly match that breaks on a space in the name."
+      ],
+      "cta": "Read the eight pains"
+    },
     "builder": {
       "label": "DataTug 視覺化查詢建立器展示：包含資料瀏覽器、關聯的 Customer 與 Invoice 表、結果和 Context Bag",
       "explorer": {

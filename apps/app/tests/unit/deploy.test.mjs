@@ -28,6 +28,8 @@ const ALWAYS = [
   // exact: the Incident Replay landing's bare logical entry only (dist/_redirects sends it to /en/features/incident-replay/);
   // its query-bearing, trailing-slash and subpath variants stay the app's, and there is no /features/* wildcard
   'datatug.app/features/incident-replay',
+  // exact: bare /pain-points only (dist/_redirects sends it to /en/pain-points/)
+  'datatug.app/pain-points',
   'datatug.app/en',
   'datatug.app/en/*',
   'datatug.app/es',
@@ -269,4 +271,16 @@ test('Business deploy arm is separate, dormant by default, and identical in veri
 test('the existing armed browser matrix also exercises Business, without another CI job', () => {
   assert.match(build, /name: "pro checkout armed"[^\n]*businessArmed: "1"/);
   assert.ok(build.includes('PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED: ${{ matrix.businessArmed }}'));
+});
+
+
+test('deployment and build matrices test existing output without rebuilding its mode', () => {
+  const appPackage = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.equal(appPackage.scripts['test:built'], 'node --test "tests/unit/*.test.mjs"');
+  assert.match(appPackage.scripts.test, /^astro build && /);
+  const deployment = readFileSync(new URL('../../../../.github/workflows/deploy-app.yml', import.meta.url), 'utf8');
+  const ci = readFileSync(new URL('../../../../.github/workflows/build.yml', import.meta.url), 'utf8');
+  assert.match(deployment, /run: pnpm --filter datatug-app-landing test:built/);
+  for (const yaml of [deployment, ci]) assert.doesNotMatch(yaml, /run: pnpm --filter datatug-app-landing test\n/);
+  assert.match(ci, /run: pnpm test:built/);
 });

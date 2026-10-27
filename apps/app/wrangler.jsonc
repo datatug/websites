@@ -19,6 +19,8 @@
   //                                    slash), redirected to its canonical /en/features/incident-replay/ by dist/_redirects. The same
   //                                    narrow policy as /demo: the query-bearing, trailing-slash and subpath variants stay the app's,
   //                                    and there is deliberately no /features/* wildcard (datatug.app/features/… is the app's).
+  //   /pain-points                     exact route: bare /pain-points is redirected to /en/pain-points/ by dist/_redirects.
+  //                                    Query-bearing, trailing-slash and subpath variants stay the app's. There is no /pain-points/* wildcard.
   //   /                                exact route: the bare root is the English home page (dist/index.html). Founder,
   //                                    2026-10-09: "/en/ like fine and should be served on /". An exact route misses
   //                                    /?utm_source=...; that arrival still reaches the app (which opens /home) until a
@@ -69,6 +71,7 @@
     { "pattern": "datatug.app/zh-tw", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/demo", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/features/incident-replay", "zone_name": "datatug.app" },
+    { "pattern": "datatug.app/pain-points", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/robots.txt", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/favicon.ico", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/favicon.svg", "zone_name": "datatug.app" }
