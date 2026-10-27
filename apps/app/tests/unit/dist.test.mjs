@@ -1,6 +1,6 @@
 /**
- * Checks on the built site (dist/). `pnpm build` first; in CI the build always runs before the tests, so a missing dist/ is
- * a failure there and a skip locally.
+ * Checks on the built site (dist/). `pnpm test` builds first, so rendered assertions run from a clean checkout.
+ * Direct node invocation may inspect an existing build; CI treats missing output as a failure.
  *
  * The build mode (live demo or fallback, indexable or not) is read from the BUILD OUTPUT, never from the environment: the
  * tests check what was built, and a test that read the variable could pass on a build made with another value. CI builds each
@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 import { headerBlocks } from '../../scripts/headers-file.mjs';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
-import { INNER_PAGES, FEATURE_PAGES, CHALLENGE_LANDING_PAGES, UNDER_THE_HOOD_PAGES } from '../../src/links.ts';
+import { INNER_PAGES, FEATURE_PAGES, CHALLENGE_LANDING_PAGES, UNDER_THE_HOOD_PAGES, PAIN_POINT_PAGES } from '../../src/links.ts';
 import { features } from '../../src/content/features.ts';
 import { featureScreenshots } from '../../src/content/feature-screenshots.ts';
 import { LINKS } from '../../src/links.ts';
@@ -94,7 +94,7 @@ test('every file that is not an HTML page is under /static/, except the few that
 
 test('every HTML page is one the Worker has a route for: home, English pages, and 404', opts, () => {
   const pages = files().filter((f) => f.endsWith('.html') && f !== PLAIN_TEXT_404).sort();
-  const expected = ['en/learn/index.html', 'en/learn/sql/index.html', 'en/learn/ai/index.html', 'en/learn/sql/joins-vs-subqueries/index.html', 'en/learn/sql/window-functions/index.html', 'en/learn/sql/where-vs-having/index.html', 'en/learn/sql/group-by-and-having/index.html', '404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), 'en/under-the-hood/index.html', ...UNDER_THE_HOOD_PAGES.map((p) => `en/under-the-hood/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`), ...CHALLENGE_LANDING_PAGES.map((p) => `en/features/${p}/index.html`), ...DEMO_PAGE_LOCALES.map((l) => `${l}/demo/index.html`)].sort();
+  const expected = ['en/learn/index.html', 'en/learn/sql/index.html', 'en/learn/ai/index.html', 'en/learn/sql/joins-vs-subqueries/index.html', 'en/learn/sql/window-functions/index.html', 'en/learn/sql/where-vs-having/index.html', 'en/learn/sql/group-by-and-having/index.html', '404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), 'en/under-the-hood/index.html', ...UNDER_THE_HOOD_PAGES.map((p) => `en/under-the-hood/${p}/index.html`), 'en/pain-points/index.html', ...PAIN_POINT_PAGES.map((p) => `en/pain-points/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`), ...CHALLENGE_LANDING_PAGES.map((p) => `en/features/${p}/index.html`), ...DEMO_PAGE_LOCALES.map((l) => `${l}/demo/index.html`)].sort();
   assert.deepEqual(pages, expected, 'there is no /ru/<page>/: the inner pages are English only (the demo page, /en/demo/ and /ru/demo/, is the one page in two languages)');
 });
 
@@ -226,6 +226,8 @@ test('the sitemap lists the pages and every address in it is a built page', opts
   for (const page of INNER_PAGES) assert.match(sitemap, new RegExp(`<loc>https://datatug\\.app/en/${page}/</loc>`));
   for (const slug of FEATURE_PAGES) assert.match(sitemap, new RegExp(`<loc>https://datatug\\.app/en/features/${slug}/</loc>`));
   for (const slug of CHALLENGE_LANDING_PAGES) assert.match(sitemap, new RegExp(`<loc>https://datatug\\.app/en/features/${slug}/</loc>`));
+  assert.match(sitemap, /<loc>https:\/\/datatug\.app\/en\/pain-points\/<\/loc>/);
+  for (const slug of PAIN_POINT_PAGES) assert.match(sitemap, new RegExp(`<loc>https://datatug\\.app/en/pain-points/${slug}/</loc>`));
   assert.doesNotMatch(sitemap, /directions|\/404/);
   // every address in the sitemap is a built page
   const urls = new Set([...sitemap.matchAll(/(?:<loc>|href=")(https:\/\/datatug\.app[^<"]*)/g)].map((m) => m[1]));
@@ -345,6 +347,8 @@ test('the Russian page carries no English prose (labels, aria text, alt text and
  * an English word that gets in through them (the pricing summary said «AI-провайдера» and «управляемый AI») is found here and nowhere else.
  */
 const LATIN_ON_RU = new Set([
+  // Database and file-format names in the CLI support list retain their official spelling.
+  'DuckDB', 'Parquet', 'OpenVaultDB', 'MongoDB', 'Redis',
   'DataTug', 'datatug', 'DataTug.ai', 'DataTug.app', 'DataTug.io', 'DALgo', 'GitHub', 'YouTube', 'Incidentius', 'Incidentius.com', 'Claude', 'Code', 'Chinook', 'Context', 'Bag', 'TugQL', 'CLI', 'MCP', 'API', 'HTTP', 'REST', 'CSV', 'SQL', 'Server', 'SQLite', 'OVDB', 'PostgreSQL', 'MySQL', 'Oracle', 'BigQuery',
   'Snowflake', 'Databricks', 'Airtable', 'Google', 'Sheets', 'Firestore', 'GraphQL', 'Notion', 'inGitDB', 'Go', 'English', 'EN', 'RU', 'Free', 'Pro', 'Business', 'Enterprise',
   // the language switcher's native labels
@@ -429,7 +433,7 @@ test('the English page is the datatug.io home page: the headline and the intro t
 
 const hrefs = (html) => [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => m[1]);
 /** One of this site's own inner pages, with or without a fragment. */
-const OWN_PAGE = new RegExp(`^/en/(?:(?:${INNER_PAGES.join('|')})|learn(?:/(?:sql(?:/(?:joins-vs-subqueries|window-functions|where-vs-having|group-by-and-having))?|ai))?|under-the-hood(?:/(?:${UNDER_THE_HOOD_PAGES.join('|')}))?|features(?:/(?:${FEATURE_PAGES.join('|')}))?)/(?:#[\\w-]+)?$`);
+const OWN_PAGE = new RegExp(`^/en/(?:(?:${INNER_PAGES.join('|')})|learn(?:/(?:sql(?:/(?:joins-vs-subqueries|window-functions|where-vs-having|group-by-and-having))?|ai))?|under-the-hood(?:/(?:${UNDER_THE_HOOD_PAGES.join('|')}))?|pain-points(?:/(?:${PAIN_POINT_PAGES.join('|')}))?|features(?:/(?:${FEATURE_PAGES.join('|')}))?)/(?:#[\\w-]+)?$`);
 
 test('the app\'s buttons: "Sign in" goes to /login; "Get started", "Open app" and the app card go to /home; the hero\'s first button opens the demo project; no link goes to the bare domain', opts, () => {
   for (const url of Object.keys(homes)) {
@@ -565,6 +569,7 @@ const inner = (page) => `en/${page}/index.html`;
 const innerHtml = built ? Object.fromEntries(INNER_PAGES.map((p) => [p, read(inner(p))])) : {};
 /** The title and description datatug.io gives each page (apps/io/src/pages/<page>.astro): the page's name, then " — DataTug". */
 const INNER_HEAD = {
+  'supported-databases': ['Supported databases', 'Database support by operation, with implementation evidence and known limitations.'],
   'ways-to-use': ['Ways to use DataTug', 'Explore and chat with DataTug in the browser, work from the terminal, or integrate it into your AI agent. See the status of skills, MCP, and embedded views.'],
   'knowledge-graph': ['Knowledge graph', 'How DataTug is building toward a knowledge graph around MeaningGraph DataModels, optional semantic definitions, separate OVDB Directory instances and its own data inventory.'],
   pricing: ['Pricing', pricingDescription(PRICING)],
@@ -767,7 +772,8 @@ test('bare /demo and bare /features/incident-replay are ONE temporary redirect e
   assert.ok(redirects.includes('/demo /en/demo/ 302'), 'bare /demo is one 302 to the English demo page');
   // the Incident Replay landing's logical entry, the same narrow policy: exact bare path only, query-free, no trailing slash
   assert.ok(redirects.includes('/features/incident-replay /en/features/incident-replay/ 302'), 'bare /features/incident-replay is one 302 to the canonical landing');
-  assert.deepEqual(redirects, ['/demo /en/demo/ 302', '/features/incident-replay /en/features/incident-replay/ 302'], 'no other redirect is generated');
+  assert.ok(redirects.includes('/pain-points /en/pain-points/ 302'), 'bare /pain-points is one 302 to the English hub');
+  assert.deepEqual(redirects, ['/demo /en/demo/ 302', '/features/incident-replay /en/features/incident-replay/ 302', '/pain-points /en/pain-points/ 302'], 'no other redirect is generated');
 });
 
 test('the demo page: in English and Russian, its button opens /demo/start, it links the article and its video, and names its two versions', opts, () => {

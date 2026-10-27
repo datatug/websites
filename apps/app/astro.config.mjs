@@ -50,7 +50,7 @@ const edgeRules = {
   hooks: {
     'astro:build:done': ({ dir }) => {
       for (const l of LOCALES) copyFileSync(new URL(`./${l}/404/index.html`, dir), new URL(`./${l}/404.html`, dir));
-      writeFileSync(new URL('./_redirects', dir), [DEMO_REDIRECT, INCIDENT_REPLAY_REDIRECT].map((r) => `${r.from} ${r.to} ${r.status}`).join('\n') + '\n');
+      writeFileSync(new URL('./_redirects', dir), [DEMO_REDIRECT, INCIDENT_REPLAY_REDIRECT, PAIN_POINTS_REDIRECT].map((r) => `${r.from} ${r.to} ${r.status}`).join('\n') + '\n');
       writeFileSync(
         new URL('./_headers', dir),
         [
@@ -103,6 +103,13 @@ const DEMO_REDIRECT = { from: '/demo', to: '/en/demo/', status: 302 };
  * No `/features/*` wildcard and no zone rule is added. tests/unit/dist.test.mjs and tests/unit/challenge-hub.test.mjs pin it.
  */
 const INCIDENT_REPLAY_REDIRECT = { from: '/features/incident-replay', to: '/en/features/incident-replay/', status: 302 };
+
+/**
+ * Bare `/pain-points` is the public name of the English hub. The exact route in wrangler.jsonc brings that one
+ * address here, and this redirect sends it to `/en/pain-points/`. Same narrow policy as /demo: temporary, no query
+ * string, no trailing slash, no wildcard. tests/unit/dist.test.mjs pins the file.
+ */
+const PAIN_POINTS_REDIRECT = { from: '/pain-points', to: '/en/pain-points/', status: 302 };
 
 const siteSitemap = createSitemapConfig({
   site: SITE,

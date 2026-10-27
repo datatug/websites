@@ -4,10 +4,11 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { databases } from '../../src/data/supported-databases.mjs';
 import { LOCALES } from '../../locales.mjs';
 import { INDEXABLE, WIDE_FONT, expectNoClipping, type KnownClip, failOnConsoleErrors, overflowX, scrollThrough } from './helpers';
 
-// The six English-only inner pages: /en/ways-to-use/, /en/knowledge-graph/, /en/pricing/, /en/compare/, /en/terms/, /en/privacy/. The same pages as datatug.io's (pricing: as datatug.io's was before it moved), in the landing's
+// The English-only inner pages: /en/ways-to-use/, /en/knowledge-graph/, /en/pricing/, /en/compare/, /en/terms/, /en/privacy/. The same pages as datatug.io's (pricing: as datatug.io's was before it moved), in the landing's
 // layout, header and footer. Built once, titled, one h1, nothing cut off at four widths and with a wide font, no console error, reachable by keyboard.
 
 const PAGES = [
@@ -117,7 +118,7 @@ for (const p of PAGES) {
       for (const href of hrefs) {
         if (href.startsWith('#') || href.startsWith('mailto:')) continue;
         if (href.startsWith('/')) {
-          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s locale home page)').toMatch(new RegExp(`^\\/(?:(?:${LOCALES.filter((l) => l !== 'en').join('|')})\\/|en\\/(?:features(?:\\/[a-z0-9-]+)?|under-the-hood(?:\\/(?:ovdb-session-storage|tools-we-built))?|learn|ways-to-use|knowledge-graph|pricing|compare|terms|privacy)\\/(?:#[\\w-]+)?)?$`));
+          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s locale home page)').toMatch(new RegExp(`^\\/(?:(?:${LOCALES.filter((l) => l !== 'en').join('|')})\\/|en\\/(?:features(?:\\/[a-z0-9-]+)?|under-the-hood(?:\\/(?:ovdb-session-storage|tools-we-built))?|learn|pain-points(?:\\/[a-z0-9-]+)?|supported-databases|ways-to-use|knowledge-graph|pricing|compare|terms|privacy)\\/(?:#[\\w-]+)?)?$`));
           const r = await request.get(href.replace(/#.*$/, ''));
           expect(r.status(), href).toBe(200);
           expect(await r.text(), href).not.toContain('sneat-datatug-root');
@@ -624,3 +625,28 @@ for (const [what, url] of [['the Russian home page', '/ru/'], ['an English inner
     }
   }
 }
+
+
+test('supported databases: linked catalogue loads and its wide table remains scrollable on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/en/');
+  await page.locator('.sources-strip a.strip-label').click();
+  await expect(page).toHaveURL(/\/en\/supported-databases\/$/);
+  await expect(page).toHaveTitle('Supported databases — DataTug');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Supported databases');
+  const region = page.getByRole('region', { name: 'Database capabilities' });
+  await expect(region).toHaveAttribute('tabindex', '0');
+  await region.focus();
+  await expect(region).toBeFocused();
+  expect(await overflowX(page)).toBe(0);
+  await expect(region.locator('tbody tr')).toHaveCount(databases.length);
+  await region.evaluate((el) => { el.scrollLeft = el.scrollWidth; });
+  const evidence = region.getByRole('link', { name: 'SQLite implementation evidence' });
+  const bounds = await region.boundingBox();
+  const link = await evidence.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(link).not.toBeNull();
+  expect(link!.x).toBeGreaterThanOrEqual(bounds!.x);
+  expect(link!.x + link!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width);
+  await expect(evidence).toHaveAttribute('href', /^https:\/\/github\.com\/datatug\/datatug-cli\/blob\/[a-f0-9]{40}\/pkg\/dbcopy\/url\.go$/);
+});

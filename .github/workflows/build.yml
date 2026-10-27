@@ -56,7 +56,7 @@ jobs:
       # no open-source or Apache claim in the built sites unless it sits next to a public repo in packages/site-kit/scripts/licence-claims-allowlist.json
       - run: pnpm check:licence
       # unit tests of the kit, datatug.io, datatug.ai and datatug.app's landing (the ai and app tests read the builds above)
-      - run: pnpm test
+      - run: pnpm test:built
       # the analytics consent code keeps 100% line, branch and function coverage
       - run: pnpm --filter @datatug/site-kit test:coverage
 
@@ -110,7 +110,7 @@ jobs:
       # the unit tests that read the build output, in project mode
       - run: pnpm --filter datatug-io test
       - run: pnpm --filter datatug-ai test
-      - run: pnpm --filter datatug-app-landing test
+      - run: pnpm --filter datatug-app-landing test:built
 
   e2e:
     name: e2e (${{ matrix.name }})
@@ -237,7 +237,7 @@ jobs:
       - run: pnpm --filter datatug-io build
       - run: pnpm --filter datatug-app-landing build
       - run: pnpm --filter datatug-app-landing expect-build ${{ matrix.mode }} ${{ matrix.index }} ${{ matrix.handoff }}
-      - run: pnpm --filter datatug-app-landing test
+      - run: pnpm --filter datatug-app-landing test:built
       # Playwright builds the same configuration again and serves it with wrangler dev (Workers Assets, headers, 404 pages), not the
       # dev server: the home page in both languages, the switcher, the old-link forwarder, overflow at five widths in light and dark, axe.
       - name: Playwright

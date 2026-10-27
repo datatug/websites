@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { databases } from '../../src/data/supported-databases.mjs';
 import { LOCALES } from '../../locales.mjs';
 import { APP_URL, WIDE_FONT, HANDOFF_PARAMS, HANDOFF_PATH, HOME, LANGS, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, START_CHAT_PATH, captureHandoff, expectNoClipping, failOnConsoleErrors, handoffParams, handoffRaw, handoffUrl, overflowX, scrollThrough, type Lang } from './helpers';
 
@@ -157,15 +158,19 @@ for (const lang of LANGS) {
       await expect(section.locator('picture.illo')).toHaveAttribute('aria-hidden', 'true');
     });
 
-    test('sources strip: two groups, what works today and what is not supported yet', async ({ page }) => {
+    test('sources strip: catalogue groups, source names and support details link', async ({ page }) => {
       await page.goto(home);
       const strip = page.locator('.sources-strip');
       await expect(strip.locator('.strip-label')).toHaveCount(2);
-      const items = await strip.locator('.integrations-inner > *').evaluateAll((els) => els.map((e) => ({ label: e.classList.contains('strip-label'), notYet: e.classList.contains('not-yet') })));
-      const split = items.findIndex((n) => n.label && n.notYet);
-      expect(split - 1).toBe(8);
-      expect(items.length - split - 1).toBe(5);
-      await expect(page.locator('.proof-strip')).toContainText('8');
+      const implemented = databases.filter((db) => db.group === 'implemented');
+      const limited = databases.filter((db) => db.group !== 'implemented');
+      const sourceNames = (selector: string) => strip.locator(selector).evaluateAll((els) => els.map((el) => Array.from(el.childNodes).filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent).join('').trim()));
+      const localName = (name: string) => lang === 'ru' && name === 'REST APIs' ? 'REST API' : name;
+      expect(await sourceNames('.integrations-inner > span:not(.not-yet)')).toEqual(implemented.map((db) => localName(db.name)));
+      expect(await sourceNames('.integrations-inner > span.not-yet')).toEqual(limited.map((db) => localName(db.name)));
+      await expect(strip.locator('a.strip-label')).toHaveAttribute('href', '/en/supported-databases/');
+      await expect(strip.locator('strong.strip-label.not-yet')).toHaveText(lang === 'ru' ? 'Ограничено / не проверено' : 'Limited / unverified');
+      await expect(page.locator('.proof-strip > .home-wrap > div').first().locator('strong')).toHaveText(String(implemented.length));
     });
 
     test('the painted capability icons: six, decorative, loaded', async ({ page }) => {

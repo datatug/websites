@@ -207,7 +207,7 @@ test('the generated redirect is temporary, exact and query-free, and /demo is un
   assert.match(config, /const DEMO_REDIRECT = \{ from: '\/demo', to: '\/en\/demo\/', status: 302 \};/);
   assert.match(config, /const INCIDENT_REPLAY_REDIRECT = \{ from: '\/features\/incident-replay', to: '\/en\/features\/incident-replay\/', status: 302 \};/);
   // one writer, both entries: the built file is pinned by tests/unit/dist.test.mjs
-  assert.match(config, /\[DEMO_REDIRECT, INCIDENT_REPLAY_REDIRECT\]\.map/);
+  assert.match(config, /\[DEMO_REDIRECT, INCIDENT_REPLAY_REDIRECT, PAIN_POINTS_REDIRECT\]\.map/);
   // no trailing-slash or wildcard variant is created here
   assert.doesNotMatch(config, /from: '\/features\/incident-replay\/'/);
   assert.doesNotMatch(config, /from: '\/features\/\*'/);

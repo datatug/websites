@@ -90,7 +90,7 @@ jobs:
         env:
           DATATUG_BUSINESS_CHECKOUT_ENABLED: ${{ vars.DATATUG_BUSINESS_CHECKOUT_ENABLED || '0' }}
           DATATUG_PRO_CHECKOUT_ENABLED: ${{ vars.DATATUG_PRO_CHECKOUT_ENABLED }}
-      - run: pnpm --filter datatug-app-landing test
+      - run: pnpm --filter datatug-app-landing test:built
 
   deploy:
     needs: verify
