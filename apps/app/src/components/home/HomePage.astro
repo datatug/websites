@@ -39,9 +39,11 @@ const seconds = nf(2).format(0.42);
 // (2026-10-24): SQLite, PostgreSQL, MySQL, Oracle and SQL Server are scanned and queried read-only;
 // inGitDB is queried (its scan is not supported yet); BigQuery is read through its own capped
 // command and REST APIs through a project's HTTP queries, both run live on 2026-10-24. Firestore
-// is "not supported yet" there. Keep this list true.
+// is "not supported yet" there. DuckDB native SQL and Parquet queries are available
+// through the CLI's packaged native driver (datatug-cli PR #491). Keep this list true.
 const worksToday = [
   { name: 'SQLite', icon: 'sqlite' },
+  { name: 'DuckDB (CLI · Parquet)', letter: 'D', tone: 'navy' },
   { name: 'PostgreSQL', icon: 'postgresql' },
   { name: 'MySQL', icon: 'mysql' },
   { name: 'Oracle', letter: 'O', tone: 'red' },
@@ -163,7 +165,7 @@ const b = h.builder;
 
   <Incidentius locale={locale} />
 
-  <section class="proof-strip"><div class="home-wrap"><div><strong>{h.proof.sources.value}</strong><span>{h.proof.sources.label}</span></div><div><strong>{h.proof.tugql.value}</strong><span>{h.proof.tugql.label}</span></div><div><strong>{h.proof.licence.value}</strong><span>{h.proof.licence.label}</span></div><blockquote>{h.proof.quote}</blockquote></div></section>
+  <section class="proof-strip"><div class="home-wrap"><div><strong>{n0.format(worksToday.length)}</strong><span>{h.proof.sources.label}</span></div><div><strong>{h.proof.tugql.value}</strong><span>{h.proof.tugql.label}</span></div><div><strong>{h.proof.licence.value}</strong><span>{h.proof.licence.label}</span></div><blockquote>{h.proof.quote}</blockquote></div></section>
 
   <EngineeringStories locale={locale} />
 

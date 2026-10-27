@@ -163,9 +163,10 @@ for (const lang of LANGS) {
       await expect(strip.locator('.strip-label')).toHaveCount(2);
       const items = await strip.locator('.integrations-inner > *').evaluateAll((els) => els.map((e) => ({ label: e.classList.contains('strip-label'), notYet: e.classList.contains('not-yet') })));
       const split = items.findIndex((n) => n.label && n.notYet);
-      expect(split - 1).toBe(8);
+      expect(split - 1).toBe(9);
       expect(items.length - split - 1).toBe(5);
-      await expect(page.locator('.proof-strip')).toContainText('8');
+      await expect(strip.locator('.integrations-inner > span').filter({ hasText: 'DuckDB (CLI · Parquet)' })).toHaveCount(1);
+      await expect(page.locator('.proof-strip > .home-wrap > div').first().locator('strong')).toHaveText('9');
     });
 
     test('the painted capability icons: six, decorative, loaded', async ({ page }) => {
