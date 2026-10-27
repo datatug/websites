@@ -1,0 +1,8 @@
+.learn-prose .pain-hub { display: grid; gap: 1.25rem; margin-top: 2rem; }
+.learn-prose .pain-hub > section { border: 1px solid #b7d1ff; border-radius: .5rem; padding: 1.15rem 1.25rem; background: #f8fbff; }
+.learn-prose .pain-hub h2 { font-size: 1.25rem; line-height: 1.35; margin: 0 0 .7rem; }
+.learn-prose .pain-hub h2 a { text-decoration: none; }
+.learn-prose .pain-hub h2 a:hover { text-decoration: underline; }
+.pain-next { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; margin-top: 2.5rem; padding-top: 1.15rem; border-top: 1px solid #b7d1ff; font-weight: 700; }
+.pain-next a { text-decoration: none; }
+.pain-next a:hover { text-decoration: underline; }

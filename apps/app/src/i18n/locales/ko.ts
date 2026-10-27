@@ -44,6 +44,7 @@ export const ko: Dict = {
     "resources": {
       "title": "리소스",
       "docs": "문서",
+      "painPoints": "문제점",
       "underTheHood": "내부 아키텍처",
       "install": "CLI 설치",
       "compare": "비교",
@@ -221,6 +222,17 @@ export const ko: Dict = {
       }
     ],
     "featuresLink": "모든 기능 살펴보기",
+    "painPoints": {
+      "title": "The usual tools leave the hard part with you",
+      "lead": "An export disagrees with the other export. A generated query was never checked. An agent holds a database password, or each engine opens in its own client. These are ordinary weeks, and the tool did the job it was built for.",
+      "cards": [
+        "An agent that can query the database can also change a row, and the password often lives in the prompt.",
+        "Ask for customers and the model picks a column. The definition never appears in the answer.",
+        "A generated query that returns zero can be a true zero, or a denial the chat never names.",
+        "Two files, one fact, and a weekly match that breaks on a space in the name."
+      ],
+      "cta": "Read the eight pains"
+    },
     "builder": {
       "label": "데이터 탐색기, 조인된 Customer 및 Invoice 테이블, 결과창, Context Bag이 포함된 DataTug 비주얼 쿼리 빌더 예시",
       "explorer": {

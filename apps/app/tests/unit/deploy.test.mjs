@@ -28,6 +28,8 @@ const ALWAYS = [
   // exact: the Incident Replay landing's bare logical entry only (dist/_redirects sends it to /en/features/incident-replay/);
   // its query-bearing, trailing-slash and subpath variants stay the app's, and there is no /features/* wildcard
   'datatug.app/features/incident-replay',
+  // exact: bare /pain-points only (dist/_redirects sends it to /en/pain-points/)
+  'datatug.app/pain-points',
   'datatug.app/en',
   'datatug.app/en/*',
   'datatug.app/es',

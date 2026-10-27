@@ -43,7 +43,7 @@ export const en = {
 
   footer: {
     datatug: { title: 'DataTug', features: 'Features', waysToUse: 'Ways to use', knowledgeGraph: 'Knowledge graph', ai: 'AI and DataTug ↗', github: 'GitHub ↗' },
-    resources: { title: 'Resources', docs: 'Docs', underTheHood: 'Under the hood', install: 'Install CLI', compare: 'Compare', pricing: 'Pricing' },
+    resources: { title: 'Resources', docs: 'Docs', painPoints: 'Pain points', underTheHood: 'Under the hood', install: 'Install CLI', compare: 'Compare', pricing: 'Pricing' },
     ecosystem: { title: 'Ecosystem', builtWith: 'Built With', dalgo: 'DALgo ↗', app: 'Open app ↗', github: 'GitHub ↗' },
     legal: { title: 'Legal', privacy: 'Privacy', terms: 'Terms' },
     copyright: '© {year} DataTug. Built with care.',
@@ -148,6 +148,17 @@ export const en = {
       { title: 'Share', body: 'Save, tag and collaborate with your team.' },
     ],
     featuresLink: 'Explore all features',
+    painPoints: {
+      title: "The usual tools leave the hard part with you",
+      lead: "An export disagrees with the other export. A generated query was never checked. An agent holds a database password, or each engine opens in its own client. These are ordinary weeks, and the tool did the job it was built for.",
+      cards: [
+        "An agent that can query the database can also change a row, and the password often lives in the prompt.",
+        "Ask for customers and the model picks a column. The definition never appears in the answer.",
+        "A generated query that returns zero can be a true zero, or a denial the chat never names.",
+        "Two files, one fact, and a weekly match that breaks on a space in the name."
+      ],
+      cta: "Read the eight pains",
+    },
 
     builder: {
       label: 'Illustration of the DataTug visual query builder with a data explorer, joined Customer and Invoice tables, results and context bag',

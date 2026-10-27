@@ -111,6 +111,12 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 .feature-more a { display: inline-flex; gap: .35rem; align-items: center; color: #0d397e; font-size: .85rem; font-weight: 700; text-decoration: none; }
 .feature-more a.feature-more__context-bag { display: inline; }
 .feature-more a:hover { color: #084dbd; text-decoration: underline; }
+.home-pain { background: linear-gradient(180deg, #fff, #f4f9ff); padding: 36px 0 40px; }
+.home-pain h2 { font-size: clamp(24px, 2.2vw, 36px); letter-spacing: -.045em; margin: 0 0 10px; }
+.home-pain .pain-lead { max-width: 46rem; margin: 0 0 22px; color: #45618c; font-size: 15px; line-height: 1.55; }
+.home-pain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 22px; padding: 0; list-style: none; }
+.home-pain-grid a { display: block; height: 100%; padding: 16px 18px; border: 1px solid #d5e6fb; border-radius: 9px; background: #fff; color: #0d397e; font-size: 14px; line-height: 1.45; font-weight: 700; text-decoration: none; }
+.home-pain-grid a:hover { background: #edf5ff; color: #084dbd; }
 .builder-section { padding: 12px 0 20px; }
 .builder-window { display: grid; grid-template-columns: 15% 40% 27% 18%; min-height: 310px; font: 10px/1.35 Arial,sans-serif; }
 .builder-col { min-width: 0; border-right: 1px solid #dbe9fa; padding: 10px; }
@@ -200,6 +206,7 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
   .lift-card { padding: 16px; }
   .decision-scribble { display: none; }
   .feature-grid { grid-template-columns: repeat(3,1fr); gap: 16px 7px; }
+  .home-pain-grid { grid-template-columns: 1fr; }
   .feature-icon { font-size: 27px; }
   .feature h3 { font-size: 13px; }
   .feature p { font-size: 10px; }

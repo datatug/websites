@@ -42,7 +42,7 @@ export const ru: Dict = {
 
   footer: {
     datatug: { title: 'DataTug', features: 'Возможности', waysToUse: 'Способы работы', knowledgeGraph: 'Граф знаний', ai: 'ИИ и DataTug ↗', github: 'GitHub ↗' },
-    resources: { title: 'Ресурсы', docs: 'Документация', underTheHood: 'Под капотом', install: 'Установить CLI', compare: 'Сравнение', pricing: 'Тарифы' },
+    resources: { title: 'Ресурсы', docs: 'Документация', painPoints: 'Болевые точки', underTheHood: 'Под капотом', install: 'Установить CLI', compare: 'Сравнение', pricing: 'Тарифы' },
     ecosystem: { title: 'Экосистема', builtWith: 'На чём построен DataTug', dalgo: 'DALgo ↗', app: 'Открыть приложение ↗', github: 'GitHub ↗' },
     legal: { title: 'Правовая информация', privacy: 'Конфиденциальность', terms: 'Условия' },
     copyright: '© {year} DataTug. Сделано с заботой.',
@@ -141,6 +141,17 @@ export const ru: Dict = {
       { title: 'Общий доступ', body: 'Сохраняйте, помечайте тегами и работайте вместе с командой.' },
     ],
     featuresLink: 'Все возможности',
+    painPoints: {
+      title: "The usual tools leave the hard part with you",
+      lead: "An export disagrees with the other export. A generated query was never checked. An agent holds a database password, or each engine opens in its own client. These are ordinary weeks, and the tool did the job it was built for.",
+      cards: [
+        "An agent that can query the database can also change a row, and the password often lives in the prompt.",
+        "Ask for customers and the model picks a column. The definition never appears in the answer.",
+        "A generated query that returns zero can be a true zero, or a denial the chat never names.",
+        "Two files, one fact, and a weekly match that breaks on a space in the name."
+      ],
+      cta: "Read the eight pains",
+    },
 
     builder: {
       label: 'Иллюстрация визуального конструктора запросов DataTug: обозреватель данных, соединённые таблицы Customer и Invoice, результаты и контекст',
