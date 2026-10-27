@@ -1,0 +1,16 @@
+---
+import PainPointsLayout from '../../../layouts/PainPointsLayout.astro';
+import { ARTICLES, HUB, renderInline } from '../../../content/pain-points';
+---
+<PainPointsLayout title={HUB.title} seoTitle={HUB.seoTitle} description={HUB.description}>
+  {HUB.intro.map((paragraph) => <p set:html={renderInline(paragraph)} />)}
+  <div class="pain-hub">
+    {ARTICLES.map((article) => (
+      <section>
+        <h2><a href={`/en/pain-points/${article.slug}/`}>{article.title}</a></h2>
+        {article.hub.map((paragraph) => <p set:html={renderInline(paragraph)} />)}
+        <p><a href={`/en/pain-points/${article.slug}/`}>Read the article</a></p>
+      </section>
+    ))}
+  </div>
+</PainPointsLayout>

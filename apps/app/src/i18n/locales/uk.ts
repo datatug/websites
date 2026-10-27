@@ -44,6 +44,7 @@ export const uk: Dict = {
     "resources": {
       "title": "Ресурси",
       "docs": "Документація",
+      "painPoints": "Больові точки",
       "underTheHood": "Під капотом",
       "install": "Встановити CLI",
       "compare": "Порівняння",
@@ -221,6 +222,17 @@ export const uk: Dict = {
       }
     ],
     "featuresLink": "Усі можливості",
+    "painPoints": {
+      "title": "The usual tools leave the hard part with you",
+      "lead": "An export disagrees with the other export. A generated query was never checked. An agent holds a database password, or each engine opens in its own client. These are ordinary weeks, and the tool did the job it was built for.",
+      "cards": [
+        "An agent that can query the database can also change a row, and the password often lives in the prompt.",
+        "Ask for customers and the model picks a column. The definition never appears in the answer.",
+        "A generated query that returns zero can be a true zero, or a denial the chat never names.",
+        "Two files, one fact, and a weekly match that breaks on a space in the name."
+      ],
+      "cta": "Read the eight pains"
+    },
     "builder": {
       "label": "Ілюстрація візуального конструктора запитів DataTug з оглядачем даних, з’єднаними таблицями Customer та Invoice, результатами і Context Bag",
       "explorer": {

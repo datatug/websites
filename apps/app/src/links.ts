@@ -15,6 +15,7 @@
  */
 import { APP_HOME_URL, APP_SIGN_IN_URL, DOORS, PRICING_PATH } from '@datatug/site-kit/ecosystem';
 import { features, type FeatureSlug } from './content/features.ts';
+import { ARTICLES } from './content/pain-points.ts';
 import { DEMO_PAGE_LOCALES } from './i18n/demo-page.ts';
 
 const IO = DOORS.io;
@@ -46,6 +47,7 @@ export const LINKS = {
   // this site: the home page, and the inner pages (English only)
   home: '/',
   learn: '/en/learn/',
+  painPoints: '/en/pain-points/',
   features: '/en/features/',
   /** The Incident Replay landing: a feature page shaped like the others, but describing planned work. Bare `/features/incident-replay` redirects here (astro.config.mjs, wrangler.jsonc). */
   incidentReplay: '/en/features/incident-replay/',
@@ -89,6 +91,13 @@ export const CHALLENGE_LANDING_PAGES = ['incident-replay'] as const;
 
 /** Engineering articles, English only. Kept separate from product feature pages. */
 export const UNDER_THE_HOOD_PAGES = ['ovdb-session-storage', 'tools-we-built', 'how-the-demo-works'] as const;
+
+/** Pain-point articles, English only, in hub order. Built at `/en/pain-points/<slug>/`. */
+export const PAIN_POINT_PAGES = ARTICLES.map((article) => article.slug);
+
+export function painPointHref(slug: string): string {
+  return `${LINKS.painPoints}${slug}/`;
+}
 
 export function featureHref(slug: FeatureSlug): string {
   return `${LINKS.features}${slug}/`;
