@@ -52,15 +52,16 @@ test('drift detects native SQL, scan wiring, Firestore views and newly added pro
  assert.deepEqual(changedEvidence([], [{path:'docs/news.md',type:'blob',sha:'b'}]),[]);
  assert.throws(()=>checkEvidence(path=>path.endsWith('main')?{sha:'a'.repeat(40)}:{truncated:true}),/truncated/);
 });
-test('restricted evidence and dated hosted check receipt are disclosed; terminal Firestore browsing is explicit',()=>{
- assert.equal(implementation.restricted,true);
+test('public evidence and dated hosted check receipt are disclosed; terminal Firestore browsing is explicit',()=>{
+ assert.equal(implementation.restricted,false);
  assert.match(databases.find(db=>db.name==='Firestore').note,/Existing terminal browsing remains available/);
  const html=source('../../dist/en/supported-databases/index.html');
  assert.match(html,/first hosted evidence check completed successfully/);
  assert.match(html,/href="https:\/\/github\.com\/datatug\/websites\/actions\/runs\/40511984264"/);
  assert.match(html,/<time datetime="2026-10-27"[^>]*>27 October 2026<\/time>/);
  assert.doesNotMatch(html,/first hosted run is pending verification/);
- assert.match(html,/Restricted source/);
+ assert.match(html,/Implementation evidence links are public/);
+ assert.doesNotMatch(html,/Restricted source|restricted source|Implementation links currently require repository access/);
 });
 
 test('scheduled evidence uses the existing App with only implementation repository read access',()=>{

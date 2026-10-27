@@ -1,5 +1,5 @@
 // Reviewed implementation snapshot. Change claims and evidence together; see scripts/check-database-evidence.mjs.
-export const implementation = Object.freeze({ repository: 'datatug/datatug-cli', revision: '950ab0a60e03c534ea94322cf9833c27cbbf007f', reviewed: '2026-10-27', restricted: true });
+export const implementation = Object.freeze({ repository: 'datatug/datatug-cli', revision: 'ec3d6714df17b69133dd76b7a7d82cd5dde291f8', reviewed: '2026-10-27', restricted: false });
 export const evidencePaths = [
   'pkg/dbcopy/url.go', 'pkg/dbcopy/scan_open.go', 'pkg/dbcopy/server_source.go',
   'apps/datatugapp/commands/cmd_query_sql.go', 'apps/datatugapp/commands/cmd_query_bigquery.go',
