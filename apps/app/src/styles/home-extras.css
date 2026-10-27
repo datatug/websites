@@ -192,3 +192,6 @@ html:not(.js) .dt-js-only { display: none !important; }
 .pain-arrow { margin-left: auto; font-size: 20px; }
 .builder-scribble, html[lang='ru'] .builder-scribble { transform: none; }
 @media (max-width: 600px) { .pain-illustration { width: 100px; } .pain-intro { gap: 12px; } }
+
+.sources-strip .strip-label.not-yet { display: inline-flex; flex-direction: column; align-items: flex-start; gap: .2rem; }
+.sources-strip .source-availability { font-size: .75rem; font-weight: 400; text-transform: none; letter-spacing: normal; }
