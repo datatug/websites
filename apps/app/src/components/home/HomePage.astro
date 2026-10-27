@@ -128,7 +128,7 @@ const b = h.builder;
     <a class="strip-label" href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{h.sources.worksToday}<EnOnly locale={locale} /></a>
     {worksToday.map((item) => <span>{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + 'blue'} aria-hidden="true">{String(item.name)[0]}</b>}{locale === 'ru' && item.name === 'REST APIs' ? 'REST API' : item.name}</span>)}
     </div><div class="integrations-inner">
-    <a class="strip-label not-yet" href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{locale === 'ru' ? 'Другие источники: ограничено или не проверено' : 'Additional sources: limited or unverified'}<EnOnly locale={locale} /></a>
+    <a class="strip-label not-yet" href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{locale === 'ru' ? 'Другие источники' : 'More sources'}<EnOnly locale={locale} /></a>
     {notYet.map((item) => <span class="not-yet">{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + 'blue'} aria-hidden="true">{String(item.name)[0]}</b>}{locale === 'ru' && item.name === 'REST APIs' ? 'REST API' : item.name}</span>)}
   </div></div></div>
 

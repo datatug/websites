@@ -169,7 +169,7 @@ for (const lang of LANGS) {
       expect(await sourceNames('.integrations-inner > span:not(.not-yet)')).toEqual(implemented.map((db) => localName(db.name)));
       expect(await sourceNames('.integrations-inner > span.not-yet')).toEqual(limited.map((db) => localName(db.name)));
       await expect(strip.locator('a.strip-label').first()).toHaveAttribute('href', '/en/supported-databases/');
-      await expect(strip.locator('a.strip-label.not-yet')).toContainText(lang === 'ru' ? 'Другие источники: ограничено или не проверено' : 'Additional sources: limited or unverified');
+      await expect(strip.locator('a.strip-label.not-yet')).toContainText(lang === 'ru' ? 'Другие источники' : 'More sources');
       await expect(strip.locator('.integrations-inner')).toHaveCount(2);
       await expect(page.locator('.proof-strip > .home-wrap > div').first().locator('strong')).toHaveText(String(implemented.length));
     });
