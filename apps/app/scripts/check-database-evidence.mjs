@@ -1,20 +1,31 @@
 import { execFileSync } from 'node:child_process';
-import { implementation, evidencePaths } from '../src/data/supported-databases.mjs';
-// Optional network check: normal build and unit tests stay entirely offline.
-const repo = `https://github.com/${implementation.repository}.git`;
-const head = execFileSync('git', ['ls-remote', repo, 'refs/heads/main'], {encoding:'utf8'}).split(/\s/)[0];
-if (!/^[a-f0-9]{40}$/.test(head)) throw new Error('Cannot resolve upstream main');
-const read = async (revision, path) => {
- const response = await fetch(`https://raw.githubusercontent.com/${implementation.repository}/${revision}/${path}`);
- if (!response.ok) throw new Error(`Evidence unavailable: ${revision}/${path}: ${response.status}`);
- return response.text();
-};
-const changed = [];
-for (const path of evidencePaths) {
- const [reviewed, current] = await Promise.all([read(implementation.revision,path), read(head,path)]);
- if (reviewed !== current) changed.push(path);
+import { pathToFileURL } from 'node:url';
+import { implementation, evidencePrefixes } from '../src/data/supported-databases.mjs';
+export function changedEvidence(before, after, prefixes = evidencePrefixes) {
+ const relevant = path => prefixes.some(prefix => prefix.endsWith('/') ? path.startsWith(prefix) : path === prefix);
+ const entries = tree => new Map(tree.filter(item => item.type === 'blob' && relevant(item.path)).map(item => [item.path,item.sha]));
+ const left = entries(before), right = entries(after);
+ return [...new Set([...left.keys(), ...right.keys()])].filter(path => left.get(path) !== right.get(path)).sort();
 }
-if (changed.length) {
- console.error(`Database evidence changed since ${implementation.revision}; upstream is ${head}. Review these files, update capability claims and tests, then pin the reviewed revision in apps/app/src/data/supported-databases.mjs:\n${changed.join('\n')}`);
- process.exitCode = 1;
-} else console.log(`Database evidence unchanged at upstream ${head}; no capability upgrade inferred.`);
+export function checkEvidence(api) {
+ const base = `repos/${implementation.repository}`;
+ const head = api(`${base}/commits/main`).sha;
+ if (!/^[a-f0-9]{40}$/.test(head)) throw new Error('Invalid upstream revision');
+ const tree = revision => { const result = api(`${base}/git/trees/${revision}?recursive=1`); if(result.truncated) throw new Error('Evidence tree truncated; cannot certify review coverage'); return result.tree; };
+ const changed = changedEvidence(tree(implementation.revision),tree(head));
+ return {head,changed};
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+ try {
+  // gh uses the caller's existing credential or GH_TOKEN; credentials never enter arguments or output.
+  const api = path => JSON.parse(execFileSync('gh',['api',path],{encoding:'utf8',stdio:['ignore','pipe','pipe']}));
+  const {head,changed} = checkEvidence(api);
+  if(changed.length) {
+   console.error(`Implementation review required: ${implementation.revision} → ${head}\n${changed.join('\n')}\nReview claims and tests, then update the pinned catalogue. Changes do not establish new capabilities.`);
+   process.exitCode = 1;
+  } else console.log(`Implementation evidence unchanged at ${head}; no capability upgrade inferred.`);
+ } catch {
+  console.error('Evidence check unavailable. Authenticate gh with read access to datatug/datatug-cli, or configure DATATUG_IMPLEMENTATION_READ_TOKEN in website Actions secrets. No capability verdict produced.');
+  process.exitCode = 2;
+ }
+}

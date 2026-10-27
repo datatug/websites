@@ -14,5 +14,18 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with: { node-version: '24' }
+      # No cross-repository credential is currently configured. A fine-grained token
+      # must have Contents: read on datatug/datatug-cli only. Never use github.token:
+      # this workflow repository's token cannot read that private repository.
+      - name: Require explicit private implementation read access
+        env:
+          GH_TOKEN: ${{ secrets.DATATUG_IMPLEMENTATION_READ_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo '::error::Evidence automation needs DATATUG_IMPLEMENTATION_READ_TOKEN (Contents read on datatug/datatug-cli). No support verdict produced.'
+            exit 1
+          fi
       - name: Flag implementation drift for catalogue review
+        env:
+          GH_TOKEN: ${{ secrets.DATATUG_IMPLEMENTATION_READ_TOKEN }}
         run: node apps/app/scripts/check-database-evidence.mjs

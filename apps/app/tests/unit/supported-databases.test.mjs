@@ -29,3 +29,22 @@ test('homepage derives its support strip from catalogue and upkeep flags upstrea
  assert.match(source('../../scripts/check-database-evidence.mjs'),/process.exitCode = 1/);
  assert.match(source('../../../../.github/workflows/database-evidence.yml'),/schedule:/);
 });
+
+test('drift detects native SQL, scan wiring, Firestore views and newly added providers', async()=>{
+ const { changedEvidence, checkEvidence } = await import('../../scripts/check-database-evidence.mjs');
+ const paths=['pkg/secureread/native_sql.go','apps/datatugapp/commands/cmd_scan_db.go','apps/datatugapp/datatugui/dtviewers/clouds/gcloud/gcloudui/firestore_collection_ui.go','pkg/newprovider/open.go'];
+ const before=paths.slice(0,3).map(path=>({path,type:'blob',sha:'a'}));
+ const after=paths.map(path=>({path,type:'blob',sha:'b'}));
+ assert.deepEqual(changedEvidence(before,after),paths.sort());
+ assert.deepEqual(changedEvidence(after,before),paths.sort());
+ assert.deepEqual(changedEvidence(before,before),[]);
+ assert.deepEqual(changedEvidence([], [{path:'docs/news.md',type:'blob',sha:'b'}]),[]);
+ assert.throws(()=>checkEvidence(path=>path.endsWith('main')?{sha:'a'.repeat(40)}:{truncated:true}),/truncated/);
+});
+test('restricted evidence and inactive automation are disclosed; terminal Firestore browsing is explicit',()=>{
+ assert.equal(implementation.restricted,true);
+ assert.match(databases.find(db=>db.name==='Firestore').note,/100 documents/);
+ const html=source('../../dist/en/supported-databases/index.html');
+ assert.match(html,/scheduled checking is not active/);
+ assert.match(html,/Restricted source/);
+});
