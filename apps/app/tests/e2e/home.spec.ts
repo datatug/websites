@@ -168,8 +168,9 @@ for (const lang of LANGS) {
       const localName = (name: string) => lang === 'ru' && name === 'REST APIs' ? 'REST API' : name;
       expect(await sourceNames('.integrations-inner > span:not(.not-yet)')).toEqual(implemented.map((db) => localName(db.name)));
       expect(await sourceNames('.integrations-inner > span.not-yet')).toEqual(limited.map((db) => localName(db.name)));
-      await expect(strip.locator('a.strip-label')).toHaveAttribute('href', '/en/supported-databases/');
-      await expect(strip.locator('strong.strip-label.not-yet')).toHaveText(lang === 'ru' ? 'Ограничено / не проверено' : 'Limited / unverified');
+      await expect(strip.locator('a.strip-label').first()).toHaveAttribute('href', '/en/supported-databases/');
+      await expect(strip.locator('a.strip-label.not-yet')).toContainText(lang === 'ru' ? 'Другие источники: ограничено или не проверено' : 'Additional sources: limited or unverified');
+      await expect(strip.locator('.integrations-inner')).toHaveCount(2);
       await expect(page.locator('.proof-strip > .home-wrap > div').first().locator('strong')).toHaveText(String(implemented.length));
     });
 
@@ -192,13 +193,13 @@ for (const lang of LANGS) {
       expect(await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['https://datatug.app/home', 'https://datatug.io/apps/cli/', lang === 'ru' ? 'https://datatug.ai/ru/skills/' : 'https://datatug.ai/skills/']);
     });
 
-    test('header: the brand goes to this language\'s home page, "Sign in" to /login, "Get started" to /home; the product pages are the site\'s own (English only)', async ({ page }) => {
+    test('app navigation uses the expected destinations', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(home);
       await expect(page.locator('.brand')).toHaveAttribute('href', lang === 'en' ? '/' : home); // English: the bare root, its canonical address
-      await expect(page.getByRole('link', { name: w.signIn, exact: true }).first()).toHaveAttribute('href', 'https://datatug.app/login');
+      await expect(page.locator('.site-header a[href="https://datatug.app/login"]')).toHaveCount(0);
       await expect(page.locator('.header-cta')).toHaveAttribute('href', 'https://datatug.app/home');
-      await expect(page.locator('.header-cta')).toContainText(w.getStarted);
+      await expect(page.locator('.header-cta')).toContainText(lang === 'en' ? 'Open app' : w.openApp);
       const nav = await page.locator('.site-header .nav a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
       expect(nav).toEqual(['/en/features/', '/en/ways-to-use/', '/en/knowledge-graph/', '/en/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/']);
     });
@@ -211,20 +212,20 @@ for (const lang of LANGS) {
       await expect(page.locator('.site-header .lang-trigger')).toBeVisible();
       await page.locator('.mobile-nav summary').click();
       const menu = await page.locator('.mobile-nav nav a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-      expect(menu).toContain('https://datatug.app/login');
+      expect(menu).not.toContain('https://datatug.app/login');
       expect(menu).toContain('https://datatug.app/home');
-      expect(menu).toHaveLength(8);
+      expect(menu).toHaveLength(7);
     });
 
-    // "Sign in" and "Get started" lead to different pages here (they did not on datatug.io), so at no width may the header lose either of them:
-    // they are in the bar when the bar has room, and in the menu when it does not. (They were missing from 851 to 1100px in English, 951 to 1100px in Russian.)
-    test('header: "Sign in" and "Get started" are reachable at every width, in the bar or in the menu', async ({ browser }) => {
+    // Open app must remain reachable at every width.
+
+    test('header: Open app is reachable at every width, in the bar or in the menu', async ({ browser }) => {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
       const page = await ctx.newPage();
       await page.goto(home);
       for (const width of [320, 360, 390, 600, 768, 850, 851, 859, 860, 900, 950, 951, 1000, 1024, 1099, 1100, 1101, 1180, 1280, 1920]) {
         await page.setViewportSize({ width, height: 900 });
-        for (const [name, href] of [[w.signIn, 'https://datatug.app/login'], [w.getStarted, 'https://datatug.app/home']] as const) {
+        for (const [name, href] of [[lang === 'en' ? 'Open app' : w.openApp, 'https://datatug.app/home']] as const) {
           const bar = page.locator(`.header-actions a[href="${href}"]`);
           const menu = page.locator(`.mobile-nav nav a[href="${href}"]`);
           if (await bar.isVisible()) {

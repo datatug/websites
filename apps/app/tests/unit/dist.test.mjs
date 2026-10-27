@@ -435,12 +435,11 @@ const hrefs = (html) => [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m)
 /** One of this site's own inner pages, with or without a fragment. */
 const OWN_PAGE = new RegExp(`^/en/(?:(?:${INNER_PAGES.join('|')})|learn(?:/(?:sql(?:/(?:joins-vs-subqueries|window-functions|where-vs-having|group-by-and-having))?|ai))?|under-the-hood(?:/(?:${UNDER_THE_HOOD_PAGES.join('|')}))?|pain-points(?:/(?:${PAIN_POINT_PAGES.join('|')}))?|features(?:/(?:${FEATURE_PAGES.join('|')}))?)/(?:#[\\w-]+)?$`);
 
-test('the app\'s buttons: "Sign in" goes to /login; "Get started", "Open app" and the app card go to /home; the hero\'s first button opens the demo project; no link goes to the bare domain', opts, () => {
+test('app navigation uses the expected destinations', opts, () => {
   for (const url of Object.keys(homes)) {
     const html = homes[url];
     const links = hrefs(html);
-    assert.ok(links.includes('https://datatug.app/login'), `${url}: Sign in`);
-    assert.match(html, /class="header-signin" href="https:\/\/datatug\.app\/login"/);
+    assert.doesNotMatch(html, /class="header-signin"/);
     assert.match(html, /class="header-cta" href="https:\/\/datatug\.app\/home"/);
     // the hero opens the public demo project first and the app's start page second; the closing section's primary button goes to /home
     assert.match(html, /class="home-button primary" href="https:\/\/datatug\.app\/demo\/start"/, `${url}: the hero's demo button opens the live demo, DataTug.app/demo/start`);
@@ -634,10 +633,10 @@ test('the header of an inner page is the site\'s; its switcher has entries for a
   }
 });
 
-test('"Sign in", "Get started" and "Open app" on an inner page go where the home page\'s go; no link goes to the bare domain', opts, () => {
+test('app navigation uses the expected destinations', opts, () => {
   for (const page of INNER_PAGES) {
     const html = innerHtml[page];
-    assert.match(html, /class="header-signin" href="https:\/\/datatug\.app\/login"/, page);
+    assert.doesNotMatch(html, /class="header-signin"/, page);
     assert.match(html, /class="header-cta" href="https:\/\/datatug\.app\/home"/, page);
     assert.ok(hrefs(html).includes('https://datatug.app/home'), `${page}: Open app (footer)`);
     // the one exception: the terms say «the hosted service at datatug.app» and link that address, as datatug.io's terms do (the words are the legal text's, not ours to change)
