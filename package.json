@@ -13,6 +13,7 @@
     "build:ai": "pnpm --filter datatug-ai build",
     "build:app": "pnpm --filter datatug-app-landing build",
     "test": "pnpm -r test",
+    "test:built": "pnpm -r --filter '!datatug-app-landing' test && pnpm --filter datatug-app-landing test:built",
     "check": "pnpm -r check",
     "check:licence": "node packages/site-kit/scripts/check-licence-claims.mjs"
   }

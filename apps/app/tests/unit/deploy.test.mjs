@@ -272,3 +272,15 @@ test('the existing armed browser matrix also exercises Business, without another
   assert.match(build, /name: "pro checkout armed"[^\n]*businessArmed: "1"/);
   assert.ok(build.includes('PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED: ${{ matrix.businessArmed }}'));
 });
+
+
+test('deployment and build matrices test existing output without rebuilding its mode', () => {
+  const appPackage = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.equal(appPackage.scripts['test:built'], 'node --test "tests/unit/*.test.mjs"');
+  assert.match(appPackage.scripts.test, /^astro build && /);
+  const deployment = readFileSync(new URL('../../../../.github/workflows/deploy-app.yml', import.meta.url), 'utf8');
+  const ci = readFileSync(new URL('../../../../.github/workflows/build.yml', import.meta.url), 'utf8');
+  assert.match(deployment, /run: pnpm --filter datatug-app-landing test:built/);
+  for (const yaml of [deployment, ci]) assert.doesNotMatch(yaml, /run: pnpm --filter datatug-app-landing test\n/);
+  assert.match(ci, /run: pnpm test:built/);
+});
