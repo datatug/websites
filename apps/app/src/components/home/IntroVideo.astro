@@ -12,7 +12,7 @@ const { locale } = Astro.props;
 const v = dict(locale).home.introVideo;
 const YOUTUBE_ID = 'PjVOaOd-ero';
 ---
-<a class="intro-thumb" href={'https://youtu.be/' + YOUTUBE_ID} aria-label={v.play} data-youtube-id={YOUTUBE_ID}>
+<a class="intro-thumb" href={'https://youtu.be/' + YOUTUBE_ID} title={v.play} data-youtube-id={YOUTUBE_ID}>
   <span class="thumb">
     <img src="/static/illustrations/intro-video-poster-1280.webp" alt="" width="1280" height="721" loading="lazy" />
     <span class="play" aria-hidden="true"></span>
