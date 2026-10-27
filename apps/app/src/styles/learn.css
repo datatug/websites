@@ -26,3 +26,7 @@
 .sql-table-link{color:inherit!important;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:.2em}.sql-table-link:hover{text-decoration-style:solid}
 
 .result-preview-note{display:block}.result-preview-note,.result-all-note{max-width:calc(100vw - 4rem);white-space:normal}
+
+.learn-prose .run-datatug{background:transparent;color:#0759bf}
+.learn-prose .run-datatug:hover{background:#dceaff;color:#0748a0}
+@media(max-width:600px){.sql-code-actions .run-querydock{flex-basis:100%}.sql-code-actions .run-datatug{flex:1}}

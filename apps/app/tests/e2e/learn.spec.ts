@@ -109,10 +109,18 @@ async function expectSqlFrameContract(frame: Locator) {
   const run = frame.getByRole('link', { name: 'Run in DataTug (Chinook; opens in a new tab)', includeHidden: true });
   await expect(run).toHaveAttribute('target', '_blank');
   await expect(run.locator('svg')).toHaveCount(1);
-  await expect(run).toHaveText('Run');
+  await expect(run).toHaveText('Run in DataTug');
   await expect(frame.locator('.run-full, .full-results-note')).toHaveCount(0);
   await expect(frame.locator('.sql-code-actions > .run-sql + .copy-sql')).toHaveCount(1);
-  await expect(frame.locator('.sql-code-actions > *')).toHaveCount(2);
+  await expect(frame.locator('.sql-code-actions > *')).toHaveCount(3);
+  const queryDock = frame.getByRole('link', { name: 'Run in QueryDock (Chinook subset; opens in a new tab)', includeHidden: true });
+  await expect(queryDock).toHaveText('Run in QueryDock');
+  await expect(queryDock).toHaveAttribute('target', '_blank');
+  const queryDockUrl = new URL((await queryDock.getAttribute('href'))!);
+  expect(queryDockUrl.origin).toBe('https://querydock.run');
+  expect(queryDockUrl.pathname).toBe('/sql/');
+  expect(queryDockUrl.search).toBe('');
+  expect(queryDockUrl.hash).toMatch(/^#s=[A-Za-z0-9_-]+$/);
   const source = frame.locator('.example-source a');
   if (!/WITH (?:candidates|sales)\(/.test(query)) {
     await expect(source).toHaveText('Chinook');
@@ -178,12 +186,25 @@ for (const slug of slugs) {
       const header = (await first.locator('.sql-code-header').boundingBox())!;
       const code = (await first.locator('pre').boundingBox())!;
       const controls = (await first.locator('.sql-code-actions').boundingBox())!;
-      const runButton = (await first.locator('.run-sql').boundingBox())!;
+      const runButton = (await first.locator('.run-querydock').boundingBox())!;
       const copyButton = (await first.locator('.copy-sql').boundingBox())!;
-      expect(Math.abs(runButton.y - copyButton.y)).toBeLessThanOrEqual(1);
-      expect(copyButton.x - (runButton.x + runButton.width)).toBeGreaterThanOrEqual(0);
-      expect(copyButton.x - (runButton.x + runButton.width)).toBeLessThanOrEqual(9);
-      for (const button of [runButton, copyButton]) expect(button.height).toBeGreaterThanOrEqual(44);
+      const datatugButton = (await first.locator('.run-datatug').boundingBox())!;
+      expect(Math.abs(datatugButton.y - copyButton.y)).toBeLessThanOrEqual(1);
+      expect(copyButton.x - (datatugButton.x + datatugButton.width)).toBeGreaterThanOrEqual(0);
+      expect(copyButton.x - (datatugButton.x + datatugButton.width)).toBeLessThanOrEqual(9);
+      if (width <= 600) {
+        expect(datatugButton.y - (runButton.y + runButton.height)).toBeGreaterThanOrEqual(0);
+        expect(datatugButton.y - (runButton.y + runButton.height)).toBeLessThanOrEqual(9);
+      } else {
+        expect(Math.abs(runButton.y - datatugButton.y)).toBeLessThanOrEqual(1);
+        expect(datatugButton.x - (runButton.x + runButton.width)).toBeGreaterThanOrEqual(0);
+        expect(datatugButton.x - (runButton.x + runButton.width)).toBeLessThanOrEqual(9);
+      }
+      for (const button of [runButton, datatugButton, copyButton]) {
+        expect(button.height).toBeGreaterThanOrEqual(44);
+        expect(button.x).toBeGreaterThanOrEqual(controls.x);
+        expect(button.x + button.width).toBeLessThanOrEqual(controls.x + controls.width);
+      }
       expect(header.y + header.height).toBeLessThanOrEqual(code.y + 1);
       if (width <= 600) expect(controls.y).toBeGreaterThanOrEqual(code.y + code.height - 1);
       else expect(Math.abs(controls.y - header.y)).toBeLessThanOrEqual(1);
@@ -229,7 +250,7 @@ test('long results show ten records and expand/collapse without JavaScript', asy
   await expect(having.locator('[role=status]')).toHaveText('SQL copied.');
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toBe(await having.locator('pre code').textContent());
-  const run = new URL((await having.locator('.run-sql').getAttribute('href'))!);
+  const run = new URL((await having.locator('.run-datatug').getAttribute('href'))!);
   expect(run.searchParams.get('q')).toBe(copied);
   const annual = page.locator('[data-example="filter-annual"]');
   await expect(annual.locator('tbody tr:visible')).toHaveCount(10);
