@@ -10,7 +10,17 @@ test('catalogue pins auditable implementation evidence for every source', () => 
 });
 test('Firestore, BigQuery, DuckDB and HTTP retain operation boundaries',()=>{
  const find = name => databases.find(db=>db.name===name);
- assert.match(find('Firestore').query,/general CLI query not wired/);
+ assert.match(find('Firestore').query,/CLI TugQL via query run/);
+ assert.match(find('Firestore').note,/Firebase client Security Rules do not apply/);
+ assert.match(find('MongoDB').note,/limits up to 1000/);
+ assert.match(find('Redis').query,/Native query redis reads/);
+ assert.match(find('Redis').note,/DataTug application policies.*unavailable/);
+ for(const name of ['Firestore','MongoDB','Redis']) {
+  assert.equal(find(name).group,'limited');
+  assert.match(find(name).query,/merged main; source build/);
+  assert.match(find(name).note,/no released CLI version is verified here/);
+  assert.match(find(name).note,/Browser and hosted availability are unverified/);
+ }
  assert.match(find('BigQuery').note,/not the generic --db/);
  assert.match(find('DuckDB').note,/cgo-enabled.*unrestricted/);
  assert.match(find('REST APIs').note,/fixtures/);
@@ -38,12 +48,13 @@ test('drift detects native SQL, scan wiring, Firestore views and newly added pro
  assert.deepEqual(changedEvidence(before,after),paths.sort());
  assert.deepEqual(changedEvidence(after,before),paths.sort());
  assert.deepEqual(changedEvidence(before,before),[]);
+ for(const path of ['docs/sources/firestore.md','docs/databases/mongodb.md','docs/query/redis.md']) assert.deepEqual(changedEvidence([], [{path,type:'blob',sha:'b'}]),[path]);
  assert.deepEqual(changedEvidence([], [{path:'docs/news.md',type:'blob',sha:'b'}]),[]);
  assert.throws(()=>checkEvidence(path=>path.endsWith('main')?{sha:'a'.repeat(40)}:{truncated:true}),/truncated/);
 });
 test('restricted evidence and dated hosted check receipt are disclosed; terminal Firestore browsing is explicit',()=>{
  assert.equal(implementation.restricted,true);
- assert.match(databases.find(db=>db.name==='Firestore').note,/100 documents/);
+ assert.match(databases.find(db=>db.name==='Firestore').note,/Existing terminal browsing remains available/);
  const html=source('../../dist/en/supported-databases/index.html');
  assert.match(html,/first hosted evidence check completed successfully/);
  assert.match(html,/href="https:\/\/github\.com\/datatug\/websites\/actions\/runs\/40511984264"/);
