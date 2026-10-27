@@ -1,6 +1,7 @@
 {
   "repos": [
     "datatug/ai-plugin",
+    "datatug/datatug-cli",
     "filetug/filetug"
   ],
   "pages": [

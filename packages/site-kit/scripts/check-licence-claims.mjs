@@ -7,8 +7,8 @@
  * "Next to" means: within WINDOW characters of the claim, in the page's HTML, there is a link to a repository listed in
  * licence-claims-allowlist.json (`repos`), or the page is listed in `pages` (a page whose every claim is about tools that
  * have their own public repository, such as the Built With and Under the hood articles). Anything else is a claim about
- * DataTug itself (the CLI, the workspace, the web app), and the founder ruled on 2026-10-23: the CLI is free but closed,
- * the web app is private, only the AI skills (datatug/ai-plugin, MIT) are open source.
+ * DataTug itself. Every repository must be verified individually; a public CLI
+ * or AI plugin does not establish that the private web app is open source.
  *
  * `phrases` lists exact sentences (case-insensitive substrings of the page text) that were checked by hand to be about
  * tools with public repositories, not about DataTug itself.
@@ -62,7 +62,7 @@ for (const app of readdirSync(join(root, 'apps'))) {
 }
 if (failures.length) {
   console.error(`Licence-claim guard: ${failures.length} claim(s) without a public repo next to them.`);
-  console.error('The CLI is free but closed and the web app is private; only repos in licence-claims-allowlist.json are open source.\n');
+  console.error('Only individually verified repos in licence-claims-allowlist.json support an open-source claim.\n');
   for (const f of failures) console.error(`  ${f}`);
   process.exit(1);
 }
