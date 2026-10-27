@@ -30,6 +30,7 @@ const learnLabels: Record<string, string> = { en: 'Learn', ru: 'Обучение
       <div>
         <h2>{t.resources.title}</h2>
         <ul>
+          <li><a href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{locale === 'ru' ? 'Базы данных' : 'Supported databases'}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.docs}>{t.resources.docs}</a></li>
           <li><a href={LINKS.learn} hreflang={en}>{learnLabels[locale]}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.painPoints} hreflang={en}>{t.resources.painPoints}<EnOnly locale={locale} /></a></li>

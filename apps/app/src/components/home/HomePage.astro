@@ -1,4 +1,5 @@
 ---
+import { databases } from '../../data/supported-databases.mjs';
 import Layout from '../../layouts/Layout.astro';
 import PlatformStrip from '@datatug/site-kit/components/PlatformStrip.astro';
 import PricingSummary from '@datatug/site-kit/components/PricingSummary.astro';
@@ -36,30 +37,8 @@ const n0 = nf();
 const n2 = nf(2);
 const seconds = nf(2).format(0.42);
 
-// Checked against the "Supported databases" table of datatug/datatug-cli's README on origin/main
-// (2026-10-24): SQLite, PostgreSQL, MySQL, Oracle and SQL Server are scanned and queried read-only;
-// inGitDB is queried (its scan is not supported yet); BigQuery is read through its own capped
-// command and REST APIs through a project's HTTP queries, both run live on 2026-10-24. Firestore
-// is "not supported yet" there. DuckDB native SQL and Parquet queries are available
-// through the CLI's packaged native driver (datatug-cli PR #491). Keep this list true.
-const worksToday = [
-  { name: 'SQLite', icon: 'sqlite' },
-  { name: 'DuckDB (CLI · Parquet)', letter: 'D', tone: 'navy' },
-  { name: 'PostgreSQL', icon: 'postgresql' },
-  { name: 'MySQL', icon: 'mysql' },
-  { name: 'Oracle', letter: 'O', tone: 'red' },
-  { name: 'SQL Server', letter: 'S', tone: 'green' },
-  { name: 'BigQuery', icon: 'googlebigquery' },
-  { name: 'inGitDB', letter: 'i', tone: 'navy' },
-  { name: h.sources.http, letter: 'R', tone: 'blue' },
-];
-const notYet = [
-  { name: 'Firestore', letter: 'F', tone: 'orange' },
-  { name: 'Snowflake', icon: 'snowflake' },
-  { name: 'Databricks', icon: 'databricks' },
-  { name: 'Airtable', icon: 'airtable' },
-  { name: 'Google Sheets', icon: 'googlesheets' },
-];
+const worksToday = databases.filter(db => db.group === 'implemented');
+const notYet = databases.filter(db => db.group !== 'implemented');
 const w = h.window;
 const sources = [
   { name: w.sources.local, items: ['SQLite', 'PostgreSQL', 'MySQL', w.sources.files] },
@@ -146,10 +125,10 @@ const b = h.builder;
   <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ agent: skillsHref(locale) }} />
 
   <div class="integrations sources-strip"><div class="home-wrap integrations-inner">
-    <strong class="strip-label">{h.sources.worksToday}</strong>
-    {worksToday.map((item) => <span>{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + item.tone} aria-hidden="true">{item.letter}</b>}{item.name}</span>)}
-    <strong class="strip-label not-yet">{h.sources.notYet}</strong>
-    {notYet.map((item) => <span class="not-yet">{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + item.tone} aria-hidden="true">{item.letter}</b>}{item.name}</span>)}
+    <a class="strip-label" href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{h.sources.worksToday}<EnOnly locale={locale} /></a>
+    {worksToday.map((item) => <span>{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + 'blue'} aria-hidden="true">{String(item.name)[0]}</b>}{locale === 'ru' && item.name === 'REST APIs' ? 'REST API' : item.name}</span>)}
+    <strong class="strip-label not-yet">{locale === 'ru' ? 'Ограничено / не проверено' : 'Limited / unverified'}</strong>
+    {notYet.map((item) => <span class="not-yet">{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + 'blue'} aria-hidden="true">{String(item.name)[0]}</b>}{locale === 'ru' && item.name === 'REST APIs' ? 'REST API' : item.name}</span>)}
   </div></div>
 
   <AskDemo locale={locale} />

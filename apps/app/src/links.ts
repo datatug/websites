@@ -76,7 +76,7 @@ export const LINKS = {
 } as const;
 
 /** The inner pages this site builds, at `/en/<page>/` (src/pages/en/<page>.astro). English only. */
-export const INNER_PAGES = ['ways-to-use', 'knowledge-graph', 'pricing', 'compare', 'terms', 'privacy'] as const;
+export const INNER_PAGES = ['supported-databases', 'ways-to-use', 'knowledge-graph', 'pricing', 'compare', 'terms', 'privacy'] as const;
 
 /** Product feature pages are English only, like the other inner pages. */
 export const FEATURE_PAGES = features.map((feature) => feature.slug);

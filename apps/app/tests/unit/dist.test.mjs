@@ -348,7 +348,7 @@ test('the Russian page carries no English prose (labels, aria text, alt text and
  */
 const LATIN_ON_RU = new Set([
   // Database and file-format names in the CLI support list retain their official spelling.
-  'DuckDB', 'Parquet',
+  'DuckDB', 'Parquet', 'OpenVaultDB', 'MongoDB', 'Redis',
   'DataTug', 'datatug', 'DataTug.ai', 'DataTug.app', 'DataTug.io', 'DALgo', 'GitHub', 'YouTube', 'Incidentius', 'Incidentius.com', 'Claude', 'Code', 'Chinook', 'Context', 'Bag', 'TugQL', 'CLI', 'MCP', 'API', 'HTTP', 'REST', 'CSV', 'SQL', 'Server', 'SQLite', 'OVDB', 'PostgreSQL', 'MySQL', 'Oracle', 'BigQuery',
   'Snowflake', 'Databricks', 'Airtable', 'Google', 'Sheets', 'Firestore', 'GraphQL', 'Notion', 'inGitDB', 'Go', 'English', 'EN', 'RU', 'Free', 'Pro', 'Business', 'Enterprise',
   // the language switcher's native labels
@@ -569,6 +569,7 @@ const inner = (page) => `en/${page}/index.html`;
 const innerHtml = built ? Object.fromEntries(INNER_PAGES.map((p) => [p, read(inner(p))])) : {};
 /** The title and description datatug.io gives each page (apps/io/src/pages/<page>.astro): the page's name, then " — DataTug". */
 const INNER_HEAD = {
+  'supported-databases': ['Supported databases', 'Database support by operation, with implementation evidence and known limitations.'],
   'ways-to-use': ['Ways to use DataTug', 'Explore and chat with DataTug in the browser, work from the terminal, or integrate it into your AI agent. See the status of skills, MCP, and embedded views.'],
   'knowledge-graph': ['Knowledge graph', 'How DataTug is building toward a knowledge graph around MeaningGraph DataModels, optional semantic definitions, separate OVDB Directory instances and its own data inventory.'],
   pricing: ['Pricing', pricingDescription(PRICING)],

@@ -21,7 +21,7 @@ test('pages that stay on datatug.io for good are full datatug.io addresses', () 
 
 test('the home page and the six inner pages are this site\'s own, root-relative, and each is built at the address the link names', () => {
   assert.equal(LINKS.home, '/');
-  assert.deepEqual(INNER_PAGES, ['ways-to-use', 'knowledge-graph', 'pricing', 'compare', 'terms', 'privacy']);
+  assert.deepEqual(INNER_PAGES, ['supported-databases', 'ways-to-use', 'knowledge-graph', 'pricing', 'compare', 'terms', 'privacy']);
   const own = { waysToUse: 'ways-to-use', knowledgeGraph: 'knowledge-graph', pricing: 'pricing', compare: 'compare', terms: 'terms', privacy: 'privacy' };
   for (const [key, page] of Object.entries(own)) {
     assert.equal(LINKS[key], `/en/${page}/`, key);
