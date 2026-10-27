@@ -1,6 +1,6 @@
 /**
- * Checks on the built site (dist/). `pnpm build` first; in CI the build always runs before the tests, so a missing dist/ is
- * a failure there and a skip locally.
+ * Checks on the built site (dist/). `pnpm test` builds first, so rendered assertions run from a clean checkout.
+ * Direct node invocation may inspect an existing build; CI treats missing output as a failure.
  *
  * The build mode (live demo or fallback, indexable or not) is read from the BUILD OUTPUT, never from the environment: the
  * tests check what was built, and a test that read the variable could pass on a build made with another value. CI builds each

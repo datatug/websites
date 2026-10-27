@@ -13,7 +13,7 @@
     "build": "astro build",
     "preview": "astro preview --port 4350",
     "test:sql": "python3 scripts/verify-learn-sql.py",
-    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test": "astro build && node --test \"tests/unit/*.test.mjs\"",
     "test:e2e": "playwright test",
     "expect-build": "node scripts/expect-build.mjs",
     "smoke": "node scripts/post-deploy-smoke.mjs",
