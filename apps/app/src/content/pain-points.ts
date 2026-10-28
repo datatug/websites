@@ -13,11 +13,11 @@ export const PROMO_SLUGS = [
 ] as const;
 
 export const HUB = {
-  "seoTitle": "Pain points of traditional data tools | DataTug",
+  "seoTitle": "Pain points of data tools — DataTug",
   "title": "Pain points of traditional data tools",
-  "description": "Eight pains teams still hit with traditional data tools, from an agent that can query the database to a different client for every engine.",
+  "description": "Pain points of traditional data tools: an agent with a database password, text to SQL you cannot check, and exports you reconcile by hand. Eight short accounts.",
   "intro": [
-    "Traditional data tools leave the hard part with the person. An export disagrees with the other export, a generated query cannot be checked, an agent holds a database password, or each engine has its own client. This page is one short account of eight pains that show up often, and that DataTug's current product can actually help with. Read the problem first. The product is the last line, and each heading opens a longer article."
+    "Pain points of traditional data tools are the jobs the tool leaves with a person. An export disagrees with the other export, a generated query cannot be checked, an agent holds a database password, or each engine has its own client. This page is one short account of eight pains that show up often, and that DataTug's current product can actually help with. Read the problem first. The product is the last line, and each heading opens a longer article."
   ]
 } as const;
 
@@ -39,9 +39,10 @@ export interface PainArticle {
 export const ARTICLES: readonly PainArticle[] = [
   {
     "slug": "ungoverned-agent-database-access",
-    "title": "When an AI agent can query the database, what is the control?",
-    "description": "An agent that can query a database can change a row, and the password often sits in the prompt. Which control still lets it do the job.",
+    "title": "Safe AI agent database access",
+    "description": "Safe AI agent database access, including Claude Code database access, still depends on the role you attach. A password in the prompt is not a control.",
     "opening": [
+      "Safe AI agent database access means an assistant can ask a question without a password pasted into the prompt, and without a login that writes unless a person chooses that. Claude Code database access, through a skills plugin or an MCP (Model Context Protocol) server, still uses the database role you attach. A large language model (LLM) does not supply that control.",
       "A support engineer is stuck on one order. The status says packed, the customer says it never shipped, and the person who knows the schema is in another meeting. The engineer points a coding agent at the production database and asks why the order is stuck. The setup box wants a connection string. Pasting it is the fastest way to get an answer, so the string goes into the chat.",
       "The agent finds the row. Then it \"fixes\" the status with an update, because the question was phrased as a problem to solve and the login it was given can write. The engineer who pasted the string does not own the orders table. The payments team does. By the afternoon, nobody can list the statements that ran. The transcript has the password in it, and so does whatever log the model provider keeps.",
       "That is the pain. An assistant that can query a database can also be the thing that changes a record. The person who connected it is often not the person who owns the data. A password that lives in the prompt is a credential the assistant keeps. The useful question is which control still lets the assistant do the job."
@@ -97,7 +98,7 @@ export const ARTICLES: readonly PainArticle[] = [
   {
     "slug": "ai-without-business-context",
     "title": "The model does not know what \"customer\" means",
-    "description": "An assistant that only sees tables will pick a meaning for customer. The confident number hides the definition it used.",
+    "description": "An assistant that only sees tables will pick a meaning for customer. The number looks confident, and the model does not arrive knowing which definition you use.",
     "opening": [
       "Someone asks a plain question: how many customers did we add in September? The warehouse has four tables that could answer it. `users` is a login. `accounts` is the company that pays. `billing_contacts` is a person on an invoice. `crm_people` is whoever sales typed in this quarter. All four have a date column, and three of them have \"customer\" somewhere in a comment or a foreign key.",
       "The assistant picks `users.created_at`, counts the rows, and returns a number with a short explanation of the SQL. The number is arithmetically right and commercially wrong. Product wanted people who signed up. Finance wanted accounts with a paid invoice. Sales wanted companies that have an open opportunity. The answer does not say which of those it chose. The wrong definition is invisible inside a confident sentence.",
@@ -153,7 +154,7 @@ export const ARTICLES: readonly PainArticle[] = [
   {
     "slug": "unknown-schema-change-impact",
     "title": "A renamed column, and no list of what breaks",
-    "description": "A renamed column breaks the reports and jobs that still use the old name. What you can list before you merge, and what no catalog will list for you.",
+    "description": "A renamed column breaks the reports and jobs that still use the old name. What you can list before you merge, and what no single catalog will list for you.",
     "opening": [
       "The column has been wrong for a year. `orders.customer_id` stores an account id, and every new hire trips on it. Someone renames it to `orders.account_id` in PostgreSQL, updates the application, and merges on Thursday. The migration succeeds. The app starts. The person who renamed the column goes to lunch.",
       "The nightly job still says `customer_id`. So does a Metabase question finance runs on Monday, a notebook a teammate saved in March, and a view in the reporting schema that nobody remembered because it lives in a different repository. Each one fails on its own schedule. The first page arrives Friday night. The second arrives when finance opens the question. There is no list of them. There is a memory, and the memory was incomplete.",
@@ -208,9 +209,10 @@ export const ARTICLES: readonly PainArticle[] = [
   },
   {
     "slug": "reconciling-exports-by-hand",
-    "title": "Two exports, one number, and a weekly match by hand",
-    "description": "Two exports of the same fact disagree, and a space in the name breaks the weekly match. Make the key hold before you argue about the totals.",
+    "title": "Reconcile two CSV exports",
+    "description": "Reconcile two CSV exports and compare data between two systems by the key, before the totals. A space or a capital letter can break a match by hand.",
     "opening": [
+      "Reconcile two CSV (comma-separated values) exports when two systems report the same fact and the totals do not match. Compare data between two systems on the key before you argue about the numbers. A space or a different capital letter is enough to break a weekly match done by hand.",
       "Every Monday a retail team pulls two files. The shop system exports units sold. The warehouse system exports units that left the shelf. Both files are \"the week's products.\" The totals disagree. Someone opens a spreadsheet and lines the rows up with a lookup on the product name.",
       "Most rows match. The ones that matter do not. \"Mint tea 20 bags\" in the shop file and \"Mint Tea 20 Bags \" in the warehouse file are different keys. A trailing space and a capital letter drop the row. The person doing the match fixes a handful by hand, eyeballs the rest, and sends a number on Wednesday afternoon. Next Monday the files arrive again, the formulas are half broken, and the match starts over.",
       "The argument, until the unmatched rows are listed, is about which file is right. Often neither total is wrong. They are totals of two different sets, joined on a key that is not a key."
@@ -264,9 +266,10 @@ export const ARTICLES: readonly PainArticle[] = [
   },
   {
     "slug": "text-to-sql-you-cannot-trust",
-    "title": "The generated query was never checked",
-    "description": "A query written from a sentence is only as safe as the check against real tables, columns, and relationships. Zero rows can be a denial.",
+    "title": "Text to SQL you can trust",
+    "description": "Text to SQL you can trust means you verify AI-generated SQL against real tables, columns and relationships before anyone acts. A confident zero can be a denial.",
     "opening": [
+      "Text to SQL you can trust is a query an AI (artificial intelligence) model wrote from a sentence, which you verify before anyone acts on it. Verify AI-generated SQL (Structured Query Language) against the real tables, columns and relationships. A confident zero can be a wrong filter, a multiplied join, or an access denial that a chat rendered as no records.",
       "The question is ordinary: how many open invoices are older than 30 days? A text-to-SQL chat answers 0, in a sentence that reads like a result. Collections almost posts that the queue is clear.",
       "The SQL, when someone finally opens it, is one of three things. It filters on `status = 'Open'` and the column stores `'OPEN'`. It joins invoice lines and counts lines, then the chat paraphrases the count as invoices, and a later filter happens to leave none. Or the role cannot read the table, the database returns an error, and the chat renders that as \"no records found.\" Zero looks like good news. It was never a measurement.",
       "A query written from a sentence is only safe if someone checked it against the real tables, columns, and relationships before anyone acted on it. An access denial that looks like an empty result is worse than a wrong number, because the reader treats silence as a true zero."
@@ -324,7 +327,7 @@ export const ARTICLES: readonly PainArticle[] = [
   {
     "slug": "two-definitions-two-numbers",
     "title": "The same metric, two definitions, two numbers",
-    "description": "Two teams answer one metric with two numbers because the metric is defined twice. Point at the query that was used before either figure becomes the one you trust.",
+    "description": "The same metric, two definitions, two numbers. Point at the query that was used before either figure becomes the one a team treats as the answer.",
     "opening": [
       "The Monday meeting has one line for net revenue last quarter. Growth's slide has one number. Finance's slide has another. Both numbers came from an assistant, and both assistants were asked the same sentence.",
       "Growth's query subtracts discounts and buckets the calendar quarter in UTC. Finance's query subtracts refunds and tax and uses the fiscal quarter in the company's timezone. Neither query is on the slide. The meeting spends its time choosing a number. It does not spend its time on what to do about the quarter.",
@@ -382,7 +385,7 @@ export const ARTICLES: readonly PainArticle[] = [
   {
     "slug": "scattered-departmental-data",
     "title": "The central database that never stays built",
-    "description": "The same facts live in departmental systems and arrive late. Read across them where they are, before you wait for a central database that does not stay finished.",
+    "description": "The same facts live in departmental systems and arrive late in a central database that never stays finished. Read them where they are, and record the path.",
     "opening": [
       "Orders live in PostgreSQL. Support tickets live behind a REST API. Inventory lives in SQL Server, which the warehouse team runs and nobody else is eager to touch. The same customer shows up in all three, late, and under slightly different ids. A director asks for one picture: which open tickets belong to orders that have not shipped?",
       "The standing proposal is a central database. It was started last year. The first three tables landed. Then the ticket API changed its pagination, the person who owned the pipeline moved teams, and the warehouse sat at \"we'll backfill the rest next quarter.\" Next quarter became the quarter after. The question on the table cannot wait for the backfill.",
@@ -437,7 +440,7 @@ export const ARTICLES: readonly PainArticle[] = [
   {
     "slug": "one-client-per-database",
     "title": "A different client for every database",
-    "description": "Inspecting a schema means a different client for each engine. One place to look, for the engines you actually open, without pretending it replaces every admin tool.",
+    "description": "A different client for every database means a new login and new shortcuts. One project can inspect the engines DataTug opens. It is not every admin tool.",
     "opening": [
       "The morning is a tour of \"what is this table?\" A fixture lives in SQLite on the laptop. The application lives in PostgreSQL. Finance has a replica in SQL Server. The reporting set is in BigQuery. Each question is small: which columns, which key, a sample of rows, the name you were told in Slack and cannot find.",
       "Each question opens a different client. The login is different. The shortcut to describe a table is different. The filter you typed in the last window is not in this one, and the tab you meant to come back to has been closed by a laptop sleep. Half the time the work is not the schema. It is finding the right window and remembering which environment it was pointed at.",

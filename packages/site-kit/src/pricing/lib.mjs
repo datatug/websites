@@ -106,7 +106,7 @@ export function paidPlans(pricing = PRICING) {
 export function pricingDescription(pricing = PRICING) {
   const names = joinNames(paidPlans(pricing).map((p) => p.name));
   const offer = pricing.founding.open ? `; ${pricing.founding.percentOff}% off eligible base subscriptions at checkout` : '';
-  return `DataTug pricing: free CLI within the Free plan limits; ${names} base plans, ${monthsFree(pricing)} months free yearly. Business usage extra${offer}.`;
+  return `Pricing: free tier and ${names} base plans, ${monthsFree(pricing)} months free yearly. Business usage extra${offer}.`;
 }
 
 /** An https address (no login) or a mailto: address with someone in it, for a person to write to (Enterprise enquiries, refunds, plan changes), or null while none is set. @param {string} link */

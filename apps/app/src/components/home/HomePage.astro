@@ -1,6 +1,7 @@
 ---
 import { databases } from '../../data/supported-databases.mjs';
 import Layout from '../../layouts/Layout.astro';
+import { homeStructuredData } from '../../lib/structured-data';
 import PlatformStrip from '@datatug/site-kit/components/PlatformStrip.astro';
 import PricingSummary from '@datatug/site-kit/components/PricingSummary.astro';
 import { countryName } from '@datatug/site-kit/strings';
@@ -8,7 +9,8 @@ import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
 import { dict } from '../../i18n';
 import { fmt } from '../../lib/format';
 import { DEMO_LIVE } from '../../lib/demo';
-import { aiSite, featureHref, LINKS, painPointHref, skillsHref, installHref } from '../../links';
+import { aiSite, featureHref, LINKS, painPointHref, SEO_LINKS, skillsHref, installHref } from '../../links';
+import Related from '../inner/Related.astro';
 import { PROMO_SLUGS } from '../../content/pain-points';
 import EnOnly from '../EnOnly.astro';
 import IntroVideo from './IntroVideo.astro';
@@ -81,14 +83,14 @@ const explorerTables = ['Album', 'Artist', 'Customer', 'Employee', 'Genre', 'Inv
 const spotIcons = ['connect', 'explore', 'query', 'analyse', 'ai-chat', 'share'];
 const b = h.builder;
 ---
-<Layout locale={locale} title={t.meta.title} description={t.meta.description}>
+<Layout locale={locale} title={t.meta.title} description={t.meta.description} jsonLd={homeStructuredData(locale)}>
   <div class="home-v2">
   <section class="home-hero">
     <div class="home-wrap hero-grid">
     {/* Its own row across the hero: one line where it fits on wide screens, the original three lines in one column */}
     <h1 class="hero-title">{h.hero.title[0]}<br />{' '}{h.hero.title[1]}<br />{' '}<span>{h.hero.title[2]}</span></h1>
     <div class="hero-copy">
-      <p class="hero-intro">{h.hero.intro}</p>
+      <p class="hero-intro">{locale === 'en' ? <>DataTug is a <a href={LINKS.features}>data exploration tool</a> to <a href={featureHref('work-across-sources')}>query multiple databases at once</a> and <a href={LINKS.compare}>join data across databases</a>. SQL (Structured Query Language), files and APIs stay in one project, in the browser or from a <a href={LINKS.waysToUse}>CLI (command-line interface)</a>.</> : h.hero.intro}</p>
       <ul class="benefits">{h.hero.benefits.map((item) => <li>{item}</li>)}</ul>
       <div class="hero-cta">
       <div class="home-actions"><a class="home-button primary" href={LINKS.demoProjectStart}>{h.hero.tryDemo} <span aria-hidden="true">→</span></a><a class="home-button secondary" href={LINKS.getStarted}>{h.hero.openApp}</a></div>
@@ -140,6 +142,7 @@ const b = h.builder;
 
   {/* English only. The reviewed promo is untranslated, and a block of English prose on /es/ (and the other homes) would sit in the wrong language. The strings stay in every dictionary so the shape matches; this gate is what keeps them off the translated pages. */}
   {locale === 'en' && <section class="home-pain" id="pain-points"><div class="home-wrap"><div class="pain-intro"><div><h2>{h.painPoints.title}</h2><p class="pain-lead">{h.painPoints.lead}</p></div><Illo name="logbook" class="pain-illustration" w={240} h={180} /></div><ul class="home-pain-grid">{h.painPoints.cards.map((text, i) => <li><a href={painPointHref(PROMO_SLUGS[i])} hreflang={locale === 'en' ? undefined : 'en'}><span class="pain-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{text}<EnOnly locale={locale} /></span><span class="pain-arrow" aria-hidden="true">→</span></a></li>)}</ul><a class="home-button secondary" href={LINKS.painPoints} hreflang={locale === 'en' ? undefined : 'en'}>{h.painPoints.cta}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a></div></section>}
+  {locale === 'en' && <Related links={[SEO_LINKS.ways, SEO_LINKS.graph, SEO_LINKS.learn, SEO_LINKS.textSql, SEO_LINKS.agent, SEO_LINKS.csv]} />}
 
   <section class="builder-section"><div class="home-wrap"><div class="builder-window" role="img" tabindex="0" aria-label={b.label}><div class="builder-col explorer-pane"><strong>▣ &nbsp; {b.explorer.title}</strong><div class="pane-search">⌕ &nbsp; {b.explorer.search}</div><b>⌄ &nbsp; Chinook (SQLite)</b><span>⌄ &nbsp; {b.explorer.tables}</span>{explorerTables.map((name) => <span class={name === 'Customer' ? 'selected' : ''}>▤ &nbsp; {name}</span>)}</div><div class="builder-col builder-pane"><strong>▥ &nbsp; {b.builder.title}</strong><div class="builder-canvas"><div class="mini-table"><b>▤ &nbsp; Customer</b><small>{fmt(h.explore.rows, { n: 214, shown: n0.format(214) }, locale)}</small></div><span class="join-line">⟷</span><div class="mini-table"><b>▤ &nbsp; Invoice</b><small>{fmt(h.explore.rows, { n: 412, shown: n0.format(412) }, locale)}</small></div><div class="join-dialog"><b>{b.builder.joinType}</b><div>{b.builder.innerJoin} &nbsp;⌄</div><b>{b.builder.on}</b><div>Customer.Id = Invoice.CustomerId</div><small>{b.builder.addCondition}</small></div><span class="scribble builder-scribble" aria-hidden="true">{b.builder.scribble.replace(/\s*[↘↶]$/, '')}</span></div><div class="builder-options">{b.builder.options.map((o) => <span>{o.label}<br /><b>{o.value}</b></span>)}</div><div class="builder-buttons"><span>▷ &nbsp; {b.builder.preview}</span><b>{b.builder.runQuery} &nbsp; ↗</b><span>▣ &nbsp; {b.builder.save}</span></div></div><div class="builder-col output-pane"><strong>{b.output.tabs[0]} &nbsp;&nbsp; {b.output.tabs[1]} &nbsp;&nbsp; {b.output.tabs[2]}</strong><table class="results"><thead><tr><th>{b.output.columns[0]}</th><th>{b.output.columns[1]}</th><th>{b.output.columns[2]}</th><th>{b.output.columns[3]}</th></tr></thead><tbody>{customers.map((c, i) => <tr><td>{i + 1}</td><td>{c.name}</td><td>{c.country}</td><td>{n2.format(c.total)}</td></tr>)}</tbody></table><small>{fmt(b.output.foot, { n: 100, s: seconds }, locale)}</small></div><div class="builder-col context-pane"><strong>♧ &nbsp; {b.context.title} &nbsp;＋</strong>{b.context.items.map((item) => <span>▣ &nbsp; {item}</span>)}</div></div><p class="illustration-note">{h.hero.illustrationNote}</p></div></section>
 

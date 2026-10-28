@@ -5,7 +5,7 @@ import Exercise from '../../../../components/learn/Exercise.astro';
 import Reproduce from '../../../../components/learn/Reproduce.astro';
 const toc = [{id:'grain',label:'Choose the output grain'},{id:'dataset',label:'Reproduce examples'},{id:'aggregates',label:'COUNT, SUM and AVG'},{id:'keys',label:'Grouping keys'},{id:'having',label:'Filter groups'},{id:'population',label:'Choose eligible rows'},{id:'nulls',label:'NULLs and missing groups'},{id:'exercises',label:'Practice aggregation'},{id:'references',label:'References and next steps'}];
 ---
-<LearnLayout title="SQL GROUP BY and HAVING: Aggregation Made Simple" description="Turn invoice rows into useful summaries with GROUP BY, COUNT, SUM, AVG and HAVING. Choose the right grouping keys, handle NULLs and practice on tested Chinook SQLite examples." article publishedDate="2026-10-26" toc={toc}>
+<LearnLayout title="SQL GROUP BY and HAVING: Aggregation Made Simple" description="SQL GROUP BY and HAVING turn invoice rows into summaries with COUNT, SUM, AVG and group filters. Practice on tested Chinook SQLite examples, including NULLs." article publishedDate="2026-10-26" toc={toc}>
 <section id="grain"><h2>First decide what one result row means</h2>
 <p>A sales report starts with a question: do you need one row per invoice, per customer, or per billing country? This is the <strong>output grain</strong>. GROUP BY collects eligible input rows with matching keys and produces one summary row per group.</p>
 <p>Our source contains 412 invoices belonging to 59 customers. A customer summary has 59 rows; each row describes all invoices for one customer. A country summary can combine invoices from multiple customers. Choose the grain before adding totals.</p>

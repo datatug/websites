@@ -37,11 +37,11 @@ export interface DemoPageCopy {
 }
 
 const en: DemoPageCopy = {
-  title: 'Live demo',
-  description: 'Try DataTug on a real project: served from a public GitHub repository, querying live sample databases. No sign-up.',
+  title: 'Live DataTug demo',
+  description: 'A live DataTug demo on a public GitHub project: Chinook, Northwind and about 70 saved queries against live sample databases. No sign-up and nothing to install.',
   eyebrow: 'Live demo · No sign-up',
-  heading: 'See DataTug on a real project',
-  ledeBefore: 'A real DataTug project, read straight from the public GitHub repository',
+  heading: 'A live demo on a real project',
+  ledeBefore: 'A live demo is a real DataTug project, read straight from the public GitHub repository',
   ledeAfter: ', running queries against live sample databases. Nothing to install, no account needed.',
   cta: 'Open the live demo',
   ctaNote: 'Opens in DataTug.app. Without an account the demo is read-only.',
@@ -67,11 +67,11 @@ const en: DemoPageCopy = {
 };
 
 const ru: DemoPageCopy = {
-  title: 'Живое демо',
-  description: 'Попробуйте DataTug на настоящем проекте: он читается из публичного репозитория GitHub и выполняет запросы к живым учебным базам данных. Без регистрации.',
+  title: 'Живое демо DataTug',
+  description: 'Живое демо DataTug читает публичный проект GitHub и выполняет запросы к учебным базам Chinook и Northwind. Около 70 сохранённых запросов. Без регистрации.',
   eyebrow: 'Живое демо · Без регистрации',
-  heading: 'DataTug на настоящем проекте',
-  ledeBefore: 'Настоящий проект DataTug, который читается прямо из публичного репозитория GitHub',
+  heading: 'Живое демо на настоящем проекте',
+  ledeBefore: 'Живое демо — это настоящий проект DataTug, который читается прямо из публичного репозитория GitHub',
   ledeAfter: ' и выполняет запросы к живым учебным базам данных. Ничего не нужно устанавливать, учётная запись не нужна.',
   cta: 'Открыть живое демо',
   ctaNote: 'Откроется в DataTug.app. Без учётной записи демо доступно только для чтения.',

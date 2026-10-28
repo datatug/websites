@@ -33,8 +33,10 @@ interface Props {
   translations?: Record<string, string>;
   /** The page's referrer policy: the site's `same-origin`, or `no-referrer`. The pricing page sends none, as it did on datatug.io: Subscribe leaves for the app's checkout, and the address of the page (with whatever its query string holds) is not the app's business. */
   referrer?: 'same-origin' | 'no-referrer';
+  /** JSON-LD objects for this page. Rendered as one script so a page that already emits its own graph does not pass this. */
+  jsonLd?: unknown[];
 }
-const { locale, title, description, notFound = false, inner = false, current, translations, referrer = 'same-origin', article = false } = Astro.props;
+const { locale, title, description, notFound = false, inner = false, current, translations, referrer = 'same-origin', article = false, jsonLd = [] } = Astro.props;
 const lang = i18n.langByCode(locale);
 // `@sneat/astro`'s SeoHead always writes the page's own path as canonical, but `/` and `/en/` are one page that names `/`:
 // the head is written here.
@@ -72,7 +74,11 @@ const noindex = notFound || !INDEXABLE;
     <meta property="og:locale" content={lang.ogLocale} />
     {!notFound && !inner && i18n.langs.filter((l) => l.code !== locale && (!translations || translations[l.code])).map((l) => <meta property="og:locale:alternate" content={l.ogLocale} />)}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <meta name="theme-color" content="#ffffff" />
+    {jsonLd.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
   </head>
   <body>
     {/* GA4 behind a stored choice (datatug.app's one stream, shared with the app); this page never talks to Google before "Accept analytics". First in the document so a keyboard visitor reaches it early (it is fixed to the bottom of the window either way) */}

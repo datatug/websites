@@ -97,10 +97,12 @@ test('Russian wording: one word for "investigation" («исследование�
   assert.doesNotMatch(all, /\bAI\b/, 'AI is «ИИ» in Russian prose, never «AI»');
 });
 
-test('English is datatug.io\'s home page, word for word where the founder fixed the words (2026-10-02)', () => {
+test('English keeps the founder\'s checklist and buttons; the hero names the search phrase (2026-10-28)', () => {
   const h = en.home;
-  assert.deepEqual(h.hero.title, ['Any data.', 'Your questions.', 'Real answers.']);
-  assert.match(h.hero.intro, /explore, connect and analyse data across your sources/);
+  assert.deepEqual(h.hero.title, ['Query multiple', 'databases', 'at once.']);
+  assert.match(h.hero.intro, /data exploration tool/);
+  assert.match(h.hero.intro, /SQL \(Structured Query Language\)/);
+  assert.match(h.hero.intro, /CLI \(command-line interface\)/);
   assert.doesNotMatch(h.hero.intro, /from any source/);
   assert.deepEqual(h.hero.benefits, ['Connect to anything', 'Join data in seconds', 'AI-powered insights', 'Cloud or self-host']);
   assert.equal(h.hero.tryDemo, 'Explore the demo project');
@@ -118,7 +120,7 @@ test('English is datatug.io\'s home page, word for word where the founder fixed 
 });
 
 test('the Russian headline says the same three things in the same order', () => {
-  assert.deepEqual(ru.home.hero.title, ['Любые данные.', 'Ваши вопросы.', 'Настоящие ответы.']);
+  assert.deepEqual(ru.home.hero.title, ['Запрос к разным', 'базам данных', 'сразу.']);
   assert.equal(ru.home.hero.benefits.length, en.home.hero.benefits.length);
 });
 

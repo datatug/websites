@@ -12,12 +12,12 @@ import { INDEXABLE, WIDE_FONT, expectNoClipping, type KnownClip, failOnConsoleEr
 // layout, header and footer. Built once, titled, one h1, nothing cut off at four widths and with a wide font, no console error, reachable by keyboard.
 
 const PAGES = [
-  { slug: 'ways-to-use', title: 'Ways to use DataTug — DataTug', h1: /Bring your questions\.\s*Choose where to begin\./, nav: 'Ways to use' },
-  { slug: 'knowledge-graph', title: 'Knowledge graph — DataTug', h1: /Help people and AI\s*make sense of data\./, nav: 'Knowledge graph' },
-  { slug: 'pricing', title: 'Pricing — DataTug', h1: /Start free\. Build shared knowledge\. Grow together\./, nav: 'Pricing' },
-  { slug: 'compare', title: 'Compare — DataTug', h1: /What DataTug is — and isn't\./, nav: undefined },
-  { slug: 'terms', title: 'Terms — DataTug', h1: /Terms of service/, nav: undefined },
-  { slug: 'privacy', title: 'Privacy — DataTug', h1: /Privacy notice/, nav: undefined },
+  { slug: 'ways-to-use', title: 'Database MCP server and SQL CLI — DataTug', h1: /Database MCP server\s*and an SQL CLI tool\./, nav: 'Ways to use' },
+  { slug: 'knowledge-graph', title: 'Data knowledge graph — DataTug', h1: /A data knowledge graph\s*for the sources you use\./, nav: 'Knowledge graph' },
+  { slug: 'pricing', title: 'Pricing — DataTug', h1: /Pricing\. Start free\. Build shared knowledge\. Grow together\./, nav: 'Pricing' },
+  { slug: 'compare', title: 'DBeaver and DataGrip alternative — DataTug', h1: /A DBeaver and DataGrip alternative\./, nav: undefined },
+  { slug: 'terms', title: 'Terms of service — DataTug', h1: /Terms of service/, nav: undefined },
+  { slug: 'privacy', title: 'Privacy notice — DataTug', h1: /Privacy notice/, nav: undefined },
 ] as const;
 const path = (slug: string) => `/en/${slug}/`;
 const WIDTHS = [320, 390, 768, 1280];
@@ -452,7 +452,7 @@ test('the English home page links to the inner pages and they open', async ({ pa
   await page.goto('/en/');
   await page.locator('.site-header .nav a', { hasText: 'Knowledge graph' }).click();
   await expect(page).toHaveURL(/\/en\/knowledge-graph\/$/);
-  await expect(page.locator('h1')).toContainText('make sense of data');
+  await expect(page.locator('h1')).toContainText('data knowledge graph');
   await page.locator('.brand').click();
   await expect(page).toHaveURL(/\/$/);
   await page.locator('.site-footer a', { hasText: 'Compare' }).click();

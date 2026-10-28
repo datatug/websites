@@ -10,8 +10,8 @@ const tab = (page: Page, id: string) => page.locator(`${composer} input[data-sce
 
 /** What each language's home page says in the places the tests pin. */
 const WORDS = {
-  en: { h1: /Any data\.\s*Your questions\.\s*Real answers\./, intro: 'explore, connect and analyse data across your sources', tryDemo: 'Explore the demo project', openApp: 'Open DataTug', askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
-  ru: { h1: /Любые данные\.\s*Ваши вопросы\.\s*Настоящие ответы\./, intro: 'исследовать, соединять и анализировать данные из всех ваших источников', tryDemo: 'Посмотреть демо-проект', openApp: 'Открыть DataTug', askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
+  en: { h1: /Query multiple\s*databases\s*at once\./, intro: 'data exploration tool', tryDemo: 'Explore the demo project', openApp: 'Open DataTug', askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
+  ru: { h1: /Запрос к разным\s*базам данных\s*сразу\./, intro: 'инструмент исследования данных', tryDemo: 'Посмотреть демо-проект', openApp: 'Открыть DataTug', askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
 } as const;
 
 for (const lang of LANGS) {
@@ -336,13 +336,13 @@ test('language switcher: English to Russian and back keeps the visitor on the ho
   await page.locator('.site-header .lang-menu a[hreflang="ru"]').click();
   await expect(page).toHaveURL(/\/ru\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-  await expect(page.locator('h1')).toContainText('Любые данные.');
+  await expect(page.locator('h1')).toContainText('Запрос к разным');
   await expect(page.locator('.site-header .lang-trigger')).toContainText('Русский');
   await page.locator('.site-header .lang-trigger').click();
   await page.locator('.site-header .lang-menu a[hreflang="en"]').click();
   await expect(page).toHaveURL((u) => u.pathname === '/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('h1')).toContainText('Any data.');
+  await expect(page.locator('h1')).toContainText('Query multiple');
 });
 
 test('language switcher: by keyboard, and without JavaScript', async ({ page, browser }) => {

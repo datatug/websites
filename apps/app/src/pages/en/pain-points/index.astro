@@ -1,6 +1,8 @@
 ---
 import PainPointsLayout from '../../../layouts/PainPointsLayout.astro';
+import Related from '../../../components/inner/Related.astro';
 import { ARTICLES, HUB, renderInline } from '../../../content/pain-points';
+import { SEO_LINKS } from '../../../links';
 ---
 <PainPointsLayout title={HUB.title} seoTitle={HUB.seoTitle} description={HUB.description}>
   {HUB.intro.map((paragraph) => <p set:html={renderInline(paragraph)} />)}
@@ -13,4 +15,5 @@ import { ARTICLES, HUB, renderInline } from '../../../content/pain-points';
       </section>
     ))}
   </div>
+  <Related links={[SEO_LINKS.ways, SEO_LINKS.compare, SEO_LINKS.learn, SEO_LINKS.explore, SEO_LINKS.graph]} />
 </PainPointsLayout>

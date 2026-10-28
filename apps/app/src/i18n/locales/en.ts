@@ -4,9 +4,9 @@
  * satisfy. Components never contain copy. Copy shared with datatug.io and datatug.ai (the platform strip, status labels,
  * the "Ask DataTug" composer, the pricing summary, country names) lives in @datatug/site-kit strings.
  *
- * The English text is datatug.io's home page word for word (apps/io/src/components/home): the headline, the checklist,
- * the fine print under the buttons and the mock window's sidebar list were fixed by the founder on 2026-10-02, and only
- * "from any source" in the intro became "across your sources". Do not reword it here without the same decision.
+ * The checklist, the fine print under the buttons and the mock window's sidebar list were fixed by the founder on
+ * 2026-10-02. The hero headline and the intro were retuned on 2026-10-28 so the page says, in order, that you can query
+ * multiple databases at once. Do not reword the checklist or the fine print without the same kind of decision.
  *
  * Placeholders use {name}; counts that sit next to a noun carry their own plural forms ({n, plural, one {...} other {...}}).
  * Names of data (the Chinook tables and columns, the query's keywords), products and commands are language-neutral and live
@@ -14,8 +14,8 @@
  */
 export const en = {
   meta: {
-    title: 'DataTug: Any data. Your questions. Real answers.',
-    description: 'Any data. Your questions. Real answers. Explore, connect and analyse data with visual tools, TugQL and AI assistance.',
+    title: 'Query multiple databases at once — DataTug',
+    description: 'Query multiple databases at once and join data across databases. DataTug is a data exploration tool for SQL, files and APIs, in the browser or the terminal.',
     notFoundTitle: 'Page not found',
     notFoundHeading: 'This page is not here.',
     notFoundText: 'The link may be old, or the page may have moved. Everything starts on the home page.',
@@ -52,8 +52,8 @@ export const en = {
 
   home: {
     hero: {
-      title: ['Any data.', 'Your questions.', 'Real answers.'],
-      intro: 'DataTug helps you explore, connect and analyse data across your sources using a powerful query language, visual tools and AI assistance.',
+      title: ['Query multiple', 'databases', 'at once.'],
+      intro: 'DataTug is a data exploration tool to query multiple databases at once and join data across databases. SQL (Structured Query Language), files and APIs stay in one project, in the browser or from a CLI (command-line interface).',
       benefits: ['Connect to anything', 'Join data in seconds', 'AI-powered insights', 'Cloud or self-host'],
       // the first button opens the public demo project (no account needed); the second opens the app's start page
       tryDemo: 'Explore the demo project',

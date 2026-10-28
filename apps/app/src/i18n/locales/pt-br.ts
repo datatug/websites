@@ -2,8 +2,8 @@ import type { Dict } from './en';
 
 export const ptBr: Dict = {
   "meta": {
-    "title": "DataTug: Qualquer dado. Suas perguntas. Respostas reais.",
-    "description": "Qualquer dado. Suas perguntas. Respostas reais. Explore, conecte e analise dados com ferramentas visuais, TugQL e assistência de IA.",
+    "title": "Várias bases de dados de uma vez — DataTug",
+    "description": "Consulte várias bases de dados de uma vez e una dados entre bases. O DataTug é uma ferramenta de exploração de dados para SQL, arquivos e API, no navegador.",
     "notFoundTitle": "Página não encontrada",
     "notFoundHeading": "Esta página não existe.",
     "notFoundText": "O link pode estar desatualizado ou a página pode ter sido movida. Tudo começa na página inicial.",
@@ -72,11 +72,11 @@ export const ptBr: Dict = {
   "home": {
     "hero": {
       "title": [
-        "Qualquer dado.",
-        "Suas perguntas.",
-        "Respostas reais."
+        "Várias bases",
+        "de dados",
+        "de uma vez."
       ],
-      "intro": "O DataTug ajuda você a explorar, conectar e analisar dados em todas as suas fontes usando uma linguagem de consulta avançada, ferramentas visuais e assistência de IA.",
+      "intro": "O DataTug é uma ferramenta de exploração de dados: consulte várias bases de uma vez e una dados entre bases. SQL, arquivos e API ficam em um projeto, no navegador ou no terminal.",
       "benefits": [
         "Conecte-se a qualquer fonte",
         "Junte dados em segundos",

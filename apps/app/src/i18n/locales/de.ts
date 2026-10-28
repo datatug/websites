@@ -2,8 +2,8 @@ import type { Dict } from './en';
 
 export const de: Dict = {
   "meta": {
-    "title": "DataTug: Beliebige Daten. Ihre Fragen. Echte Antworten.",
-    "description": "Beliebige Daten. Ihre Fragen. Echte Antworten. Erkunden, verbinden und analysieren Sie Daten mit visuellen Werkzeugen, TugQL und KI-Unterstützung.",
+    "title": "Mehrere Datenbanken auf einmal — DataTug",
+    "description": "Mehrere Datenbanken auf einmal abfragen und Daten zwischen Datenbanken verbinden. DataTug ist ein Werkzeug zur Datenexploration für SQL, Dateien und APIs.",
     "notFoundTitle": "Seite nicht gefunden",
     "notFoundHeading": "Diese Seite existiert nicht.",
     "notFoundText": "Der Link ist möglicherweise veraltet oder die Seite wurde verschoben. Alles beginnt auf der Startseite.",
@@ -72,11 +72,11 @@ export const de: Dict = {
   "home": {
     "hero": {
       "title": [
-        "Beliebige Daten.",
-        "Ihre Fragen.",
-        "Echte Antworten."
+        "Mehrere",
+        "Datenbanken",
+        "auf einmal."
       ],
-      "intro": "DataTug hilft Ihnen, Daten aus unterschiedlichen Quellen mithilfe einer leistungsstarken Abfragesprache, visueller Werkzeuge und KI-Unterstützung zu erkunden, zu verbinden und zu analysieren.",
+      "intro": "DataTug ist ein Werkzeug zur Datenexploration: Sie fragen mehrere Datenbanken auf einmal ab und verbinden Daten zwischen Datenbanken. SQL, Dateien und APIs bleiben in einem Projekt, im Browser oder in der Kommandozeile.",
       "benefits": [
         "Mit beliebigen Quellen verbinden",
         "Daten in Sekundenschnelle verknüpfen",

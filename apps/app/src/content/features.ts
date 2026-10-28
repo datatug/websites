@@ -4,7 +4,7 @@ export const features = [
     number: '01',
     title: 'Find the data you need',
     question: 'When you open an unfamiliar database, where does the data you need actually live?',
-    summary: 'Start with the schema, narrow the search, and see how the likely tables relate before writing a query.',
+    summary: 'Find the data you need: start with the schema, narrow the search, and see how the likely tables relate before you write a query in an unfamiliar database.',
     problem: 'A familiar business concept rarely has a familiar table name. Customer details may sit in one table, purchases in another, and the key that joins them may be undocumented. Guessing from names or opening tables one by one slows down every new investigation.',
     steps: [
       { title: 'Orient yourself', body: 'Browse the source and inspect its tables, columns, and available relationships.' },
@@ -35,7 +35,7 @@ export const features = [
     number: '02',
     title: 'Follow related records',
     question: 'When investigating a customer, order, transaction, or incident, how do you follow it across tables today?',
-    summary: 'Keep the starting record and its joins in view as you move from one question to the next.',
+    summary: 'Follow related records from a customer, order or incident and keep the starting identifier and its joins in view, so the next question does not start over.',
     problem: 'An investigation seldom ends with one row. A customer leads to orders, an order to line items and payments, and a failed payment back to an event. Repeating IDs across tabs and rebuilding joins from memory makes it easy to lose the thread.',
     steps: [
       { title: 'Anchor the investigation', body: 'Begin with the customer, order, transaction, or other identifier you already know.' },
@@ -64,9 +64,9 @@ export const features = [
   {
     slug: 'work-across-sources',
     number: '03',
-    title: 'Work across sources',
+    title: 'Join data across databases',
     question: 'What happens when the related data lives in another database or system?',
-    summary: 'Bring the source map and the question together, even when the answer crosses system boundaries.',
+    summary: 'Join data across databases when the answer is not in one system. TugQL joins are available in the CLI. A general browser cross-source query is in development.',
     problem: 'An order may be in a relational database while a support event, a file, and an API response live elsewhere. Teams often export each side into a spreadsheet just to line up identifiers, with no durable record of how the sources fit together.',
     steps: [
       { title: 'Name each source', body: 'Record where the relevant data lives and which environment or version is safe to inspect.' },
@@ -97,7 +97,7 @@ export const features = [
     number: '04',
     title: 'Get to the issue faster',
     question: 'How much debugging time goes into finding and assembling the relevant data before investigation can start?',
-    summary: 'Collect the identifiers, sources, and queries around an issue so the evidence is ready for analysis.',
+    summary: 'Get to a production issue faster: collect identifiers, sources and queries before analysis, so the evidence stays with the question instead of in notes.',
     problem: 'A production report begins with a symptom, not a complete data set. Before anyone can explain a failure, they need the right environment, a trace or incident ID, the affected entity, and the records around the event. That preparation can take longer than finding the cause.',
     steps: [
       { title: 'Start with the symptom', body: 'Capture the error, time window, and known IDs without assuming which system is responsible.' },
@@ -128,7 +128,7 @@ export const features = [
     number: '05',
     title: 'Preserve what you learn',
     question: 'Once someone understands the data, does the next person still have to rediscover it?',
-    summary: 'Turn a useful join, query, and explanation into project knowledge that the next investigation can reuse.',
+    summary: 'Preserve what you learn. Save the working query and why the tables connect, in the project, so the next person does not rediscover the same join from a chat.',
     problem: 'A good investigation uncovers more than one answer: it reveals which fields matter, which joins are safe, and which assumptions are false. If that knowledge stays in a notebook or chat thread, the next person starts from zero.',
     steps: [
       { title: 'Save the working query', body: 'Give the query a name that describes the business question, not only its SQL or TugQL syntax.' },
@@ -159,7 +159,7 @@ export const features = [
     number: '06',
     title: 'Follow the evidence with Detective',
     question: 'When an invoice looks wrong, how do you keep the evidence and next steps together?',
-    summary: 'Keep Cases, reviewed AI proposals, Scenario progress, and Incidentius links with the evidence and findings that guide an investigation in the web or terminal UI.',
+    summary: 'Detective, in the web or terminal UI, keeps Cases, reviewed AI proposals, Scenario progress, and Incidentius links with the evidence. It is in development.',
     problem: 'A question can start with one invoice, a support message, or a handful of suspicious rows. The useful IDs, queries, and explanations quickly scatter across tabs and notes, making it hard to resume the investigation or show how a conclusion was reached.',
     steps: [
       { title: 'Open a Case around the question', body: 'Choose a local or cloud project and record scalar IDs, ID sets, date ranges, the environment, and what is still uncertain. Paste a support report or ask configured AI to propose context; review every proposal before applying it.' },
@@ -190,7 +190,7 @@ export const features = [
     number: '07',
     title: 'Turn repeat questions into Checks',
     question: 'When the same data expectation comes up again, how do you test it consistently?',
-    summary: 'Author reusable Checks and query Validators, then run them manually against local or cloud projects in the web or terminal UI.',
+    summary: 'Turn repeat questions into Checks. Author reusable Checks and query Validators, then run them by hand on local or cloud projects in the web or terminal UI.',
     problem: 'Teams repeatedly check the same business expectations by eye: an invoice total should match its lines, required fields should be present, or a customer reference should resolve in the CRM. Ad hoc queries help once, but the expectation and its result are easy to lose.',
     steps: [
       { title: 'State the expectation', body: 'Attach Validators to a saved query for row-level or whole-result rules, or define reusable catalog Validators such as required values, equality, counts, uniqueness, or a nested Check.' },
@@ -221,7 +221,7 @@ export const features = [
     number: '08',
     title: 'Keep the investigation together',
     question: 'When one invoice leads to more questions, how do you keep the starting point and environment in view?',
-    summary: 'Keep a database investigation together across related queries and dashboards. Name multiple context bags for environments such as UAT and PROD, apply the one you need, and compare results without mixing inputs.',
+    summary: 'Keep the investigation together with a Context Bag: named bags for environments such as UAT and PROD, applied one at a time. Context Bag is in development.',
     problem: 'An invoice can lead to questions about its line items, customer, and totals. Re-entering identifiers in each query makes it easy to lose the starting point. Mixing records from different environments can make the comparison harder to trust.',
     steps: [
       { title: 'Start with a known record', body: 'Add Invoice.InvoiceId = 1 to the Context Bag as a typed value, tied to the source and environment you intend to inspect.' },
