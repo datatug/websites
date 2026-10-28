@@ -31,7 +31,7 @@ export const DATATUG_VIDEOS: Video[] = [
     poster: '/static/illustrations/intro-video-poster-1280.webp',
     posterWidth: 1280,
     posterHeight: 721,
-    objectPosition: '60% 15%',
+    objectPosition: '60% 62%',
   },
   {
     id: OVERVIEW_ID,

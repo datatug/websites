@@ -57,10 +57,10 @@ export const en = {
       benefits: ['Connect to anything', 'Join data in seconds', 'AI-powered insights', 'Cloud or self-host'],
       // the first button opens the public demo project (no account needed); the second opens the app's start page
       tryDemo: 'Explore the demo project',
-      openApp: 'Open DataTug',
+      openApp: 'Open DataTug', openWebUi: 'Open DataTug Web UI',
       // free is a usage tier, not a trial: say who it is free for rather than "free to start"
       fine: ['No sign-up for the demo', 'Free for personal and public projects', 'No credit card'],
-      installCli: 'Prefer the terminal? Install the CLI',
+      installCli: 'or install the CLI',
       scribble: ['Any data.', 'Your journey. ↙'],
       illustrationNote: 'Product illustration',
       illustrationLink: 'Open the real demo project',

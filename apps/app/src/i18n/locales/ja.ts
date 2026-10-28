@@ -84,13 +84,13 @@ export const ja: Dict = {
         "クラウドまたはセルフホスト"
       ],
       "tryDemo": "デモプロジェクトを試す",
-      "openApp": "DataTug を開く",
+      "openApp": "DataTug を開く", "openWebUi": "DataTug Web UI を開く",
       "fine": [
         "デモ利用に登録不要",
         "個人および公開プロジェクトは無料",
         "クレジットカード不要"
       ],
-      "installCli": "ターミナルがお好みですか？ CLI をインストール",
+      "installCli": "または CLI をインストール",
       "scribble": [
         "あらゆるデータ。",
         "あなたの道標。 ↙"

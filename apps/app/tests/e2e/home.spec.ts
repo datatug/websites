@@ -10,8 +10,8 @@ const tab = (page: Page, id: string) => page.locator(`${composer} input[data-sce
 
 /** What each language's home page says in the places the tests pin. */
 const WORDS = {
-  en: { h1: /Query multiple\s*databases\s*at once\./, intro: 'data exploration tool', tryDemo: 'Explore the demo project', openApp: 'Open DataTug', askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
-  ru: { h1: /Запрос к разным\s*базам данных\s*сразу\./, intro: 'инструмент исследования данных', tryDemo: 'Посмотреть демо-проект', openApp: 'Открыть DataTug', askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
+  en: { h1: /Query multiple\s*databases\s*at once\./, intro: 'data exploration tool', tryDemo: 'Explore the demo project', openApp: 'Open DataTug', openWebUi: 'Open DataTug Web UI', askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
+  ru: { h1: /Запрос к разным\s*базам данных\s*сразу\./, intro: 'инструмент исследования данных', tryDemo: 'Посмотреть демо-проект', openApp: 'Открыть DataTug', openWebUi: 'Открыть веб-интерфейс DataTug', askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
 } as const;
 
 for (const lang of LANGS) {
@@ -30,7 +30,7 @@ for (const lang of LANGS) {
       const demo = 'https://datatug.app/demo/start';
       const actions = page.locator('.hero-cta .home-actions');
       await expect(actions.getByRole('link', { name: w.tryDemo })).toHaveAttribute('href', demo);
-      await expect(actions.getByRole('link', { name: w.openApp, exact: true })).toHaveAttribute('href', 'https://datatug.app/home');
+      await expect(actions.getByRole('link', { name: w.openWebUi, exact: true })).toHaveAttribute('href', 'https://datatug.app/home');
       // the product picture's caption also leads to the live demo
       await expect(page.locator('.hero-visual .illustration-note a')).toHaveAttribute('href', demo);
       // the painted pieces are decorative (alt="", hidden from assistive technology) and actually load

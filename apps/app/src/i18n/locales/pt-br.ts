@@ -84,13 +84,13 @@ export const ptBr: Dict = {
         "Nuvem ou auto-hospedado"
       ],
       "tryDemo": "Explorar projeto de demonstração",
-      "openApp": "Abrir DataTug",
+      "openApp": "Abrir DataTug", "openWebUi": "Abrir DataTug Web UI",
       "fine": [
         "Sem cadastro para a demo",
         "Gratuito para projetos pessoais e públicos",
         "Sem cartão de crédito"
       ],
-      "installCli": "Prefere o terminal? Instale a CLI",
+      "installCli": "ou instale a CLI",
       "scribble": [
         "Qualquer dado.",
         "Sua jornada. ↙"

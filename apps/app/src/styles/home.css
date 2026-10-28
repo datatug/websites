@@ -17,13 +17,13 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 .home-button.primary:hover { background: #084dbd; color: #fff; }
 .home-button.secondary { color: #0d397e; background: #fff; }
 .home-button.secondary:hover { background: #edf5ff; color: #0d397e; }
-.hero-fine { list-style: none; padding: 0; color: #345685; font-size: 12px; display: flex; flex-wrap: wrap; overflow: hidden; margin: 12px 0 0; }
+.hero-fine { list-style: none; padding: 0; color: #345685; font-size: 12px; display: flex; flex-wrap: wrap; justify-content: center; overflow: hidden; margin: 10px 0 0; }
 /* Each item stays whole and carries its separator in front. Every item is pulled 14px left (and gives the 14px back
    on its right), so the separator of whichever item starts a line falls outside the list and is clipped:
    no dot is ever left dangling at either end of a line. */
 .hero-fine li { white-space: nowrap; margin: 0 14px 0 -14px; }
 .hero-fine li::before { content: '·'; content: '·' / ''; display: inline-block; width: 14px; text-align: center; }
-.hero-cli { display: inline-block; margin-top: 14px; color: #0d397e; font-size: 13px; font-weight: 600; }
+.hero-cli { display: block; margin-top: 10px; text-align: center; color: #0d397e; font-size: 13px; font-weight: 600; }
 .hero-cli:hover { color: #084dbd; }
 .hero-visual { position: relative; min-width: 0; }
 .scribble { color: #1265d7; font: italic 18px/1.12 Georgia,serif; transform: rotate(-10deg); letter-spacing: .015em; }
@@ -220,3 +220,12 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
   .closing-section { min-height: 470px; background-size: auto 220px; background-position: left bottom; }
 }
 @media (max-width: 360px) { .app-window { transform: scale(.42); margin-bottom: -303px; } }
+
+/* Founder, 2026-10-28: each hero button carries its own note. Under the demo button the fine print stacks, centred,
+   without the inline separators; on phones the two buttons stack so neither label is clipped. */
+.hero-action .hero-fine { flex-direction: column; align-items: center; text-align: center; }
+.hero-action .hero-fine li { margin: 0; white-space: normal; }
+.hero-action .hero-fine li::before { display: none; }
+@media (max-width: 560px) {
+  .hero-cta .home-actions { flex-direction: column; align-items: stretch; gap: 14px; }
+}

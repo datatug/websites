@@ -84,13 +84,13 @@ export const es: Dict = {
         "Nube o autoalojado"
       ],
       "tryDemo": "Explorar proyecto de demostración",
-      "openApp": "Abrir DataTug",
+      "openApp": "Abrir DataTug", "openWebUi": "Abrir DataTug Web UI",
       "fine": [
         "Sin registro para la demostración",
         "Gratis para proyectos personales y públicos",
         "Sin tarjeta de crédito"
       ],
-      "installCli": "¿Prefieres la terminal? Instala la CLI",
+      "installCli": "o instala la CLI",
       "scribble": [
         "Cualquier dato.",
         "Tu camino. ↙"

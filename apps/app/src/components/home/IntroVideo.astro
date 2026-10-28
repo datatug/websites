@@ -11,14 +11,16 @@ interface Props {
 const { locale } = Astro.props;
 const v = dict(locale).home.introVideo;
 ---
-<VideoThumb class="intro-thumb" id="tjOzdzB_PGA" poster="/static/illustrations/intro-video-poster-1280.webp" posterWidth={1280} posterHeight={721} title={v.title} play={v.play} player={v.player} close={v.close} duration="1:01" objectPosition="60% 15%" />
+<VideoThumb class="intro-thumb" id="tjOzdzB_PGA" poster="/static/illustrations/intro-video-poster-1280.webp" posterWidth={1280} posterHeight={721} title={v.title} play={v.play} player={v.player} close={v.close} duration="1:01" objectPosition="60% 62%" />
 <a class="intro-all" href={LINKS.videos} hreflang={locale === 'en' ? undefined : 'en'}>{v.all}<EnOnly locale={locale} /></a>
 
 <style>
   /* the hero's two buttons share the text column's width, and the card below matches it */
   :global(.hero-cta) { display: grid; }
   :global(.hero-cta .home-actions) { display: flex; }
-  :global(.hero-cta .home-actions > .home-button) { flex: 1 1 0; justify-content: center; text-align: center; }
+  :global(.hero-cta .home-actions) { align-items: flex-start; }
+  :global(.hero-cta .hero-action) { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+  :global(.hero-cta .hero-action > .home-button) { justify-content: center; text-align: center; }
   :global(.intro-thumb) { --video-thumb-margin: 20px 0 4px; }
   .intro-all { justify-self: end; margin: 0 2px 4px 0; color: #0d397e; font-size: 13px; font-weight: 700; text-decoration: none; }
   .intro-all::after { content: ' →'; }

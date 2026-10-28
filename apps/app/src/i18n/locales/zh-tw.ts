@@ -84,13 +84,13 @@ export const zhTw: Dict = {
         "支援雲端或自建託管"
       ],
       "tryDemo": "體驗示範專案",
-      "openApp": "開啟 DataTug",
+      "openApp": "開啟 DataTug", "openWebUi": "開啟 DataTug Web UI",
       "fine": [
         "示範免註冊直接體驗",
         "個人與公開開源專案完全免費",
         "無需信用卡"
       ],
-      "installCli": "偏好終端機作業？安裝 CLI",
+      "installCli": "或安裝 CLI",
       "scribble": [
         "任意資料。",
         "探索旅程。 ↙"

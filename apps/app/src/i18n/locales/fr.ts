@@ -84,13 +84,13 @@ export const fr: Dict = {
         "Cloud ou auto-hébergé"
       ],
       "tryDemo": "Explorer le projet de démo",
-      "openApp": "Ouvrir DataTug",
+      "openApp": "Ouvrir DataTug", "openWebUi": "Ouvrir DataTug Web UI",
       "fine": [
         "Sans inscription pour la démo",
         "Gratuit pour projets personnels et publics",
         "Aucune carte de crédit requise"
       ],
-      "installCli": "Vous préférez le terminal ? Installez la CLI",
+      "installCli": "ou installez la CLI",
       "scribble": [
         "Vos données.",
         "Votre parcours. ↙"

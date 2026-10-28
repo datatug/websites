@@ -28,7 +28,7 @@ import '../../styles/ai-invite.css';
  * datatug.io's home page (apps/io/src/components/home/HomePage.astro), same sections in the same order, with its words
  * in the dictionaries (src/i18n/locales) and its destinations in links.ts. The page is shown at `/`, `/en/` and `/ru/`.
  *
- * Founder decisions, 2026-10-02 (answered through a question form): the headline, the checklist, the fine print under the
+ * Founder decisions, 2026-10-02 (answered through a question form; on 2026-10-28 the fine print moved under the demo button and the CLI link under the Web UI button): the headline, the checklist, the fine print under the
  * buttons and the mock window's sidebar source list stay exactly as on the live datatug.io; only "from any source" in the
  * intro became "across your sources". Painted capability icons are the default.
  */
@@ -95,11 +95,10 @@ const b = h.builder;
       <p class="hero-intro">{locale === 'en' ? <>DataTug is a <a href={LINKS.features}>data exploration tool</a> to <a href={featureHref('work-across-sources')}>query multiple databases at once</a> and <a href={LINKS.compare}>join data across databases</a>. SQL (Structured Query Language), files and APIs stay in one project, in the browser or from a <a href={LINKS.waysToUse}>CLI (command-line interface)</a>.</> : h.hero.intro}</p>
       <ul class="benefits">{h.hero.benefits.map((item) => <li>{item}</li>)}</ul>
       <div class="hero-cta">
-      <div class="home-actions"><a class="home-button primary" href={LINKS.demoProjectStart}>{h.hero.tryDemo} <span aria-hidden="true">→</span></a><a class="home-button secondary" href={LINKS.getStarted}>{h.hero.openApp}</a></div>
-      <ul class="hero-fine">{h.hero.fine.map((item) => <li>{item}</li>)}</ul>
+      {/* Founder, 2026-10-28: each button carries its own note — the demo button the fine print, the Web UI button the CLI link. */}
+      <div class="home-actions"><div class="hero-action"><a class="home-button primary" href={LINKS.demoProjectStart}>{h.hero.tryDemo} <span aria-hidden="true">→</span></a><ul class="hero-fine">{h.hero.fine.map((item) => <li>{item}</li>)}</ul></div><div class="hero-action"><a class="home-button secondary" href={LINKS.getStarted}>{h.hero.openWebUi}</a><a class="hero-cli" href={installHref(locale)}>{h.hero.installCli} <span aria-hidden="true">→</span></a></div></div>
       <IntroVideo locale={locale} />
       </div>
-      <a class="hero-cli" href={installHref(locale)}>{h.hero.installCli} <span aria-hidden="true">→</span></a>
     </div>
     <div class="hero-visual">
       <span class="scribble hero-scribble" aria-hidden="true">{h.hero.scribble[0]}<br />{h.hero.scribble[1]}</span>

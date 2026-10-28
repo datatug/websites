@@ -84,13 +84,13 @@ export const tr: Dict = {
         "Bulut veya yerel barındırma"
       ],
       "tryDemo": "Demo projeyi keşfedin",
-      "openApp": "DataTug’ı Aç",
+      "openApp": "DataTug’ı Aç", "openWebUi": "DataTug Web UI’ı Aç",
       "fine": [
         "Demo için kayıt gerekmez",
         "Kişisel ve açık projeler için ücretsiz",
         "Kredi kartı gerekmez"
       ],
-      "installCli": "Terminali mi tercih ediyorsunuz? CLI’yi kurun",
+      "installCli": "ya da CLI’yi kurun",
       "scribble": [
         "Tüm verileriniz.",
         "Sizin yolculuğunuz. ↙"

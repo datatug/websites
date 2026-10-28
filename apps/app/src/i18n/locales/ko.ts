@@ -84,13 +84,13 @@ export const ko: Dict = {
         "클라우드 또는 자체 호스팅 지원"
       ],
       "tryDemo": "데모 프로젝트 살펴보기",
-      "openApp": "DataTug 열기",
+      "openApp": "DataTug 열기", "openWebUi": "DataTug Web UI 열기",
       "fine": [
         "가입 없이 데모 체험 가능",
         "개인 및 공개 프로젝트 무료",
         "신용카드 등록 불필요"
       ],
-      "installCli": "터미널 환경을 선호하시나요? CLI 설치",
+      "installCli": "또는 CLI 설치",
       "scribble": [
         "모든 데이터.",
         "당신의 여정. ↙"
