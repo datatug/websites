@@ -6,9 +6,9 @@ const lessons = [
  { slug: 'joins-vs-subqueries', title: 'SQL JOINs vs Subqueries: When to Use Each (and Why)', goal: 'Combine tables and compare JOIN, EXISTS and IN without overcounting.' },
  { slug: 'window-functions', title: 'SQL Window Functions Explained with Practical Examples', goal: 'Build on grouping and filtering to add totals, ranks and trends while preserving detail.' },
 ];
-const collection = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'SQL Learning Hub', url: 'https://datatug.app/en/learn/sql/', mainEntity: { '@type': 'ItemList', itemListElement: lessons.map((lesson, index) => ({ '@type': 'ListItem', position: index + 1, name: lesson.title, url: `https://datatug.app/en/learn/sql/${lesson.slug}/` })) } };
+const collection = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'SQL lessons: GROUP BY to windows', url: 'https://datatug.app/en/learn/sql/', mainEntity: { '@type': 'ItemList', itemListElement: lessons.map((lesson, index) => ({ '@type': 'ListItem', position: index + 1, name: lesson.title, url: `https://datatug.app/en/learn/sql/${lesson.slug}/` })) } };
 ---
-<LearnLayout title="SQL Learning Hub" description="A connected SQL learning path from grouped summaries and filtering to JOINs, subqueries and window functions, with reproducible Chinook examples and practical exercises.">
+<LearnLayout title="SQL lessons: GROUP BY to windows" description="A SQL learning path from GROUP BY and HAVING to WHERE, JOINs, subqueries and window functions, with reproducible Chinook SQLite examples and checked exercises.">
 <p>Follow the path from foundations to analytics, or jump to the decision in front of you. Each lesson links its prerequisites, related topics and exercises with checked solutions.</p>
 <section aria-labelledby="learning-path"><h2 id="learning-path">Your SQL learning path</h2>
 <ol>{lessons.map(lesson => <li><h3><a href={`/en/learn/sql/${lesson.slug}/`}>{lesson.title}</a></h3><p>{lesson.goal} <a href={`/en/learn/sql/${lesson.slug}/#exercises`}>Practice this lesson</a>.</p></li>)}</ol>

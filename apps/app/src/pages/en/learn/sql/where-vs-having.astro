@@ -6,7 +6,7 @@ import Exercise from '../../../../components/learn/Exercise.astro';
 import Reproduce from '../../../../components/learn/Reproduce.astro';
 const toc = [{id:'question',label:'Rows versus groups'},{id:'dataset',label:'Reproduce examples'},{id:'same',label:'Same results'},{id:'cost',label:'Cost and query plans'},{id:'aggregate',label:'When HAVING is needed'},{id:'combined',label:'Use both together'},{id:'mistakes',label:'Common mistakes'},{id:'exercises',label:'Exercises'},{id:'references',label:'References'}];
 ---
-<LearnLayout title="SQL WHERE vs HAVING: Same Results, Different Filtering Stages" description="Learn when WHERE and HAVING return the same results, how filtering affects aggregation cost, and why aggregate conditions need HAVING. Tested examples on full Chinook SQLite data." article publishedDate="2026-10-26" toc={toc}>
+<LearnLayout title="SQL WHERE vs HAVING filters" description="SQL WHERE versus HAVING: when a filter belongs on rows or on groups, and how that choice changes cost. Tested on the full Chinook SQLite database." article publishedDate="2026-10-26" toc={toc}>
 <section id="question"><h2>Filter invoice rows or customer totals?</h2>
 <p><strong>WHERE filters input rows before grouping. HAVING filters groups after aggregation.</strong> Sometimes they return exactly the same rows. That does not make them interchangeable: filtering one invoice amount and filtering a customer's total answer different questions.</p>
 <p>Start with customer spending. First, keep customers 1–3 using either clause. Then ask which customers spent more than 45: that condition depends on the whole group, so HAVING is needed at this query level.</p>

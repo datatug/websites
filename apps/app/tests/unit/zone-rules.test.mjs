@@ -15,7 +15,7 @@ const TOKEN = 'tok-SECRET-0123456789abcdef';
 const ZONE = 'zone-1';
 const T = PHASES.rewrite;
 const R = PHASES.redirect;
-const LANDING = '<!doctype html><html lang="en"><body><h1>Any data.<br>Your questions.<br>Real answers.</h1></body></html>';
+const LANDING = '<!doctype html><html lang="en"><body><h1>Query multiple<br>databases<br>at once.</h1></body></html>';
 const APP = '<!doctype html><html lang="en"><body><sneat-datatug-root></sneat-datatug-root></body></html>';
 
 // ---- the fake ---------------------------------------------------------------------------------------------------------------------

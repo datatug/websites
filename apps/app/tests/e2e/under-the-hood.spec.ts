@@ -61,7 +61,7 @@ test('read from the home page, open the article, refresh, and return to the sect
   await page.goto('/en/');
   await page.locator(`.site-footer a[href="${SECTION}"]`).click();
   await expect(page).toHaveURL(SECTION);
-  await expect(page.locator('h1')).toHaveText('The choices behind the product.');
+  await expect(page.locator('h1')).toHaveText('Under the hood.');
   await page.getByRole('link', { name: 'Read the article', exact: false }).click();
   await expect(page).toHaveURL(ARTICLE);
   await page.reload();

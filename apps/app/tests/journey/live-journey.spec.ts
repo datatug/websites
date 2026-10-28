@@ -27,13 +27,13 @@ test.describe('Live Production Journey (Task 14)', () => {
     // 1a: Bare root
     await page.goto('https://datatug.app/');
     await expect(page).toHaveURL('https://datatug.app/');
-    await expect(page.locator('h1')).toContainText(/Any data\.[\s\S]*Your questions\.[\s\S]*Real answers\./);
+    await expect(page.locator('h1')).toContainText(/Query multiple[\s\S]*databases[\s\S]*at once\./);
     await expect(page.locator('sneat-datatug-root')).toHaveCount(0);
 
     // 1b: Root with tracking parameters (rewritten by zone rule to landing)
     await page.goto('https://datatug.app/?utm_source=live_journey_test');
     expect(page.url()).toContain('utm_source=live_journey_test');
-    await expect(page.locator('h1')).toContainText(/Any data\.[\s\S]*Your questions\.[\s\S]*Real answers\./);
+    await expect(page.locator('h1')).toContainText(/Query multiple[\s\S]*databases[\s\S]*at once\./);
     await expect(page.locator('sneat-datatug-root')).toHaveCount(0);
 
     // 1c: www.datatug.app redirects to bare apex (permanent 301)

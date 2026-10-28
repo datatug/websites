@@ -216,6 +216,32 @@ test('indexing is off by default: the meta tag, the header and robots.txt tell o
   for (const url of Object.keys(homes)) assert.doesNotMatch(homes[url], /rel="sitemap"/);
 });
 
+test('every built page except the 404s has one h1, a title of at most 60 characters, a 140-160 character description, a canonical address and social tags', opts, () => {
+  const decode = (value) => value.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"');
+  const pages = files().filter((f) => f.endsWith('.html') && f !== PLAIN_TEXT_404 && !f.includes('404'));
+  assert.ok(pages.length > 20);
+  for (const f of pages) {
+    const html = read(f);
+    const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
+    const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '');
+    assert.ok(title.length > 0 && title.length <= 60, `${f} title is ${title.length} characters: ${title}`);
+    assert.ok(description.length >= 140 && description.length <= 160, `${f} description is ${description.length} characters: ${description}`);
+    assert.equal(html.match(/<h1[\s>]/g)?.length, 1, `${f}: one h1`);
+    assert.match(html, /<link rel="canonical" href="https:\/\/datatug\.app/, f);
+    for (const name of ['twitter:title', 'twitter:description', 'twitter:image']) assert.match(html, new RegExp(`name="${name}"`), f);
+    for (const property of ['og:title', 'og:description', 'og:url', 'og:image']) assert.match(html, new RegExp(`property="${property}"`), f);
+  }
+  const home = read('index.html');
+  assert.match(home, /"@type":"Organization"/);
+  assert.match(home, /"@type":"WebSite"/);
+  assert.match(home, /"@type":"SoftwareApplication"/);
+  assert.match(home, /"price":"0"/);
+  assert.match(home, /"price":"19"/);
+  assert.match(home, /"priceCurrency":"EUR"/);
+  assert.match(read('en/ways-to-use/index.html'), /"@type":"BreadcrumbList"/);
+  assert.doesNotMatch(read('404.html'), /SoftwareApplication|BreadcrumbList/);
+});
+
 test('the sitemap lists the pages and every address in it is a built page', opts, () => {
   const sitemap = read('sitemap-0.xml');
   assert.match(sitemap, /<loc>https:\/\/datatug\.app\/<\/loc>/);
@@ -341,7 +367,7 @@ test('the Russian page carries no English prose (labels, aria text, alt text and
     assert.ok(!word.test(text), `English string on /ru/: ${s}`);
   }
   assert.match(html, /Любые данные\./);
-  assert.match(html, /Настоящие ответы\./);
+  assert.match(html, /базам данных/);
 });
 
 /**
@@ -425,10 +451,12 @@ test('the Russian Ask note and pricing summary are this site\'s own words, not t
 
 test('the English page is the datatug.io home page: the headline and the intro the founder fixed', opts, () => {
   const html = homes['/en/'];
-  assert.match(html, /<h1 class="hero-title">Any data\.<br> Your questions\.<br> <span>Real answers\.<\/span><\/h1>/);
-  assert.match(html, /explore, connect and analyse data across your sources/);
+  assert.match(html, /<h1 class="hero-title">Query multiple<br> databases<br> <span>at once\.<\/span><\/h1>/);
+  assert.match(html, /<a href="\/en\/features\/">data exploration tool<\/a> to <a href="\/en\/features\/work-across-sources\/">query multiple databases at once<\/a>/);
+  assert.match(html, /SQL \(Structured Query Language\)/);
+  assert.match(html, /CLI \(command-line interface\)/);
   assert.doesNotMatch(html, /from any source/);
-  assert.match(html, /<title>[^<]*Any data\. Your questions\. Real answers\.[^<]*<\/title>/);
+  assert.match(html, /<title>Query multiple databases at once — DataTug<\/title>/);
   assert.match(html, /<meta name="description" content="[^"]{60,}"/);
 });
 
@@ -572,13 +600,13 @@ const inner = (page) => `en/${page}/index.html`;
 const innerHtml = built ? Object.fromEntries(INNER_PAGES.map((p) => [p, read(inner(p))])) : {};
 /** The title and description datatug.io gives each page (apps/io/src/pages/<page>.astro): the page's name, then " — DataTug". */
 const INNER_HEAD = {
-  'supported-databases': ['Supported databases', 'Database support by operation, with implementation evidence and known limitations.'],
-  'ways-to-use': ['Ways to use DataTug', 'Explore and chat with DataTug in the browser, work from the terminal, or integrate it into your AI agent. See the status of skills, MCP, and embedded views.'],
-  'knowledge-graph': ['Knowledge graph', 'How DataTug is building toward a knowledge graph around MeaningGraph DataModels, optional semantic definitions, separate OVDB Directory instances and its own data inventory.'],
+  'supported-databases': ['Supported databases', 'Supported databases in DataTug, operation by operation: schema scan, query path, requirements and public CLI implementation evidence, including known limits.'],
+  'ways-to-use': ['Database MCP server and SQL CLI', 'A database MCP (Model Context Protocol) server for PostgreSQL and an SQL CLI (command-line interface). Use the browser, the terminal, or an AI agent.'],
+  'knowledge-graph': ['Data knowledge graph', 'A data knowledge graph links model shape, optional meaning and OpenVaultDB Directory instances. DataTug builds it from schema analysis and reviewed AI help.'],
   pricing: ['Pricing', pricingDescription(PRICING)],
-  compare: ['Compare', 'An honest, sourced comparison of DataTug against internal-tool builders, database clients, data catalogs, semantic layers, BI, observability, AI data agents and API tools.'],
-  terms: ['Terms', 'Terms for the hosted DataTug service and Pro subscriptions.'],
-  privacy: ['Privacy', 'How the hosted DataTug service handles accounts, projects, payments and operational diagnostics.'],
+  compare: ['DBeaver and DataGrip alternative', 'A DBeaver alternative and a DataGrip alternative when you query more than one connection. DataTug keeps the question with the project, for people and AI agents.'],
+  terms: ['Terms of service', 'Terms of service for the hosted DataTug service and Pro subscriptions: what you agree to, how plans renew, and where to read the related privacy notice.'],
+  privacy: ['Privacy notice', 'How the hosted DataTug service handles accounts, projects, payments and operational diagnostics, and what the privacy notice does and does not cover.'],
 };
 const attr = (html, re) => html.match(re)?.[1];
 
@@ -728,7 +756,7 @@ test('the feature journey links the homepage, index, and every detail page; each
   const index = read('en/features/index.html');
   assert.ok(hrefs(homes['/en/']).includes('/en/features/'));
   assert.ok(hrefs(homes['/ru/']).includes('/en/features/'));
-  assert.match(index, /<h1>Find the answer\. Keep the path\.<\/h1>/);
+  assert.match(index, /<h1>Data exploration features<\/h1>/);
   for (const slug of FEATURE_PAGES) {
     const path = `/en/features/${slug}/`;
     assert.ok(hrefs(index).includes(path), `${slug}: missing index link`);

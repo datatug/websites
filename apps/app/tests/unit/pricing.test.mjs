@@ -598,7 +598,7 @@ test('/pricing: Pro and Business have unique native billing groups; Free and Ent
   assert.match(html, /<title>Pricing — DataTug<\/title>/);
   const description = decode(html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? '');
   assert.equal(description, pricingDescription());
-  assert.ok(description.length > 60 && description.length < 200, `description is ${description.length} characters`);
+  assert.ok(description.length >= 140 && description.length <= 160, `description is ${description.length} characters`);
   // not indexed while the site-wide switch is off, and canonical at the page's own address; with the switch on (a launch build) there is no robots tag at all
   const indexable = !/<meta name="robots"/.test(readFileSync(join(root, 'dist', 'en', 'index.html'), 'utf8'));
   if (indexable) assert.doesNotMatch(html, /<meta name="robots"/);

@@ -113,6 +113,20 @@ export function painPointHref(slug: string): string {
   return `${LINKS.painPoints}${slug}/`;
 }
 
+/** Descriptive anchors for the on-page links between the English sections. Each phrase is a search term the destination page actually covers. */
+export const SEO_LINKS = {
+  explore: { href: LINKS.features, text: 'data exploration tool' },
+  join: { href: `${LINKS.features}cross-source-joins/`, text: 'join data across databases' },
+  ways: { href: LINKS.waysToUse, text: 'database MCP server and SQL CLI tool' },
+  graph: { href: LINKS.knowledgeGraph, text: 'data knowledge graph' },
+  compare: { href: LINKS.compare, text: 'DBeaver and DataGrip alternative' },
+  learn: { href: LINKS.learn, text: 'learn SQL' },
+  pains: { href: LINKS.painPoints, text: 'pain points of data tools' },
+  textSql: { href: `${LINKS.painPoints}text-to-sql-you-cannot-trust/`, text: 'text to SQL you can trust' },
+  agent: { href: `${LINKS.painPoints}ungoverned-agent-database-access/`, text: 'safe AI agent database access' },
+  csv: { href: `${LINKS.painPoints}reconciling-exports-by-hand/`, text: 'reconcile two CSV exports' },
+} as const;
+
 export function featureHref(slug: FeatureSlug): string {
   return `${LINKS.features}${slug}/`;
 }

@@ -2,8 +2,8 @@ import type { Dict } from './en';
 
 export const tr: Dict = {
   "meta": {
-    "title": "DataTug: Tüm Verileriniz. Sorularınız. Gerçek Yanıtlar.",
-    "description": "Tüm Verileriniz. Sorularınız. Gerçek Yanıtlar. Görsel araçlar, TugQL ve yapay zeka desteğiyle verileri keşfedin, bağlayın ve analiz edin.",
+    "title": "Birden çok veritabanını sorgula — DataTug",
+    "description": "Birden çok veritabanını aynı anda sorgulayın ve veritabanları arasında veri birleştirin. DataTug; SQL, dosyalar ve API’ler için bir veri keşif aracıdır.",
     "notFoundTitle": "Sayfa bulunamadı",
     "notFoundHeading": "Bu sayfa burada yok.",
     "notFoundText": "Bağlantı eski olabilir veya sayfa taşınmış olabilir. Her şey ana sayfadan başlar.",
@@ -72,11 +72,11 @@ export const tr: Dict = {
   "home": {
     "hero": {
       "title": [
-        "Tüm verileriniz.",
-        "Sorularınız.",
-        "Gerçek yanıtlar."
+        "Birden çok",
+        "veritabanı",
+        "bir anda."
       ],
-      "intro": "DataTug, güçlü bir sorgu dili, görsel araçlar ve yapay zeka yardımıyla tüm kaynaklarınızdaki verileri keşfetmenize, bağlamanıza ve analiz etmenize yardımcı olur.",
+      "intro": "DataTug bir veri keşif aracıdır: birden çok veritabanını aynı anda sorgular ve veritabanları arasında veri birleştirir. SQL, dosyalar ve API’ler tek projede, tarayıcıda veya komut satırında kalır.",
       "benefits": [
         "Herhangi bir kaynağa bağlanın",
         "Verileri saniyeler içinde birleştirin",

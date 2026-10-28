@@ -3,7 +3,8 @@ import InnerLayout from '../../layouts/InnerLayout.astro';
 import PageHeader from '../../components/inner/PageHeader.astro';
 import Section from '../../components/inner/Section.astro';
 import Planned from '../../components/inner/Planned.astro';
-import { LINKS } from '../../links';
+import Related from '../../components/inner/Related.astro';
+import { LINKS, SEO_LINKS } from '../../links';
 
 const closest = [
   {
@@ -43,11 +44,11 @@ const closest = [
   },
 ];
 ---
-<InnerLayout title="Compare" description="An honest, sourced comparison of DataTug against internal-tool builders, database clients, data catalogs, semantic layers, BI, observability, AI data agents and API tools.">
+<InnerLayout title="DBeaver and DataGrip alternative" description="A DBeaver alternative and a DataGrip alternative when you query more than one connection. DataTug keeps the question with the project, for people and AI agents.">
   <PageHeader
     eyebrow="Compare"
-    title="What DataTug is — and isn't."
-    lede="The test we apply to every product on this page: do you build an app, a dashboard, or a catalog over your data — or do the data and the knowledge your team accumulates about it become the navigable application itself?"
+    title="A DBeaver and DataGrip alternative."
+    lede="DataTug is a DBeaver alternative and a DataGrip alternative when the job is to query more than one connection and keep the question with the project. Those clients are built around one live connection and its schema. DataTug is a data exploration tool over the sources a project opens, for a person and for an AI (artificial intelligence) agent."
   />
 
   <Section>
@@ -196,7 +197,6 @@ const closest = [
       ))}
     </div>
   </Section>
-
   <Section eyebrow="Closer comparisons" title="Two tools people ask about">
     <p class="lede">These pages compare DataTug with one product each, and link to <a href="/en/features/cross-source-joins/">query multiple databases at once</a> and the <a href={LINKS.mcpServer}>database MCP server</a>.</p>
     <ul>
@@ -204,6 +204,7 @@ const closest = [
       <li><a href="/en/compare/dbeaver/">DBeaver alternative</a></li>
     </ul>
   </Section>
+  <Related links={[SEO_LINKS.explore, SEO_LINKS.join, SEO_LINKS.ways, SEO_LINKS.graph, SEO_LINKS.csv, SEO_LINKS.learn]} />
 </InnerLayout>
 
 <style>
