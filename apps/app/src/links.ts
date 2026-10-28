@@ -70,6 +70,7 @@ export const LINKS = {
   compareDbeaver: '/en/compare/dbeaver/',
   mcpServer: '/en/features/mcp-server/',
   queryFirestoreWithSql: '/en/learn/query-firestore-with-sql/',
+  joinPostgresqlAndMysql: '/en/learn/join-postgresql-and-mysql/',
   whatIsMcp: '/en/learn/ai/what-is-an-mcp-server/',
   terms: '/en/terms/',
   privacy: '/en/privacy/',
@@ -107,7 +108,7 @@ export const GUIDE_PAGES = ['mcp-server'] as const;
 export const COMPARE_PAGES = ['chat2db', 'dbeaver'] as const;
 
 /** Learn articles outside the four Chinook SQL lessons. */
-export const LEARN_ARTICLES = ['query-firestore-with-sql', 'ai/what-is-an-mcp-server'] as const;
+export const LEARN_ARTICLES = ['query-firestore-with-sql', 'join-postgresql-and-mysql', 'ai/what-is-an-mcp-server'] as const;
 
 export function painPointHref(slug: string): string {
   return `${LINKS.painPoints}${slug}/`;

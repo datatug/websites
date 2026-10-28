@@ -41,11 +41,12 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
   assert.equal(FEATURE_PAGES.at(-1), 'cross-source-joins');
   assert.deepEqual(GUIDE_PAGES, ['mcp-server']);
   assert.deepEqual(COMPARE_PAGES, ['chat2db', 'dbeaver']);
-  assert.deepEqual(LEARN_ARTICLES, ['query-firestore-with-sql', 'ai/what-is-an-mcp-server']);
+  assert.deepEqual(LEARN_ARTICLES, ['query-firestore-with-sql', 'join-postgresql-and-mysql', 'ai/what-is-an-mcp-server']);
   assert.equal(LINKS.mcpServer, '/en/features/mcp-server/');
   assert.equal(LINKS.compareChat2db, '/en/compare/chat2db/');
   assert.equal(LINKS.compareDbeaver, '/en/compare/dbeaver/');
   assert.equal(LINKS.queryFirestoreWithSql, '/en/learn/query-firestore-with-sql/');
+  assert.equal(LINKS.joinPostgresqlAndMysql, '/en/learn/join-postgresql-and-mysql/');
   assert.equal(LINKS.whatIsMcp, '/en/learn/ai/what-is-an-mcp-server/');
   for (const slug of FEATURE_PAGES) assert.equal(featureHref(slug), `/en/features/${slug}/`);
 });
