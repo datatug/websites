@@ -84,7 +84,7 @@ export const tr: Dict = {
         "Bulut veya yerel barındırma"
       ],
       "tryDemo": "Demo projeyi keşfedin",
-      "openApp": "DataTug’ı Aç", "openWebUi": "DataTug Web UI’ı Aç", "subtitle": "Sütun adlarına göre değil, anlama göre birleştirin.",
+      "openApp": "DataTug’ı Aç", "openWebUi": "DataTug Web UI’ı Aç", "subtitle": "Tek tıkla otomatik birleştirme — anlama göre, ON koşulu olmadan.",
       "fine": [
         "Demo için kayıt gerekmez",
         "Kişisel ve açık projeler için ücretsiz",

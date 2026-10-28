@@ -84,7 +84,7 @@ export const zhCn: Dict = {
         "支持云端或私有部署"
       ],
       "tryDemo": "探索演示项目",
-      "openApp": "打开 DataTug", "openWebUi": "打开 DataTug Web UI", "subtitle": "按含义关联，而不是按列名。",
+      "openApp": "打开 DataTug", "openWebUi": "打开 DataTug Web UI", "subtitle": "一键自动关联——按含义，无需 ON 子句。",
       "fine": [
         "演示免注册体验",
         "个人与开源公开项目完全免费",

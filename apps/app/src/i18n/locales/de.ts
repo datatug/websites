@@ -84,7 +84,7 @@ export const de: Dict = {
         "Cloud oder selbst gehostet"
       ],
       "tryDemo": "Demo-Projekt erkunden",
-      "openApp": "DataTug öffnen", "openWebUi": "DataTug Web UI öffnen", "subtitle": "Verknüpfen Sie nach Bedeutung, nicht nach Spaltennamen.",
+      "openApp": "DataTug öffnen", "openWebUi": "DataTug Web UI öffnen", "subtitle": "Automatisch verknüpfen mit einem Klick – nach Bedeutung, ohne ON-Klausel.",
       "fine": [
         "Keine Registrierung für die Demo nötig",
         "Kostenlos für persönliche und öffentliche Projekte",

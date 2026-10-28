@@ -84,7 +84,7 @@ export const it: Dict = {
         "Cloud o self-hosted"
       ],
       "tryDemo": "Esplora il progetto demo",
-      "openApp": "Apri DataTug", "openWebUi": "Apri DataTug Web UI", "subtitle": "Unisci per significato, non per nomi di colonna.",
+      "openApp": "Apri DataTug", "openWebUi": "Apri DataTug Web UI", "subtitle": "Join automatico con un clic: per significato, senza clausola ON.",
       "fine": [
         "Nessuna registrazione per la demo",
         "Gratuito per progetti personali e pubblici",
