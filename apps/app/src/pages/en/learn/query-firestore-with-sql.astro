@@ -1,9 +1,10 @@
 ---
 import LearnLayout from '../../../layouts/LearnLayout.astro';
 import { LINKS } from '../../../links';
+import { implementation, release } from '../../../data/supported-databases.mjs';
 
 const description = 'Query Firestore with SQL using DataTug as a Firestore query tool. The DataTug CLI runs TugQL filters, and native SQL against Firestore is rejected.';
-const lede = 'To query Firestore with SQL is the search people use when a document database will not take the language they already know. Firestore is Google\'s document database. SQL (Structured Query Language) is the language a relational database runs. A Firestore query tool in DataTug is the command-line interface (CLI), the datatug program in a terminal. TugQL is DataTug\'s query language. IAM (Identity and Access Management) is the Google permission check this connection uses. Release 0.125.1 runs structured TugQL against Firestore and rejects SQL.';
+const lede = 'To query Firestore with SQL is the search people use when a document database will not take the language they already know. Firestore is Google\'s document database. SQL (Structured Query Language) is the language a relational database runs. A Firestore query tool in DataTug is the command-line interface (CLI), the datatug program in a terminal. TugQL is DataTug\'s query language. IAM (Identity and Access Management) is the Google permission check this connection uses. Firestore direct CLI queries have been available since release 0.125.1, which runs structured TugQL against Firestore and rejects SQL.';
 const toc = [
   { id: 'command', label: 'The command' },
   { id: 'auth', label: 'Sign-in and IAM' },
@@ -16,7 +17,7 @@ const toc = [
 <LearnLayout title="Query Firestore with SQL" description={description} lede={lede} toc={toc}>
 <section id="command">
   <h2>Run a structured query, not a SQL string</h2>
-  <p>The source guide for this path is <a href="https://github.com/datatug/datatug-cli/blob/5514c752cdba81d289e986abd2cbefdc7d1ed5fb/docs/sources/firestore.md">docs/sources/firestore.md</a> at the CLI revision the <a href="/en/supported-databases/#firestore">supported databases</a> catalogue cites. The command it shows is:</p>
+  <p>The source guide for this path is <a href={`https://github.com/${implementation.repository}/blob/${implementation.revision}/docs/sources/firestore.md`}>docs/sources/firestore.md</a> at the CLI revision the <a href="/en/supported-databases/#firestore">supported databases</a> catalogue cites. The command it shows is:</p>
   <pre><code>gcloud auth application-default login
 datatug query run --db 'firestore://my-google-project/(default)' --from customers --no-policies --format json</code></pre>
   <p>Use <code>firestore://PROJECT/DATABASE</code> for a named database. Omitting <code>/DATABASE</code> selects <code>(default)</code>. <code>--from customers</code> names one collection. It is not a SQL <code>FROM</code> clause, and the CLI will not accept one.</p>
@@ -42,6 +43,6 @@ datatug query run --db 'firestore://my-google-project/(default)' --from customer
 </section>
 <section id="next">
   <h2>If you wanted SQL, start here</h2>
-  <p>The <a href="/en/learn/sql/">SQL lessons</a> teach joins and filters against the Chinook SQLite database. They do not run on Firestore. <a href={LINKS.whatIsMcp}>What is an MCP server</a> is a separate question. The MCP server's published walkthrough is saved SQL on SQLite, not this Firestore command. Install the CLI from <a href={LINKS.install}>the installer</a>. The release that the catalogue ties to this path is <a href="https://github.com/datatug/datatug/releases/tag/v0.125.1">DataTug CLI 0.125.1</a>.</p>
+  <p>The <a href="/en/learn/sql/">SQL lessons</a> teach joins and filters against the Chinook SQLite database. They do not run on Firestore. <a href={LINKS.whatIsMcp}>What is an MCP server</a> is a separate question. The MCP server's published walkthrough is saved SQL on SQLite, not this Firestore command. Install the CLI from <a href={LINKS.install}>the installer</a>. The current reviewed catalogue release is <a href={release.url}>DataTug CLI {release.version}</a>; Firestore direct CLI queries have been available since <a href="https://github.com/datatug/datatug-cli/releases/tag/v0.125.1">DataTug CLI 0.125.1</a>.</p>
 </section>
 </LearnLayout>

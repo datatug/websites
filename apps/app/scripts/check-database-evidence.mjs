@@ -3,7 +3,10 @@ import { pathToFileURL } from 'node:url';
 import { implementation, evidencePrefixes } from '../src/data/supported-databases.mjs';
 export function changedEvidence(before, after, prefixes = evidencePrefixes) {
  const relevant = path => prefixes.some(prefix => prefix.endsWith('/') ? path.startsWith(prefix) : path === prefix);
- const entries = tree => new Map(tree.filter(item => item.type === 'blob' && relevant(item.path)).map(item => [item.path,item.sha]));
+ // Directories carry no content of their own, but every file and every
+ // submodule is evidence: ignoring a non-blob entry would let a watched path be
+ // replaced without a review request.
+ const entries = tree => new Map(tree.filter(item => item.type !== 'tree' && relevant(item.path)).map(item => [item.path,`${item.type}:${item.sha}`]));
  const left = entries(before), right = entries(after);
  return [...new Set([...left.keys(), ...right.keys()])].filter(path => left.get(path) !== right.get(path)).sort();
 }
