@@ -1,47 +1,39 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { gzipSync, gunzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { createQueryDockRunHref } from '../../src/lib/learn-querydock-link.mjs';
-const examples = JSON.parse(readFileSync(new URL('../../src/content/learn/examples.json', import.meta.url), 'utf8'));
-const licence = readFileSync(new URL('../../public/static/learn/chinook-LICENSE.md', import.meta.url), 'utf8');
+const json = (file) => JSON.parse(readFileSync(new URL(`../../src/content/learn/${file}`, import.meta.url), 'utf8'));
+const examples = json('examples.json');
+const manifest = json('querydock-curated.json');
+const input = json('chinook-querydock.json');
+const hash = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
-test('every QueryDock link carries the exact query, complete lesson inputs and MIT notice in a portable fragment', async () => {
-  const links = [];
+test('every QueryDock article action pins the shipped catalog and complete snapshot revision', async () => {
+  assert.equal(hash(examples), manifest.sourceExamplesDigest);
+  assert.equal(hash(input), manifest.sourceInputDigest);
+  assert.equal(Object.keys(manifest.catalog.examples).length, Object.keys(examples).length);
+  assert.match(manifest.catalogDigest, /^[a-f0-9]{64}$/);
   for (const [id, example] of Object.entries(examples)) {
-    const href = await createQueryDockRunHref(id, example);
-    links.push(href);
-    const url = new URL(href);
+    const url = new URL(await createQueryDockRunHref(id, example));
+    const entry = manifest.catalog.examples[id];
     assert.equal(url.origin, 'https://querydock.run');
-    assert.equal(url.pathname, '/sql/');
-    assert.equal(url.search, '');
-    const bytes = Buffer.from(url.hash.slice(3), 'base64url');
-    const browserText = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-    assert.equal(browserText, gunzipSync(bytes).toString());
-    const snapshot = JSON.parse(browserText);
-    assert.equal(snapshot.format, 'querydock-fiddle/1');
-    assert.equal(snapshot.engine, 'sqlite');
-    assert.equal(snapshot.engineVersion, '3.54.1');
-    assert.deepEqual(snapshot.queries, [{ id, name: example.title, sql: example.sql, parameters: {} }]);
-    assert.equal(snapshot.activeQueryId, id);
-    assert.equal(snapshot.seed.format, 'sql');
-    assert.match(snapshot.schemaSql, /Transformed subset.*complete Employee, Customer and Invoice/);
-    assert.ok(snapshot.schemaSql.replaceAll(/^-- ?/gm, '').includes(licence.trim()));
-    assert.ok(href.length < 16_000, id);
-    assert.ok(Buffer.byteLength(browserText) < 512 * 1024, id);
+    assert.equal(url.pathname, `/sql/example/${manifest.catalogDigest}/${id}/${entry.snapshotDigest}/`);
+    assert.equal(url.search + url.hash, '');
+    assert.deepEqual(manifest.queries[id], { id, name: example.title, sql: example.sql, parameters: {} });
+    for (const key of ['datasetDigest', 'queryDigest', 'snapshotDigest']) assert.match(entry[key], /^[a-f0-9]{64}$/);
+    assert.ok(url.href.length < 300);
   }
-  assert.ok(gzipSync(links.join('\n')).length < 40_000, 'repeated article inputs should compress together');
 });
-
-test('QueryDock preserves Unicode and URL punctuation without server query parameters', async () => {
-  const example = { title: 'Café 🐘', sql: "SELECT 'A&B #1 + 50% 🐘';\n-- café" };
-  const href = await createQueryDockRunHref('unicode', example);
-  const snapshot = JSON.parse(gunzipSync(Buffer.from(new URL(href).hash.slice(3), 'base64url')));
-  assert.equal(snapshot.queries[0].sql, example.sql);
-  assert.equal(snapshot.title, 'Chinook — Café 🐘');
+test('the derived complete input keeps non-ASCII values and the full MIT notice', () => {
+  const licence = readFileSync(new URL('../../public/static/learn/chinook-LICENSE.md', import.meta.url), 'utf8');
+  assert.ok(input.schemaSql.replaceAll(/^-- ?/gm, '').includes(licence.trim()));
+  assert.match(input.schemaSql, /Transformed subset.*complete Employee, Customer and Invoice/);
+  assert.match(input.seed.sql, /Luís/);
+  assert.equal(input.engineVersion, '3.54.1');
 });
-
-test('incomplete examples cannot create dead-end QueryDock links', async () => {
-  await assert.rejects(createQueryDockRunHref('', { title: 'Query', sql: 'SELECT 1' }), TypeError);
-  await assert.rejects(createQueryDockRunHref('empty', { title: 'Query', sql: ' ' }), TypeError);
+test('unknown, changed or incomplete examples cannot publish a stale curated destination', async () => {
+  await assert.rejects(createQueryDockRunHref('unknown', { title: 'Query', sql: 'SELECT 1' }), TypeError);
+  await assert.rejects(createQueryDockRunHref('customers', { ...examples.customers, sql: 'SELECT 99' }), TypeError);
+  await assert.rejects(createQueryDockRunHref('customers', undefined), TypeError);
 });

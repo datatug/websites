@@ -118,9 +118,9 @@ async function expectSqlFrameContract(frame: Locator) {
   await expect(queryDock).toHaveAttribute('target', '_blank');
   const queryDockUrl = new URL((await queryDock.getAttribute('href'))!);
   expect(queryDockUrl.origin).toBe('https://querydock.run');
-  expect(queryDockUrl.pathname).toBe('/sql/');
+  expect(queryDockUrl.pathname).toMatch(/^\/sql\/example\/[a-f0-9]{64}\/[a-z][a-z0-9-]*\/[a-f0-9]{64}\/$/);
   expect(queryDockUrl.search).toBe('');
-  expect(queryDockUrl.hash).toMatch(/^#s=[A-Za-z0-9_-]+$/);
+  expect(queryDockUrl.hash).toBe('');
   const source = frame.locator('.example-source a');
   if (!/WITH (?:candidates|sales)\(/.test(query)) {
     await expect(source).toHaveText('Chinook');
