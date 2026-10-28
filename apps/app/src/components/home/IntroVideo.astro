@@ -17,10 +17,11 @@ const v = dict(locale).home.introVideo;
 <style>
   /* the hero's two buttons share the text column's width, and the card below matches it */
   :global(.hero-cta) { display: grid; }
-  :global(.hero-cta .home-actions) { display: flex; }
-  :global(.hero-cta .home-actions) { align-items: flex-start; }
-  :global(.hero-cta .hero-action) { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
-  :global(.hero-cta .hero-action > .home-button) { justify-content: center; text-align: center; }
+  /* two columns, each a button with its own note: they sit side by side when each has room for its label on one line (the basis
+     fits the longest label of every language) and otherwise wrap onto two rows, never shrink; a label wraps only as a last resort */
+  :global(.hero-cta .home-actions) { display: flex; flex-wrap: wrap; align-items: flex-start; }
+  :global(.hero-cta .hero-action) { flex: 1 1 15.5rem; min-width: 0; display: flex; flex-direction: column; }
+  :global(.hero-cta .hero-action > .home-button) { justify-content: center; text-align: center; white-space: normal; }
   :global(.intro-thumb) { --video-thumb-margin: 20px 0 4px; }
   .intro-all { justify-self: end; margin: 0 2px 4px 0; color: #0d397e; font-size: 13px; font-weight: 700; text-decoration: none; }
   .intro-all::after { content: ' →'; }

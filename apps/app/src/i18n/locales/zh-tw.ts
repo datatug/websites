@@ -311,12 +311,12 @@ export const zhTw: Dict = {
       "player": "我們在哪裡賣得不夠？— DataTug 說明影片"
     },
     "meaningGraph": {
-      "eyebrow": "建構於 MeaningGraph.I/O",
+      "eyebrow": "涵義，與 MeaningGraph.I/O 一起",
       "title": [
         "你的資料，",
         "自帶涵義。"
       ],
-      "text": "MeaningGraph.I/O 是一個開放的共享涵義登錄庫——Country、Order、Customer——人、工具與 AI 代理都能讀取。DataTug 的涵義層就是圍繞它建構：只要為一個欄位賦予一次涵義，就能依涵義而非欄位剛好叫什麼名稱，在你的各個資料庫之間追蹤相關紀錄。",
+      "text": "MeaningGraph.I/O 是一個開放的共享涵義登錄庫——Country、Order、Customer——人、工具與 AI 代理都能讀取。DataTug 的出發點相同：只要為一個欄位賦予一次涵義，就能依涵義而非欄位剛好叫什麼名稱，在你的各個資料庫之間追蹤相關紀錄。將 DataTug 連接到 MeaningGraph 登錄庫是下一步。",
       "points": [
         "直接在結果表格中，將欄位對應到它的涵義",
         "依涵義跨資料來源追蹤相關紀錄",

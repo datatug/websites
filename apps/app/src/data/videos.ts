@@ -64,7 +64,7 @@ export const MEANINGGRAPH_VIDEO: Video = {
   title: 'What a number means',
   duration: '1:43',
   seconds: 103,
-  description: "The open registry of shared meanings that DataTug's meaning layer is built around.",
+  description: "The open registry of shared meanings, by the team behind DataTug.",
   poster: '/static/illustrations/meaninggraph-film-poster-1280.webp',
   posterWidth: 1280,
   posterHeight: 720,

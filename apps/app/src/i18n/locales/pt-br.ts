@@ -311,12 +311,12 @@ export const ptBr: Dict = {
       "player": "Onde estamos vendendo abaixo do potencial? — vídeo explicativo do DataTug"
     },
     "meaningGraph": {
-      "eyebrow": "Construído sobre o MeaningGraph.I/O",
+      "eyebrow": "Significados, com o MeaningGraph.I/O",
       "title": [
         "Seus dados,",
         "com o significado junto."
       ],
-      "text": "O MeaningGraph.I/O é um registro aberto de significados compartilhados — Country, Order, Customer — que pessoas, ferramentas e agentes de IA podem ler. A camada de significado do DataTug é construída em torno dele: dê a uma coluna o seu significado uma única vez e acompanhe registros relacionados entre os seus bancos de dados pelo que eles significam, e não pelo nome que as colunas calhem de ter.",
+      "text": "O MeaningGraph.I/O é um registro aberto de significados compartilhados — Country, Order, Customer — que pessoas, ferramentas e agentes de IA podem ler. O DataTug parte da mesma ideia: dê a uma coluna o seu significado uma única vez e acompanhe registros relacionados entre os seus bancos de dados pelo que eles significam, e não pelo nome que as colunas calhem de ter. Conectar o DataTug ao registro do MeaningGraph é o próximo passo.",
       "points": [
         "Associe uma coluna ao seu significado, direto na grade de resultados",
         "Acompanhe registros relacionados entre fontes, pelo significado",

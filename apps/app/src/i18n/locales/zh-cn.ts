@@ -311,12 +311,12 @@ export const zhCn: Dict = {
       "player": "我们在哪里卖得不够？— DataTug 讲解视频"
     },
     "meaningGraph": {
-      "eyebrow": "基于 MeaningGraph.I/O 构建",
+      "eyebrow": "含义，与 MeaningGraph.I/O 一起",
       "title": [
         "你的数据，",
         "自带含义。"
       ],
-      "text": "MeaningGraph.I/O 是一个开放的共享含义注册表——Country、Order、Customer——人、工具和 AI 智能体都能读取。DataTug 的含义层就是围绕它构建的：只需为一列赋予一次含义，就能按含义而不是列名恰好叫什么，在你的各个数据库之间追踪相关记录。",
+      "text": "MeaningGraph.I/O 是一个开放的共享含义注册表——Country、Order、Customer——人、工具和 AI 智能体都能读取。DataTug 出发点相同：只需为一列赋予一次含义，就能按含义而不是列名恰好叫什么，在你的各个数据库之间追踪相关记录。把 DataTug 连接到 MeaningGraph 注册表是下一步。",
       "points": [
         "直接在结果表格中，把一列映射到它的含义",
         "按含义跨数据源追踪相关记录",

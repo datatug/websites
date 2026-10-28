@@ -311,12 +311,12 @@ export const de: Dict = {
       "player": "Wo verkaufen wir zu wenig? – DataTug-Erklärvideo"
     },
     "meaningGraph": {
-      "eyebrow": "Aufgebaut auf MeaningGraph.I/O",
+      "eyebrow": "Bedeutungen, mit MeaningGraph.I/O",
       "title": [
         "Ihre Daten,",
         "samt ihrer Bedeutung."
       ],
-      "text": "MeaningGraph.I/O ist ein offenes Register gemeinsamer Bedeutungen – Country, Order, Customer –, die Menschen, Tools und KI-Agenten gleichermaßen lesen können. Die Bedeutungsebene von DataTug ist darauf aufgebaut: Geben Sie einer Spalte einmal ihre Bedeutung und folgen Sie verwandten Datensätzen über Ihre Datenbanken hinweg danach, was sie bedeuten – nicht danach, wie ihre Spalten zufällig heißen.",
+      "text": "MeaningGraph.I/O ist ein offenes Register gemeinsamer Bedeutungen – Country, Order, Customer –, die Menschen, Tools und KI-Agenten gleichermaßen lesen können. DataTug arbeitet nach derselben Idee: Geben Sie einer Spalte einmal ihre Bedeutung und folgen Sie verwandten Datensätzen über Ihre Datenbanken hinweg danach, was sie bedeuten – nicht danach, wie ihre Spalten zufällig heißen. Die Anbindung von DataTug an das MeaningGraph-Register ist der nächste Schritt.",
       "points": [
         "Eine Spalte direkt im Ergebnisraster ihrer Bedeutung zuordnen",
         "Verwandten Datensätzen quellenübergreifend nach Bedeutung folgen",

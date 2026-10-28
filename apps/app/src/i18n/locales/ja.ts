@@ -311,12 +311,12 @@ export const ja: Dict = {
       "player": "売り伸ばせていない市場はどこ？ — DataTug 解説動画"
     },
     "meaningGraph": {
-      "eyebrow": "MeaningGraph.I/O をベースに構築",
+      "eyebrow": "意味を、MeaningGraph.I/O とともに",
       "title": [
         "データに、",
         "意味を添えて。"
       ],
-      "text": "MeaningGraph.I/O は、Country、Order、Customer のような共有された意味のオープンなレジストリで、人もツールも AI エージェントも同じように読めます。DataTug の意味レイヤーはこれを軸に作られています。列に意味を一度与えれば、列名がたまたまどうなっているかではなく、その意味をたどって、データベースをまたいで関連レコードを追えます。",
+      "text": "MeaningGraph.I/O は、Country、Order、Customer のような共有された意味のオープンなレジストリで、人もツールも AI エージェントも同じように読めます。DataTug も同じ考え方に立っています。列に意味を一度与えれば、列名がたまたまどうなっているかではなく、その意味をたどって、データベースをまたいで関連レコードを追えます。DataTug と MeaningGraph レジストリの接続は、これからの予定です。",
       "points": [
         "結果グリッド上で、列にそのまま意味を割り当て",
         "意味をたどって、ソースをまたいで関連レコードを追跡",

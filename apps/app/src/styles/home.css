@@ -222,10 +222,7 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 @media (max-width: 360px) { .app-window { transform: scale(.42); margin-bottom: -303px; } }
 
 /* Founder, 2026-10-28: each hero button carries its own note. Under the demo button the fine print stacks, centred,
-   without the inline separators; on phones the two buttons stack so neither label is clipped. */
+   without the inline separators; the two buttons wrap onto two rows when they do not fit side by side (IntroVideo.astro). */
 .hero-action .hero-fine { flex-direction: column; align-items: center; text-align: center; }
 .hero-action .hero-fine li { margin: 0; white-space: normal; }
 .hero-action .hero-fine li::before { display: none; }
-@media (max-width: 560px) {
-  .hero-cta .home-actions { flex-direction: column; align-items: stretch; gap: 14px; }
-}

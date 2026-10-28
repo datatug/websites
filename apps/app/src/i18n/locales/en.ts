@@ -201,9 +201,9 @@ export const en = {
       player: 'Where are we underselling? — DataTug explainer',
     },
     meaningGraph: {
-      eyebrow: 'Built on MeaningGraph.I/O',
+      eyebrow: 'Meanings, with MeaningGraph.I/O',
       title: ['Your data,', 'with its meaning attached.'],
-      text: "MeaningGraph.I/O is an open registry of shared meanings — Country, Order, Customer — that people, tools and AI agents can all read. DataTug's meaning layer is built around it: give a column its meaning once, and follow related records across your databases by what they mean, not by what their columns happen to be called.",
+      text: "MeaningGraph.I/O is an open registry of shared meanings — Country, Order, Customer — that people, tools and AI agents can all read. DataTug works from the same idea: give a column its meaning once, and follow related records across your databases by what they mean, not by what their columns happen to be called. Connecting DataTug to the MeaningGraph registry is next.",
       points: [
         'Map a column to its meaning, right in the results grid',
         'Follow related records across sources, by meaning',

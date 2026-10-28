@@ -311,12 +311,12 @@ export const tr: Dict = {
       "player": "Nerede yetersiz satıyoruz? — DataTug anlatım videosu"
     },
     "meaningGraph": {
-      "eyebrow": "MeaningGraph.I/O üzerine kuruldu",
+      "eyebrow": "Anlamlar, MeaningGraph.I/O ile",
       "title": [
         "Verileriniz,",
         "anlamıyla birlikte."
       ],
-      "text": "MeaningGraph.I/O, insanların, araçların ve yapay zeka ajanlarının hepsinin okuyabildiği, ortak anlamlardan oluşan açık bir kayıt defteridir — Country, Order, Customer. DataTug’ın anlam katmanı bunun etrafında kurulmuştur: bir sütuna anlamını bir kez verin, ilişkili kayıtları veritabanlarınız boyunca sütunlarının adına göre değil, ne anlama geldiklerine göre izleyin.",
+      "text": "MeaningGraph.I/O, insanların, araçların ve yapay zeka ajanlarının hepsinin okuyabildiği, ortak anlamlardan oluşan açık bir kayıt defteridir — Country, Order, Customer. DataTug de aynı fikirden yola çıkar: bir sütuna anlamını bir kez verin, ilişkili kayıtları veritabanlarınız boyunca sütunlarının adına göre değil, ne anlama geldiklerine göre izleyin. DataTug’ı MeaningGraph kayıt defterine bağlamak sıradaki adımdır.",
       "points": [
         "Bir sütunu, doğrudan sonuç tablosunda anlamıyla eşleyin",
         "İlişkili kayıtları kaynaklar arasında anlamlarına göre izleyin",

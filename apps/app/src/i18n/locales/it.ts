@@ -311,12 +311,12 @@ export const it: Dict = {
       "player": "Dove vendiamo troppo poco? — video esplicativo di DataTug"
     },
     "meaningGraph": {
-      "eyebrow": "Costruito su MeaningGraph.I/O",
+      "eyebrow": "Significati, con MeaningGraph.I/O",
       "title": [
         "I tuoi dati,",
         "con il loro significato."
       ],
-      "text": "MeaningGraph.I/O è un registro aperto di significati condivisi — Country, Order, Customer — che persone, strumenti e agenti IA possono leggere allo stesso modo. Il livello di significato di DataTug è costruito attorno a esso: dai a una colonna il suo significato una sola volta e segui i record collegati tra i tuoi database in base a ciò che significano, non a come si chiamano le loro colonne.",
+      "text": "MeaningGraph.I/O è un registro aperto di significati condivisi — Country, Order, Customer — che persone, strumenti e agenti IA possono leggere allo stesso modo. DataTug parte dalla stessa idea: dai a una colonna il suo significato una sola volta e segui i record collegati tra i tuoi database in base a ciò che significano, non a come si chiamano le loro colonne. Collegare DataTug al registro MeaningGraph è il prossimo passo.",
       "points": [
         "Associa una colonna al suo significato, direttamente nella griglia dei risultati",
         "Segui i record collegati tra le fonti, in base al significato",
