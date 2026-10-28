@@ -110,7 +110,7 @@ test('English keeps the founder\'s checklist and buttons; the hero names the sea
   // founder, 2026-10-28: the hero's second button names the Web UI, with the CLI link under it
   assert.equal(h.hero.openWebUi, 'Open DataTug Web UI');
   // founder, 2026-10-28: the hero's second line
-  assert.equal(h.hero.subtitle, 'Auto-join in one click — by meaning, no ON clause.');
+  assert.equal(h.hero.subtitle, 'Auto-join in 1 click — by meaning, no ON clause.');
   assert.equal(h.hero.vision, 'Build up your meaning graph with AI.');
   assert.equal(h.hero.installCli, 'or install the CLI');
   // free is a usage tier, not a trial
