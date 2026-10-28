@@ -84,7 +84,7 @@ export const zhTw: Dict = {
         "支援雲端或自建託管"
       ],
       "tryDemo": "體驗示範專案",
-      "openApp": "開啟 DataTug", "openWebUi": "開啟 DataTug Web UI", "subtitle": "一鍵自動關聯——依意義，不需 ON 子句。",
+      "openApp": "開啟 DataTug", "openWebUi": "開啟 DataTug Web UI", "subtitle": "一鍵自動關聯——依意義，不需 ON 子句。", "vision": "借助 AI，建立你的意義圖譜。",
       "fine": [
         "示範免註冊直接體驗",
         "個人與公開開源專案完全免費",

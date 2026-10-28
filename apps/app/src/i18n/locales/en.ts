@@ -57,7 +57,7 @@ export const en = {
       benefits: ['Connect to anything', 'Join data in seconds', 'AI-powered insights', 'Cloud or self-host'],
       // the first button opens the public demo project (no account needed); the second opens the app's start page
       tryDemo: 'Explore the demo project',
-      openApp: 'Open DataTug', openWebUi: 'Open DataTug Web UI', subtitle: 'Auto-join in one click — by meaning, no ON clause.',
+      openApp: 'Open DataTug', openWebUi: 'Open DataTug Web UI', subtitle: 'Auto-join in one click — by meaning, no ON clause.', vision: 'Build up your meaning graph with AI.',
       // free is a usage tier, not a trial: say who it is free for rather than "free to start"
       fine: ['No sign-up for the demo', 'Free for personal and public projects', 'No credit card'],
       installCli: 'or install the CLI',
