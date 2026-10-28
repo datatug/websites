@@ -42,7 +42,7 @@ const LESSONS = ['group-by-and-having', 'where-vs-having', 'joins-vs-subqueries'
 test('the hub has exactly the four honest groups, in order, with a status each', () => {
   assert.deepEqual(GROUPS.map((g) => g.id), ['sql-data', 'ai-data', 'incident-stories', 'team-challenges']);
   assert.deepEqual(GROUPS.map((g) => g.title), ['SQL & Data Skills', 'AI & Data', 'Incident Stories', 'Team Challenges']);
-  assert.deepEqual(GROUPS.map((g) => g.availability), ['available', 'planned', 'planned', 'planned']);
+  assert.deepEqual(GROUPS.map((g) => g.availability), ['available', 'available', 'planned', 'planned']);
   // text, not colour alone: every status has printable words
   assert.equal(AVAILABILITY_LABEL.available, 'Available now');
   assert.equal(AVAILABILITY_LABEL.planned, 'Planned — not released');
@@ -71,11 +71,13 @@ test('the SQL & Data Skills group publishes the four existing lessons with diffi
   assert.equal(sql.lessons.length, LESSONS.length);
 });
 
-test('AI & Data has no published lesson, and planned groups have no invented route', () => {
+test('AI & Data publishes the MCP explainer, and planned groups have no invented route', () => {
   const ai = GROUPS.find((g) => g.id === 'ai-data');
-  assert.equal(ai.availability, 'planned');
-  assert.deepEqual(ai.lessons, []);
-  assert.match(ai.plannedNote, /No lesson is published/);
+  assert.equal(ai.availability, 'available');
+  assert.deepEqual(ai.lessons.map((lesson) => lesson.slug), ['what-is-an-mcp-server']);
+  assert.equal(ai.lessons[0].href, '/en/learn/ai/what-is-an-mcp-server/');
+  assert.match(ai.plannedNote, /not published yet/);
+  assert.doesNotMatch(ai.plannedNote, /No lesson is published/);
   // the only planned group with a page links to the page this site already builds for its editorial direction
   assert.equal(ai.href, '/en/learn/ai/');
   assert.ok(exists('../../src/pages/en/learn/ai/index.astro'));

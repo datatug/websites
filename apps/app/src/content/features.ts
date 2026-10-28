@@ -259,6 +259,40 @@ export const features = [
     },
     related: 'reusable-checks',
   },
+  {
+    slug: 'cross-source-joins',
+    number: '09',
+    title: 'Query multiple databases at once',
+    metaDescription: 'Query multiple databases at once and join data across databases, including PostgreSQL and MySQL, using cross-source TugQL in the DataTug command-line interface.',
+    lede: 'To query multiple databases at once is to run one question that reads more than one database. To join data across databases is to return those sources in one result. SQL (Structured Query Language) is what a single database engine usually executes. TugQL is DataTug\'s query language for sources, joins, filters and columns without binding the query to one engine. The command-line interface (CLI) is the datatug program in a terminal. PostgreSQL and MySQL are two relational databases that CLI opens, which is how you join PostgreSQL and MySQL when both are sources in one project.',
+    question: 'What do you do when the rows you need are not in the same database?',
+    summary: 'Put PostgreSQL, MySQL and other sources in one project and join them with TugQL in the command-line interface.',
+    problem: 'A shop system and a warehouse system rarely share one engine. Exporting each side into a sheet drops types and the original spacing, and two SQL clients cannot see each other\'s rows. The [supported databases catalogue](/en/supported-databases/) lists PostgreSQL and MySQL as command-line sources for read-only SQL and TugQL, with schema scan implemented. A server read on those engines requires unrestricted access, which the CLI calls --no-policies. That catalogue does not verify browser or hosted connections to a customer database.',
+    steps: [
+      { title: 'Open both sources in one project', body: 'Name each database, the environment that is safe to read, and the key the two sides share. [Ways to use DataTug](/en/ways-to-use/) is the map of browser, terminal and agent surfaces.' },
+      { title: 'Join in the CLI', body: 'Cross-source TugQL joins are available in the command-line interface. One TugQL query can name more than one source. The browser join has its own status pill on this page, and [Work across sources](/en/features/work-across-sources/) is the investigation plan for when the answer is not one join yet.' },
+      { title: 'Keep the query with the project', body: 'A saved query is a file you can review. [How the demo works](/en/under-the-hood/how-the-demo-works/) shows a project as files in Git, and the [knowledge graph](/en/knowledge-graph/) page describes the longer model being built around that project.' },
+    ],
+    outcome: 'You can join data across databases from the CLI without a spreadsheet in the middle. The [compare hub](/en/compare/) says how that differs from a client attached to one connection, and [reconciling two exports](/en/pain-points/reconciling-exports-by-hand/) is the same problem told from the weekly sheet.',
+    example: {
+      title: 'See a cross-source join in the live demo',
+      label: 'Worked example',
+      question: 'Where can you watch one query read two sources?',
+      steps: [
+        'Open the [live demo](https://datatug.app/demo/start). It needs no account.',
+        'Read [How the demo works](/en/under-the-hood/how-the-demo-works/). That TugQL query counts Chinook customers by country and joins them to population figures kept as an inGitDB database. The customer rows come from an [OpenVaultDB (OVDB)](https://openvaultdb.com/) server. Session storage is a different use of OVDB, described in [Why DataTug uses OVDB for working context](/en/under-the-hood/ovdb-session-storage/).',
+        'Treat that demo as the public cross-source example. It is not a recorded PostgreSQL-to-MySQL result. A separate recorded CLI run, described on [DataTug.ai](https://datatug.ai/), joined Chinook invoices, a country-alias table and a population snapshot.',
+      ],
+      result: 'The CLI cross-source join is available today. The browser join follows the second status on this page. This example does not invent a PostgreSQL-to-MySQL row count.',
+      action: { destination: 'demoProjectStart', label: 'Open the live demo' },
+    },
+    visual: 'sources',
+    statusFeature: 'tugql-joins',
+    statusTitle: 'Cross-source TugQL joins in the CLI',
+    alsoStatus: { feature: 'browser-cross-source', title: 'Cross-source TugQL joins in the browser' },
+    note: 'Interface illustration of several sources. It is not a screenshot and not a cross-source query result.',
+    related: 'work-across-sources',
+  },
 ] as const;
 
 export type Feature = (typeof features)[number] & {

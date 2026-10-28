@@ -60,6 +60,7 @@ export const GROUPS: readonly HubGroup[] = [
     summary: 'Query correctness, relational concepts and practical analysis. Four published lessons use the complete Chinook database and SQLite-compatible examples.',
     availability: 'available',
     href: '/en/learn/sql/',
+    related: { label: 'Query Firestore with SQL', href: '/en/learn/query-firestore-with-sql/' },
     lessons: [
       {
         slug: 'group-by-and-having',
@@ -98,11 +99,20 @@ export const GROUPS: readonly HubGroup[] = [
   {
     id: 'ai-data',
     title: 'AI & Data',
-    summary: 'Schema evidence, business meaning, query evaluation and safe agent access. Editorial direction only.',
-    availability: 'planned',
+    summary: 'One published explainer on MCP servers. Schema evidence, query evaluation and the rest of the series are not published yet.',
+    availability: 'available',
     href: '/en/learn/ai/',
-    lessons: [],
-    plannedNote: 'No lesson is published in this group yet. The AI & Data page records the intended series; it does not teach a released lesson.',
+    lessons: [
+      {
+        slug: 'what-is-an-mcp-server',
+        title: 'What is an MCP server',
+        summary: 'Model Context Protocol, in one page, and where DataTug\'s database MCP server fits.',
+        difficulty: 'Beginner',
+        estimatedTime: 'Estimated 12 minutes',
+        href: '/en/learn/ai/what-is-an-mcp-server/',
+      },
+    ],
+    plannedNote: 'Further lessons on text-to-SQL, semantic models and evaluation are not published yet.',
   },
   {
     id: 'incident-stories',

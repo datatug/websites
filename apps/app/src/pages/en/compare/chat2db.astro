@@ -1,0 +1,72 @@
+---
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import PageHeader from '../../../components/inner/PageHeader.astro';
+import Section from '../../../components/inner/Section.astro';
+import Breadcrumbs from '../../../components/seo/Breadcrumbs.astro';
+import { LINKS } from '../../../links';
+import '../../../styles/seo-article.css';
+
+const title = 'Chat2DB alternative';
+const description = 'A Chat2DB alternative for cross-source joins, a local database MCP server, the CLI and browser, and an SQL statement you can check before you trust it.';
+const crumbs = [
+  { name: 'Home', href: '/', item: 'https://datatug.app/' },
+  { name: 'Compare', href: LINKS.compare, item: 'https://datatug.app/en/compare/' },
+  { name: title, href: LINKS.compareChat2db, item: 'https://datatug.app/en/compare/chat2db/' },
+];
+---
+<InnerLayout title={title} description={description}>
+  <div class="container seo-prose">
+    <Breadcrumbs crumbs={crumbs} />
+  </div>
+  <PageHeader
+    eyebrow="Compare"
+    title={title}
+    lede="A Chat2DB alternative is another tool you open instead of Chat2DB. SQL (Structured Query Language) is the language a relational database runs. MCP (Model Context Protocol) is an open standard for connecting an artificial intelligence (AI) application to tools. The command-line interface (CLI) is a terminal program. TugQL is DataTug's query language for sources, joins, filters and columns. A large language model (LLM) is the model that turns a sentence into a proposed query."
+  />
+  <Section>
+    <div class="seo-prose">
+      <p>Chat2DB describes itself as an AI-first tool for data management, development, and analysis. Its getting-started guide says it can turn natural language into SQL, turn SQL into natural language, and generate reports, including for people who do not write SQL. The about page adds SQL optimization suggestions, execution-plan interpretation, test data, and generated code. Those sentences are theirs: <a href="https://chat2db.ai/resources/docs/start-guide/getting-started">getting started</a> and <a href="https://chat2db.ai/resources/docs/start-guide/about-chat2db">what Chat2DB is</a>.</p>
+      <p>Their <a href="https://chat2db.ai/resources/docs/connection/support-database">supported databases</a> page lists MySQL, PostgreSQL, SQLite, SQL Server, Oracle, MongoDB, Redis, BigQuery, and others. DataTug's <a href="/en/supported-databases/">catalogue</a> is shorter and states the limit next to each engine. This page does not claim DataTug connects to every database Chat2DB lists.</p>
+    </div>
+  </Section>
+  <Section title="Where the products differ" band>
+    <div class="seo-table-wrap" tabindex="0" role="region" aria-label="DataTug and Chat2DB">
+      <table class="seo-table">
+        <thead><tr><th scope="col">Question</th><th scope="col">Chat2DB, from its docs</th><th scope="col">DataTug</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">Join across databases</th>
+            <td>The pages cited here describe a client connected to a data source, then SQL or natural language against that source. They do not describe one query that joins two engines.</td>
+            <td><a href="/en/features/cross-source-joins/">Cross-source TugQL joins</a> are available in the CLI. PostgreSQL and MySQL are each a CLI source. The public demo's join is a different pair, described on that page.</td>
+          </tr>
+          <tr>
+            <th scope="row">MCP server</th>
+            <td>The <a href="https://chat2db.ai/resources/docs/cli/mcp-agent">MCP and agent</a> page says the CLI can enable MCP for the Pro and Local editions. The tools it names include <code>text2sql</code> and <code>execute_sql</code>. It says to restrict the database account and to use a read-only account for production queries.</td>
+            <td>The <a href={LINKS.mcpServer}>database MCP server</a> is a local stdio process in front of <code>datatug serve</code>. Its eight tools discover a project and run saved SQL. They do not include text-to-SQL or arbitrary SQL text. Native SQL is off until you grant it, and row filters do not apply to that grant.</td>
+          </tr>
+          <tr>
+            <th scope="row">CLI and browser</th>
+            <td>Getting started shows a desktop connection and an AI copilot in that client. The MCP page adds a CLI that manages the local app's MCP endpoint.</td>
+            <td><a href={LINKS.waysToUse}>Ways to use DataTug</a> is the browser, the terminal, and an agent against the same project. The CLI is Apache License 2.0, as the catalogue states.</td>
+          </tr>
+          <tr>
+            <th scope="row">Check an AI answer</th>
+            <td>Getting started says you can run generated SQL in the copilot or paste it into the console. This page does not grade how often that SQL is right.</td>
+            <td>The MCP flow asks the agent to show the saved SQL and its parameters before it runs. <a href="/en/pain-points/text-to-sql-you-cannot-trust/">Text to SQL you cannot trust</a> is the rule: a sentence is not evidence until someone can see the statement.</td>
+          </tr>
+          <tr>
+            <th scope="row">Knowledge in Git</th>
+            <td>The Chat2DB pages cited here do not describe a project stored as Git files.</td>
+            <td>The <a href="/en/under-the-hood/how-the-demo-works/">demo</a> stores queries, boards, and connections as files in a Git repository. The <a href={LINKS.knowledgeGraph}>knowledge graph</a> page is the longer model, including what is not finished.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </Section>
+  <Section title="What this page will not say">
+    <div class="seo-prose">
+      <p>Chat2DB's AI client page says it supports 24 or more databases. That is their count, on <a href="https://chat2db.ai/feature/ai-database-client">that page</a>, not a measurement made here. Nothing above says Chat2DB is unsafe, or that DataTug replaces its desktop editor. If you need the driver list on their supported-databases page, use Chat2DB for that list.</p>
+      <p>Also see the <a href={LINKS.compareDbeaver}>DBeaver alternative</a> and the <a href={LINKS.compare}>compare hub</a>. The <a href={LINKS.demoPage}>demo overview</a> links to the <a href="https://datatug.app/demo/start">live demo</a>.</p>
+    </div>
+  </Section>
+</InnerLayout>

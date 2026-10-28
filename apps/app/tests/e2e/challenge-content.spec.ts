@@ -44,13 +44,15 @@ test.describe('Learn hub', () => {
     // availability is readable text, not colour alone
     await expect(groups.nth(0)).toHaveAttribute('data-availability', 'available');
     await expect(groups.nth(0).locator('.dt-status__text')).toHaveText('Available now');
-    for (const i of [1, 2, 3]) {
+    await expect(groups.nth(1)).toHaveAttribute('data-availability', 'available');
+    await expect(groups.nth(1).locator('.dt-status__text').first()).toHaveText('Available now');
+    for (const i of [2, 3]) {
       await expect(groups.nth(i)).toHaveAttribute('data-availability', 'planned');
       await expect(groups.nth(i).locator('.dt-status__text').first()).toHaveText('Planned — not released');
     }
 
     // the four published SQL lessons, each with a difficulty and an estimated time
-    const lessons = page.locator('.challenge-lessons li');
+    const lessons = groups.nth(0).locator('.challenge-lessons li');
     await expect(lessons).toHaveCount(4);
     for (const lesson of await lessons.all()) {
       await expect(lesson.locator('.challenge-meta')).toContainText('Difficulty:');
@@ -60,8 +62,9 @@ test.describe('Learn hub', () => {
     // the estimates are labelled estimates, not measured page times
     await expect(page.locator('.challenge-meta').first()).not.toContainText('measured');
 
-    // AI & Data has no published lesson and says so
-    await expect(groups.nth(1)).toContainText('No lesson is published');
+    // AI & Data publishes one explainer and says the rest of the series is not published
+    await expect(groups.nth(1).locator('h4 a')).toHaveAttribute('href', '/en/learn/ai/what-is-an-mcp-server/');
+    await expect(groups.nth(1)).toContainText('not published yet');
 
     // the released exercise is the exact pinned challenge
     const cta = page.locator('a[data-released-exercise]');
@@ -136,9 +139,10 @@ test.describe('Learn hub', () => {
     await page.goto(`${test.info().project.use.baseURL}${HUB}`);
     await expect(page.locator('h1')).toHaveText('Learn SQL, databases and AI-assisted data work');
     await expect(page.locator('.challenge-group')).toHaveCount(4);
-    for (const i of [1, 2, 3]) await expect(page.locator('.challenge-group').nth(i).locator('.dt-status__text').first()).toHaveText('Planned — not released');
+    await expect(page.locator('.challenge-group').nth(1).locator('.dt-status__text').first()).toHaveText('Available now');
+    for (const i of [2, 3]) await expect(page.locator('.challenge-group').nth(i).locator('.dt-status__text').first()).toHaveText('Planned — not released');
     await expect(page.locator('a[data-released-exercise]')).toHaveAttribute('href', EXERCISE);
-    await expect(page.locator('.challenge-lessons li')).toHaveCount(4);
+    await expect(page.locator('.challenge-lessons li')).toHaveCount(5);
     await ctx.close();
   });
 });

@@ -1,6 +1,7 @@
 ---
 import InnerLayout from '../../../layouts/InnerLayout.astro';
 import FeatureMedia from '../../../components/features/FeatureMedia.astro';
+import Rich from '../../../components/seo/Rich.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import { features, featureBySlug, type Feature } from '../../../content/features';
 import { featureHref, LINKS } from '../../../links';
@@ -14,27 +15,40 @@ export function getStaticPaths() {
 interface Props { feature: Feature }
 const { feature } = Astro.props;
 const related = featureBySlug(feature.related)!;
+const description = 'metaDescription' in feature ? feature.metaDescription : feature.summary;
+const lede = 'lede' in feature ? feature.lede : feature.summary;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://datatug.app/' },
+    { '@type': 'ListItem', position: 2, name: 'Features', item: 'https://datatug.app/en/features/' },
+    { '@type': 'ListItem', position: 3, name: feature.title, item: canonical },
+  ],
+};
 ---
-<InnerLayout title={feature.title} description={feature.summary}>
+<InnerLayout title={feature.title} description={description}>
   <article class="features-page feature-detail">
-    <div class="container feature-detail__breadcrumb"><a href={LINKS.features}>Features</a><span aria-hidden="true">/</span><span>{feature.title}</span></div>
-    <header class="container feature-detail__hero"><p class="eyebrow">Feature {feature.number} / {String(features.length).padStart(2, '0')}</p><h1>{feature.title}</h1><p class="features-lede">{feature.summary}</p>{'statusFeature' in feature && feature.statusFeature && <p class="feature-availability"><span>{feature.statusTitle}</span><StatusPill feature={feature.statusFeature} demoLive={DEMO_LIVE} locale="en" /></p>}</header>
+    <div class="container feature-detail__breadcrumb">{'metaDescription' in feature && <><a href="/">Home</a><span aria-hidden="true">/</span></>}<a href={LINKS.features}>Features</a><span aria-hidden="true">/</span><span>{feature.title}</span></div>
+    <header class="container feature-detail__hero"><p class="eyebrow">Feature {feature.number} / {String(features.length).padStart(2, '0')}</p><h1>{feature.title}</h1><p class="features-lede"><Rich text={lede} /></p>{'statusFeature' in feature && feature.statusFeature && <p class="feature-availability"><span>{feature.statusTitle}</span><StatusPill feature={feature.statusFeature} demoLive={DEMO_LIVE} locale="en" /></p>}{'alsoStatus' in feature && feature.alsoStatus && <p class="feature-availability"><span>{feature.alsoStatus.title}</span><StatusPill feature={feature.alsoStatus.feature} demoLive={DEMO_LIVE} locale="en" /></p>}</header>
     <div class="container feature-detail__layout">
       <div class="feature-detail__story">
-        <section aria-labelledby="problem"><h2 id="problem">The problem</h2><p class="feature-detail__question">{feature.question}</p><p>{feature.problem}</p></section>
-        <section aria-labelledby="workflow"><h2 id="workflow">A clearer workflow</h2><ol class="feature-steps">{feature.steps.map((step) => <li><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol></section>
+        <section aria-labelledby="problem"><h2 id="problem">The problem</h2><p class="feature-detail__question">{feature.question}</p><p><Rich text={feature.problem} /></p></section>
+        <section aria-labelledby="workflow"><h2 id="workflow">A clearer workflow</h2><ol class="feature-steps">{feature.steps.map((step) => <li><h3>{step.title}</h3><p><Rich text={step.body} /></p></li>)}</ol></section>
         <section class="feature-example" aria-labelledby="example">
           <p class="feature-example__label">{feature.example.label}</p>
           <h2 id="example">{feature.example.title}</h2>
           <h3>Starting question</h3><p class="feature-detail__question">{feature.example.question}</p>
-          <h3>Steps to follow</h3><ol class="feature-example__steps">{feature.example.steps.map((step) => <li>{step}</li>)}</ol>
-          <h3>{feature.example.label === 'Worked example' ? 'What you learn' : 'Evidence to assemble'}</h3><p>{feature.example.result}</p>
+          <h3>Steps to follow</h3><ol class="feature-example__steps">{feature.example.steps.map((step) => <li><Rich text={step} /></li>)}</ol>
+          <h3>{feature.example.label === 'Worked example' ? 'What you learn' : 'Evidence to assemble'}</h3><p><Rich text={feature.example.result} /></p>
           <a class="features-button features-button--primary" href={LINKS[feature.example.action.destination]}>{feature.example.action.label} <span aria-hidden="true">→</span></a>
         </section>
-        <section class="feature-detail__outcome" aria-labelledby="outcome"><h2 id="outcome">What changes</h2><p>{feature.outcome}</p></section>
+        <section class="feature-detail__outcome" aria-labelledby="outcome"><h2 id="outcome">What changes</h2><p><Rich text={feature.outcome} /></p></section>
       </div>
       <aside class="feature-detail__visual"><FeatureMedia feature={feature} /></aside>
     </div>
     <nav class="container feature-detail__next" aria-label="More features"><div><span>Continue exploring</span><a href={featureHref(related.slug)}>{related.title} <span aria-hidden="true">→</span></a></div><a href={LINKS.features}>All features</a></nav>
+    {'metaDescription' in feature && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd).replace(/</g, '\\u003c')} />}
   </article>
 </InnerLayout>

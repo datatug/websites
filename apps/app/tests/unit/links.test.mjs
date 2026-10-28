@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { INNER_PAGES, FEATURE_PAGES, LINKS, aiSite, demoPageHref, featureHref } from '../../src/links.ts';
+import { INNER_PAGES, FEATURE_PAGES, GUIDE_PAGES, COMPARE_PAGES, LEARN_ARTICLES, LINKS, aiSite, demoPageHref, featureHref } from '../../src/links.ts';
 import { features } from '../../src/content/features.ts';
 import { APP_HOME_URL, APP_SIGN_IN_URL, PRICING_PATH, PRICING_URL } from '@datatug/site-kit/ecosystem';
 
@@ -31,17 +31,27 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
   assert.equal(LINKS.waysToUseUseCases, '/en/ways-to-use/#use-cases');
   assert.equal(LINKS.waysToUseIntegrations, '/en/ways-to-use/#integrations');
   // and nothing else is built there: a page without a link here is a page nobody can reach
-  assert.deepEqual(readdirSync(new URL('../../src/pages/en/', import.meta.url)).map((f) => f.replace(/\.astro$/, '')).sort(), [...INNER_PAGES, 'features', 'under-the-hood', 'learn', 'pain-points'].sort());
+  const pageNames = readdirSync(new URL('../../src/pages/en/', import.meta.url)).map((f) => f.replace(/\.astro$/, ''));
+  assert.deepEqual([...new Set(pageNames)].sort(), [...INNER_PAGES, 'features', 'under-the-hood', 'learn', 'pain-points'].sort());
+  assert.equal(pageNames.filter((name) => name === 'compare').length, 2, 'compare.astro and compare/ both exist');
   assert.equal(LINKS.features, '/en/features/');
   assert.ok(existsSync(new URL('../../src/pages/en/features/index.astro', import.meta.url)));
   assert.ok(existsSync(new URL('../../src/pages/en/features/[slug].astro', import.meta.url)));
   assert.equal(FEATURE_PAGES.length, features.length);
-  assert.equal(FEATURE_PAGES.at(-1), 'context-bag');
+  assert.equal(FEATURE_PAGES.at(-1), 'cross-source-joins');
+  assert.deepEqual(GUIDE_PAGES, ['mcp-server']);
+  assert.deepEqual(COMPARE_PAGES, ['chat2db', 'dbeaver']);
+  assert.deepEqual(LEARN_ARTICLES, ['query-firestore-with-sql', 'ai/what-is-an-mcp-server']);
+  assert.equal(LINKS.mcpServer, '/en/features/mcp-server/');
+  assert.equal(LINKS.compareChat2db, '/en/compare/chat2db/');
+  assert.equal(LINKS.compareDbeaver, '/en/compare/dbeaver/');
+  assert.equal(LINKS.queryFirestoreWithSql, '/en/learn/query-firestore-with-sql/');
+  assert.equal(LINKS.whatIsMcp, '/en/learn/ai/what-is-an-mcp-server/');
   for (const slug of FEATURE_PAGES) assert.equal(featureHref(slug), `/en/features/${slug}/`);
 });
 
 test('no destination is a path except this site\'s own pages: on datatug.app a path the landing does not own is answered by the app, so it would never show as broken', () => {
-  const ownPages = /^\/(?:en\/(?:features(?:\/[a-z0-9-]+)?|under-the-hood(?:\/(?:ovdb-session-storage|tools-we-built|how-the-demo-works))?|ways-to-use|knowledge-graph|pricing|compare|terms|privacy|demo|learn|pain-points(?:\/[a-z0-9-]+)?)\/(?:#[\w-]+)?)?$/;
+  const ownPages = /^\/(?:en\/(?:features(?:\/[a-z0-9-]+)?|under-the-hood(?:\/(?:ovdb-session-storage|tools-we-built|how-the-demo-works))?|ways-to-use|knowledge-graph|pricing|compare(?:\/[a-z0-9-]+)?|terms|privacy|demo|learn(?:\/[a-z0-9/-]+)?|pain-points(?:\/[a-z0-9-]+)?)\/(?:#[\w-]+)?)?$/;
   for (const [key, value] of Object.entries(LINKS)) assert.match(value, value.startsWith('/') ? ownPages : /^https:\/\//, key);
   assert.equal(aiSite('en'), 'https://datatug.ai/');
   assert.equal(aiSite('ru'), 'https://datatug.ai/ru/');
