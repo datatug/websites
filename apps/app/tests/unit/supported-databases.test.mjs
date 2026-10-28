@@ -32,29 +32,27 @@ test('CouchDB and PostgREST entries state the released CLI path and its real lim
   assert.equal(db.group,'implemented');
   assert.match(db.query,/CLI read-only TugQL via query run \(CLI 0\.126\.0\)/);
   assert.match(db.note,/Available in DataTug CLI 0\.126\.0/);
-  assert.match(db.note,/A saved project holds only a connection descriptor/);
-  assert.match(db.note,/row and column policies apply/);
-  assert.match(db.note,/exploration --from read defaults to 100 rows/);
-  assert.match(db.note,/Browser and hosted availability are unverified/);
-  assert.doesNotMatch(db.note,/hosted availability (?:is|are) verified/i);
+  assert.match(db.note,/read-only TugQL/);
+  assert.match(db.note,/environment credentials/);
+  assert.match(db.note,/saved projects store only connection descriptors/);
+  assert.match(db.note,/DataTug row and column policies apply/);
+  assert.match(db.note,/Exploration defaults to 100 rows, up to 1000/);
+  assert.match(db.note,/writes are unavailable/);
+  assert.doesNotMatch(db.note,/hosted (?:availability|support) (?:is|are) verified/i);
+  assert.doesNotMatch(db.note,/undelivered|configured metadata/i);
+  // Reader-facing notes stay short; full bounds and unsupported operations live in the linked source guide.
+  assert.ok(db.note.split(/\s+/).length<=85,`${db.name} note is too long`);
  }
  assert.match(couch.scan,/one collection.*_id.*Mango indexes/);
- assert.match(couch.note,/A filtered query needs a Mango index created outside DataTug/);
- assert.match(couch.note,/no automatic index, fallback or full scan/);
- assert.match(couch.note,/unfiltered read uses CouchDB native _all_docs/);
- assert.match(couch.note,/1000 rows, 20 pages, 10000 offset, 4 MiB per response and 16 MiB per operation/);
- assert.match(couch.note,/Joins, grouping, aggregation, HAVING, subqueries/);
- assert.match(couch.note,/copying into CouchDB is refused/);
- assert.match(couch.note,/does not certify every CouchDB server capability/);
+ assert.equal(couch.evidence,'pkg/dbcopy/couchdb_source.go');
+ assert.match(couch.note,/Filtered reads need an externally created Mango index/);
+ assert.match(couch.note,/no automatic index or full scan/);
+ assert.match(couch.note,/SQL and writes are unavailable/);
  assert.match(postgrest.scan,/OpenAPI document/);
- assert.match(postgrest.note,/native API\/table access, not the PostgreSQL wire protocol/);
- assert.match(postgrest.note,/comparisons including IS NULL and IS NOT NULL/);
- assert.match(postgrest.note,/200 rows per page, 20 pages, 4 MiB per response, an 8 MiB OpenAPI document, 100000 offset and a 15-second operation deadline/);
- assert.match(postgrest.note,/database role with only the SELECT grants/);
- assert.match(postgrest.note,/database role remains the authority for what can be read/);
- assert.match(postgrest.note,/not proof of hosted Supabase support/);
- assert.match(postgrest.note,/Supabase configured metadata remains undelivered/);
- assert.match(postgrest.note,/copying into PostgREST is refused/);
+ assert.equal(postgrest.evidence,'pkg/dbcopy/postgrest_source.go');
+ assert.match(postgrest.note,/native API access, not the PostgreSQL wire protocol/);
+ assert.match(postgrest.note,/role limited to SELECT grants/);
+ assert.match(postgrest.note,/Hosted Supabase support is not verified/);
  assert.doesNotMatch(postgrest.note,/Supabase (?:hosted )?support (?:is|has been) verified/i);
  assert.ok(!databases.some(db=>/supabase|libsql/i.test(db.name)));
  for (const path of ['pkg/dbcopy/couchdb_source.go','pkg/dbcopy/postgrest_source.go','apps/datatugapp/commands/cmd_query.go','docs/databases/couchdb.md','docs/databases/postgrest.md']) assert.ok(evidencePaths.includes(path),path);
@@ -78,7 +76,8 @@ test('page distinguishes the CLI path from a per-row Web UI status',()=>{
  assert.ok((html.match(/Not verified by this catalogue/g)??[]).length>=databases.length);
  assert.match(html,/has not accepted or deployed browser support/);
  assert.match(html,/does not assert that no implementation exists/);
- assert.match(html,/PostgREST means native API\/table access, not proof of hosted Supabase support/);
+ assert.match(html,/PostgREST is native API\/table access, not proof of hosted Supabase support/);
+ assert.doesNotMatch(html,/configured metadata remains undelivered/i);
 });
 test('homepage derives its support strip from catalogue and upkeep flags upstream changes',()=>{
  const homeSource=source('../../src/components/home/HomePage.astro');
