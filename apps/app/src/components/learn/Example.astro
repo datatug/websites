@@ -4,11 +4,13 @@ import examples from '../../content/learn/examples.json';
 import ResultTable from './ResultTable.astro';
 import Chart from './Chart.astro';
 import { createLearnRunHref } from '../../lib/learn-run-link.mjs';
+import { createQueryDockRunHref } from '../../lib/learn-querydock-link.mjs';
 import { createSqlTableLinkTransformer } from '../../lib/learn-sql-tables.mjs';
 interface Props { id: keyof typeof examples; compact?: boolean; }
 const { id, compact = false } = Astro.props;
 const example = examples[id];
 const runHref = createLearnRunHref(example.sql);
+const queryDockHref = await createQueryDockRunHref(id, example);
 const chart = 'chart' in example ? example.chart : undefined;
 ---
 <div class="sql-example" data-example={id}>
@@ -20,9 +22,13 @@ const chart = 'chart' in example ? example.chart : undefined;
     </div>
     <Code code={example.sql} lang="sql" theme="github-dark" transformers={[createSqlTableLinkTransformer(example.sql)]} />
     <div class="sql-code-actions">
-        <a class="run-sql" href={runHref} target="_blank" rel="noopener" aria-label="Run in DataTug (Chinook; opens in a new tab)" title="Run the exact query on Chinook">
+        <a class="run-sql run-querydock" href={queryDockHref} target="_blank" rel="noopener noreferrer" aria-label="Run in QueryDock (Chinook subset; opens in a new tab)" title="Open this query and its complete input tables in QueryDock">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M7 4.5 19 12 7 19.5Z" fill="currentColor" /></svg>
-          <span>Run</span>
+          <span>Run in QueryDock</span>
+        </a>
+        <a class="run-sql run-datatug" href={runHref} target="_blank" rel="noopener" aria-label="Run in DataTug (Chinook; opens in a new tab)" title="Run the exact query on Chinook">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M7 4.5 19 12 7 19.5Z" fill="currentColor" /></svg>
+          <span>Run in DataTug</span>
         </a>
         <button type="button" class="copy-sql" aria-label="Copy SQL" title="Copy SQL" hidden>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M15 9V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2h4" /></svg>

@@ -32,6 +32,23 @@ for key, example in examples.items():
     cursor = db.execute(example['sql'])
     assert [col[0] for col in cursor.description] == example['columns'], key
     assert [list(row) for row in cursor.fetchall()] == example['rows'], (key, 'full Chinook result parity')
+# QueryDock carries a derived three-table input; the downloadable database above stays unmodified.
+portable = json.loads((ROOT / 'src/content/learn/chinook-querydock.json').read_text())
+subset = sqlite3.connect(':memory:')
+subset.executescript(portable['schemaSql'])
+subset.executescript(portable['seed']['sql'])
+subset.execute('PRAGMA foreign_keys=ON')
+assert subset.execute('PRAGMA foreign_key_check').fetchall() == []
+assert sorted(row[0] for row in subset.execute("SELECT name FROM sqlite_master WHERE type='table'")) == ['Customer', 'Employee', 'Invoice']
+for table, count in [('Employee', 8), ('Customer', 59), ('Invoice', 412)]:
+    assert subset.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0] == count
+    assert subset.execute(f'SELECT * FROM "{table}" ORDER BY 1').fetchall() == db.execute(f'SELECT * FROM "{table}" ORDER BY 1').fetchall()
+for key, example in examples.items():
+    cursor = subset.execute(example['sql'])
+    assert [col[0] for col in cursor.description] == example['columns'], (key, 'QueryDock columns')
+    assert [list(row) for row in cursor.fetchall()] == example['rows'], (key, 'QueryDock input parity')
+subset.close()
+
 # Counterexamples to overgeneralized aggregate and NULL rules.
 assert db.execute('SELECT COUNT(*), SUM(Total), AVG(Total) FROM Invoice WHERE 0').fetchall() == [(0, None, None)]
 for suffix in ['LIMIT 0', 'LIMIT 1 OFFSET 1']:
