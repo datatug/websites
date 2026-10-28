@@ -3,7 +3,7 @@ import LearnLayout from '../../../layouts/LearnLayout.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import { AVAILABILITY_LABEL, GROUPS, HUB_INTRO, RELEASED_EXERCISE, REPLAY_LANDING } from '../../../content/learn/challenge-hub.ts';
 ---
-<LearnLayout title="Learn SQL, databases and AI-assisted data work" description="Practical, reproducible lessons for developers, analysts, QA and support engineers. Four learning groups with honest availability, difficulty and estimated learning time, one released graded exercise, and the Incident Replay landing.">
+<LearnLayout title="Learn SQL, databases and AI-assisted data work" description="Practical, reproducible lessons for developers, analysts, QA and support engineers. Four learning groups with honest availability, difficulty and estimated learning time, The Phantom Orders incident story, and one standalone graded exercise.">
 <p>{HUB_INTRO}</p>
 <section aria-labelledby="learning-groups">
   <h2 id="learning-groups">Learning groups</h2>
@@ -42,16 +42,16 @@ import { AVAILABILITY_LABEL, GROUPS, HUB_INTRO, RELEASED_EXERCISE, REPLAY_LANDIN
     <p>{RELEASED_EXERCISE.summary}</p>
     <p class="challenge-meta"><span>Difficulty: {RELEASED_EXERCISE.difficulty}</span><span>{RELEASED_EXERCISE.estimatedTime}</span><span>Pinned to {RELEASED_EXERCISE.pin}</span></p>
     <p class="challenge-cta-row"><a class="challenge-cta" href={RELEASED_EXERCISE.href} data-released-exercise>Open the graded exercise <span aria-hidden="true">→</span></a></p>
-    <p class="challenge-note">The exercise opens in the DataTug app without an account, and the browser's back button returns here. It is a standalone challenge, not an Incident Replay story. The lesson Run links remain ordinary SQL handoffs, not graded challenges.</p>
+    <p class="challenge-note">The exercise opens in the DataTug app without an account, and the browser's back button returns here. It is a standalone challenge with its own pin and nine fixtures, not part of The Phantom Orders. The lesson Run links remain ordinary SQL handoffs, not graded challenges.</p>
   </div>
 </section>
 <section aria-labelledby="incident-replay" class="challenge-replay">
   <h2 id="incident-replay">Incident Replay</h2>
   <div class="challenge-group__head">
     <h3>{REPLAY_LANDING.title}</h3>
-    <span class="challenge-status"><StatusPill status="planned" locale="en" label={AVAILABILITY_LABEL.planned} /></span>
+    <span class="challenge-status"><StatusPill status={REPLAY_LANDING.availability} locale="en" label={AVAILABILITY_LABEL[REPLAY_LANDING.availability]} /></span>
   </div>
-  <p>{REPLAY_LANDING.summary} Guided replay, private authoring and team learning are not released; the landing says what is planned and what is not offered.</p>
+  <p>{REPLAY_LANDING.summary} The story is playable now; private authoring and team learning are not released, and the landing says what is planned and what is not offered.</p>
   <p class="challenge-related-row"><a class="challenge-related" href={REPLAY_LANDING.href}>Read the Incident Replay landing <span aria-hidden="true">→</span></a></p>
 </section>
 </LearnLayout>

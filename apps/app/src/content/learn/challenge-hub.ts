@@ -10,9 +10,9 @@
  *
  * Two rules this file exists to keep:
  *   1. A duration is an ESTIMATE for reading and practice, never a measured page time.
- *   2. `href` is only ever a destination that exists: a lesson this site builds, the Incident
- *      Replay landing, or the exact pinned graded exercise in LINKS. A planned group has no
- *      `href` of its own — there is no invented group route.
+ *   2. `href` is only ever a destination that exists: a lesson this site builds, the published
+ *      immutable story alias or the Incident Replay landing in LINKS, or the exact pinned graded
+ *      exercise. A planned group has no `href` of its own — there is no invented group route.
  */
 import { LINKS } from '../../links.ts';
 import type { Status } from '@datatug/site-kit/features';
@@ -52,6 +52,59 @@ export const AVAILABILITY_LABEL: Record<Availability, string> = {
 
 export const HUB_INTRO =
   'Four groups, one honest map: what you can open today, what is only planned, and how long each piece is estimated to take. Learning times are estimates for reading and practice, not measured page times.';
+
+/**
+ * The first published Incident Replay story. It is wholly synthetic: invented
+ * orders, payments and people, declared as fiction in the transcript the app
+ * shows. These are the facts a visitor can check against the delivered story;
+ * the copy does not describe a customer incident, an internal postmortem or
+ * any production data.
+ *
+ * The six chapter titles and questions are the story declaration's, revision 1.
+ * The link is the immutable public alias, not a "latest" address.
+ */
+export const PHANTOM_ORDERS = {
+  title: 'The Phantom Orders',
+  summary:
+    'A six-chapter synthetic incident investigation: duplicate successful charges, a labelled fictional transcript, declared case evidence, native SQL and structured evidence answers, ending in a prevention Check you write and test.',
+  difficulty: 'Intermediate',
+  estimatedTime: 'Estimated 60–90 minutes',
+  href: LINKS.phantomOrders,
+  retryEvidenceHref: LINKS.phantomOrdersRetryEvidence,
+  pin: 'Story revision 1 · demo-project commit 37eb65c · declaration SHA-256 86f29de7…',
+  chapters: [
+    {
+      id: 'duplicate-payments',
+      title: 'Find duplicate successful payments',
+      why: 'Count only successful charges per order and name the orders charged more than once.',
+    },
+    {
+      id: 'payment-impact',
+      title: 'Connect payments and orders',
+      why: 'Turn the duplicates into the affected customer cohort and the excess amount support has to explain.',
+    },
+    {
+      id: 'failure-window',
+      title: 'Find when the bug began',
+      why: 'Narrow when duplicate charges began without confusing the first observation with proof of cause.',
+    },
+    {
+      id: 'retry-evidence',
+      title: 'Investigate retries and logs',
+      why: 'Tie each duplicate charge to its retried request and separate it from a harmless recovered failure.',
+    },
+    {
+      id: 'root-cause',
+      title: 'Prove the root cause',
+      why: 'Decide whether the evidence proves a causal defect or only correlation, and state what would refute it.',
+    },
+    {
+      id: 'prevention',
+      title: 'Prevent recurrence',
+      why: 'Write the affected-order query and a zero-row Check, then prove it fails on broken data, passes on repaired data and fails on the mutated fixture.',
+    },
+  ],
+} as const;
 
 export const GROUPS: readonly HubGroup[] = [
   {
@@ -107,10 +160,18 @@ export const GROUPS: readonly HubGroup[] = [
   {
     id: 'incident-stories',
     title: 'Incident Stories',
-    summary: 'Planned investigations that start from a symptom and require evidence, not a plausible guess. No incident story is playable yet.',
-    availability: 'planned',
-    lessons: [],
-    plannedNote: 'The Incident Replay landing explains the intended guided replay and the data boundary. It is a description of planned work, not a playable story, and no Phantom Orders walkthrough is released.',
+    summary: 'Synthetic investigations that start from a symptom and require evidence, not a plausible guess. The first story is playable now; private authoring and team learning are not released.',
+    availability: 'available',
+    lessons: [
+      {
+        slug: 'phantom-orders',
+        title: 'The Phantom Orders: a six-chapter synthetic incident investigation',
+        summary: PHANTOM_ORDERS.summary,
+        difficulty: PHANTOM_ORDERS.difficulty,
+        estimatedTime: PHANTOM_ORDERS.estimatedTime,
+        href: PHANTOM_ORDERS.href,
+      },
+    ],
     related: { label: 'Read the Incident Replay landing', href: LINKS.incidentReplay },
   },
   {
@@ -124,9 +185,10 @@ export const GROUPS: readonly HubGroup[] = [
 ] as const;
 
 /**
- * The one graded exercise that is released today. The address pins the demo-project commit,
- * the challenge revision and its nine fixtures: a mutable "latest" link would not be the same
- * exercise. No account is needed to open it.
+ * The one standalone graded exercise that is released today, kept exactly as published: the
+ * address pins the demo-project commit, the challenge revision and its nine fixtures. A mutable
+ * "latest" link would not be the same exercise, and it is not part of The Phantom Orders story.
+ * No account is needed to open it.
  */
 export const RELEASED_EXERCISE = {
   title: 'Delete duplicates, keep the lowest ID',
@@ -137,12 +199,18 @@ export const RELEASED_EXERCISE = {
   pin: 'demo-project commit 2367ff8, challenge revision 1, nine fixtures, SQLite 3.54.1',
 } as const;
 
-/** The landing that explains Replay; a released page, though the capability it describes is planned. */
+/**
+ * The landing and its single availability. The story is released; private
+ * authoring and team learning are separate planned capabilities and must never
+ * inherit this status.
+ */
 export const REPLAY_LANDING = {
   title: 'Incident Replay',
-  summary: 'What a guided replay would add to a static postmortem, what stays planned, and which exercise is released today.',
+  summary:
+    'The Phantom Orders: a six-chapter synthetic investigation you can play now, plus the private authoring and team learning that are still planned.',
   href: LINKS.incidentReplay,
-} as const;
+  availability: 'available',
+} as const satisfies { availability: Availability; title: string; summary: string; href: string };
 
 /** An explicit, visitor-initiated contact action. No mailing list, no form, no automatic subscription. */
 export const REPLAY_INTEREST = {

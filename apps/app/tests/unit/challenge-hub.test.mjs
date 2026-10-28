@@ -21,6 +21,7 @@ import {
   AVAILABILITY_LABEL,
   GROUPS,
   HUB_INTRO,
+  PHANTOM_ORDERS,
   RELEASED_EXERCISE,
   REPLAY_INTEREST,
   REPLAY_LANDING,
@@ -42,7 +43,8 @@ const LESSONS = ['group-by-and-having', 'where-vs-having', 'joins-vs-subqueries'
 test('the hub has exactly the four honest groups, in order, with a status each', () => {
   assert.deepEqual(GROUPS.map((g) => g.id), ['sql-data', 'ai-data', 'incident-stories', 'team-challenges']);
   assert.deepEqual(GROUPS.map((g) => g.title), ['SQL & Data Skills', 'AI & Data', 'Incident Stories', 'Team Challenges']);
-  assert.deepEqual(GROUPS.map((g) => g.availability), ['available', 'planned', 'planned', 'planned']);
+  // Incident Stories is released now; AI & Data and Team Challenges stay planned.
+  assert.deepEqual(GROUPS.map((g) => g.availability), ['available', 'planned', 'available', 'planned']);
   // text, not colour alone: every status has printable words
   assert.equal(AVAILABILITY_LABEL.available, 'Available now');
   assert.equal(AVAILABILITY_LABEL.planned, 'Planned — not released');
@@ -71,7 +73,7 @@ test('the SQL & Data Skills group publishes the four existing lessons with diffi
   assert.equal(sql.lessons.length, LESSONS.length);
 });
 
-test('AI & Data has no published lesson, and planned groups have no invented route', () => {
+test('Incident Stories publishes the released Phantom Orders lesson; AI & Data and Team Challenges stay planned', () => {
   const ai = GROUPS.find((g) => g.id === 'ai-data');
   assert.equal(ai.availability, 'planned');
   assert.deepEqual(ai.lessons, []);
@@ -79,16 +81,63 @@ test('AI & Data has no published lesson, and planned groups have no invented rou
   // the only planned group with a page links to the page this site already builds for its editorial direction
   assert.equal(ai.href, '/en/learn/ai/');
   assert.ok(exists('../../src/pages/en/learn/ai/index.astro'));
-  for (const id of ['incident-stories', 'team-challenges']) {
-    const group = GROUPS.find((g) => g.id === id);
-    assert.equal(group.href, undefined, `${id}: a planned group must not have an invented route`);
-    assert.equal(group.lessons.length, 0, id);
-    assert.ok(group.plannedNote.trim(), id);
-  }
-  // the Replay landing is a released page that describes planned work, not a group route
+
+  const team = GROUPS.find((g) => g.id === 'team-challenges');
+  assert.equal(team.availability, 'planned', 'team learning stays separately planned');
+  assert.equal(team.href, undefined, 'a planned group must not have an invented route');
+  assert.equal(team.lessons.length, 0);
+  assert.match(team.plannedNote, /Not released/);
+
+  // the first published Incident Story is a real lesson with a real external address
   const stories = GROUPS.find((g) => g.id === 'incident-stories');
+  assert.equal(stories.availability, 'available');
+  assert.equal(stories.href, undefined, 'the story is a lesson, not an invented group route');
+  assert.equal(stories.lessons.length, 1);
+  const [story] = stories.lessons;
+  assert.equal(story.slug, 'phantom-orders');
+  assert.match(story.title, /The Phantom Orders/);
+  assert.equal(story.href, PHANTOM_ORDERS.href);
+  assert.equal(story.href, LINKS.phantomOrders);
+  assert.equal(story.difficulty, PHANTOM_ORDERS.difficulty);
+  assert.equal(story.estimatedTime, PHANTOM_ORDERS.estimatedTime);
   assert.deepEqual(stories.related, { label: 'Read the Incident Replay landing', href: LINKS.incidentReplay });
+
+  // the landing shares the one delivered status; private authoring and team are not in it
   assert.equal(REPLAY_LANDING.href, '/en/features/incident-replay/');
+  assert.equal(REPLAY_LANDING.availability, 'available');
+});
+
+test('The Phantom Orders is the exact immutable public story: six chapters, one revision, one pin', () => {
+  const url = new URL(PHANTOM_ORDERS.href);
+  assert.equal(url.origin, 'https://datatug.app');
+  assert.equal(url.pathname, '/stories/phantom-orders/v/1/cases/duplicate-payments');
+  assert.equal(url.search, '');
+  assert.equal(url.hash, '');
+  assert.doesNotMatch(PHANTOM_ORDERS.href, /latest/i);
+  assert.equal(PHANTOM_ORDERS.href, LINKS.phantomOrders);
+
+  // the optional direct entry is the SAME revision, case 4 only
+  const direct = new URL(PHANTOM_ORDERS.retryEvidenceHref);
+  assert.equal(direct.pathname, '/stories/phantom-orders/v/1/cases/retry-evidence');
+  assert.equal(PHANTOM_ORDERS.retryEvidenceHref, LINKS.phantomOrdersRetryEvidence);
+
+  // the six declared chapter identities, in the story's order
+  assert.deepEqual(PHANTOM_ORDERS.chapters.map((chapter) => chapter.id), [
+    'duplicate-payments',
+    'payment-impact',
+    'failure-window',
+    'retry-evidence',
+    'root-cause',
+    'prevention',
+  ]);
+  for (const chapter of PHANTOM_ORDERS.chapters) {
+    assert.ok(chapter.title.trim(), chapter.id);
+    assert.ok(chapter.why.trim(), chapter.id);
+  }
+  // the public pin names the immutable commit and declaration digest, not a floating revision
+  assert.match(PHANTOM_ORDERS.pin, /revision 1/i);
+  assert.match(PHANTOM_ORDERS.pin, /37eb65c/);
+  assert.match(PHANTOM_ORDERS.pin, /86f29de7/);
 });
 
 test('the released exercise is the one exact pinned graded challenge, never a mutable latest link', () => {
@@ -144,37 +193,74 @@ test('the built hub emits that exact copy as the visible lede and the meta descr
   assert.doesNotMatch(built, /Four SQL groups/i);
 });
 
-test('the Incident Replay landing is a dedicated page that explains the problem, the plan and the boundary', () => {
+test('the Incident Replay landing introduces the released story and keeps the boundary explicit', () => {
   assert.ok(exists('../../src/pages/en/features/incident-replay.astro'), 'the landing is built');
   assert.ok(CHALLENGE_LANDING_PAGES.includes('incident-replay'));
-  assert.ok(!FEATURE_PAGES.includes('incident-replay'), 'a planned capability must not join the shipped-feature registry');
+  assert.ok(!FEATURE_PAGES.includes('incident-replay'), 'a story landing must not join the platform feature registry');
   assert.ok(!features.some((feature) => feature.slug === 'incident-replay'));
   const landing = source('pages/en/features/incident-replay.astro');
   // reuses the inner layout and the shared status presentation, adds no second page system
   assert.match(landing, /import InnerLayout from '\.\.\/\.\.\/\.\.\/layouts\/InnerLayout\.astro';/);
   assert.match(landing, /import StatusPill from '@datatug\/site-kit\/components\/StatusPill\.astro';/);
   assert.match(landing, /import '\.\.\/\.\.\/\.\.\/styles\/features\.css';/);
-  assert.match(landing, /<h1>Your last incident could train your next expert\.<\/h1>/);
-  // the four required subjects of REQ:landing
-  for (const copy of [/static postmortem/i, /guided replay|guided, versioned/i, /Private team learning|private team/i, /Synthetic training data|data boundary/i]) assert.match(landing, copy);
-  // planned capabilities are labelled planned, and the one released exercise is available
-  assert.match(landing, /<StatusPill status="planned" locale="en"/);
-  assert.match(landing, /<StatusPill status="available" locale="en"/);
-  assert.match(landing, /private authoring|Private authoring/i);
-  // no unshipped capability is presented as live: no Play button, no subscription form, no team control
+  assert.match(landing, /<h1>Practise the investigation, not just the postmortem\.<\/h1>/);
+
+  // the delivered capability, stated precisely: fiction, six chapters, SQL, structured answers, a Check
+  for (const copy of [/wholly synthetic/i, /six-chapter/i, /labelled fictional transcript/i, /native SQL/i, /structured evidence/i, /prevention Check/i, /broken/i, /repaired/i, /mutated/i]) assert.match(landing, copy);
+  // the six declared chapter titles are rendered from the typed source
+  assert.match(landing, /PHANTOM_ORDERS\.chapters\.map/);
+  assert.match(landing, /href=\{PHANTOM_ORDERS\.href\}/);
+  assert.match(landing, /PHANTOM_ORDERS\.retryEvidenceHref/, 'the optional case 4 direct entry is the same story');
+
+  // Watch and Play are separate presentations, and only an accepted challenge pass counts
+  assert.match(landing, /<strong>Play<\/strong>/);
+  assert.match(landing, /<strong>Watch<\/strong>/);
+  assert.match(landing, /never completes a step/i);
+  assert.match(landing, /acceptance-based/i);
+  assert.match(landing, /session storage/i);
+  assert.match(landing, /partial progress/i);
+
+  // the story is released; private authoring and team learning stay separately planned
+  assert.match(landing, /<StatusPill status=\{REPLAY_LANDING\.availability\}/);
+  assert.equal((landing.match(/<StatusPill status="planned"/g) ?? []).length, 2);
+  assert.match(landing, /Private authoring/);
+  assert.match(landing, /Team learning/);
+  assert.match(landing, /no authoring control, team signup, invitation, roster, share/i);
+
+  // no form/button/control that would imply a host or a platform exists here
   assert.doesNotMatch(landing, /<form|<input|<button/i);
-  assert.doesNotMatch(landing, /Try (?:the )?Phantom Orders/i);
   assert.doesNotMatch(landing, /<a[^>]+href="[^"]*subscri/i);
   assert.doesNotMatch(landing, /href="[^"]*(?:invite|roster|share)/i);
+
+  // the removed "nothing is playable" copy cannot come back
+  for (const removed of [
+    /Your last incident could train/i,
+    /No Phantom Orders story is playable/i,
+    /no Phantom Orders walkthrough is released/i,
+    /What a guided replay would add/i,
+    /planned way to turn a reviewed incident/i,
+    /no Play button/i,
+  ]) assert.doesNotMatch(landing, removed);
+
+  // and no claim the delivered scope does not support
+  assert.match(landing, /not a customer incident and not a published postmortem/i);
+  assert.match(landing, /not a measured or benchmark time/i);
+  assert.match(landing, /does not offer a universal AI mentor/i);
+  assert.match(landing, /not video playback/i);
+  assert.match(landing, /no production monitoring Watch is enrolled/i);
+  assert.match(landing, /does not offer[\s\S]*team comparison/i);
+  assert.doesNotMatch(landing, /leaderboard|cloud-saved progress is available/i);
+
   // the interest action is the existing contact address, explicitly visitor-initiated
   assert.equal(REPLAY_INTEREST.email, 'support@sneat.co');
   assert.equal(REPLAY_INTEREST.href, 'mailto:support@sneat.co?subject=Incident%20Replay%20interest');
   assert.match(landing, /href=\{REPLAY_INTEREST\.href\}/);
   assert.match(landing, /does not add you to a mailing list/);
-  // the one released CTA is the pinned exercise, and it is not described as a Replay story
+
+  // the standalone exercise remains one exact, unchanged, separately labelled CTA
   assert.equal((landing.match(/data-released-exercise/g) ?? []).length, 1);
   assert.match(landing, /href=\{RELEASED_EXERCISE\.href\}/);
-  assert.match(landing, /not an Incident Replay story/);
+  assert.match(landing, /not part of The Phantom Orders/);
 });
 
 test('every newly published link uses the canonical /en/ address', () => {

@@ -2,41 +2,42 @@
 /**
  * The Incident Replay landing: a dedicated static page, not a feature-registry entry.
  *
- * The typed registry (content/features.ts) is the single source of shipped capability claims; a
- * planned capability must not join it, and the worked-example model every feature page shares
- * cannot honestly express a story that does not exist. So this page reuses the inner layout,
- * the feature page presentation (features.css) and <StatusPill> for editorially declared status,
- * and makes the released-versus-planned boundary the page's subject.
+ * The typed feature registry (content/features.ts) is the single source of shipped platform
+ * capability claims, and its worked-example model describes the product surfaces, not one
+ * published story. This page therefore stays a challenge landing and reuses the inner layout,
+ * the feature page presentation (features.css) and <StatusPill> for editorially declared status.
  *
- * It offers no Play, subscribe, team, share or private-authoring control. The only actions are
- * the released pinned exercise, the released learning pages, and an explicit email contact.
+ * Its subject is the released story and the boundary around it: The Phantom Orders (available),
+ * the standalone duplicate-removal exercise (available), and private authoring and team learning
+ * (planned, kept separate). It offers no signup, mailing list, team, share or authoring control.
  */
 import InnerLayout from '../../../layouts/InnerLayout.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import { LINKS } from '../../../links';
-import { RELEASED_EXERCISE, REPLAY_INTEREST } from '../../../content/learn/challenge-hub.ts';
+import { PHANTOM_ORDERS, RELEASED_EXERCISE, REPLAY_INTEREST, REPLAY_LANDING } from '../../../content/learn/challenge-hub.ts';
 import '../../../styles/features.css';
 
 const title = 'Incident Replay';
 const description =
-  'What Incident Replay would add to a static postmortem: a guided, versioned replay of a reviewed incident over synthetic data. Replay, private authoring and team learning are planned; one graded SQL exercise is released today.';
+  'The Phantom Orders: a six-chapter, wholly synthetic incident investigation with native SQL, structured evidence answers and a learner-authored prevention Check. Private authoring and team learning remain planned.';
 ---
 <InnerLayout title={title} description={description}>
   <article class="features-page feature-replay">
     <div class="container feature-detail__breadcrumb"><a href={LINKS.features}>Features</a><span aria-hidden="true">/</span><span>Incident Replay</span></div>
 
     <header class="container feature-detail__hero">
-      <p class="eyebrow">Incident Replay · Content landing</p>
-      <h1>Your last incident could train your next expert.</h1>
-      <p class="features-lede">A postmortem explains what happened, but it cannot show whether the next engineer would have found it. Incident Replay is the planned way to turn a reviewed incident into a guided, versioned exercise over synthetic data. This page is explicit about what is released and what is not.</p>
-      <p class="feature-availability"><span>Incident Replay (guided story)</span><StatusPill status="planned" locale="en" /></p>
-      <p class="feature-availability"><span>Private authoring and team learning</span><StatusPill status="planned" locale="en" /></p>
+      <p class="eyebrow">Incident Replay · Released story</p>
+      <h1>Practise the investigation, not just the postmortem.</h1>
+      <p class="features-lede">The Phantom Orders is a six-chapter, wholly synthetic incident investigation about duplicate successful charges. Follow a labelled fictional transcript, inspect declared case evidence, write native SQL in the real DataTug editor and answer structured evidence questions — then finish by writing and testing the Check that would catch the problem again.</p>
+      <p class="feature-availability"><span>Incident Replay · The Phantom Orders</span><StatusPill status={REPLAY_LANDING.availability} locale="en" /></p>
       <p class="feature-availability"><span>One standalone graded exercise</span><StatusPill status="available" locale="en" /></p>
+      <p class="feature-availability"><span>Private authoring</span><StatusPill status="planned" locale="en" /></p>
+      <p class="feature-availability"><span>Team learning</span><StatusPill status="planned" locale="en" /></p>
       <div class="features-hero__actions">
-        <a class="features-button features-button--primary" href={RELEASED_EXERCISE.href} data-released-exercise>Try “{RELEASED_EXERCISE.title}” <span aria-hidden="true">→</span></a>
+        <a class="features-button features-button--primary" href={PHANTOM_ORDERS.href} data-phantom-orders>Open case 1: find duplicate successful payments <span aria-hidden="true">→</span></a>
         <a class="features-button" href={LINKS.learn}>Browse the learning hub</a>
       </div>
-      <p class="feature-replay__note">The exercise opens in the DataTug app without an account. No Phantom Orders story is playable, and there is no Play button on this page.</p>
+      <p class="feature-replay__note">The story opens in the DataTug app without an account. This page asks for no credentials, connection string or private database.</p>
     </header>
 
     <div class="container feature-detail__story feature-replay__story">
@@ -44,45 +45,72 @@ const description =
         <h2 id="problem">A postmortem is a document, not a rehearsal</h2>
         <p class="feature-detail__question">Who actually practises the investigation before the next incident?</p>
         <p>A static postmortem is written for a reader who already has the timeline. It records the cause and the fix, but not the moment where the evidence was ambiguous. A new engineer cannot test whether they would have noticed the missing successful-payment filter, the wrong join grain or the timestamp tie — they can only read that someone else did.</p>
-        <p>Reading is not practice, and nothing is graded, so the same misunderstanding can survive into the next incident.</p>
+        <p>Reading is not practice, and nothing is graded, so the same misunderstanding can survive into the next incident. The Phantom Orders turns that reading into a rehearsal: a symptom, a set of claims, and evidence you have to check in SQL.</p>
       </section>
 
-      <section aria-labelledby="what">
-        <h2 id="what">What a guided replay would add</h2>
+      <section aria-labelledby="chapters">
+        <h2 id="chapters">What the six chapters ask you to investigate</h2>
         <ol class="feature-steps">
-          <li><h3>Start from a reviewed incident</h3><p>A published replay would be derived from an incident postmortem that already passed review — not a story invented for marketing.</p></li>
-          <li><h3>Follow a labelled transcript</h3><p>The story would present a clearly fictional transcript with the timeline, the claims and the evidence, so a learner can tell narration from production data.</p></li>
-          <li><h3>Answer checkpoints with real queries</h3><p>At a checkpoint the learner would run SQL against pinned synthetic fixtures and be graded on the actual result, including the cases that look right but are wrong.</p></li>
-          <li><h3>Separate watching from playing</h3><p>Watch and Play would be different modes. Watching, replaying or seeking would never create completion credit; only a real checkpoint result would.</p></li>
+          {PHANTOM_ORDERS.chapters.map((chapter) => (
+            <li><h3>{chapter.title}</h3><p>{chapter.why}</p></li>
+          ))}
         </ol>
-        <p class="feature-replay__note">None of this is playable today. It is the intended design, and the status above says so.</p>
+        <p class="feature-replay__note">The first two chapters establish the duplicates and their cost. The middle chapters test whether you can date the failure and connect retries before you claim a cause. The last chapter turns the finding into a Check.</p>
+      </section>
+
+      <section aria-labelledby="how">
+        <h2 id="how">How the replay actually works</h2>
+        <ol class="feature-steps">
+          <li><h3>A labelled fictional transcript</h3><p>The story is presented as fiction, with invented people, orders, payments and timestamps. The app labels the transcript and each training case, so narration is never mistaken for production evidence.</p></li>
+          <li><h3>Declared case evidence, opened as a Case</h3><p>Each chapter opens a declared training Case with its evidence: ledgers, retry events, traces, a deployment timeline and a configuration diff. You inspect the same synthetic records the chapter refers to.</p></li>
+          <li><h3>Native SQL in the real editor</h3><p>You write SQL yourself and run it against pinned SQLite fixtures in the DataTug challenge editor. Grading compares the actual result, on every fixture, including the fixtures designed to look right but be wrong.</p></li>
+          <li><h3>Structured evidence answers</h3><p>Several chapters also ask for typed evidence selections — which traces and which configuration diff support the conclusion, for example. They are checked answers, not free text and not a plausible-sounding guess.</p></li>
+          <li><h3>A prevention Check you author</h3><p>In the final chapter you write the affected-order query and define a zero-row Check. The app tests your Check against three pinned fixtures: it must fail on the broken data, pass on the repaired data and fail on the mutated fixture.</p></li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="modes">
+        <h2 id="modes">Watching and playing are different</h2>
+        <p>The transcript has two presentations. <strong>Play</strong> advances it as you work and stops at the challenge barrier. <strong>Watch</strong> replays the transcript for reference and never completes a step. Watching, replaying or seeking grants no credit.</p>
+        <p>Progress is acceptance-based: only a validated whole-challenge pass marks a step complete. It is kept in this browser tab's session storage, not in a cloud account, so it does not follow you to another device and there is nothing to merge or compare.</p>
+        <h3>Direct entry is honest about partial progress</h3>
+        <p>Every case has its own address. If you open a later case first, the app reports what that chapter has actually recorded — normally nothing — instead of inventing prerequisite credit. Case 1 is the intended start; <a href={PHANTOM_ORDERS.retryEvidenceHref}>case 4, “Investigate retries and logs”</a>, is there when you want to see the middle of the story directly.</p>
+      </section>
+
+      <section aria-labelledby="story">
+        <h2 id="story">Released now: The Phantom Orders</h2>
+        <p class="feature-availability"><span>{PHANTOM_ORDERS.title}</span><StatusPill status={REPLAY_LANDING.availability} locale="en" /></p>
+        <p>{PHANTOM_ORDERS.summary}</p>
+        <p class="feature-replay__meta"><span>Difficulty: {PHANTOM_ORDERS.difficulty}</span><span>{PHANTOM_ORDERS.estimatedTime}</span><span>Pinned to {PHANTOM_ORDERS.pin}</span></p>
+        <p><a class="features-button features-button--primary" href={PHANTOM_ORDERS.href} data-phantom-orders>Start The Phantom Orders <span aria-hidden="true">→</span></a></p>
+        <p class="feature-replay__note">Six chapters, six pinned challenges and one learner-authored Check. The estimate is for reading and practice, not a measured or benchmark time.</p>
       </section>
 
       <section aria-labelledby="released">
-        <h2 id="released">Released today: one standalone graded exercise</h2>
+        <h2 id="released">Also released: one standalone graded exercise</h2>
         <p class="feature-availability"><span>{RELEASED_EXERCISE.title}</span><StatusPill status="available" locale="en" /></p>
         <p>{RELEASED_EXERCISE.summary}</p>
         <p class="feature-replay__meta"><span>Difficulty: {RELEASED_EXERCISE.difficulty}</span><span>{RELEASED_EXERCISE.estimatedTime}</span><span>Pinned to {RELEASED_EXERCISE.pin}</span></p>
-        <p><a class="features-button features-button--primary" href={RELEASED_EXERCISE.href}>Open the graded exercise <span aria-hidden="true">→</span></a></p>
-        <p class="feature-replay__note">This is a graded challenge in the released app, not an Incident Replay story, and it is not Phantom Orders. The lesson Run links elsewhere on the site remain ordinary SQL handoffs.</p>
+        <p><a class="features-button features-button--primary" href={RELEASED_EXERCISE.href} data-released-exercise>Open the graded exercise <span aria-hidden="true">→</span></a></p>
+        <p class="feature-replay__note">This is a separate, standalone challenge with its own pin and nine fixtures. It is not part of The Phantom Orders. The lesson Run links elsewhere on the site remain ordinary SQL handoffs.</p>
       </section>
 
       <section aria-labelledby="team">
-        <h2 id="team">Private team learning is later</h2>
-        <p>Private team challenges — invitations, rosters, shared progress and comparison — are proposed and unreleased. They need authenticated membership and access rules that do not exist here yet.</p>
-        <p>There is deliberately no team signup, invitation, roster, share or "add to workspace" control on this page. None is offered as a placeholder, and no anonymous Work item is created or written to.</p>
+        <h2 id="team">Private authoring and team learning are later</h2>
+        <p>Turning your own reviewed incidents into private stories, and running team challenges with invitations, rosters and shared progress, are proposed and unreleased. They need authenticated membership and access rules that do not exist here yet.</p>
+        <p>There is deliberately no authoring control, team signup, invitation, roster, share or “add to workspace” control on this page. None is offered as a placeholder, and no anonymous Work item is created or written to.</p>
       </section>
 
       <section aria-labelledby="data">
         <h2 id="data">Synthetic training data, not production evidence</h2>
-        <p>The one released exercise uses a pinned public demo project and nine fixtures at SQLite 3.54.1. The data is synthetic and versioned so a result can be reproduced; the challenge revision and the demo-project commit are fixed in the link, not "latest".</p>
-        <p>Incident Replay would keep the same boundary: training happens on synthetic or explicitly published sample data, never on a visitor's production records. This page never asks for credentials, a connection string or a private database, and the graded exercise is executed by the DataTug app, not by this static page.</p>
-        <p>Real incident evidence stays in the normal reviewed private workflow. A training replay would not publish that evidence, and nothing on this page implies that it does.</p>
+        <p>The story runs on the public demo project at one pinned commit and one declaration digest, revision 1. Its orders, payments, retries and people are invented; the app labels the transcript as fiction. The data is versioned so a result can be reproduced, not “latest”.</p>
+        <p>The story is not a customer incident and not a published postmortem. It reads no production records, asks for no credentials and needs no database connection. The SQL and Checks run in the DataTug app against the pinned synthetic fixtures, not on this static page.</p>
+        <p class="feature-replay__note">For clarity, this release does not offer a universal AI mentor, a timed benchmark, team comparison, cloud-saved progress, story authoring or video. “Watch” here is transcript presentation, not video playback, and no production monitoring Watch is enrolled.</p>
       </section>
 
       <section aria-labelledby="interest">
-        <h2 id="interest">Interested in piloting Incident Replay?</h2>
-        <p>If a guided replay of your own reviewed incidents would help your team, write to <a href={REPLAY_INTEREST.href}>{REPLAY_INTEREST.email}</a> with the subject “Incident Replay interest”. Tell us what you would want to practise and which data boundary you need.</p>
+        <h2 id="interest">Questions about Incident Replay?</h2>
+        <p>Write to <a href={REPLAY_INTEREST.href}>{REPLAY_INTEREST.email}</a> with the subject “Incident Replay interest”. Tell us which chapter or data boundary you want to understand better.</p>
         <p class="feature-replay__note">That is an ordinary email to the existing support address. It starts a conversation; it does not add you to a mailing list, and there is no subscription form on this page.</p>
       </section>
     </div>
@@ -98,6 +126,7 @@ const description =
   .feature-replay__story { max-width: 52rem; }
   .feature-replay__note { color: #3c5888; font-size: 0.92rem; }
   .feature-replay__meta { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; color: #3c5888; font-size: 0.82rem; }
+  .feature-replay__story h3 { margin-bottom: 0.35rem; }
   @media (max-width: 480px) {
     .features-hero__actions .features-button { width: 100%; }
   }

@@ -14,6 +14,8 @@ const HUB = '/en/learn/';
 const LANDING = '/en/features/incident-replay/';
 const EXERCISE =
   'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/challenge/delete-duplicates/v/1?commit=2367ff86532b01bb2309a5b5b6e79713446e4862';
+const STORY = 'https://datatug.app/stories/phantom-orders/v/1/cases/duplicate-payments';
+const STORY_RETRY = 'https://datatug.app/stories/phantom-orders/v/1/cases/retry-evidence';
 const WIDTHS = [320, 390, 1280];
 
 const box = async (page: Page, selector: string) => {
@@ -41,22 +43,30 @@ test.describe('Learn hub', () => {
       'Team Challenges',
     ]);
 
-    // availability is readable text, not colour alone
-    await expect(groups.nth(0)).toHaveAttribute('data-availability', 'available');
-    await expect(groups.nth(0).locator('.dt-status__text')).toHaveText('Available now');
-    for (const i of [1, 2, 3]) {
+    // availability is readable text, not colour alone: SQL and Incident Stories are released,
+    // AI & Data and Team Challenges stay planned
+    for (const i of [0, 2]) {
+      await expect(groups.nth(i)).toHaveAttribute('data-availability', 'available');
+      await expect(groups.nth(i).locator('.dt-status__text').first()).toHaveText('Available now');
+    }
+    for (const i of [1, 3]) {
       await expect(groups.nth(i)).toHaveAttribute('data-availability', 'planned');
       await expect(groups.nth(i).locator('.dt-status__text').first()).toHaveText('Planned — not released');
     }
 
     // the four published SQL lessons, each with a difficulty and an estimated time
-    const lessons = page.locator('.challenge-lessons li');
-    await expect(lessons).toHaveCount(4);
-    for (const lesson of await lessons.all()) {
+    const sqlLessons = groups.nth(0).locator('.challenge-lessons li');
+    await expect(sqlLessons).toHaveCount(4);
+    for (const lesson of await sqlLessons.all()) {
       await expect(lesson.locator('.challenge-meta')).toContainText('Difficulty:');
       await expect(lesson.locator('.challenge-meta')).toContainText('Estimated');
       await expect(lesson.locator('h4 a')).toHaveAttribute('href', /^\/en\/learn\/sql\/[a-z-]+\/$/);
     }
+    // the released Incident Story is a real lesson with the immutable story address
+    const storyLessons = groups.nth(2).locator('.challenge-lessons li');
+    await expect(storyLessons).toHaveCount(1);
+    await expect(storyLessons.locator('h4 a')).toHaveAttribute('href', 'https://datatug.app/stories/phantom-orders/v/1/cases/duplicate-payments');
+    await expect(storyLessons).toContainText('The Phantom Orders');
     // the estimates are labelled estimates, not measured page times
     await expect(page.locator('.challenge-meta').first()).not.toContainText('measured');
 
@@ -136,15 +146,16 @@ test.describe('Learn hub', () => {
     await page.goto(`${test.info().project.use.baseURL}${HUB}`);
     await expect(page.locator('h1')).toHaveText('Learn SQL, databases and AI-assisted data work');
     await expect(page.locator('.challenge-group')).toHaveCount(4);
-    for (const i of [1, 2, 3]) await expect(page.locator('.challenge-group').nth(i).locator('.dt-status__text').first()).toHaveText('Planned — not released');
+    for (const i of [1, 3]) await expect(page.locator('.challenge-group').nth(i).locator('.dt-status__text').first()).toHaveText('Planned — not released');
+    for (const i of [0, 2]) await expect(page.locator('.challenge-group').nth(i).locator('.dt-status__text').first()).toHaveText('Available now');
     await expect(page.locator('a[data-released-exercise]')).toHaveAttribute('href', EXERCISE);
-    await expect(page.locator('.challenge-lessons li')).toHaveCount(4);
+    await expect(page.locator('.challenge-lessons li')).toHaveCount(5);
     await ctx.close();
   });
 });
 
 test.describe('Incident Replay landing', () => {
-  test('explains the problem, the plan and the boundary, with honest statuses and one released action', async ({ page, request }) => {
+  test('introduces the released six-case story, its boundary and one standalone exercise', async ({ page, request }) => {
     const check = failOnConsoleErrors(page);
     const response = await request.get(LANDING);
     expect(response.status()).toBe(200);
@@ -153,32 +164,41 @@ test.describe('Incident Replay landing', () => {
     await expect(page).toHaveTitle('Incident Replay — DataTug');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('h1')).toHaveText('Your last incident could train your next expert.');
+    await expect(page.locator('h1')).toHaveText('Practise the investigation, not just the postmortem.');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://datatug.app${LANDING}`);
 
-    // the required subjects of REQ:landing
-    for (const heading of ['A postmortem is a document, not a rehearsal', 'What a guided replay would add', 'Released today: one standalone graded exercise', 'Private team learning is later', 'Synthetic training data, not production evidence']) {
+    // the required subjects: the story, its six chapters, how it works, the boundary, and what stays planned
+    for (const heading of ['A postmortem is a document, not a rehearsal', 'What the six chapters ask you to investigate', 'How the replay actually works', 'Watching and playing are different', 'Released now: The Phantom Orders', 'Private authoring and team learning are later', 'Synthetic training data, not production evidence']) {
       await expect(page.getByRole('heading', { level: 2, name: heading })).toBeVisible();
     }
+    await expect(page.locator('.feature-steps').first().locator('li')).toHaveCount(6);
 
-    // planned capabilities are labelled planned; the released exercise is available
+    // the story is released; private authoring and team learning are separately planned
     const planned = page.locator('[data-status="planned"]');
-    expect(await planned.count()).toBeGreaterThanOrEqual(2);
+    await expect(planned).toHaveCount(2);
     for (const pill of await planned.all()) await expect(pill.locator('.dt-status__text')).toHaveText('Planned');
     await expect(page.locator('[data-status="available"] .dt-status__text').first()).toHaveText('Available');
 
-    // exactly the pinned exercise is the released action (the hero and the released section name the same pinned address)
+    // the primary action opens case 1 of the immutable public story
+    const story = page.locator('main a[data-phantom-orders]').first();
+    await expect(story).toHaveAttribute('href', STORY);
+    await expect(story).toContainText('Open case 1');
+    // the optional direct entry is case 4 of the same revision, not a second story
+    await expect(page.locator('main a[href="' + STORY_RETRY + '"]')).toHaveCount(1);
+
+    // the standalone exercise is still exactly its old pinned address, and is not called the story
     const release = page.locator('main a[data-released-exercise]');
     await expect(release).toHaveAttribute('href', EXERCISE);
-    await expect(page.locator('main a[href="' + EXERCISE + '"]')).toHaveCount(2);
+    await expect(page.locator('main a[href="' + EXERCISE + '"]')).toHaveCount(1);
+    await expect(page.locator('main')).toContainText('not part of The Phantom Orders');
 
-    // no unshipped capability is presented as live: no Play control, no form, no team/share control
+    // no host/form control, and no misleading "planned story" claim survives
     await expect(page.locator('main form, main input, main button')).toHaveCount(0);
     for (const link of await page.locator('main a').all()) {
       const text = (await link.textContent())?.trim() ?? '';
       expect(text, 'no Play control').not.toMatch(/^Play\b/);
     }
-    expect(await page.locator('main').innerText()).not.toMatch(/Try (?:the )?Phantom Orders/i);
+    expect(await page.locator('main').innerText()).not.toMatch(/No Phantom Orders story is playable|What a guided replay would add|Your last incident could train/i);
     // the interest action is the existing contact address and is explicitly visitor-initiated
     const interest = page.locator('main a[href^="mailto:support@sneat.co"]');
     await expect(interest).toHaveCount(1);
@@ -243,10 +263,11 @@ test.describe('Incident Replay landing', () => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
     await page.goto(`${test.info().project.use.baseURL}${LANDING}`);
-    await expect(page.locator('h1')).toHaveText('Your last incident could train your next expert.');
-    for (const heading of ['A postmortem is a document, not a rehearsal', 'What a guided replay would add', 'Synthetic training data, not production evidence']) {
+    await expect(page.locator('h1')).toHaveText('Practise the investigation, not just the postmortem.');
+    for (const heading of ['A postmortem is a document, not a rehearsal', 'What the six chapters ask you to investigate', 'Synthetic training data, not production evidence']) {
       await expect(page.getByRole('heading', { level: 2, name: heading })).toBeVisible();
     }
+    await expect(page.locator('main a[data-phantom-orders]').first()).toHaveAttribute('href', STORY);
     await expect(page.locator('main a[data-released-exercise]')).toHaveAttribute('href', EXERCISE);
     await expect(page.locator('main a[href^="mailto:support@sneat.co"]')).toHaveCount(1);
     await ctx.close();
@@ -261,12 +282,12 @@ test.describe('the exact bare route', () => {
     // following it reaches the landing's own content, not the app's page
     const followed = await request.get('/features/incident-replay');
     expect(followed.status()).toBe(200);
-    expect(await followed.text()).toContain('Your last incident could train your next expert.');
+    expect(await followed.text()).toContain('Practise the investigation, not just the postmortem.');
 
     // the canonical /en/ address is query-safe (the /en/* route owns any query string)
     const canonical = await request.get(`${LANDING}?utm_source=challenge-hub`);
     expect(canonical.status()).toBe(200);
-    expect(await canonical.text()).toContain('Your last incident could train your next expert.');
+    expect(await canonical.text()).toContain('Practise the investigation, not just the postmortem.');
 
     // adjacent PATHS are not website-owned: the trailing-slash variant, a subpath and the bare /features/ folder are not
     // redirected to the landing by this Worker

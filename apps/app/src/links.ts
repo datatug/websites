@@ -32,9 +32,20 @@ export const LINKS = {
   demoProjectStart: 'https://datatug.app/demo/start',
   demoRepo: 'https://github.com/datatug/datatug-demo-project',
   demoProject: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/overview',
-  // The one graded exercise released today. Pinned by the demo-project commit, the challenge
-  // revision and its nine fixtures: a mutable "latest" address would not be the same exercise.
+  // The one standalone graded exercise released today. Pinned by the demo-project commit, the
+  // challenge revision and its nine fixtures: a mutable "latest" address would not be the same
+  // exercise. It is deliberately not part of The Phantom Orders story.
   challengeDeleteDuplicates: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/challenge/delete-duplicates/v/1?commit=2367ff86532b01bb2309a5b5b6e79713446e4862',
+  // Incident Replay's public story alias: The Phantom Orders, revision 1, case 1. The app resolves
+  // this exact `/stories/<id>/v/<revision>/cases/<chapter>` address only through its immutable
+  // public registry entry (demo-project commit 37eb65c4b529574104b94dbad3ca7bd5f3592697,
+  // declaration SHA-256 86f29de725a5999412cc1196267695720a2f41445fda0ad5498fad4567a4d599) and
+  // proves the pinned bytes are readable without a credential before it opens the chapter. A
+  // mutable "latest" address would not identify the same story.
+  phantomOrders: 'https://datatug.app/stories/phantom-orders/v/1/cases/duplicate-payments',
+  // Case 4 of the same immutable story, for a reader who wants to see an honest partial entry
+  // rather than start at case 1. It is the same revision, not a second story.
+  phantomOrdersRetryEvidence: 'https://datatug.app/stories/phantom-orders/v/1/cases/retry-evidence',
   demoSavedQueries: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/queries?order-tags-by=count&tab=shared',
 
   // stays on datatug.io
@@ -49,7 +60,7 @@ export const LINKS = {
   learn: '/en/learn/',
   painPoints: '/en/pain-points/',
   features: '/en/features/',
-  /** The Incident Replay landing: a feature page shaped like the others, but describing planned work. Bare `/features/incident-replay` redirects here (astro.config.mjs, wrangler.jsonc). */
+  /** The Incident Replay landing: a feature page shaped like the others, describing the released story and what remains planned. Bare `/features/incident-replay` redirects here (astro.config.mjs, wrangler.jsonc). */
   incidentReplay: '/en/features/incident-replay/',
   underTheHood: '/en/under-the-hood/',
   ovdbSessionStorage: '/en/under-the-hood/ovdb-session-storage/',
