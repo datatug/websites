@@ -302,7 +302,32 @@ export const tr: Dict = {
       "title": "1 dakikalık tanıtımı izleyin",
       "close": "Videoyu kapat",
       "play": "DataTug tanıtım videosunu oynat",
-      "player": "DataTug tanıtımı"
+      "player": "DataTug tanıtımı",
+      "all": "Tüm videolar"
+    },
+    "exploreVideo": {
+      "title": "İzleyin: nerede yetersiz satıyoruz?",
+      "play": "Kişi başı satış anlatım videosunu oynat",
+      "player": "Nerede yetersiz satıyoruz? — DataTug anlatım videosu"
+    },
+    "meaningGraph": {
+      "eyebrow": "MeaningGraph.I/O üzerine kuruldu",
+      "title": [
+        "Verileriniz,",
+        "anlamıyla birlikte."
+      ],
+      "text": "MeaningGraph.I/O, insanların, araçların ve yapay zeka ajanlarının hepsinin okuyabildiği, ortak anlamlardan oluşan açık bir kayıt defteridir — Country, Order, Customer. DataTug’ın anlam katmanı bunun etrafında kurulmuştur: bir sütuna anlamını bir kez verin, ilişkili kayıtları veritabanlarınız boyunca sütunlarının adına göre değil, ne anlama geldiklerine göre izleyin.",
+      "points": [
+        "Bir sütunu, doğrudan sonuç tablosunda anlamıyla eşleyin",
+        "İlişkili kayıtları kaynaklar arasında anlamlarına göre izleyin",
+        "Sıradaki: anlamları MeaningGraph kayıt defterinde arayın ve paylaşın, doğrudan DataTug’tan"
+      ],
+      "link": "MeaningGraph.I/O’yu keşfedin",
+      "film": {
+        "title": "Bir sayı ne anlama gelir",
+        "play": "MeaningGraph.I/O tanıtım filmini oynat",
+        "player": "MeaningGraph.I/O tanıtım filmi"
+      }
     },
     "aiInvite": {
       "eyebrow": "Yapay Zeka ve DataTug",

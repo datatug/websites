@@ -302,7 +302,32 @@ export const ja: Dict = {
       "title": "1分間の紹介を見る",
       "close": "動画を閉じる",
       "play": "DataTug 紹介動画を再生",
-      "player": "DataTug 紹介"
+      "player": "DataTug 紹介",
+      "all": "すべての動画"
+    },
+    "exploreVideo": {
+      "title": "動画を見る：売り伸ばせていない市場はどこ？",
+      "play": "人口あたり売上の解説動画を再生",
+      "player": "売り伸ばせていない市場はどこ？ — DataTug 解説動画"
+    },
+    "meaningGraph": {
+      "eyebrow": "MeaningGraph.I/O をベースに構築",
+      "title": [
+        "データに、",
+        "意味を添えて。"
+      ],
+      "text": "MeaningGraph.I/O は、Country、Order、Customer のような共有された意味のオープンなレジストリで、人もツールも AI エージェントも同じように読めます。DataTug の意味レイヤーはこれを軸に作られています。列に意味を一度与えれば、列名がたまたまどうなっているかではなく、その意味をたどって、データベースをまたいで関連レコードを追えます。",
+      "points": [
+        "結果グリッド上で、列にそのまま意味を割り当て",
+        "意味をたどって、ソースをまたいで関連レコードを追跡",
+        "次の予定：DataTug から MeaningGraph レジストリの意味を検索・共有"
+      ],
+      "link": "MeaningGraph.I/O を見る",
+      "film": {
+        "title": "数字が意味するもの",
+        "play": "MeaningGraph.I/O の紹介フィルムを再生",
+        "player": "MeaningGraph.I/O 紹介フィルム"
+      }
     },
     "aiInvite": {
       "eyebrow": "AI と DataTug",

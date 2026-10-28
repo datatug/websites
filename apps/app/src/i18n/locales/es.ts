@@ -302,7 +302,32 @@ export const es: Dict = {
       "title": "Ver introducción de 1 minuto",
       "close": "Cerrar vídeo",
       "play": "Reproducir vídeo de introducción de DataTug",
-      "player": "Introducción a DataTug"
+      "player": "Introducción a DataTug",
+      "all": "Todos los vídeos"
+    },
+    "exploreVideo": {
+      "title": "Mira: ¿dónde estamos vendiendo de menos?",
+      "play": "Reproducir el vídeo explicativo de ventas per cápita",
+      "player": "¿Dónde estamos vendiendo de menos? — vídeo explicativo de DataTug"
+    },
+    "meaningGraph": {
+      "eyebrow": "Construido sobre MeaningGraph.I/O",
+      "title": [
+        "Tus datos,",
+        "con su significado incluido."
+      ],
+      "text": "MeaningGraph.I/O es un registro abierto de significados compartidos — Country, Order, Customer — que personas, herramientas y agentes de IA pueden leer por igual. La capa de significado de DataTug se construye en torno a él: dale a una columna su significado una sola vez y sigue los registros relacionados entre tus bases de datos por lo que significan, no por cómo se llamen sus columnas.",
+      "points": [
+        "Asigna a una columna su significado, directamente en la cuadrícula de resultados",
+        "Sigue registros relacionados entre fuentes, según su significado",
+        "Próximo paso: consultar y compartir significados en el registro de MeaningGraph, desde DataTug"
+      ],
+      "link": "Explora MeaningGraph.I/O",
+      "film": {
+        "title": "Lo que significa un número",
+        "play": "Reproducir el cortometraje de introducción a MeaningGraph.I/O",
+        "player": "Cortometraje de introducción a MeaningGraph.I/O"
+      }
     },
     "aiInvite": {
       "eyebrow": "IA y DataTug",

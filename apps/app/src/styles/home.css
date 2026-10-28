@@ -85,6 +85,7 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 .explore-copy h2 { font-size: clamp(24px,2.1vw,36px); letter-spacing: -.05em; margin: 0 0 12px; }
 .explore-copy p { color: #3c5888; font-size: 15px; line-height: 1.6; margin: 0 0 22px; }
 .join-scribble { display: block; width: fit-content; margin: 11px 0 0 auto; text-align: center; }
+.explore-video { --video-thumb-margin: 18px 0 0; --video-thumb-label-wrap: normal; }
 .schema-diagram { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 23px 25px; position: relative; }
 .schema-card { position: relative; border: 1px solid #d6e5f6; border-radius: 7px; padding: 9px 10px; min-width: 0; background: white; box-shadow: 0 8px 16px #17457515; font: 10px/1.4 Arial,sans-serif; }
 .schema-card::after { content: '⟷'; position: absolute; right: -24px; top: 27px; color: #0871fa; font-size: 20px; }

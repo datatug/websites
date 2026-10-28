@@ -302,7 +302,32 @@ export const fr: Dict = {
       "title": "Voir l’introduction en 1 minute",
       "close": "Fermer la vidéo",
       "play": "Lire la vidéo de présentation de DataTug",
-      "player": "Introduction à DataTug"
+      "player": "Introduction à DataTug",
+      "all": "Toutes les vidéos"
+    },
+    "exploreVideo": {
+      "title": "À voir : où vendons-nous trop peu ?",
+      "play": "Lire la vidéo explicative sur les ventes par habitant",
+      "player": "Où vendons-nous trop peu ? — vidéo explicative DataTug"
+    },
+    "meaningGraph": {
+      "eyebrow": "Construit sur MeaningGraph.I/O",
+      "title": [
+        "Vos données,",
+        "avec leur sens attaché."
+      ],
+      "text": "MeaningGraph.I/O est un registre ouvert de significations partagées — Country, Order, Customer — que les personnes, les outils et les agents IA peuvent tous lire. La couche de sens de DataTug est construite autour de lui : donnez une fois son sens à une colonne, puis suivez les enregistrements liés d’une base à l’autre selon ce qu’ils signifient, et non selon le nom que portent leurs colonnes.",
+      "points": [
+        "Associez une colonne à son sens, directement dans la grille de résultats",
+        "Suivez les enregistrements liés d’une source à l’autre, selon leur sens",
+        "Prochaine étape : rechercher et partager des significations dans le registre MeaningGraph, depuis DataTug"
+      ],
+      "link": "Découvrir MeaningGraph.I/O",
+      "film": {
+        "title": "Ce que signifie un chiffre",
+        "play": "Lire le film de présentation de MeaningGraph.I/O",
+        "player": "Film de présentation de MeaningGraph.I/O"
+      }
     },
     "aiInvite": {
       "eyebrow": "L’IA et DataTug",

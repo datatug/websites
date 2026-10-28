@@ -193,6 +193,28 @@ export const en = {
       close: 'Close video',
       play: 'Play the DataTug intro video',
       player: 'DataTug introduction',
+      all: 'All videos',
+    },
+    exploreVideo: {
+      title: 'Watch: where are we underselling?',
+      play: 'Play the sales-per-capita explainer',
+      player: 'Where are we underselling? — DataTug explainer',
+    },
+    meaningGraph: {
+      eyebrow: 'Built on MeaningGraph.I/O',
+      title: ['Your data,', 'with its meaning attached.'],
+      text: "MeaningGraph.I/O is an open registry of shared meanings — Country, Order, Customer — that people, tools and AI agents can all read. DataTug's meaning layer is built around it: give a column its meaning once, and follow related records across your databases by what they mean, not by what their columns happen to be called.",
+      points: [
+        'Map a column to its meaning, right in the results grid',
+        'Follow related records across sources, by meaning',
+        'Next: look up and share meanings in the MeaningGraph registry, from DataTug',
+      ],
+      link: 'Explore MeaningGraph.I/O',
+      film: {
+        title: 'What a number means',
+        play: 'Play the MeaningGraph.I/O intro film',
+        player: 'MeaningGraph.I/O intro film',
+      },
     },
     aiInvite: {
       eyebrow: 'AI and DataTug',
