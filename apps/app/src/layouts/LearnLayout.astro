@@ -1,12 +1,13 @@
 ---
 import Layout from './Layout.astro';
 import '../styles/learn.css';
-interface Props { title: string; description: string; article?: boolean; publishedDate?: string; modifiedDate?: string; toc?: { id: string; label: string }[]; }
-const { title, description, article = false, publishedDate = '2026-10-25', modifiedDate = publishedDate, toc = [] } = Astro.props;
+interface Props { title: string; description: string; lede?: string; article?: boolean; publishedDate?: string; modifiedDate?: string; toc?: { id: string; label: string }[]; trail?: { name: string; item: string }[]; }
+const { title, description, lede = description, article = false, publishedDate = '2026-10-25', modifiedDate = publishedDate, toc = [], trail } = Astro.props;
 const publishedLabel = new Date(`${publishedDate}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const modifiedLabel = new Date(`${modifiedDate}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const canonical = new URL(Astro.url.pathname, Astro.site!).href;
-const breadcrumbs = [{ name: 'Home', item: 'https://datatug.app/' }, { name: 'Learn', item: 'https://datatug.app/en/learn/' }, ...(article ? [{ name: 'SQL & Data Skills', item: 'https://datatug.app/en/learn/sql/' }] : []), ...(Astro.url.pathname === '/en/learn/' ? [] : [{ name: title, item: canonical }])];
+const section = trail ?? (article ? [{ name: 'SQL & Data Skills', item: 'https://datatug.app/en/learn/sql/' }] : []);
+const breadcrumbs = [{ name: 'Home', item: 'https://datatug.app/' }, { name: 'Learn', item: 'https://datatug.app/en/learn/' }, ...section, ...(Astro.url.pathname === '/en/learn/' ? [] : [{ name: title, item: canonical }])];
 const structured = [
  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumbs.map((b, i) => ({ '@type': 'ListItem', position: i + 1, ...b })) },
  ...(article ? [{ '@context': 'https://schema.org', '@type': ['Article', 'TechArticle'], headline: title, description, inLanguage: 'en', datePublished: publishedDate, dateModified: modifiedDate, mainEntityOfPage: canonical, url: canonical, author: { '@type': 'Organization', name: 'DataTug', url: 'https://datatug.app/' }, publisher: { '@type': 'Organization', name: 'DataTug', url: 'https://datatug.app/' }, proficiencyLevel: 'Beginner to intermediate', educationalUse: 'Instruction', about: 'SQL', isAccessibleForFree: true }] : []),
@@ -15,7 +16,7 @@ const structured = [
 <Layout locale="en" title={`${title} — DataTug`} description={description} inner current="learn" article={article}>
   <div class="learn-shell">
     <nav class="learn-breadcrumbs" aria-label="Breadcrumb">{breadcrumbs.map((b, i) => <>{i > 0 && <span aria-hidden="true"> / </span>}{i === breadcrumbs.length - 1 ? <span aria-current="page">{b.name}</span> : <a href={b.item}>{b.name}</a>}</>)}</nav>
-    <header class="learn-header"><p class="eyebrow">Learn with DataTug · English</p><h1>{title}</h1><p class="learn-lede">{description}</p>
+    <header class="learn-header"><p class="eyebrow">Learn with DataTug · English</p><h1>{title}</h1><p class="learn-lede">{lede}</p>
       {article && <p class="editorial-note">By DataTug · AI-assisted writing · Published <time datetime={publishedDate}>{publishedLabel}</time>{modifiedDate !== publishedDate && <> · Updated <time datetime={modifiedDate}>{modifiedLabel}</time></>}. SQL examples are checked against the downloadable Chinook SQLite database.</p>}
     </header>
     <div class:list={['learn-body', { 'has-toc': toc.length > 0 }]}>

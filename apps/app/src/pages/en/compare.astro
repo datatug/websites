@@ -3,6 +3,7 @@ import InnerLayout from '../../layouts/InnerLayout.astro';
 import PageHeader from '../../components/inner/PageHeader.astro';
 import Section from '../../components/inner/Section.astro';
 import Planned from '../../components/inner/Planned.astro';
+import { LINKS } from '../../links';
 
 const closest = [
   {
@@ -194,6 +195,14 @@ const closest = [
         </a>
       ))}
     </div>
+  </Section>
+
+  <Section eyebrow="Closer comparisons" title="Two tools people ask about">
+    <p class="lede">These pages compare DataTug with one product each, and link to <a href="/en/features/cross-source-joins/">query multiple databases at once</a> and the <a href={LINKS.mcpServer}>database MCP server</a>.</p>
+    <ul>
+      <li><a href="/en/compare/chat2db/">Chat2DB alternative</a></li>
+      <li><a href="/en/compare/dbeaver/">DBeaver alternative</a></li>
+    </ul>
   </Section>
 </InnerLayout>
 

@@ -66,6 +66,11 @@ export const LINKS = {
   /** The pricing page: moved here from datatug.io (the kit's PRICING_PATH, one constant for every site that links to it). */
   pricing: PRICING_PATH,
   compare: '/en/compare/',
+  compareChat2db: '/en/compare/chat2db/',
+  compareDbeaver: '/en/compare/dbeaver/',
+  mcpServer: '/en/features/mcp-server/',
+  queryFirestoreWithSql: '/en/learn/query-firestore-with-sql/',
+  whatIsMcp: '/en/learn/ai/what-is-an-mcp-server/',
   terms: '/en/terms/',
   privacy: '/en/privacy/',
 
@@ -94,6 +99,15 @@ export const UNDER_THE_HOOD_PAGES = ['ovdb-session-storage', 'tools-we-built', '
 
 /** Pain-point articles, English only, in hub order. Built at `/en/pain-points/<slug>/`. */
 export const PAIN_POINT_PAGES = ARTICLES.map((article) => article.slug);
+
+/** Feature-URL guides that are not entries in the shipped-feature registry. */
+export const GUIDE_PAGES = ['mcp-server'] as const;
+
+/** Named product comparisons. The hub stays at `/en/compare/`. */
+export const COMPARE_PAGES = ['chat2db', 'dbeaver'] as const;
+
+/** Learn articles outside the four Chinook SQL lessons. */
+export const LEARN_ARTICLES = ['query-firestore-with-sql', 'ai/what-is-an-mcp-server'] as const;
 
 export function painPointHref(slug: string): string {
   return `${LINKS.painPoints}${slug}/`;

@@ -1,0 +1,12 @@
+---
+/** Inline links written as [label](href) in content strings. Plain text is unchanged. */
+interface Props { text: string }
+const { text } = Astro.props;
+const parts = text.split(/(\[[^\]]+\]\([^)\s]+\))/g);
+---
+{parts.map((part) => {
+  const match = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part);
+  if (!match) return part;
+  const external = match[2].startsWith('http');
+  return external ? <a href={match[2]} target="_blank" rel="noopener">{match[1]}</a> : <a href={match[2]}>{match[1]}</a>;
+})}

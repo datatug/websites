@@ -19,6 +19,9 @@ test('every feature offers a concrete question, steps, outcome, and a relevant s
     if (feature.slug === 'context-bag') {
       assert.equal(example.action.destination, 'features');
       assert.equal(destination.pathname, '/en/features/');
+    } else if (feature.slug === 'cross-source-joins') {
+      assert.equal(example.action.destination, 'demoProjectStart');
+      assert.equal(destination.pathname, '/demo/start');
     } else if (feature.slug === 'detective-cases' || feature.slug === 'reusable-checks') {
       assert.equal(example.action.destination, 'openApp', `${feature.slug}: no public seeded project for this capability`);
     } else {
