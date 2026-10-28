@@ -54,9 +54,34 @@ test('CouchDB and PostgREST entries state the released CLI path and its real lim
  assert.match(postgrest.note,/role limited to SELECT grants/);
  assert.match(postgrest.note,/Hosted Supabase support is not verified/);
  assert.doesNotMatch(postgrest.note,/Supabase (?:hosted )?support (?:is|has been) verified/i);
- assert.ok(!databases.some(db=>/supabase|libsql/i.test(db.name)));
+ assert.ok(!databases.some(db=>/supabase/i.test(db.name)));
  for (const path of ['pkg/dbcopy/couchdb_source.go','pkg/dbcopy/postgrest_source.go','apps/datatugapp/commands/cmd_query.go','docs/databases/couchdb.md','docs/databases/postgrest.md']) assert.ok(evidencePaths.includes(path),path);
  for (const path of ['docs/databases/couchdb.md','docs/databases/postgrest.md']) assert.ok(evidencePrefixes.includes(path),path);
+});
+test('libSQL entry states the released read-only path, native values and its real limits',()=>{
+ const libsql=databases.find(db=>db.name==='libSQL');
+ assert.ok(libsql,'libSQL row is missing');
+ assert.equal(libsql.group,'implemented');
+ assert.equal(libsql.evidence,'pkg/dbcopy/libsql_source.go');
+ assert.match(libsql.query,/CLI read-only TugQL via query run \(CLI 0\.127\.0\)/);
+ assert.match(libsql.scan,/tables.*main schema.*views are not listed/);
+ assert.match(libsql.note,/Available in DataTug CLI 0\.127\.0/);
+ assert.match(libsql.note,/libSQL server over HTTPS \(Hrana\)/);
+ assert.match(libsql.note,/read-only structured TugQL/);
+ assert.match(libsql.note,/structured reads compile to SQL, including count, sum and avg \(with distinct variants\), min, max, GROUP BY, HAVING and ORDER BY/);
+ assert.match(libsql.note,/Native integer, real, text, blob and NULL values are preserved/);
+ assert.match(libsql.note,/DATATUG_LIBSQL_BEARER/);
+ assert.match(libsql.note,/projects store only a connection descriptor/);
+ assert.match(libsql.note,/row and column policies apply/);
+ assert.match(libsql.note,/defaults to 100 rows, never replaces an explicit limit, and pages by the declared key/);
+ assert.match(libsql.note,/only main-schema tables and does not discover views/);
+ assert.match(libsql.note,/structured read can name a view when it orders explicitly/);
+ assert.match(libsql.note,/SQL text, joins, transactions, opaque cursors and writes are unavailable/);
+ assert.match(libsql.note,/Hosted Turso is out of scope/);
+ assert.doesNotMatch(libsql.note,/all SQL|SQL console|native SQL console|Turso (?:hosted )?(?:support|account) (?:is|are) (?:verified|available)/i);
+ assert.ok(libsql.note.split(/\s+/).length<=130,`libSQL note is too long: ${libsql.note.split(/\s+/).length} words`);
+ for (const path of ['pkg/dbcopy/libsql_source.go','pkg/api/scan_libsql.go','apps/datatugapp/commands/cmd_query_libsql_real_test.go','scripts/check-journey-libsql.sh','scripts/lib/libsql-cli-journey.sh','docs/databases/libsql.md']) assert.ok(evidencePaths.includes(path),path);
+ for (const path of ['docs/databases/libsql.md','scripts/check-journey-libsql.sh','scripts/lib/libsql-cli-journey.sh']) assert.ok(evidencePrefixes.includes(path),path);
 });
 test('built page exposes table semantics, evidence, limitations and navigation',()=>{
  const html=source('../../dist/en/supported-databases/index.html');
@@ -64,6 +89,7 @@ test('built page exposes table semantics, evidence, limitations and navigation',
  for(const text of ['scope="row"','scope="col"','<caption ','not verified by this review','How this stays current',implementation.revision]) assert.ok(html.includes(text),text);
  const home=source('../../dist/index.html');
  assert.ok(home.includes('href="/en/supported-databases/"'));
+ assert.ok(home.includes('libSQL'),'the homepage strip reads the same catalogue');
 
 
 });
@@ -76,28 +102,33 @@ test('page distinguishes the CLI path from a per-row Web UI status',()=>{
  assert.ok((html.match(/Not verified by this catalogue/g)??[]).length>=databases.length);
  assert.match(html,/has not accepted or deployed browser support/);
  assert.match(html,/does not assert that no implementation exists/);
+ assert.match(html,/A local server or SDK check does not establish the deployed Web UI path/);
  assert.match(html,/PostgREST is native API\/table access, not proof of hosted Supabase support/);
+ assert.match(html,/libSQL access is to a server endpoint, not hosted Turso account or management support/);
  assert.doesNotMatch(html,/configured metadata remains undelivered/i);
 });
 test('homepage derives its support strip from catalogue and upkeep flags upstream changes',()=>{
  const homeSource=source('../../src/components/home/HomePage.astro');
  assert.match(homeSource,/databases\.filter/);
- assert.doesNotMatch(homeSource,/CouchDB|PostgREST/);
+ assert.doesNotMatch(homeSource,/CouchDB|PostgREST|libSQL/);
  assert.match(source('../../scripts/check-database-evidence.mjs'),/process.exitCode = 1/);
  assert.match(source('../../../../.github/workflows/database-evidence.yml'),/schedule:/);
 });
 
 test('drift detects native SQL, scan wiring, Firestore views and newly added providers', async()=>{
  const { changedEvidence, checkEvidence } = await import('../../scripts/check-database-evidence.mjs');
- const paths=['pkg/secureread/native_sql.go','apps/datatugapp/commands/cmd_scan_db.go','apps/datatugapp/datatugui/dtviewers/clouds/gcloud/gcloudui/firestore_collection_ui.go','pkg/dbcopy/couchdb_source.go','pkg/dbcopy/postgrest_source.go','apps/datatugapp/commands/cmd_query.go','pkg/newprovider/open.go'];
+ const paths=['pkg/secureread/native_sql.go','apps/datatugapp/commands/cmd_scan_db.go','apps/datatugapp/datatugui/dtviewers/clouds/gcloud/gcloudui/firestore_collection_ui.go','pkg/dbcopy/couchdb_source.go','pkg/dbcopy/postgrest_source.go','pkg/dbcopy/libsql_source.go','pkg/api/scan_libsql.go','apps/datatugapp/commands/cmd_query.go','apps/datatugapp/commands/cmd_query_libsql_real_test.go','scripts/check-journey-libsql.sh','scripts/lib/libsql-cli-journey.sh','pkg/newprovider/open.go'];
  const before=paths.slice(0,3).map(path=>({path,type:'blob',sha:'a'}));
  const after=paths.map(path=>({path,type:'blob',sha:'b'}));
  assert.deepEqual(changedEvidence(before,after),paths.sort());
  assert.deepEqual(changedEvidence(after,before),paths.sort());
  assert.deepEqual(changedEvidence(before,before),[]);
- for(const path of ['docs/sources/firestore.md','docs/databases/mongodb.md','docs/query/redis.md','docs/databases/couchdb.md','docs/databases/postgrest.md']) assert.deepEqual(changedEvidence([], [{path,type:'blob',sha:'b'}]),[path]);
+ for(const path of ['docs/sources/firestore.md','docs/databases/mongodb.md','docs/query/redis.md','docs/databases/couchdb.md','docs/databases/postgrest.md','docs/databases/libsql.md']) assert.deepEqual(changedEvidence([], [{path,type:'blob',sha:'b'}]),[path]);
  assert.deepEqual(changedEvidence([], [{path:'docs/news.md',type:'blob',sha:'b'}]),[]);
+ assert.deepEqual(changedEvidence([], [{path:'pkg/vendored',type:'commit',sha:'b'}]),['pkg/vendored']);
  assert.throws(()=>checkEvidence(path=>path.endsWith('main')?{sha:'a'.repeat(40)}:{truncated:true}),/truncated/);
+ assert.throws(()=>checkEvidence(()=>{throw new Error('upstream unavailable')}),/upstream unavailable/);
+ assert.throws(()=>checkEvidence(()=>({sha:'short'})),/Invalid upstream revision/);
 });
 test('public evidence and dated hosted check receipt are disclosed; terminal Firestore browsing is explicit',()=>{
  assert.equal(implementation.restricted,false);
@@ -125,18 +156,19 @@ test('scheduled evidence uses the existing App with only implementation reposito
 });
 
 
-test('current release evidence pins the verified 0.126.0 release and exact source',()=>{
- assert.equal(release.version,'0.126.0');
- assert.equal(release.revision,'5d28775e301043b4d58525edc73f67dcfb3d207f');
+test('current release evidence pins the verified 0.127.0 release and exact source',()=>{
+ assert.equal(release.version,'0.127.0');
+ assert.equal(release.revision,'4df7e9ce1a2319c01badeabd450703ea72f03993');
  assert.equal(release.revision,implementation.revision);
  assert.equal(release.published,'2026-10-28');
- assert.equal(release.url,'https://github.com/datatug/datatug-cli/releases/tag/v0.126.0');
- assert.equal(release.hubUrl,'https://github.com/datatug/datatug/releases/tag/v0.126.0');
+ assert.equal(release.url,'https://github.com/datatug/datatug-cli/releases/tag/v0.127.0');
+ assert.equal(release.hubUrl,'https://github.com/datatug/datatug/releases/tag/v0.127.0');
  const html=source('../../dist/en/supported-databases/index.html');
  assert.ok(html.includes(release.url));
  assert.ok(html.includes(release.hubUrl));
- assert.match(html,/DataTug CLI 0\.126\.0/);
- assert.match(html,/CouchDB and PostgREST direct CLI queries ship in/);
+ assert.match(html,/DataTug CLI 0\.127\.0/);
+ assert.match(html,/libSQL direct CLI queries ship in/);
+ assert.match(html,/CouchDB and PostgREST direct CLI queries have been available since CLI 0\.126\.0/);
  assert.match(html,/Firestore, MongoDB and Redis direct CLI queries have been available since CLI 0\.125\.1/);
  assert.match(html,/<time datetime="2026-10-28"[^>]*>28 October 2026<\/time>/);
  assert.doesNotMatch(html,/source build|no released CLI version is verified here/);

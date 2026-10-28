@@ -1,6 +1,6 @@
 // Reviewed implementation snapshot. Change claims and evidence together; see scripts/check-database-evidence.mjs.
-export const implementation = Object.freeze({ repository: 'datatug/datatug-cli', revision: '5d28775e301043b4d58525edc73f67dcfb3d207f', reviewed: '2026-10-28', restricted: false });
-export const release = Object.freeze({ version: '0.126.0', revision: '5d28775e301043b4d58525edc73f67dcfb3d207f', published: '2026-10-28', url: 'https://github.com/datatug/datatug-cli/releases/tag/v0.126.0', hubUrl: 'https://github.com/datatug/datatug/releases/tag/v0.126.0' });
+export const implementation = Object.freeze({ repository: 'datatug/datatug-cli', revision: '4df7e9ce1a2319c01badeabd450703ea72f03993', reviewed: '2026-10-28', restricted: false });
+export const release = Object.freeze({ version: '0.127.0', revision: '4df7e9ce1a2319c01badeabd450703ea72f03993', published: '2026-10-28', url: 'https://github.com/datatug/datatug-cli/releases/tag/v0.127.0', hubUrl: 'https://github.com/datatug/datatug/releases/tag/v0.127.0' });
 export const evidencePaths = [
   'pkg/dbcopy/url.go', 'pkg/dbcopy/scan_open.go', 'pkg/dbcopy/server_source.go',
   'pkg/dbcopy/couchdb_source.go', 'pkg/dbcopy/postgrest_source.go',
@@ -15,7 +15,10 @@ export const evidencePaths = [
   'pkg/dbcopy/firestore_source.go', 'pkg/dbcopy/mongodb_source.go',
   'apps/datatugapp/commands/cmd_query_redis.go',
   'docs/sources/firestore.md', 'docs/databases/mongodb.md', 'docs/query/redis.md',
-  'docs/databases/couchdb.md', 'docs/databases/postgrest.md',
+  'docs/databases/couchdb.md', 'docs/databases/postgrest.md', 'docs/databases/libsql.md',
+  'pkg/dbcopy/libsql_source.go', 'pkg/api/scan_libsql.go',
+  'apps/datatugapp/commands/cmd_query_libsql_real_test.go',
+  'scripts/check-journey-libsql.sh', 'scripts/lib/libsql-cli-journey.sh',
   'LICENSE', 'go.mod',
 ];
 export const evidenceURL = (path) => `https://github.com/${implementation.repository}/blob/${implementation.revision}/${path}`;
@@ -35,8 +38,9 @@ export const databases = [
   { name:'Redis', icon:null, group:'implemented', scan:'No key enumeration', query:'Native query redis reads (CLI 0.125.1)', note:'Available in DataTug CLI 0.125.1. GET/MGET, HGET/HMGET and bounded metadata reads return JSON. Use a read-only Redis ACL identity and rediss:// for verified TLS. SQL, TugQL, DataTug application policies, saved project queries, cluster routing, scripts, writes and unbounded reads are unavailable. Calls have a ten-second deadline and 1 MiB reply cap. Browser and hosted availability are unverified.', web:webUnverified, evidence:'docs/query/redis.md' },
   { name:'CouchDB', icon:null, group:'implemented', scan:'CLI schema scan: one collection, native _id and Mango indexes', query:'CLI read-only TugQL via query run (CLI 0.126.0)', note:'Available in DataTug CLI 0.126.0. Reads a CouchDB database as a logical collection with read-only TugQL; schema scan reports its _id key and Mango indexes. Auth uses read-only environment credentials over HTTPS; saved projects store only connection descriptors, and DataTug row and column policies apply. Filtered reads need an externally created Mango index — no automatic index or full scan. Exploration defaults to 100 rows, up to 1000. SQL and writes are unavailable.', web:webUnverified, evidence:'pkg/dbcopy/couchdb_source.go' },
   { name:'PostgREST', icon:null, group:'implemented', scan:'CLI schema scan: relations from the API OpenAPI document', query:'CLI read-only TugQL via query run (CLI 0.126.0)', note:'Available in DataTug CLI 0.126.0. Reads PostgreSQL tables and views exposed by a PostgREST API over HTTPS with read-only TugQL; schema scan reads its OpenAPI document. Auth uses environment credentials for a role limited to SELECT grants; saved projects store only connection descriptors, and DataTug row and column policies apply. Exploration defaults to 100 rows, up to 1000. SQL, joins, aggregation and writes are unavailable. Hosted Supabase support is not verified; this is native API access, not the PostgreSQL wire protocol.', web:webUnverified, evidence:'pkg/dbcopy/postgrest_source.go' },
+  { name:'libSQL', icon:null, group:'implemented', scan:'CLI schema scan: tables in the main schema; views are not listed', query:'CLI read-only TugQL via query run (CLI 0.127.0)', note:'Available in DataTug CLI 0.127.0. Reads SQLite tables on a libSQL server over HTTPS (Hrana) with read-only structured TugQL; structured reads compile to SQL, including count, sum and avg (with distinct variants), min, max, GROUP BY, HAVING and ORDER BY. Native integer, real, text, blob and NULL values are preserved. The server address and DATATUG_LIBSQL_BEARER token come from the operator environment; projects store only a connection descriptor, and DataTug row and column policies apply. Exploration defaults to 100 rows, never replaces an explicit limit, and pages by the declared key. A scan lists only main-schema tables and does not discover views; a structured read can name a view when it orders explicitly. SQL text, joins, transactions, opaque cursors and writes are unavailable. Hosted Turso is out of scope.', web:webUnverified, evidence:'pkg/dbcopy/libsql_source.go' },
   ...['Snowflake','Databricks','Airtable','Google Sheets'].map(name => ({name,icon:({'Snowflake':'snowflake','Databricks':'databricks','Airtable':'airtable','Google Sheets':'googlesheets'})[name] ?? null, group:'unverified',scan:'Not verified',query:'No direct connector verified',note:'No supported direct customer connector established by this implementation review. HTTP project queries do not certify a dedicated connector.',web:webUnverified,evidence:'pkg/dbcopy/url.go'})),
 ];
 
 // Watch whole implementation directories so new providers and dispatchers trigger review.
-export const evidencePrefixes = ['pkg/', 'apps/', 'internal/', 'commercial/', 'LICENSE', 'go.mod', 'go.sum', 'docs/sources/firestore.md', 'docs/databases/mongodb.md', 'docs/query/redis.md', 'docs/databases/couchdb.md', 'docs/databases/postgrest.md'];
+export const evidencePrefixes = ['pkg/', 'apps/', 'internal/', 'commercial/', 'LICENSE', 'go.mod', 'go.sum', 'docs/sources/firestore.md', 'docs/databases/mongodb.md', 'docs/query/redis.md', 'docs/databases/couchdb.md', 'docs/databases/postgrest.md', 'docs/databases/libsql.md', 'scripts/check-journey-libsql.sh', 'scripts/lib/libsql-cli-journey.sh'];
