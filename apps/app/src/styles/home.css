@@ -8,6 +8,11 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 .hero-title { grid-column: 1 / -1; font-size: clamp(42px, 4vw, 61px); line-height: .99; letter-spacing: -.06em; margin: 0 0 27px; color: var(--home-navy); white-space: nowrap; }
 @media (min-width: 881px) { .hero-title { white-space: normal; margin-bottom: 4px; } .hero-title br { display: none; } }
 .hero-title span { color: #145abf; }
+.hero-subtitle { grid-column: 1 / -1; margin: -26px 0 0; font-size: clamp(20px, 1.85vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.hero-subtitle a { color: #145abf; text-decoration: none; }
+.hero-subtitle a:hover, .hero-subtitle a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.hero-vision { grid-column: 1 / -1; margin: -32px 0 -14px; font-size: clamp(16px, 1.35vw, 20px); font-weight: 600; line-height: 1.25; letter-spacing: -.01em; color: #4a6a92; }
+@media (max-width: 880px) { .hero-subtitle { margin: -38px 0 0; } .hero-vision { margin: -18px 0 -6px; } }
 .hero-intro { font-size: clamp(15px, 1.15vw, 19px); line-height: 1.55; max-width: 510px; margin: 0 0 24px; }
 .benefits { list-style: none; padding: 0; margin: 0 0 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; font-size: 15px; }
 .benefits li::before, .lift-card li::before { content: '✓'; color: #008856; font-weight: 900; margin-right: 11px; }
@@ -17,13 +22,13 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 .home-button.primary:hover { background: #084dbd; color: #fff; }
 .home-button.secondary { color: #0d397e; background: #fff; }
 .home-button.secondary:hover { background: #edf5ff; color: #0d397e; }
-.hero-fine { list-style: none; padding: 0; color: #345685; font-size: 12px; display: flex; flex-wrap: wrap; overflow: hidden; margin: 12px 0 0; }
+.hero-fine { list-style: none; padding: 0; color: #345685; font-size: 12px; display: flex; flex-wrap: wrap; justify-content: center; overflow: hidden; margin: 10px 0 0; }
 /* Each item stays whole and carries its separator in front. Every item is pulled 14px left (and gives the 14px back
    on its right), so the separator of whichever item starts a line falls outside the list and is clipped:
    no dot is ever left dangling at either end of a line. */
 .hero-fine li { white-space: nowrap; margin: 0 14px 0 -14px; }
 .hero-fine li::before { content: '·'; content: '·' / ''; display: inline-block; width: 14px; text-align: center; }
-.hero-cli { display: inline-block; margin-top: 14px; color: #0d397e; font-size: 13px; font-weight: 600; }
+.hero-cli { display: block; margin-top: 10px; text-align: center; color: #0d397e; font-size: 13px; font-weight: 600; }
 .hero-cli:hover { color: #084dbd; }
 .hero-visual { position: relative; min-width: 0; }
 .scribble { color: #1265d7; font: italic 18px/1.12 Georgia,serif; transform: rotate(-10deg); letter-spacing: .015em; }
@@ -85,6 +90,7 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 .explore-copy h2 { font-size: clamp(24px,2.1vw,36px); letter-spacing: -.05em; margin: 0 0 12px; }
 .explore-copy p { color: #3c5888; font-size: 15px; line-height: 1.6; margin: 0 0 22px; }
 .join-scribble { display: block; width: fit-content; margin: 11px 0 0 auto; text-align: center; }
+.explore-video { --video-thumb-margin: 18px 0 0; --video-thumb-label-wrap: normal; }
 .schema-diagram { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 23px 25px; position: relative; }
 .schema-card { position: relative; border: 1px solid #d6e5f6; border-radius: 7px; padding: 9px 10px; min-width: 0; background: white; box-shadow: 0 8px 16px #17457515; font: 10px/1.4 Arial,sans-serif; }
 .schema-card::after { content: '⟷'; position: absolute; right: -24px; top: 27px; color: #0871fa; font-size: 20px; }
@@ -219,3 +225,9 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
   .closing-section { min-height: 470px; background-size: auto 220px; background-position: left bottom; }
 }
 @media (max-width: 360px) { .app-window { transform: scale(.42); margin-bottom: -303px; } }
+
+/* Founder, 2026-10-28: each hero button carries its own note. Under the demo button the fine print stacks, centred,
+   without the inline separators; the two buttons wrap onto two rows when they do not fit side by side (IntroVideo.astro). */
+.hero-action .hero-fine { flex-direction: column; align-items: center; text-align: center; }
+.hero-action .hero-fine li { margin: 0; white-space: normal; }
+.hero-action .hero-fine li::before { display: none; }

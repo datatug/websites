@@ -84,13 +84,13 @@ export const pl: Dict = {
         "Chmura lub własny serwer"
       ],
       "tryDemo": "Przeglądaj projekt demo",
-      "openApp": "Otwórz DataTug",
+      "openApp": "Otwórz DataTug", "openWebUi": "Otwórz DataTug Web UI", "subtitle": "Automatyczne złączenie 1 kliknięciem — po znaczeniu, bez klauzuli ON.", "vision": "Buduj swój graf znaczeń z pomocą AI.",
       "fine": [
         "Demo bez konieczności rejestracji",
         "Darmowe dla projektów osobistych i publicznych",
         "Karta kredytowa nie jest wymagana"
       ],
-      "installCli": "Wolisz terminal? Zainstaluj CLI",
+      "installCli": "lub zainstaluj CLI",
       "scribble": [
         "Dowolne dane.",
         "Twoja ścieżka. ↙"
@@ -302,7 +302,32 @@ export const pl: Dict = {
       "title": "Obejrzyj 1-minutowe wprowadzenie",
       "close": "Zamknij wideo",
       "play": "Odtwórz wideo wprowadzające DataTug",
-      "player": "Wprowadzenie do DataTug"
+      "player": "Wprowadzenie do DataTug",
+      "all": "Wszystkie filmy"
+    },
+    "exploreVideo": {
+      "title": "Zobacz: gdzie sprzedajemy za mało?",
+      "play": "Odtwórz film o sprzedaży na mieszkańca",
+      "player": "Gdzie sprzedajemy za mało? — film objaśniający DataTug"
+    },
+    "meaningGraph": {
+      "eyebrow": "Znaczenia, z MeaningGraph.I/O",
+      "title": [
+        "Twoje dane,",
+        "razem ze swoim znaczeniem."
+      ],
+      "text": "MeaningGraph.I/O to otwarty rejestr wspólnych znaczeń — Country, Order, Customer — które mogą czytać ludzie, narzędzia i agenci AI. DataTug wychodzi z tej samej idei: nadaj kolumnie znaczenie raz, a powiązane rekordy w swoich bazach danych śledź według tego, co oznaczają, a nie według tego, jak akurat nazywają się ich kolumny. Połączenie DataTug z rejestrem MeaningGraph to następny krok.",
+      "points": [
+        "Przypisz kolumnie znaczenie, prosto w siatce wyników",
+        "Śledź powiązane rekordy między źródłami, według znaczenia",
+        "Następny krok: wyszukiwanie i udostępnianie znaczeń w rejestrze MeaningGraph, z poziomu DataTug"
+      ],
+      "link": "Poznaj MeaningGraph.I/O",
+      "film": {
+        "title": "Co oznacza liczba",
+        "play": "Odtwórz film wprowadzający do MeaningGraph.I/O",
+        "player": "Film wprowadzający do MeaningGraph.I/O"
+      }
     },
     "aiInvite": {
       "eyebrow": "AI i DataTug",

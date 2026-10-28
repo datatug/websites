@@ -14,6 +14,8 @@ import Related from '../inner/Related.astro';
 import { PROMO_SLUGS } from '../../content/pain-points';
 import EnOnly from '../EnOnly.astro';
 import IntroVideo from './IntroVideo.astro';
+import VideoThumb from './VideoThumb.astro';
+import MeaningGraphSection from './MeaningGraphSection.astro';
 import Illo from './Illo.astro';
 import AskDemo from './AskDemo.astro';
 import Incidentius from './Incidentius.astro';
@@ -26,7 +28,7 @@ import '../../styles/ai-invite.css';
  * datatug.io's home page (apps/io/src/components/home/HomePage.astro), same sections in the same order, with its words
  * in the dictionaries (src/i18n/locales) and its destinations in links.ts. The page is shown at `/`, `/en/` and `/ru/`.
  *
- * Founder decisions, 2026-10-02 (answered through a question form): the headline, the checklist, the fine print under the
+ * Founder decisions, 2026-10-02 (answered through a question form; on 2026-10-28 the fine print moved under the demo button and the CLI link under the Web UI button): the headline, the checklist, the fine print under the
  * buttons and the mock window's sidebar source list stay exactly as on the live datatug.io; only "from any source" in the
  * intro became "across your sources". Painted capability icons are the default.
  */
@@ -89,15 +91,18 @@ const b = h.builder;
     <div class="home-wrap hero-grid">
     {/* Its own row across the hero: one line where it fits on wide screens, the original three lines in one column */}
     <h1 class="hero-title">{h.hero.title[0]}<br />{' '}{h.hero.title[1]}<br />{' '}<span>{h.hero.title[2]}</span></h1>
+    {/* Founder, 2026-10-28: a cascade under the headline, each line smaller than the last: the job, then the edge (one-click
+        joins by meaning), then the vision (AI meaning-building, live 2026-10-28). This line links down to the meanings section. */}
+    <p class="hero-subtitle"><a href="#meaning">{h.hero.subtitle}</a></p>
+    <p class="hero-vision">{h.hero.vision}</p>
     <div class="hero-copy">
       <p class="hero-intro">{locale === 'en' ? <>DataTug is a <a href={LINKS.features}>data exploration tool</a> to <a href={featureHref('work-across-sources')}>query multiple databases at once</a> and <a href={LINKS.compare}>join data across databases</a>. SQL (Structured Query Language), files and APIs stay in one project, in the browser or from a <a href={LINKS.waysToUse}>CLI (command-line interface)</a>.</> : h.hero.intro}</p>
       <ul class="benefits">{h.hero.benefits.map((item) => <li>{item}</li>)}</ul>
       <div class="hero-cta">
-      <div class="home-actions"><a class="home-button primary" href={LINKS.demoProjectStart}>{h.hero.tryDemo} <span aria-hidden="true">→</span></a><a class="home-button secondary" href={LINKS.getStarted}>{h.hero.openApp}</a></div>
-      <ul class="hero-fine">{h.hero.fine.map((item) => <li>{item}</li>)}</ul>
+      {/* Founder, 2026-10-28: each button carries its own note — the demo button the fine print, the Web UI button the CLI link. */}
+      <div class="home-actions"><div class="hero-action"><a class="home-button primary" href={LINKS.demoProjectStart}>{h.hero.tryDemo} <span aria-hidden="true">→</span></a><ul class="hero-fine">{h.hero.fine.map((item) => <li>{item}</li>)}</ul></div><div class="hero-action"><a class="home-button secondary" href={LINKS.getStarted}>{h.hero.openWebUi}</a><a class="hero-cli" href={installHref(locale)}>{h.hero.installCli} <span aria-hidden="true">→</span></a></div></div>
       <IntroVideo locale={locale} />
       </div>
-      <a class="hero-cli" href={installHref(locale)}>{h.hero.installCli} <span aria-hidden="true">→</span></a>
     </div>
     <div class="hero-visual">
       <span class="scribble hero-scribble" aria-hidden="true">{h.hero.scribble[0]}<br />{h.hero.scribble[1]}</span>
@@ -136,7 +141,9 @@ const b = h.builder;
 
   <AskDemo locale={locale} />
 
-  <section class="explore-section" id="explore"><div class="home-wrap explore-grid"><div class="explore-copy"><h2>{h.explore.title}</h2><p>{h.explore.text}</p><a class="home-button secondary" href={LINKS.waysToUseUseCases} hreflang={locale === 'en' ? undefined : 'en'}>{h.explore.seeHow}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a><span class="scribble join-scribble" aria-hidden="true">{h.explore.joinScribble[0]}<br />{h.explore.joinScribble[1]}<br />{h.explore.joinScribble[2]}</span></div><div class="schema-diagram" role="img" aria-label={h.explore.diagramLabel}>{tables.map((table, i) => <div class={'schema-card schema-' + i}><strong><span>▤</span> {table.name}</strong><small>{fmt(h.explore.rows, { n: table.rows, shown: n0.format(table.rows) }, locale)}</small>{table.fields.map((field) => <div>▫ &nbsp; {field}</div>)}<span class="more-fields">...</span></div>)}</div><div class="explore-aside"><div class="lift-card"><h3><span>💡</span> {h.explore.lift.title}</h3><ul>{h.explore.lift.items.map((item) => <li>{item}</li>)}</ul></div></div></div></section>
+  <section class="explore-section" id="explore"><div class="home-wrap explore-grid"><div class="explore-copy"><h2>{h.explore.title}</h2><p>{h.explore.text}</p><a class="home-button secondary" href={LINKS.waysToUseUseCases} hreflang={locale === 'en' ? undefined : 'en'}>{h.explore.seeHow}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a><VideoThumb class="explore-video" id="_mla67RoPWY" poster="/static/illustrations/explainer-sales-per-capita-poster-1280.webp" posterWidth={1280} posterHeight={720} title={h.exploreVideo.title} play={h.exploreVideo.play} player={h.exploreVideo.player} close={h.introVideo.close} duration="1:30" objectPosition="50% 40%" /><span class="scribble join-scribble" aria-hidden="true">{h.explore.joinScribble[0]}<br />{h.explore.joinScribble[1]}<br />{h.explore.joinScribble[2]}</span></div><div class="schema-diagram" role="img" aria-label={h.explore.diagramLabel}>{tables.map((table, i) => <div class={'schema-card schema-' + i}><strong><span>▤</span> {table.name}</strong><small>{fmt(h.explore.rows, { n: table.rows, shown: n0.format(table.rows) }, locale)}</small>{table.fields.map((field) => <div>▫ &nbsp; {field}</div>)}<span class="more-fields">...</span></div>)}</div><div class="explore-aside"><div class="lift-card"><h3><span>💡</span> {h.explore.lift.title}</h3><ul>{h.explore.lift.items.map((item) => <li>{item}</li>)}</ul></div></div></div></section>
+
+  <MeaningGraphSection locale={locale} />
 
   <section class="feature-section" id="capabilities"><div class="home-wrap feature-grid">{h.features.map((feature, i) => <div class="feature"><Illo name={'icon-' + spotIcons[i]} class="feature-spot" w={96} h={72} /><h3>{feature.title}</h3><p>{feature.body}</p></div>)}</div><div class="home-wrap feature-more"><a class="feature-more__context-bag" href={featureHref('context-bag')} hreflang={locale === 'en' ? undefined : 'en'}>{locale === 'ru' ? 'Держите ход расследования вместе с Context Bag (в разработке). Посмотрите сценарий' : 'Keep the investigation together with Context Bag (in development). See the workflow'}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a><a href={LINKS.features} hreflang={locale === 'en' ? undefined : 'en'}>{h.featuresLink}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a></div></section>
 

@@ -84,13 +84,13 @@ export const zhTw: Dict = {
         "支援雲端或自建託管"
       ],
       "tryDemo": "體驗示範專案",
-      "openApp": "開啟 DataTug",
+      "openApp": "開啟 DataTug", "openWebUi": "開啟 DataTug Web UI", "subtitle": "一鍵自動關聯——依意義，不需 ON 子句。", "vision": "借助 AI，建立你的意義圖譜。",
       "fine": [
         "示範免註冊直接體驗",
         "個人與公開開源專案完全免費",
         "無需信用卡"
       ],
-      "installCli": "偏好終端機作業？安裝 CLI",
+      "installCli": "或安裝 CLI",
       "scribble": [
         "任意資料。",
         "探索旅程。 ↙"
@@ -302,7 +302,32 @@ export const zhTw: Dict = {
       "title": "觀賞 1 分鐘快速簡介",
       "close": "關閉影片",
       "play": "播放 DataTug 簡介影片",
-      "player": "DataTug 影片簡介"
+      "player": "DataTug 影片簡介",
+      "all": "所有影片"
+    },
+    "exploreVideo": {
+      "title": "觀看：我們在哪裡賣得不夠？",
+      "play": "播放人均銷售額說明影片",
+      "player": "我們在哪裡賣得不夠？— DataTug 說明影片"
+    },
+    "meaningGraph": {
+      "eyebrow": "涵義，與 MeaningGraph.I/O 一起",
+      "title": [
+        "你的資料，",
+        "自帶涵義。"
+      ],
+      "text": "MeaningGraph.I/O 是一個開放的共享涵義登錄庫——Country、Order、Customer——人、工具與 AI 代理都能讀取。DataTug 的出發點相同：只要為一個欄位賦予一次涵義，就能依涵義而非欄位剛好叫什麼名稱，在你的各個資料庫之間追蹤相關紀錄。將 DataTug 連接到 MeaningGraph 登錄庫是下一步。",
+      "points": [
+        "直接在結果表格中，將欄位對應到它的涵義",
+        "依涵義跨資料來源追蹤相關紀錄",
+        "下一步：在 DataTug 中查詢並分享 MeaningGraph 登錄庫中的涵義"
+      ],
+      "link": "認識 MeaningGraph.I/O",
+      "film": {
+        "title": "數字代表什麼",
+        "play": "播放 MeaningGraph.I/O 介紹短片",
+        "player": "MeaningGraph.I/O 介紹短片"
+      }
     },
     "aiInvite": {
       "eyebrow": "AI 與 DataTug",

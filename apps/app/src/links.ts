@@ -59,6 +59,8 @@ export const LINKS = {
   demoTour: '/en/under-the-hood/how-the-demo-works/#tour',
   /** The demo's landing page in English; `demoPageHref` gives the Russian one. Bare datatug.app/demo redirects here. */
   demoPage: '/en/demo/',
+  /** The videos page: the films about DataTug (English only, like the other inner pages). */
+  videos: '/en/videos/',
   waysToUse: '/en/ways-to-use/',
   waysToUseUseCases: '/en/ways-to-use/#use-cases',
   waysToUseIntegrations: '/en/ways-to-use/#integrations',
@@ -78,6 +80,7 @@ export const LINKS = {
   github: 'https://github.com/datatug/',
   dalgo: 'https://dalgo.io',
   incidentius: 'https://incidentius.com',
+  meaningGraph: 'https://meaninggraph.io/',
 } as const;
 
 /** The inner pages this site builds, at `/en/<page>/` (src/pages/en/<page>.astro). English only. */
