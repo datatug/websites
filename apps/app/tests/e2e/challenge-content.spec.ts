@@ -164,7 +164,7 @@ test.describe('Incident Replay landing', () => {
     await expect(page).toHaveTitle('Incident Replay — DataTug');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('h1')).toHaveText('Practise the investigation, not just the postmortem.');
+    await expect(page.locator('h1')).toHaveText('Investigate duplicate charges with SQL and evidence.');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://datatug.app${LANDING}`);
 
     // the required subjects: the story, its six chapters, how it works, the boundary, and what stays planned
@@ -263,7 +263,7 @@ test.describe('Incident Replay landing', () => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
     await page.goto(`${test.info().project.use.baseURL}${LANDING}`);
-    await expect(page.locator('h1')).toHaveText('Practise the investigation, not just the postmortem.');
+    await expect(page.locator('h1')).toHaveText('Investigate duplicate charges with SQL and evidence.');
     for (const heading of ['A postmortem is a document, not a rehearsal', 'What the six chapters ask you to investigate', 'Synthetic training data, not production evidence']) {
       await expect(page.getByRole('heading', { level: 2, name: heading })).toBeVisible();
     }
@@ -282,12 +282,12 @@ test.describe('the exact bare route', () => {
     // following it reaches the landing's own content, not the app's page
     const followed = await request.get('/features/incident-replay');
     expect(followed.status()).toBe(200);
-    expect(await followed.text()).toContain('Practise the investigation, not just the postmortem.');
+    expect(await followed.text()).toContain('Investigate duplicate charges with SQL and evidence.');
 
     // the canonical /en/ address is query-safe (the /en/* route owns any query string)
     const canonical = await request.get(`${LANDING}?utm_source=challenge-hub`);
     expect(canonical.status()).toBe(200);
-    expect(await canonical.text()).toContain('Practise the investigation, not just the postmortem.');
+    expect(await canonical.text()).toContain('Investigate duplicate charges with SQL and evidence.');
 
     // adjacent PATHS are not website-owned: the trailing-slash variant, a subpath and the bare /features/ folder are not
     // redirected to the landing by this Worker

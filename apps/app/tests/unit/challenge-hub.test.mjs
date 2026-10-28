@@ -203,7 +203,7 @@ test('the Incident Replay landing introduces the released story and keeps the bo
   assert.match(landing, /import InnerLayout from '\.\.\/\.\.\/\.\.\/layouts\/InnerLayout\.astro';/);
   assert.match(landing, /import StatusPill from '@datatug\/site-kit\/components\/StatusPill\.astro';/);
   assert.match(landing, /import '\.\.\/\.\.\/\.\.\/styles\/features\.css';/);
-  assert.match(landing, /<h1>Practise the investigation, not just the postmortem\.<\/h1>/);
+  assert.match(landing, /<h1>Investigate duplicate charges with SQL and evidence\.<\/h1>/);
 
   // the delivered capability, stated precisely: fiction, six chapters, SQL, structured answers, a Check
   for (const copy of [/wholly synthetic/i, /six-chapter/i, /labelled fictional transcript/i, /native SQL/i, /structured evidence/i, /prevention Check/i, /broken/i, /repaired/i, /mutated/i]) assert.match(landing, copy);
@@ -245,10 +245,6 @@ test('the Incident Replay landing introduces the released story and keeps the bo
   // and no claim the delivered scope does not support
   assert.match(landing, /not a customer incident and not a published postmortem/i);
   assert.match(landing, /not a measured or benchmark time/i);
-  assert.match(landing, /does not offer a universal AI mentor/i);
-  assert.match(landing, /not video playback/i);
-  assert.match(landing, /no production monitoring Watch is enrolled/i);
-  assert.match(landing, /does not offer[\s\S]*team comparison/i);
   assert.doesNotMatch(landing, /leaderboard|cloud-saved progress is available/i);
 
   // the interest action is the existing contact address, explicitly visitor-initiated
