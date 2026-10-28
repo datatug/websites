@@ -8,3 +8,7 @@ allowBuilds:
   protobufjs: false
   sharp: true
   workerd: true
+
+minimumReleaseAgeExclude:
+  - miniflare@5.20261023.1-beta
+  - wrangler@4.154.0
