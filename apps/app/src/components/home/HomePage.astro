@@ -91,6 +91,8 @@ const b = h.builder;
     <div class="home-wrap hero-grid">
     {/* Its own row across the hero: one line where it fits on wide screens, the original three lines in one column */}
     <h1 class="hero-title">{h.hero.title[0]}<br />{' '}{h.hero.title[1]}<br />{' '}<span>{h.hero.title[2]}</span></h1>
+    {/* Founder, 2026-10-28: the second line says what makes DataTug different; it links down to the meanings section. */}
+    <p class="hero-subtitle"><a href="#meaning">{h.hero.subtitle}</a></p>
     <div class="hero-copy">
       <p class="hero-intro">{locale === 'en' ? <>DataTug is a <a href={LINKS.features}>data exploration tool</a> to <a href={featureHref('work-across-sources')}>query multiple databases at once</a> and <a href={LINKS.compare}>join data across databases</a>. SQL (Structured Query Language), files and APIs stay in one project, in the browser or from a <a href={LINKS.waysToUse}>CLI (command-line interface)</a>.</> : h.hero.intro}</p>
       <ul class="benefits">{h.hero.benefits.map((item) => <li>{item}</li>)}</ul>

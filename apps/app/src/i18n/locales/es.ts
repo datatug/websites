@@ -84,7 +84,7 @@ export const es: Dict = {
         "Nube o autoalojado"
       ],
       "tryDemo": "Explorar proyecto de demostración",
-      "openApp": "Abrir DataTug", "openWebUi": "Abrir DataTug Web UI",
+      "openApp": "Abrir DataTug", "openWebUi": "Abrir DataTug Web UI", "subtitle": "Une por significado, no por nombres de columnas.",
       "fine": [
         "Sin registro para la demostración",
         "Gratis para proyectos personales y públicos",

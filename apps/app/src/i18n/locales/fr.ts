@@ -84,7 +84,7 @@ export const fr: Dict = {
         "Cloud ou auto-hébergé"
       ],
       "tryDemo": "Explorer le projet de démo",
-      "openApp": "Ouvrir DataTug", "openWebUi": "Ouvrir DataTug Web UI",
+      "openApp": "Ouvrir DataTug", "openWebUi": "Ouvrir DataTug Web UI", "subtitle": "Joignez par le sens, pas par les noms de colonnes.",
       "fine": [
         "Sans inscription pour la démo",
         "Gratuit pour projets personnels et publics",

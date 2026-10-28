@@ -84,7 +84,7 @@ export const pl: Dict = {
         "Chmura lub własny serwer"
       ],
       "tryDemo": "Przeglądaj projekt demo",
-      "openApp": "Otwórz DataTug", "openWebUi": "Otwórz DataTug Web UI",
+      "openApp": "Otwórz DataTug", "openWebUi": "Otwórz DataTug Web UI", "subtitle": "Łącz po znaczeniu, nie po nazwach kolumn.",
       "fine": [
         "Demo bez konieczności rejestracji",
         "Darmowe dla projektów osobistych i publicznych",

@@ -84,7 +84,7 @@ export const ptBr: Dict = {
         "Nuvem ou auto-hospedado"
       ],
       "tryDemo": "Explorar projeto de demonstração",
-      "openApp": "Abrir DataTug", "openWebUi": "Abrir DataTug Web UI",
+      "openApp": "Abrir DataTug", "openWebUi": "Abrir DataTug Web UI", "subtitle": "Junte pelo significado, não pelo nome das colunas.",
       "fine": [
         "Sem cadastro para a demo",
         "Gratuito para projetos pessoais e públicos",

@@ -84,7 +84,7 @@ export const ko: Dict = {
         "클라우드 또는 자체 호스팅 지원"
       ],
       "tryDemo": "데모 프로젝트 살펴보기",
-      "openApp": "DataTug 열기", "openWebUi": "DataTug Web UI 열기",
+      "openApp": "DataTug 열기", "openWebUi": "DataTug Web UI 열기", "subtitle": "열 이름이 아니라 의미로 조인하세요.",
       "fine": [
         "가입 없이 데모 체험 가능",
         "개인 및 공개 프로젝트 무료",
