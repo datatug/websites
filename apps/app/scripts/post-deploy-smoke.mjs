@@ -68,16 +68,16 @@ import { LOCALES } from '../locales.mjs';
 
 /** The element the app's page is built around (read from the live page, 2026-10-09). Nothing on the landing has it. */
 export const APP_ROOT = '<sneat-datatug-root';
-export const HEADLINE =/Any data\.[\s\S]{0,40}Your questions\.[\s\S]{0,40}Real answers\./;
+export const HEADLINE = /Query multiple[\s\S]{0,40}databases[\s\S]{0,40}at once\./;
 const CYRILLIC = /[А-Яа-яЁё]{4,}/;
 /** The inner pages, built at `/en/<page>/` (src/pages/en), and the title of each: the page's name, then " — DataTug" (datatug.io's, apps/io/src/pages/<page>.astro). */
 export const INNER_PAGES = {
-  'ways-to-use': 'Ways to use DataTug — DataTug',
-  'knowledge-graph': 'Knowledge graph — DataTug',
+  'ways-to-use': 'Database MCP server and SQL CLI — DataTug',
+  'knowledge-graph': 'Data knowledge graph — DataTug',
   pricing: 'Pricing — DataTug',
-  compare: 'Compare — DataTug',
-  terms: 'Terms — DataTug',
-  privacy: 'Privacy — DataTug',
+  compare: 'DBeaver and DataGrip alternative — DataTug',
+  terms: 'Terms of service — DataTug',
+  privacy: 'Privacy notice — DataTug',
 };
 const CANONICAL_ROOT = /<link\b(?=[^>]*\brel="canonical")[^>]*\bhref="https:\/\/datatug\.app\/"/;
 /** The demo's landing page (src/components/demo/DemoPage.astro): its button, which opens the app's short opening address. */

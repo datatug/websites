@@ -4,7 +4,8 @@ import FeatureMedia from '../../../components/features/FeatureMedia.astro';
 import Rich from '../../../components/seo/Rich.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import { features, featureBySlug, type Feature } from '../../../content/features';
-import { featureHref, LINKS } from '../../../links';
+import { featureHref, LINKS, SEO_LINKS } from '../../../links';
+import Related from '../../../components/inner/Related.astro';
 import { DEMO_LIVE } from '../../../lib/demo';
 import '../../../styles/features.css';
 
@@ -17,16 +18,6 @@ const { feature } = Astro.props;
 const related = featureBySlug(feature.related)!;
 const description = 'metaDescription' in feature ? feature.metaDescription : feature.summary;
 const lede = 'lede' in feature ? feature.lede : feature.summary;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const breadcrumbLd = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://datatug.app/' },
-    { '@type': 'ListItem', position: 2, name: 'Features', item: 'https://datatug.app/en/features/' },
-    { '@type': 'ListItem', position: 3, name: feature.title, item: canonical },
-  ],
-};
 ---
 <InnerLayout title={feature.title} description={description}>
   <article class="features-page feature-detail">
@@ -49,6 +40,6 @@ const breadcrumbLd = {
       <aside class="feature-detail__visual"><FeatureMedia feature={feature} /></aside>
     </div>
     <nav class="container feature-detail__next" aria-label="More features"><div><span>Continue exploring</span><a href={featureHref(related.slug)}>{related.title} <span aria-hidden="true">→</span></a></div><a href={LINKS.features}>All features</a></nav>
-    {'metaDescription' in feature && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd).replace(/</g, '\\u003c')} />}
+    <Related links={[SEO_LINKS.ways, SEO_LINKS.compare, SEO_LINKS.learn, SEO_LINKS.pains, SEO_LINKS.graph]} />
   </article>
 </InnerLayout>

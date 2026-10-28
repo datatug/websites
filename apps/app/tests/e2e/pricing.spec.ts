@@ -63,7 +63,7 @@ test('pricing: base guarantee sits beside Plans, wraps on mobile and supports ho
 test('pricing: Pro and Business start monthly and keyboard switching either synchronizes both', async ({ page }) => {
   const check = failOnConsoleErrors(page);
   await page.goto(PAGE);
-  await expect(page.locator('h1')).toHaveText('Start free. Build shared knowledge. Grow together.');
+  await expect(page.locator('h1')).toHaveText('Pricing. Start free. Build shared knowledge. Grow together.');
   await expect(page.locator('.pricing-page')).toContainText('Explore on your own or collaborate in public for free. Upgrade for shared team projects.');
   const pro = page.locator('article[data-plan="pro"]');
   await expect(pro.locator('[data-price="list"][data-period="monthly"]')).toBeVisible();

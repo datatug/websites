@@ -8,7 +8,7 @@ import { PAGES } from '../../scripts/zone-config.mjs';
 import { PAGES as RULE_PAGES } from '../../scripts/zone-rules.mjs';
 import { LOCALES } from '../../locales.mjs';
 
-const headline = '<h1>Any data.<br>Your questions.<br><span>Real answers.</span></h1>';
+const headline = '<h1>Query multiple<br>databases<br><span>at once.</span></h1>';
 const english = `<!doctype html><html lang="en"><head><link rel="canonical" href="https://datatug.app/"></head><body>${headline}</body></html>`;
 const russian = '<!doctype html><html lang="ru"><body><h1>Любые данные.</h1></body></html>';
 const appPage = `<!doctype html><html lang="en"><head><title>DataTug.app</title></head><body class="dark"><sneat-datatug-root></sneat-datatug-root></body></html>`;
@@ -87,7 +87,7 @@ test('smoke fails on each kind of mismatch, and only on that one', async () => {
   const cases = {
     '/en/ is the app (the Worker is not attached)': { '/en/': [200, 'text/html', appPage, {}] },
     '/en/ has no noindex header': { '/en/': [200, 'text/html', english, {}] },
-    '/en/ lost its headline': { '/en/': [200, 'text/html', english.replace('Real answers.', ''), NOINDEX] },
+    '/en/ lost its headline': { '/en/': [200, 'text/html', english.replace('at once.', ''), NOINDEX] },
     '/ru/ is English': { '/ru/': [200, 'text/html', english.replace('lang="en"', 'lang="ru"'), NOINDEX] },
     'ways to use is the app (the Worker is not attached)': { '/en/ways-to-use/': [200, 'text/html', appPage, {}] },
     'the knowledge graph is missing (a 404)': { '/en/knowledge-graph/': [404, 'text/html', english, NOINDEX] },

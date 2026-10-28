@@ -239,7 +239,7 @@ test('long results show ten records and expand/collapse without JavaScript', asy
 
 test('SQL hub links four lessons and their exercises in learning order', async ({ page }) => {
   await page.goto('/en/learn/sql/');
-  await expect(page.locator('h1')).toHaveText('SQL Learning Hub');
+  await expect(page.locator('h1')).toHaveText('SQL lessons: GROUP BY to windows');
   const path = page.locator('section[aria-labelledby="learning-path"]');
   const order = ['group-by-and-having', 'where-vs-having', 'joins-vs-subqueries', 'window-functions'];
   expect(await path.locator('h3 a').evaluateAll(elements => elements.map(element => element.getAttribute('href')))).toEqual(order.map(slug => `/en/learn/sql/${slug}/`));

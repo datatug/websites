@@ -7,7 +7,7 @@ import Exercise from '../../../../components/learn/Exercise.astro';
 import Reproduce from '../../../../components/learn/Reproduce.astro';
 const toc = [{id:'question',label:'Start with the result grain'},{id:'dataset',label:'Dataset and source rows'},{id:'joins',label:'JOIN relationships'},{id:'subqueries',label:'Subquery shapes'},{id:'compare',label:'Compare JOIN, EXISTS and IN'},{id:'mistakes',label:'Duplicates, NULL and mistakes'},{id:'performance',label:'Performance and plans'},{id:'choose',label:'Decision guide'},{id:'exercises',label:'Three exercises'},{id:'references',label:'References and next steps'}];
 ---
-<LearnLayout title="SQL JOINs vs Subqueries: When to Use Each (and Why)" description="Choose JOIN, EXISTS, IN or a scalar subquery by the rows you need. Compare real Chinook results, understand duplicates and NULL, and practise with tested SQLite examples." article modifiedDate="2026-10-26" toc={toc}>
+<LearnLayout title="SQL JOINs vs subqueries" description="SQL JOINs versus subqueries: choose JOIN, EXISTS, IN or a scalar subquery by the rows you need. Chinook examples cover duplicates and NULL in SQLite." article modifiedDate="2026-10-26" toc={toc}>
 <section id="question">
 <h2>Find customers with at least one invoice</h2>
 <p>A support engineer needs a list of customers with invoices. In Chinook, each invoice refers to its customer. The question sounds simple: “Which customers have at least one invoice?” But should the report contain one row per customer, or one row per invoice? That choice—the <strong>result grain</strong>—matters more than choosing a favourite SQL keyword.</p>

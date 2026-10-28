@@ -9,6 +9,7 @@
  */
 import '../../styles/demo-page.css';
 import Layout from '../../layouts/Layout.astro';
+import { breadcrumbStructuredData } from '../../lib/structured-data';
 import EnOnly from '../EnOnly.astro';
 import { DEMO_PAGE_LOCALES, demoPageCopy, type DemoPageLocale } from '../../i18n/demo-page';
 import { LINKS, demoPageHref } from '../../links';
@@ -20,8 +21,13 @@ const { locale } = Astro.props;
 const t = demoPageCopy[locale];
 const translations = Object.fromEntries(DEMO_PAGE_LOCALES.map((code) => [code, demoPageHref(code)]));
 const enOnly = locale === 'en' ? undefined : 'en';
+const canonicalPath = demoPageHref(locale);
+const jsonLd = [breadcrumbStructuredData([
+  { name: locale === 'ru' ? 'Главная' : 'Home', item: locale === 'ru' ? 'https://datatug.app/ru/' : 'https://datatug.app/' },
+  { name: t.heading, item: new URL(canonicalPath, 'https://datatug.app').href },
+])];
 ---
-<Layout locale={locale} title={`${t.title} — DataTug`} description={t.description} translations={translations}>
+<Layout locale={locale} title={`${t.title} — DataTug`} description={t.description} translations={translations} jsonLd={jsonLd}>
   <article class="demo-page">
     <header class="container demo-hero">
       <p class="demo-eyebrow">{t.eyebrow}</p>
