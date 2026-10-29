@@ -45,6 +45,46 @@ export function feedbackLayoutTests({ test, expect, english = '/', russian = '/r
     await expect(page.locator('[data-analytics-consent]')).toBeHidden();
   });
 
+  test('keyboard focus on the fixed feedback trigger never scrolls the page', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.route(widget, (request) => request.fulfill({ contentType: 'text/javascript', body: 'window.ImproveIt = { open() {} };' }));
+    await page.goto(english);
+    const trigger = page.locator('[data-feedback-launcher]');
+    await expect(trigger).toBeVisible();
+    await page.evaluate(() => {
+      window.scrollTo({ top: 1000, behavior: 'instant' });
+      const win = window as Window & { __feedbackScrolls?: number };
+      win.__feedbackScrolls = 0;
+      const original = window.scrollBy.bind(window);
+      window.scrollBy = ((...args: Parameters<typeof window.scrollBy>) => {
+        win.__feedbackScrolls!++;
+        original(...args);
+      }) as typeof window.scrollBy;
+    });
+    const before = await page.evaluate(() => scrollY);
+    await page.keyboard.press('Tab');
+    await trigger.focus();
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await expect(trigger).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+    expect(await page.evaluate(() => (window as Window & { __feedbackScrolls?: number }).__feedbackScrolls)).toBe(0);
+  });
+
+  if (docs) test('the desktop docs feedback trigger is above the sidebar and receives pointer clicks', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.route(widget, (request) => request.fulfill({ contentType: 'text/javascript', body:
+      'window.ImproveIt = { open() { document.body.dataset.feedbackOpened = "yes"; } };' }));
+    await page.goto(docs);
+    const trigger = page.locator('[data-feedback-launcher]');
+    await expect(trigger).toBeVisible();
+    expect(await trigger.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el;
+    })).toBe(true);
+    await trigger.click();
+    await expect(page.locator('body')).toHaveAttribute('data-feedback-opened', 'yes');
+  });
+
   for (const route of excluded) {
     test(`payment hand-off ${route} loads no feedback widget`, async ({ page }) => {
       const requests: string[] = [];

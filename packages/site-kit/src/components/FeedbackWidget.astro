@@ -36,6 +36,9 @@ const label = labels[locale] ?? labels.en;
   };
   const ready = () => {
     if (!launcher || typeof widget()?.open !== 'function') return;
+    // Starlight's main pane isolates its stacking context below the sidebar. Fixed page chrome
+    // belongs directly to the body; leave the page-end reserve beside the original footer.
+    document.body.append(launcher);
     launcher.hidden = false;
     if (reserve) reserve.hidden = false;
     measure();
@@ -76,7 +79,9 @@ const label = labels[locale] ?? labels.en;
   @media (max-width: 767px) {
     .feedback-launcher { left: 18px; bottom: 18px; }
     :global(html:has(.dt-consent:not([hidden]))) .feedback-launcher {
-      bottom: calc(var(--dt-consent-h, 11rem) + 16px + 12px);
+      /* Keep a 44px pointer target plus a 12px gap clear immediately above the banner.
+         A page control touching that edge must not accidentally open feedback. */
+      bottom: calc(var(--dt-consent-h, 11rem) + 16px + 44px + 12px);
     }
   }
   /* The AI site's centered CTA can occupy the same corner on a narrow screen. */

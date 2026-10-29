@@ -290,6 +290,7 @@ test('the page script mounts the banner from the globals it finds', async () => 
   const styles = [];
   const docListeners = new Map();
   const bars = [{ getClientRects: () => [{}], getBoundingClientRect: () => ({ top: 440, bottom: 480, left: 0, right: 320, height: 40 }) }, { getClientRects: () => [], getBoundingClientRect: () => ({}) }];
+  const feedback = { getClientRects: () => [{}], getBoundingClientRect: () => ({ top: 350, bottom: 394, left: 0, right: 200, height: 44 }) };
   const headers = [{ getClientRects: () => [{}], getBoundingClientRect: () => ({ top: 0, bottom: 60, left: 0, right: 320, height: 60 }) }];
   const attrs = [];
   const resizeListeners = [];
@@ -298,7 +299,7 @@ test('the page script mounts the banner from the globals it finds', async () => 
   let menus = [];
   const watched = [];
   const pageDocument = globalThis.document = Object.assign(Object.create(f.doc), p.root, {
-    querySelectorAll: (selector) => (selector === OPEN_MENUS ? menus : selector === '.dt-bar' ? bars : selector.startsWith('header') ? headers : p.root.querySelectorAll(selector)),
+    querySelectorAll: (selector) => (selector === OPEN_MENUS ? menus : selector === '.dt-bar, [data-feedback-launcher]' ? [...bars, feedback] : selector.startsWith('header') ? headers : p.root.querySelectorAll(selector)),
     addEventListener: (type, fn) => docListeners.set(type, fn),
     removeEventListener: (type, fn) => docListeners.get(type) === fn && docListeners.delete(type),
     documentElement: { style: { setProperty: (name, value) => styles.push([name, value]), removeProperty: (name) => styles.push([name, null]) }, toggleAttribute: (name, on) => attrs.push([name, on]) },
@@ -329,12 +330,18 @@ test('the page script mounts the banner from the globals it finds', async () => 
   globalThis.getComputedStyle = () => ({ visibility: 'visible' }); // the bar and the header are on screen: they count
   docListeners.get('focusin')({ target: { getBoundingClientRect: () => ({ top: 500, bottom: 520, left: 0, right: 50, height: 20 }) } });
   assert.ok(scrolls.length >= 1, 'the kit helper scrolls');
+  assert.equal(scrolls[0].top, 520 - (350 - CLEARANCE), 'the runtime clears the feedback trigger above the banner and CTA');
   const before = scrolls.length;
   docListeners.get('focusin')({ target: { closest: () => null, getBoundingClientRect: () => ({ top: 500, bottom: 520, left: 0, right: 50, height: 20 }) } });
   assert.ok(scrolls.length > before, 'a control outside the header and the bar is cleared');
   const inside = scrolls.length;
   docListeners.get('focusin')({ target: { closest: () => ({}), getBoundingClientRect: () => ({ top: 500, bottom: 520, left: 0, right: 50, height: 20 }) } });
   assert.equal(scrolls.length, inside, 'one inside the header or the bar is left where it is');
+  docListeners.get('focusin')({ target: {
+    closest: (selector) => selector.includes('[data-feedback-launcher]') ? feedback : null,
+    getBoundingClientRect: feedback.getBoundingClientRect,
+  } });
+  assert.equal(scrolls.length, inside, 'keyboard focus on the fixed feedback trigger never scrolls the page');
   delete globalThis.getComputedStyle;
   p.parts['[data-consent-reject]'].click();
   assert.equal(docListeners.size, 0);
