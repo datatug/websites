@@ -21,6 +21,7 @@
     "./styles/*": "./src/styles/*",
     "./scripts/*": "./src/scripts/*",
     "./analytics/*": "./src/analytics/*",
+    "./feedback/*": "./src/feedback/*",
     "./ask": "./src/ask.ts",
     "./demo": "./src/demo/hero-demo.ts",
     "./cli-examples": "./src/cli-examples.ts",

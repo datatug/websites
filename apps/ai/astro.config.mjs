@@ -39,8 +39,9 @@ const APP_ORIGIN = new URL(process.env.PUBLIC_DATATUG_APP_URL?.trim() || 'https:
 const ga = analyticsCsp(MEASUREMENT_IDS.ai);
 const CSP = [
   "default-src 'self'",
-  // inline: the no-flash theme bootstrap and JSON-LD; no third-party script is loaded
-  ["script-src 'self' 'unsafe-inline'", ...ga.script].join(' '),
+  // inline: the no-flash theme bootstrap and JSON-LD; feedback is separate from consent-gated GA.
+  ["script-src 'self' 'unsafe-inline'", ...ga.script, 'https://improveit.now'].join(' '),
+  "frame-src https://improveit.now",
   "style-src 'self' 'unsafe-inline'",
   ["img-src 'self' data:", ...ga.img].join(' '),
   // data: is the AG Grid icon font, which the grid inlines

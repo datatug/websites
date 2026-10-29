@@ -16,6 +16,7 @@ import ThemeScript from '../components/ThemeScript.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import StickyBar from '../components/StickyBar.astro';
+import FeedbackWidget from '../components/FeedbackWidget.astro';
 import { kitStrings } from '../strings';
 import { DOORS } from '../ecosystem';
 
@@ -39,10 +40,12 @@ interface Props {
   jsonld?: Record<string, unknown>[];
   /** The site's GA4 measurement ID (analytics/sites.mjs). Absent: no analytics banner, no tag, nothing. */
   analyticsId?: string | null;
+  /** Product feedback; opt in only on a DataTug public website. */
+  feedback?: boolean;
   /** Persistent bottom bar; omit for pages that should not carry one. */
   bar?: { href: string; label: string; hint?: string };
 }
-const { site, i18n, meta, locale, title, description, siteDescription, appUrl = DOORS.app, stars = null, noindex = false, localeIndependent = false, ogImage, jsonld = [], analyticsId = null, bar } = Astro.props;
+const { site, i18n, meta, locale, title, description, siteDescription, appUrl = DOORS.app, stars = null, noindex = false, localeIndependent = false, ogImage, jsonld = [], analyticsId = null, feedback = false, bar } = Astro.props;
 // Imported only for a site that has a measurement ID: the banner carries its script, and a site with no stream ships none of it.
 const AnalyticsBanner = analyticsId ? (await import('../components/AnalyticsBanner.astro')).default : null;
 const lang = i18n.langByCode(locale);
@@ -77,6 +80,7 @@ const displayFonts = cyrillic ? [displayLatin, displayCyrillic] : [displayLatin]
     <SiteFooter site={site} locale={locale} appUrl={appUrl} homeHref={homeHref} i18n={i18n} analyticsId={analyticsId} />
     {bar && <StickyBar locale={locale} stars={stars} cta={bar} />}
     <slot name="scripts" />
+    {feedback && <FeedbackWidget locale={locale} />}
   </body>
 </html>
 

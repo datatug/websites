@@ -80,11 +80,12 @@ test('the banner speaks English on / and Russian on /ru/, and the link to the En
   assert.match(ru, /<a class="dt-consent__link" href="https:\/\/datatug\.app\/en\/privacy\/#analytics" hreflang="en">Уведомление о конфиденциальности\u00a0\(на английском\)<\/a>/);
 });
 
-test('the Content-Security-Policy opens exactly the Google sources the tag needs, and nothing else', opts, () => {
+test('the Content-Security-Policy keeps Google sources exact beside the feedback embed', opts, () => {
   const h = read('_headers');
   const csp = h.split('\n').find((l) => l.trim().startsWith('Content-Security-Policy: ')).trim();
   const dir = Object.fromEntries(csp.slice('Content-Security-Policy: '.length).split('; ').map((d) => [d.split(' ')[0], d.split(' ').slice(1)]));
-  assert.deepEqual(dir['script-src'], ["'self'", "'unsafe-inline'", 'https://www.googletagmanager.com']);
+  assert.deepEqual(dir['script-src'], ["'self'", "'unsafe-inline'", 'https://www.googletagmanager.com', 'https://improveit.now']);
+  assert.deepEqual(dir['frame-src'], ['https://improveit.now']);
   assert.deepEqual(dir['connect-src'], ["'self'", 'https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://www.googletagmanager.com']);
   assert.deepEqual(dir['img-src'], ["'self'", 'data:', 'https://*.google-analytics.com', 'https://www.googletagmanager.com']);
   assert.deepEqual(dir['default-src'], ["'self'"]);

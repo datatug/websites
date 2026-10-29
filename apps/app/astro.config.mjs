@@ -21,13 +21,13 @@ const APP_ORIGIN = new URL(process.env.PUBLIC_DATATUG_APP_URL?.trim() || SITE).o
 const ga = analyticsCsp(MEASUREMENT_IDS.app);
 const CSP = [
   "default-src 'self'",
-  // inline: the `js` class on <html> and the old-link forwarder on the home page; the only third-party script is gtag.js, after consent
-  ["script-src 'self' 'unsafe-inline'", ...ga.script].join(' '),
+  // inline: the `js` class and old-link forwarder. ImproveIt is feedback; gtag.js loads only after analytics consent.
+  ["script-src 'self' 'unsafe-inline'", ...ga.script, 'https://improveit.now'].join(' '),
   "style-src 'self' 'unsafe-inline'",
   ["img-src 'self' data:", ...ga.img].join(' '),
   "font-src 'self'",
   // the home page's intro video: the privacy-enhanced YouTube player, loaded only after a click (IntroVideo.astro)
-  "frame-src https://www.youtube-nocookie.com",
+  "frame-src https://www.youtube-nocookie.com https://improveit.now",
   ["connect-src 'self'", ...ga.connect].join(' '),
   `form-action 'self' ${APP_ORIGIN}`,
   "frame-ancestors 'none'",
