@@ -34,6 +34,16 @@ const CSP = [
   "base-uri 'self'",
   "object-src 'none'",
 ].join('; ');
+/**
+ * Lesson pages that carry a click-to-load QueryDock embed (src/components/learn/QueryDockEmbed.astro). Only these pages
+ * may frame https://querydock.run; every other page keeps CSP exactly as above. Their `_headers` rule detaches the
+ * site-wide policy and sets this one (two Content-Security-Policy values would intersect, never widen).
+ */
+export const QUERYDOCK_EMBED_PAGES = ['/en/learn/sql/window-functions/'];
+const QUERYDOCK_EMBED_CSP = CSP.replace(
+  'frame-src https://www.youtube-nocookie.com',
+  'frame-src https://www.youtube-nocookie.com https://querydock.run',
+);
 
 /**
  * The edge rules, written next to the pages (there is no worker script). dist/_redirects: the exact bare addresses that belong to this site
@@ -75,6 +85,8 @@ const edgeRules = {
           '  ! X-Frame-Options',
           '  ! Permissions-Policy',
           '',
+          // QUERYDOCK_EMBED_PAGES: the same policy plus a frame-src for QueryDock's account-free embed, on these pages only
+          ...QUERYDOCK_EMBED_PAGES.flatMap((page) => [page, '  ! Content-Security-Policy', `  Content-Security-Policy: ${QUERYDOCK_EMBED_CSP}`, '']),
           '/static/_astro/*',
           '  Cache-Control: public, max-age=31536000, immutable',
           '',
