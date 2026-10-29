@@ -6,7 +6,14 @@ import { APP_URL, failOnConsoleErrors, overflowX } from './helpers';
 test('header: "Sign in" and "Open app" are reachable at every width, in the bar or in the menu, by keyboard, with no sideways scroll', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
+  // Keep the host feedback launcher present in this header-only keyboard journey.
+  // The remote SDK's hidden iframe doubles trace snapshots across nearly 1,000 Tabs;
+  // its API is stubbed here, as in feedback.spec.ts, without changing the navigation checks.
+  await page.route('https://improveit.now/widget.js', (route) => route.fulfill({
+    contentType: 'text/javascript', body: 'window.ImproveIt = { open() {}, close() {} };',
+  }));
   await page.goto('/');
+  await expect(page.locator('[data-feedback-launcher]')).toBeVisible();
   for (const width of [320, 360, 390, 600, 768, 850, 851, 859, 860, 900, 1000, 1024, 1099, 1100, 1101, 1180, 1280, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await overflowX(page), `sideways scroll at ${width}px`).toBeLessThanOrEqual(0);
