@@ -30,3 +30,10 @@
 .learn-prose .run-datatug{background:transparent;color:#0759bf}
 .learn-prose .run-datatug:hover{background:#dceaff;color:#0748a0}
 @media(max-width:600px){.sql-code-actions .run-querydock{flex-basis:100%}.sql-code-actions .run-datatug{flex:1}}
+.querydock-embed{margin:1rem 0 1.5rem;border:1px solid #b7d1ff;border-radius:.4rem;background:#f6f9ff;overflow:hidden}
+.querydock-embed-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem 1rem;padding:.7rem .9rem}
+.querydock-embed-bar p{margin:0;flex:1 1 18rem;font-size:.92rem}
+.learn-prose .try-querydock{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.55rem .9rem;border:1px solid #0759bf;border-radius:.3rem;background:#fff;color:#0759bf;text-decoration:none;font-size:.85rem;font-weight:600}
+.learn-prose .try-querydock:hover{background:#edf4ff}
+.querydock-embed-frame iframe{display:block;width:100%;height:600px;border:0;border-top:1px solid #b7d1ff;background:#fff}
+@media(max-width:600px){.learn-prose .try-querydock{flex-basis:100%;justify-content:center}}
