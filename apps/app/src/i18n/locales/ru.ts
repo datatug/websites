@@ -182,14 +182,14 @@ export const ru: Dict = {
     },
 
     introVideo: {
-      title: 'Видео о DataTug · 1 мин (англ.)',
+      title: 'Видео о DataTug · 1 мин',
       close: 'Закрыть видео',
       play: 'Смотреть видео о DataTug',
       player: 'Знакомство с DataTug',
       all: 'Все видео',
     },
     exploreVideo: {
-      title: 'Смотрите: где мы продаём меньше, чем могли бы? (англ.)',
+      title: 'Смотрите: где мы продаём меньше, чем могли бы?',
       play: 'Смотреть видео о продажах на душу населения',
       player: 'Где мы продаём меньше, чем могли бы? — видео-объяснение DataTug',
     },
@@ -204,7 +204,7 @@ export const ru: Dict = {
       ],
       link: 'Узнать о MeaningGraph.I/O',
       film: {
-        title: 'Что означает число (англ.)',
+        title: 'Что означает число',
         play: 'Смотреть вводный фильм о MeaningGraph.I/O',
         player: 'Вводный фильм о MeaningGraph.I/O',
       },

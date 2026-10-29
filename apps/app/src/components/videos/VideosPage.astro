@@ -1,0 +1,95 @@
+---
+/**
+ * The videos page, `/en/videos/` and `/ru/videos/`: the films about DataTug, one VideoThumb card each (the card opens an overlay
+ * player; the plain "Watch on YouTube" link is the same address the thumb links to), then the MeaningGraph.I/O film under its
+ * own sub-heading. The Russian page lists the Russian films (the same four, with Russian narration and on-screen words); the
+ * two pages name each other (hreflang, x-default: English) and the header's switcher opens one from the other.
+ * The films are src/data/videos.ts; the words around them are below.
+ */
+import '../../styles/inner.css';
+import Layout from '../../layouts/Layout.astro';
+import VideoThumb from '../home/VideoThumb.astro';
+import { VIDEO_LOCALES, filmsFor, type VideoLocale } from '../../data/videos';
+import { breadcrumbStructuredData, videoStructuredData } from '../../lib/structured-data';
+import { dict } from '../../i18n';
+import { videosHref } from '../../links';
+
+interface Props {
+  locale: VideoLocale;
+}
+const { locale } = Astro.props;
+const ru = locale === 'ru';
+const films = filmsFor(locale);
+const close = dict(locale).home.introVideo.close;
+const copy = ru
+  ? {
+      title: 'Видео о DataTug',
+      description: 'Короткие фильмы о DataTug на реальных данных: знакомство, расследование, вопрос о продажах и фильм MeaningGraph.I/O. Озвучены и подписаны по-русски.',
+      lede: 'Короткие фильмы о том, что делает DataTug, на реальных данных. Озвучены и подписаны по-русски.',
+      play: (t: string) => `Смотреть: ${t}`,
+      watch: 'Смотреть на YouTube',
+      group: 'От MeaningGraph.I/O',
+      home: 'Главная',
+      uploaded: '2026-10-29',
+    }
+  : {
+      title: 'DataTug videos',
+      description: 'Short films about what DataTug does, made with real data: the introduction, a data investigation, a sales question and the MeaningGraph.I/O film.',
+      lede: 'Short films about what DataTug does, made with real data.',
+      play: (t: string) => `Play: ${t}`,
+      watch: 'Watch on YouTube',
+      group: 'From MeaningGraph.I/O',
+      home: 'Home',
+      uploaded: '2026-10-28',
+    };
+const translations = Object.fromEntries(VIDEO_LOCALES.map((code) => [code, videosHref(code)]));
+const self = new URL(videosHref(locale), 'https://datatug.app').href;
+const jsonLd = [
+  breadcrumbStructuredData([
+    { name: copy.home, item: ru ? 'https://datatug.app/ru/' : 'https://datatug.app/' },
+    { name: copy.title, item: self },
+  ]),
+  ...videoStructuredData([...films.datatug, films.meaningGraph], copy.uploaded, ru ? 'ru' : undefined),
+];
+---
+<Layout locale={locale} title={`${copy.title} — DataTug`} description={copy.description} current="videos" translations={translations} jsonLd={jsonLd}>
+  <section class="section videos-page" style="padding-top:4rem">
+    <div class="container">
+      <h1>{copy.title}</h1>
+      <p class="lede">{copy.lede}</p>
+      <ul class="video-grid">
+        {films.datatug.map((video) => (
+          <li class="video-card">
+            <VideoThumb id={video.id} poster={video.poster} posterWidth={video.posterWidth} posterHeight={video.posterHeight} title={video.title} play={copy.play(video.title)} player={video.title} close={close} duration={video.duration} objectPosition={video.objectPosition} aspect="16 / 9" />
+            <h2>{video.title} <span class="video-length">{video.duration}</span></h2>
+            <p>{video.description}</p>
+            <p class="video-links"><a href={'https://youtu.be/' + video.id}>{copy.watch} <span aria-hidden="true">↗</span></a>{video.more && <a href={video.more.href} rel={video.more.external ? 'noopener' : undefined}>{video.more.text} <span aria-hidden="true">{video.more.external ? '↗' : '→'}</span></a>}</p>
+          </li>
+        ))}
+      </ul>
+
+      <h2 class="video-group">{copy.group}</h2>
+      <ul class="video-grid">
+        {[films.meaningGraph].map((video) => (
+          <li class="video-card">
+            <VideoThumb id={video.id} poster={video.poster} posterWidth={video.posterWidth} posterHeight={video.posterHeight} title={video.title} play={copy.play(video.title)} player={video.title} close={close} duration={video.duration} objectPosition={video.objectPosition} aspect="16 / 9" />
+            <h3>{video.title} <span class="video-length">{video.duration}</span></h3>
+            <p>{video.description}</p>
+            <p class="video-links"><a href={'https://youtu.be/' + video.id}>{copy.watch} <span aria-hidden="true">↗</span></a>{video.more && <a href={video.more.href} rel="noopener">{video.more.text} <span aria-hidden="true">↗</span></a>}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .video-grid { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 2rem; }
+  .video-card { min-width: 0; }
+  .video-card h2, .video-card h3 { margin: 1rem 0 .4rem; font-size: 1.2rem; line-height: 1.3; }
+  .video-length { margin-left: .35rem; padding: .05rem .4rem; border-radius: 4px; background: var(--color-bg-band); color: var(--color-fg-muted); font-size: .8rem; font-weight: 600; white-space: nowrap; vertical-align: .08em; }
+  .video-card p { margin: 0 0 .6rem; color: var(--color-fg-muted); line-height: 1.6; }
+  .video-links { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; font-weight: 600; }
+  .video-group { margin: 3.5rem 0 0; font-size: 1.5rem; }
+  @media (max-width: 700px) { .video-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
