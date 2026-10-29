@@ -30,9 +30,10 @@ export function feedbackBuildTests({ dist: distUrl, expectedPages, excludedPages
       const russian = /<html\b[^>]*lang="ru"/.test(html);
       for (const [name, value] of Object.entries({
         space: FEEDBACK.space, app: FEEDBACK.app, screen: 'landing',
-        lang: russian ? 'ru' : 'en', color: '#0d63e9', position: 'left', launcher: 'hidden',
+        lang: russian ? 'ru' : 'en', position: 'right', launcher: 'hidden',
       })) assert.ok(script.includes(`data-${name}="${value}"`), `${file}: ${name}`);
       assert.match(script, /\sdefer(?:\s|>)/, file);
+      assert.doesNotMatch(script, /data-color=/, `${file}: launcher follows host theme`);
       assert.match(script, /data-label="[^"]+"/, file);
       assert.doesNotMatch(script, /data-(?:url|path|query|user|email|diagnostics|context)=/, file);
       assert.match(html, /<button\b[^>]*data-feedback-launcher[^>]*aria-haspopup="dialog"[^>]*hidden/, file);

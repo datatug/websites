@@ -8,6 +8,48 @@ export function feedbackLayoutTests({ test, expect, english = '/', russian = '/r
   const routes = [{ route: english, width: 320 }, { route: russian, width: 390 },
     ...(docs ? [{ route: docs, width: 390 }] : [])];
 
+  const appearancePages = [{ route: english, width: 390 }, { route: english, width: 1280 },
+    ...(docs ? [{ route: docs, width: 1280 }] : [])];
+  for (const { route, width } of appearancePages) test(`branded feedback follows the host theme at ${width}px on ${route}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const hostOrigin = new URL(test.info().project.use.baseURL!).origin;
+    // Appearance proof depends only on local host assets and the stubbed feedback API.
+    await page.route('**/*', (request) => new URL(request.request().url()).origin === hostOrigin
+      ? request.continue() : request.abort());
+    await page.route(widget, (request) => request.fulfill({ contentType: 'text/javascript', body:
+      'window.ImproveIt = { open() { document.body.dataset.feedbackOpened = "yes"; } };' }));
+    await page.goto(route, { waitUntil: 'domcontentloaded' });
+    const trigger = page.locator('[data-feedback-launcher]');
+    await expect(trigger).toBeVisible();
+    await expect(trigger.locator('svg[aria-hidden="true"]')).toHaveCount(1);
+    await page.locator('[data-consent-reject]').click();
+    const themeSelect = page.locator('starlight-theme-select select').filter({ visible: true }).first();
+    const hasThemeSelect = await themeSelect.count() > 0;
+    const hasThemeToggle = hasThemeSelect || await page.locator('[data-theme-toggle]').count() > 0;
+    for (const theme of hasThemeToggle ? ['light', 'dark'] : ['light']) {
+      if (hasThemeSelect) await themeSelect.selectOption(theme);
+      else if (theme === 'dark') await page.locator('[data-theme-toggle]').filter({ visible: true }).first().click();
+      if (hasThemeToggle) await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      const appearance = await trigger.evaluate((el) => {
+        const rect = el.getBoundingClientRect(), style = getComputedStyle(el);
+        return { right: innerWidth - rect.right, height: rect.height,
+          background: style.backgroundColor, color: style.color, animation: style.animationName };
+      });
+      expect(appearance.right).toBe(width < 768 ? 18 : 24);
+      expect(appearance.height).toBeGreaterThanOrEqual(48);
+      expect(appearance.background).toBe(theme === 'dark' ? 'rgb(52, 69, 56)' : 'rgb(239, 247, 220)');
+      expect(appearance.color).toBe(theme === 'dark' ? 'rgb(226, 237, 207)' : 'rgb(32, 44, 42)');
+      expect(appearance.animation).toBe('none');
+      await trigger.focus();
+      await expect(trigger).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(page.locator('body')).toHaveAttribute('data-feedback-opened', 'yes');
+      const screenshot = test.info().outputPath(`feedback-${theme}-${width}.png`);
+      await page.screenshot({ path: screenshot });
+      await test.info().attach(`feedback-${theme}-${width}`, { path: screenshot, contentType: 'image/png' });
+    }
+  });
+
   for (const { route, width } of routes) {
     test(`feedback clears consent and final footer content at ${width}px on ${route}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
@@ -85,6 +127,15 @@ export function feedbackLayoutTests({ test, expect, english = '/', russian = '/r
     await page.goto(english);
     const trigger = page.locator('[data-feedback-launcher]');
     await expect(trigger).toBeVisible();
+    // Start at the real preceding control so Tab enters the fixed launcher directly.
+    // Starting at body would focus the AI host's skip link and scroll before feedback.
+    await trigger.evaluate((el) => {
+      const controls = [...document.querySelectorAll<HTMLElement>('a[href],button,input,select,textarea,[tabindex="0"]')]
+        .filter((node) => node.tabIndex >= 0 && !node.hasAttribute('disabled') && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden');
+      const previous = controls[controls.indexOf(el as HTMLElement) - 1];
+      if (!previous) throw new Error('Feedback must have a preceding page control');
+      previous.focus({ preventScroll: true });
+    });
     await page.evaluate(() => {
       window.scrollTo({ top: 1000, behavior: 'instant' });
       const win = window as Window & { __feedbackScrolls?: number };
@@ -97,7 +148,6 @@ export function feedbackLayoutTests({ test, expect, english = '/', russian = '/r
     });
     const before = await page.evaluate(() => scrollY);
     await page.keyboard.press('Tab');
-    await trigger.focus();
     await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     await expect(trigger).toBeFocused();
     expect(await page.evaluate(() => scrollY)).toBe(before);
