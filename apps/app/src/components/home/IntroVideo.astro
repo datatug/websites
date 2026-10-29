@@ -1,7 +1,8 @@
 ---
 // The intro video as a small hero thumbnail: today's values for the reusable VideoThumb (see there for how it works).
 import { dict } from '../../i18n';
-import { LINKS } from '../../links';
+import { introFilm } from '../../data/videos';
+import { videosHref } from '../../links';
 import EnOnly from '../EnOnly.astro';
 import VideoThumb from './VideoThumb.astro';
 
@@ -10,9 +11,12 @@ interface Props {
 }
 const { locale } = Astro.props;
 const v = dict(locale).home.introVideo;
+// English and Russian have their own film and videos page; every other language gets the English ones, marked as English
+const film = introFilm(locale);
+const own = locale === 'en' || locale === 'ru';
 ---
-<VideoThumb class="intro-thumb" id="tjOzdzB_PGA" poster="/static/illustrations/intro-video-poster-1280.webp" posterWidth={1280} posterHeight={721} title={v.title} play={v.play} player={v.player} close={v.close} duration="1:01" objectPosition="60% 62%" />
-<a class="intro-all" href={LINKS.videos} hreflang={locale === 'en' ? undefined : 'en'}>{v.all}<EnOnly locale={locale} /></a>
+<VideoThumb class="intro-thumb" id={film.id} poster={film.poster} posterWidth={film.posterWidth} posterHeight={film.posterHeight} title={v.title} play={v.play} player={v.player} close={v.close} duration={film.duration} objectPosition={film.objectPosition} />
+<a class="intro-all" href={videosHref(locale)} hreflang={locale === 'en' || own ? undefined : 'en'}>{v.all}{!own && <EnOnly locale={locale} />}</a>
 
 <style>
   /* the hero's two buttons share the text column's width, and the card below matches it */

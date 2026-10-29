@@ -4,6 +4,7 @@ import { createSitemapConfig } from '@sneat/astro/scripts/sitemap.mjs';
 import { copyFileSync, writeFileSync } from 'node:fs';
 import { analyticsCsp, keepConsentScriptExternal, MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import { LOCALES, DEFAULT_LOCALE } from './locales.mjs';
+import { tugqlLinks } from '@datatug/site-kit/scripts/tugql-links.mjs';
 
 const SITE = 'https://datatug.app';
 
@@ -20,13 +21,13 @@ const APP_ORIGIN = new URL(process.env.PUBLIC_DATATUG_APP_URL?.trim() || SITE).o
 const ga = analyticsCsp(MEASUREMENT_IDS.app);
 const CSP = [
   "default-src 'self'",
-  // inline: the `js` class on <html> and the old-link forwarder on the home page; the only third-party script is gtag.js, after consent
-  ["script-src 'self' 'unsafe-inline'", ...ga.script].join(' '),
+  // inline: the `js` class and old-link forwarder. ImproveIt is feedback; gtag.js loads only after analytics consent.
+  ["script-src 'self' 'unsafe-inline'", ...ga.script, 'https://improveit.now'].join(' '),
   "style-src 'self' 'unsafe-inline'",
   ["img-src 'self' data:", ...ga.img].join(' '),
   "font-src 'self'",
   // the home page's intro video: the privacy-enhanced YouTube player, loaded only after a click (IntroVideo.astro)
-  "frame-src https://www.youtube-nocookie.com",
+  "frame-src https://www.youtube-nocookie.com https://improveit.now",
   ["connect-src 'self'", ...ga.connect].join(' '),
   `form-action 'self' ${APP_ORIGIN}`,
   "frame-ancestors 'none'",
@@ -132,18 +133,20 @@ const siteSitemap = createSitemapConfig({
   localeIndependent: ['/en/'],
 });
 /**
- * The demo page exists in English and Russian only (src/i18n/demo-page.ts, DEMO_PAGE_LOCALES; repeated here because this file cannot import TypeScript):
- * its sitemap entries name those two and x-default, the same cluster as its <head> (layouts/Layout.astro, `translations`), not one of fourteen.
+ * Two pages exist in English and Russian only: the demo page (src/i18n/demo-page.ts, DEMO_PAGE_LOCALES) and the videos page (src/data/videos.ts,
+ * VIDEO_LOCALES); repeated here because this file cannot import TypeScript. Their sitemap entries name those two and x-default, the same cluster as
+ * their <head> (layouts/Layout.astro, `translations`), not one of fourteen.
  */
-const DEMO_PAGE = { route: '/demo/', locales: ['en', 'ru'] };
+const TWO_LANGUAGE_PAGES = [{ route: '/demo/', locales: ['en', 'ru'] }, { route: '/videos/', locales: ['en', 'ru'] }];
 const sitemapConfig = {
   ...siteSitemap,
   serialize(item) {
     const { pathname } = new URL(item.url);
-    if (DEMO_PAGE.locales.some((l) => pathname === `/${l}${DEMO_PAGE.route}`)) {
+    const page = TWO_LANGUAGE_PAGES.find((p) => p.locales.some((l) => pathname === `/${l}${p.route}`));
+    if (page) {
       item.links = [
-        ...DEMO_PAGE.locales.map((l) => ({ lang: l, url: new URL(`/${l}${DEMO_PAGE.route}`, SITE).href })),
-        { lang: 'x-default', url: new URL(`/en${DEMO_PAGE.route}`, SITE).href },
+        ...page.locales.map((l) => ({ lang: l, url: new URL(`/${l}${page.route}`, SITE).href })),
+        { lang: 'x-default', url: new URL(`/en${page.route}`, SITE).href },
       ];
       return item;
     }
@@ -160,7 +163,7 @@ export default defineConfig({
   build: { format: 'directory', assets: 'static/_astro' },
   server: { port: 4350 },
   devToolbar: { enabled: false },
-  integrations: [edgeRules, sitemap(sitemapConfig)],
+  integrations: [tugqlLinks(), edgeRules, sitemap(sitemapConfig)],
   // The kit is consumed as source (no build step), so Vite must bundle it.
   vite: { build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
 });
