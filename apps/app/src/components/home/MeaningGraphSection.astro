@@ -3,6 +3,7 @@
 // intro film beside the copy. Sits between the "Explore. Join. Discover." section and the capabilities. The last point is
 // work that has not shipped yet and is marked as such (dashed marker, softer ink); its text begins "Next:" in every language.
 import { dict } from '../../i18n';
+import { meaningGraphFilm } from '../../data/videos';
 import { LINKS } from '../../links';
 import VideoThumb from './VideoThumb.astro';
 
@@ -13,6 +14,7 @@ const { locale } = Astro.props;
 const m = dict(locale).home.meaningGraph;
 const f = m.film;
 const close = dict(locale).home.introVideo.close;
+const film = meaningGraphFilm(locale);
 ---
 <section class="mg-section" id="meaning"><div class="home-wrap mg-grid">
   <div class="mg-copy">
@@ -23,7 +25,7 @@ const close = dict(locale).home.introVideo.close;
     <a class="home-button secondary" href={LINKS.meaningGraph} rel="noopener">{m.link} <span aria-hidden="true">↗</span></a>
   </div>
   <div class="mg-film">
-    <VideoThumb id="FQKSkWI0qDM" poster="/static/illustrations/meaninggraph-film-poster-1280.webp" posterWidth={1280} posterHeight={720} title={f.title} play={f.play} player={f.player} close={close} duration="1:43" objectPosition="50% 50%" aspect="16 / 9" />
+    <VideoThumb id={film.id} poster={film.poster} posterWidth={film.posterWidth} posterHeight={film.posterHeight} title={f.title} play={f.play} player={f.player} close={close} duration={film.duration} objectPosition={film.objectPosition} aspect="16 / 9" />
   </div>
 </div></section>
 
