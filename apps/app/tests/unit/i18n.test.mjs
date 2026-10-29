@@ -107,6 +107,12 @@ test('English keeps the founder\'s checklist and buttons; the hero names the sea
   assert.deepEqual(h.hero.benefits, ['Connect to anything', 'Join data in seconds', 'AI-powered insights', 'Cloud or self-host']);
   assert.equal(h.hero.tryDemo, 'Explore the demo project');
   assert.equal(h.hero.openApp, 'Open DataTug');
+  // founder, 2026-10-28: the hero's second button names the Web UI, with the CLI link under it
+  assert.equal(h.hero.openWebUi, 'Open DataTug Web UI');
+  // founder, 2026-10-28: the hero's second line
+  assert.equal(h.hero.subtitle, 'Auto-join in 1 click — by meaning, no ON clause.');
+  assert.equal(h.hero.vision, 'Build up your meaning graph with AI.');
+  assert.equal(h.hero.installCli, 'or install the CLI');
   // free is a usage tier, not a trial
   assert.deepEqual(h.hero.fine, ['No sign-up for the demo', 'Free for personal and public projects', 'No credit card']);
   assert.deepEqual(h.hero.illustrationNote, 'Product illustration');

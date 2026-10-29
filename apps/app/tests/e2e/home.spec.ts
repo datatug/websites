@@ -10,8 +10,8 @@ const tab = (page: Page, id: string) => page.locator(`${composer} input[data-sce
 
 /** What each language's home page says in the places the tests pin. */
 const WORDS = {
-  en: { h1: /Query multiple\s*databases\s*at once\./, intro: 'data exploration tool', tryDemo: 'Explore the demo project', openApp: 'Open DataTug', askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
-  ru: { h1: /Запрос к разным\s*базам данных\s*сразу\./, intro: 'инструмент исследования данных', tryDemo: 'Посмотреть демо-проект', openApp: 'Открыть DataTug', askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
+  en: { h1: /Query multiple\s*databases\s*at once\./, intro: 'data exploration tool', tryDemo: 'Explore the demo project', openApp: 'Open DataTug', openWebUi: 'Open DataTug Web UI', askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
+  ru: { h1: /Запрос к разным\s*базам данных\s*сразу\./, intro: 'инструмент исследования данных', tryDemo: 'Посмотреть демо-проект', openApp: 'Открыть DataTug', openWebUi: 'Открыть веб-интерфейс DataTug', askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
 } as const;
 
 for (const lang of LANGS) {
@@ -30,7 +30,7 @@ for (const lang of LANGS) {
       const demo = 'https://datatug.app/demo/start';
       const actions = page.locator('.hero-cta .home-actions');
       await expect(actions.getByRole('link', { name: w.tryDemo })).toHaveAttribute('href', demo);
-      await expect(actions.getByRole('link', { name: w.openApp, exact: true })).toHaveAttribute('href', 'https://datatug.app/home');
+      await expect(actions.getByRole('link', { name: w.openWebUi, exact: true })).toHaveAttribute('href', 'https://datatug.app/home');
       // the product picture's caption also leads to the live demo
       await expect(page.locator('.hero-visual .illustration-note a')).toHaveAttribute('href', demo);
       // the painted pieces are decorative (alt="", hidden from assistive technology) and actually load
@@ -50,23 +50,38 @@ for (const lang of LANGS) {
       check();
     });
 
-    test('hero: the fine print never leaves a separator dot at the start or end of a line, at every layout', async ({ page }) => {
-      // the layout is CSS only: one load, then each width, measured once the web fonts have settled
+    // Founder, 2026-10-28: under the demo button the fine print is three centred lines, one under another, with no separators; the CLI link sits under
+    // the Web UI button. Each button has its own column, and the columns share a row only when they have room.
+    test('hero: the fine print stacks under the demo button, centred, without separators, and each note stays with its own button, at every layout', async ({ page }) => {
       await page.goto(home);
       for (const width of [320, 375, 768, 900, 1000, 1280, 1440, 1920]) {
         await page.setViewportSize({ width, height: 900 });
         await page.evaluate(() => document.fonts.ready);
-        // each item carries its dot in front and is pulled left by the dot's width: the item that starts a line has its dot
-        // outside the clipping list, every other item has its dot inside it, and no item runs past the list's right edge
-        const lines = await page.locator('.hero-fine').evaluate((ul) => {
-          const box = ul.getBoundingClientRect();
-          const items = [...ul.children].map((li) => li.getBoundingClientRect());
-          return items.map((b, i) => ({ startsLine: i === 0 || b.top > items[i - 1].top + 1, dotClipped: b.left < box.left - 0.5, overflows: b.right > box.right + 0.5 }));
+        const r = await page.locator('.hero-cta .home-actions').evaluate((actions) => {
+          const columns = [...actions.querySelectorAll('.hero-action')];
+          const fine = actions.querySelector('.hero-fine') as HTMLElement;
+          const items = [...fine.children] as HTMLElement[];
+          const tops = items.map((li) => li.getBoundingClientRect().top);
+          const box = fine.getBoundingClientRect();
+          return {
+            columns: columns.length,
+            fineInDemoColumn: columns[0].contains(fine) && columns[0].querySelector('.home-button.primary') !== null,
+            cliInWebUiColumn: columns[1].querySelector('a.hero-cli') !== null && columns[1].querySelector('.home-button.secondary') !== null,
+            count: items.length,
+            stacked: tops.every((t, i) => i === 0 || t > tops[i - 1] + 1),
+            dots: items.map((li) => getComputedStyle(li, '::before').display),
+            centred: getComputedStyle(fine).alignItems === 'center' && getComputedStyle(fine).textAlign === 'center',
+            inside: items.every((li) => { const b = li.getBoundingClientRect(); return b.left >= box.left - 0.5 && b.right <= box.right + 0.5; }),
+          };
         });
-        for (const [i, item] of lines.entries()) {
-          expect(item.dotClipped, `${width}px, item ${i}`).toBe(item.startsLine);
-          expect(item.overflows, `${width}px, item ${i}`).toBe(false);
-        }
+        expect(r.columns, `${width}px`).toBe(2);
+        expect(r.fineInDemoColumn, `${width}px: the fine print is under the demo button`).toBe(true);
+        expect(r.cliInWebUiColumn, `${width}px: the CLI link is under the Web UI button`).toBe(true);
+        expect(r.count, `${width}px`).toBe(3);
+        expect(r.stacked, `${width}px: one item per line`).toBe(true);
+        expect(r.dots, `${width}px: no separator`).toEqual(['none', 'none', 'none']);
+        expect(r.centred, `${width}px`).toBe(true);
+        expect(r.inside, `${width}px: no item runs out of the list`).toBe(true);
       }
     });
 
@@ -320,6 +335,24 @@ for (const lang of LANGS) {
         }
       });
     }
+  });
+}
+
+// The hero's two buttons wrap onto two rows when they do not fit side by side, and a label never spills out of its button: swept from 320 to 1920px
+// in steps of about 40px, in English, Russian and German (the long labels), against the home page of each.
+for (const [lang, path] of [['en', '/en/'], ['ru', '/ru/'], ['de', '/de/']] as const) {
+  test(`hero buttons: no label is clipped by its button from 320 to 1920px (${lang})`, async ({ browser }) => {
+    test.slow();
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(path);
+    for (let width = 320; width <= 1920; width += 40) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => document.fonts.ready);
+      const clipped = await page.locator('.hero-cta .home-button').evaluateAll((buttons) => buttons.map((b) => ({ text: (b.textContent ?? '').trim(), over: b.scrollWidth - b.clientWidth })).filter((b) => b.over > 0));
+      expect(clipped, `${lang} at ${width}px`).toEqual([]);
+    }
+    await ctx.close();
   });
 }
 

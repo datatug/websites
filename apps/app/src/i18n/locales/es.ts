@@ -84,13 +84,13 @@ export const es: Dict = {
         "Nube o autoalojado"
       ],
       "tryDemo": "Explorar proyecto de demostración",
-      "openApp": "Abrir DataTug",
+      "openApp": "Abrir DataTug", "openWebUi": "Abrir DataTug Web UI", "subtitle": "Une automáticamente con 1 clic: por significado, sin cláusula ON.", "vision": "Construye tu grafo de significados con IA.",
       "fine": [
         "Sin registro para la demostración",
         "Gratis para proyectos personales y públicos",
         "Sin tarjeta de crédito"
       ],
-      "installCli": "¿Prefieres la terminal? Instala la CLI",
+      "installCli": "o instala la CLI",
       "scribble": [
         "Cualquier dato.",
         "Tu camino. ↙"
@@ -302,7 +302,32 @@ export const es: Dict = {
       "title": "Ver introducción de 1 minuto",
       "close": "Cerrar vídeo",
       "play": "Reproducir vídeo de introducción de DataTug",
-      "player": "Introducción a DataTug"
+      "player": "Introducción a DataTug",
+      "all": "Todos los vídeos"
+    },
+    "exploreVideo": {
+      "title": "Mira: ¿dónde estamos vendiendo de menos?",
+      "play": "Reproducir el vídeo explicativo de ventas per cápita",
+      "player": "¿Dónde estamos vendiendo de menos? — vídeo explicativo de DataTug"
+    },
+    "meaningGraph": {
+      "eyebrow": "Significados, con MeaningGraph.I/O",
+      "title": [
+        "Tus datos,",
+        "con su significado incluido."
+      ],
+      "text": "MeaningGraph.I/O es un registro abierto de significados compartidos — Country, Order, Customer — que personas, herramientas y agentes de IA pueden leer por igual. DataTug parte de la misma idea: dale a una columna su significado una sola vez y sigue los registros relacionados entre tus bases de datos por lo que significan, no por cómo se llamen sus columnas. Conectar DataTug con el registro de MeaningGraph es el siguiente paso.",
+      "points": [
+        "Asigna a una columna su significado, directamente en la cuadrícula de resultados",
+        "Sigue registros relacionados entre fuentes, según su significado",
+        "Próximo paso: consultar y compartir significados en el registro de MeaningGraph, desde DataTug"
+      ],
+      "link": "Explora MeaningGraph.I/O",
+      "film": {
+        "title": "Lo que significa un número",
+        "play": "Reproducir el cortometraje de introducción a MeaningGraph.I/O",
+        "player": "Cortometraje de introducción a MeaningGraph.I/O"
+      }
     },
     "aiInvite": {
       "eyebrow": "IA y DataTug",
