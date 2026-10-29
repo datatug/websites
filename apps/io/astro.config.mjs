@@ -4,6 +4,7 @@ import starlight from '@astrojs/starlight';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { redirectRules } from './redirects.mjs';
 import { keepConsentScriptExternal } from '@datatug/site-kit/analytics/sites.mjs';
+import { tugqlLinks } from '@datatug/site-kit/scripts/tugql-links.mjs';
 
 // Review-only pages under /directions/ exist only in PREVIEW_ROUTES=1 builds (a
 // production build has none: src/pages/directions/[slug].astro returns no paths).
@@ -39,6 +40,7 @@ const edgeRedirects = {
 export default defineConfig({
   site: 'https://datatug.io',
   integrations: [
+    tugqlLinks(),
     starlight({
       title: 'DataTug Docs',
       disable404Route: true,
