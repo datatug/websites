@@ -4,6 +4,7 @@ import { createSitemapConfig } from '@sneat/astro/scripts/sitemap.mjs';
 import { copyFileSync, writeFileSync } from 'node:fs';
 import { analyticsCsp, keepConsentScriptExternal, MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import { LOCALES, DEFAULT_LOCALE } from './locales.mjs';
+import { tugqlLinks } from '@datatug/site-kit/scripts/tugql-links.mjs';
 
 const SITE = 'https://datatug.app';
 
@@ -150,7 +151,7 @@ export default defineConfig({
   build: { format: 'directory', assets: 'static/_astro' },
   server: { port: 4350 },
   devToolbar: { enabled: false },
-  integrations: [edgeRules, sitemap(sitemapConfig)],
+  integrations: [tugqlLinks(), edgeRules, sitemap(sitemapConfig)],
   // The kit is consumed as source (no build step), so Vite must bundle it.
   vite: { build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
 });

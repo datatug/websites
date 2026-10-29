@@ -430,3 +430,12 @@ test('a link to the app\'s origin always has a path (/home, /demo ...); only the
   assert.deepEqual(bare, [], 'these links point at the bare origin, which is the landing: give each the app\'s page (appHomeUrl), or, if it names the site, list it in NAMES_THE_SITE');
   for (const word of ['App', 'Приложение', 'DataTug.app', 'Open DataTug ↗', 'Открыть DataTug ↗']) assert.ok(seen.has(word), `a link "${word}" to ${appHomeUrl(APP_ORIGIN)} was found`);
 });
+
+test('TugQL: the first prose mention links to tugql.org, once, on the English and Russian home pages, never in the head', opts, () => {
+  const link = /<a href="https:\/\/tugql\.org\/" rel="noopener">TugQL<\/a>/g;
+  for (const p of ['index.html', 'ru/index.html']) {
+    const html = readFileSync(join(dist, p), 'utf8');
+    assert.equal((html.slice(html.indexOf('<main')).match(link) ?? []).length, 1, `${p}: one linked mention`);
+    assert.ok(!/<head>[\s\S]*<\/head>/.exec(html)[0].includes('tugql.org/"'), `${p}: none in the head`);
+  }
+});

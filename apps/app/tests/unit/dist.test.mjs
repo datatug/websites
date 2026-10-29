@@ -916,3 +916,33 @@ test('the sitemap gives the videos page its two versions, not a cluster of fourt
     assert.deepEqual(langs, ['en', 'ru', 'x-default'], l);
   }
 });
+
+// ---- 8. TugQL links to tugql.org (founder 2026-10-29): the first prose mention on a page, added at build time (packages/site-kit/src/scripts/tugql-links.mjs) ----
+
+const TUGQL_LINK = /<a href="https:\/\/tugql\.org\/" rel="noopener">TugQL<\/a>/g;
+const mainOf = (html) => html.slice(html.indexOf('<main'));
+
+test('TugQL: the first prose mention on a representative page links to tugql.org, once, in English and Russian', opts, () => {
+  const pages = ['index.html', 'en/index.html', 'ru/index.html', 'ru/demo/index.html', 'en/demo/index.html', 'en/compare/chat2db/index.html', 'en/under-the-hood/how-the-demo-works/index.html', 'en/features/index.html', 'en/supported-databases/index.html'];
+  for (const p of pages) {
+    const links = mainOf(read(p)).match(TUGQL_LINK) ?? [];
+    assert.equal(links.length, 1, `${p}: one linked mention`);
+  }
+  // the article's entry for TugQL links as well as the first mention (the card that names it first)
+  assert.ok((mainOf(read('en/under-the-hood/tools-we-built/index.html')).match(/<a href="https:\/\/tugql\.org\/" rel="noopener"[^>]*>TugQL<\/a>/g) ?? []).length >= 2, 'tools-we-built: the first mention and the TugQL entry');
+  assert.match(read('en/under-the-hood/tools-we-built/index.html'), /<strong[^>]*><a href="https:\/\/tugql\.org\/" rel="noopener"[^>]*>TugQL<\/a><\/strong> is the open query language/, 'the entry');
+});
+
+test('TugQL: never in the head, in code or in a label, and a page without a prose mention is unaffected', opts, () => {
+  for (const [p, html] of Object.entries({ en: read('en/index.html'), ru: read('ru/index.html'), demo: read('en/demo/index.html') })) {
+    assert.ok(!/<head>[\s\S]*<\/head>/.exec(html)[0].includes('tugql.org/"'), `${p}: no tugql.org link in the head`);
+    assert.doesNotMatch(html, /<(?:code|pre|button)[^>]*>[^<]*<a href="https:\/\/tugql\.org\//, `${p}: no link inside code or a button`);
+    assert.doesNotMatch(html, /<title>[^<]*<a /, `${p}: no markup in the title`);
+  }
+  // this page names TugQL only in a status label ("TugQL joins in the CLI"): left as it was
+  const label = read('en/features/follow-related-records/index.html');
+  assert.ok(label.includes('TugQL'), 'the page still names TugQL');
+  assert.ok(!label.includes('href="https://tugql.org/"'), 'a label is not linked');
+  // a page that never says TugQL has no link to its site
+  assert.ok(!read('en/pricing/index.html').includes('tugql.org'), 'pricing');
+});

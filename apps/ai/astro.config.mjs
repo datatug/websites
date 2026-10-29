@@ -6,6 +6,7 @@ import { copyFileSync, writeFileSync } from 'node:fs';
 
 import { analyticsCsp, keepConsentScriptExternal, MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import { LOCALES, DEFAULT_LOCALE } from './locales.mjs';
+import { tugqlLinks } from '@datatug/site-kit/scripts/tugql-links.mjs';
 
 const SITE = 'https://datatug.ai';
 
@@ -108,6 +109,6 @@ export default defineConfig({
   // Astro i18n routing gives components Astro.currentLocale for free.
   i18n: { defaultLocale: DEFAULT_LOCALE, locales: LOCALES, routing: { prefixDefaultLocale: false } },
   // /kit/* are the component examples (PREVIEW_ROUTES only): noindex, and kept out of the sitemap.
-  integrations: [...(PREVIEWS ? [previews] : []), headers, sitemap(sitemapConfig)],
+  integrations: [tugqlLinks(), ...(PREVIEWS ? [previews] : []), headers, sitemap(sitemapConfig)],
   vite: { build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
 });

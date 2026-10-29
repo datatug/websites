@@ -400,3 +400,14 @@ test('the pricing page moved to datatug.app: it is not built here, every link to
   assert.doesNotMatch(readFileSync(join(root, 'public', 'sitemap.xml'), 'utf8'), /pricing/);
   assert.match(readFileSync(join(root, 'public', 'llms.txt'), 'utf8'), /- Pricing: https:\/\/datatug\.app\/en\/pricing\/\n/);
 });
+
+test('TugQL: the first prose mention links to tugql.org, once, on the home pages and the docs (English and Russian), and never in code', { skip: !built }, () => {
+  const mainOf = (html) => html.slice(html.indexOf('<main'));
+  const link = /<a href="https:\/\/tugql\.org\/" rel="noopener">TugQL<\/a>/g;
+  for (const p of ['index.html', 'ru/index.html', 'en/docs/concepts/http-sources/index.html', 'ru/docs/concepts/http-sources/index.html', 'en/docs/reference/cli/index.html', 'ru/docs/reference/cli/index.html']) {
+    const html = readFileSync(join(dist, p), 'utf8');
+    assert.equal((mainOf(html).match(link) ?? []).length, 1, `${p}: one linked mention`);
+    assert.doesNotMatch(html, /<code[^>]*>[^<]*<a href="https:\/\/tugql\.org\//, `${p}: no link inside code`);
+    assert.ok(!/<head>[\s\S]*<\/head>/.exec(html)[0].includes('tugql.org/"'), `${p}: none in the head`);
+  }
+});
