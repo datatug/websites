@@ -45,6 +45,40 @@ export function feedbackLayoutTests({ test, expect, english = '/', russian = '/r
     await expect(page.locator('[data-analytics-consent]')).toBeHidden();
   });
 
+  for (const width of [320, 375, 390]) test(`language navigation takes precedence over feedback at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 320 ? 568 : width === 375 ? 667 : 844 });
+    await page.route(widget, (request) => request.fulfill({ contentType: 'text/javascript', body: 'window.ImproveIt = { open() {} };' }));
+    await page.goto(english);
+    const feedback = page.locator('[data-feedback-launcher]');
+    const language = page.locator('header .lang-trigger');
+    const menu = page.locator('header .lang-menu');
+    await expect(feedback).toBeVisible();
+    await language.focus();
+    await page.keyboard.press('Tab');
+    await expect(menu).toBeVisible();
+    await expect(feedback).toBeHidden();
+    for (const link of await menu.locator('a').all()) {
+      await link.focus();
+      await link.scrollIntoViewIfNeeded();
+      await expect(link).toBeFocused();
+      expect(await link.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return top === el || el.contains(top);
+      }), `language item ${(await link.textContent())?.trim()} receives pointer input`).toBe(true);
+    }
+    await page.keyboard.press('Escape');
+    await page.mouse.move(width - 1, 1);
+    await expect(menu).toBeHidden();
+    await expect(feedback).toBeVisible();
+    await language.hover();
+    await expect(menu).toBeVisible();
+    await expect(feedback).toBeHidden();
+    await page.mouse.move(width - 1, 1);
+    await expect(menu).toBeHidden();
+    await expect(feedback).toBeVisible();
+  });
+
   test('keyboard focus on the fixed feedback trigger never scrolls the page', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.route(widget, (request) => request.fulfill({ contentType: 'text/javascript', body: 'window.ImproveIt = { open() {} };' }));

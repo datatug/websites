@@ -76,6 +76,9 @@ const label = labels[locale] ?? labels.en;
   .feedback-launcher:focus-visible { outline: 3px solid #084dbd; outline-offset: 3px; }
   :global(html[data-dt-menu-shown]) .feedback-launcher { visibility: hidden; }
   :global(html:has(#starlight__sidebar:popover-open)) .feedback-launcher { visibility: hidden; }
+  /* The shared language menu opens on hover or focus, including inside the fixed header.
+     Its links cannot be scrolled clear of other chrome: give that navigation the whole viewport. */
+  :global(html:has(header .lang:not(.lang-dismissed):is(:hover, :focus-within))) .feedback-launcher { visibility: hidden; }
   @media (max-width: 767px) {
     .feedback-launcher { left: 18px; bottom: 18px; }
     :global(html:has(.dt-consent:not([hidden]))) .feedback-launcher {
