@@ -923,13 +923,14 @@ const TUGQL_LINK = /<a href="https:\/\/tugql\.org\/" rel="noopener">TugQL<\/a>/g
 const mainOf = (html) => html.slice(html.indexOf('<main'));
 
 test('TugQL: the first prose mention on a representative page links to tugql.org, once, in English and Russian', opts, () => {
-  const pages = ['index.html', 'en/index.html', 'ru/index.html', 'ru/demo/index.html', 'en/demo/index.html', 'en/compare/chat2db/index.html', 'en/under-the-hood/how-the-demo-works/index.html', 'en/features/index.html', 'en/supported-databases/index.html'];
+  const pages = ['index.html', 'en/index.html', 'ru/index.html', 'ru/demo/index.html', 'en/demo/index.html', 'en/compare/chat2db/index.html', 'en/features/index.html', 'en/supported-databases/index.html'];
   for (const p of pages) {
     const links = mainOf(read(p)).match(TUGQL_LINK) ?? [];
     assert.equal(links.length, 1, `${p}: one linked mention`);
   }
-  // the article's entry for TugQL links as well as the first mention (the card that names it first)
-  assert.ok((mainOf(read('en/under-the-hood/tools-we-built/index.html')).match(/<a href="https:\/\/tugql\.org\/" rel="noopener"[^>]*>TugQL<\/a>/g) ?? []).length >= 2, 'tools-we-built: the first mention and the TugQL entry');
+  // the article's TugQL entry is the one prose link (the diagram's labels are not prose, and the entry's own hand-written link is left alone)
+  assert.equal((mainOf(read('en/under-the-hood/tools-we-built/index.html')).match(/<a href="https:\/\/tugql\.org\/"[^>]*>TugQL<\/a>/g) ?? []).length, 1, 'tools-we-built: one prose link');
+  assert.equal((mainOf(read('en/under-the-hood/how-the-demo-works/index.html')).match(/<a href="https:\/\/tugql\.org\/">TugQL<\/a>/g) ?? []).length, 1, 'how-the-demo-works: one prose link, the hand-written one (no second one is added)');
   assert.match(read('en/under-the-hood/tools-we-built/index.html'), /<strong[^>]*><a href="https:\/\/tugql\.org\/" rel="noopener"[^>]*>TugQL<\/a><\/strong> is the open query language/, 'the entry');
 });
 
@@ -945,4 +946,10 @@ test('TugQL: never in the head, in code or in a label, and a page without a pros
   assert.ok(!label.includes('href="https://tugql.org/"'), 'a label is not linked');
   // a page that never says TugQL has no link to its site
   assert.ok(!read('en/pricing/index.html').includes('tugql.org'), 'pricing');
+});
+
+test('TugQL: every built page has at most one prose link to tugql.org, never in a title, figure, code or control', opts, async () => {
+  const { tugqlLinkProblems } = await import('@datatug/site-kit/scripts/tugql-links.mjs');
+  const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : f.endsWith('.html') ? [join(d, f)] : []));
+  for (const file of walk(dist)) assert.deepEqual(tugqlLinkProblems(readFileSync(file, 'utf8')), [], file.slice(dist.length));
 });
