@@ -3,7 +3,7 @@
  * Post-deploy smoke test for datatug.app's landing. Run by the deploy workflow after the worker is deployed; any mismatch
  * fails the job.
  *
- *   node scripts/post-deploy-smoke.mjs https://datatug.app [--bare-root-is-landing] [--root-is-landing | --root-fallback] [--locale-slash] [--pages-redirects] [--www]
+ *   node scripts/post-deploy-smoke.mjs https://datatug.app [--bare-root-is-landing] [--root-is-landing | --root-fallback] [--locale-slash] [--pages-redirects] [--www] [--demo]
  *                                      [--pro-checkout open|closed] [--indexable] [--attempts N] [--delay SECONDS] [--timeout SECONDS] [--deadline SECONDS]
  *
  * datatug.app is shared: this Worker answers a few paths (/en/*, /ru/*, /static/*, robots.txt and the favicons) and the app's
@@ -15,9 +15,12 @@
  *                 canonical address, one h1, `noindex`) and not the app's, the pricing page's checkout controls (every Subscribe and Early access button: its tag, plan,
  *                 period, availability, address, disabled or not) are those of THIS build, so the deploy's activation state (PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED) is what was built, /en and /ru redirect to /en/ and
  *                 /ru/, a file of this build under /static/ is served with a type that is not HTML, robots.txt is text, both favicons
- *                 are images, and a missing page under /en/, under /ru/ (in Russian) and a missing file under /static/ are real 404s;
+ *                 are images, and a missing page under /en/, under /ru/ (in Russian) and a missing file under /static/ are real 404s; the demo's landing page:
+ *                 bare /demo is ONE redirect to /en/demo/ (the exact route datatug.app/demo and dist/_redirects), /en/demo/ and /ru/demo/ are the landing's pages
+ *                 in their language, and their button opens the app's short opening address /demo/start;
  *   the app       is still the app: /my, /home and /login are the app's page (its root element, <sneat-datatug-root>, which no page of the
- *                 landing has), /, with neither root flag, is the app's too, and /__/firebase/init.json, the
+ *                 landing has), /, with neither root flag, is the app's too, /demo with a query string (the sites' hand-off: the exact route misses it) and
+ *                 /demo/start are the app's page, and /__/firebase/init.json, the
  *                 sign-in helper that another Worker owns, is JSON. These checks tie this deploy to ANOTHER repository's output
  *                 (datatug/datatug-apps), and a failure says so: it means the app changed, or is down, not this site.
  *
@@ -42,6 +45,8 @@
  * --pages-redirects   (rule group `pages`) each of PAGES (zone-config.mjs: terms, privacy, compare, later pricing), with and without the slash, and with a query
  *                     string, redirects to `/en/<page>/`, query string kept, AND `/en/<page>/` is a page of the landing with status 200 (not the app's page).
  * --www               (rule group `www`) `www.datatug.app/home?utm_source=smoke` redirects to `https://datatug.app/home?utm_source=smoke`.
+ * --demo              (rule group `demo`) `demo.datatug.app/smoke?utm_source=smoke` redirects to `https://datatug.app/demo/start?utm_source=smoke` (query string kept,
+ *                     path not): DEMO_TARGET in zone-config.mjs, the demo's short opening address.
  *
  * --pro-checkout     the state this deploy expects Pro's Subscribe to be in on /en/pricing/: `open` (a link to the checkout, with exactly the address datatug.io's page
  *                     opened before the page moved) or `closed` (no link). The deploy workflow passes it from the same repository variable the build is made from
@@ -58,23 +63,25 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { pricingPageProblem } from '../../../packages/site-kit/src/pricing/landing-page.mjs';
-import { PAGES, WWW_HOST } from './zone-config.mjs';
+import { DEMO_HOST, DEMO_TARGET, PAGES, WWW_HOST } from './zone-config.mjs';
 import { LOCALES } from '../locales.mjs';
 
 /** The element the app's page is built around (read from the live page, 2026-10-09). Nothing on the landing has it. */
 export const APP_ROOT = '<sneat-datatug-root';
-export const HEADLINE =/Any data\.[\s\S]{0,40}Your questions\.[\s\S]{0,40}Real answers\./;
+export const HEADLINE = /Query multiple[\s\S]{0,40}databases[\s\S]{0,40}at once\./;
 const CYRILLIC = /[А-Яа-яЁё]{4,}/;
 /** The inner pages, built at `/en/<page>/` (src/pages/en), and the title of each: the page's name, then " — DataTug" (datatug.io's, apps/io/src/pages/<page>.astro). */
 export const INNER_PAGES = {
-  'ways-to-use': 'Ways to use DataTug — DataTug',
-  'knowledge-graph': 'Knowledge graph — DataTug',
+  'ways-to-use': 'Database MCP server and SQL CLI — DataTug',
+  'knowledge-graph': 'Data knowledge graph — DataTug',
   pricing: 'Pricing — DataTug',
-  compare: 'Compare — DataTug',
-  terms: 'Terms — DataTug',
-  privacy: 'Privacy — DataTug',
+  compare: 'DBeaver and DataGrip alternative — DataTug',
+  terms: 'Terms of service — DataTug',
+  privacy: 'Privacy notice — DataTug',
 };
 const CANONICAL_ROOT = /<link\b(?=[^>]*\brel="canonical")[^>]*\bhref="https:\/\/datatug\.app\/"/;
+/** The demo's landing page (src/components/demo/DemoPage.astro): its button, which opens the app's short opening address. */
+export const DEMO_PAGE_CTA = /<a\b(?=[^>]*\bdata-demo-cta\b)[^>]*\bhref="https:\/\/datatug\.app\/demo\/start"/;
 
 const isHtml = (type) => /text\/html/i.test(type);
 
@@ -148,7 +155,7 @@ function requestSignal(ms, deadlineSignal) {
  * `staticFile` is the path of a file of this build under /static/. `deadlineSignal` aborts every request in flight when the run's overall deadline
  * passes; checks not reached by then are reported as failures ("not checked before the deadline").
  */
-export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding = false, rootFallback = false, localeSlash = false, pagesRedirects = false, www = false, wwwBase = `https://${WWW_HOST}`, indexable = false, proCheckout, staticFile = staticFileOfBuild(), pricingControls = pricingControlsOfBuild(), timeoutMs = 15_000, deadlineSignal, log = console.log } = {}, fetchImpl = fetch) {
+export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding = false, rootFallback = false, localeSlash = false, pagesRedirects = false, www = false, wwwBase = `https://${WWW_HOST}`, demo = false, demoBase = `https://${DEMO_HOST}`, indexable = false, proCheckout, staticFile = staticFileOfBuild(), pricingControls = pricingControlsOfBuild(), timeoutMs = 15_000, deadlineSignal, log = console.log } = {}, fetchImpl = fetch) {
   if (rootIsLanding && rootFallback) throw new Error('--root-is-landing and --root-fallback are alternatives (the rewrite, or the redirect that is the first fallback): pass one');
   const failures = [];
   /** Every check is declared first and run in order, so that a deadline can name the ones it never reached. */
@@ -209,11 +216,20 @@ export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding
   check('/en/no-such-page/', 'a 404', (r) => (r.status === 404 ? '' : `status ${r.status} (a missing page must be a 404)`));
   check('/ru/no-such-page/', 'a 404 in Russian', (r) => (r.status === 404 && /<html[^>]*\blang="ru"/.test(r.body) ? '' : `status ${r.status} (a missing page under /ru/ must be a 404, in Russian)`));
   check('/static/no-such-file.png', 'a 404', (r) => (r.status === 404 ? '' : `status ${r.status} (a missing file under /static/ must be a 404, not the app's page)`));
+  // the demo's landing page: bare /demo (the exact route datatug.app/demo) is ONE redirect to it; its button opens the app's /demo/start
+  check('/demo', 'ONE redirect to /en/demo/ (the exact route datatug.app/demo and dist/_redirects)', redirectsToExactly('/en/demo/'));
+  for (const [path, lang] of [['/en/demo/', 'en'], ['/ru/demo/', 'ru']]) {
+    check(path, `the landing's demo page (HTML, lang="${lang}", a button to https://datatug.app/demo/start), not the app's`, (r) =>
+      landingPageError(r) || (new RegExp(`<html[^>]*\\blang="${lang}"`).test(r.body) ? '' : `not lang="${lang}"`) || (lang === 'ru' && !CYRILLIC.test(r.body) ? 'no Cyrillic text' : '') || (DEMO_PAGE_CTA.test(r.body) ? '' : 'no button to https://datatug.app/demo/start') || robotsError(r));
+  }
 
   // the app is still the app: it answers every other path
   check('/my', `the app's page (${APP_ROOT}>)`, appPage, { note: APP_SIDE });
   check('/home', `the app's start page (${APP_ROOT}>)`, appPage, { note: APP_SIDE });
   check('/login', `the app's sign-in page (${APP_ROOT}>)`, appPage, { note: APP_SIDE });
+  // /demo with a query string is the sites' hand-off: the exact route datatug.app/demo misses it, so the app answers; /demo/start is the app's too
+  check('/demo?utm_source=smoke', `the app's page (${APP_ROOT}>): the exact route /demo misses a query string, so the hand-off still reaches the app`, appPage, { note: APP_SIDE });
+  check('/demo/start', `the app's page (${APP_ROOT}>): the demo's short opening address`, appPage, { note: APP_SIDE });
   check(
     '/__/firebase/init.json',
     'JSON from the sign-in helper',
@@ -259,6 +275,12 @@ export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding
   if (www) {
     // the rule of the group `www` and its proxied DNS record; the request goes to www.<domain>, the redirect must land on <base>
     check('/home?utm_source=smoke', `a redirect to ${new URL('/home?utm_source=smoke', base).href} (the www rule and record)`, redirectsToExactly('/home?utm_source=smoke', wwwBase), { origin: wwwBase });
+  }
+  if (demo) {
+    // the rule of the group `demo` and its proxied DNS record; the request goes to demo.<domain>, the redirect must land on <base>/demo/start (DEMO_TARGET's path)
+    // with the query string
+    const target = `${new URL(DEMO_TARGET).pathname}?utm_source=smoke`;
+    check('/smoke?utm_source=smoke', `a redirect to ${new URL(target, base).href} (the demo rule and record)`, redirectsToExactly(target, demoBase), { origin: demoBase });
   }
 
   const expired = () => deadlineSignal?.aborted === true;
@@ -341,7 +363,7 @@ export async function smoke(base, { attempts = 13, delayMs = 10_000, deadlineMs 
 export function parseArgs(args) {
   const states = ['open', 'closed'];
   const valueFlags = { '--attempts': 'integer', '--delay': 'integer', '--timeout': 'number', '--deadline': 'number' };
-  const bool = ['--root-is-landing', '--bare-root-is-landing', '--root-fallback', '--locale-slash', '--pages-redirects', '--www', '--indexable'];
+  const bool = ['--root-is-landing', '--bare-root-is-landing', '--root-fallback', '--locale-slash', '--pages-redirects', '--www', '--demo', '--indexable'];
   const nums = {};
   const positional = [];
   let proCheckout;
@@ -371,6 +393,7 @@ export function parseArgs(args) {
       localeSlash: args.includes('--locale-slash'),
       pagesRedirects: args.includes('--pages-redirects'),
       www: args.includes('--www'),
+      demo: args.includes('--demo'),
       indexable: args.includes('--indexable'),
       ...(proCheckout ? { proCheckout } : {}),
       ...('--attempts' in nums ? { attempts: nums['--attempts'] } : {}),

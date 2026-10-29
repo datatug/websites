@@ -141,7 +141,7 @@ It is the front door for people who install, script, self-host or build on DataT
 
 - the one-line install command and a link to the docs, at the top;
 - the ways in: the CLI and its terminal interface, the MCP server and the agent API, and the skills plugin (which links to DataTug.ai);
-- the open formats: project files in Git, DTQL, ModelSpec and MeaningGraph;
+- the open formats: project files in Git, TugQL, ModelSpec and MeaningGraph;
 - built on DataTug: Incidentius;
 - built with: inGitDB, DALgo and SpecScore;
 - one line that points to the product, DataTug.app.

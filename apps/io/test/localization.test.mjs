@@ -13,6 +13,9 @@ test('localized routes select the correct locale and equivalent page', () => {
   assert.equal(localePath('/ru/install/', 'en'), '/en/install/');
   assert.equal(localePath('/install/', 'ru'), '/ru/install/');
   assert.equal(localePath('/apps/cli/', 'ru'), '/ru/apps/cli/');
+  assert.equal(localePath('/ai/', 'ru'), '/ru/ai/');
+  assert.equal(localePath('/en/ai/', 'ru'), '/ru/ai/');
+  assert.equal(localePath('/ru/ai/', 'en'), '/en/ai/');
   assert.equal(localePath('/en/docs/quickstart/?tab=install#verify', 'ru'), '/ru/docs/quickstart/?tab=install#verify');
   assert.equal(localeHref('en', '/'), '/');
   assert.equal(localeHref('ru', '/'), '/ru/');

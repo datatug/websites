@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { parse as parseHtml } from 'parse5';
+import { siteCopy } from '../src/i18n/site.ts';
 import { SKILLS_MOVED_TO_AI } from '../redirects.mjs';
 import { appHomeUrl, appSignInUrl } from '@datatug/site-kit/ecosystem';
 import { builtAppOrigin } from './app-origin.mjs';
@@ -241,7 +242,7 @@ test('the home page carries the platform headline, one-line installer, interface
   assert.match(home, /id="interfaces"/);
   assert.match(home, /id="ecosystem"/);
   assert.match(home, new RegExp(`href="${appHomeUrl(APP_ORIGIN)}"`));
-  for (const format of ['Git-native projects', 'TugQL query language', 'ModelSpec data models', 'MeaningGraph semantics']) {
+  for (const format of ['Git-native projects', 'TugQL query language', 'MeaningGraph registry']) {
     assert.match(home, new RegExp(format));
   }
   for (const block of ['inGitDB', 'DALgo', 'SpecScore']) {
@@ -254,7 +255,7 @@ test('/ai/: the same three platform paths are built, in order, with registry sta
   const page = html('en', 'ai', 'index.html');
   const ways = [...page.matchAll(/<li class="way[^"]*" data-way="(\d)"[\s\S]*?<\/ul>\s*<\/li>/g)];
   assert.deepEqual(ways.map((w) => w[1]), ['1', '2', '3']);
-  const expected = [['web-app', 'browser-chat-byok', 'web-managed-ai'], ['tui-app', 'cli-chat', 'cli-managed-ai'], ['skills-plugin', 'mcp-server', 'uibubbles-runtime']];
+  const expected = [['web-app', 'browser-chat-byok', 'web-managed-ai'], ['tui-app', 'cli-chat', 'cli-managed-ai'], ['skills-plugin', 'mcp-server', 'mcp-apps-explorer']];
   ways.forEach((w, i) => {
     const chips = [...w[0].matchAll(/data-feature="([\w-]+)" data-status="([\w-]+)"/g)].map((m) => [m[1], m[2]]);
     assert.deepEqual(chips.map((c) => c[0]), expected[i]);
@@ -327,8 +328,8 @@ test('the wording matches the products: a bare `datatug` starts the TUI, the plu
   // Codex is planned, not installable from the marketplace: the "Three ways" card does not say it runs DataTug
   const ai = html('en', 'ai', 'index.html');
   assert.doesNotMatch(ai, /Codex or any coding agent/);
-  assert.match(ai, /MCP web apps/);
-  assert.doesNotMatch(ai, /MCP apps/);
+  assert.match(ai, /MCP Apps/);
+  assert.match(ai, /developer preview/);
 });
 
 /** Links that may point at the bare origin, because they NAME the site rather than open the app. Each is listed by page and text; `*` is every page (the footer). */
@@ -368,7 +369,11 @@ test('the header\'s menu has "Sign in" and "Open app" as two links, to the sign-
     if (!/<header\b[^>]*class="site-header"/.test(page)) continue; // the documentation has its own header
     const menu = page.match(/<details\b[^>]*class="[^"]*\bmobile-nav\b[^"]*"[^>]*>[\s\S]*?<\/details>/)?.[0];
     assert.ok(menu, `${f}: the site header has no menu`);
-    const [signInLabel, appLabel] = f.startsWith('ru/') ? ['Войти', 'Открыть приложение'] : ['Sign in', 'Open app'];
+    const locMatch = f.match(/^([a-z\-]+)\//);
+    const loc = locMatch ? locMatch[1] : 'en';
+    const copy = siteCopy[loc] || siteCopy.en;
+    const signInLabel = copy.signIn;
+    const appLabel = copy.openApp;
     assert.ok(menu.includes(`<a href="${appSignInUrl(APP_ORIGIN)}">${signInLabel}</a><a href="${appHomeUrl(APP_ORIGIN)}">${appLabel} ↗</a>`), f);
     checked++;
   }
@@ -394,4 +399,21 @@ test('the pricing page moved to datatug.app: it is not built here, every link to
   assert.doesNotMatch(readFileSync(join(dist, 'sitemap-0.xml'), 'utf8'), /\/pricing\//);
   assert.doesNotMatch(readFileSync(join(root, 'public', 'sitemap.xml'), 'utf8'), /pricing/);
   assert.match(readFileSync(join(root, 'public', 'llms.txt'), 'utf8'), /- Pricing: https:\/\/datatug\.app\/en\/pricing\/\n/);
+});
+
+test('TugQL: the first prose mention links to tugql.org, once, on the home pages and the docs (English and Russian), and never in code', { skip: !built }, () => {
+  const mainOf = (html) => html.slice(html.indexOf('<main'));
+  const link = /<a href="https:\/\/tugql\.org\/" rel="noopener">TugQL<\/a>/g;
+  for (const p of ['index.html', 'ru/index.html', 'en/docs/concepts/http-sources/index.html', 'ru/docs/concepts/http-sources/index.html', 'en/docs/reference/cli/index.html', 'ru/docs/reference/cli/index.html']) {
+    const html = readFileSync(join(dist, p), 'utf8');
+    assert.equal((mainOf(html).match(link) ?? []).length, 1, `${p}: one linked mention`);
+    assert.doesNotMatch(html, /<code[^>]*>[^<]*<a href="https:\/\/tugql\.org\//, `${p}: no link inside code`);
+    assert.ok(!/<head>[\s\S]*<\/head>/.exec(html)[0].includes('tugql.org/"'), `${p}: none in the head`);
+  }
+});
+
+test('TugQL: every built page has at most one prose link to tugql.org, never in a title, figure, code or control', { skip: !built }, async () => {
+  const { tugqlLinkProblems } = await import('@datatug/site-kit/scripts/tugql-links.mjs');
+  const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : f.endsWith('.html') ? [join(d, f)] : []));
+  for (const file of walk(dist)) assert.deepEqual(tugqlLinkProblems(readFileSync(file, 'utf8')), [], file.slice(dist.length));
 });

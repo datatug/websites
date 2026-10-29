@@ -140,9 +140,9 @@ live demo is on and **In development** when it is off. Nothing else moves.
 | the trace section | "Real and planned steps": real steps happened; steps that depend on features ahead keep their Planned tags | "Prototype" |
 
 Whatever the demo does, these stay Planned or In development in **both** modes:
-MeaningGraph integration and the learning loop, Jev decisions, the MCP server, the
+MeaningGraph integration and the learning loop, Jev decisions, the
 UIBubbles runtime (the MCP web app), the AI assistants in the query builder and in schema discovery, automatic source discovery in DataTug through OVDB Directory, Incidentius, the planned safety controls,
-managed AI in the web app, sign-in to keep an investigation and cloning the demo
+sign-in to keep an investigation and cloning the demo
 project. The live copy never claims them. Tests (`modes.test.mjs`, the dist tests and
 the e2e suite, in both modes) fail if the registry and the copy tell different
 stories, or if a "no sign-up" sentence appears where the registry says the demo is
@@ -157,7 +157,7 @@ that depends on the live demo.
   number in the hero come from one recorded run of the demo
   (`packages/site-kit/src/demo/hero-demo-run.json`: the verbatim output of
   `scripts/run-hero-demo.sh --json` in datatug/datatug-demo-project, with its commit
-  and tool versions). The CLI executed one saved TugQL (formerly DTQL) query joining Chinook invoices,
+  and tool versions). The CLI executed one saved TugQL query joining Chinook invoices,
   a country-alias table and a World Bank population snapshot. No model was called.
   The **run time** in the hero is the measured median of seven timed runs of that
   query, recorded in the same file (`timing`) and rendered from it; counts next to a

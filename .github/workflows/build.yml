@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: "24" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
@@ -53,8 +53,10 @@ jobs:
       - run: pnpm --filter datatug-io build
       - run: pnpm --filter datatug-ai build
       - run: pnpm --filter datatug-app-landing build
+      # no open-source or Apache claim in the built sites unless it sits next to a public repo in packages/site-kit/scripts/licence-claims-allowlist.json
+      - run: pnpm check:licence
       # unit tests of the kit, datatug.io, datatug.ai and datatug.app's landing (the ai and app tests read the builds above)
-      - run: pnpm test
+      - run: pnpm test:built
       # the analytics consent code keeps 100% line, branch and function coverage
       - run: pnpm --filter @datatug/site-kit test:coverage
 
@@ -74,7 +76,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: "24" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
@@ -95,7 +97,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: "24" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
@@ -108,7 +110,7 @@ jobs:
       # the unit tests that read the build output, in project mode
       - run: pnpm --filter datatug-io test
       - run: pnpm --filter datatug-ai test
-      - run: pnpm --filter datatug-app-landing test
+      - run: pnpm --filter datatug-app-landing test:built
 
   e2e:
     name: e2e (${{ matrix.name }})
@@ -135,7 +137,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: "24" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
@@ -160,7 +162,9 @@ jobs:
   e2e-io:
     name: e2e datatug.io (${{ matrix.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Include dependency setup and the full suite; run 39996801992 hit 20m
+    # after 113 passing tests. Match the landing suite's bounded allowance.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -177,7 +181,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: "24" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
@@ -222,7 +226,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: "24" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
@@ -233,7 +237,7 @@ jobs:
       - run: pnpm --filter datatug-io build
       - run: pnpm --filter datatug-app-landing build
       - run: pnpm --filter datatug-app-landing expect-build ${{ matrix.mode }} ${{ matrix.index }} ${{ matrix.handoff }}
-      - run: pnpm --filter datatug-app-landing test
+      - run: pnpm --filter datatug-app-landing test:built
       # Playwright builds the same configuration again and serves it with wrangler dev (Workers Assets, headers, 404 pages), not the
       # dev server: the home page in both languages, the switcher, the old-link forwarder, overflow at five widths in light and dark, axe.
       - name: Playwright
@@ -257,7 +261,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: "24" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile

@@ -1,29 +1,280 @@
 ---
-title: MCP Server
-description: Wire DataTug into MCP-aware agents.
+title: MCP server and Apps developer preview
+description: Configure plain local MCP tools or the contributor reference-host preview for saved SQLite results.
 ---
 
-import Planned from '../../../../../components/Planned.astro';
+DataTug provides a **local stdio MCP server** for clients such as Claude Desktop and
+Codex. The client starts `datatug mcp`, which connects to a separately running
+`datatug serve` daemon. The daemon owns database connections, authentication, the
+serving principal, and access policies.
 
-<Planned block />
+## 1. Install or upgrade the CLI
 
-## Claude Desktop
+Follow [Install](/en/docs/install/) to install the latest release or rerun its
+installer to upgrade. Check that your binary includes MCP:
 
-Add this to your `claude_desktop_config.json`:
+```bash
+datatug --version
+datatug mcp --help
+```
+
+If `datatug mcp --help` is unavailable, rerun the curl or PowerShell installer
+from the installation page to fetch the latest CLI release, then check again.
+
+Use the absolute path to that binary in a desktop client's configuration if
+`datatug` is not on its PATH. On macOS/Linux the installer defaults to
+`~/.local/bin/datatug`; replace `~` with your full home directory in JSON.
+
+## 2. Start a local project daemon
+
+Use a real DataTug project containing sources, environments, and saved SQL queries.
+You can register an existing project for CLI use:
+
+```bash
+datatug projects add --project my-project --directory /absolute/path/to/project
+```
+
+Registration stores its location in your local settings. You can also serve the
+project directory directly, without registering it:
+
+```bash
+datatug serve --project /absolute/path/to/project --host 127.0.0.1 --port 8989 \
+  --as analyst --role sql-reader
+```
+
+Choose a principal and role declared in your project's `policies/` directory. The
+example role `sql-reader` is a placeholder, not a built-in role. Keep this terminal
+running; `datatug mcp` does not start or stop the daemon.
+
+The daemon's default read surface supports discovery. **Native SQL execution is
+refused by default.** To execute saved SQL, the serving role needs an explicit
+`opaqueQuery: true` permission for the `query` operation, and the daemon must also
+be started with `--allow-opaque-sql`. See [Native SQL access
+policies](/en/docs/concepts/access-policies/#native-sql-the-opaquequery-resource).
+This is a privileged SQL grant: row filters and column allow-lists are not applied
+to native SQL. Use a database account and saved queries appropriate for the data
+you intend to share with the agent.
+
+After granting that permission to the chosen role, stop the daemon with `Ctrl+C`
+and restart it with the SQL capability:
+
+```bash
+datatug serve --project /absolute/path/to/project --host 127.0.0.1 --port 8989 \
+  --as analyst --role sql-reader --allow-opaque-sql
+```
+
+## 3. Connect your MCP client
+
+Both processes must run as the same OS user and use the same local daemon state.
+DataTug reads the daemon's existing loopback key; you do not copy a bearer token or
+database credentials into the MCP configuration. If you set `DATATUG_DAEMON_DIR`
+for `serve`, give the MCP process the same value.
+
+### Claude Desktop
+
+Add the server to your `claude_desktop_config.json` and restart Claude Desktop:
 
 ```json
 {
   "mcpServers": {
     "datatug": {
-      "command": "datatug",
-      "args": ["mcp"]
+      "command": "/absolute/path/to/datatug",
+      "args": ["mcp", "--agent-url", "http://127.0.0.1:8989"]
     }
   }
 }
 ```
 
-Restart Claude Desktop. The DataTug tools appear in the available-tools list.
+### Codex
 
-## Verify
+Register the stdio command using the [Codex MCP
+configuration](https://developers.openai.com/codex/mcp):
 
-Ask: *"Use DataTug to introspect the demo project's schema."*
+```bash
+codex mcp add datatug -- /absolute/path/to/datatug mcp --agent-url http://127.0.0.1:8989
+```
+
+`--agent-url` is optional at the default address `http://127.0.0.1:8989`. For another
+port, use the daemon's loopback origin, with an explicit port and no `/datatug`
+path. Remote hosts and HTTPS origins are not supported by this bridge.
+
+## 4. Discover, inspect, then run
+
+Ask your agent:
+
+> Use DataTug to show the serving principal and SQL capability. List the projects,
+> discover one project's environments and sources, and show its saved SQL queries.
+> Inspect the selected query's SQL and declared parameters, then describe the
+> tables it uses. Ask me for missing parameter values before running that saved
+> query. Use IDs returned by the tools.
+
+The server exposes these eight tools:
+
+| Tool | Result |
+| --- | --- |
+| `datatug_agent_info` | Effective serving principal and SQL capability |
+| `datatug_list_projects` | Configured project IDs |
+| `datatug_describe_project` | Environment, source, and entity IDs; connection targets and credentials omitted |
+| `datatug_list_queries` | Saved SQL query IDs and parameter declarations |
+| `datatug_get_query` | Saved SQL and typed parameter declarations; defaults and connection targets omitted |
+| `datatug_list_tables` | Scanned source catalog |
+| `datatug_describe_table` | Table columns, keys, and allowed relationships |
+| `datatug_run_query` | Saved SQL results using bound parameter values and daemon authorization |
+
+For the public [demo project](/en/docs/quickstart/), discover the saved query
+`customers/customer-purchases-by-genre` before running it. Once the returned IDs
+match, a `datatug_run_query` call uses this shape:
+
+```json
+{
+  "project": "datatug-demo-project",
+  "environment": "local",
+  "source": "chinook-local",
+  "queryId": "customers/customer-purchases-by-genre",
+  "parameters": { "CustomerId": "1" },
+  "limit": 100
+}
+```
+
+`parameters` maps declared IDs to text values; numeric values use decimal text and
+booleans use `"true"` or `"false"`. `limit` defaults to 100 and cannot exceed 500.
+It bounds returned rows, not database work.
+
+Parameter values are supplied by declared ID and bound by the database driver;
+they are not inserted into SQL text. An unscanned source has no catalog entries:
+scan it using the existing [CLI tools](/en/docs/reference/cli/) or describe a known
+table. The saved-query journey documented here uses native SQL with **SQLite**. TugQL,
+arbitrary SQL text, writes, generic HTTP forwarding and interactive query-builder
+tabs are outside this tool set. The separate MCP Apps developer preview below
+explores only authorized saved-query results.
+
+## MCP Apps developer preview: contributor reference host
+
+The saved-query explorer is a **developer preview**, tested through a maintained
+contributor acceptance harness using the official App and AppBridge SDK and
+reference sandbox. It is not a persistent viewer for your own projects. The
+Claude Desktop JSON and Codex command above configure **plain stdio tools**; they
+do not establish accepted desktop rendering. No named desktop renderer is yet
+claimed here. ChatGPT cannot directly launch this local stdio server; remote
+servers and tunnels are outside this adapter.
+
+Verified public binary: [v0.112.0](https://github.com/datatug/datatug/releases/tag/v0.112.0), built from private CLI source/tag commit `89d260fdfe00f3b0345adae451258443d2cd00a7`. The downloaded macOS ARM64 archive `datatug_0.112.0_darwin_arm64.tar.gz` has SHA-256 `bf688e927e1c9171d3ca9f59b7372a319384ce1af0fc9cc925ab10100d0b6b02`. Verify your archive against the release checksums and check the actual binary version. Homebrew and other packages have separate distribution receipts and may lag this GitHub release.
+
+The reference-host journey passed with this downloaded binary, the contributor harness source pinned below, and the real SQLite fixture. This establishes reference-host acceptance, not named desktop renderer acceptance or general availability of rendering in every MCP client.
+
+### Contributor prerequisites
+
+The installed CLI and embedded App need no Node runtime, private source checkout
+or CDN. This **developer verification harness** does require Go at the version
+declared by the checked-out CLI `go.mod`, Node.js 20 or newer with npm, and
+Playwright Chromium. It builds a Go test host, so you also need authorized read/build access to the private
+CLI source `github.com/datatug/datatug-cli` and the private
+`github.com/datatug/datatug-core` dependency through your normal Git credentials.
+The public CLI binary does not grant access to either private repository.
+Nothing here asks you to paste credentials into MCP configuration or change global
+Git settings.
+
+Reuse existing source and demo checkouts when present. Set absolute paths for
+them and the already downloaded, extracted CLI binary. The commands fetch origin
+and require an existing checkout to be clean and already at the accepted SHA;
+they never move its HEAD or overwrite local work. For another revision, use an
+isolated checkout. Only an absent directory is cloned and checked out detached.
+Use the accepted contributor harness revision below; it is distinct from the binary source commit above. The demo fixture revision is also pinned. Unset values are refused.
+
+The pinned fixture’s Chinook SQLite file has SHA-256 `f82efedb6c5c40734609e168bc5be5616a2eca6b90ed0048451a8674625e03a3`.
+
+```bash
+export DATATUG_MCP_SOURCE_SHA=1d28aed057ee4a5000c1d5d9ad3ec835304baf45
+export DATATUG_DEMO_REVISION=08cc4d367e33cca82269bff54dc8a35b242e9937
+```
+
+```bash
+set -eu
+: "${DATATUG_MCP_SOURCE_SHA:?Set the accepted CLI source revision}"
+: "${DATATUG_DEMO_REVISION:?Set the accepted demo fixture revision}"
+: "${DATATUG_MCP_SOURCE_DIR:?Set the absolute source checkout path}"
+: "${DATATUG_MCP_TEST_BINARY:?Set the absolute downloaded CLI binary path}"
+: "${DATATUG_DEMO_CHECKOUT:?Set the absolute demo checkout path}"
+
+prepare_checkout() (
+  set -eu
+  directory=$1 repository=$2 revision=$3
+  case "$directory" in /*) ;; *) echo "Use an absolute checkout path" >&2; exit 1 ;; esac
+  if [ -e "$directory" ]; then
+    git -C "$directory" rev-parse --is-inside-work-tree >/dev/null
+    git -C "$directory" fetch origin
+    [ "$(git -C "$directory" rev-parse HEAD)" = "$revision" ] || {
+      echo "Existing checkout is at another revision; use an isolated checkout" >&2; exit 1;
+    }
+    [ -z "$(git -C "$directory" status --porcelain)" ] || {
+      echo "Existing checkout has local changes; preserve them and use an isolated checkout" >&2; exit 1;
+    }
+  else
+    git clone --no-checkout "$repository" "$directory"
+    git -C "$directory" checkout --detach "$revision"
+  fi
+)
+prepare_checkout "$DATATUG_MCP_SOURCE_DIR" https://github.com/datatug/datatug-cli.git "$DATATUG_MCP_SOURCE_SHA"
+prepare_checkout "$DATATUG_DEMO_CHECKOUT" https://github.com/datatug/datatug-demo-project.git "$DATATUG_DEMO_REVISION"
+cd "$DATATUG_MCP_SOURCE_DIR"
+GOPRIVATE=github.com/datatug/datatug-core go mod download
+npm --prefix pkg/mcpserver/app ci --ignore-scripts
+npm --prefix pkg/mcpserver/app exec -- playwright install chromium
+DATATUG_MCP_TEST_BINARY="$DATATUG_MCP_TEST_BINARY" DATATUG_DEMO_PROJECT_DIR="$DATATUG_DEMO_CHECKOUT/demo-project-1" DATATUG_TELEMETRY=0 DO_NOT_TRACK=1 npm --prefix pkg/mcpserver/app run test:browser
+```
+
+This maintained command builds the Go contributor test host and starts the
+**supplied binary** over stdio using the official Go ClientSession. The browser
+uses official AppBridge and the pinned reference sandbox; it does not use the
+basic-host HTTP server or `npm start`. The harness uses its isolated authenticated
+Chinook fixture and cleans up child processes and temporary listeners. It does
+not rebuild or replace the supplied CLI. Optional `DATATUG_MCP_APPS_ARTIFACTS`
+sets an absolute directory for test evidence. A passing harness is reference-host
+acceptance, not proof of rendering in every MCP client.
+
+### Host capability and interaction
+
+Rendering requires the host to advertise
+`capabilities.extensions["io.modelcontextprotocol/ui"].mimeTypes` containing
+`text/html;profile=mcp-app`. The tool links `ui://datatug/query-explorer`, fetched
+through the host resource bridge. Read the [official MCP Apps host
+information](https://apps.extensions.modelcontextprotocol.io/) for the protocol;
+this page claims only the reference harness above as tested.
+
+The first result loads automatically. Use Table, Record, Columns, Sources and
+Related, sort captured rows, page locally, and change declared scalar parameters
+to rerun the **same authorized saved query**. Missing schema or relationships are
+shown as unavailable, not invented. The result limit defaults to 100 and is at
+most 500 captured rows; pagination does not imply the whole database was loaded.
+Requests have a 30-second deadline. Private results expire after 10 minutes idle
+or 30 minutes total; changed authorization, source query definition or closing the MCP connection/stdin
+invalidates them. Closing an App frame aborts its UI work; it does not by itself
+promise to revoke every handle in the still-open MCP session. Rerun when unavailable. A failed negotiated App never
+falls back to exposing private rows as a plain result. Clipboard permission may
+be denied; use the displayed fallback rather than sending data to the model.
+
+### Two privacy modes
+
+**Plain MCP** returns saved SQL and query rows in model-visible tool results.
+**Negotiated MCP Apps** returns only counts and a safe summary to the model;
+rows, applied parameter values and result handles travel in the App payload
+(`_meta`). Schema discovery and saved SQL remain model-visible. The host still
+receives the private payload and must be trusted. This does not hide arguments
+the model supplied itself. UI-only parameter edits stay in the private result
+path. Copy uses your clipboard and does not add values to model context.
+
+An unsupported host retains the existing plain behavior, with model-visible
+rows. Decide which mode you intend before connecting. The App has no direct
+network access to the daemon or its keys and no arbitrary SQL or write action.
+
+## Troubleshooting
+
+- **Local agent unavailable:** start `serve`, keep it running, and match its host
+  and port in `--agent-url`.
+- **Authentication required:** run both processes as the same OS user with the
+  same `DATATUG_DAEMON_DIR`. Restart the MCP client after correcting its environment.
+- **Access denied:** inspect `datatug_agent_info`, the serving principal's policy,
+  and the explicit native SQL grant. A table-read permission does not authorize
+  opaque SQL.
+- **No queries or tables:** check the discovered project/source IDs. Only saved
+  SQL queries are listed, and table listing uses an existing scan.

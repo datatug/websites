@@ -107,20 +107,21 @@ test('on /ru/ the link to the English-only privacy notice says so, like every ot
   assert.doesNotMatch(read('en/index.html').match(/<a class="dt-consent__link"[^>]*>[\s\S]*?<\/a>/)[0], /hreflang|en-only/);
 });
 
-test('the privacy notice: section 6 has the anchor, the wording and its own "Analytics choices" button; effective 19 October 2026', opts, () => {
+test('the privacy notice: section 6 has the anchor, the wording and its own "Analytics choices" button; effective 23 October 2026', opts, () => {
   const html = read('en/privacy/index.html');
   assert.match(html, /<h2 id="analytics">6\. Browser storage, analytics and diagnostics<\/h2>/);
-  assert.match(html, /Effective 19 October 2026\./);
+  assert.match(html, /Effective 23 October 2026\./);
   assert.match(html, /Google Analytics, provided by Google Ireland Limited, runs on datatug\.app, datatug\.io and datatug\.ai only if you choose &quot;Accept analytics&quot; in the analytics banner\.|Google Analytics, provided by Google Ireland Limited, runs on datatug\.app, datatug\.io and datatug\.ai only if you choose "Accept analytics" in the analytics banner\./);
   assert.match(html, /<p><button type="button" class="dt-analytics-choices" data-analytics-reopen hidden>Analytics choices<\/button><\/p>/);
   assert.doesNotMatch(html, /are disabled in the DataTug app for launch/);
   assert.equal((html.match(/data-analytics-reopen/g) ?? []).length, 2, 'the footer and section 6');
 });
 
-test('the Content-Security-Policy opens exactly the Google sources the tag needs, and nothing else changes', opts, () => {
+test('the Content-Security-Policy keeps Google analytics sources exact beside the feedback embed', opts, () => {
   const csp = headerBlocks(read('_headers')).get('/*').find((l) => l.startsWith('Content-Security-Policy: '));
   const dir = Object.fromEntries(csp.slice('Content-Security-Policy: '.length).split('; ').map((d) => [d.split(' ')[0], d.split(' ').slice(1)]));
-  assert.deepEqual(dir['script-src'], ["'self'", "'unsafe-inline'", 'https://www.googletagmanager.com']);
+  assert.deepEqual(dir['script-src'], ["'self'", "'unsafe-inline'", 'https://www.googletagmanager.com', 'https://improveit.now']);
+  assert.deepEqual(dir['frame-src'], ['https://www.youtube-nocookie.com', 'https://improveit.now']);
   assert.deepEqual(dir['connect-src'], ["'self'", 'https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://www.googletagmanager.com']);
   assert.deepEqual(dir['img-src'], ["'self'", 'data:', 'https://*.google-analytics.com', 'https://www.googletagmanager.com']);
   assert.deepEqual(dir['default-src'], ["'self'"]);

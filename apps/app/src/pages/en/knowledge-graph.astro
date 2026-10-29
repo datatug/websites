@@ -1,9 +1,13 @@
 ---
 import InnerLayout from '../../layouts/InnerLayout.astro';
 import KnowledgeGraphBody from '@datatug/site-kit/components/pages/KnowledgeGraphBody.astro';
+import Related from '../../components/inner/Related.astro';
 import { DEMO_LIVE } from '../../lib/demo';
-import { LINKS } from '../../links';
+import { LINKS, SEO_LINKS } from '../../links';
+
+const lede = 'A data knowledge graph connects the shape of a model, an optional shared meaning, and the database you are investigating. DataTug starts from your data: deterministic schema analysis, AI-assisted (artificial intelligence) investigation, and an inventory of environments. OpenVaultDB (OVDB) Directory helps locate concrete database instances; connecting its API is planned.';
 ---
-<InnerLayout title="Knowledge graph" description="How DataTug is building connections between ModelSpec structure, MeaningGraph concepts, OVDB Directory instances and data inventory, so people and AI can understand data.">
- <KnowledgeGraphBody productHref={LINKS.home} waysToUseHref={LINKS.waysToUse} illustrations="/static/illustrations" demoLive={DEMO_LIVE} />
+<InnerLayout title="Data knowledge graph" description="A data knowledge graph links model shape, optional meaning and OpenVaultDB Directory instances. DataTug builds it from schema analysis and reviewed AI help.">
+ <KnowledgeGraphBody productHref={LINKS.home} waysToUseHref={LINKS.waysToUse} illustrations="/static/illustrations" demoLive={DEMO_LIVE} headingLead="A data knowledge graph" headingEmphasis="for the sources you use." lede={lede} />
+ <Related links={[SEO_LINKS.explore, SEO_LINKS.ways, SEO_LINKS.join, SEO_LINKS.learn, SEO_LINKS.pains]} />
 </InnerLayout>

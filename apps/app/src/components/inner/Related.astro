@@ -1,0 +1,15 @@
+---
+interface Link { href: string; text: string }
+interface Props { links: readonly Link[] }
+const { links } = Astro.props;
+---
+<nav class="related-reading" aria-label="Related">
+  <p>
+    {links.map((link, index) => (
+      <>
+        {index > 0 && <span aria-hidden="true"> · </span>}
+        <a href={link.href}>{link.text}</a>
+      </>
+    ))}
+  </p>
+</nav>

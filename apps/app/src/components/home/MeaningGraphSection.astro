@@ -1,0 +1,47 @@
+---
+// "Meanings, with MeaningGraph.I/O": DataTug works from the registry's idea (the registry lookup itself is next, as the rest of the site says), with the project's
+// intro film beside the copy. Sits between the "Explore. Join. Discover." section and the capabilities. The last point is
+// work that has not shipped yet and is marked as such (dashed marker, softer ink); its text begins "Next:" in every language.
+import { dict } from '../../i18n';
+import { meaningGraphFilm } from '../../data/videos';
+import { LINKS } from '../../links';
+import VideoThumb from './VideoThumb.astro';
+
+interface Props {
+  locale: string;
+}
+const { locale } = Astro.props;
+const m = dict(locale).home.meaningGraph;
+const f = m.film;
+const close = dict(locale).home.introVideo.close;
+const film = meaningGraphFilm(locale);
+---
+<section class="mg-section" id="meaning"><div class="home-wrap mg-grid">
+  <div class="mg-copy">
+    <p class="mg-eyebrow">{m.eyebrow}</p>
+    <h2>{m.title[0]}<br />{' '}<em>{m.title[1]}</em></h2>
+    <p class="mg-text">{m.text}</p>
+    <ul class="mg-points">{m.points.map((point, i) => <li class={i === m.points.length - 1 ? 'mg-next' : undefined}>{point}</li>)}</ul>
+    <a class="home-button secondary" href={LINKS.meaningGraph} rel="noopener">{m.link} <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="mg-film">
+    <VideoThumb id={film.id} poster={film.poster} posterWidth={film.posterWidth} posterHeight={film.posterHeight} title={f.title} play={f.play} player={f.player} close={close} duration={film.duration} objectPosition={film.objectPosition} aspect="16 / 9" />
+  </div>
+</div></section>
+
+<style>
+  .mg-section { padding: clamp(40px, 5vw, 72px) 0; background: #fff; }
+  .mg-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .mg-eyebrow { margin: 0 0 12px; color: #0865e9; text-transform: uppercase; letter-spacing: .14em; font-weight: 800; font-size: 12px; }
+  .mg-copy h2 { margin: 0 0 16px; font-size: clamp(28px, 3.3vw, 48px); line-height: 1.07; letter-spacing: -.045em; color: var(--home-navy); }
+  .mg-copy h2 em { color: #0865e9; font-family: Georgia, serif; font-weight: 500; letter-spacing: -.02em; }
+  .mg-text { margin: 0 0 18px; color: #3c5888; font-size: 15px; line-height: 1.65; }
+  .mg-points { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 9px; }
+  .mg-points li { position: relative; padding-left: 28px; color: var(--home-navy); font-size: 15px; line-height: 1.5; font-weight: 600; }
+  .mg-points li::before { content: '✓'; position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border-radius: 50%; background: #e3f0ff; color: #0865e9; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
+  /* the point that has not shipped yet: a hollow, dashed marker and softer ink instead of the check */
+  .mg-points li.mg-next { color: #5b6f94; font-weight: 500; }
+  .mg-points li.mg-next::before { content: '…'; background: transparent; color: #5b6f94; border: 1.5px dashed #8aa3cf; box-sizing: border-box; line-height: 11px; }
+  .mg-film { min-width: 0; display: flex; }
+  @media (max-width: 800px) { .mg-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

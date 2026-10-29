@@ -49,8 +49,8 @@ import Planned from '../../../../../components/Planned.astro';
 ```
 
 Для запроса `TugQL` используется та же структура метаданных `<id>.query.json`, но вместо
-текста SQL тело хранится в декларативном YAML-файле `<id>.query.tugql` или
-`<id>.query.dtql`. Именно так в демонстрационном проекте устроен запрос `customer-invoices`:
+текста SQL тело хранится в декларативном файле `<id>.query.tugql` (текст) или
+`<id>.query.tugql.yaml` (структурированный YAML). Именно так в демонстрационном проекте устроен запрос `customer-invoices`:
 
 ```json title="queries/customers/customer-invoices.query.json"
 {
@@ -68,7 +68,7 @@ import Planned from '../../../../../components/Planned.astro';
 }
 ```
 
-```yaml title="queries/customers/customer-invoices.query.dtql"
+```yaml title="queries/customers/customer-invoices.query.tugql.yaml"
 from:
   name: Invoice
   alias: i
@@ -173,14 +173,14 @@ support:
 источника и помечен `row/column policies not applied to native SQL`. Структурированный
 запрос `TugQL` по тому же пути с политикой вернул бы результат без `Email` и только со
 строками для Канады; для клиента из Бразилии он вернул бы ноль строк без ошибки. В проекте
-есть один файл `.dtql` — `customer-invoices.query.dtql` (для совместимости поддерживается
-наряду с `.query.tugql`), что подтверждает наличие декларативного формата и его парсера.
+есть один файл `.tugql.yaml` — `customer-invoices.query.tugql.yaml` (поддерживается также текстовое
+тело `.query.tugql`), что подтверждает наличие декларативного формата и его парсера.
 Но запрос обращается к `Invoice`, а не к пути `Customer`, для которого задана показанная
 выше политика, поэтому правило для Канады и `Email` он не проверяет. Пока нет исполнителя,
 доступного через `datatug serve`, который запускал бы любой из этих типов запросов по
 `policies/customers.yaml` от начала до конца. Пакет `pkg/secureread` в `datatug-cli` уже
-содержит проверенную тестами библиотеку `Executor.RunDTQL`/`RunStructured`/`RunNativeSQL`:
-она разбирает документ TugQL/DTQL и запускает его с тем же применением политик, что и при
+содержит проверенную тестами библиотеку `Executor.RunTugQL`/`RunStructured`/`RunNativeSQL`:
+она разбирает документ TugQL и запускает его с тем же применением политик, что и при
 любом другом чтении. Однако HTTP-слой `datatug serve` пока не использует её для сохранённого
 запроса по ID (см. раздел «Запланировано» ниже).
 
@@ -190,10 +190,10 @@ support:
 **Уже реализовано:**
 
 - Модель `QueryDef` и параметров, включая семантическую метку `Meta`, и папки как единицы организации коллекций. Это настоящие Git-нативные файлы, доступные из CLI.
-- `TugQL` (и прежний `DTQL`) как допустимые значения `QueryDef.Type` в `datatug-core`; демонстрационный проект использует его в `customer-invoices.query.dtql`.
+- `TugQL` (ранее `DTQL`) как допустимое значение `QueryDef.Type` в `datatug-core`; демонстрационный проект использует его в `customer-invoices.query.tugql.yaml`.
 - Чистая функция `semantic.Applicable` с модульными тестами, которая делит запросы на применимые и неприменимые и возвращает цепочки разрешения.
 - Пять параметризованных запросов проекта: два `SQL` (`customer-purchases-by-genre`, `invoice-lines`), один `TugQL` (`customer-invoices`), два `HTTP` (`country-facts`, `currency-rate`), а также набор политик для `admin` и `support`.
-- Пакет `pkg/secureread` из `datatug-cli`: исполнитель с проверкой политик (`RunStructured`, `RunDTQL`, `RunNativeSQL`), который запускает все три типа запроса через DALgo с политиками доступа текущего сеанса. Библиотека выпущена и протестирована, но HTTP-слой `datatug serve` пока её не вызывает.
+- Пакет `pkg/secureread` из `datatug-cli`: исполнитель с проверкой политик (`RunStructured`, `RunTugQL`, `RunNativeSQL`), который запускает все три типа запроса через DALgo с политиками доступа текущего сеанса. Библиотека выпущена и протестирована, но HTTP-слой `datatug serve` пока её не вызывает.
 
 **Запланировано:**
 

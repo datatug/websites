@@ -34,7 +34,7 @@ function Install-DataTugCli {
             $env:PROCESSOR_ARCHITECTURE
         }
         if ($Architecture -ieq "ARM64") {
-            Fail "Windows on ARM64 is not supported yet: the current release is built for amd64 only. Run this in an x64 PowerShell, or build from source."
+            Fail "Windows on ARM64 is not supported yet: the current release is built for amd64 only. Run this in an x64 PowerShell."
         }
         if ($Architecture -notin @("AMD64", "x86_64")) {
             Fail "unsupported Windows architecture: $Architecture (the current release supports amd64)"

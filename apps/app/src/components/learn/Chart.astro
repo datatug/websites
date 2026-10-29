@@ -1,0 +1,20 @@
+---
+interface Props {
+  example: { id: string; title: string; columns: string[]; rows: (string | number | null)[][] };
+  config: { x: string; series: string[] };
+}
+const { example, config } = Astro.props;
+const colors = ['#0759bf', '#a63417'];
+const points = example.rows.map((r, i) => ({ x: 55 + i * (510 / Math.max(1, example.rows.length - 1)), label: r[example.columns.indexOf(config.x)], values: config.series.map(s => Number(r[example.columns.indexOf(s)])) }));
+const max = Math.ceil(Math.max(...points.flatMap(p => p.values)) / 5) * 5;
+---
+<figure class="learn-chart" data-learn-chart>
+  <svg viewBox="0 0 620 280" role="img" aria-label={`${example.title}. Blue line: ${config.series[0]}; rust line: ${config.series[1]}. Exact values in the result table below.`}>
+    {[0, max / 2, max].map(v => <g><line x1="55" y1={235 - v / max * 205} x2="575" y2={235 - v / max * 205} stroke="#c8d5e8" /><text x="8" y={240 - v / max * 205}>{v}</text></g>)}
+    {config.series.map((s, j) => <polyline data-series={s} fill="none" stroke={colors[j]} stroke-width="3" stroke-dasharray={j ? '7 3' : undefined} points={points.map(p => `${p.x},${235 - p.values[j] / max * 205}`).join(' ')} />)}
+    {points.map(p => <text x={p.x} y="259" text-anchor="middle">{p.label}</text>)}
+  </svg>
+  <figcaption>Invoice ID in chronological order (even spacing, not elapsed time). Amount in dataset units. <span class="chart-legend"><span>━ {config.series[0]}</span> <span>┄ {config.series[1]}</span></span></figcaption>
+  <fieldset class="chart-controls" hidden><legend>Compare chart series</legend>{config.series.map(s => <label><input type="checkbox" value={s} checked /> {s}</label>)}</fieldset>
+  <p class="chart-status" role="status" aria-live="polite"></p>
+</figure>

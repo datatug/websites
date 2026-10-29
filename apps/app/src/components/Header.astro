@@ -14,15 +14,20 @@ interface Props {
   ownPath?: string;
   /** The inner page being shown (its folder name, "ways-to-use"), marked as the current one in the navigation. */
   current?: string;
+  /** A page in some languages only (layouts/Layout.astro): the switcher opens it in those languages, and the home page in every other. */
+  translations?: Record<string, string>;
 }
-const { locale, ownPath, current } = Astro.props;
+const { locale, ownPath, current, translations } = Astro.props;
 const t = dict(locale).chrome;
-// The inner pages' switcher: the same component, with the Russian entry's address and name replaced. Its text names what it opens, so a reader and a screen reader are not
-// told it is this page in Russian.
-const switcherI18n = ownPath === undefined ? i18n : {
+const openApp = locale === 'en' ? 'Open app' : dict(locale).home.hero.openApp;
+// The inner pages' switcher: the same component, with non-English entries routing to the respective locale's home page.
+const switcherI18n = translations ? {
+  ...i18n,
+  localeHref: (code: string) => translations[code] ?? i18n.localeHref(code, '/'),
+} : ownPath === undefined ? i18n : {
   ...i18n,
   langs: i18n.langs.map((l) => (l.code === 'ru' ? { ...l, label: t.homeInRussian } : l)),
-  localeHref: (code: string) => (code === 'ru' ? i18n.localeHref('ru', '/') : ownPath),
+  localeHref: (code: string) => (code === 'en' ? ownPath : i18n.localeHref(code, '/')),
 };
 // `own`: one of this site's English-only inner pages (the Russian page marks the link as English, components/EnOnly.astro); `page`: its folder name
 const nav = [
@@ -36,12 +41,12 @@ const nav = [
 ---
 <header class="site-header">
   <div class="container">
-    <a href={i18n.localeHref(locale, '/')} class="brand" aria-label={t.homeLabel}><img src="/static/datatug-logo.png" alt="" /><span><strong>DataTug</strong><small>{t.tagline}</small></span></a>
+    <a href={i18n.localeHref(locale, '/')} class="brand" title={t.homeLabel}><img src="/static/datatug-logo.png" alt="" /><span><strong>DataTug</strong><small>{t.tagline}</small></span></a>
     <nav class="nav" aria-label={t.mainNav}>{nav.map((item) => <a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined} hreflang={item.own && locale !== 'en' ? 'en' : undefined} class={item.page && item.page === current ? 'active' : undefined} aria-current={item.page && item.page === current ? 'page' : undefined}>{item.label}{item.own && <EnOnly locale={locale} compact />}</a>)}</nav>
     <div class="header-tools">
       <LangSwitcher i18n={switcherI18n} locale={locale} label={t.language} />
-      <div class="header-actions"><a class="header-signin" href={LINKS.signIn}>{t.signIn}</a><a class="header-cta" href={LINKS.getStarted}>{t.getStarted} <span aria-hidden="true">→</span></a></div>
-      <details class="mobile-nav"><summary aria-label={t.openMenu}>☰</summary><nav aria-label={t.mobileNav}>{nav.map((item) => <a href={item.href} hreflang={item.own && locale !== 'en' ? 'en' : undefined} aria-current={item.page && item.page === current ? 'page' : undefined}>{item.label}{item.own && <EnOnly locale={locale} />}</a>)}<a href={LINKS.signIn}>{t.signIn}</a><a href={LINKS.getStarted}>{t.getStarted} →</a></nav></details>
+      <div class="header-actions"><a class="header-cta" href={LINKS.getStarted}>{openApp} <span aria-hidden="true">→</span></a></div>
+      <details class="mobile-nav"><summary aria-label={t.openMenu}>☰</summary><nav aria-label={t.mobileNav}>{nav.map((item) => <a href={item.href} hreflang={item.own && locale !== 'en' ? 'en' : undefined} aria-current={item.page && item.page === current ? 'page' : undefined}>{item.label}{item.own && <EnOnly locale={locale} />}</a>)}<a href={LINKS.getStarted}>{openApp} →</a></nav></details>
     </div>
   </div>
 </header>

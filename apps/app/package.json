@@ -5,19 +5,21 @@
   "private": true,
   "description": "datatug.app's landing: DataTug's home page in English and Russian, served beside the app on /en/*, /ru/* and /static/*. Static Astro site served by Cloudflare Workers static assets.",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev --port 4350",
     "check": "astro check",
     "build": "astro build",
     "preview": "astro preview --port 4350",
-    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:sql": "python3 scripts/verify-learn-sql.py",
+    "test": "astro build && node --test \"tests/unit/*.test.mjs\"",
     "test:e2e": "playwright test",
     "expect-build": "node scripts/expect-build.mjs",
     "smoke": "node scripts/post-deploy-smoke.mjs",
     "serve:edge": "wrangler dev --port 4351 --local-upstream landing.invalid",
-    "test:journey": "playwright test -c playwright.live.config.ts"
+    "test:journey": "playwright test -c playwright.live.config.ts",
+    "test:built": "node --test \"tests/unit/*.test.mjs\""
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
@@ -29,7 +31,7 @@
     "@astrojs/check": "^0.9.10",
     "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.63.0",
-    "typescript": "^5.9.3",
-    "wrangler": "^4.145.0"
+    "typescript": "6.0.3",
+    "wrangler": "4.154.0"
   }
 }

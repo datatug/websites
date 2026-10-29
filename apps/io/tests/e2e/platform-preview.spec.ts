@@ -39,11 +39,18 @@ test.describe('platform home preview (/directions/platform/)', () => {
     // Open formats
     const formatsSection = page.locator('#open-formats');
     await expect(formatsSection).toBeVisible();
-    await expect(formatsSection.locator('.platform-format')).toHaveCount(4);
+    const formats = formatsSection.locator('.platform-format');
+    await expect(formats).toHaveCount(3);
     await expect(formatsSection).toContainText('Git-native projects');
     await expect(formatsSection).toContainText('TugQL query language');
-    await expect(formatsSection).toContainText('ModelSpec data models');
-    await expect(formatsSection).toContainText('MeaningGraph semantics');
+    await expect(formats.nth(2)).toContainText('MeaningGraph registry');
+    await expect(formats.nth(0).locator('a')).toHaveAttribute('href', '/en/docs/quickstart/');
+    await expect(formats.nth(1).locator('a')).toHaveAttribute('href', '/en/docs/reference/cli/');
+    const registryCard = formats.nth(2);
+    await expect(registryCard).toContainText('Publish a DataModel, a meaning, or both.');
+    await expect(registryCard).toContainText('ModelSpec remains the supported logical model format');
+    await expect(registryCard).toContainText('semantic links are optional');
+    await expect(registryCard.locator('a')).toHaveAttribute('href', 'https://meaninggraph.io/');
 
     // Incidentius
     const incidentSection = page.locator('#built-on');

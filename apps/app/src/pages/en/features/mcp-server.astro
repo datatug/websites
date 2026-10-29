@@ -1,0 +1,114 @@
+---
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import PageHeader from '../../../components/inner/PageHeader.astro';
+import Section from '../../../components/inner/Section.astro';
+import Breadcrumbs from '../../../components/seo/Breadcrumbs.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { LINKS } from '../../../links';
+import { DEMO_LIVE } from '../../../lib/demo';
+import '../../../styles/features.css';
+import '../../../styles/seo-article.css';
+
+const title = 'Database MCP server';
+const description = 'A database MCP server for Postgres and SQLite. Give an AI agent read-only database access through DataTug\'s local server, saved SQL, and a role you choose.';
+const crumbs = [
+  { name: 'Home', href: '/', item: 'https://datatug.app/' },
+  { name: 'Features', href: LINKS.features, item: 'https://datatug.app/en/features/' },
+  { name: title, href: LINKS.mcpServer, item: 'https://datatug.app/en/features/mcp-server/' },
+];
+---
+<InnerLayout title={title} description={description}>
+  <article class="container seo-prose">
+    <Breadcrumbs crumbs={crumbs} />
+    <PageHeader
+      eyebrow="Agents"
+      title={title}
+      lede="A database MCP server is a Model Context Protocol (MCP) server that lets an artificial intelligence (AI) application read a database. MCP is an open standard for connecting an AI application to tools. SQL (Structured Query Language) is the text a saved query may contain. The command-line interface (CLI) is the datatug program that starts the server. PostgreSQL (often called Postgres) and SQLite are two databases a DataTug project can hold. To give an AI agent read-only database access, use a database login that can only read, and use a server whose tools do not include writes."
+    />
+    <p class="feature-availability"><span>MCP server</span><StatusPill feature="mcp-server" demoLive={DEMO_LIVE} locale="en" /></p>
+    <p class="feature-availability"><span>MCP Apps explorer</span><StatusPill feature="mcp-apps-explorer" demoLive={DEMO_LIVE} locale="en" /></p>
+    <p class="feature-availability"><span>Read-only connections</span><StatusPill feature="readonly-connections" demoLive={DEMO_LIVE} locale="en" /></p>
+    <p>The steps below are the plain local setup from the <a href="https://datatug.io/en/docs/integrations/mcp/">MCP server documentation</a>. That page is the source for the commands. This page does not add flags the documentation does not list.</p>
+  </article>
+
+  <Section id="install" title="Install the CLI">
+    <div class="seo-prose">
+      <p>Follow <a href={LINKS.install}>Install</a>, then check that the binary includes MCP:</p>
+      <pre><code>datatug --version
+datatug mcp --help</code></pre>
+      <p>If <code>datatug mcp --help</code> is missing, rerun the installer from that page. Desktop clients need the absolute path to the binary when <code>datatug</code> is not on PATH, the list of directories the operating system searches for programs. On macOS and Linux the installer defaults to <code>~/.local/bin/datatug</code>. In JSON (JavaScript Object Notation) configuration, replace <code>~</code> with the full home directory.</p>
+    </div>
+  </Section>
+
+  <Section id="daemon" title="Start the local project daemon" band>
+    <div class="seo-prose">
+      <p>The client starts <code>datatug mcp</code>, which talks to a separate <code>datatug serve</code> process. The daemon owns database connections, authentication, the serving principal, and access policies. <code>datatug mcp</code> does not start or stop the daemon. Standard input and output (stdio) is how the desktop client launches that process on your machine. Remote hosts and HTTPS (Hypertext Transfer Protocol Secure) origins are not supported by this bridge.</p>
+      <p>Use a real project that contains sources, environments, and saved SQL queries. You can register one:</p>
+      <pre><code>datatug projects add --project my-project --directory /absolute/path/to/project</code></pre>
+      <p>Or serve the directory directly. The role name in the documentation is a placeholder, not a built-in role. Choose a principal and role declared in the project's <code>policies/</code> directory:</p>
+      <pre><code>datatug serve --project /absolute/path/to/project --host 127.0.0.1 --port 8989 \
+  --as analyst --role sql-reader</code></pre>
+      <p>Native SQL execution is refused by default. The daemon's default read surface supports discovery. To execute saved SQL, the serving role needs an explicit <code>opaqueQuery: true</code> permission for the <code>query</code> operation, and the daemon must also be started with <code>--allow-opaque-sql</code>. See <a href="https://datatug.io/en/docs/concepts/access-policies/#native-sql-the-opaquequery-resource">Native SQL access policies</a>. That grant is privileged: row filters and column allow-lists are not applied to native SQL. Stop the daemon and restart it after you grant the permission:</p>
+      <pre><code>datatug serve --project /absolute/path/to/project --host 127.0.0.1 --port 8989 \
+  --as analyst --role sql-reader --allow-opaque-sql</code></pre>
+    </div>
+  </Section>
+
+  <Section id="client" title="Connect Claude Desktop or Codex">
+    <div class="seo-prose">
+      <p>Both processes must run as the same operating-system user and use the same local daemon state. DataTug reads the daemon's existing loopback key. You do not copy a bearer token or database credentials into the MCP configuration. If you set <code>DATATUG_DAEMON_DIR</code> for <code>serve</code>, give the MCP process the same value.</p>
+      <h3>Claude Desktop</h3>
+      <p>Add this to <code>claude_desktop_config.json</code> and restart Claude Desktop. These two clients are the ones the documentation names. LLM (large language model) is the model inside the client that decides when to call a tool. The server is not the model.</p>
+      <pre><code>{`{
+  "mcpServers": {
+    "datatug": {
+      "command": "/absolute/path/to/datatug",
+      "args": ["mcp", "--agent-url", "http://127.0.0.1:8989"]
+    }
+  }
+}`}</code></pre>
+      <h3>Codex</h3>
+      <p>Register the stdio command the way the <a href="https://developers.openai.com/codex/mcp">Codex MCP configuration</a> describes:</p>
+      <pre><code>codex mcp add datatug -- /absolute/path/to/datatug mcp --agent-url http://127.0.0.1:8989</code></pre>
+      <p><code>--agent-url</code> is optional at the default address <code>http://127.0.0.1:8989</code>. For another port, use the daemon's loopback origin with an explicit port and no <code>/datatug</code> path.</p>
+    </div>
+  </Section>
+
+  <Section id="tools" title="Discover, inspect, then run" band>
+    <div class="seo-prose">
+      <p>The documentation's example prompt asks the agent to show the serving principal and SQL capability, list projects, discover environments and sources, show saved SQL queries, inspect the selected query, and ask for missing parameter values before running it. The server exposes these eight tools:</p>
+      <div class="seo-table-wrap" tabindex="0" role="region" aria-label="MCP tools">
+        <table class="seo-table">
+          <thead><tr><th scope="col">Tool</th><th scope="col">Result</th></tr></thead>
+          <tbody>
+            <tr><td><code>datatug_agent_info</code></td><td>Effective serving principal and SQL capability</td></tr>
+            <tr><td><code>datatug_list_projects</code></td><td>Configured project identifiers</td></tr>
+            <tr><td><code>datatug_describe_project</code></td><td>Environment, source, and entity identifiers. Connection targets and credentials are omitted.</td></tr>
+            <tr><td><code>datatug_list_queries</code></td><td>Saved SQL query identifiers and parameter declarations</td></tr>
+            <tr><td><code>datatug_get_query</code></td><td>Saved SQL and typed parameter declarations. Defaults and connection targets are omitted.</td></tr>
+            <tr><td><code>datatug_list_tables</code></td><td>Scanned source catalog</td></tr>
+            <tr><td><code>datatug_describe_table</code></td><td>Table columns, keys, and allowed relationships</td></tr>
+            <tr><td><code>datatug_run_query</code></td><td>Saved SQL results using bound parameter values and daemon authorization</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The saved-query journey in that documentation uses native SQL with <a href="/en/supported-databases/#sqlite">SQLite</a>. For the public demo project it names <code>customers/customer-purchases-by-genre</code> before <code>datatug_run_query</code>. Parameter values are supplied by declared identifier and bound by the database driver. They are not inserted into SQL text. <code>limit</code> defaults to 100 and cannot exceed 500. It bounds returned rows, not database work.</p>
+      <p><a href="/en/supported-databases/#postgresql">PostgreSQL</a> is a CLI source in the catalogue. This server does not ship a separate Postgres-only tool. An agent reaches a Postgres source only when that source is in the project the daemon is serving. The published walkthrough runs saved SQL on SQLite. TugQL, arbitrary SQL text, writes, generic HTTP (Hypertext Transfer Protocol) forwarding, and interactive query-builder tabs are outside this tool set.</p>
+    </div>
+  </Section>
+
+  <Section id="read-only" title="Give an agent read-only database access">
+    <div class="seo-prose">
+      <p>Read-only here means two shipped limits, plus one control that is still planned. The eight tools do not include a write. Native SQL stays off until you grant <code>opaqueQuery</code> and pass <code>--allow-opaque-sql</code>, and that grant does not apply row or column filters. The database login should itself be unable to write. DataTug cannot shrink permissions the database already gave that login. The <a href="/en/pain-points/ungoverned-agent-database-access/">ungoverned agent access</a> article is the longer version of that risk.</p>
+      <p>The read-only connections pill above is planned. Do not treat it as a switch this setup already enforces. <a href={LINKS.whatIsMcp}>What is an MCP server</a> defines the protocol. <a href="/en/features/cross-source-joins/">Query multiple databases at once</a> is a separate CLI capability. It is not one of these eight tools.</p>
+    </div>
+  </Section>
+
+  <Section id="apps" title="MCP Apps is a developer preview" band>
+    <div class="seo-prose">
+      <p>The saved-query explorer is a developer preview. The documentation says it was tested through a contributor reference host, not as a persistent viewer for your own projects, and that the Claude Desktop JSON and Codex command above configure plain stdio tools. They do not establish accepted desktop rendering. ChatGPT cannot directly launch this local stdio server. The full harness, checksums, and privacy modes are on the <a href="https://datatug.io/en/docs/integrations/mcp/">same documentation page</a>.</p>
+      <p>Plain MCP returns saved SQL and query rows in tool results the model can see. The negotiated Apps path, when a host actually supports it, returns counts and a safe summary to the model. This page does not claim that your desktop client renders that view.</p>
+      <p><a href={LINKS.waysToUse}>Ways to use DataTug</a> · <a href={LINKS.compare}>Compare</a> · <a href={LINKS.features}>All features</a></p>
+    </div>
+  </Section>
+</InnerLayout>

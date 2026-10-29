@@ -50,9 +50,10 @@
 .sources-strip .strip-label { font-size: 11px; font-weight: 700; color: #0b6b47; background: #e6f6ee; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
 .sources-strip .strip-label.not-yet { color: #51678a; background: #eef3fa; margin-left: 14px; }
 .sources-strip span.not-yet { color: #586e90; }
-.sources-strip span.not-yet img { filter: grayscale(1); opacity: .55; }
+.sources-strip span.not-yet img, .sources-strip span.not-yet .integration-icon { filter: grayscale(1); opacity: .55; }
 .integration-icon.tone-green { background: #208764; }
 .integration-icon.tone-orange { background: #e4772c; }
+.integration-icon.tone-red { background: #c74634; }
 .integration-icon.tone-navy { background: #102047; }
 .integration-icon.tone-blue { background: #176cd8; }
 

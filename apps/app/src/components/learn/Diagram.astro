@@ -1,0 +1,9 @@
+---
+interface Props { title: string; parallel?: boolean; steps: string[]; caption: string; }
+const { title, steps, caption, parallel = false } = Astro.props;
+---
+<figure class:list={["concept-diagram", { "parallel-diagram": parallel }]}>
+  <p class="diagram-title">{title}</p>
+  <ol>{steps.map((step, i) => <li><span class="diagram-number">{i + 1}</span>{step}</li>)}</ol>
+  <figcaption>{caption}</figcaption>
+</figure>

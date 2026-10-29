@@ -9,7 +9,7 @@ import { APP_HOME_URL, DOORS, appHomeUrl } from './ecosystem.ts';
  * <StatusPill/>. A line of copy never states a status, so a registry change cannot leave a stale sentence behind.
  *
  * The three ways into DataTug: the browser workspace, terminal UI and CLI, and an external AI agent. AI chat belongs
- * inside the browser and terminal products; skills are available, while the MCP server and embedded MCP views retain
+ * inside the browser and terminal products; skills, the MCP server and the MCP Apps explorer retain
  * their own statuses as supporting capabilities of the agent integration.
  */
 export type PlatformPartId = 'app' | 'terminal' | 'agent';
@@ -17,7 +17,7 @@ export type PlatformPartId = 'app' | 'terminal' | 'agent';
 export const PLATFORM_PARTS = [
   { id: 'app', features: ['web-app', 'browser-chat-byok', 'web-managed-ai'] },
   { id: 'terminal', features: ['tui-app', 'cli-chat', 'cli-managed-ai'] },
-  { id: 'agent', features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'] },
+  { id: 'agent', features: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'] },
 ] as const satisfies readonly { id: PlatformPartId; features: readonly FeatureId[] }[];
 
 /** The sites that show the strip. */

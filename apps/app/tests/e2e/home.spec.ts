@@ -1,5 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { databases } from '../../src/data/supported-databases.mjs';
+import { LOCALES } from '../../locales.mjs';
 import { APP_URL, WIDE_FONT, HANDOFF_PARAMS, HANDOFF_PATH, HOME, LANGS, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, START_CHAT_PATH, captureHandoff, expectNoClipping, failOnConsoleErrors, handoffParams, handoffRaw, handoffUrl, overflowX, scrollThrough, type Lang } from './helpers';
 
 const composer = '#ask [data-ask]';
@@ -8,8 +10,8 @@ const tab = (page: Page, id: string) => page.locator(`${composer} input[data-sce
 
 /** What each language's home page says in the places the tests pin. */
 const WORDS = {
-  en: { h1: /Any data\.\s*Your questions\.\s*Real answers\./, intro: 'explore, connect and analyse data across your sources', tryFree: /Try DataTug free/, askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
-  ru: { h1: /Любые данные\.\s*Ваши вопросы\.\s*Настоящие ответы\./, intro: 'исследовать, соединять и анализировать данные из всех ваших источников', tryFree: /Попробовать бесплатно/, askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
+  en: { h1: /Query multiple\s*databases\s*at once\./, intro: 'data exploration tool', tryDemo: 'Explore the demo project', openApp: 'Open DataTug', openWebUi: 'Open DataTug Web UI', askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
+  ru: { h1: /Запрос к разным\s*базам данных\s*сразу\./, intro: 'инструмент исследования данных', tryDemo: 'Посмотреть демо-проект', openApp: 'Открыть DataTug', openWebUi: 'Открыть веб-интерфейс DataTug', askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
 } as const;
 
 for (const lang of LANGS) {
@@ -23,9 +25,14 @@ for (const lang of LANGS) {
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await expect(page.locator('h1')).toHaveText(w.h1);
       await expect(page.locator('.hero-intro')).toContainText(w.intro);
-      await expect(page.locator('.benefits li')).toHaveCount(6);
-      // "Try DataTug free" is a get-started button: it opens the app's start page, not the domain's root (which is this landing)
-      await expect(page.getByRole('link', { name: w.tryFree })).toHaveAttribute('href', 'https://datatug.app/home');
+      await expect(page.locator('.benefits li')).toHaveCount(4);
+      // the first button opens the live demo (DataTug.app/demo/start, the app's short opening address, opens the public demo project); the second opens the app's start page, not the domain's root (which is this landing)
+      const demo = 'https://datatug.app/demo/start';
+      const actions = page.locator('.hero-cta .home-actions');
+      await expect(actions.getByRole('link', { name: w.tryDemo })).toHaveAttribute('href', demo);
+      await expect(actions.getByRole('link', { name: w.openWebUi, exact: true })).toHaveAttribute('href', 'https://datatug.app/home');
+      // the product picture's caption also leads to the live demo
+      await expect(page.locator('.hero-visual .illustration-note a')).toHaveAttribute('href', demo);
       // the painted pieces are decorative (alt="", hidden from assistive technology) and actually load
       await scrollThrough(page);
       for (const sel of ['.tow-tug', '.waterline', '.waterline-lighthouse']) {
@@ -35,8 +42,47 @@ for (const lang of LANGS) {
         await expect.poll(() => art.locator('img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), sel).toBe(true);
       }
       await expect(page.locator('.app-window')).toHaveAttribute('role', 'img');
-      await expect(page.locator('.hero-visual .illustration-note')).toHaveText(w.note);
+      await expect(page.locator('.hero-visual .illustration-note')).toContainText(w.note);
+      // one column: the tug crosses under the window's corner, so the caption drops its link to stay clear of it
+      await page.setViewportSize({ width: 375, height: 812 });
+      await expect(page.locator('.hero-visual .illustration-note a')).toBeHidden();
+      await expect(page.locator('.hero-visual .illustration-note')).toBeVisible();
       check();
+    });
+
+    // Founder, 2026-10-28: under the demo button the fine print is three centred lines, one under another, with no separators; the CLI link sits under
+    // the Web UI button. Each button has its own column, and the columns share a row only when they have room.
+    test('hero: the fine print stacks under the demo button, centred, without separators, and each note stays with its own button, at every layout', async ({ page }) => {
+      await page.goto(home);
+      for (const width of [320, 375, 768, 900, 1000, 1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.evaluate(() => document.fonts.ready);
+        const r = await page.locator('.hero-cta .home-actions').evaluate((actions) => {
+          const columns = [...actions.querySelectorAll('.hero-action')];
+          const fine = actions.querySelector('.hero-fine') as HTMLElement;
+          const items = [...fine.children] as HTMLElement[];
+          const tops = items.map((li) => li.getBoundingClientRect().top);
+          const box = fine.getBoundingClientRect();
+          return {
+            columns: columns.length,
+            fineInDemoColumn: columns[0].contains(fine) && columns[0].querySelector('.home-button.primary') !== null,
+            cliInWebUiColumn: columns[1].querySelector('a.hero-cli') !== null && columns[1].querySelector('.home-button.secondary') !== null,
+            count: items.length,
+            stacked: tops.every((t, i) => i === 0 || t > tops[i - 1] + 1),
+            dots: items.map((li) => getComputedStyle(li, '::before').display),
+            centred: getComputedStyle(fine).alignItems === 'center' && getComputedStyle(fine).textAlign === 'center',
+            inside: items.every((li) => { const b = li.getBoundingClientRect(); return b.left >= box.left - 0.5 && b.right <= box.right + 0.5; }),
+          };
+        });
+        expect(r.columns, `${width}px`).toBe(2);
+        expect(r.fineInDemoColumn, `${width}px: the fine print is under the demo button`).toBe(true);
+        expect(r.cliInWebUiColumn, `${width}px: the CLI link is under the Web UI button`).toBe(true);
+        expect(r.count, `${width}px`).toBe(3);
+        expect(r.stacked, `${width}px: one item per line`).toBe(true);
+        expect(r.dots, `${width}px: no separator`).toEqual(['none', 'none', 'none']);
+        expect(r.centred, `${width}px`).toBe(true);
+        expect(r.inside, `${width}px: no item runs out of the list`).toBe(true);
+      }
     });
 
     test('hero: the headline stays in its column and clear of the product window, the tug sits under the window, at every layout', async ({ browser }) => {
@@ -75,9 +121,10 @@ for (const lang of LANGS) {
       if (LIVE) {
         await expect(page.locator(composer)).not.toContainText(lang === 'ru' ? 'в разработке' : 'in development');
       } else {
-        // the fallback is a plain link to the AI page on datatug.io, as a full address (on datatug.app a path would be the app's)
-        await expect(cta).toHaveAttribute('href', 'https://datatug.io/ai/');
-        await expect(page.locator(composer)).toContainText(lang === 'ru' ? 'в разработке' : 'in development');
+        // the fallback is a plain link to the live demo, DataTug.app/demo/start, as a full address (founder 2026-10-23, 2026-10-24)
+        await expect(cta).toHaveAttribute('href', 'https://datatug.app/demo/start');
+        await expect(page.locator(composer)).toContainText(lang === 'ru' ? 'Живое демо открыто' : 'The live demo is open');
+        await expect(page.locator(composer)).not.toContainText(lang === 'ru' ? 'в разработке' : 'in development');
       }
       check();
     });
@@ -126,15 +173,20 @@ for (const lang of LANGS) {
       await expect(section.locator('picture.illo')).toHaveAttribute('aria-hidden', 'true');
     });
 
-    test('sources strip: two groups, what works today and what is not supported yet', async ({ page }) => {
+    test('sources strip: catalogue groups, source names and support details link', async ({ page }) => {
       await page.goto(home);
       const strip = page.locator('.sources-strip');
       await expect(strip.locator('.strip-label')).toHaveCount(2);
-      const items = await strip.locator('.integrations-inner > *').evaluateAll((els) => els.map((e) => ({ label: e.classList.contains('strip-label'), notYet: e.classList.contains('not-yet') })));
-      const split = items.findIndex((n) => n.label && n.notYet);
-      expect(split - 1).toBe(5);
-      expect(items.length - split - 1).toBe(7);
-      await expect(page.locator('.proof-strip')).toContainText('5');
+      const implemented = databases.filter((db) => db.group === 'implemented');
+      const limited = databases.filter((db) => db.group !== 'implemented');
+      const sourceNames = (selector: string) => strip.locator(selector).evaluateAll((els) => els.map((el) => Array.from(el.childNodes).filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent).join('').trim()));
+      const localName = (name: string) => lang === 'ru' && name === 'REST APIs' ? 'REST API' : name;
+      expect(await sourceNames('.integrations-inner > span:not(.not-yet)')).toEqual(implemented.map((db) => localName(db.name)));
+      expect(await sourceNames('.integrations-inner > span.not-yet')).toEqual(limited.map((db) => localName(db.name)));
+      await expect(strip.locator('a.strip-label').first()).toHaveAttribute('href', '/en/supported-databases/');
+      await expect(strip.locator('a.strip-label.not-yet')).toContainText(lang === 'ru' ? 'Другие источники' : 'More sources');
+      await expect(strip.locator('.integrations-inner')).toHaveCount(2);
+      await expect(page.locator('.proof-strip > .home-wrap > div').first().locator('strong')).toHaveText(String(implemented.length));
     });
 
     test('the painted capability icons: six, decorative, loaded', async ({ page }) => {
@@ -156,13 +208,13 @@ for (const lang of LANGS) {
       expect(await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['https://datatug.app/home', 'https://datatug.io/apps/cli/', lang === 'ru' ? 'https://datatug.ai/ru/skills/' : 'https://datatug.ai/skills/']);
     });
 
-    test('header: the brand goes to this language\'s home page, "Sign in" to /login, "Get started" to /home; the product pages are the site\'s own (English only)', async ({ page }) => {
+    test('app navigation uses the expected destinations', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(home);
       await expect(page.locator('.brand')).toHaveAttribute('href', lang === 'en' ? '/' : home); // English: the bare root, its canonical address
-      await expect(page.getByRole('link', { name: w.signIn, exact: true }).first()).toHaveAttribute('href', 'https://datatug.app/login');
+      await expect(page.locator('.site-header a[href="https://datatug.app/login"]')).toHaveCount(0);
       await expect(page.locator('.header-cta')).toHaveAttribute('href', 'https://datatug.app/home');
-      await expect(page.locator('.header-cta')).toContainText(w.getStarted);
+      await expect(page.locator('.header-cta')).toContainText(lang === 'en' ? 'Open app' : w.openApp);
       const nav = await page.locator('.site-header .nav a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
       expect(nav).toEqual(['/en/features/', '/en/ways-to-use/', '/en/knowledge-graph/', '/en/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/']);
     });
@@ -175,20 +227,20 @@ for (const lang of LANGS) {
       await expect(page.locator('.site-header .lang-trigger')).toBeVisible();
       await page.locator('.mobile-nav summary').click();
       const menu = await page.locator('.mobile-nav nav a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-      expect(menu).toContain('https://datatug.app/login');
+      expect(menu).not.toContain('https://datatug.app/login');
       expect(menu).toContain('https://datatug.app/home');
-      expect(menu).toHaveLength(8);
+      expect(menu).toHaveLength(7);
     });
 
-    // "Sign in" and "Get started" lead to different pages here (they did not on datatug.io), so at no width may the header lose either of them:
-    // they are in the bar when the bar has room, and in the menu when it does not. (They were missing from 851 to 1100px in English, 951 to 1100px in Russian.)
-    test('header: "Sign in" and "Get started" are reachable at every width, in the bar or in the menu', async ({ browser }) => {
+    // Open app must remain reachable at every width.
+
+    test('header: Open app is reachable at every width, in the bar or in the menu', async ({ browser }) => {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
       const page = await ctx.newPage();
       await page.goto(home);
       for (const width of [320, 360, 390, 600, 768, 850, 851, 859, 860, 900, 950, 951, 1000, 1024, 1099, 1100, 1101, 1180, 1280, 1920]) {
         await page.setViewportSize({ width, height: 900 });
-        for (const [name, href] of [[w.signIn, 'https://datatug.app/login'], [w.getStarted, 'https://datatug.app/home']] as const) {
+        for (const [name, href] of [[lang === 'en' ? 'Open app' : w.openApp, 'https://datatug.app/home']] as const) {
           const bar = page.locator(`.header-actions a[href="${href}"]`);
           const menu = page.locator(`.mobile-nav nav a[href="${href}"]`);
           if (await bar.isVisible()) {
@@ -286,24 +338,44 @@ for (const lang of LANGS) {
   });
 }
 
+// The hero's two buttons wrap onto two rows when they do not fit side by side, and a label never spills out of its button: swept from 320 to 1920px
+// in steps of about 40px, in English, Russian and German (the long labels), against the home page of each.
+for (const [lang, path] of [['en', '/en/'], ['ru', '/ru/'], ['de', '/de/']] as const) {
+  test(`hero buttons: no label is clipped by its button from 320 to 1920px (${lang})`, async ({ browser }) => {
+    test.slow();
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(path);
+    for (let width = 320; width <= 1920; width += 40) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => document.fonts.ready);
+      const clipped = await page.locator('.hero-cta .home-button').evaluateAll((buttons) => buttons.map((b) => ({ text: (b.textContent ?? '').trim(), over: b.scrollWidth - b.clientWidth })).filter((b) => b.over > 0));
+      expect(clipped, `${lang} at ${width}px`).toEqual([]);
+    }
+    await ctx.close();
+  });
+}
+
 test('language switcher: English to Russian and back keeps the visitor on the home page, with real links and the language declared', async ({ page }) => {
   await page.goto('/en/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   // every alternate is a real link in the page, whether the menu is open or not
   const items = page.locator('.site-header .lang-menu a');
-  await expect(items).toHaveCount(2);
-  expect(await items.evaluateAll((els) => els.map((e) => [e.getAttribute('hreflang'), e.getAttribute('href')]))).toEqual([['en', '/'], ['ru', '/ru/']]); // the English home page's address is the bare root, its canonical one
+  await expect(items).toHaveCount(14);
+  const hrefs = await items.evaluateAll((els) => els.map((e) => [e.getAttribute('hreflang'), e.getAttribute('href')]));
+  expect(hrefs).toContainEqual(['en', '/']); // the English home page's address is the bare root, its canonical one
+  expect(hrefs).toContainEqual(['ru', '/ru/']);
   await page.locator('.site-header .lang-trigger').click();
   await page.locator('.site-header .lang-menu a[hreflang="ru"]').click();
   await expect(page).toHaveURL(/\/ru\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-  await expect(page.locator('h1')).toContainText('Любые данные.');
+  await expect(page.locator('h1')).toContainText('Запрос к разным');
   await expect(page.locator('.site-header .lang-trigger')).toContainText('Русский');
   await page.locator('.site-header .lang-trigger').click();
   await page.locator('.site-header .lang-menu a[hreflang="en"]').click();
   await expect(page).toHaveURL((u) => u.pathname === '/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('h1')).toContainText('Any data.');
+  await expect(page.locator('h1')).toContainText('Query multiple');
 });
 
 test('language switcher: by keyboard, and without JavaScript', async ({ page, browser }) => {
@@ -327,7 +399,7 @@ test('language switcher: by keyboard, and without JavaScript', async ({ page, br
 test('language switcher: on a not-found page it leads to the other language\'s not-found page', async ({ page }) => {
   await page.goto('/ru/net-takoj-stranicy/');
   const items = page.locator('.site-header .lang-menu a');
-  expect(await items.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['/en/404/', '/ru/404/']);
+  expect(await items.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(LOCALES.map((l) => `/${l}/404/`));
   await page.locator('.site-header .lang-trigger').click();
   await items.first().click();
   await expect(page).toHaveURL(/\/en\/404\/$/);

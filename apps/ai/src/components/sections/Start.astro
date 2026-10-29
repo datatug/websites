@@ -7,14 +7,13 @@
  */
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import GithubStar from '@datatug/site-kit/components/GithubStar.astro';
-import { DOORS } from '@datatug/site-kit/ecosystem';
+import { DOORS, PRICING_URL } from '@datatug/site-kit/ecosystem';
 import { kitStrings } from '@datatug/site-kit/strings';
 import { DEFAULT_SCENARIO, handoffTarget } from '@datatug/site-kit/ask';
 import { dict } from '../../i18n';
 import { JOURNEY } from '../../data/structure';
 import { APP_URL, DEMO_LIVE, PREVIEW_HREF, PROJECT_LIVE } from '../../lib/demo';
 import { repoFacts } from '../../lib/repo';
-import { fmt } from '../../lib/format';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -24,7 +23,6 @@ const ask = kitStrings(locale).ask;
 const mode = DEMO_LIVE ? s.live : s.preview;
 const cta = DEMO_LIVE ? ask.live.cta : ask.preview.cta;
 const facts = await repoFacts();
-const licence = facts.license ?? t.hero.proof.licenceFallback;
 const target = handoffTarget({ live: DEMO_LIVE, projectLive: PROJECT_LIVE, appUrl: APP_URL, scenario: DEFAULT_SCENARIO, question: ask.scenarios[DEFAULT_SCENARIO].q, locale, previewHref: PREVIEW_HREF });
 ---
 
@@ -41,7 +39,7 @@ const target = handoffTarget({ live: DEMO_LIVE, projectLive: PROJECT_LIVE, appUr
       </div>
       <p class="start__oss">
         <GithubStar locale={locale} stars={facts.stars} label />
-        <span>{fmt(s.openSource, { licence })}</span>
+        <span>{s.free} <a href={PRICING_URL}>{s.freeLink}</a>. {s.skills} <a href="https://github.com/datatug/ai-plugin">{s.skillsLink}</a>.</span>
       </p>
     </div>
 

@@ -32,7 +32,6 @@ const ledeParts = (DEMO_LIVE ? h.lede.live : h.lede.preview).split(SKILLS_SLOT);
 if (ledeParts.length !== 2) throw new Error(`hero.lede (${locale}) must contain ${SKILLS_SLOT} exactly once`);
 const skillsHref = i18n.localeHref(locale, SKILLS_ROUTE);
 const facts = await repoFacts();
-const licence = facts.license ?? h.proof.licenceFallback;
 const C = HERO_RUN.counts;
 const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
 // Each number is followed by its label in the form that agrees with it; the time is the measured one from the recorded run.
@@ -62,7 +61,7 @@ const stats = [
         <AskComposer appUrl={APP_URL} live={DEMO_LIVE} projectLive={PROJECT_LIVE} previewHref={PREVIEW_HREF} locale={locale} answer={false} />
       </div>
       <ul class="hero__proof">
-        <li>{h.proof.openSource} · {licence}</li>
+        <li>{h.proof.freeCli} · {h.proof.freeCliScope}</li>
         {facts.version && <li class="dt-mono">{fmt(h.proof.version, { v: facts.version })}</li>}
       </ul>
     </div>
@@ -94,7 +93,8 @@ const stats = [
   .hero__inner { position: relative; padding-block: clamp(1.8rem, 3.6vw, 3.2rem) clamp(2rem, 3.6vw, 3.2rem); }
   .hero__title { position: relative; z-index: 2; font-size: clamp(2.2rem, 1rem + 5.1vw, 4.7rem); }
   .hero__lede { position: relative; z-index: 2; margin: 1.2rem 0 0; max-width: 34rem; font-size: clamp(1.03rem, 0.95rem + 0.35vw, 1.2rem); }
-  .hero__lede a { text-decoration: underline; font-weight: 600; }
+  /* One line: a link that wraps has a bounding box whose centre is empty space, so a pointer press at its centre misses it. */
+  .hero__lede a { text-decoration: underline; font-weight: 600; white-space: nowrap; }
   .hero__ask { position: relative; z-index: 2; margin-top: clamp(1.4rem, 2.6vw, 2.2rem); }
   .hero__note { display: none; }
   .hero__art-frame { display: none; }

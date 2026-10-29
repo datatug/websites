@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { LOCALES } from '../../locales.mjs';
 import {
-  APP_HOST, LIMITS, OWNER_PREFIX, PAGES, PHASES, PROBE_LANDING, PROBE_SECONDS, REDIRECT_STATUS, WWW_HOST, WWW_RECORD,
+  APP_HOST, LIMITS, OWNER_PREFIX, PAGES, PHASES, PROBE_LANDING, PROBE_SECONDS, REDIRECT_STATUS, WWW_HOST, WWW_RECORD, DEMO_HOST, DEMO_RECORD, DEMO_REDIRECT_STATUS, DEMO_TARGET, RECORDS,
   Zone, ZoneRulesError, createClient, declaredRules, main, probeAppLine, ruleBody, timeoutSignal,
 } from '../../scripts/zone-rules.mjs';
 
@@ -15,7 +15,7 @@ const TOKEN = 'tok-SECRET-0123456789abcdef';
 const ZONE = 'zone-1';
 const T = PHASES.rewrite;
 const R = PHASES.redirect;
-const LANDING = '<!doctype html><html lang="en"><body><h1>Any data.<br>Your questions.<br>Real answers.</h1></body></html>';
+const LANDING = '<!doctype html><html lang="en"><body><h1>Query multiple<br>databases<br>at once.</h1></body></html>';
 const APP = '<!doctype html><html lang="en"><body><sneat-datatug-root></sneat-datatug-root></body></html>';
 
 // ---- the fake ---------------------------------------------------------------------------------------------------------------------
@@ -224,7 +224,7 @@ async function run(cf, args, { env = { CLOUDFLARE_API_TOKEN: TOKEN }, ...extra }
   return { code, out: out.join('\n'), err: err.join('\n'), all: `${out.join('\n')}\n${err.join('\n')}`, clock: c };
 }
 const lastLine = (s) => s.trim().split('\n').at(-1);
-const ALL = ['root', 'locale-slash', 'pages', 'www'];
+const ALL = ['root', 'locale-slash', 'pages', 'www', 'demo'];
 const foreignRule = (n, phase = R) =>
   phase === R
     ? { action: 'redirect', expression: `(http.host eq "datatug.app" and http.request.uri.path eq "/legacy-${n}")`, description: `someone else's rule ${n}`, action_parameters: { from_value: { target_url: { value: 'https://example.com/' }, status_code: 301, preserve_query_string: false } } }
@@ -233,17 +233,24 @@ const writesOf = (cf) => cf.state.writes.map((w) => `${w.method} ${w.path.replac
 
 // ---- the declarations -------------------------------------------------------------------------------------------------------------
 
-test('the declared rules: names, the locale list from locales.mjs, the pages constant, one status constant', () => {
+test('the declared rules: names, the locale list from locales.mjs, the pages constant, one status constant (and the demo\'s own)', () => {
   const rules = declaredRules();
-  assert.deepEqual(rules.map((r) => r.key), ['root:rewrite', 'root-fallback:redirect', 'locale-slash:redirect', ...PAGES.map((p) => `pages:${p}`), 'www:redirect']);
+  assert.deepEqual(rules.map((r) => r.key), ['root:rewrite', 'root-fallback:redirect', 'locale-slash:redirect', ...PAGES.map((p) => `pages:${p}`), 'www:redirect', 'demo:redirect']);
   assert.deepEqual(PAGES, ['terms', 'privacy', 'compare', 'pricing'], '/pricing joined with the move of the pricing page');
   const locale = rules.find((r) => r.key === 'locale-slash:redirect');
   for (const l of LOCALES) assert.ok(locale.expression.includes(`"/${l}"`));
   for (const r of rules.filter((x) => x.kind === 'redirect')) {
-    assert.equal(r.action_parameters.from_value.status_code, REDIRECT_STATUS);
+    assert.equal(r.action_parameters.from_value.status_code, r.group === 'demo' ? DEMO_REDIRECT_STATUS : REDIRECT_STATUS);
     assert.equal(r.action_parameters.from_value.preserve_query_string, true, `${r.key} keeps the query string`);
   }
   assert.equal(REDIRECT_STATUS, 301);
+  assert.equal(DEMO_REDIRECT_STATUS, 302, 'temporary: the demo\'s entry address may still move, and a browser keeps a 301 for good');
+  const demo = rules.find((r) => r.key === 'demo:redirect');
+  assert.equal(demo.expression, `(http.host eq "${DEMO_HOST}")`);
+  assert.deepEqual(demo.action_parameters.from_value.target_url, { value: 'https://datatug.app/demo/start' });
+  assert.equal(DEMO_TARGET, 'https://datatug.app/demo/start');
+  assert.deepEqual(DEMO_RECORD, { type: 'A', name: 'demo.datatug.app', content: '192.0.2.0', proxied: true, ttl: 1, comment: DEMO_RECORD.comment });
+  assert.deepEqual(Object.keys(RECORDS), ['www', 'demo']);
   for (const p of PAGES) {
     const r = rules.find((x) => x.key === `pages:${p}`);
     assert.ok(r.expression.includes(`"/${p}"`) && r.expression.includes(`"/${p}/"`), 'with and without the slash');
@@ -276,16 +283,16 @@ test('the fake itself rejects malformed requests (so passing tests mean well-for
 
 // ---- apply ------------------------------------------------------------------------------------------------------------------------
 
-test('apply on an empty zone creates both entry-point rulesets, the rules and the www record', async () => {
+test('apply on an empty zone creates both entry-point rulesets, the rules and the www and demo records', async () => {
   const cf = fakeCloudflare();
   const r = await run(cf, ['apply', ...ALL]);
   assert.equal(r.code, 0, r.all);
   assert.deepEqual(writesOf(cf).filter((w) => w === 'POST /rulesets'), ['POST /rulesets', 'POST /rulesets'], 'each phase\'s entry-point ruleset is created once, with the first group\'s rules in it');
-  assert.equal(writesOf(cf).filter((w) => /^POST \/rulesets\/.+\/rules$/.test(w)).length, 5, 'the other rules are added to it one by one');
+  assert.equal(writesOf(cf).filter((w) => /^POST \/rulesets\/.+\/rules$/.test(w)).length, 6, 'the other rules are added to it one by one');
   assert.deepEqual(cf.ours(T).map((x) => x.description.split(' ')[1]), ['root:rewrite']);
-  assert.deepEqual(cf.ours(R).map((x) => x.description.split(' ')[1]), ['locale-slash:redirect', 'pages:terms', 'pages:privacy', 'pages:compare', 'pages:pricing', 'www:redirect']);
-  assert.deepEqual(cf.state.dns.map(({ type, name, content, proxied, ttl }) => ({ type, name, content, proxied, ttl })), [{ type: 'A', name: WWW_HOST, content: '192.0.2.0', proxied: true, ttl: 1 }]);
-  assert.match(r.out, /done: 8 created, 0 updated, 0 removed/);
+  assert.deepEqual(cf.ours(R).map((x) => x.description.split(' ')[1]), ['locale-slash:redirect', 'pages:terms', 'pages:privacy', 'pages:compare', 'pages:pricing', 'www:redirect', 'demo:redirect']);
+  assert.deepEqual(cf.state.dns.map(({ type, name, content, proxied, ttl }) => ({ type, name, content, proxied, ttl })), [{ type: 'A', name: WWW_HOST, content: '192.0.2.0', proxied: true, ttl: 1 }, { type: 'A', name: DEMO_HOST, content: '192.0.2.0', proxied: true, ttl: 1 }]);
+  assert.match(r.out, /done: 10 created, 0 updated, 0 removed/);
   assert.ok(!cf.state.writes.some((w) => w.method === 'PUT'), 'no whole-ruleset replacement');
 });
 
@@ -329,7 +336,7 @@ test('apply next to rules of others: they survive untouched and in place, ours g
   const snapshot = structuredClone([...cf.ruleset(R).rules, ...cf.ruleset(T).rules]);
   const r = await run(cf, ['apply', ...ALL]);
   assert.equal(r.code, 0, r.all);
-  assert.deepEqual(writesOf(cf).filter((w) => w.includes('rulesets')).map((w) => w.split(' ')[0]), Array(7).fill('POST'), 'each rule is added; no ruleset is created or replaced');
+  assert.deepEqual(writesOf(cf).filter((w) => w.includes('rulesets')).map((w) => w.split(' ')[0]), Array(8).fill('POST'), 'each rule is added; no ruleset is created or replaced');
   assert.deepEqual(cf.ruleset(R).rules.slice(0, 2).map((x) => x.description), ["someone else's rule 1", "someone else's rule 2"]);
   assert.deepEqual(cf.ruleset(T).rules[0].description, "someone else's rewrite 3");
   // a rule that only RESEMBLES ours (no prefix) is not ours
@@ -367,6 +374,8 @@ test('show lists missing, ok, differs, stale and the rules of others, and --by-h
   assert.match(r.out, /optional\s+root:rewrite/);
   assert.match(r.out, /1 of others \(never touched\)/);
   assert.match(r.out, /DNS www\.datatug\.app: missing/);
+  assert.match(r.out, /DNS demo\.datatug\.app: missing/);
+  assert.match(r.out, /missing\s+demo:redirect/);
   assert.deepEqual(cf.state.writes, [], 'show never writes');
   await run(cf, ['apply', ...ALL]);
   r = await run(cf, ['show']);
@@ -386,6 +395,9 @@ test('show lists missing, ok, differs, stale and the rules of others, and --by-h
   assert.match(hand.out, /Status code:\s+301/);
   assert.match(hand.out, /Path: Rewrite to > Static >  \/en\//);
   assert.match(hand.out, /Type: A\s+Name: www\s+IPv4 address: 192\.0\.2\.0\s+Proxy status: Proxied/);
+  assert.match(hand.out, /Type: A\s+Name: demo\s+IPv4 address: 192\.0\.2\.0\s+Proxy status: Proxied/);
+  assert.match(hand.out, /Status code:\s+302/);
+  assert.ok(hand.out.includes(`Comment: ${DEMO_RECORD.comment}`));
   assert.ok(!hand.all.includes(TOKEN));
 });
 
@@ -396,11 +408,11 @@ test('remove takes out exactly the named groups; a second remove changes nothing
   await run(cf, ['apply', ...ALL]);
   let r = await run(cf, ['remove', 'pages']);
   assert.equal(r.code, 0, r.all);
-  assert.deepEqual(cf.ours(R).map((x) => x.description.split(' ')[1]), ['locale-slash:redirect', 'www:redirect']);
+  assert.deepEqual(cf.ours(R).map((x) => x.description.split(' ')[1]), ['locale-slash:redirect', 'www:redirect', 'demo:redirect']);
   assert.equal(cf.ours(T).length, 1);
   r = await run(cf, ['remove', 'pages']);
   assert.match(r.out, /no changes/);
-  r = await run(cf, ['remove', 'www']);
+  r = await run(cf, ['remove', 'www', 'demo']);
   assert.equal(cf.state.dns.length, 0);
   assert.deepEqual(cf.ours(R).map((x) => x.description.split(' ')[1]), ['locale-slash:redirect']);
   assert.equal(cf.ruleset(R).rules[0].description, "someone else's rule 1");
@@ -450,6 +462,36 @@ test('www: removal that fails on the rule puts the record back; both halves stay
   assert.equal(cf.state.dns.length, 1);
   assert.equal(cf.state.dns[0].proxied, true);
   assert.equal(cf.state.dns[0].comment, WWW_RECORD.comment);
+});
+
+test('demo: the rule is created before its own record (demo.datatug.app, not www), removal takes the record first, and www is left alone', async () => {
+  const cf = fakeCloudflare();
+  assert.equal((await run(cf, ['apply', 'www'])).code, 0);
+  cf.state.writes.length = 0;
+  const r = await run(cf, ['apply', 'demo']);
+  assert.equal(r.code, 0, r.all);
+  assert.deepEqual(writesOf(cf), [writesOf(cf)[0], 'POST /dns_records']);
+  assert.match(writesOf(cf)[0], /^POST \/rulesets\/.+\/rules$/);
+  assert.match(r.out, /create {3}demo:redirect/);
+  assert.match(r.out, /create {3}DNS demo\.datatug\.app/);
+  assert.deepEqual(cf.state.dns.map((x) => x.name).sort(), [DEMO_HOST, WWW_HOST]);
+  assert.match((await run(cf, ['show'])).out, /DNS demo\.datatug\.app: ok/);
+  cf.state.writes.length = 0;
+  const rm = await run(cf, ['remove', 'demo']);
+  assert.equal(rm.code, 0, rm.all);
+  assert.match(writesOf(cf)[0], /^DELETE \/dns_records\//);
+  assert.deepEqual(cf.state.dns.map((x) => x.name), [WWW_HOST], 'the www record stays');
+  assert.deepEqual(cf.ours(R).map((x) => x.description.split(' ')[1]), ['www:redirect']);
+  assert.match(lastLine(rm.out), /nothing of demo is in the zone/);
+});
+
+test('demo: a record of someone else on demo.datatug.app (the custom domain a Worker would make) is never touched, and the group is refused', async () => {
+  const cf = fakeCloudflare({ dns: [{ type: 'AAAA', name: DEMO_HOST, content: '100::', proxied: true, ttl: 1 }] });
+  const r = await run(cf, ['apply', 'demo']);
+  assert.equal(r.code, 1);
+  assert.match(r.err, /demo\.datatug\.app that this script does not own .*group demo is refused/);
+  assert.deepEqual(cf.state.writes, []);
+  assert.match((await run(cf, ['show'])).out, /DNS demo\.datatug\.app: a record of someone else/);
 });
 
 test('www: a record of someone else is never touched, and the group is refused as a whole', async () => {
@@ -681,6 +723,8 @@ const timeouts = () => process.getActiveResourcesInfo().filter((x) => x === 'Tim
 
 test('the www record: its comment is within the Free plan\'s 100 characters, the record is recognised by the prefix only, and --by-hand prints what the script writes', async () => {
   assert.ok(WWW_RECORD.comment.length <= LIMITS.dnsCommentFree, `${WWW_RECORD.comment.length} characters`);
+  assert.ok(DEMO_RECORD.comment.length <= LIMITS.dnsCommentFree, `${DEMO_RECORD.comment.length} characters`);
+  assert.ok(DEMO_RECORD.comment.startsWith(OWNER_PREFIX));
   assert.equal(LIMITS.dnsCommentFree, 100);
   assert.ok(WWW_RECORD.comment.startsWith(OWNER_PREFIX));
   // the fake refuses what the documentation says the Free plan refuses

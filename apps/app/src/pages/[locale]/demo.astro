@@ -1,0 +1,11 @@
+---
+import DemoPage from '../../components/demo/DemoPage.astro';
+import { DEMO_PAGE_LOCALES, type DemoPageLocale } from '../../i18n/demo-page';
+
+export function getStaticPaths() {
+  // English and Russian only (src/i18n/demo-page.ts): /en/demo/ and /ru/demo/. Bare datatug.app/demo redirects to /en/demo/ (astro.config.mjs).
+  return DEMO_PAGE_LOCALES.map((locale) => ({ params: { locale } }));
+}
+const { locale } = Astro.params;
+---
+<DemoPage locale={locale as DemoPageLocale} />
