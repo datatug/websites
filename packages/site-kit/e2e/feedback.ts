@@ -127,15 +127,6 @@ export function feedbackLayoutTests({ test, expect, english = '/', russian = '/r
     await page.goto(english);
     const trigger = page.locator('[data-feedback-launcher]');
     await expect(trigger).toBeVisible();
-    // Start at the real preceding control so Tab enters the fixed launcher directly.
-    // Starting at body would focus the AI host's skip link and scroll before feedback.
-    await trigger.evaluate((el) => {
-      const controls = [...document.querySelectorAll<HTMLElement>('a[href],button,input,select,textarea,[tabindex="0"]')]
-        .filter((node) => node.tabIndex >= 0 && !node.hasAttribute('disabled') && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden');
-      const previous = controls[controls.indexOf(el as HTMLElement) - 1];
-      if (!previous) throw new Error('Feedback must have a preceding page control');
-      previous.focus({ preventScroll: true });
-    });
     await page.evaluate(() => {
       window.scrollTo({ top: 1000, behavior: 'instant' });
       const win = window as Window & { __feedbackScrolls?: number };
@@ -146,6 +137,17 @@ export function feedbackLayoutTests({ test, expect, english = '/', russian = '/r
         original(...args);
       }) as typeof window.scrollBy;
     });
+    if (stickyBar) await expect(page.locator('[data-bar]')).toHaveAttribute('data-visible', 'true');
+    // Select the predecessor after scroll-triggered chrome enters the tab order.
+    // Starting at body would focus the AI host's skip link and scroll before feedback.
+    await trigger.evaluate((el) => {
+      const controls = [...document.querySelectorAll<HTMLElement>('a[href],button,input,select,textarea,[tabindex="0"]')]
+        .filter((node) => node.tabIndex >= 0 && !node.hasAttribute('disabled') && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden');
+      const previous = controls[controls.indexOf(el as HTMLElement) - 1];
+      if (!previous) throw new Error('Feedback must have a preceding page control');
+      previous.focus({ preventScroll: true });
+    });
+    if (stickyBar) await expect(page.locator('[data-bar-dismiss]')).toBeFocused();
     const before = await page.evaluate(() => scrollY);
     await page.keyboard.press('Tab');
     await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
