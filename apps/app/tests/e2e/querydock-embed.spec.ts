@@ -44,8 +44,10 @@ test('QueryDock embed: nothing loads from querydock.run until "Try it here", the
   // Served with the edge headers (wrangler dev), only this article may frame QueryDock.
   const policy = (await request.get(ARTICLE)).headers()['content-security-policy'];
   test.skip(!policy, 'served without the edge headers file');
-  expect(policy).toContain('frame-src https://www.youtube-nocookie.com https://querydock.run');
+  const frameSrc = (csp: string) => csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('frame-src '))?.split(' ').slice(1) ?? [];
   const other = (await request.get('/en/learn/sql/joins-vs-subqueries/')).headers()['content-security-policy'];
-  expect(other).toContain('frame-src https://www.youtube-nocookie.com;');
+  // the article's policy is the site-wide one plus QueryDock, nothing else
+  expect(frameSrc(policy).toSorted()).toEqual([...frameSrc(other), 'https://querydock.run'].toSorted());
+  expect(frameSrc(other)).toContain('https://www.youtube-nocookie.com');
   expect(other).not.toContain('querydock');
 });
