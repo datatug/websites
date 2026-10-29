@@ -16,6 +16,7 @@
 import { APP_HOME_URL, APP_SIGN_IN_URL, DOORS, PRICING_PATH } from '@datatug/site-kit/ecosystem';
 import { features, type FeatureSlug } from './content/features.ts';
 import { ARTICLES } from './content/pain-points.ts';
+import { VIDEO_LOCALES } from './data/videos.ts';
 import { DEMO_PAGE_LOCALES } from './i18n/demo-page.ts';
 
 const IO = DOORS.io;
@@ -59,7 +60,7 @@ export const LINKS = {
   demoTour: '/en/under-the-hood/how-the-demo-works/#tour',
   /** The demo's landing page in English; `demoPageHref` gives the Russian one. Bare datatug.app/demo redirects here. */
   demoPage: '/en/demo/',
-  /** The videos page: the films about DataTug (English only, like the other inner pages). */
+  /** The videos page in English; `videosHref` gives the Russian one (`/ru/videos/`). */
   videos: '/en/videos/',
   waysToUse: '/en/ways-to-use/',
   waysToUseUseCases: '/en/ways-to-use/#use-cases',
@@ -137,6 +138,11 @@ export function featureHref(slug: FeatureSlug): string {
 /** The demo's landing page in the reader's language: English and Russian exist (src/i18n/demo-page.ts); every other language gets the English page. */
 export function demoPageHref(locale: string): string {
   return (DEMO_PAGE_LOCALES as readonly string[]).includes(locale) ? `/${locale}/demo/` : LINKS.demoPage;
+}
+
+/** The videos page in the reader's language: English and Russian exist (src/data/videos.ts); every other language gets the English page, and marks it as English. */
+export function videosHref(locale: string): string {
+  return (VIDEO_LOCALES as readonly string[]).includes(locale) ? `/${locale}/videos/` : LINKS.videos;
 }
 
 /** DataTug.ai in the reader's language: it ships English at its root and other languages under /<code>/. */
