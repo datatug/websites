@@ -1,5 +1,5 @@
 /**
- * The six SEO pages: document title length, meta description length, one H1,
+ * SEO pages: document title length, meta description length, one H1,
  * a BreadcrumbList, the target phrases, and no OVDB in the title or description.
  */
 import assert from 'node:assert/strict';
@@ -39,6 +39,12 @@ const pages = [
     url: 'https://datatug.app/en/compare/dbeaver/',
     h1: 'DBeaver alternative',
     phrases: ['dbeaver alternative'],
+  },
+  {
+    file: 'en/compare/datagrip/index.html',
+    url: 'https://datatug.app/en/compare/datagrip/',
+    h1: 'DataGrip alternative',
+    phrases: ['datagrip alternative', 'free datagrip alternative', 'datatug vs datagrip'],
   },
   {
     file: 'en/learn/query-firestore-with-sql/index.html',
