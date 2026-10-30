@@ -205,7 +205,7 @@ test('Context Bag: the Russian homepage marks its English feature link, and the 
   await expect(page).toHaveTitle('Keep the investigation together — DataTug');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Keep the investigation together');
   await expect(page.locator('[data-feature="context-bag"]')).toHaveAttribute('data-status', 'in-development');
-  await expect(page.locator('.feature-detail__hero .eyebrow')).toHaveText('Feature 08 / 09');
+  await expect(page.locator('.feature-detail__hero .eyebrow')).toHaveText('Feature 14 / 17');
   await expect(page.locator('.feature-media figcaption')).toContainText('Illustration.');
   await expect(page.locator('.feature-media figcaption')).toContainText('Context Bag is in development');
 
@@ -216,7 +216,7 @@ test('Context Bag: the Russian homepage marks its English feature link, and the 
 
   await page.goto('/en/features/');
   const card = page.locator('.features-card').filter({ hasText: 'Keep the investigation together' });
-  await expect(card.locator('.features-card__number')).toHaveText('08 / 09');
+  await expect(card.locator('.features-card__number')).toHaveText('14 / 17');
   await expect(card.locator('[data-feature="context-bag"]')).toHaveAttribute('data-status', 'in-development');
   check();
 });

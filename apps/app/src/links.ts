@@ -37,6 +37,10 @@ export const LINKS = {
   // revision and its nine fixtures: a mutable "latest" address would not be the same exercise.
   challengeDeleteDuplicates: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/challenge/delete-duplicates/v/1?commit=2367ff86532b01bb2309a5b5b6e79713446e4862',
   demoSavedQueries: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/queries?order-tags-by=count&tab=shared',
+  demoCustomerCard: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/card/customer',
+  demoShowcaseBoard: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/board/showcase',
+  demoIncidents: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/incidents',
+  demoMeanings: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/meanings',
 
   // stays on datatug.io
   docs: `${IO}/docs/`,

@@ -320,6 +320,10 @@ test('the live demo is ONE switch: it moves the demo and what it delivers, and n
   for (const id of ['meaninggraph-integration', 'meaning-learning-loop', 'jev-decisions', 'uibubbles-runtime', 'ovdb-directory', 'incidentius-integration', 'clone-demo', 'readonly-connections', 'approval-gates', 'meaning-masking', 'model-data-controls', 'audit-trail']) {
     for (const live of [true, false]) assert.ok(['planned', 'exploring'].includes(statusOf(id, live)), `${id} (live=${live}) must stay ahead`);
   }
+  // code exists but is not generally usable (checked 2026-10-22, datatug-apps@00ac4893): in development in both modes, never moved by the demo
+  for (const id of ['public-data', 'project-incidents', 'http-queries']) {
+    for (const live of [true, false]) assert.equal(statusOf(id, live), 'in-development', `${id} (live=${live})`);
+  }
   assert.equal(statusOf('web-managed-ai', true), 'available');
   assert.equal(statusOf('data-observations', true), 'in-development');
   // the grouped view the status list renders is built from the same function: every feature is in exactly one group

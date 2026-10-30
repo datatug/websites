@@ -940,10 +940,9 @@ test('TugQL: never in the head, in code or in a label, and a page without a pros
     assert.doesNotMatch(html, /<(?:code|pre|button)[^>]*>[^<]*<a href="https:\/\/tugql\.org\//, `${p}: no link inside code or a button`);
     assert.doesNotMatch(html, /<title>[^<]*<a /, `${p}: no markup in the title`);
   }
-  // this page names TugQL only in a status label ("TugQL joins in the CLI"): left as it was
-  const label = read('en/features/follow-related-records/index.html');
-  assert.ok(label.includes('TugQL'), 'the page still names TugQL');
-  assert.ok(!label.includes('href="https://tugql.org/"'), 'a label is not linked');
+  // a status label that names TugQL ("Cross-source TugQL joins in the CLI") is left as it was: the label is not linked
+  const label = read('en/features/cross-source-joins/index.html');
+  assert.ok(label.includes('<span>Cross-source TugQL joins in the CLI</span>'), 'the label still names TugQL, unlinked');
   // a page that never says TugQL has no link to its site
   assert.ok(!read('en/pricing/index.html').includes('tugql.org'), 'pricing');
 });
