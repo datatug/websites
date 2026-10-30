@@ -6,6 +6,10 @@
 #
 # DATATUG_INSTALL_DIR may override the default per-user destination (an absolute path).
 # DATATUG_VERSION may pin a release tag such as v0.32.0.
+# When the install directory is not on PATH, the installer appends one line that puts it there to
+# your shell's startup file (~/.zshrc, ~/.bashrc or ~/.bash_profile on macOS, fish's config.fish,
+# otherwise ~/.profile) and prints the file, the line number and the line. DATATUG_MODIFY_PATH=0
+# skips that edit and prints the line to add yourself.
 #
 # The whole installer is one function that is called on the last line, so a download that
 # is cut short can never run a partial script: shell parses the complete function first.
@@ -28,6 +32,47 @@ check_tag() {
     "" | *[!0-9A-Za-z.-]*) return 1 ;;
   esac
   printf '%s\n' "$1" | grep -Eq '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+}
+
+# add_to_path <dir>: <dir> is not on PATH. Append one line that puts it there to the startup file of
+# the user's shell and say exactly what changed, unless DATATUG_MODIFY_PATH=0. Never fails the install.
+add_to_path() {
+  dir=$1
+  # shellcheck disable=SC2016 # $PATH is written to the startup file literally
+  line='export PATH="'"$dir"':$PATH"'
+  case "${SHELL:-}" in
+    */zsh) rc="${ZDOTDIR:-${HOME:-}}/.zshrc" ;;
+    */bash)
+      if [ "$os" = darwin ]; then rc="${HOME:-}/.bash_profile"; else rc="${HOME:-}/.bashrc"; fi ;;
+    */fish)
+      rc="${XDG_CONFIG_HOME:-${HOME:-}/.config}/fish/config.fish"
+      line='fish_add_path "'"$dir"'"' ;;
+    *) rc="${HOME:-}/.profile" ;;
+  esac
+
+  if [ "${DATATUG_MODIFY_PATH:-1}" = 0 ]; then
+    printf '%s is not on PATH. DATATUG_MODIFY_PATH=0, so no startup file was changed. Add this line to %s:\n  %s\n' "$dir" "$rc" "$line"
+    return 0
+  fi
+  if [ -z "${HOME:-}" ]; then
+    printf '%s is not on PATH. HOME is not set, so no startup file was changed. Add it to PATH yourself:\n  %s\n' "$dir" "$line"
+    return 0
+  fi
+  case "$dir" in
+    *[\"\$\`\\]* | *"
+"*)
+      printf '%s is not on PATH, and its name has a character that cannot be written safely to %s. Add it to PATH yourself.\n' "$dir" "$rc"
+      return 0 ;;
+  esac
+  if [ -f "$rc" ] && grep -Fqx "$line" "$rc"; then
+    printf '%s already has this line, so it was not changed:\n  %s\nOpen a new terminal, or run the line in this one.\n' "$rc" "$line"
+    return 0
+  fi
+  if mkdir -p "${rc%/*}" 2>/dev/null && printf '\n# Added by the DataTug CLI installer (https://datatug.app/install/get-cli)\n%s\n' "$line" >>"$rc" 2>/dev/null; then
+    printf 'Added %s to PATH: appended line %s to %s:\n  %s\nOpen a new terminal, or run that line in this one. DATATUG_MODIFY_PATH=0 skips this edit.\n' "$dir" "$(wc -l <"$rc" | tr -d ' ')" "$rc" "$line"
+  else
+    printf '%s is not on PATH, and %s could not be written. Add this line to it yourself:\n  %s\n' "$dir" "$rc" "$line"
+  fi
 }
 
 main() {
@@ -115,10 +160,9 @@ main() {
   destination_tmp=
 
   printf 'Installed datatug %s at %s/datatug\n' "$version" "$install_dir"
-  # shellcheck disable=SC2016 # the $PATH in the message is meant literally
-  case ":$PATH:" in
-    *":$install_dir:"*) ;;
-    *) printf 'Add %s to PATH for this shell: export PATH="%s:$PATH"\n' "$install_dir" "$install_dir" ;;
+  case ":${PATH:-}:" in
+    *":$install_dir:"* | *":$install_dir/:"*) ;;
+    *) add_to_path "$install_dir" ;;
   esac
 }
 

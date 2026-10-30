@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chmodSync, existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -22,10 +22,11 @@ function executable(path, source) {
 /**
  * Runs the installer against a fake release. `options`: actualChecksum (what the fake shasum reports), existingContents (a
  * previously installed binary), env (extra variables, `null` deletes one), version (the release the fake serves, default 1.2.3),
- * script (the text to feed to `sh` on stdin instead of running the file), noInstallDirVar (do not set DATATUG_INSTALL_DIR).
+ * script (the text to feed to `sh` on stdin instead of running the file), noInstallDirVar (do not set DATATUG_INSTALL_DIR),
+ * homeFiles (files to create under $HOME first, path to contents), binOnPath (put the install directory on PATH).
  */
 function fakeRelease(t, options = {}) {
-  const { actualChecksum = 'a'.repeat(64), existingContents = null, env = {}, version = '1.2.3', script = null, noInstallDirVar = false } = options;
+  const { actualChecksum = 'a'.repeat(64), existingContents = null, env = {}, version = '1.2.3', script = null, noInstallDirVar = false, homeFiles = {}, binOnPath = false } = options;
   const testRoot = mkdtempSync(join(tmpdir(), 'datatug-installer-test.'));
   const tools = join(testRoot, 'tools');
   const home = join(testRoot, 'home');
@@ -33,6 +34,10 @@ function fakeRelease(t, options = {}) {
   const curlLog = join(testRoot, 'curl.log');
   mkdirSync(tools);
   mkdirSync(home);
+  for (const [path, contents] of Object.entries(homeFiles)) {
+    mkdirSync(dirname(join(home, path)), { recursive: true });
+    writeFileSync(join(home, path), contents);
+  }
   writeFileSync(curlLog, '');
   if (existingContents !== null) {
     mkdirSync(bin);
@@ -83,18 +88,22 @@ printf '#!/bin/sh\\nprintf "datatug fixture\\\\n"\\n' > "$destination/datatug"
     SERVED_VERSION: version,
     CURL_LOG: curlLog,
     HOME: home,
-    PATH: `${tools}:/usr/bin:/bin`,
+    PATH: binOnPath ? `${tools}:${bin}:/usr/bin:/bin` : `${tools}:/usr/bin:/bin`,
+    SHELL: '/bin/zsh',
     ...(noInstallDirVar ? {} : { DATATUG_INSTALL_DIR: bin }),
     ...env,
   };
   delete environment.DATATUG_VERSION;
+  delete environment.DATATUG_MODIFY_PATH;
+  delete environment.ZDOTDIR;
+  delete environment.XDG_CONFIG_HOME;
   Object.assign(environment, env);
   for (const [k, v] of Object.entries(env)) if (v === null) delete environment[k];
   const result = script === null
     ? spawnSync(SH, [installer], { encoding: 'utf8', env: environment })
     : spawnSync(SH, [], { encoding: 'utf8', env: environment, input: script });
   const curlCalls = readFileSync(curlLog, 'utf8').split('\n').filter(Boolean);
-  return { bin, home, result, curlCalls };
+  return { bin, home, result, curlCalls, environment };
 }
 
 test('direct installer has valid syntax, is clean under shellcheck and verifies a release in isolation', (t) => {
@@ -191,7 +200,8 @@ test('the installer is one function called on the last line: a truncated `curl |
   assert.ok(existsSync(join(whole.bin, 'datatug')));
   // every cut of it - at a line end, in the middle of a line, with the call cut short - installs nothing and downloads nothing
   const cuts = new Set();
-  for (let i = 1; i < lines.length; i += 3) cuts.add(lines.slice(0, i).join('\n'));
+  // (a cut must lose part of the call line or more: lines.length - 1 is the whole script without its final newline)
+  for (let i = 1; i < lines.length - 1; i += 3) cuts.add(lines.slice(0, i).join('\n'));
   cuts.add(source.slice(0, source.lastIndexOf('main "$@"')));
   cuts.add(source.slice(0, source.lastIndexOf('main "$@"') + 6));
   cuts.add(source.slice(0, source.length - 20));
@@ -207,6 +217,73 @@ test('the destination temp file has an unpredictable name made by mktemp in the 
   const source = readFileSync(installer, 'utf8');
   assert.match(source, /destination_tmp=\$\(mktemp "\$install_dir\/\.datatug\.install\.XXXXXX"\)/);
   assert.doesNotMatch(source, /\.install\.\$\$/);
+});
+
+test('PATH: when the install directory is not on PATH, one line is appended to the zsh startup file and the change is printed', (t) => {
+  const run = fakeRelease(t);
+  assert.equal(run.result.status, 0, run.result.stderr);
+  const rc = join(run.home, '.zshrc');
+  const line = `export PATH="${run.bin}:$PATH"`;
+  const lines = readFileSync(rc, 'utf8').split('\n');
+  assert.equal(lines.filter((l) => l === line).length, 1);
+  const lineNumber = lines.indexOf(line) + 1;
+  assert.ok(run.result.stdout.includes(`appended line ${lineNumber} to ${rc}:\n  ${line}\n`), run.result.stdout);
+  assert.match(run.result.stdout, /DATATUG_MODIFY_PATH=0 skips this edit/);
+});
+
+test('PATH: an existing startup file is appended to, and a line already there is not written twice', (t) => {
+  const existing = fakeRelease(t, { homeFiles: { '.zshrc': 'alias ll="ls -l"' } });
+  assert.equal(existing.result.status, 0, existing.result.stderr);
+  const line = `export PATH="${existing.bin}:$PATH"`;
+  const contents = readFileSync(join(existing.home, '.zshrc'), 'utf8');
+  assert.ok(contents.startsWith('alias ll="ls -l"\n'), 'the earlier contents are kept and the last line is ended');
+  assert.ok(contents.endsWith(`\n${line}\n`));
+
+});
+
+test('PATH: rerunning the installer does not add the line again', (t) => {
+  const first = fakeRelease(t);
+  const rc = join(first.home, '.zshrc');
+  const before = readFileSync(rc, 'utf8');
+  const rerun = spawnSync(SH, [installer], { encoding: 'utf8', env: { ...process.env, ...first.environment } });
+  assert.equal(rerun.status, 0, rerun.stderr);
+  assert.equal(readFileSync(rc, 'utf8'), before);
+  assert.match(rerun.stdout, /already has this line, so it was not changed/);
+});
+
+test('PATH: DATATUG_MODIFY_PATH=0 changes no startup file and prints the line to add', (t) => {
+  const run = fakeRelease(t, { env: { DATATUG_MODIFY_PATH: '0' } });
+  assert.equal(run.result.status, 0, run.result.stderr);
+  assert.equal(existsSync(join(run.home, '.zshrc')), false);
+  assert.ok(run.result.stdout.includes(`DATATUG_MODIFY_PATH=0, so no startup file was changed. Add this line to ${join(run.home, '.zshrc')}:\n  export PATH="${run.bin}:$PATH"`), run.result.stdout);
+});
+
+test('PATH: an install directory already on PATH changes nothing', (t) => {
+  const run = fakeRelease(t, { binOnPath: true });
+  assert.equal(run.result.status, 0, run.result.stderr);
+  assert.deepEqual(readdirSync(run.home), []);
+  assert.doesNotMatch(run.result.stdout, /PATH/);
+});
+
+test('PATH: the startup file follows the shell (bash on macOS, fish, anything else)', (t) => {
+  const bash = fakeRelease(t, { env: { SHELL: '/bin/bash' } });
+  assert.equal(bash.result.status, 0, bash.result.stderr);
+  assert.match(readFileSync(join(bash.home, '.bash_profile'), 'utf8'), new RegExp(`^export PATH="${bash.bin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:\\$PATH"$`, 'm'));
+
+  const fish = fakeRelease(t, { env: { SHELL: '/usr/local/bin/fish' } });
+  assert.equal(fish.result.status, 0, fish.result.stderr);
+  assert.ok(readFileSync(join(fish.home, '.config', 'fish', 'config.fish'), 'utf8').includes(`\nfish_add_path "${fish.bin}"\n`));
+
+  const other = fakeRelease(t, { env: { SHELL: '/bin/ksh' } });
+  assert.equal(other.result.status, 0, other.result.stderr);
+  assert.ok(readFileSync(join(other.home, '.profile'), 'utf8').includes(`\nexport PATH="${other.bin}:$PATH"\n`));
+});
+
+test('PATH: a startup file that cannot be written never fails the install', (t) => {
+  const run = fakeRelease(t, { homeFiles: { '.zshrc/keep': '' } });
+  assert.equal(run.result.status, 0, run.result.stderr);
+  assert.ok(existsSync(join(run.bin, 'datatug')));
+  assert.match(run.result.stdout, /could not be written\. Add this line to it yourself/);
 });
 
 test('Windows installer requires the versioned checksum manifest and is hardened', () => {
