@@ -15,8 +15,8 @@ import type { Dict } from './en';
  */
 export const ru: Dict = {
   meta: {
-    title: 'DataTug: любые данные, ваши вопросы, настоящие ответы',
-    description: 'Любые данные. Ваши вопросы. Настоящие ответы. Исследуйте, соединяйте и анализируйте данные с помощью визуальных инструментов, TugQL и ИИ-помощника.',
+    title: 'Запрос к нескольким базам сразу — DataTug',
+    description: 'Запрашивайте несколько баз сразу и соединяйте данные между базами. DataTug — инструмент исследования данных для SQL, файлов и API, в браузере или из CLI.',
     notFoundTitle: 'Страница не найдена',
     notFoundHeading: 'Такой страницы здесь нет.',
     notFoundText: 'Возможно, ссылка устарела или страница переехала. Всё начинается на главной.',
@@ -42,23 +42,25 @@ export const ru: Dict = {
 
   footer: {
     datatug: { title: 'DataTug', features: 'Возможности', waysToUse: 'Способы работы', knowledgeGraph: 'Граф знаний', ai: 'ИИ и DataTug ↗', github: 'GitHub ↗' },
-    resources: { title: 'Ресурсы', docs: 'Документация', underTheHood: 'Под капотом', install: 'Установить CLI', compare: 'Сравнение', pricing: 'Тарифы' },
+    resources: { title: 'Ресурсы', docs: 'Документация', painPoints: 'Болевые точки', underTheHood: 'Под капотом', install: 'Установить CLI', compare: 'Сравнение', pricing: 'Тарифы' },
     ecosystem: { title: 'Экосистема', builtWith: 'На чём построен DataTug', dalgo: 'DALgo ↗', app: 'Открыть приложение ↗', github: 'GitHub ↗' },
     legal: { title: 'Правовая информация', privacy: 'Конфиденциальность', terms: 'Условия' },
-    copyright: '© {year} DataTug. Открытый код. Сделано с заботой.',
+    copyright: '© {year} DataTug. Сделано с заботой.',
     poweredBy: { prefix: 'На базе', name: 'DALgo', label: 'На базе DALgo, слоя абстракции баз данных для Go' },
   },
 
   home: {
     hero: {
-      title: ['Любые данные.', 'Ваши вопросы.', 'Настоящие ответы.'],
-      intro: 'DataTug помогает исследовать, соединять и анализировать данные из всех ваших источников с помощью мощного языка запросов, визуальных инструментов и ИИ-помощника.',
-      benefits: ['Подключение к любым источникам', 'Соединение данных за секунды', 'Визуализация и исследование', 'Подсказки и выводы от ИИ', 'Открытость и расширяемость', 'Облако или свой сервер'],
-      tryFree: 'Попробовать бесплатно',
-      seeHow: 'Как это работает',
-      fine: ['Без банковской карты', 'Дружит с открытым кодом', 'Работает с вашими данными'],
+      title: ['Запрос к разным', 'базам данных', 'сразу.'],
+      intro: 'DataTug — инструмент исследования данных: несколько баз одним запросом и соединение данных между базами. SQL, файлы и API остаются в одном проекте, в браузере или в CLI.',
+      benefits: ['Подключение к любым источникам', 'Соединение данных за секунды', 'Подсказки и выводы от ИИ', 'Облако или свой сервер'],
+      tryDemo: 'Посмотреть демо-проект',
+      openApp: 'Открыть DataTug', openWebUi: 'Открыть веб-интерфейс DataTug', subtitle: 'Соединение в 1 клик — по смыслу, без ручного условия.', vision: 'Стройте свой граф смыслов вместе с ИИ.',
+      fine: ['Демо без регистрации', 'Бесплатно для личных и публичных проектов', 'Без банковской карты'],
+      installCli: 'или установите CLI',
       scribble: ['Любые данные.', 'Ваш путь. ↙'],
       illustrationNote: 'Иллюстрация продукта',
+      illustrationLink: 'Открыть этот демо-проект',
     },
 
     window: {
@@ -93,7 +95,7 @@ export const ru: Dict = {
     sources: {
       worksToday: 'Уже работает',
       notYet: 'Пока не поддерживается',
-      http: 'HTTP / REST API',
+      http: 'REST API',
     },
 
     pricingActions: 'Действия с тарифами',
@@ -112,8 +114,8 @@ export const ru: Dict = {
       title: 'Спросите обычными словами.',
       text: 'Выберите вопрос о музыкальном магазине Chinook или напишите свой. DataTug спланирует запрос, выполнит его по всем источникам и покажет, на чём основан ответ.',
       scribble: 'Выберите вопрос ↝',
-      // the kit's note says the prototype opens "here, on the page" (true on datatug.ai); here the button opens datatug.io's AI page
-      previewNote: 'Живое демо в DataTug.app ещё в разработке. Пока кнопка открывает страницу об ИИ на DataTug.io (на английском).',
+      // the kit's note says the prototype opens "here, on the page" (true on datatug.ai); here the button opens the live demo, DataTug.app/demo/start
+      previewNote: 'Живое демо открыто в DataTug.app. Кнопка открывает демо-проект, без регистрации.',
     },
 
     explore: {
@@ -139,6 +141,17 @@ export const ru: Dict = {
       { title: 'Общий доступ', body: 'Сохраняйте, помечайте тегами и работайте вместе с командой.' },
     ],
     featuresLink: 'Все возможности',
+    painPoints: {
+      title: "The usual tools leave the hard part with you",
+      lead: "An export disagrees with the other export. A generated query was never checked. An agent holds a database password, or each engine opens in its own client. These are ordinary weeks, and the tool did the job it was built for.",
+      cards: [
+        "An agent that can query the database can also change a row, and the password often lives in the prompt.",
+        "Ask for customers and the model picks a column. The definition never appears in the answer.",
+        "A generated query that returns zero can be a true zero, or a denial the chat never names.",
+        "Two files, one fact, and a weekly match that breaks on a space in the name."
+      ],
+      cta: "Read the eight pains",
+    },
 
     builder: {
       label: 'Иллюстрация визуального конструктора запросов DataTug: обозреватель данных, соединённые таблицы Customer и Invoice, результаты и контекст',
@@ -168,6 +181,34 @@ export const ru: Dict = {
       },
     },
 
+    introVideo: {
+      title: 'Видео о DataTug · 1 мин',
+      close: 'Закрыть видео',
+      play: 'Смотреть видео о DataTug',
+      player: 'Знакомство с DataTug',
+      all: 'Все видео',
+    },
+    exploreVideo: {
+      title: 'Смотрите: где мы продаём меньше, чем могли бы?',
+      play: 'Смотреть видео о продажах на душу населения',
+      player: 'Где мы продаём меньше, чем могли бы? — видео-объяснение DataTug',
+    },
+    meaningGraph: {
+      eyebrow: 'Смысл — вместе с MeaningGraph.I/O',
+      title: ['Ваши данные', 'вместе с их смыслом.'],
+      text: 'MeaningGraph.I/O — это открытый реестр общих значений — Country, Order, Customer, — которые одинаково могут читать люди, инструменты и ИИ-агенты. DataTug исходит из той же идеи: задайте столбцу его смысл один раз и следуйте за связанными записями по всем своим базам данных по тому, что они означают, а не по тому, как случайно названы их столбцы. Подключение DataTug к реестру MeaningGraph — следующий шаг.',
+      points: [
+        'Сопоставьте столбец с его смыслом прямо в таблице результатов',
+        'Следуйте за связанными записями между источниками по смыслу',
+        'Далее: искать и делиться значениями в реестре MeaningGraph прямо из DataTug',
+      ],
+      link: 'Узнать о MeaningGraph.I/O',
+      film: {
+        title: 'Что означает число',
+        play: 'Смотреть вводный фильм о MeaningGraph.I/O',
+        player: 'Вводный фильм о MeaningGraph.I/O',
+      },
+    },
     aiInvite: {
       eyebrow: 'ИИ и DataTug',
       title: ['ИИ, который работает с вашими данными.', 'DataTug, который работает с ИИ.'],
@@ -192,24 +233,28 @@ export const ru: Dict = {
     },
 
     proof: {
-      sources: { value: '5', label: 'Типов источников, которые CLI читает уже сейчас' },
-      dtql: { value: '1', label: 'Переносимый язык запросов TugQL' },
-      licence: { value: 'Apache-2.0', label: 'Открытая лицензия CLI' },
+      sources: { value: '8', label: 'Типов источников, которые CLI читает уже сейчас' },
+      tugql: { value: '1', label: 'Переносимый язык запросов TugQL' },
+      licence: { value: 'Бесплатно', label: 'CLI для личных и рабочих задач, в пределах бесплатного тарифа' },
       quote: 'Соберите разрозненные данные вместе и превратите вопросы в понятный следующий шаг.',
     },
 
     underTheHood: {
       eyebrow: 'Как устроен DataTug',
       title: 'Под капотом',
-      text: 'Инженерные решения DataTug: от долговременного контекста до воспроизводимых исследований.',
+      text: 'Инструменты, открытые стандарты и инженерные решения, благодаря которым DataTug заслуживает доверия.',
       all: 'Все статьи о разработке продукта',
-      articleKicker: 'Хранение данных · Архитектура в разработке',
-      articleTitle: 'Почему DataTug использует OVDB для рабочего контекста',
-      articleText: 'Как OVDB объединяет сессии, наборы контекста и входные данные запусков в локальном SQLite и размещённом Firestore.',
       read: 'Читать статью',
-      profilesLabel: 'Локальный и размещённый профили хранения',
-      local: 'Локально',
-      hosted: 'На сервере',
+      tools: {
+        kicker: 'Разработка · Открытый код',
+        title: 'Инструменты, которые мы создали для разработки DataTug',
+        text: 'От идеи до проверенного кода: как мы опираемся на открытый код и делимся своими инструментами с разработчиками.',
+      },
+      storage: {
+        kicker: 'Хранение данных · Архитектура в разработке',
+        title: 'Почему DataTug использует OVDB для рабочего контекста',
+        text: 'Как мы объединяем сессии, наборы контекста и входные данные запусков в локальном SQLite и размещённом Firestore.',
+      },
     },
 
     closing: {

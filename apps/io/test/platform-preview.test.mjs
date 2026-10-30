@@ -31,7 +31,7 @@ test('the platform preview page is noindex and private', opts, () => {
 
 test('the platform preview carries the one-line install command and docs links at the top', opts, () => {
   const page = html();
-  assert.match(page, /curl -fsSL https:\/\/datatug\.io\/install\/get-cli \| sh/);
+  assert.match(page, /curl -fsSL https:\/\/datatug\.app\/install\/get-cli \| sh/);
   assert.match(page, /href="\/docs"/);
   assert.match(page, /href="\/install\/"/);
 });
@@ -52,12 +52,13 @@ test('the platform preview carries the three ways in (interfaces)', opts, () => 
   assert.match(page, new RegExp(`href="${appHomeUrl(APP_ORIGIN)}"`));
 });
 
-test('the platform preview carries the four open formats', opts, () => {
+test('the platform preview carries the three open formats and one unified registry', opts, () => {
   const page = html();
-  assert.match(page, /Git-Native Projects/);
-  assert.match(page, /TugQL Query Language/);
-  assert.match(page, /ModelSpec Data Models/);
-  assert.match(page, /MeaningGraph Semantics/);
+  assert.match(page, /Git-native projects/i);
+  assert.match(page, /TugQL query language/i);
+  assert.match(page, /MeaningGraph registry/i);
+  assert.match(page, /ModelSpec remains the supported logical model format/);
+  assert.match(page, /semantic links are optional/);
 });
 
 test('the platform preview features Incidentius as built on DataTug', opts, () => {

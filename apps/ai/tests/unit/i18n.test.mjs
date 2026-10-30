@@ -2,6 +2,18 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { en } from '../../src/i18n/locales/en.ts';
 import { ru } from '../../src/i18n/locales/ru.ts';
+import { de } from '../../src/i18n/locales/de.ts';
+import { es } from '../../src/i18n/locales/es.ts';
+import { fr } from '../../src/i18n/locales/fr.ts';
+import { it } from '../../src/i18n/locales/it.ts';
+import { ja } from '../../src/i18n/locales/ja.ts';
+import { ko } from '../../src/i18n/locales/ko.ts';
+import { pl } from '../../src/i18n/locales/pl.ts';
+import { ptBr } from '../../src/i18n/locales/pt-br.ts';
+import { tr } from '../../src/i18n/locales/tr.ts';
+import { uk } from '../../src/i18n/locales/uk.ts';
+import { zhCn } from '../../src/i18n/locales/zh-cn.ts';
+import { zhTw } from '../../src/i18n/locales/zh-tw.ts';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
 import { DIFFERS, WAYS, CHANNELS, MODELS, HOMES, SAFETY, JOURNEY, SKILLS, AGENTS, PLUGIN, SKILLS_ROUTE } from '../../src/data/structure.ts';
 import { fmt, placeholdersOf } from '../../src/lib/format.ts';
@@ -11,7 +23,22 @@ import { observations } from '../../src/mock/observations.ts';
 import { FEATURES } from '@datatug/site-kit/features';
 import { COUNTRY_ROWS, HERO_RUN } from '@datatug/site-kit/demo';
 
-const DICTS = { en, ru };
+const DICTS = {
+  en,
+  ru,
+  de,
+  es,
+  fr,
+  it,
+  ja,
+  ko,
+  pl,
+  'pt-br': ptBr,
+  tr,
+  uk,
+  'zh-cn': zhCn,
+  'zh-tw': zhTw,
+};
 
 /** Flatten to "path -> value" for leaves; arrays index by position. */
 function leaves(node, path = '', out = new Map()) {
@@ -29,12 +56,15 @@ test('there is a dictionary for every configured locale, and English is the defa
 
 test('every locale has exactly the same keys, list lengths and placeholders as English', () => {
   const a = leaves(en);
-  const b = leaves(ru);
-  assert.deepEqual([...b.keys()].sort(), [...a.keys()].sort());
-  for (const [k, v] of a) {
-    if (typeof v !== 'string') continue;
-    assert.equal(placeholders(b.get(k)), placeholders(v), `placeholder mismatch at ${k}`);
-    assert.ok(String(b.get(k)).trim().length > 0, `empty ru string at ${k}`);
+  for (const [code, d] of Object.entries(DICTS)) {
+    if (code === 'en') continue;
+    const b = leaves(d);
+    assert.deepEqual([...b.keys()].sort(), [...a.keys()].sort(), `key mismatch in ${code}`);
+    for (const [k, v] of a) {
+      if (typeof v !== 'string') continue;
+      assert.equal(placeholders(b.get(k)), placeholders(v), `placeholder mismatch at ${k} in ${code}`);
+      assert.ok(String(b.get(k)).trim().length > 0, `empty string at ${k} in ${code}`);
+    }
   }
 });
 
@@ -87,7 +117,7 @@ test('honesty: the copy claims what is true today', () => {
 });
 
 test('the hero lede carries the {skills} placeholder once in every locale and mode, and the link text is a non-empty string with no markup', () => {
-  for (const [loc, d] of [['en', en], ['ru', ru]]) {
+  for (const [loc, d] of Object.entries(DICTS)) {
     for (const mode of ['live', 'preview']) {
       const lede = d.hero.lede[mode];
       assert.equal(lede.split('{skills}').length - 1, 1, `${loc} ${mode}: {skills} exactly once`);
@@ -109,7 +139,7 @@ test('the header names the skills page with the page\'s own word in both languag
 });
 
 test('page skeleton ids are all named in the dictionaries (locales cannot reorder or drop items)', () => {
-  for (const d of [en, ru]) {
+  for (const d of Object.values(DICTS)) {
     for (const x of DIFFERS) assert.ok(d.investigate.differs[x.id], x.id);
     for (const x of WAYS) assert.ok(d.ways[x.id].title && d.ways[x.id].text, x.id);
     for (const x of CHANNELS) assert.ok(d.interfaces.channels[x.id], x.id);
@@ -138,9 +168,13 @@ test('three ways: browser, terminal and agent match the platform model; planned 
   for (const f of ['query-builder-ai', 'schema-discovery-ai']) assert.equal(FEATURES[f].status, 'planned', f);
   assert.match(en.ways.build.text, /This is planned, not built yet/);
   assert.match(ru.ways.build.text, /в планах, пока не сделано/);
-  // MCP views remain supporting capabilities of the AI-agent path and keep their UIBubbles name and planned status.
-  assert.match(en.ways.agent.text, /interactive MCP views \(UIBubbles\) have separate status labels/);
-  assert.match(ru.ways.agent.text, /интерактивных видов MCP \(UIBubbles\) указан ниже/);
+  // The developer explorer and broad planned UIBubbles composition have separate contracts.
+  assert.match(en.ways.agent.text, /MCP Apps explorer developer preview/);
+  assert.match(ru.ways.agent.text, /Обозреватель MCP Apps для разработчиков/);
+  assert.equal(FEATURES['mcp-apps-explorer'].status, 'preview');
+  assert.equal(FEATURES['uibubbles-runtime'].status, 'planned');
+  assert.match(en.ways.agent.text, /contributor reference host/);
+  assert.match(ru.ways.agent.text, /эталонным клиентом для разработчиков/);
   assert.match(ru.ways.build.title + ru.ways.agent.title, /ИИ-агент/);
   assert.match(ru.ways.build.text, /конструкторе запросов/);
   assert.match(ru.ways.build.text, /исследовании схемы/);
@@ -204,9 +238,10 @@ test('skills page: statuses are honest, and commands live in the skeleton, never
   const status = (x) => (x.feature ? FEATURES[x.feature].status : x.status);
   // a skill that is ready says nothing about what is missing; one that is not carries a note and is not "available"
   for (const x of SKILLS) assert.equal(status(x) === 'available', !x.note, x.id);
-  // the query builder drives the MCP server of `datatug serve`: it takes the registry's status for it, and that is planned
-  assert.deepEqual(SKILLS.find((x) => x.id === 'builder').feature, 'mcp-server');
-  assert.equal(FEATURES['mcp-server'].status, 'planned');
+  // The UI query-builder contract stays planned independently of the local stdio MCP server.
+  assert.deepEqual(SKILLS.find((x) => x.id === 'builder').feature, 'query-builder-ai');
+  assert.equal(FEATURES['mcp-server'].status, 'available');
+  assert.equal(FEATURES['query-builder-ai'].status, 'planned');
   // Claude Code reads the registry; Codex and Cursor are not installable from the marketplace this page names
   assert.equal(AGENTS[0].feature, 'skills-plugin');
   for (const a of AGENTS.slice(1)) assert.notEqual(a.status, 'available', a.id);

@@ -1,10 +1,12 @@
 ---
 import { DOORS, PRICING_URL } from '@datatug/site-kit/ecosystem';
 import PoweredByDalgo from './PoweredByDalgo.astro';
+import AnalyticsChoicesButton from '@datatug/site-kit/components/AnalyticsChoicesButton.astro';
+import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import { type Locale } from '../i18n/locale';
 import { siteCopy } from '../i18n/site';
-interface Props { locale?: Locale }
-const { locale = 'en' } = Astro.props;
+interface Props { locale?: Locale; /** The page carries the analytics banner, so the footer offers the control that reopens it. */ analytics?: boolean }
+const { locale = 'en', analytics = true } = Astro.props;
 const copy = siteCopy[locale].footer;
 ---
 <footer class="site-footer">
@@ -43,6 +45,7 @@ const copy = siteCopy[locale].footer;
         <ul>
           <li><a href={`${DOORS.app}/en/privacy/`}>{copy.privacy}</a></li>
           <li><a href={`${DOORS.app}/en/terms/`}>{copy.terms}</a></li>
+          {analytics && <li><AnalyticsChoicesButton measurementId={MEASUREMENT_IDS.io} locale={locale} /></li>}
         </ul>
       </div>
     </div>

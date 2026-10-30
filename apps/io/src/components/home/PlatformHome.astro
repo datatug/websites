@@ -16,15 +16,16 @@ const c = platformHomeCopy[locale];
 const local = (path: string) => `/${locale}/${path.replace(/^\/+|\/+$/g, '')}/`;
 const preview = process.env.PREVIEW_ROUTES === '1';
 const isPlatformPreview = Astro.url.pathname.includes('/directions/platform');
-const installCommand = 'curl -fsSL https://datatug.io/install/get-cli | sh';
-const powershellCommand = 'irm https://datatug.io/install/get-cli.ps1 | iex';
+const showcaseLive = import.meta.env.PUBLIC_VISUAL_SHOWCASE_LIVE === '1';
+const installCommand = 'curl -fsSL https://datatug.app/install/get-cli | sh';
+const powershellCommand = 'irm https://datatug.app/install/get-cli.ps1 | iex';
 
 const interfaces: { id: string; title: string; eyebrow: string; body: string; image: string; imageAlt: string; features: FeatureId[]; links: { text: string; href: string }[] }[] = [
   {
     id: 'browser', title: c.interfaces[0].title, eyebrow: c.interfaces[0].eyebrow, image: '/illustrations/icon-explore-192.webp', imageAlt: c.interfaces[0].alt,
     body: c.interfaces[0].body,
     features: ['web-app', 'browser-chat-byok', 'web-managed-ai'],
-    links: [{ text: c.interfaces[0].links[0], href: APP_HOME_HREF }, { text: c.interfaces[0].links[1], href: 'https://datatug.app/en/ways-to-use/' }],
+    links: [{ text: c.interfaces[0].links[0], href: APP_HOME_HREF }, { text: c.interfaces[0].links[1], href: 'https://datatug.app/en/ways-to-use/' }, { text: c.showcase.link + ' →', href: local('showcase') }],
   },
   {
     id: 'terminal', title: c.interfaces[1].title, eyebrow: c.interfaces[1].eyebrow, image: '/illustrations/icon-query-192.webp', imageAlt: c.interfaces[1].alt,
@@ -35,12 +36,12 @@ const interfaces: { id: string; title: string; eyebrow: string; body: string; im
   {
     id: 'agent', title: c.interfaces[2].title, eyebrow: c.interfaces[2].eyebrow, image: '/illustrations/icon-ai-chat-192.webp', imageAlt: c.interfaces[2].alt,
     body: c.interfaces[2].body,
-    features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'],
+    features: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'],
     links: [{ text: c.interfaces[2].links[0], href: 'https://datatug.ai/skills/' }, { text: c.interfaces[2].links[1], href: local('docs/integrations/skills-claude-code') }, { text: c.interfaces[2].links[2], href: local('docs/integrations/mcp') }, { text: c.interfaces[2].links[3], href: local('docs/reference/agent-api') }],
   },
 ];
 
-const formats = c.formats.map((format, i) => ({ ...format, href: i === 0 ? local('docs/quickstart') : i === 1 ? local('docs/reference/cli') : i === 2 ? 'https://modelspec.io/' : 'https://meaninggraph.io/', statusFeature: i === 0 ? 'project-data-ingitdb' as const : i === 3 ? 'meaninggraph-integration' as const : undefined }));
+const formats = c.formats.map((format, i) => ({ ...format, href: i === 0 ? local('docs/quickstart') : i === 1 ? local('docs/reference/cli') : 'https://meaninggraph.io/', statusFeature: i === 0 ? 'project-data-ingitdb' as const : i === 2 ? 'meaninggraph-integration' as const : undefined }));
 
 const layers = c.layers.map((layer, i) => ({ ...layer, number: `0${i + 1}` }));
 
@@ -95,6 +96,14 @@ const incidentiusStatus = c.incident.status.map((what, i) => ({ what, state: c.i
             </article>
           ))}
         </div>
+      </div>
+    </section>
+
+    <section class="platform-showcase" aria-labelledby="platform-showcase-title">
+      <div class="container platform-showcase__layout">
+        <div class="platform-showcase__mark" aria-hidden="true"><span>▦</span><i></i><i></i><i></i></div>
+        <div><p class="platform-showcase__kicker">{c.showcase.kicker}</p><h2 id="platform-showcase-title">{c.showcase.title}</h2><p>{c.showcase.body}</p></div>
+        <div class="platform-showcase__action"><a href={local('showcase')}>{c.showcase.link} <span aria-hidden="true">↗</span></a>{!showcaseLive && <small>{c.showcase.pending}</small>}</div>
       </div>
     </section>
 

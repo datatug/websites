@@ -6,7 +6,7 @@ name: Deploy datatug.io (Cloudflare)
 #
 # Order of events on a push to main: verify (check, build, test) -> gate (wait for the
 # landing's pricing page, below) -> deploy -> post-deploy smoke (the page, the docs, the
-# installer script, the pricing redirect FOLLOWED to the landing's pricing page, a real 404;
+# old installer addresses redirecting to datatug.app, the pricing redirect FOLLOWED to the landing's pricing page, a real 404;
 # any mismatch fails the job).
 #
 # The pricing page moved to datatug.app on 2026-10-09, and its one build variable with it (PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED, from the repository variable
@@ -54,12 +54,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with: { node-version: "24" }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: "26" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter datatug-io check
-      - run: pnpm --filter datatug-io build
+      - run: PUBLIC_VISUAL_SHOWCASE_LIVE=1 pnpm --filter datatug-io build
       - run: pnpm --filter datatug-io test
 
   # See "Why the gate" above. No install: the script imports nothing but the site kit's source files.
@@ -73,8 +73,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with: { node-version: "24" }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: "26" }
       - name: Wait for https://datatug.app/en/pricing/ to be the landing's pricing page in the expected checkout state
         run: node apps/io/scripts/await-landing-pricing.mjs
         env:
@@ -91,7 +91,7 @@ jobs:
     uses: sneat-co/cicd/.github/workflows/cf-deploy.yml@81b1c28fabd5d6cbf0976ef074261e7300b1c1c8 # main, 2026-09-18
     with:
       working-directory: apps/io
-      build-command: pnpm build
+      build-command: PUBLIC_VISUAL_SHOWCASE_LIVE=1 pnpm build
       node-version: "24"
       cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '01c8a86fc1064f063eb5dd9d101d7001' }}
       smoke-command: node scripts/post-deploy-smoke.mjs https://datatug.io

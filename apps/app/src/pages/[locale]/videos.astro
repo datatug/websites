@@ -1,0 +1,11 @@
+---
+import VideosPage from '../../components/videos/VideosPage.astro';
+import { VIDEO_LOCALES, type VideoLocale } from '../../data/videos';
+
+export function getStaticPaths() {
+  // English and Russian (src/data/videos.ts): /en/videos/ and /ru/videos/, the Russian page listing the Russian films.
+  return VIDEO_LOCALES.map((locale) => ({ params: { locale } }));
+}
+const { locale } = Astro.params;
+---
+<VideosPage locale={locale as VideoLocale} />

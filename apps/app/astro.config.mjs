@@ -2,7 +2,9 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { createSitemapConfig } from '@sneat/astro/scripts/sitemap.mjs';
 import { copyFileSync, writeFileSync } from 'node:fs';
+import { analyticsCsp, keepConsentScriptExternal, MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import { LOCALES, DEFAULT_LOCALE } from './locales.mjs';
+import { tugqlLinks } from '@datatug/site-kit/scripts/tugql-links.mjs';
 
 const SITE = 'https://datatug.app';
 
@@ -14,22 +16,39 @@ const SITE = 'https://datatug.app';
  */
 const INDEXABLE = ['true', '1'].includes(process.env.PUBLIC_SITE_INDEXABLE ?? '');
 const APP_ORIGIN = new URL(process.env.PUBLIC_DATATUG_APP_URL?.trim() || SITE).origin;
+// Google Analytics (consent-gated, see packages/site-kit/src/analytics): its sources are allowed in the policy, but the page
+// only requests them after a visitor accepts the banner.
+const ga = analyticsCsp(MEASUREMENT_IDS.app);
 const CSP = [
   "default-src 'self'",
-  // inline: the `js` class on <html> and the old-link forwarder on the home page; no third-party script is loaded
-  "script-src 'self' 'unsafe-inline'",
+  // inline: the `js` class and old-link forwarder. ImproveIt is feedback; gtag.js loads only after analytics consent.
+  ["script-src 'self' 'unsafe-inline'", ...ga.script, 'https://improveit.now'].join(' '),
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  ["img-src 'self' data:", ...ga.img].join(' '),
   "font-src 'self'",
-  "connect-src 'self'",
+  // the home page's intro video: the privacy-enhanced YouTube player, loaded only after a click (IntroVideo.astro)
+  "frame-src https://www.youtube-nocookie.com https://improveit.now",
+  ["connect-src 'self'", ...ga.connect].join(' '),
   `form-action 'self' ${APP_ORIGIN}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "object-src 'none'",
 ].join('; ');
+/**
+ * Lesson pages that carry a click-to-load QueryDock embed (src/components/learn/QueryDockEmbed.astro). Only these pages
+ * may frame https://querydock.run; every other page keeps CSP exactly as above. Their `_headers` rule detaches the
+ * site-wide policy and sets this one (two Content-Security-Policy values would intersect, never widen).
+ */
+export const QUERYDOCK_EMBED_PAGES = ['/en/learn/sql/window-functions/'];
+const QUERYDOCK_EMBED_CSP = CSP.replace(
+  'frame-src https://www.youtube-nocookie.com',
+  'frame-src https://www.youtube-nocookie.com https://querydock.run',
+);
 
 /**
- * The edge rules, written next to the pages (there is no worker script). dist/_headers for Workers Assets: security
+ * The edge rules, written next to the pages (there is no worker script). dist/_redirects: the exact bare addresses that belong to this site
+ * (/demo and /features/incident-replay) to their English pages (DEMO_REDIRECT and INCIDENT_REPLAY_REDIRECT below).
+ * dist/_headers for Workers Assets: security
  * headers on every response, a long immutable cache for the content-hashed files in /static/_astro/, and, until
  * launch, `X-Robots-Tag: noindex`. No HSTS: that is the zone's decision, and a browser cannot be told to forget it.
  *
@@ -42,6 +61,7 @@ const edgeRules = {
   hooks: {
     'astro:build:done': ({ dir }) => {
       for (const l of LOCALES) copyFileSync(new URL(`./${l}/404/index.html`, dir), new URL(`./${l}/404.html`, dir));
+      writeFileSync(new URL('./_redirects', dir), [DEMO_REDIRECT, INCIDENT_REPLAY_REDIRECT, PAIN_POINTS_REDIRECT].map((r) => `${r.from} ${r.to} ${r.status}`).join('\n') + '\n');
       writeFileSync(
         new URL('./_headers', dir),
         [
@@ -54,6 +74,19 @@ const edgeRules = {
           `  Content-Security-Policy: ${CSP}`,
           ...(INDEXABLE ? [] : ['  X-Robots-Tag: noindex']),
           '',
+          // The install scripts (public/install/): plain text, never rendered or sniffed, never indexed (even in the indexable
+          // launch build), revalidated on every fetch so a fixed script reaches `curl | sh` at once. Not HTML, so the page-only
+          // headers (CSP, framing, permissions) are detached: they mean nothing on a script and the file stays exactly as written.
+          '/install/*',
+          '  Content-Type: text/plain; charset=utf-8',
+          '  Cache-Control: public, max-age=0, must-revalidate',
+          '  X-Robots-Tag: noindex, nofollow',
+          '  ! Content-Security-Policy',
+          '  ! X-Frame-Options',
+          '  ! Permissions-Policy',
+          '',
+          // QUERYDOCK_EMBED_PAGES: the same policy plus a frame-src for QueryDock's account-free embed, on these pages only
+          ...QUERYDOCK_EMBED_PAGES.flatMap((page) => [page, '  ! Content-Security-Policy', `  Content-Security-Policy: ${QUERYDOCK_EMBED_CSP}`, '']),
           '/static/_astro/*',
           '  Cache-Control: public, max-age=31536000, immutable',
           '',
@@ -66,7 +99,32 @@ const edgeRules = {
   },
 };
 
-const sitemapConfig = createSitemapConfig({
+/**
+ * Bare `datatug.app/demo` is the demo's landing page (founder 2026-10-24): the exact route `datatug.app/demo` (wrangler.jsonc) brings that one
+ * address, with no query string, to this Worker, and `dist/_redirects` sends it to the English page, temporarily (302: the entry address may still move,
+ * and a browser keeps a 301 for good). With a query string (`/demo?scenario=…&q=…`, the sites' hand-off) the route does not match and the app answers,
+ * as before; `/demo/start` is the app's short opening address. tests/unit/dist.test.mjs pins the file.
+ */
+const DEMO_REDIRECT = { from: '/demo', to: '/en/demo/', status: 302 };
+
+/**
+ * The Incident Replay landing's logical entry: the exact bare `/features/incident-replay` (no query string, no trailing
+ * slash) is registered in wrangler.jsonc and redirected here, temporarily, to its canonical English page. The policy
+ * mirrors /demo exactly: a query string (`/features/incident-replay?ref=…`) does not match the exact route and stays the
+ * app's, the bare trailing-slash variant and every subpath also stay the app's, and every newly published link uses the
+ * canonical `/en/features/incident-replay/` address, which the `/en/*` route already owns (query strings included).
+ * No `/features/*` wildcard and no zone rule is added. tests/unit/dist.test.mjs and tests/unit/challenge-hub.test.mjs pin it.
+ */
+const INCIDENT_REPLAY_REDIRECT = { from: '/features/incident-replay', to: '/en/features/incident-replay/', status: 302 };
+
+/**
+ * Bare `/pain-points` is the public name of the English hub. The exact route in wrangler.jsonc brings that one
+ * address here, and this redirect sends it to `/en/pain-points/`. Same narrow policy as /demo: temporary, no query
+ * string, no trailing slash, no wildcard. tests/unit/dist.test.mjs pins the file.
+ */
+const PAIN_POINTS_REDIRECT = { from: '/pain-points', to: '/en/pain-points/', status: 302 };
+
+const siteSitemap = createSitemapConfig({
   site: SITE,
   locales: LOCALES,
   defaultLocale: DEFAULT_LOCALE,
@@ -74,6 +132,27 @@ const sitemapConfig = createSitemapConfig({
   exclude: ['/directions/'],
   localeIndependent: ['/en/'],
 });
+/**
+ * Two pages exist in English and Russian only: the demo page (src/i18n/demo-page.ts, DEMO_PAGE_LOCALES) and the videos page (src/data/videos.ts,
+ * VIDEO_LOCALES); repeated here because this file cannot import TypeScript. Their sitemap entries name those two and x-default, the same cluster as
+ * their <head> (layouts/Layout.astro, `translations`), not one of fourteen.
+ */
+const TWO_LANGUAGE_PAGES = [{ route: '/demo/', locales: ['en', 'ru'] }, { route: '/videos/', locales: ['en', 'ru'] }];
+const sitemapConfig = {
+  ...siteSitemap,
+  serialize(item) {
+    const { pathname } = new URL(item.url);
+    const page = TWO_LANGUAGE_PAGES.find((p) => p.locales.some((l) => pathname === `/${l}${p.route}`));
+    if (page) {
+      item.links = [
+        ...page.locales.map((l) => ({ lang: l, url: new URL(`/${l}${page.route}`, SITE).href })),
+        { lang: 'x-default', url: new URL(`/en${page.route}`, SITE).href },
+      ];
+      return item;
+    }
+    return siteSitemap.serialize(item);
+  },
+};
 
 // https://astro.build/config
 export default defineConfig({
@@ -84,7 +163,7 @@ export default defineConfig({
   build: { format: 'directory', assets: 'static/_astro' },
   server: { port: 4350 },
   devToolbar: { enabled: false },
-  integrations: [edgeRules, sitemap(sitemapConfig)],
+  integrations: [tugqlLinks(), edgeRules, sitemap(sitemapConfig)],
   // The kit is consumed as source (no build step), so Vite must bundle it.
-  vite: { ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
+  vite: { build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
 });

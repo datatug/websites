@@ -1,9 +1,13 @@
 ---
 import InnerLayout from '../../layouts/InnerLayout.astro';
 import WaysToUseBody from '@datatug/site-kit/components/pages/WaysToUseBody.astro';
+import Related from '../../components/inner/Related.astro';
 import { DEMO_LIVE } from '../../lib/demo';
-import { LINKS } from '../../links';
+import { LINKS, SEO_LINKS } from '../../links';
+
+const lede = 'A database MCP (Model Context Protocol) server and an SQL (Structured Query Language) CLI (command-line interface) tool. The local MCP server exposes project discovery, schemas and saved SQL queries. Use it as an MCP server for PostgreSQL, and for the other databases a project opens. You can also explore in the browser or work from the terminal.';
 ---
-<InnerLayout title="Ways to use DataTug" description="Explore and chat with DataTug in the browser, work from the terminal, or integrate it into your AI agent. See the status of skills, MCP, and embedded views.">
- <WaysToUseBody appHref={LINKS.openApp} cliHref={LINKS.cli} aiHref={LINKS.ai} docsHref={LINKS.docs} illustrations="/static/illustrations" demoLive={DEMO_LIVE} />
+<InnerLayout title="Database MCP server and SQL CLI" description="A database MCP (Model Context Protocol) server for PostgreSQL and an SQL CLI (command-line interface). Use the browser, the terminal, or an AI agent.">
+ <WaysToUseBody appHref={LINKS.openApp} cliHref={LINKS.cli} aiHref={LINKS.ai} docsHref={LINKS.docs} landingMcpHref={LINKS.mcpServer} illustrations="/static/illustrations" demoLive={DEMO_LIVE} headingLead="Database MCP server" headingEmphasis="and an SQL CLI tool." lede={lede} />
+ <Related links={[SEO_LINKS.agent, SEO_LINKS.textSql, SEO_LINKS.join, SEO_LINKS.graph, SEO_LINKS.learn, SEO_LINKS.compare]} />
 </InnerLayout>

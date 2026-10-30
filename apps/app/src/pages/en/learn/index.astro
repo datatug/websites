@@ -1,0 +1,115 @@
+---
+import LearnLayout from '../../../layouts/LearnLayout.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import Related from '../../../components/inner/Related.astro';
+import { AVAILABILITY_LABEL, GROUPS, HUB_INTRO, RELEASED_EXERCISE, REPLAY_LANDING } from '../../../content/learn/challenge-hub.ts';
+import { SEO_LINKS } from '../../../links';
+---
+<LearnLayout title="Learn SQL, databases and AI-assisted data work" description="Practical lessons in four learning groups, with honest availability and estimated time. One graded SQL exercise is released. Other series are planned.">
+<p>{HUB_INTRO}</p>
+<section aria-labelledby="learning-groups">
+  <h2 id="learning-groups">Learning groups</h2>
+  <div class="challenge-hub">
+    {GROUPS.map((group) => (
+      <section class="challenge-group" aria-labelledby={`group-${group.id}`} data-availability={group.availability}>
+        <div class="challenge-group__head">
+          <h3 id={`group-${group.id}`}>{group.href ? <a href={group.href}>{group.title}</a> : group.title}</h3>
+          <span class="challenge-status"><StatusPill status={group.availability} locale="en" label={AVAILABILITY_LABEL[group.availability]} /></span>
+        </div>
+        <p>{group.summary}</p>
+        {group.lessons.length > 0 && (
+          <ul class="challenge-lessons">
+            {group.lessons.map((lesson) => (
+              <li>
+                <h4><a href={lesson.href}>{lesson.title}</a></h4>
+                <p>{lesson.summary}</p>
+                <p class="challenge-meta"><span>Difficulty: {lesson.difficulty}</span><span>{lesson.estimatedTime}</span></p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {group.plannedNote && <p class="challenge-note">{group.plannedNote}</p>}
+        {group.related && <p class="challenge-related-row"><a class="challenge-related" href={group.related.href}>{group.related.label} <span aria-hidden="true">→</span></a></p>}
+      </section>
+    ))}
+  </div>
+</section>
+<section aria-labelledby="released-exercise">
+  <h2 id="released-exercise">Try a released exercise now</h2>
+  <div class="challenge-exercise">
+    <div class="challenge-group__head">
+      <h3>{RELEASED_EXERCISE.title}</h3>
+      <span class="challenge-status"><StatusPill status="available" locale="en" label={AVAILABILITY_LABEL.available} /></span>
+    </div>
+    <p>{RELEASED_EXERCISE.summary}</p>
+    <p class="challenge-meta"><span>Difficulty: {RELEASED_EXERCISE.difficulty}</span><span>{RELEASED_EXERCISE.estimatedTime}</span><span>Pinned to {RELEASED_EXERCISE.pin}</span></p>
+    <p class="challenge-cta-row"><a class="challenge-cta" href={RELEASED_EXERCISE.href} data-released-exercise>Open the graded exercise <span aria-hidden="true">→</span></a></p>
+    <p class="challenge-note">The exercise opens in the DataTug app without an account, and the browser's back button returns here. It is a standalone challenge, not an Incident Replay story. The lesson Run links remain ordinary SQL handoffs, not graded challenges.</p>
+  </div>
+</section>
+<section aria-labelledby="incident-replay" class="challenge-replay">
+  <h2 id="incident-replay">Incident Replay</h2>
+  <div class="challenge-group__head">
+    <h3>{REPLAY_LANDING.title}</h3>
+    <span class="challenge-status"><StatusPill status="planned" locale="en" label={AVAILABILITY_LABEL.planned} /></span>
+  </div>
+  <p>{REPLAY_LANDING.summary} Guided replay, private authoring and team learning are not released; the landing says what is planned and what is not offered.</p>
+  <p class="challenge-related-row"><a class="challenge-related" href={REPLAY_LANDING.href}>Read the Incident Replay landing <span aria-hidden="true">→</span></a></p>
+</section>
+<Related links={[SEO_LINKS.ways, SEO_LINKS.textSql, SEO_LINKS.agent, SEO_LINKS.compare, SEO_LINKS.explore]} />
+</LearnLayout>
+
+<style>
+  /* The status pill's tokens are the feature pages' (features.css): the kit component has no
+     colour of its own, and this page does not import that stylesheet. Custom properties inherit. */
+  .challenge-status {
+    --color-surface: #fff;
+    --color-text: var(--color-fg);
+    --color-text-faint: #51678a;
+    --color-sea: #0a6a8f;
+    --dt-prov-observed: #7a5200;
+    --dt-prov-hypothesis: #774ea5;
+    --color-flag: #774ea5;
+    --radius-pill: 999px;
+    --font-sans: var(--font-body);
+    display: inline-flex;
+    align-items: center;
+  }
+  .challenge-hub { margin: 1.5rem 0 2.5rem; }
+  .challenge-group { padding: 1.4rem 0; border-top: 1px solid #b7d1ff; }
+  .challenge-group:last-child { border-bottom: 1px solid #b7d1ff; }
+  .challenge-group__head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem 1rem; }
+  .challenge-group__head h3 { margin: 0; }
+  .challenge-group h3 a { text-decoration: none; }
+  .challenge-group h3 a:hover { text-decoration: underline; }
+  .challenge-lessons { display: grid; gap: 1.2rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+  .challenge-lessons li { padding-left: 0.9rem; border-left: 3px solid #b7d1ff; }
+  .challenge-lessons h4 { margin: 0; font-size: 1.02rem; line-height: 1.45; }
+  .challenge-lessons p { margin: 0.35rem 0 0; }
+  .challenge-meta { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; color: #3c5888; font-size: 0.82rem; }
+  .challenge-note { color: #3c5888; font-size: 0.92rem; }
+  .challenge-related-row { margin: 0.8rem 0 0; }
+  .challenge-related { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-weight: 600; }
+  .challenge-exercise { margin: 1.2rem 0 2rem; padding: 1.2rem; border: 1px solid #b7d1ff; border-radius: 0.6rem; background: #f7fbff; }
+  .challenge-exercise h3 { margin: 0; }
+  .challenge-cta-row { margin: 1rem 0 0; }
+  .challenge-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0.7rem 1.1rem;
+    border: 1px solid #0759bf;
+    border-radius: 0.4rem;
+    background: #0759bf;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .challenge-cta:hover { background: #0748a0; color: #fff; }
+  .challenge-replay { border-top: 1px solid #b7d1ff; padding-top: 1.5rem; }
+  @media (max-width: 480px) {
+    .challenge-cta { width: 100%; }
+  }
+</style>

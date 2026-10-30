@@ -3,6 +3,8 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { redirectRules } from './redirects.mjs';
+import { keepConsentScriptExternal } from '@datatug/site-kit/analytics/sites.mjs';
+import { tugqlLinks } from '@datatug/site-kit/scripts/tugql-links.mjs';
 
 // Review-only pages under /directions/ exist only in PREVIEW_ROUTES=1 builds (a
 // production build has none: src/pages/directions/[slug].astro returns no paths).
@@ -38,13 +40,26 @@ const edgeRedirects = {
 export default defineConfig({
   site: 'https://datatug.io',
   integrations: [
+    tugqlLinks(),
     starlight({
       title: 'DataTug Docs',
       disable404Route: true,
       defaultLocale: 'en',
       locales: {
         en: { label: 'English', lang: 'en' },
+        es: { label: 'Español', lang: 'es' },
+        de: { label: 'Deutsch', lang: 'de' },
+        fr: { label: 'Français', lang: 'fr' },
+        it: { label: 'Italiano', lang: 'it' },
+        pl: { label: 'Polski', lang: 'pl' },
+        'pt-br': { label: 'Português (BR)', lang: 'pt-BR' },
         ru: { label: 'Русский', lang: 'ru' },
+        tr: { label: 'Türkçe', lang: 'tr' },
+        uk: { label: 'Українська', lang: 'uk' },
+        ja: { label: '日本語', lang: 'ja' },
+        'zh-cn': { label: '中文', lang: 'zh-CN' },
+        'zh-tw': { label: '繁體中文', lang: 'zh-TW' },
+        ko: { label: '한국어', lang: 'ko' },
       },
       description:
         'Documentation for DataTug — safe, deterministic data tooling for AI agents and infrastructure workflows.',
@@ -104,8 +119,8 @@ export default defineConfig({
         },
       ],
       customCss: ['./src/styles/docs.css'],
-      // the docs footer is Starlight's own, plus the "Powered by DALgo" credit the marketing footer carries
-      components: { Footer: './src/components/DocsFooter.astro' },
+      // the docs footer is Starlight's own, plus the "Powered by DALgo" credit the marketing footer carries; the skip link is followed by the analytics banner, early in the Tab order
+      components: { Footer: './src/components/DocsFooter.astro', SkipLink: './src/components/DocsSkipLink.astro' },
       // Starlight serves content from src/content/docs/. We nest under
       // /docs/ so the plain Astro marketing pages own the rest of the site.
     }),
@@ -113,5 +128,5 @@ export default defineConfig({
     hidePrivateRoutesFromSitemap,
   ],
   // The kit is consumed as source (no build step), so Vite must bundle it.
-  vite: { ssr: { noExternal: ['@datatug/site-kit'] } },
+  vite: { build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit'] } },
 });

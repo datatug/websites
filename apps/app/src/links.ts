@@ -15,6 +15,9 @@
  */
 import { APP_HOME_URL, APP_SIGN_IN_URL, DOORS, PRICING_PATH } from '@datatug/site-kit/ecosystem';
 import { features, type FeatureSlug } from './content/features.ts';
+import { ARTICLES } from './content/pain-points.ts';
+import { VIDEO_LOCALES } from './data/videos.ts';
+import { DEMO_PAGE_LOCALES } from './i18n/demo-page.ts';
 
 const IO = DOORS.io;
 
@@ -23,9 +26,17 @@ export const LINKS = {
   signIn: APP_SIGN_IN_URL,
   getStarted: APP_HOME_URL,
   openApp: APP_HOME_URL,
-  demoChinookCustomerInvoices: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/query/demodb%2Fchinook-customer-invoice-join?id=demodb%2Fchinook-customer-invoice-join&editor=text&env=local&example=customer-invoices',
-  demoProject: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/overview',
-  demoSavedQueries: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/tree/HEAD/demo-project-1/-/queries?order-tags-by=count&tab=shared',
+  demoChinookCustomerInvoices: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/query/demodb%2Fchinook-customer-invoice-join?id=demodb%2Fchinook-customer-invoice-join&editor=text&env=local&example=customer-invoices',
+  // the hero's first button: the demo project's own front door, open to everyone without an account
+  // The live demo's short opening address: DataTug.app's /demo/start opens the demo project (founder 2026-10-24; it behaves exactly as `/demo?…`
+  // did, and bare `/demo` is now this site's demo page, see `demoPage` below and DEMO_REDIRECT in astro.config.mjs).
+  demoProjectStart: 'https://datatug.app/demo/start',
+  demoRepo: 'https://github.com/datatug/datatug-demo-project',
+  demoProject: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/overview',
+  // The one graded exercise released today. Pinned by the demo-project commit, the challenge
+  // revision and its nine fixtures: a mutable "latest" address would not be the same exercise.
+  challengeDeleteDuplicates: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/challenge/delete-duplicates/v/1?commit=2367ff86532b01bb2309a5b5b6e79713446e4862',
+  demoSavedQueries: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/queries?order-tags-by=count&tab=shared',
 
   // stays on datatug.io
   docs: `${IO}/docs/`,
@@ -36,9 +47,21 @@ export const LINKS = {
 
   // this site: the home page, and the inner pages (English only)
   home: '/',
+  learn: '/en/learn/',
+  painPoints: '/en/pain-points/',
   features: '/en/features/',
+  /** The Incident Replay landing: a feature page shaped like the others, but describing planned work. Bare `/features/incident-replay` redirects here (astro.config.mjs, wrangler.jsonc). */
+  incidentReplay: '/en/features/incident-replay/',
   underTheHood: '/en/under-the-hood/',
   ovdbSessionStorage: '/en/under-the-hood/ovdb-session-storage/',
+  toolsWeBuilt: '/en/under-the-hood/tools-we-built/',
+  howTheDemoWorks: '/en/under-the-hood/how-the-demo-works/',
+  /** The demo tour video, in the article above (the figure's id). */
+  demoTour: '/en/under-the-hood/how-the-demo-works/#tour',
+  /** The demo's landing page in English; `demoPageHref` gives the Russian one. Bare datatug.app/demo redirects here. */
+  demoPage: '/en/demo/',
+  /** The videos page in English; `videosHref` gives the Russian one (`/ru/videos/`). */
+  videos: '/en/videos/',
   waysToUse: '/en/ways-to-use/',
   waysToUseUseCases: '/en/ways-to-use/#use-cases',
   waysToUseIntegrations: '/en/ways-to-use/#integrations',
@@ -46,6 +69,11 @@ export const LINKS = {
   /** The pricing page: moved here from datatug.io (the kit's PRICING_PATH, one constant for every site that links to it). */
   pricing: PRICING_PATH,
   compare: '/en/compare/',
+  compareChat2db: '/en/compare/chat2db/',
+  compareDbeaver: '/en/compare/dbeaver/',
+  mcpServer: '/en/features/mcp-server/',
+  queryFirestoreWithSql: '/en/learn/query-firestore-with-sql/',
+  whatIsMcp: '/en/learn/ai/what-is-an-mcp-server/',
   terms: '/en/terms/',
   privacy: '/en/privacy/',
 
@@ -53,24 +81,78 @@ export const LINKS = {
   github: 'https://github.com/datatug/',
   dalgo: 'https://dalgo.io',
   incidentius: 'https://incidentius.com',
+  meaningGraph: 'https://meaninggraph.io/',
 } as const;
 
 /** The inner pages this site builds, at `/en/<page>/` (src/pages/en/<page>.astro). English only. */
-export const INNER_PAGES = ['ways-to-use', 'knowledge-graph', 'pricing', 'compare', 'terms', 'privacy'] as const;
+export const INNER_PAGES = ['supported-databases', 'ways-to-use', 'knowledge-graph', 'pricing', 'compare', 'terms', 'privacy'] as const;
 
 /** Product feature pages are English only, like the other inner pages. */
 export const FEATURE_PAGES = features.map((feature) => feature.slug);
 
+/**
+ * Feature-shaped pages that describe planned work rather than a shipped capability, so they are
+ * deliberately NOT part of the typed feature registry (which is the single source of shipped
+ * claims). They are built at `/en/features/<slug>/` like the feature pages, and named here so
+ * the build tests can pin them.
+ */
+export const CHALLENGE_LANDING_PAGES = ['incident-replay'] as const;
+
 /** Engineering articles, English only. Kept separate from product feature pages. */
-export const UNDER_THE_HOOD_PAGES = ['ovdb-session-storage'] as const;
+export const UNDER_THE_HOOD_PAGES = ['ovdb-session-storage', 'tools-we-built', 'how-the-demo-works'] as const;
+
+/** Pain-point articles, English only, in hub order. Built at `/en/pain-points/<slug>/`. */
+export const PAIN_POINT_PAGES = ARTICLES.map((article) => article.slug);
+
+/** Feature-URL guides that are not entries in the shipped-feature registry. */
+export const GUIDE_PAGES = ['mcp-server'] as const;
+
+/** Named product comparisons. The hub stays at `/en/compare/`. */
+export const COMPARE_PAGES = ['chat2db', 'dbeaver'] as const;
+
+/** Learn articles outside the four Chinook SQL lessons. */
+export const LEARN_ARTICLES = ['query-firestore-with-sql', 'ai/what-is-an-mcp-server'] as const;
+
+export function painPointHref(slug: string): string {
+  return `${LINKS.painPoints}${slug}/`;
+}
+
+/** Descriptive anchors for the on-page links between the English sections. Each phrase is a search term the destination page actually covers. */
+export const SEO_LINKS = {
+  explore: { href: LINKS.features, text: 'data exploration tool' },
+  join: { href: `${LINKS.features}cross-source-joins/`, text: 'join data across databases' },
+  ways: { href: LINKS.waysToUse, text: 'database MCP server and SQL CLI tool' },
+  graph: { href: LINKS.knowledgeGraph, text: 'data knowledge graph' },
+  compare: { href: LINKS.compare, text: 'DBeaver and DataGrip alternative' },
+  learn: { href: LINKS.learn, text: 'learn SQL' },
+  pains: { href: LINKS.painPoints, text: 'pain points of data tools' },
+  textSql: { href: `${LINKS.painPoints}text-to-sql-you-cannot-trust/`, text: 'text to SQL you can trust' },
+  agent: { href: `${LINKS.painPoints}ungoverned-agent-database-access/`, text: 'safe AI agent database access' },
+  csv: { href: `${LINKS.painPoints}reconciling-exports-by-hand/`, text: 'reconcile two CSV exports' },
+} as const;
 
 export function featureHref(slug: FeatureSlug): string {
   return `${LINKS.features}${slug}/`;
 }
 
-/** DataTug.ai in the reader's language: it ships English at its root and Russian under /ru/. */
+/** The demo's landing page in the reader's language: English and Russian exist (src/i18n/demo-page.ts); every other language gets the English page. */
+export function demoPageHref(locale: string): string {
+  return (DEMO_PAGE_LOCALES as readonly string[]).includes(locale) ? `/${locale}/demo/` : LINKS.demoPage;
+}
+
+/** The videos page in the reader's language: English and Russian exist (src/data/videos.ts); every other language gets the English page, and marks it as English. */
+export function videosHref(locale: string): string {
+  return (VIDEO_LOCALES as readonly string[]).includes(locale) ? `/${locale}/videos/` : LINKS.videos;
+}
+
+/** DataTug.ai in the reader's language: it ships English at its root and other languages under /<code>/. */
 export function aiSite(locale: string): string {
-  return locale === 'ru' ? `${DOORS.ai}/ru/` : `${DOORS.ai}/`;
+  return locale === 'en' ? `${DOORS.ai}/` : `${DOORS.ai}/${locale}/`;
+}
+
+/** DataTug.io's CLI installer in the reader's language: English at /install/, others at /<code>/install/. */
+export function installHref(locale: string): string {
+  return locale === 'en' ? LINKS.install : `${IO}/${locale}/install/`;
 }
 
 /** DataTug.ai's page about the skills, in the reader's language (the kit's platform strip links the English page; datatug.ai has `/ru/skills/`). */

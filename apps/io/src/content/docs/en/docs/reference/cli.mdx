@@ -6,7 +6,7 @@ description: Every datatug command, matched against `datatug --help` on datatug-
 import Planned from '../../../../../components/Planned.astro';
 
 This reference is checked by hand against `datatug --help` (and each subcommand's
-`--help`) on [`datatug-cli`](https://github.com/datatug/datatug-cli) `main`. The
+`--help`) on `datatug-cli` `main`. The
 runnable examples below use
 [`datatug-demo-project/demo-project-1`](https://github.com/datatug/datatug-demo-project).
 Commands that don't exist yet in the command tree keep a <Planned /> badge instead of
@@ -79,7 +79,7 @@ curl http://localhost:8989/datatug/agent-info      # -> {"version":"0.0.1","upti
 `serve` now registers roughly 30 routes under `/datatug` — `ping`/`agent-info` plus the
 CRUD API the web UI drives (`projects`, `queries`, `boards`, `entities`, `recordsets`)
 and, new in this build, `POST /datatug/exec/run_query`: run a saved query (`queryId`) or
-an ad-hoc TugQL document (`dtql`) through the same policy-enforced path as `datatug query
+an ad-hoc TugQL document (`tugql`) through the same policy-enforced path as `datatug query
 run`, given `project`, `environment`, `database` and optional `parameters` in the JSON
 body. Tried against the served demo project it currently fails regardless of query or
 environment — `resolveSourceURL` loads the environment via a hard-coded
@@ -88,7 +88,7 @@ environment — `resolveSourceURL` loads the environment via a hard-coded
 
 ```bash
 curl -X POST http://localhost:8989/datatug/exec/run_query -H 'Content-Type: application/json' \
-  -d '{"project":"datatug-demo-project","environment":"local","database":"chinook-local","dtql":"from:\n  name: Customer\ncolumns:\n  - field: CustomerId\n"}'
+  -d '{"project":"datatug-demo-project","environment":"local","database":"chinook-local","tugql":"from:\n  name: Customer\ncolumns:\n  - field: CustomerId\n"}'
 # {"error":"load environment \"local\": failed to load *datatug.Environment[local] from
 #  project: open …/environments/local/environment-summary.json: no such file or directory"}
 ```
@@ -111,7 +111,7 @@ datatug query run [--flags]
 | Flag | Description |
 |---|---|
 | `--as` | Principal user ID; also sets `$currentUser` |
-| `--db` | Database URL (`sqlite://`, `ingitdb://`, `postgres://`, `http://`, `https://`) — alternative to `--project` |
+| `--db` | Database URL (`sqlite://`, `ingitdb://`, `http://`, `https://`), or `env:NAME` for a PostgreSQL, MySQL, Oracle or SQL Server URL in an environment variable — alternative to `--project` |
 | `--env` | Environment ID the saved query runs against (default: the project's only environment); `--project`/`--query` only |
 | `-f, --file` | TugQL query document (YAML or JSON); `-` reads stdin |
 | `--format` | Output format: `grid`, `json`, `jsonl`, `yaml`, `csv` (default `grid`) |
@@ -127,8 +127,8 @@ datatug query run [--flags]
 | `--var` | Policy or query variable `name=value` (repeatable); values are YAML scalars or `[lists]` |
 
 `-f`/`--file` takes a **TugQL query document** (the same shape as a project's
-`<id>.query.tugql` or `<id>.query.dtql` file) — not a project's `<id>.query.json`/`<id>.query.sql` sidecar
-pair, and not raw SQL text; passing either of those fails with `invalid DTQL-YAML`.
+`<id>.query.tugql` text or `<id>.query.tugql.yaml` structured file) — not a project's `<id>.query.json`/`<id>.query.sql` sidecar
+pair, and not raw SQL text; passing either of those fails with `invalid TugQL`.
 
 An HTTP/HTTPS `--db` URL points at a local project directory whose `.query.http` files
 carry the real remote endpoints — not a literal remote endpoint itself, the same
@@ -163,7 +163,7 @@ access: policy "demo-project-1" (…/policies/customers.yaml) rule "support/cust
 
 ```bash
 datatug query run --db sqlite://chinook.sqlite \
-  -f demo-project-1/queries/customers/customer-invoices.query.dtql \
+  -f demo-project-1/queries/customers/customer-invoices.query.tugql.yaml \
   --var CustomerId=5 --no-policies
 ```
 
@@ -181,7 +181,7 @@ zero rows rather than an error.)
 ### Running a saved query by ID
 
 `--project <dir-or-registered-id> --query <id>` runs one of a project's saved library
-queries (`SQL`, `TugQL` / `DTQL`, or `HTTP` — whatever `<id>.query.json`'s `type` says) by ID,
+queries (`SQL`, `TugQL`, or `HTTP` — whatever `<id>.query.json`'s `type` says) by ID,
 instead of a `--db` URL and `-f`/`--from`. A `SQL`-type query is opaque text DALgo
 cannot rewrite, so it needs its own `opaqueQuery: true` policy grant, separate from any
 `path` scope — see [Access policies: Native SQL](/en/docs/concepts/access-policies#native-sql-the-opaquequery-resource)
@@ -341,6 +341,52 @@ clone and only re-downloads/re-verifies SQLite files that are already present an
 already valid, skipping the rest. See [Quickstart](/en/docs/quickstart#1-datatug-demo--the-fastest-path)
 for the full walkthrough, including the manual `datatug serve --project` alternative.
 
+## `datatug compare`
+
+Compares two copies of a database: schema changes first, then every row of every table.
+Each side is a database that a DataTug project declares for one of its environments; bind
+it with `--left-source` / `--right-source` (use `env:VARIABLE` so the connection URL stays
+out of the command line). A worked example with real output, and the `--json` form for
+agents, is on the [compare page](/en/apps/cli/compare/).
+
+```
+datatug compare <left> <right> --project <dir> [--flags]
+```
+
+| Flag | Description |
+|---|---|
+| `--project` | Project directory or ID |
+| `--left-environment`, `--right-environment` | Environment of each side (default: `--environment`, or the project's only one) |
+| `--left-source`, `--right-source` | Explicit database URL for a side, or `env:VARIABLE` holding it |
+| `--details` | Also print per-record differences (bounded by `--limit`, default 100); every row is still compared |
+| `--json` | Print the exact JSON response |
+| `--table-map`, `--key-map`, `--mapping-file` | Pair renamed tables and set keys explicitly |
+| `--left-schema`, `--right-schema` | PostgreSQL schema to read (default `public`) |
+
+The exit status is 0 whether or not the databases differ; read `summary` from `--json` to
+gate a pipeline. Checked with `datatug` 0.78.0 on SQLite against SQLite. A separate SQLite-against-PostgreSQL
+check (same version, `DATATUG_PREVIEW_POSTGRES=1`) refused the Chinook, Northwind and AdventureWorks copies as shipped
+("shared columns have incompatible DALgo types") and reported `foreign keys differ` on tables whose keys match (from that separate check; PostgreSQL against PostgreSQL on identical Chinook copies showed no foreign-key differences); see the
+[compare page](/en/apps/cli/compare/#limits). Flags: `datatug compare -h`.
+
+## `datatug db`
+
+`datatug db copy` copies tables between databases through DALgo adapters;
+`datatug db export` writes a database as one native inGitDB records file per table into a
+folder that must not exist yet (it is published only after every table succeeds). The
+[back up, restore and migrate page](/en/apps/cli/backup-migrate/) has a real round trip
+and the limits found while running it.
+
+```
+datatug db copy   --from <url> --to <url> [--include t1,t2 | --exclude t1] [--where table:field:op:value] [--overwrite recreate|reload] [--progress]
+datatug db export --from <url> --to ingitdb://<new-folder> [--records-format json|jsonl|ingr|csv|yaml]
+```
+
+URL schemes the help lists: `sqlite://`, `ingitdb://`, `postgres://` (read-only as a
+source), `http(s)://` DataTug project, `openvaultdb://`, and
+`bigquery://` as a copy target. An existing target table is refused unless
+`--overwrite` says what to do. A SQLite target file must already exist (the error for a missing one says "source file does not exist"). Today it is dependable for tables without date columns: views and foreign keys are not copied, and SQLite date text is rewritten (see the page above). Flags: `datatug db copy -h`, `datatug db export -h`.
+
 ## Other commands
 
 The rest of the command tree, one line each from `datatug --help` — not covered in
@@ -356,13 +402,14 @@ detail on this page yet:
 | `dataset-data` | Outputs dataset data in YAML/JSON or GRID |
 | `dataset-def` | Outputs dataset definition in YAML |
 | `datasets` | List and manage datasets for the current DataTug project |
-| `db [command]` | Opens database viewer |
+| `db [command]` | `copy` and `export`: see [`datatug db`](#datatug-db) above |
 | `gcloud [command]` | — |
 | `init [project] [projectPath]` | Creates a new datatug project — known to panic unconditionally as of this build (`panic: var 'NewDatatugStore' is not initialized`, `datatug-core`'s `pkg/storage/vars.go`); see the current-state audit in the `datatug/datatug` hub repo |
 | `projects [command] [--flags]` | List & manage DataTug projects |
 | `queries` | Lists queries if no sub-command provided |
+| `mcp [--agent-url http://127.0.0.1:8989]` | Local stdio MCP bridge to a running `datatug serve`: projects, schemas, and saved SQL queries; MCP Apps developer preview through the contributor reference host. [Setup](/en/docs/integrations/mcp/) |
 | `render` | Renders readme.md files |
-| `show` | Displays project data |
+| `show` | Lists what a scan wrote into a project: environments, sources, schemas, tables, columns (`--format json` available) |
 | `ui [--flags]` | Starts Command Line UI |
 | `updateUrlConfig [--flags]` | Legacy command; `--help` currently **panics** (`-h` shorthand collision between its own flag and cobra's help flag) — avoid until fixed |
 | `version` | Print version, commit and build date |
@@ -375,10 +422,8 @@ documented, tagged, rather than silently dropped.
 </Planned>
 
 - `datatug snapshot` — create / list / restore snapshots.<Planned />
-- `datatug diff` — compare two databases or snapshots.<Planned />
+- `datatug diff` — a snapshot-based diff; comparing two databases is [`datatug compare`](#datatug-compare), which exists today.<Planned />
 - `datatug schema` — introspect schemas, tables, columns.<Planned />
 - `datatug transform` — apply a named, deterministic transformation.<Planned />
-- `datatug mcp` — run as an MCP server.<Planned />
 
-See [github.com/datatug/datatug-cli](https://github.com/datatug/datatug-cli) for the
-current, authoritative command tree (`datatug --help`).
+Run `datatug --help` for the current, authoritative command tree.

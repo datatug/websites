@@ -6,6 +6,8 @@ styles for now and uses the kit's Ask composer in its "Ask it in plain words" se
 (`apps/io/src/components/home/AskDemo.astro`), and the kit's palette and type are taken from datatug.io so it can
 adopt the kit without a change of identity.
 
+`components/FeedbackWidget.astro` supplies product feedback on datatug.app, datatug.io (marketing and Starlight docs), and datatug.ai. All three use the verified DataTug product routing in `feedback/sites.mjs`, a stable `landing` screen, localized trigger labels, and English/Russian form selection. The host supplies no page URL, query, fragment or visitor identity. The deferred remote script creates its iframe only on opening; a failed download leaves no inert trigger or page-end reserve. The measured trigger reserve keeps final footer content reachable. The trigger rises above mobile consent and datatug.ai's measured persistent CTA when visible, and steps aside for mobile/docs menus. Checkout hand-offs on datatug.io explicitly disable feedback; its standalone 404 has no widget shell. App/AI CSP adds only the exact ImproveIt script/frame origin; IO keeps its existing header policy. Shared output tests and explicitly stubbed Playwright tests verify host integration; they do not prove live feedback submission.
+
 - **Tokens** `styles/tokens.css`: the `@sneat/astro` `--color-*` contract plus
   `--dt-*` extras. Royal blue `#0865e9` on white, navy `#102047` ink. **Light is the
   default on a first visit whatever the OS prefers**; the navy palette is ONE block
@@ -117,3 +119,13 @@ narrow. Without JavaScript the tabs are hidden and the form submits `q` and `lan
 
 Checks and tests: `pnpm --filter @datatug/site-kit check` (astro check; CI runs it) and
 `pnpm --filter @datatug/site-kit test`.
+
+## Analytics consent (Google Analytics 4 behind a banner)
+
+`src/analytics/` holds the whole mechanism; the contract is shared with the Angular app on datatug.app (`datatug/datatug-apps`), which reads and writes the same localStorage key (`datatug.analytics-consent.v1`, `granted` or `denied`) on the same origin.
+
+- `sites.mjs`: the measurement ID of each site (`app`, `io`, `ai`: each site's stream in GA property 544342519) and the CSP sources Google needs. **A site with no ID has no banner, no tag, no script and no CSP change.** datatug.ai passes its ID to `SiteLayout`'s `analyticsId` (`apps/ai/src/layouts/Page.astro`), and the CSP in `apps/ai/astro.config.mjs` opens by itself; a site given `null` here ships none of it.
+- `consent.ts`: the pure core (injected window, document and storage). No choice or `denied`: no request to Google. `granted`: Consent Mode default denied, update granted, `js`, `config` (no Google Signals, no ad personalisation, page address without query or fragment), then one `gtag.js` tag. Withdrawal: consent update denied, `ga-disable-<ID>`, `_ga` / `_ga_*` cookies deleted on the host and the parent domain. Other tabs follow through the `storage` event.
+- `banner.ts`, `mount.ts`: the banner's behaviour and its wiring; `scripts/analytics-consent.ts` is the page script, bundled as an **external** file (Astro would inline a script this small into every page, and no page's HTML may mention Google: `keepConsentScriptExternal` in `sites.mjs` is the Vite `assetsInlineLimit` that prevents it; each site's `astro.config.mjs` sets it).
+- `components/AnalyticsBanner.astro` (non-modal, bottom, hidden until the script shows it; renders nothing without an ID), `components/AnalyticsChoicesButton.astro` ("Analytics choices", for the footer and privacy notice section 6). Wording: `strings.ts`, `analytics`.
+- Tests: `pnpm --filter @datatug/site-kit test:coverage` runs the unit tests of the analytics code with a 100% line, branch and function threshold.

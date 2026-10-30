@@ -1,0 +1,144 @@
+---
+/**
+ * A command page of the CLI section: /apps/cli/compare/ and /apps/cli/backup-migrate/.
+ * Words come from i18n/cli-commands.ts, commands and real output from data/cli-examples.ts. Each step names its
+ * code and output by key, so the page can only print a command that sits in the examples file the tests pin.
+ */
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import PageHeader from '../PageHeader.astro';
+import Section from '../Section.astro';
+import Code from '../Code.astro';
+import { CHECKED_WITH, INSTALL, code, shownOutput, omittedLines, type StepId } from '@datatug/site-kit/cli-examples';
+import { backupPageCopy, comparePageCopy } from '../../i18n/cli-commands';
+import { localePath, type Locale } from '../../i18n/locale';
+
+interface Props { locale: Locale; page: 'compare' | 'backup' }
+const { locale, page } = Astro.props;
+const c = (page === 'compare' ? comparePageCopy : backupPageCopy)[locale];
+const checked = c.checked.replace('{version}', CHECKED_WITH.version).replace('{date}', CHECKED_WITH.date);
+
+type Step = { id: string; snip: StepId; output: boolean };
+const step = (id: string, snip: StepId, output = true): Step => ({ id, snip, output });
+const steps: Step[] = page === 'compare'
+  ? [step('setup', 'compare-setup', false), step('run', 'compare-run')]
+  : [
+      step('setup', 'copy-setup', false),
+      step('backup', 'copy-backup'),
+      step('verify', 'copy-verify'),
+      step('export', 'copy-export'),
+      step('restore', 'copy-restore'),
+      step('partial', 'copy-partial'),
+      step('again', 'copy-partial-again'),
+    ];
+const agentSteps: Step[] = page === 'compare' ? [step('json', 'compare-json')] : [];
+const label = (text: string | undefined, snip: StepId) => (text ?? '').replace('{n}', String(omittedLines(snip)));
+const cliPage = localePath('/apps/cli/', locale);
+const skillsUrl = `/${locale}/ai/skills/`;
+const copyLabels = locale === 'ru' ? { copy: 'Копировать', copied: 'Скопировано', failed: 'Не удалось' } : { copy: 'Copy', copied: 'Copied', failed: 'Copy failed' };
+const refAnchor = page === 'compare' ? '#datatug-compare' : '#datatug-db';
+---
+<MarketingLayout title={c.title} description={c.description} locale={locale}>
+  <PageHeader eyebrow={c.eyebrow} title={c.headline} lede={c.lede} />
+  <div class="container cmd-back"><a href={cliPage} data-cmd-back>← {c.back}</a></div>
+
+  <Section title={c.problemTitle}>
+    <ul class="cmd-list">
+      {c.problem.map((p) => <li>{p}</li>)}
+    </ul>
+  </Section>
+
+  <Section title={c.exampleTitle} band id="example">
+    <p class="lede">{c.exampleIntro}</p>
+    <ol class="cmd-steps">
+      {steps.map((s) => {
+        const sc = c.steps[s.id];
+        return (
+          <li class="cmd-step" data-step={s.id}>
+            <h3>{sc.label}</h3>
+            {sc.text && <p>{sc.text}</p>}
+            <div class="cmd-block"><button type="button" class="cmd-copy" data-copy-target={`cmd-${s.snip}`} data-copy={copyLabels.copy} data-copied={copyLabels.copied} data-copy-failed={copyLabels.failed}>{copyLabels.copy}</button><div id={`cmd-${s.snip}`}><Code>{code(s.snip)}</Code></div></div>
+            {s.output && <p class="cmd-out-label">{label(sc.outputLabel, s.snip)}</p>}
+            {s.output && <Code lang="text">{shownOutput(s.snip)}</Code>}
+          </li>
+        );
+      })}
+    </ol>
+    <p class="cmd-checked">{checked} {c.pathNote}</p>
+  </Section>
+
+  <Section title={c.agentsTitle} id="agents">
+    <p class="lede">{c.agentsText}</p>
+    <ol class="cmd-steps">
+      {agentSteps.map((s) => {
+        const sc = c.agentSteps[s.id];
+        return (
+          <li class="cmd-step" data-step={s.id}>
+            <h3>{sc.label}</h3>
+            <div class="cmd-block"><button type="button" class="cmd-copy" data-copy-target={`cmd-${s.snip}`} data-copy={copyLabels.copy} data-copied={copyLabels.copied} data-copy-failed={copyLabels.failed}>{copyLabels.copy}</button><div id={`cmd-${s.snip}`}><Code>{code(s.snip)}</Code></div></div>
+            <p class="cmd-out-label">{label(sc.outputLabel, s.snip)}</p>
+            <Code lang="text">{shownOutput(s.snip)}</Code>
+          </li>
+        );
+      })}
+    </ol>
+    <ul class="cmd-list">
+      {c.agentNotes.map((n) => <li>{n}</li>)}
+    </ul>
+    <p class="cmd-skills">{c.skillsNote} <a href={skillsUrl}>{c.skillsLink}</a></p>
+  </Section>
+
+  <Section title={c.limitsTitle} band id="limits">
+    <p class="lede">{c.limitsIntro}</p>
+    <ul class="cmd-list">
+      {c.limits.map((l) => <li>{l}</li>)}
+    </ul>
+  </Section>
+
+  <Section title={c.startTitle} id="start">
+    <p class="lede">{c.startText}</p>
+    <div class="cmd-install cmd-block"><button type="button" class="cmd-copy" data-copy-target="cmd-install" data-copy={copyLabels.copy} data-copied={copyLabels.copied} data-copy-failed={copyLabels.failed}>{copyLabels.copy}</button><div id="cmd-install"><Code>{INSTALL}</Code></div></div>
+    <p class="cmd-links">
+      <a href={`/${locale}/docs/reference/cli/${refAnchor}`}>{c.docsLabel}</a>
+      · <a href={`/${locale}/install/`}>{locale === 'ru' ? 'Все способы установки' : 'All install options'}</a>
+    </p>
+  </Section>
+</MarketingLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.cmd-copy').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const value = document.getElementById(button.dataset.copyTarget ?? '')?.textContent ?? '';
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+        button.textContent = button.dataset.copied ?? 'Copied';
+      } catch {
+        button.textContent = button.dataset.copyFailed ?? 'Copy failed';
+      }
+      window.setTimeout(() => { button.textContent = button.dataset.copy ?? 'Copy'; }, 1600);
+    });
+  });
+</script>
+
+<style>
+  .cmd-block { position: relative; min-width: 0; }
+  .cmd-block :global(pre.code) { padding-right: 5.5rem; }
+  .cmd-copy { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 1; font: inherit; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.65rem; border-radius: 0.4rem; border: 1px solid var(--color-border); background: var(--color-surface, #fff); color: var(--color-fg); cursor: pointer; }
+  .cmd-copy:hover { text-decoration: underline; }
+  @media (max-width: 600px) {
+    .cmd-block :global(pre.code) { padding-right: 1rem; }
+    .cmd-copy { position: static; display: block; margin: 0 0 0.4rem auto; }
+  }
+  .cmd-back { padding-bottom: 0.5rem; font-size: 0.95rem; }
+  .cmd-back a { color: var(--color-fg-muted); text-decoration: none; font-weight: 600; }
+  .cmd-back a:hover { text-decoration: underline; }
+  .cmd-list { margin: 1rem 0 0; padding-left: 1.25rem; display: grid; gap: 0.7rem; max-width: 46rem; line-height: 1.6; }
+  .cmd-steps { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 2rem; }
+  .cmd-step { min-width: 0; display: grid; gap: 0.6rem; }
+  .cmd-step h3 { margin: 0; font-size: 1.1rem; }
+  .cmd-step p { margin: 0; max-width: 46rem; line-height: 1.6; color: var(--color-fg-muted); }
+  .cmd-step :global(pre.code) { margin: 0; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+  .cmd-install :global(pre.code) { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+  .cmd-out-label { font-size: 0.85rem; font-weight: 600; }
+  .cmd-checked, .cmd-skills, .cmd-links { margin: 1.5rem 0 0; font-size: 0.9rem; color: var(--color-fg-muted); }
+</style>

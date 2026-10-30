@@ -3,11 +3,17 @@ import '../styles/global.css';
 import '../styles/locale-ru.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import FeedbackWidget from '@datatug/site-kit/components/FeedbackWidget.astro';
+import EnOnly from '../components/EnOnly.astro';
+import AnalyticsBanner from '@datatug/site-kit/components/AnalyticsBanner.astro';
+import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import { i18n } from '../i18n/config';
 import { INDEXABLE } from '../lib/demo';
 import { homeAddress, homeAlternates } from '../lib/seo';
+import { LINKS } from '../links';
 
 interface Props {
+  article?: boolean;
   locale: string;
   title: string;
   description: string;
@@ -20,15 +26,28 @@ interface Props {
   inner?: boolean;
   /** The inner page's own entry in the header's navigation, marked as the current page. */
   current?: string;
+  /**
+   * A page that exists in some languages only (the demo page: English and Russian), as `{ <locale>: <its path> }`, the page's own language included. The page
+   * names its own path as canonical, its hreflang cluster is those versions (x-default: the English one), and the header's language switcher opens the page in
+   * those languages and the home page in every other.
+   */
+  translations?: Record<string, string>;
   /** The page's referrer policy: the site's `same-origin`, or `no-referrer`. The pricing page sends none, as it did on datatug.io: Subscribe leaves for the app's checkout, and the address of the page (with whatever its query string holds) is not the app's business. */
   referrer?: 'same-origin' | 'no-referrer';
+  /** JSON-LD objects for this page. Rendered as one script so a page that already emits its own graph does not pass this. */
+  jsonLd?: unknown[];
 }
-const { locale, title, description, notFound = false, inner = false, current, referrer = 'same-origin' } = Astro.props;
+const { locale, title, description, notFound = false, inner = false, current, translations, referrer = 'same-origin', article = false, jsonLd = [] } = Astro.props;
 const lang = i18n.langByCode(locale);
 // `@sneat/astro`'s SeoHead always writes the page's own path as canonical, but `/` and `/en/` are one page that names `/`:
 // the head is written here.
-const canonical = inner ? new URL(Astro.url.pathname, Astro.site!).href : homeAddress(locale, Astro.site!);
-const alternates = inner ? [] : homeAlternates(Astro.site!);
+const canonical = inner || translations ? new URL(Astro.url.pathname, Astro.site!).href : homeAddress(locale, Astro.site!);
+const alternates = translations
+  ? [
+      ...Object.entries(translations).map(([code, path]) => ({ hreflang: i18n.langByCode(code).tag, href: new URL(path, Astro.site!).href })),
+      ...(translations.en ? [{ hreflang: 'x-default', href: new URL(translations.en, Astro.site!).href }] : []),
+    ]
+  : inner ? [] : homeAlternates(Astro.site!);
 const ogImage = new URL('/static/datatug-logo.png', Astro.site).href;
 const noindex = notFound || !INDEXABLE;
 ---
@@ -50,19 +69,29 @@ const noindex = notFound || !INDEXABLE;
     <meta property="og:site_name" content="DataTug" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
     {!notFound && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content={lang.ogLocale} />
-    {!notFound && !inner && i18n.langs.filter((l) => l.code !== locale).map((l) => <meta property="og:locale:alternate" content={l.ogLocale} />)}
+    {!notFound && !inner && i18n.langs.filter((l) => l.code !== locale && (!translations || translations[l.code])).map((l) => <meta property="og:locale:alternate" content={l.ogLocale} />)}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <meta name="theme-color" content="#ffffff" />
+    {jsonLd.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
   </head>
   <body>
-    <Header locale={locale} ownPath={inner ? Astro.url.pathname : undefined} current={current} />
+    {/* GA4 behind a stored choice (datatug.app's one stream, shared with the app); this page never talks to Google before "Accept analytics". First in the document so a keyboard visitor reaches it early (it is fixed to the bottom of the window either way) */}
+    {/* the privacy notice is English only: on /ru/ the link says so, like every other link from the Russian pages to an English one */}
+    <AnalyticsBanner measurementId={MEASUREMENT_IDS.app} locale={locale} privacyHref={LINKS.privacy} privacyLang={locale === 'en' ? undefined : 'en'}>
+      <EnOnly slot="privacy-mark" locale={locale} />
+    </AnalyticsBanner>
+    <Header locale={locale} ownPath={inner ? Astro.url.pathname : undefined} current={current} translations={translations} />
     <main>
       <slot />
     </main>
     <Footer locale={locale} />
+    <FeedbackWidget locale={locale} />
   </body>
 </html>

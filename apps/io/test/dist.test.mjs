@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { parse as parseHtml } from 'parse5';
+import { siteCopy } from '../src/i18n/site.ts';
 import { SKILLS_MOVED_TO_AI } from '../redirects.mjs';
 import { appHomeUrl, appSignInUrl } from '@datatug/site-kit/ecosystem';
 import { builtAppOrigin } from './app-origin.mjs';
@@ -147,13 +148,54 @@ test('retired and moved landing pages are absent and their redirects are emitted
   ]) assert.ok(redirects.includes(line), line);
 });
 
-test('production pages load no analytics before consent is implemented', opts, () => {
+test('analytics load only after consent: no page loads or runs Google, and the consent script is the one JavaScript file that knows it', opts, () => {
+  // The banner's logic is ONE external script (the HTML never carries it inline); it adds gtag.js only after "Accept analytics".
+  const consentKey = 'datatug.analytics-consent.v1';
+  const js = walk(dist).filter((path) => path.endsWith('.js'));
+  const consent = js.filter((f) => readFileSync(join(dist, f), 'utf8').includes(consentKey));
+  assert.equal(consent.length, 1, 'one consent bundle');
+  assert.match(consent[0], /^_astro\/AnalyticsBanner\.astro_astro_type_script_index_0_lang\.[\w-]+\.js$/);
+  assert.ok(readFileSync(join(dist, consent[0]), 'utf8').includes('https://www.googletagmanager.com/gtag/js?id='));
+  for (const f of js.filter((x) => x !== consent[0])) assert.equal(javascriptHasAnalytics(readFileSync(join(dist, f), 'utf8')), false, f);
+  for (const f of pages()) assert.equal(htmlHasAnalytics(html(f)), false, f);
+});
+
+test('the banner is on every datatug.io page that has a footer, for the datatug.io stream, and on no checkout hand-off page', opts, () => {
+  const consent = walk(dist).find((f) => /AnalyticsBanner\.astro_astro_type_script/.test(f));
+  const checkout = new Set(['subscribe/index.html', 'pricing/return/index.html']);
+  const withBanner = pages().filter((f) => html(f).includes('data-analytics-consent'));
+  assert.ok(withBanner.length > 30, 'marketing pages and docs');
   for (const f of pages()) {
-    assert.equal(htmlHasAnalytics(html(f)), false, f);
+    const page = html(f);
+    if (checkout.has(f) || f === '404.html') {
+      assert.doesNotMatch(page, /data-analytics-consent|data-analytics-reopen|AnalyticsBanner/, `${f}: no banner, no tag`);
+      continue;
+    }
+    assert.match(page, /<section class="dt-consent" role="region" aria-label="[^"]+" data-analytics-consent data-measurement-id="G-KG408HDWJX" tabindex="-1" hidden>/, f);
+    assert.match(page, /<button type="button" class="dt-analytics-choices" data-analytics-reopen hidden>/, `${f}: the control that reopens it, rendered hidden (without JavaScript it would do nothing)`);
+    assert.ok(page.includes(`src="/${consent}"`), `${f}: the consent script as a file`);
+    assert.match(page, /href="https:\/\/datatug\.app\/en\/privacy\/#analytics"/, `${f}: the link to section 6 of the privacy notice`);
   }
-  for (const f of walk(dist).filter((path) => path.endsWith('.js'))) {
-    assert.equal(javascriptHasAnalytics(readFileSync(join(dist, f), 'utf8')), false, f);
+  assert.ok(html('en/docs/quickstart/index.html').includes('data-analytics-consent'), 'the docs pages too');
+  assert.match(html('ru/index.html'), /Разрешить аналитику/);
+  assert.match(html('ru/index.html'), /<a class="dt-consent__link" href="https:\/\/datatug\.app\/en\/privacy\/#analytics" hreflang="en">Уведомление о конфиденциальности\u00a0\(на английском\)<\/a>/, 'the English-only notice says so on the Russian pages');
+  assert.match(html('index.html'), /Accept analytics/);
+});
+
+test('the banner is early in the document order (before the header, the page and the footer), on marketing pages and in the docs', opts, () => {
+  for (const f of pages().filter((p) => html(p).includes('data-analytics-consent'))) {
+    const page = html(f);
+    const body = page.slice(page.indexOf('<body'));
+    const banner = body.indexOf('data-analytics-consent');
+    for (const later of ['<header', '<main', '<footer']) assert.ok(body.indexOf(later) === -1 || banner < body.indexOf(later), `${f}: the banner precedes ${later}`);
   }
+});
+
+test('the banner steps aside for an open mobile menu (one that is on screen, and the docs menu popover) and the page is padded by its measured height', opts, () => {
+  const page = html('index.html');
+  assert.match(page, /html\[data-dt-menu-shown\] \.dt-consent \{ visibility: hidden; \}/);
+  assert.match(page, /html:has\(#starlight__sidebar:popover-open\) \.dt-consent \{ visibility: hidden; \}/);
+  assert.match(page, /padding-bottom: calc\(var\(--dt-consent-h, 11rem\) \+ 16px \+ 8px\)/);
 });
 
 test('production checkout routes hand off without a payment or auth adapter', opts, () => {
@@ -166,9 +208,14 @@ test('production checkout routes hand off without a payment or auth adapter', op
   for (const asset of walk(dist).filter((f) => f.endsWith('.js'))) assert.doesNotMatch(html(asset), /non-public-checkout-test-build|cs_live_fixture_secret|Simulate completed payment/, asset);
 });
 
-test('the installer is served byte for byte as in the repository, and the docs are built', opts, () => {
-  assert.equal(readFileSync(join(dist, 'install', 'get-cli'), 'utf8'), readFileSync(join(root, 'public', 'install', 'get-cli'), 'utf8'));
-  assert.equal(readFileSync(join(dist, 'install', 'get-cli.ps1'), 'utf8'), readFileSync(join(root, 'public', 'install', 'get-cli.ps1'), 'utf8'));
+test('the install scripts are not served from datatug.io (they redirect to datatug.app), and the docs are built', opts, () => {
+  // datatug.app is the canonical, only home of the scripts (apps/app/public/install); here the two old addresses are permanent redirects
+  assert.equal(existsSync(join(dist, 'install', 'get-cli')), false, 'no copy of the shell script');
+  assert.equal(existsSync(join(dist, 'install', 'get-cli.ps1')), false, 'no copy of the PowerShell script');
+  assert.equal(existsSync(join(root, 'public', 'install')), false, 'no source copy either');
+  const rules = readFileSync(join(dist, '_redirects'), 'utf8').split('\n');
+  assert.ok(rules.includes('/install/get-cli https://datatug.app/install/get-cli 301'));
+  assert.ok(rules.includes('/install/get-cli.ps1 https://datatug.app/install/get-cli.ps1 301'));
   assert.ok(existsSync(join(dist, 'en', 'docs', 'index.html')));
   assert.ok(existsSync(join(dist, 'ru', 'docs', 'index.html')));
   assert.ok(existsSync(join(dist, 'en', 'docs', 'quickstart', 'index.html')));
@@ -176,16 +223,26 @@ test('the installer is served byte for byte as in the repository, and the docs a
   assert.ok(existsSync(join(dist, 'pagefind')));
 });
 
+test('no built page, text file or sitemap advertises datatug.io/install/get-cli: the scripts are advertised at datatug.app only', opts, () => {
+  const offenders = walk(dist).filter((f) => /\.(html|txt|xml|md|json|js|mjs)$/.test(f) && /datatug\.io\/install\/get-cli/.test(readFileSync(join(dist, f), 'utf8')));
+  assert.deepEqual(offenders, []);
+  for (const f of ['index.html', join('en', 'install', 'index.html'), join('en', 'agent-instructions', 'install', 'index.html'), join('en', 'docs', 'install', 'index.html')]) {
+    const text = readFileSync(join(dist, f), 'utf8');
+    assert.match(text, /datatug\.app\/install\/get-cli/, `${f} names the canonical script address`);
+  }
+  assert.match(readFileSync(join(dist, 'llms.txt'), 'utf8'), /https:\/\/datatug\.app\/install\/get-cli\.ps1/);
+});
+
 test('the home page carries the platform headline, one-line installer, interfaces and formats', opts, () => {
   const home = html('index.html');
   assert.match(home, /One platform\./);
   assert.match(home, /More from your data\./);
-  assert.match(home, /curl -fsSL https:\/\/datatug\.io\/install\/get-cli \| sh/);
-  assert.match(home, /irm https:\/\/datatug\.io\/install\/get-cli\.ps1 \| iex/);
+  assert.match(home, /curl -fsSL https:\/\/datatug\.app\/install\/get-cli \| sh/);
+  assert.match(home, /irm https:\/\/datatug\.app\/install\/get-cli\.ps1 \| iex/);
   assert.match(home, /id="interfaces"/);
   assert.match(home, /id="ecosystem"/);
   assert.match(home, new RegExp(`href="${appHomeUrl(APP_ORIGIN)}"`));
-  for (const format of ['Git-native projects', 'TugQL query language', 'ModelSpec data models', 'MeaningGraph semantics']) {
+  for (const format of ['Git-native projects', 'TugQL query language', 'MeaningGraph registry']) {
     assert.match(home, new RegExp(format));
   }
   for (const block of ['inGitDB', 'DALgo', 'SpecScore']) {
@@ -198,7 +255,7 @@ test('/ai/: the same three platform paths are built, in order, with registry sta
   const page = html('en', 'ai', 'index.html');
   const ways = [...page.matchAll(/<li class="way[^"]*" data-way="(\d)"[\s\S]*?<\/ul>\s*<\/li>/g)];
   assert.deepEqual(ways.map((w) => w[1]), ['1', '2', '3']);
-  const expected = [['web-app', 'browser-chat-byok', 'web-managed-ai'], ['tui-app', 'cli-chat', 'cli-managed-ai'], ['skills-plugin', 'mcp-server', 'uibubbles-runtime']];
+  const expected = [['web-app', 'browser-chat-byok', 'web-managed-ai'], ['tui-app', 'cli-chat', 'cli-managed-ai'], ['skills-plugin', 'mcp-server', 'mcp-apps-explorer']];
   ways.forEach((w, i) => {
     const chips = [...w[0].matchAll(/data-feature="([\w-]+)" data-status="([\w-]+)"/g)].map((m) => [m[1], m[2]]);
     assert.deepEqual(chips.map((c) => c[0]), expected[i]);
@@ -217,8 +274,8 @@ test('/ai/: the same three platform paths are built, in order, with registry sta
 test('the home page serves the platform home: hero install command, interfaces, open formats, built on, built with', opts, () => {
   const home = html('index.html');
   assert.match(home, /class="platform-hero"/, 'carries the platform hero');
-  assert.match(home, /curl -fsSL https:\/\/datatug\.io\/install\/get-cli \| sh/, 'has one-line install');
-  assert.match(home, /irm https:\/\/datatug\.io\/install\/get-cli\.ps1 \| iex/, 'has powershell install');
+  assert.match(home, /curl -fsSL https:\/\/datatug\.app\/install\/get-cli \| sh/, 'has one-line install');
+  assert.match(home, /irm https:\/\/datatug\.app\/install\/get-cli\.ps1 \| iex/, 'has powershell install');
   assert.match(home, /id="interfaces"/, 'has interfaces section');
   assert.match(home, /id="open-formats"/, 'has open formats section');
   assert.match(home, /id="built-on"/, 'has built on section');
@@ -271,8 +328,8 @@ test('the wording matches the products: a bare `datatug` starts the TUI, the plu
   // Codex is planned, not installable from the marketplace: the "Three ways" card does not say it runs DataTug
   const ai = html('en', 'ai', 'index.html');
   assert.doesNotMatch(ai, /Codex or any coding agent/);
-  assert.match(ai, /MCP web apps/);
-  assert.doesNotMatch(ai, /MCP apps/);
+  assert.match(ai, /MCP Apps/);
+  assert.match(ai, /developer preview/);
 });
 
 /** Links that may point at the bare origin, because they NAME the site rather than open the app. Each is listed by page and text; `*` is every page (the footer). */
@@ -312,7 +369,11 @@ test('the header\'s menu has "Sign in" and "Open app" as two links, to the sign-
     if (!/<header\b[^>]*class="site-header"/.test(page)) continue; // the documentation has its own header
     const menu = page.match(/<details\b[^>]*class="[^"]*\bmobile-nav\b[^"]*"[^>]*>[\s\S]*?<\/details>/)?.[0];
     assert.ok(menu, `${f}: the site header has no menu`);
-    const [signInLabel, appLabel] = f.startsWith('ru/') ? ['Войти', 'Открыть приложение'] : ['Sign in', 'Open app'];
+    const locMatch = f.match(/^([a-z\-]+)\//);
+    const loc = locMatch ? locMatch[1] : 'en';
+    const copy = siteCopy[loc] || siteCopy.en;
+    const signInLabel = copy.signIn;
+    const appLabel = copy.openApp;
     assert.ok(menu.includes(`<a href="${appSignInUrl(APP_ORIGIN)}">${signInLabel}</a><a href="${appHomeUrl(APP_ORIGIN)}">${appLabel} ↗</a>`), f);
     checked++;
   }
@@ -338,4 +399,21 @@ test('the pricing page moved to datatug.app: it is not built here, every link to
   assert.doesNotMatch(readFileSync(join(dist, 'sitemap-0.xml'), 'utf8'), /\/pricing\//);
   assert.doesNotMatch(readFileSync(join(root, 'public', 'sitemap.xml'), 'utf8'), /pricing/);
   assert.match(readFileSync(join(root, 'public', 'llms.txt'), 'utf8'), /- Pricing: https:\/\/datatug\.app\/en\/pricing\/\n/);
+});
+
+test('TugQL: the first prose mention links to tugql.org, once, on the home pages and the docs (English and Russian), and never in code', { skip: !built }, () => {
+  const mainOf = (html) => html.slice(html.indexOf('<main'));
+  const link = /<a href="https:\/\/tugql\.org\/" rel="noopener">TugQL<\/a>/g;
+  for (const p of ['index.html', 'ru/index.html', 'en/docs/concepts/http-sources/index.html', 'ru/docs/concepts/http-sources/index.html', 'en/docs/reference/cli/index.html', 'ru/docs/reference/cli/index.html']) {
+    const html = readFileSync(join(dist, p), 'utf8');
+    assert.equal((mainOf(html).match(link) ?? []).length, 1, `${p}: one linked mention`);
+    assert.doesNotMatch(html, /<code[^>]*>[^<]*<a href="https:\/\/tugql\.org\//, `${p}: no link inside code`);
+    assert.ok(!/<head>[\s\S]*<\/head>/.exec(html)[0].includes('tugql.org/"'), `${p}: none in the head`);
+  }
+});
+
+test('TugQL: every built page has at most one prose link to tugql.org, never in a title, figure, code or control', { skip: !built }, async () => {
+  const { tugqlLinkProblems } = await import('@datatug/site-kit/scripts/tugql-links.mjs');
+  const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : f.endsWith('.html') ? [join(d, f)] : []));
+  for (const file of walk(dist)) assert.deepEqual(tugqlLinkProblems(readFileSync(file, 'utf8')), [], file.slice(dist.length));
 });

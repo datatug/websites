@@ -1,0 +1,35 @@
+---
+import LearnLayout from '../../../../layouts/LearnLayout.astro';
+import { LINKS } from '../../../../links';
+
+const description = 'What is an MCP server? Model Context Protocol is an open standard that connects an AI app to tools, including DataTug\'s database MCP server.';
+const lede = 'An MCP server is a program that offers tools to an artificial intelligence (AI) application. MCP (Model Context Protocol) is the open standard for that connection. A large language model (LLM) is the model inside the application that decides when to call a tool. The server is not the model. SQL (Structured Query Language) is the database language a tool might run. The command-line interface (CLI) is a terminal program that can start a local server.';
+const trail = [{ name: 'AI & Data', item: 'https://datatug.app/en/learn/ai/' }];
+const toc = [
+  { id: 'standard', label: 'The standard' },
+  { id: 'roles', label: 'Client and server' },
+  { id: 'datatug', label: 'DataTug\'s server' },
+  { id: 'read-only', label: 'Read-only access' },
+];
+---
+<LearnLayout title="What is an MCP server" description={description} lede={lede} trail={trail} toc={toc}>
+<section id="standard">
+  <h2>An open way to plug tools into an AI application</h2>
+  <p>The <a href="https://modelcontextprotocol.io/docs/getting-started/intro">Model Context Protocol introduction</a> says MCP is an open protocol for connecting AI applications to external systems. Those systems can be data sources, tools, or workflows. The same page names clients such as Claude, ChatGPT, Visual Studio Code, and Cursor. A server is the piece you run so one of those clients can call your tools without a private plugin for each client.</p>
+</section>
+<section id="roles">
+  <h2>The client asks. The server answers with a tool result.</h2>
+  <p>The AI application is the client. It starts the server, or connects to one, and receives a list of tools. The LLM chooses a tool and supplies arguments. The server runs that tool and returns a result. The model then writes the reply the person sees. If the server is a database tool, the result may be rows, or it may be an error. The model does not become the database.</p>
+  <p>That split is why a definition belongs on this page before any product steps. People search "what is an MCP server" because the name sounds like the model itself. It is the adapter beside the model.</p>
+</section>
+<section id="datatug">
+  <h2>DataTug runs one local database server</h2>
+  <p>DataTug's <a href={LINKS.mcpServer}>database MCP server</a> is that adapter for a DataTug project. The CLI command <code>datatug mcp</code> speaks stdio (standard input and output) to a desktop client and talks to a <code>datatug serve</code> daemon you already started. The published tools list projects, schemas, and saved SQL, then run a saved query. They do not include a text-to-SQL tool or a write. The setup, including Postgres and SQLite scope, is on that page, taken from the project documentation.</p>
+  <p><a href={LINKS.waysToUse}>Ways to use DataTug</a> shows the same server as one status among the agent integrations. <a href="/en/features/cross-source-joins/">Query multiple databases at once</a> is a CLI join, not an MCP tool.</p>
+</section>
+<section id="read-only">
+  <h2>Read-only is a choice you still have to make</h2>
+  <p>Giving an AI agent read-only database access is not automatic because a server exists. DataTug's tools omit writes, and native SQL stays off until a policy allows it. The database login should also be unable to write. The <a href="/en/pain-points/ungoverned-agent-database-access/">ungoverned agent</a> article says what happens when that login is too strong. A planned read-only connection control is labelled on the MCP page. It is not this explainer's promise.</p>
+  <p><a href="/en/learn/sql/">SQL lessons</a> are the place to practise the language a saved query contains. <a href={LINKS.queryFirestoreWithSql}>Query Firestore with SQL</a> is a different CLI path, and it rejects SQL.</p>
+</section>
+</LearnLayout>

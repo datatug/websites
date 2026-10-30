@@ -22,7 +22,7 @@ const showLanguageSwitcher = isLocalizedMarketingPath(path);
 ---
 <header class="site-header">
   <div class="container">
-    <a href={localizedHome(locale)} class="brand" aria-label={copy.brandHome}><img src="/datatug-logo.png" alt="" /><span><strong>DataTug</strong><small>{copy.tagline}</small></span></a>
+    <a href={localizedHome(locale)} class="brand" title={copy.brandHome}><img src="/datatug-logo.png" alt="" /><span><strong>DataTug</strong><small>{copy.tagline}</small></span></a>
     <nav class="nav" aria-label={copy.navLabel}>{nav.map((item) => <a href={item.href} class={path === item.href || path.startsWith(item.href) ? 'active' : ''} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined}>{item.label}</a>)}</nav>
     {showLanguageSwitcher && <LangSwitcher i18n={i18n} locale={locale} label={copy.languageLabel} />}
     <div class="header-actions"><a class="header-signin" href={APP_SIGN_IN_HREF}>{copy.signIn}</a><a class="header-cta" href={APP_HOME_HREF}>{copy.openApp} <span aria-hidden="true">↗</span></a></div>

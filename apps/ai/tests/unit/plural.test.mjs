@@ -8,9 +8,38 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { en } from '../../src/i18n/locales/en.ts';
 import { ru } from '../../src/i18n/locales/ru.ts';
+import { de } from '../../src/i18n/locales/de.ts';
+import { es } from '../../src/i18n/locales/es.ts';
+import { fr } from '../../src/i18n/locales/fr.ts';
+import { it } from '../../src/i18n/locales/it.ts';
+import { ja } from '../../src/i18n/locales/ja.ts';
+import { ko } from '../../src/i18n/locales/ko.ts';
+import { pl } from '../../src/i18n/locales/pl.ts';
+import { ptBr } from '../../src/i18n/locales/pt-br.ts';
+import { tr } from '../../src/i18n/locales/tr.ts';
+import { uk } from '../../src/i18n/locales/uk.ts';
+import { zhCn } from '../../src/i18n/locales/zh-cn.ts';
+import { zhTw } from '../../src/i18n/locales/zh-tw.ts';
 import { fmt, placeholdersOf, pluralCategories, pluralFormsOf } from '../../src/lib/format.ts';
-import { en as kitEn, ru as kitRu } from '@datatug/site-kit/strings';
+import { kitStrings } from '@datatug/site-kit/strings';
 import { HERO_RUN } from '@datatug/site-kit/demo';
+
+const DICTS = {
+  en,
+  ru,
+  de,
+  es,
+  fr,
+  it,
+  ja,
+  ko,
+  pl,
+  'pt-br': ptBr,
+  tr,
+  uk,
+  'zh-cn': zhCn,
+  'zh-tw': zhTw,
+};
 
 function strings(node, path = '', out = []) {
   if (typeof node === 'string') out.push([path, node]);
@@ -81,13 +110,10 @@ test('the numbers of the recorded run read correctly in both languages (the form
 });
 
 test('every plural in every dictionary declares every form its locale needs, and "other"', () => {
-  const sets = [
-    ['en', [...strings(en), ...strings(kitEn)]],
-    ['ru', [...strings(ru), ...strings(kitRu)]],
-  ];
+  const sets = Object.entries(DICTS).map(([loc, d]) => [loc, [...strings(d), ...strings(kitStrings(loc))]]);
   let seen = 0;
   for (const [locale, all] of sets) {
-    const need = pluralCategories(locale);
+    const need = pluralCategories(locale === 'pt-br' ? 'pt-BR' : locale);
     for (const [path, text] of all) {
       for (const forms of pluralFormsOf(text)) {
         seen++;
@@ -104,7 +130,7 @@ test('every plural in every dictionary declares every form its locale needs, and
 
 test('no dictionary string types a recorded count by hand (24, 21, 3, 412, 216 come from the run)', () => {
   const counts = new Set(Object.values(HERO_RUN.counts).filter((n) => n > 0).map(String));
-  for (const [locale, d] of [['en', en], ['ru', ru]]) {
+  for (const [locale, d] of Object.entries(DICTS)) {
     for (const [path, text] of strings(d)) {
       const prose = text.replace(/ISO 3166|SP\.POP\.TOTL|\{[^{}]*,\s*plural\s*,|=\d+\s*\{|\d{4}-/g, ' ');
       for (const m of prose.matchAll(/(?<![\w.{=-])(\d+)(?![\w.}])/g)) assert.ok(!counts.has(m[1]), `${locale} ${path} types the count ${m[1]} by hand: ${text}`);

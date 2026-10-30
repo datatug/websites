@@ -3,16 +3,17 @@ import InnerLayout from '../../../layouts/InnerLayout.astro';
 import FeatureMedia from '../../../components/features/FeatureMedia.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import { features } from '../../../content/features';
-import { featureHref, LINKS } from '../../../links';
+import { featureHref, LINKS, SEO_LINKS } from '../../../links';
+import Related from '../../../components/inner/Related.astro';
 import { DEMO_LIVE } from '../../../lib/demo';
 import '../../../styles/features.css';
 ---
-<InnerLayout title="Features" description="Explore DataTug's browser and terminal workflows for data discovery, reusable Checks and Validators, typed investigation Cases, human-reviewed AI proposals, Scenarios, Incidentius links, and reviewed private knowledge handoffs.">
+<InnerLayout title="Data exploration features" description="Data exploration features for finding tables, following records and keeping an investigation in the browser or terminal. Some workflows are in development.">
   <div class="features-page">
     <section class="features-hero container">
       <p class="eyebrow">Explore DataTug</p>
-      <h1>Find the answer. Keep the path.</h1>
-      <p class="features-lede">From the first look at an unfamiliar database to the next person who needs the same answer, each feature starts with a real investigation problem.</p>
+      <h1>Data exploration features</h1>
+      <p class="features-lede">Data exploration features start from a real question: find the data you need, follow related records, and join data across databases where the product already can. Each one names what is available and what is still in development.</p>
       <div class="features-hero__actions"><a class="features-button features-button--primary" href={LINKS.openApp}>Open DataTug <span aria-hidden="true">→</span></a><a class="features-button" href={LINKS.waysToUse}>Ways to use DataTug</a></div>
     </section>
     <section class="features-list" aria-label="Feature list">
@@ -23,6 +24,7 @@ import '../../../styles/features.css';
         </article>)}
       </div>
     </section>
-    <section class="features-close container"><h2>Bring a real question.</h2><p>Start with a source or a project, and follow the evidence from there.</p><a class="features-button features-button--primary" href={LINKS.openApp}>Open DataTug <span aria-hidden="true">→</span></a></section>
+    <section class="features-close container"><h2>Bring a real question.</h2><p>Start with a source or a project, and follow the evidence from there. To connect an agent, read the <a href={LINKS.mcpServer}>database MCP server</a> guide.</p><a class="features-button features-button--primary" href={LINKS.openApp}>Open DataTug <span aria-hidden="true">→</span></a></section>
+    <Related links={[SEO_LINKS.ways, SEO_LINKS.compare, SEO_LINKS.graph, SEO_LINKS.learn, SEO_LINKS.pains]} />
   </div>
 </InnerLayout>

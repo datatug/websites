@@ -9,15 +9,15 @@ const c = locale === 'ru' ? {
   badge: 'Создано нашей командой', blocks: [
     ['inGitDB', 'Версионируемая база данных хранит данные в текстовых файлах (JSON / YAML / колоночный формат) под Git. Она поддерживает проекты DataTug в репозитории: наборы запросов, панели и конвейеры удобно сравнивать и версионировать.'],
     ['DALgo', 'Слой абстракции баз данных для Go. CLI DataTug читает данные разных типов через единый интерфейс, применяет политики доступа до выполнения запроса и открывает доступные только для чтения HTTP-источники через адаптер dalgo2http.'],
-    ['FileTug', 'Современный быстрый файловый браузер и выборщик для командной строки на Go. Встроен в DataTug и обеспечивает навигацию по файлам в терминале.'],
+    ['FileTug', 'Современный быстрый файловый браузер и выборщик для командной строки на Go. Отдельный инструмент с открытым кодом (GPL-3.0) от той же команды; DataTug его не включает и не вызывает.'],
     ['SpecScore', 'Методология спецификаций и контракт линтинга для инженерного ПО. По этому процессу спецификации DataTug создаются и проверяются.'],
   ],
 } : {
-  title: 'Built With', description: 'The open-source building blocks DataTug stands on.', eyebrow: 'Built with', headline: 'Open-source substrate. No black boxes.', lede: 'DataTug is not built in isolation. Several of its core capabilities depend on independently maintained projects from the same ecosystem — and those projects deserve the credit.',
+  title: 'Built With', description: 'The open-source building blocks DataTug stands on.', eyebrow: 'Built with', headline: 'Built on open-source foundations.', lede: 'DataTug is not built in isolation. Several of its core capabilities depend on independently maintained projects from the same ecosystem — and those projects deserve the credit.',
   badge: 'We built this', blocks: [
     ['inGitDB', 'Versioned database that stores data in text files (JSON / YAML / columnar) under Git. Backs DataTug projects living in a repo so query sets, dashboards, and pipelines are diff-friendly and version-controlled.'],
     ['DALgo', 'Database Abstraction Layer for Go. DataTug’s CLI reads many kinds of data through its one interface, enforces its access policies before a query runs, and opens read-only HTTP sources through its dalgo2http adapter.'],
-    ['FileTug', 'Modern, fast CLI file browser and picker (Go). Embedded into DataTug to power file navigation and selection in the terminal.'],
+    ['FileTug', 'Modern, fast CLI file browser and picker (Go). A separate open-source tool (GPL-3.0) from the same team; DataTug does not include or call it.'],
     ['SpecScore', 'Specification methodology and lint contract for engineered software — the spec workflow DataTug is authored and validated against.'],
   ],
 };

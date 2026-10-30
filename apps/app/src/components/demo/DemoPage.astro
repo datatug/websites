@@ -1,0 +1,68 @@
+---
+/**
+ * The demo's landing page, `/en/demo/` and `/ru/demo/` (founder 2026-10-24). Bare `datatug.app/demo` redirects to the English one (an exact route of this
+ * Worker and `_redirects`, astro.config.mjs). One screen above the fold on a phone: what the demo is, the button that opens it (`/demo/start`, the app's short
+ * opening address) and the article and its video; then what is inside and why it may matter, and the button once more.
+ *
+ * The words are src/i18n/demo-page.ts; every address is src/links.ts. The article and the video are English only: from the Russian page they are marked
+ * «(англ.)» (components/EnOnly.astro) and carry `hreflang="en"`, like every other link from a Russian page to an English one.
+ */
+import '../../styles/demo-page.css';
+import Layout from '../../layouts/Layout.astro';
+import { breadcrumbStructuredData } from '../../lib/structured-data';
+import EnOnly from '../EnOnly.astro';
+import { DEMO_PAGE_LOCALES, demoPageCopy, type DemoPageLocale } from '../../i18n/demo-page';
+import { LINKS, demoPageHref } from '../../links';
+
+interface Props {
+  locale: DemoPageLocale;
+}
+const { locale } = Astro.props;
+const t = demoPageCopy[locale];
+const translations = Object.fromEntries(DEMO_PAGE_LOCALES.map((code) => [code, demoPageHref(code)]));
+const enOnly = locale === 'en' ? undefined : 'en';
+const canonicalPath = demoPageHref(locale);
+const jsonLd = [breadcrumbStructuredData([
+  { name: locale === 'ru' ? 'Главная' : 'Home', item: locale === 'ru' ? 'https://datatug.app/ru/' : 'https://datatug.app/' },
+  { name: t.heading, item: new URL(canonicalPath, 'https://datatug.app').href },
+])];
+---
+<Layout locale={locale} title={`${t.title} — DataTug`} description={t.description} translations={translations} jsonLd={jsonLd}>
+  <article class="demo-page">
+    <header class="container demo-hero">
+      <p class="demo-eyebrow">{t.eyebrow}</p>
+      <h1>{t.heading}</h1>
+      <p class="demo-lede">{t.ledeBefore} <a href={LINKS.demoRepo}><code>datatug/datatug-demo-project</code></a>{t.ledeAfter}</p>
+      <div class="demo-actions">
+        <a class="demo-cta" href={LINKS.demoProjectStart} data-demo-cta>{t.cta} <span aria-hidden="true">→</span></a>
+        <p class="demo-cta-note">{t.ctaNote}</p>
+      </div>
+      <ul class="demo-more">
+        <li><a href={LINKS.howTheDemoWorks} hreflang={enOnly}>{t.howItWorks}<EnOnly locale={locale} /></a></li>
+        <li><a href={LINKS.demoTour} hreflang={enOnly}><span class="demo-play" aria-hidden="true">▶</span> {t.watchTour}<EnOnly locale={locale} /></a></li>
+      </ul>
+    </header>
+
+    <section class="container demo-section" aria-labelledby="demo-inside">
+      <h2 id="demo-inside">{t.insideTitle}</h2>
+      <ul class="demo-grid">
+        {t.inside.map((item) => <li><h3>{item.title}</h3><p>{item.text}</p></li>)}
+      </ul>
+    </section>
+
+    <section class="container demo-section" aria-labelledby="demo-why">
+      <h2 id="demo-why">{t.whyTitle}</h2>
+      <ul class="demo-why">
+        {t.why.map((item) => <li><strong>{item.who}</strong> {item.text}</li>)}
+      </ul>
+    </section>
+
+    <section class="container demo-closing" aria-label={t.cta}>
+      <p>{t.closing}</p>
+      <div class="demo-closing__actions">
+        <a class="demo-cta" href={LINKS.demoProjectStart}>{t.cta} <span aria-hidden="true">→</span></a>
+        <a class="demo-repo" href={LINKS.demoRepo}>{t.repo}</a>
+      </div>
+    </section>
+  </article>
+</Layout>

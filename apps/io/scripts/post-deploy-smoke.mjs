@@ -6,19 +6,15 @@
  *   node scripts/post-deploy-smoke.mjs https://datatug.io
  *
  * It fetches the pages a visitor and the installer depend on and checks what
- * came back: English and Russian home, docs, and core marketing pages are HTML, the installer script is the
- * script in this repository (byte for byte: the one-line installer people pipe
- * into a shell must never be served stale or replaced by an HTML page), and a
+ * came back: English and Russian home, docs, and core marketing pages are HTML, the old installer addresses are permanent
+ * redirects to datatug.app (their canonical home), and a
  * missing path is a real 404. The pricing page's old address must redirect (301, query string
  * kept) to datatug.app/en/pricing/, the redirect is FOLLOWED and what it leads to must be the landing's pricing page (not the app's page, which answers 200 on
  * every path it does not know), and the two checkout hand-off pages must still be pages. (Pro's Subscribe state is checked before the deploy, by the gate:
  * await-landing-pricing.mjs; this test has no expectation of it.)
  */
-import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { pricingPageProblem } from '../../../packages/site-kit/src/pricing/landing-page.mjs';
-
-const installer = (name) => readFileSync(fileURLToPath(new URL(`../public/install/${name}`, import.meta.url)), 'utf8');
 
 const localizedHtml = (path) => {
   const lang = path.startsWith('/ru/') ? 'ru' : 'en';
@@ -36,16 +32,6 @@ export const CHECKS = [
   ...['/', '/ru/'].map((path) => ({ path, expect: 'localized HTML home page with matching language and canonical URL', test: localizedHtml(path) })),
   ...['/en/docs/', '/ru/docs/', '/en/docs/quickstart/', '/ru/docs/quickstart/'].map((path) => ({ path, expect: 'localized HTML documentation with matching language and canonical URL', test: localizedHtml(path) })),
   ...['/en/ai/', '/ru/ai/', '/en/ai/skills/', '/ru/ai/skills/', '/en/apps/cli/', '/ru/apps/cli/', '/en/install/', '/ru/install/', '/en/built-with/', '/ru/built-with/', '/en/blog/', '/ru/blog/', '/en/agent-instructions/install/', '/ru/agent-instructions/install/'].map((path) => ({ path, expect: 'localized HTML marketing page with matching language and canonical URL', test: localizedHtml(path) })),
-  {
-    path: '/install/get-cli',
-    expect: 'the installer script from this repository, not HTML',
-    test: (r) => (r.status === 200 && !/<html/i.test(r.body) && r.body.startsWith('#!/bin/sh') && r.body === installer('get-cli') ? '' : `status ${r.status}, ${r.body.slice(0, 40).replace(/\s+/g, ' ')}`),
-  },
-  {
-    path: '/install/get-cli.ps1',
-    expect: 'the PowerShell installer script from this repository, not HTML',
-    test: (r) => (r.status === 200 && !/<html/i.test(r.body) && r.body.startsWith('$ErrorActionPreference') && r.body === installer('get-cli.ps1') ? '' : `status ${r.status}, ${r.body.slice(0, 40).replace(/\s+/g, ' ')}`),
-  },
   { path: '/no-such-page-smoke-check/', expect: 'a bilingual noindex 404 page', test: (r) => (r.status === 404 && /<meta[^>]+name="robots"[^>]+content="noindex, nofollow"/i.test(r.body) && /href="\/"/.test(r.body) && /href="\/ru\/"/.test(r.body) ? '' : `status ${r.status}, missing noindex or language home links`) },
 ];
 
@@ -62,6 +48,17 @@ export const PRICING_CHECKS = [
   { path: '/pricing/return/', expect: 'the hand-off page (HTML, not a redirect)', test: (r) => (r.status === 200 && /text\/html/.test(r.type) && r.body.includes('data-checkout-handoff') ? '' : `status ${r.status}, type ${r.type}`) },
 ];
 
+/**
+ * The CLI install scripts are served by datatug.app (apps/app is their one source); the old datatug.io addresses must keep redirecting
+ * there for ever: a permanent 301 to the same path on datatug.app, query string kept, and an empty body (never an HTML page).
+ */
+const installRedirect = (name, query = '') => ({
+  path: `/install/${name}${query}`,
+  expect: `a 301 to https://datatug.app/install/${name}${query}, with no body`,
+  test: (r) => (r.status === 301 && r.location === `https://datatug.app/install/${name}${query}` && r.body === '' && !/html/i.test(r.type) ? '' : `status ${r.status}, location ${r.location ?? '(none)'}, type ${r.type}, ${r.body.length} bytes`),
+});
+export const INSTALL_REDIRECT_CHECKS = ['get-cli', 'get-cli.ps1'].flatMap((name) => [installRedirect(name), installRedirect(name, '?ref=smoke')]);
+
 export const CUTOVER_REDIRECT_CHECKS = [
   { path: '/compare/', expect: 'a 301 to https://datatug.app/en/compare/', test: redirectsTo('https://datatug.app/en/compare/') },
   { path: '/ways-to-use/', expect: 'a 301 to https://datatug.app/en/ways-to-use/', test: redirectsTo('https://datatug.app/en/ways-to-use/') },
@@ -76,7 +73,7 @@ export const CUTOVER_REDIRECT_CHECKS = [
 /** Run every check against a base URL; returns the failures (an empty list is a pass). */
 export async function smoke(base, fetchImpl = fetch) {
   const failures = [];
-  for (const c of [...CHECKS, ...PRICING_CHECKS, ...CUTOVER_REDIRECT_CHECKS]) {
+  for (const c of [...CHECKS, ...PRICING_CHECKS, ...INSTALL_REDIRECT_CHECKS, ...CUTOVER_REDIRECT_CHECKS]) {
     const url = new URL(c.path, base);
     try {
       const res = await fetchImpl(url, { redirect: 'manual', headers: { 'user-agent': 'datatug-io-deploy-smoke' } });

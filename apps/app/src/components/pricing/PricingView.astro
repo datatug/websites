@@ -98,7 +98,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
   <div class="container pricing-hero-layout">
     <div class="pricing-hero-copy">
       <div class="eyebrow">Pricing</div><p data-checkout-mode-badge hidden><strong>Test mode — no live payment or live plan activation.</strong></p>
-      <h1>Start free. Build shared knowledge. Grow together.</h1>
+      <h1>Pricing. Start free. Build shared knowledge. Grow together.</h1>
       <p class="lede">Explore on your own or collaborate in public for free. Upgrade for shared team projects.</p>
     </div>
     <picture class="pricing-painting pricing-hero-painting">
@@ -196,6 +196,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
             </div>
           ) : (
             periods.map((period) => {
+              const unavailableText = plan.id === 'business' ? 'Early access' : 'Subscribe unavailable';
               // Keep non-EUR and preview data closed for Business. Each live rail has its own arm.
               const url = pricing.currency !== '€' ? null
                 : plan.id === 'business'
@@ -210,7 +211,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
                   {url ? (
                     <a class="btn btn-primary" href={url} rel="noreferrer" data-test-checkout-url={plan.id === 'business' ? businessCheckoutUrl(period.id, true, APP_URL) : undefined} data-subscribe="available" data-plan={plan.id} data-period={period.id} >Subscribe {period.button}<span class="sr-only"> to {plan.name}</span></a>
                   ) : (
-                    <button type="button" class="btn btn-soon" data-subscribe="unavailable" data-plan={plan.id} data-period={period.id} disabled aria-label={`${plan.name}, ${period.button}: checkout unavailable`}>{plan.id === 'business' ? 'Early access' : 'Subscribe unavailable'}</button>
+                    <button type="button" class="btn btn-soon" data-subscribe="unavailable" data-plan={plan.id} data-period={period.id} disabled aria-label={`${unavailableText}: ${plan.name}, ${period.button}; checkout unavailable`}>{unavailableText}</button>
                   )}
                 </div>
               );
@@ -355,8 +356,8 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
 <Section title="Limits and licence">
   <ul class="plain-list">
     <li>{limitsRule}</li>
-    <li>The CLI, terminal app and skills are free and open source under Apache 2.0, including commercial use.</li>
-    <li>The web UI is source-available. Its licence will be announced.</li>
+    <li>The CLI and terminal app are free to use, for personal and for business use, within the Free plan's limits shown above.</li>
+    <li>The DataTug AI skills are <a href="https://github.com/datatug/ai-plugin">open source (MIT)</a>.</li>
   </ul>
 </Section>
 

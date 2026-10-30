@@ -40,6 +40,17 @@ export interface KitStrings {
     note: string;
     languages: string;
   };
+  /** The analytics consent banner (components/AnalyticsBanner.astro) and the control that reopens it. The wording is the contract shared with the app on datatug.app. */
+  analytics: {
+    /** Accessible name of the banner's region. */
+    label: string;
+    text: string;
+    accept: string;
+    reject: string;
+    privacy: string;
+    /** The link-styled control in the footer and in the privacy notice that shows the banner again. */
+    choices: string;
+  };
   status: Record<Status | 'concept', string>;
   statusTitle: string;
   features: Record<FeatureId, string>;
@@ -52,6 +63,7 @@ export interface KitStrings {
     /** Accessible name of the list of parts. */
     label: string;
     statusLabel: string;
+    mcpGuide: string;
     /** The last line of the intro on DataTug.ai: where the whole platform lives (datatug.io). Not shown on datatug.io itself. */
     whole: { label: string; link: string };
     parts: Record<PlatformPartId, { name: string; line: string; /** Names of the status chips of a part that has several, in registry order. */ chips?: string[] }>;
@@ -113,8 +125,16 @@ export const en: KitStrings = {
     github: 'GitHub',
     privacy: 'Privacy',
     terms: 'Terms',
-    note: 'Open source, built with care.',
+    note: 'Built with care.',
     languages: 'Languages',
+  },
+  analytics: {
+    label: 'Analytics choice',
+    text: "We'd like to use Google Analytics to count visits and see which pages help. It sets cookies only if you accept.",
+    accept: 'Accept analytics',
+    reject: 'Reject',
+    privacy: 'Privacy notice',
+    choices: 'Analytics choices',
   },
   status: {
     available: 'Available',
@@ -135,13 +155,15 @@ export const en: KitStrings = {
     'embed-elements': '<datatug-grid> and <datatug-chart> embeds',
     'skills-plugin': 'Skills plugin for coding agents',
     'mcp-server': 'MCP server',
+    'mcp-apps-explorer': 'MCP Apps explorer (developer preview)',
     'query-builder-ai': 'AI assistant in the query builder',
     'schema-discovery-ai': 'AI assistant in schema discovery',
-    'dtql-joins': 'Cross-source TugQL joins in the CLI',
+    'tugql-joins': 'Cross-source TugQL joins in the CLI',
     'browser-cross-source': 'Cross-source TugQL joins in the browser',
     'investigation-trace': 'Inspectable investigation trace',
     'detective-cases': 'Detective Cases',
     'reusable-checks': 'Reusable Checks',
+    'context-bag': 'Context Bag',
     'jev-decisions': 'Decisions by Jev, a decision model by TypeSafe AI',
     'data-observations': 'Observations grounded in your data',
     'web-managed-ai': 'Managed AI in the web app',
@@ -168,11 +190,12 @@ export const en: KitStrings = {
     lede: 'Explore and chat in the browser, work from the terminal, or connect an AI agent. The status of each capability is shown here.',
     label: 'The parts of DataTug',
     statusLabel: 'Status',
+    mcpGuide: 'Set up MCP & the explorer →',
     whole: { label: 'The whole platform:', link: 'datatug.io' },
     parts: {
       app: { name: 'DataTug.app', line: 'Explore, query and chat over your data in the browser.', chips: ['Web app', 'AI chat', 'Managed AI'] },
       terminal: { name: 'Terminal UI & CLI', line: 'Explore projects, run TugQL, use AI chat, or script repeatable work.', chips: ['Terminal app', 'AI chat', 'Managed AI'] },
-      agent: { name: 'Integrated into your AI agent', line: 'Use DataTug skills in Claude Code; MCP server and in-chat view status appears below.', chips: ['Skills plugin', 'MCP server', 'MCP views'] },
+      agent: { name: 'Integrated into your AI agent', line: 'Use skills in Claude Code, connect MCP tools, or explore saved SQLite results with the MCP Apps explorer.', chips: ['Skills plugin', 'MCP server', 'MCP Apps explorer'] },
     },
   },
   provenance: {
@@ -271,8 +294,16 @@ export const ru: KitStrings = {
     github: 'GitHub',
     privacy: 'Конфиденциальность',
     terms: 'Условия',
-    note: 'Открытый код, сделано с заботой.',
+    note: 'Сделано с заботой.',
     languages: 'Языки',
+  },
+  analytics: {
+    label: 'Выбор по аналитике',
+    text: 'Мы хотели бы использовать Google Analytics, чтобы считать посещения и понимать, какие страницы полезны. Cookie устанавливаются, только если вы согласитесь.',
+    accept: 'Разрешить аналитику',
+    reject: 'Отклонить',
+    privacy: 'Уведомление о конфиденциальности',
+    choices: 'Настройки аналитики',
   },
   status: {
     available: 'Доступно',
@@ -293,13 +324,15 @@ export const ru: KitStrings = {
     'embed-elements': 'Встраиваемые <datatug-grid> и <datatug-chart>',
     'skills-plugin': 'Плагин навыков для ИИ-агентов-разработчиков',
     'mcp-server': 'MCP-сервер',
+    'mcp-apps-explorer': 'Просмотр в MCP Apps (для разработчиков)',
     'query-builder-ai': 'ИИ-помощник в конструкторе запросов',
     'schema-discovery-ai': 'ИИ-помощник в исследовании схемы',
-    'dtql-joins': 'Соединения TugQL между источниками в CLI',
+    'tugql-joins': 'Соединения TugQL между источниками в CLI',
     'browser-cross-source': 'Соединения TugQL между источниками в браузере',
     'investigation-trace': 'Прозрачный ход исследования',
     'detective-cases': 'Дела Detective',
     'reusable-checks': 'Многоразовые проверки',
+    'context-bag': 'Context Bag',
     'jev-decisions': 'Решения Jev, модели принятия решений от TypeSafe AI',
     'data-observations': 'Наблюдения, опирающиеся на ваши данные',
     'web-managed-ai': 'Управляемый ИИ в веб-приложении',
@@ -326,11 +359,12 @@ export const ru: KitStrings = {
     lede: 'Исследуйте данные и общайтесь с ИИ в браузере, работайте в терминале или подключите ИИ-агента. Статус каждой возможности указан отдельно.',
     label: 'Части DataTug',
     statusLabel: 'Статус',
+    mcpGuide: 'Настроить MCP и обозреватель →',
     whole: { label: 'Вся платформа:', link: 'datatug.io' },
     parts: {
       app: { name: 'DataTug.app', line: 'Исследуйте данные, выполняйте запросы и общайтесь с ИИ в браузере.', chips: ['Веб-приложение', 'ИИ-чат', 'Управляемый ИИ'] },
       terminal: { name: 'Терминальный интерфейс и CLI', line: 'Исследуйте проекты, запускайте TugQL, общайтесь с ИИ или автоматизируйте повторяющиеся задачи.', chips: ['Терминальное приложение', 'ИИ-чат', 'Управляемый ИИ'] },
-      agent: { name: 'Интеграция с ИИ-агентом', line: 'Навыки DataTug в Claude Code; статус MCP-сервера и видов в чате указан ниже.', chips: ['Плагин навыков', 'MCP-сервер', 'Виды MCP'] },
+      agent: { name: 'Интеграция с ИИ-агентом', line: 'Используйте навыки в Claude Code, подключайте MCP-инструменты или изучайте результаты SQLite в обозревателе MCP Apps.', chips: ['Плагин навыков', 'MCP-сервер', 'Обозреватель MCP Apps'] },
     },
   },
   provenance: {
@@ -409,7 +443,37 @@ export const ru: KitStrings = {
   },
 };
 
-const DICTS: Record<string, KitStrings> = { en, ru };
+import { es } from './locales/es.ts';
+import { de } from './locales/de.ts';
+import { fr } from './locales/fr.ts';
+import { it } from './locales/it.ts';
+import { pl } from './locales/pl.ts';
+import { ptbr } from './locales/pt-br.ts';
+import { tr } from './locales/tr.ts';
+import { uk } from './locales/uk.ts';
+import { ja } from './locales/ja.ts';
+import { zhcn } from './locales/zh-cn.ts';
+import { zhtw } from './locales/zh-tw.ts';
+import { ko } from './locales/ko.ts';
+
+export { es, de, fr, it, pl, ptbr as ptBr, tr, uk, ja, zhcn as zhCn, zhtw as zhTw, ko };
+
+const DICTS: Record<string, Deep<KitStrings>> = {
+  en,
+  ru,
+  es,
+  de,
+  fr,
+  it,
+  pl,
+  'pt-br': ptbr,
+  tr,
+  uk,
+  ja,
+  'zh-cn': zhcn,
+  'zh-tw': zhtw,
+  ko,
+};
 
 type Deep<T> = { [K in keyof T]?: T[K] extends object ? Deep<T[K]> : T[K] };
 
@@ -425,8 +489,9 @@ function merge<T extends object>(base: T, over: Deep<T> | undefined): T {
 
 /** Strings for a locale, falling back to English key-by-key. */
 export function kitStrings(locale: string | undefined): KitStrings {
-  const l = (locale ?? 'en').split('-')[0];
-  return l === 'en' ? en : merge(en, DICTS[l] as Deep<KitStrings> | undefined);
+  const code = (locale ?? 'en').toLowerCase();
+  const dict = DICTS[code] ?? DICTS[code.split('-')[0]];
+  return !dict || code === 'en' ? en : merge(en, dict as Deep<KitStrings>);
 }
 
 /** Display name of a demo country in a locale: the localized name when the kit has one, else the name as Chinook stores it. */

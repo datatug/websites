@@ -7,18 +7,28 @@ import '../styles/inner.css';
 import Layout from './Layout.astro';
 import { DEFAULT_LOCALE } from '../i18n/config';
 import { INNER_PAGES } from '../links';
+import { breadcrumbStructuredData } from '../lib/structured-data';
 
 interface Props {
   title: string;
   description: string;
   /** `no-referrer` for the pricing page (see Layout.astro); every other inner page has the site's policy. */
   referrer?: 'same-origin' | 'no-referrer';
+  /** Structured data of the page itself, after the breadcrumb. */
+  jsonLd?: object[];
 }
-const { title, description, referrer } = Astro.props;
+const { title, description, referrer, jsonLd = [] } = Astro.props;
 // the page's own entry in the navigation: the last folder of its path (`/en/ways-to-use/`)
-const current = Astro.url.pathname.startsWith('/en/features/') ? 'features' : Astro.url.pathname.startsWith('/en/under-the-hood/') ? 'under-the-hood' : Astro.url.pathname.split('/').filter(Boolean).pop();
-if (current !== 'features' && current !== 'under-the-hood' && !INNER_PAGES.includes(current as (typeof INNER_PAGES)[number])) throw new Error(`InnerLayout: ${Astro.url.pathname} is not one of the inner pages (${INNER_PAGES.join(', ')}, features, under-the-hood)`);
+const path = Astro.url.pathname;
+const current = path.startsWith('/en/features/') ? 'features' : path.startsWith('/en/under-the-hood/') ? 'under-the-hood' : path.startsWith('/en/compare/') ? 'compare' : path.split('/').filter(Boolean).pop();
+if (current !== 'features' && current !== 'under-the-hood' && current !== 'videos' && !INNER_PAGES.includes(current as (typeof INNER_PAGES)[number])) throw new Error(`InnerLayout: ${path} is not one of the inner pages (${INNER_PAGES.join(', ')}, features, under-the-hood)`);
+const self = new URL(path, Astro.site).href;
+const crumbs = [{ name: 'Home', item: 'https://datatug.app/' }];
+if (path.startsWith('/en/features/') && path !== '/en/features/') crumbs.push({ name: 'Features', item: 'https://datatug.app/en/features/' });
+if (path.startsWith('/en/under-the-hood/') && path !== '/en/under-the-hood/') crumbs.push({ name: 'Under the hood', item: 'https://datatug.app/en/under-the-hood/' });
+if (path.startsWith('/en/compare/') && path !== '/en/compare/') crumbs.push({ name: 'Compare', item: 'https://datatug.app/en/compare/' });
+if (crumbs[crumbs.length - 1].item !== self) crumbs.push({ name: title, item: self });
 ---
-<Layout locale={DEFAULT_LOCALE} title={`${title} — DataTug`} description={description} inner current={current} referrer={referrer}>
+<Layout locale={DEFAULT_LOCALE} title={`${title} — DataTug`} description={description} inner current={current} referrer={referrer} jsonLd={[breadcrumbStructuredData(crumbs), ...jsonLd]}>
   <slot />
 </Layout>

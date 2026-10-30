@@ -4,6 +4,7 @@ import '../styles/platform-whole.css';
 import SiteLayout from '@datatug/site-kit/layouts/SiteLayout.astro';
 import { kitStrings } from '@datatug/site-kit/strings';
 import { DEFAULT_SCENARIO, handoffTarget } from '@datatug/site-kit/ask';
+import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import type { SiteMeta } from '@sneat/astro/config';
 import { i18n } from '../i18n/config';
 import { dict } from '../i18n';
@@ -41,7 +42,6 @@ const jsonld = [
     operatingSystem: 'Web, macOS, Linux, Windows',
     url: 'https://datatug.ai',
     description: siteDescription,
-    license: 'https://www.apache.org/licenses/LICENSE-2.0',
     offers: { '@type': 'Offer', price: '0' },
   },
 ];
@@ -58,6 +58,8 @@ const jsonld = [
   appUrl={APP_URL}
   stars={facts.stars}
   noindex={noindex || !INDEXABLE}
+  analyticsId={MEASUREMENT_IDS.ai}
+  feedback
   localeIndependent={localeIndependent}
   ogImage={`/og/${locale}.png`}
   jsonld={jsonld}

@@ -1,0 +1,17 @@
+---
+interface Props { columns: string[]; rows: (string | number | null)[][]; caption: string; runHref: string; }
+const { columns, rows, caption, runHref } = Astro.props;
+const tableId = `learn-results-${crypto.randomUUID()}`;
+---
+<div class:list={['learn-result', { 'has-more-results': rows.length > 10 }]}>
+  {rows.length > 10 && <details class="result-disclosure"><summary aria-controls={tableId}><span class="result-show-all">Show all {rows.length} records</span><span class="result-show-preview">Show first 10 records</span></summary></details>}
+<div class="learn-table" tabindex="0" role="region" aria-label={caption}>
+  <table id={tableId}>
+    <caption>{caption} · {rows.length > 10 ? <><span class="result-preview-note">Showing 10 of {rows.length} records for clarity</span><span class="result-all-note">{rows.length} records</span></> : <>{rows.length} {rows.length === 1 ? 'record' : 'records'}</>}</caption>
+    <thead><tr>{columns.map(column => <th scope="col">{column}</th>)}</tr></thead>
+    <tbody>{rows.map(row => <tr data-customer={columns.includes('CustomerId') ? String(row[columns.indexOf('CustomerId')]) : undefined}>{row.map(value => <td>{value === null ? <span class="null-value">NULL</span> : value}</td>)}</tr>)}</tbody>
+  </table>
+  {rows.length === 0 && <p>No rows returned.</p>}
+</div>
+<div class="result-footer"><a class="open-result" href={runHref} target="_blank" rel="noopener" aria-label="Open in DataTug app (runs the same query on Chinook; opens in a new tab)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="M14 4h6v6m0-6L10 14"/><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><span>Open in DataTug app</span></a></div>
+</div>

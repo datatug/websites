@@ -121,7 +121,8 @@ Everything that links to `datatug.app/` and means "open the app" changes with it
 | `/ai` | Stays |
 | `/ai/skills` | Unchanged plan: it goes to DataTug.ai once that site is indexable (`apps/io/redirects.mjs`, `SKILLS_MOVED_TO_AI`) |
 | `/docs/*` | Stays |
-| `/install`, `/install/get-cli`, `/install/get-cli.ps1` | Stays and never moves |
+| `/install` (the install page) | Stays |
+| `/install/get-cli`, `/install/get-cli.ps1` | **Moved to `datatug.app/install/get-cli` and `get-cli.ps1` (founder decision, 2026-10-15; see "Decision of 2026-10-15").** The old addresses are permanent 301 redirects, kept for ever |
 | `/agent-instructions/install`, `/apps/cli`, `/built-with`, `/blog` | Stays |
 
 Links inside a moved page to a page that stays (`/docs`, `/install/`, `/apps/cli/`, `/ai/`) become full `https://datatug.io/…` addresses; on datatug.app those paths are application paths and would never answer "not found". The hand-kept `public/sitemap.xml` and `public/llms.txt` of `apps/io` are updated with the move.
@@ -140,7 +141,7 @@ It is the front door for people who install, script, self-host or build on DataT
 
 - the one-line install command and a link to the docs, at the top;
 - the ways in: the CLI and its terminal interface, the MCP server and the agent API, and the skills plugin (which links to DataTug.ai);
-- the open formats: project files in Git, DTQL, ModelSpec and MeaningGraph;
+- the open formats: project files in Git, TugQL, ModelSpec and MeaningGraph;
 - built on DataTug: Incidentius;
 - built with: inGitDB, DALgo and SpecScore;
 - one line that points to the product, DataTug.app.
@@ -204,7 +205,7 @@ Whatever serves the root, the landing forwards an old CLI link (`datatug.app/#�
 
 **B. Send signed-out visitors of datatug.app to datatug.io.** It lost because the address bar would then read datatug.io, which undoes the reason for naming DataTug.app, and because the edge would have to know who is signed in.
 
-**C. Fold DataTug.io into DataTug.app and redirect the whole domain.** It lost on three counts. The install addresses `datatug.io/install/get-cli` and `get-cli.ps1` are in the CLI's README, in the docs and in users' shell history. The documentation is English only and would land under a locale prefix. And the founder wants DataTug.io kept: "DataTug.io is supposed to become DataTug platform main website".
+**C. Fold DataTug.io into DataTug.app and redirect the whole domain.** It lost on three counts. The install addresses `datatug.io/install/get-cli` and `get-cli.ps1` are in the CLI's README, in the docs and in users' shell history (which is why they still work, as redirects, now that the scripts' canonical home is DataTug.app: see "Decision of 2026-10-15"). The documentation is English only and would land under a locale prefix. And the founder wants DataTug.io kept: "DataTug.io is supposed to become DataTug platform main website".
 
 **D. Copy the home page to DataTug.app and leave DataTug.io as it is.** It lost because two identical homes drift apart and compete for the same searches, and because the founder's answer on single copies was "probably preferably yes".
 
@@ -224,14 +225,14 @@ It is done when all of these are true on the live domains:
 - the pages on datatug.app answer without `noindex`, and its sitemap lists them;
 - `datatug.app/ru/` shows the home page in Russian;
 - every moved DataTug.io address redirects to its new address with one hop, and no page exists on two domains;
-- `datatug.io` shows the platform home, and `datatug.io/install/get-cli` and `get-cli.ps1` return the same bytes as the files in this repository;
+- `datatug.io` shows the platform home, and `datatug.io/install/get-cli` and `get-cli.ps1` redirect (301, query string kept) to `datatug.app/install/get-cli` and `get-cli.ps1`, which return the files of `apps/app/public/install/` byte for byte (before 2026-10-15 datatug.io served the same bytes itself);
 - on `app.incidentius.com`, `/` goes to `/incidents`, and `/robots.txt`, `/en/` and `/home` are still answered by the app.
 
 Russian versions of the inner pages and the fuller DataTug.io home come after that.
 
 ## Not Doing (and Why)
 
-- Moving the docs or the install scripts off DataTug.io — their addresses are in the CLI's README, the docs and users' shell history
+- Moving the docs off DataTug.io — their addresses are in the CLI's README and users' shell history. (The install scripts did move on 2026-10-15, with permanent redirects left behind: see "Decision of 2026-10-15".)
 - Changing DataTug.ai or the DataTug.io AI page — DataTug.ai's positioning is clear and stays as it is
 - Translating the documentation or the legal text into Russian — the docs are a far larger commitment than the landing, and a translated legal text is a second contract to keep true
 - Changing prices or the wording of the pricing page — the page moves as it is; its wording belongs to the pricing work
@@ -242,6 +243,12 @@ Russian versions of the inner pages and the fuller DataTug.io home come after th
 - A web app manifest — the app has none linked today, so no installed app has a start address to move
 - Measuring visits — neither site carries analytics and the privacy page says optional analytics are off; adding them is a separate decision
 
+## Decision of 2026-10-15: the install scripts live on DataTug.app
+
+**Founder decision, 2026-10-15:** `https://datatug.app/install/get-cli` and `https://datatug.app/install/get-cli.ps1` are the canonical, and the only advertised, addresses of the CLI install scripts; `datatug.io` redirects to them. This replaces the earlier ruling in the table above that the two addresses "stay and never move" on DataTug.io.
+
+Why: datatug.app already serves the scripts from the one place that is deployed with the product, the CLI's installers belong with the product's own domain rather than a developer-docs domain, and a single source removes three byte-identical copies that had to be kept in step. The old addresses are in the CLI's older READMEs, in the docs, in blog posts and in shell history, so they are not removed: `datatug.io/install/get-cli` and `get-cli.ps1` are permanent (301) redirects to `datatug.app/install/get-cli` and `get-cli.ps1`, kept for ever (`apps/io/redirects.mjs`; 301 rather than 308 because Windows PowerShell 5.1's `irm` does not follow a 308). Every page, document and snippet of this repository, the CLI's README and the `datatug-install` skill advertise the DataTug.app addresses; `apps/app/public/install/` is the one source and no other site carries a copy (a test pins it).
+
 ## Key Assumptions to Validate
 
 | Tier | Assumption | How to validate |
@@ -249,7 +256,7 @@ Russian versions of the inner pages and the fuller DataTug.io home come after th
 | Must-be-true | A zone rule that rewrites `/` to `/en/` is applied before Worker routes are matched, so the landing's `/en/*` route answers the root. The documentation does not say so. | On the live zone: a rule that rewrites a throw-away path to a path only a route answers, then a request for it with and without a query string. If the app answers, take the first fallback named above. |
 | Must-be-true | The token used for deploys may create Worker routes on the datatug.app zone, and a token is available that may create the zone rules and the `www` record. | The token on the founder's machine lists Worker and DNS edit rights on the zone (read from the API) and was refused when creating a rule (2026-10-09). The CI token's right to create routes is untested: the first deploy shows it. For each refusal the founder is asked for that one permission with exact directions. |
 | Must-be-true | The app's start page can leave `/` without breaking the return from signing in, the GitHub callback, the checkout pages or the Incidentius profile's home. | The app's unit and journey tests, plus a signed-in walk on the live domain before step 3. Sign-in is a popup, or a redirect that returns to the page it started from, and `/` is no longer a page of the app, so neither passes through `/`. |
-| Must-be-true | The install scripts are served byte for byte as before. | The post-deploy smoke test of datatug.io compares `get-cli` today; `get-cli.ps1` is added to it. |
+| Must-be-true | The install scripts are served byte for byte as before. | The post-deploy smoke test of datatug.io compares `get-cli` today; `get-cli.ps1` is added to it. **Since 2026-10-15** the smoke test of datatug.app checks both scripts and a plain-text 404 under `/install/`, and the smoke test of datatug.io checks that both old addresses answer a 301 to datatug.app, with and without a query string. |
 | Should-be-true | The DataTug.io home page suits DataTug.app (founder: "I like current .io landing and I think it suits a lot to .app"). | He looks at `datatug.app/en/` in step 1. |
 | Should-be-true | Nothing depends on a full page load of `datatug.app/?…` reaching the app. | A search of the app, the CLI and the sites found none; the app's journey tests run against the new start address. |
 | Should-be-true | Services that hold a link to the legal pages on datatug.io accept a redirect or can be repointed. | Not checked. See the open question. |

@@ -17,21 +17,23 @@ import '../../styles/ai-invite.css';
 // source list stay exactly as on the live site; only "from any source" in the
 // intro became "across your sources". Painted capability icons are the default.
 const benefits = ['Connect to anything', 'Join data in seconds', 'Visualise and explore', 'AI-powered insights', 'Open and extensible', 'Cloud or self-host'];
-// Checked against datatug/datatug-cli origin/main (2b6df4c, 2026-09-30):
-// SQLite, SQL Server and Firestore have drivers and schema readers, inGitDB and
-// HTTP sources are dispatched by pkg/dbcopy; PostgreSQL parses but returns
-// "not yet wired"; the rest have no code there yet. Keep this list true.
+// Checked against the "Supported databases" table of datatug/datatug-cli's README on origin/main
+// (2026-10-24): SQLite, PostgreSQL, MySQL, Oracle and SQL Server are scanned and queried read-only;
+// inGitDB is queried (its scan is not supported yet); BigQuery is read through its own capped
+// command and REST APIs through a project's HTTP queries, both run live on 2026-10-24. Firestore
+// is "not supported yet" there. Keep this list true.
 const worksToday = [
   { name: 'SQLite', icon: 'sqlite' },
-  { name: 'SQL Server', letter: 'S', tone: 'green' },
-  { name: 'Firestore', letter: 'F', tone: 'orange' },
-  { name: 'inGitDB', letter: 'i', tone: 'navy' },
-  { name: 'HTTP / REST APIs', letter: 'R', tone: 'blue' },
-];
-const notYet = [
   { name: 'PostgreSQL', icon: 'postgresql' },
   { name: 'MySQL', icon: 'mysql' },
+  { name: 'Oracle', letter: 'O', tone: 'red' },
+  { name: 'SQL Server', letter: 'S', tone: 'green' },
   { name: 'BigQuery', icon: 'googlebigquery' },
+  { name: 'inGitDB', letter: 'i', tone: 'navy' },
+  { name: 'REST APIs', letter: 'R', tone: 'blue' },
+];
+const notYet = [
+  { name: 'Firestore', letter: 'F', tone: 'orange' },
   { name: 'Snowflake', icon: 'snowflake' },
   { name: 'Databricks', icon: 'databricks' },
   { name: 'Airtable', icon: 'airtable' },
@@ -73,7 +75,7 @@ const preview = process.env.PREVIEW_ROUTES === '1';
       <p class="hero-intro">DataTug helps you explore, connect and analyse data across your sources using a powerful query language, visual tools and AI assistance.</p>
       <ul class="benefits">{benefits.map((item) => <li>{item}</li>)}</ul>
       <div class="home-actions"><a class="home-button primary" href={APP_HOME_HREF}>Try DataTug free <span aria-hidden="true">→</span></a><a class="home-button secondary" href="#explore">See how it works <span aria-hidden="true">↗</span></a></div>
-      <p class="hero-fine">No credit card required <span>·</span> Open source friendly <span>·</span> Works on your data</p>
+      <p class="hero-fine">No credit card required <span>·</span> Free to start <span>·</span> Works on your data</p>
     </div>
     <div class="hero-visual">
       <span class="scribble hero-scribble" aria-hidden="true">Any data.<br />Your journey. ↙</span>
@@ -105,12 +107,12 @@ const preview = process.env.PREVIEW_ROUTES === '1';
     <strong class="strip-label">Works today</strong>
     {worksToday.map((item) => <span>{item.icon ? <img src={'/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + item.tone} aria-hidden="true">{item.letter}</b>}{item.name}</span>)}
     <strong class="strip-label not-yet">Not supported yet</strong>
-    {notYet.map((item) => <span class="not-yet"><img src={'/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" />{item.name}</span>)}
+    {notYet.map((item) => <span class="not-yet">{item.icon ? <img src={'/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + item.tone} aria-hidden="true">{item.letter}</b>}{item.name}</span>)}
   </div></div>
 
   <AskDemo />
 
-  <section class="explore-section" id="explore"><div class="home-wrap explore-grid"><div class="explore-copy"><h2>Explore. Join. Discover.</h2><p>Visual tools, smart suggestions and a powerful query language (TugQL, formerly DTQL) make it easy to find relationships, join data and uncover insights — even across different systems.</p><a class="home-button secondary" href="/ways-to-use/#use-cases">See how it works <span aria-hidden="true">→</span></a><span class="scribble join-scribble" aria-hidden="true">Drag to join<br />or let DataTug<br />suggest it ↝</span></div><div class="schema-diagram" role="img" aria-label="Customer, Invoice and InvoiceLine data tables connected to Country, Track and Genre tables">{tables.map((table, i) => <div class={'schema-card schema-' + i}><strong><span>▤</span> {table.name}</strong><small>{table.rows}</small>{table.fields.map((field) => <div>▫ &nbsp; {field}</div>)}<span class="more-fields">...</span></div>)}</div><div class="explore-aside"><div class="lift-card"><h3><span>💡</span> Let DataTug do the heavy lifting</h3><ul><li>Auto-suggest joins and lookups</li><li>Preview data and relationships</li><li>Switch between table, chart and details</li><li>Get AI-powered insights and next steps</li><li>Save, share and reuse queries</li></ul></div><span class="scribble decision-scribble" aria-hidden="true">From data<br />to decisions. ↶</span></div></div></section>
+  <section class="explore-section" id="explore"><div class="home-wrap explore-grid"><div class="explore-copy"><h2>Explore. Join. Discover.</h2><p>Visual tools, smart suggestions and a powerful query language (TugQL) make it easy to find relationships, join data and uncover insights — even across different systems.</p><a class="home-button secondary" href="/ways-to-use/#use-cases">See how it works <span aria-hidden="true">→</span></a><span class="scribble join-scribble" aria-hidden="true">Drag to join<br />or let DataTug<br />suggest it ↝</span></div><div class="schema-diagram" role="img" aria-label="Customer, Invoice and InvoiceLine data tables connected to Country, Track and Genre tables">{tables.map((table, i) => <div class={'schema-card schema-' + i}><strong><span>▤</span> {table.name}</strong><small>{table.rows}</small>{table.fields.map((field) => <div>▫ &nbsp; {field}</div>)}<span class="more-fields">...</span></div>)}</div><div class="explore-aside"><div class="lift-card"><h3><span>💡</span> Let DataTug do the heavy lifting</h3><ul><li>Auto-suggest joins and lookups</li><li>Preview data and relationships</li><li>Switch between table, chart and details</li><li>Get AI-powered insights and next steps</li><li>Save, share and reuse queries</li></ul></div><span class="scribble decision-scribble" aria-hidden="true">From data<br />to decisions. ↶</span></div></div></section>
 
   <section class="feature-section" id="capabilities"><div class="home-wrap feature-grid">{features.map((feature, i) => <div class="feature"><Illo name={'icon-' + spotIcons[i]} class="feature-spot" w={96} h={72} /><h3>{feature.title}</h3><p>{feature.body}</p></div>)}</div></section>
 
@@ -122,7 +124,7 @@ const preview = process.env.PREVIEW_ROUTES === '1';
 
   <Incidentius />
 
-  <section class="proof-strip"><div class="home-wrap"><div><strong>5</strong><span>Source types the CLI reads today</span></div><div><strong>1</strong><span>Portable query language, TugQL</span></div><div><strong>Apache-2.0</strong><span>Open-source CLI licence</span></div><blockquote>Bring scattered data together and turn questions into a clearer next step.</blockquote></div></section>
+  <section class="proof-strip"><div class="home-wrap"><div><strong>8</strong><span>Source types the CLI reads today</span></div><div><strong>1</strong><span>Portable query language, TugQL</span></div><div><strong>Free CLI</strong><span>For personal and business use, within free limits</span></div><blockquote>Bring scattered data together and turn questions into a clearer next step.</blockquote></div></section>
 
   <section class="closing-section"><div class="home-wrap"><h2>Ready to pull more from your data?</h2><p>Join people who explore, analyse and build with DataTug.</p><div class="home-actions"><a class="home-button primary" href={APP_HOME_HREF}>Get started free <span aria-hidden="true">→</span></a><a class="home-button secondary" href="/docs">View documentation</a></div><a class="local-install" href="/install/">Prefer local? Install the CLI →</a><div class="project-search"><label for="project-query">Find public DataTug projects <span>Not available yet</span></label><div><input id="project-query" type="search" placeholder="Search public projects" /><button type="button" disabled>Search →</button></div></div></div></section>
   </div>

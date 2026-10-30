@@ -18,8 +18,8 @@ test('homepage and install page expose the canonical agent and installer paths',
   assert.match(installPage, /<CliInstall locale=\{locale\} \/>/);
   assert.match(component, /\/\$\{locale\}\/agent-instructions\/install\//);
   assert.match(component, /https:\/\/datatug\.io\/(?:en|ru)\/agent-instructions\/install\//);
-  assert.match(component, /https:\/\/datatug\.io\/install\/get-cli/);
-  assert.match(component, /https:\/\/datatug\.io\/install\/get-cli\.ps1/);
+  assert.match(component, /https:\/\/datatug\.app\/install\/get-cli/);
+  assert.match(component, /https:\/\/datatug\.app\/install\/get-cli\.ps1/);
   assert.doesNotMatch(component, /\bgo install\b/);
 });
 
@@ -43,8 +43,9 @@ test('discovery surfaces expose the install and agent guidance URLs', () => {
   const sitemap = read('public', 'sitemap.xml');
 
   assert.match(llms, /agent-instructions\/install/);
-  assert.match(llms, /install\/get-cli/);
-  assert.match(llms, /install\/get-cli\.ps1/);
+  assert.match(llms, /https:\/\/datatug\.app\/install\/get-cli\n/);
+  assert.match(llms, /https:\/\/datatug\.app\/install\/get-cli\.ps1\n/);
+  assert.doesNotMatch(llms, /datatug\.io\/install\/get-cli/);
   assert.match(robots, /sitemap\.xml/);
   assert.match(sitemap, /<loc>https:\/\/datatug\.io\/en\/install\/<\/loc>/);
   assert.match(sitemap, /<loc>https:\/\/datatug\.io\/en\/agent-instructions\/install\/<\/loc>/);

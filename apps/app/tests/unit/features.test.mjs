@@ -14,9 +14,15 @@ test('every feature offers a concrete question, steps, outcome, and a relevant s
     assert.ok(example.steps.every((step) => step.trim()), feature.slug);
     assert.ok(example.result.trim(), feature.slug);
     assert.ok(example.action.label.trim(), feature.slug);
-    const destination = new URL(LINKS[example.action.destination]);
+    const destination = new URL(LINKS[example.action.destination], 'https://datatug.app');
     assert.equal(destination.origin, 'https://datatug.app');
-    if (feature.slug === 'detective-cases' || feature.slug === 'reusable-checks') {
+    if (feature.slug === 'context-bag') {
+      assert.equal(example.action.destination, 'features');
+      assert.equal(destination.pathname, '/en/features/');
+    } else if (feature.slug === 'cross-source-joins') {
+      assert.equal(example.action.destination, 'demoProjectStart');
+      assert.equal(destination.pathname, '/demo/start');
+    } else if (feature.slug === 'detective-cases' || feature.slug === 'reusable-checks') {
       assert.equal(example.action.destination, 'openApp', `${feature.slug}: no public seeded project for this capability`);
     } else {
       assert.ok(destination.pathname.startsWith('/project/github.com/datatug/datatug-demo-project/'), feature.slug);

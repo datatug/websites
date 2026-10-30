@@ -15,8 +15,8 @@ export const en = {
     title: 'DataTug.ai: Your data has meaning. Let AI understand it.',
     // The build has two modes (PUBLIC_DEMO_LIVE): what the page may claim depends on whether the live demo exists.
     description: {
-      live: 'DataTug is an open-source workspace where you and AI investigate connected data. Answers across sources, with their evidence, work today. Shared meaning and memory are being built in the open.',
-      preview: 'DataTug is an open-source workspace where you and AI investigate connected data. Answers across sources work today in the CLI. The evidence trail, shared meaning and memory are being built in the open.',
+      live: 'DataTug is a workspace where you and AI investigate connected data. Answers across sources, with their evidence, work today. Shared meaning and memory are being built in the open.',
+      preview: 'DataTug is a workspace where you and AI investigate connected data. Answers across sources work today in the CLI. The evidence trail, shared meaning and memory are being built in the open.',
     },
     siteDescription: {
       live: 'DataTug.ai: investigate connected data with AI, with the evidence behind the answer.',
@@ -39,15 +39,15 @@ export const en = {
     title: 'Your data has meaning.',
     accent: 'Let AI understand it.',
     lede: {
-      live: 'DataTug is an open-source workspace where you and AI investigate connected data: in the web app, in the terminal, or inside your own coding agent with the {skills}. Answers across sources, with their evidence, work today. Shared meaning and memory are what we are building next.',
-      preview: 'DataTug is an open-source workspace where you and AI investigate connected data: in the web app, in the terminal, or inside your own coding agent with the {skills}. Answers across sources work today in the CLI. The evidence trail, shared meaning and memory are what we are building next.',
+      live: 'DataTug is a workspace where you and AI investigate connected data: in the web app, in the terminal, or inside your own coding agent with the {skills}. Answers across sources, with their evidence, work today. Shared meaning and memory are what we are building next.',
+      preview: 'DataTug is a workspace where you and AI investigate connected data: in the web app, in the terminal, or inside your own coding agent with the {skills}. Answers across sources work today in the CLI. The evidence trail, shared meaning and memory are what we are building next.',
     },
     // The text of the link that replaces `{skills}` in the lede; it goes to the skills page.
     skillsLink: 'DataTug AI skills',
-    proof: { openSource: 'Open source', licenceFallback: 'Apache-2.0', version: 'CLI {v}' },
+    proof: { freeCli: 'Free CLI', freeCliScope: 'personal and business use', version: 'CLI {v}' },
     noteAsk: 'Ask in plain words',
     // The hero painting is the one image with a text alternative; every other painting is decorative (alt="").
-    artAlt: 'The DataTug tugboat towing a container ship.',
+    artAlt: 'A tugboat guiding DATA, an unmanned data-centre container ship with server-rack sides visible between its containers.',
     statsLabel: 'The real demo run in numbers',
     // Each label sits next to its number, so it carries its own plural forms.
     stats: {
@@ -160,7 +160,7 @@ export const en = {
       directory: 'Found through OVDB Directory',
       compare: 'A difference in the data the run read. The run itself compared nothing: the alias table bridges the names',
       reference: 'Looked up in reference data kept as files in the project',
-      dtql: 'One deterministic TugQL query',
+      tugql: 'One deterministic TugQL query',
       arithmetic: 'Arithmetic inside the query, no model',
     },
     steps: {
@@ -275,12 +275,13 @@ export const en = {
     },
     agent: {
       title: 'Integrated into your AI agent',
-      text: 'Claude Code skills support project setup, discovery, schema scans, and validation. The MCP server and interactive MCP views (UIBubbles) have separate status labels below.',
+      text: 'Claude Code skills support project setup, discovery, schema scans, and validation. Connect MCP tools for schemas and saved queries. The MCP Apps explorer developer preview adds table and record views, sorting, paging, and parameter reruns for saved SQLite queries. Tested with the contributor reference host; follow the MCP setup guide for supported scope.',
       surface: 'Your agent',
       installed: 'Skills for the datatug CLI are installed.',
       running: 'Running',
       done: 'Done. The result is back in the conversation.',
       more: 'See the skills and how to install them',
+      commands: 'Commands an agent can run',
     },
     build: {
       title: 'An assistant where you build',
@@ -308,6 +309,7 @@ export const en = {
     title: 'Give your coding agent',
     accent: 'DataTug skills.',
     lede: 'The plugin teaches a coding agent how to use the datatug CLI. Add the marketplace once, install the plugin, then ask in plain words.',
+    commandsLink: 'Commands your agent can run without a skill',
     cli: {
       id: 'skills-cli',
       title: 'First, the CLI.',
@@ -360,11 +362,11 @@ export const en = {
         },
         queries: {
           text: 'Lists and runs a project\'s saved queries.',
-          note: '`datatug queries` is not implemented in the CLI yet. Saved queries run today with `datatug query run`, which no skill covers.',
+          note: '`datatug queries` now lists a project\'s saved queries, but the skill\'s steps for running one name a subcommand that does not exist. Saved queries run today with `datatug query run`, which no skill covers.',
         },
         builder: {
           text: 'Builds a read-only query with you in conversation, while the query shows live in the DataTug web app.',
-          note: 'It drives an MCP endpoint of `datatug serve`. The skill is written; the server it talks to is not built yet.',
+          note: 'It needs query-builder tabs and interactive editing tools. The local MCP server exposes schema discovery and saved SQL queries; it does not implement this UI contract.',
         },
       },
     },
@@ -374,6 +376,68 @@ export const en = {
       plugin: 'The plugin on GitHub',
       marketplace: 'The marketplace on GitHub',
     },
+  },
+
+  commands: {
+    id: 'commands',
+    meta: {
+      title: 'CLI commands your agent can run | DataTug.ai',
+      description: 'Compare two databases, back up and move tables without date columns (today), run a query and read a schema: DataTug CLI commands an AI agent can run today, with JSON output where it exists and an honest note on which have a skill.',
+    },
+    back: 'The three ways to use DataTug with AI',
+    eyebrow: 'CLI commands',
+    title: 'Commands your agent can run',
+    accent: 'with or without a skill.',
+    lede: 'An AI coding agent can run any datatug command in a shell. These are the ones worth knowing: each was run on public sample data, and each has real output on datatug.io.',
+    list: {
+      id: 'commands-list',
+      title: 'Four things',
+      accent: 'agents ask for.',
+      lede: 'What each command does, how an agent reads the result, and whether the plugin has a skill for it today.',
+      label: 'Commands',
+      skillYes: 'Has a skill',
+      skillNo: 'No skill yet',
+      skillPart: 'Scan has a skill; show does not',
+      read: 'Read the page with real output',
+      items: {
+        compare: {
+          title: 'Compare two databases',
+          text: 'Reads the schema and every row of two copies of a database and reports what was added, removed or changed.',
+          agent: 'Add `--json`: one document with a summary, the schema changes and a record of each difference. The exit status is 0 even when the databases differ, so the agent reads the summary to decide.',
+        },
+        copy: {
+          title: 'Back up, restore and move tables without date columns',
+          text: 'Copies tables between databases, or exports a database to plain files that belong in Git. Compare the result with the source to prove it.',
+          agent: 'These print progress and errors on stderr and have no `--json` today. Finish with `datatug compare --json` for a verdict the agent can read. Dates and foreign keys have known limits, listed on the page.',
+        },
+        queryRun: {
+          title: 'Run a query, get rows back',
+          text: 'Runs a query against a database URL and prints the rows as JSON, JSONL, CSV or YAML on stdout. Access policies apply unless they are turned off.',
+          agent: 'Use `--format json` and read stdout. The policies that applied are reported on stderr, so the agent sees what was held back.',
+        },
+        scanShow: {
+          title: 'Read a database\'s structure',
+          text: 'Scans a database into a DataTug project, then prints its schemas, tables, columns and primary keys.',
+          agent: '`datatug show --format json` prints the same listing as one JSON document; the text form is stable, so two runs can be compared.',
+        },
+      },
+    },
+    json: {
+      id: 'commands-json',
+      title: 'What an agent reads',
+      accent: 'from compare.',
+      lede: 'The JSON from the compare run on datatug.io: two Northwind copies, and in the right one two prices changed, a category added, a shipper deleted and a column added. One shipper is shown below.',
+      command: 'The command',
+      output: 'The output',
+    },
+    gap: {
+      id: 'commands-gap',
+      title: 'Where the plugin stops.',
+      accent: 'For now.',
+      lede: 'The plugin has skills for install, init, projects, scan, validate and serve. Compare, copy and export, query run and show have no skill, so an agent runs them in a shell. A skill for each is a follow-up, not something to rely on today.',
+      link: 'See every skill and its status',
+    },
+    checked: 'Run with datatug {version} on {date}, on public sample data only. Statements about other databases, speed and scale are not made here.',
   },
 
   meaning: {
@@ -557,7 +621,7 @@ export const en = {
     modelsText: 'DataTug AI is not tied to one provider.',
     models: {
       byok: { name: 'Bring your own key', text: 'Use your own API key with the provider you already trust, in the browser or the CLI.' },
-      managed: { name: 'Managed AI', text: 'DataTug-managed AI with no key to set up: in the CLI today, in the web app next. Your prompts, the schema and the query text go to the cloud. Row values do not.' },
+      managed: { name: 'Managed AI', text: 'DataTug-managed AI with no key to set up: in the CLI and the web app. Your prompts, the schema and the query text go to the cloud. Row values do not.' },
     },
   },
 
@@ -651,7 +715,7 @@ export const en = {
     best: [
       'You investigate data that lives in more than one place.',
       'You switch between terminal and browser and want the same session in both.',
-      'You want to bring your own model key, or use managed AI from the CLI.',
+      'You want to bring your own model key, or use managed AI in the CLI or browser.',
       'You like tools you can inspect, script and run yourself.',
       'You would rather shape meaning and provenance with us than wait for them.',
     ],
@@ -664,8 +728,7 @@ export const en = {
     not: [
       'You need AI that already knows what your fields mean. MeaningGraph integration is planned.',
       'You need a dashboard builder for many teams. DataTug investigates; it is not a BI suite.',
-      'You need managed AI in the browser today. It is in development; bring your own key, or use the CLI.',
-      'You want one-click MCP for every agent. The MCP server is planned; the skills plugin and the CLI are available.',
+      'You want one-click setup for every agent. The local MCP server needs a running DataTug daemon and a stdio client configuration.',
       'You need server-side masking and approval gates for production data. Both are planned.',
     ],
   },
@@ -705,7 +768,10 @@ export const en = {
       inspect: { name: 'Inspect', text: 'Open any step of the investigation and see the result as a grid and a chart.' },
       keep: { name: 'Keep it', text: 'Keeping an investigation, cloning the demo project and connecting your own data are planned.' },
     },
-    openSource: 'DataTug is open source under {licence}.',
+    free: 'The CLI is free for personal and business use within the Free plan limits.',
+    freeLink: 'See pricing',
+    skills: 'The AI skills are open source (MIT).',
+    skillsLink: 'Skills on GitHub',
   },
 } as const;
 

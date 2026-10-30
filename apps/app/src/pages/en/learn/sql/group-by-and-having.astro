@@ -1,0 +1,53 @@
+---
+import LearnLayout from '../../../../layouts/LearnLayout.astro';
+import Example from '../../../../components/learn/Example.astro';
+import Exercise from '../../../../components/learn/Exercise.astro';
+import Reproduce from '../../../../components/learn/Reproduce.astro';
+const toc = [{id:'grain',label:'Choose the output grain'},{id:'dataset',label:'Reproduce examples'},{id:'aggregates',label:'COUNT, SUM and AVG'},{id:'keys',label:'Grouping keys'},{id:'having',label:'Filter groups'},{id:'population',label:'Choose eligible rows'},{id:'nulls',label:'NULLs and missing groups'},{id:'exercises',label:'Practice aggregation'},{id:'references',label:'References and next steps'}];
+---
+<LearnLayout title="SQL GROUP BY and HAVING: Aggregation Made Simple" description="SQL GROUP BY and HAVING turn invoice rows into summaries with COUNT, SUM, AVG and group filters. Practice on tested Chinook SQLite examples, including NULLs." article publishedDate="2026-10-26" toc={toc}>
+<section id="grain"><h2>First decide what one result row means</h2>
+<p>A sales report starts with a question: do you need one row per invoice, per customer, or per billing country? This is the <strong>output grain</strong>. GROUP BY collects eligible input rows with matching keys and produces one summary row per group.</p>
+<p>Our source contains 412 invoices belonging to 59 customers. A customer summary has 59 rows; each row describes all invoices for one customer. A country summary can combine invoices from multiple customers. Choose the grain before adding totals.</p>
+<p><strong>Prerequisite:</strong> recognize SELECT, FROM and WHERE. No earlier lesson is required. If your report combines tables, read <a href="/en/learn/sql/joins-vs-subqueries/">JOINs vs Subqueries</a> and check row multiplicity before aggregating. You can <a href="#exercises">practice with checked exercises</a> after the examples.</p></section>
+<Reproduce />
+<section id="aggregates"><h2>COUNT, SUM and AVG summarize the input</h2>
+<Example id="aggregate-overall" />
+<p>COUNT(*) counts invoices. SUM(Total) adds their amounts. AVG(Total) calculates the average invoice amount. Without GROUP BY, this aggregate query produces one summary for the entire eligible input. ROUND controls the displayed precision; it does not change which rows enter the calculation.</p>
+<Example id="group" />
+<p>Adding GROUP BY CustomerId creates a separate sum per customer. Customer 1 totals 39.62 across seven invoices; their summary is one row. GROUP BY does not promise a display order, so every multirow example specifies ORDER BY.</p>
+<p>AVG(Total) weights each non-NULL invoice equally. Averaging customer averages instead would weight customers equally, which can produce a different result when invoice counts differ. Define the denominator your question needs.</p></section>
+<section id="keys"><h2>Grouping keys define which rows belong together</h2>
+<Example id="aggregate-country" />
+<p>BillingCountry answers where invoices were billed, rather than the customer's current profile country. Use the field that matches your business question. Select each grouping key or an aggregate; an ungrouped invoice ID beside a country total cannot identify all contributing invoices.</p>
+<Example id="aggregate-composite" />
+<p>Two keys define one group for each distinct country/city pair. Including the country avoids accidentally combining cities with the same name in different countries. Adding a key can split groups; removing one can merge them. A redundant or functionally dependent key need not change group membership. For real customer reporting, use a stable CustomerId rather than assuming names are unique.</p>
+<p>Grouping depends on the engine's equality and collation rules. Different spellings and letter case can form different groups. Normalize deliberately when the report needs that behavior; do not silently merge business identities.</p></section>
+<section id="having"><h2>HAVING keeps groups that meet a condition</h2>
+<Example id="filter-aggregate" />
+<p>Each customer gets a total, then HAVING keeps only totals greater than 45. The result has five customers. This condition belongs on the aggregate at this SELECT level: WHERE cannot evaluate that same-level SUM before its group exists.</p>
+<p>For a fuller comparison—including cases where WHERE and HAVING return identical rows and what that means for cost—continue to <a href="/en/learn/sql/where-vs-having/">WHERE vs HAVING</a>. Repeating SUM(Total) in HAVING also avoids relying on engine-specific alias support.</p></section>
+<section id="population"><h2>WHERE chooses the population; HAVING chooses the summaries</h2>
+<Example id="filter-annual" />
+<p>WHERE first limits input to invoices in 2025. GROUP BY forms customer summaries from that input. HAVING keeps the 18 customers with more than 10 in eligible spending. Their totals mean <em>2025 spending</em>, not all-time spending.</p>
+<p>The half-open date interval includes the start of 2025 and excludes the start of 2026. Comparing the unrounded SUM with the threshold preserves the stated condition; rounding is only for display.</p>
+<p>Indexes and selective row predicates can reduce work before grouping. GROUP BY may still require sorting or temporary state. Inspect your engine's plan and measure representative data before claiming that a particular spelling is faster.</p></section>
+<section id="nulls"><h2>COUNT, NULLs and missing groups</h2>
+<Example id="aggregate-nulls" />
+<p>COUNT(*) counts all 59 customer rows. COUNT(Company) counts only non-NULL company values. An empty string is still a non-NULL value; decide whether your data model treats it as missing.</p>
+<p>SUM and AVG ignore NULL inputs. If every value in a group is NULL, SUM and AVG return NULL, while COUNT(*) still counts its rows. Ordinary comparisons such as =, &lt;&gt;, &lt; or &gt; against NULL are unknown, so those predicates do not pass HAVING. IS NULL and IS NOT NULL test for missing values instead. SQLite groups NULL keys together; NULL grouping is not the same as the expression NULL = NULL being true.</p>
+<p>Without GROUP BY, an aggregate query forms one implicit summary even on empty input: COUNT(*) is zero and SUM/AVG are NULL. HAVING can discard that summary, and LIMIT or OFFSET can suppress its output row. SQLite added support for HAVING without GROUP BY in <a href="https://www.sqlite.org/releaselog/3_39_0.html">version 3.39.0</a>; the displayed HAVING examples here all include GROUP BY. A grouped query with no eligible rows returns no groups. It does not invent customers or countries with zero invoices.</p>
+<Example id="join-ex2" />
+<p>This existing lesson query starts with Customer and LEFT JOINs invoices above 20 to retain customers with no matching invoice. COUNT(i.InvoiceId) counts matches because InvoiceId cannot be NULL. For an unmatched customer, the LEFT JOIN produces one null-extended row: COUNT(*) is one, while COUNT(i.InvoiceId) is zero. The invoice condition stays in ON so unmatched customers survive. See <a href="/en/learn/sql/joins-vs-subqueries/#exercises">JOIN exercises</a> for that distinction.</p>
+<p>Joining invoices to invoice lines can repeat invoice amounts. Summing the repeated invoice Total would overcount revenue. Check the grain after every join, and aggregate at the grain required by your question.</p></section>
+<section id="exercises"><h2>Practice: choose keys, population and threshold</h2>
+<Exercise id="aggregate-ex1" level="Beginner · country summaries" hint="Group by BillingCountry, count invoices, and test COUNT(*) in HAVING." />
+<Exercise id="aggregate-ex2" level="Intermediate · two keys and a date range" hint="Use WHERE for the 2025 date range, GROUP BY both location keys, and HAVING for SUM(Total)." />
+</section>
+<section id="references"><h2>References and next steps</h2>
+<ul><li><a href="https://www.sqlite.org/lang_select.html">SQLite SELECT: grouping, HAVING and bare columns</a></li><li><a href="https://www.sqlite.org/lang_aggfunc.html">SQLite aggregate functions: COUNT, SUM and AVG</a></li><li><a href="https://www.sqlite.org/eqp.html">SQLite EXPLAIN QUERY PLAN</a></li></ul>
+<p><a href="/static/learn/group-by-and-having.sql" download>Download every example and solution</a> · <a href="/en/learn/sql/">SQL Learning Hub and learning path</a>.</p>
+<p><strong>Next:</strong> <a href="/en/learn/sql/where-vs-having/">compare WHERE and HAVING</a>, then <a href="/en/learn/sql/window-functions/">preserve detail with window functions</a>. <strong>Related:</strong> <a href="/en/learn/sql/joins-vs-subqueries/">JOINs vs Subqueries</a>. <strong>Practice:</strong> <a href="#exercises">aggregation exercises</a> and <a href="/en/learn/sql/where-vs-having/#exercises">row-versus-group filtering exercises</a>.</p>
+<p class="editorial-note">Corrections: <a href="https://github.com/datatug/websites/issues">report an issue</a> with the query, SQLite version and expected result. AI-assisted writing with automated SQL checks and independent technical review.</p>
+</section>
+</LearnLayout>

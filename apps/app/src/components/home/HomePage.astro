@@ -1,5 +1,7 @@
 ---
+import { databases } from '../../data/supported-databases.mjs';
 import Layout from '../../layouts/Layout.astro';
+import { homeStructuredData } from '../../lib/structured-data';
 import PlatformStrip from '@datatug/site-kit/components/PlatformStrip.astro';
 import PricingSummary from '@datatug/site-kit/components/PricingSummary.astro';
 import { countryName } from '@datatug/site-kit/strings';
@@ -7,11 +9,18 @@ import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
 import { dict } from '../../i18n';
 import { fmt } from '../../lib/format';
 import { DEMO_LIVE } from '../../lib/demo';
-import { aiSite, LINKS, skillsHref } from '../../links';
+import { aiSite, featureHref, LINKS, painPointHref, SEO_LINKS, skillsHref, installHref } from '../../links';
+import Related from '../inner/Related.astro';
+import { PROMO_SLUGS } from '../../content/pain-points';
 import EnOnly from '../EnOnly.astro';
+import IntroVideo from './IntroVideo.astro';
+import { explainerFilm } from '../../data/videos';
+import VideoThumb from './VideoThumb.astro';
+import MeaningGraphSection from './MeaningGraphSection.astro';
 import Illo from './Illo.astro';
 import AskDemo from './AskDemo.astro';
 import Incidentius from './Incidentius.astro';
+import EngineeringStories from './EngineeringStories.astro';
 import '../../styles/home.css';
 import '../../styles/home-extras.css';
 import '../../styles/ai-invite.css';
@@ -20,7 +29,7 @@ import '../../styles/ai-invite.css';
  * datatug.io's home page (apps/io/src/components/home/HomePage.astro), same sections in the same order, with its words
  * in the dictionaries (src/i18n/locales) and its destinations in links.ts. The page is shown at `/`, `/en/` and `/ru/`.
  *
- * Founder decisions, 2026-10-02 (answered through a question form): the headline, the checklist, the fine print under the
+ * Founder decisions, 2026-10-02 (answered through a question form; on 2026-10-28 the fine print moved under the demo button and the CLI link under the Web UI button): the headline, the checklist, the fine print under the
  * buttons and the mock window's sidebar source list stay exactly as on the live datatug.io; only "from any source" in the
  * intro became "across your sources". Painted capability icons are the default.
  */
@@ -28,31 +37,14 @@ interface Props { locale: string }
 const { locale } = Astro.props;
 const t = dict(locale);
 const h = t.home;
+const explainer = explainerFilm(locale);
 const nf = (digits?: number) => new Intl.NumberFormat(locale, digits === undefined ? {} : { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const n0 = nf();
 const n2 = nf(2);
 const seconds = nf(2).format(0.42);
 
-// Checked against datatug/datatug-cli origin/main (2b6df4c, 2026-09-30):
-// SQLite, SQL Server and Firestore have drivers and schema readers, inGitDB and
-// HTTP sources are dispatched by pkg/dbcopy; PostgreSQL parses but returns
-// "not yet wired"; the rest have no code there yet. Keep this list true.
-const worksToday = [
-  { name: 'SQLite', icon: 'sqlite' },
-  { name: 'SQL Server', letter: 'S', tone: 'green' },
-  { name: 'Firestore', letter: 'F', tone: 'orange' },
-  { name: 'inGitDB', letter: 'i', tone: 'navy' },
-  { name: h.sources.http, letter: 'R', tone: 'blue' },
-];
-const notYet = [
-  { name: 'PostgreSQL', icon: 'postgresql' },
-  { name: 'MySQL', icon: 'mysql' },
-  { name: 'BigQuery', icon: 'googlebigquery' },
-  { name: 'Snowflake', icon: 'snowflake' },
-  { name: 'Databricks', icon: 'databricks' },
-  { name: 'Airtable', icon: 'airtable' },
-  { name: 'Google Sheets', icon: 'googlesheets' },
-];
+const worksToday = databases.filter(db => db.group === 'implemented');
+const notYet = databases.filter(db => db.group !== 'implemented');
 const w = h.window;
 const sources = [
   { name: w.sources.local, items: ['SQLite', 'PostgreSQL', 'MySQL', w.sources.files] },
@@ -95,16 +87,24 @@ const explorerTables = ['Album', 'Artist', 'Customer', 'Employee', 'Genre', 'Inv
 const spotIcons = ['connect', 'explore', 'query', 'analyse', 'ai-chat', 'share'];
 const b = h.builder;
 ---
-<Layout locale={locale} title={t.meta.title} description={t.meta.description}>
+<Layout locale={locale} title={t.meta.title} description={t.meta.description} jsonLd={homeStructuredData(locale)}>
   <div class="home-v2">
   <section class="home-hero">
     <div class="home-wrap hero-grid">
+    {/* Its own row across the hero: one line where it fits on wide screens, the original three lines in one column */}
+    <h1 class="hero-title">{h.hero.title[0]}<br />{' '}{h.hero.title[1]}<br />{' '}<span>{h.hero.title[2]}</span></h1>
+    {/* Founder, 2026-10-28: a cascade under the headline, each line smaller than the last: the job, then the edge (one-click
+        joins by meaning), then the vision (AI meaning-building, live 2026-10-28). This line links down to the meanings section. */}
+    <p class="hero-subtitle"><a href="#meaning">{h.hero.subtitle}</a></p>
+    <p class="hero-vision">{h.hero.vision}</p>
     <div class="hero-copy">
-      <h1>{h.hero.title[0]}<br />{h.hero.title[1]}<br /><span>{h.hero.title[2]}</span></h1>
-      <p class="hero-intro">{h.hero.intro}</p>
+      <p class="hero-intro">{locale === 'en' ? <>DataTug is a <a href={LINKS.features}>data exploration tool</a> to <a href={featureHref('work-across-sources')}>query multiple databases at once</a> and <a href={LINKS.compare}>join data across databases</a>. SQL (Structured Query Language), files and APIs stay in one project, in the browser or from a <a href={LINKS.waysToUse}>CLI (command-line interface)</a>.</> : h.hero.intro}</p>
       <ul class="benefits">{h.hero.benefits.map((item) => <li>{item}</li>)}</ul>
-      <div class="home-actions"><a class="home-button primary" href={LINKS.getStarted}>{h.hero.tryFree} <span aria-hidden="true">→</span></a><a class="home-button secondary" href="#explore">{h.hero.seeHow} <span aria-hidden="true">↗</span></a></div>
-      <p class="hero-fine">{h.hero.fine[0]} <span>·</span> {h.hero.fine[1]} <span>·</span> {h.hero.fine[2]}</p>
+      <div class="hero-cta">
+      {/* Founder, 2026-10-28: each button carries its own note — the demo button the fine print, the Web UI button the CLI link. */}
+      <div class="home-actions"><div class="hero-action"><a class="home-button primary" href={LINKS.demoProjectStart}>{h.hero.tryDemo} <span aria-hidden="true">→</span></a><ul class="hero-fine">{h.hero.fine.map((item) => <li>{item}</li>)}</ul></div><div class="hero-action"><a class="home-button secondary" href={LINKS.getStarted}>{h.hero.openWebUi}</a><a class="hero-cli" href={installHref(locale)}>{h.hero.installCli} <span aria-hidden="true">→</span></a></div></div>
+      <IntroVideo locale={locale} />
+      </div>
     </div>
     <div class="hero-visual">
       <span class="scribble hero-scribble" aria-hidden="true">{h.hero.scribble[0]}<br />{h.hero.scribble[1]}</span>
@@ -122,42 +122,50 @@ const b = h.builder;
         <span class="tow-cleat" aria-hidden="true"></span>
         <Illo name="tug" class="tow-tug is-cut" w={210} h={140} widths={[110, 150, 210, 300, 420]} sizes="(max-width: 600px) 110px, (max-width: 880px) 150px, 210px" eager />
       </div>
-      <p class="illustration-note">{h.hero.illustrationNote}</p>
+      <p class="illustration-note">{h.hero.illustrationNote} <span aria-hidden="true">·</span> <a href={LINKS.demoProjectStart}>{h.hero.illustrationLink} <span aria-hidden="true">→</span></a></p>
     </div>
   </div>
     <Illo name="waterline" class="waterline" w={1440} h={232} sizes="100vw" widths={[780, 1440, 2072]} eager />
     <Illo name="lighthouse" class="waterline-lighthouse" w={96} h={96} widths={[96, 120, 192, 240]} sizes="96px" eager />
   </section>
 
+
   {/* What DataTug consists of: the kit's strip, shared with datatug.io and datatug.ai. Its look is mapped onto this palette in home-extras.css. On this site the app card opens the app's start page and the others leave for datatug.io and datatug.ai (the kit's platform.ts). */}
   <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ agent: skillsHref(locale) }} />
 
-  <div class="integrations sources-strip"><div class="home-wrap integrations-inner">
-    <strong class="strip-label">{h.sources.worksToday}</strong>
-    {worksToday.map((item) => <span>{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + item.tone} aria-hidden="true">{item.letter}</b>}{item.name}</span>)}
-    <strong class="strip-label not-yet">{h.sources.notYet}</strong>
-    {notYet.map((item) => <span class="not-yet"><img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" />{item.name}</span>)}
-  </div></div>
+  <div class="integrations sources-strip"><div class="home-wrap sources-rows"><div class="integrations-inner">
+    <a class="strip-label" href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{h.sources.worksToday}<EnOnly locale={locale} /></a>
+    {worksToday.map((item) => <span>{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + 'blue'} aria-hidden="true">{String(item.name)[0]}</b>}{locale === 'ru' && item.name === 'REST APIs' ? 'REST API' : item.name}</span>)}
+    </div><div class="integrations-inner">
+    <div class="source-group-caption"><a class="strip-label not-yet" href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{locale === 'ru' ? 'Другие источники' : 'More sources'}<EnOnly locale={locale} /></a><small class="source-availability">{locale === 'ru' ? 'Доступность зависит от источника' : 'Availability varies — see support details'}</small></div>
+    {notYet.map((item) => <span class="not-yet">{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + 'blue'} aria-hidden="true">{String(item.name)[0]}</b>}{locale === 'ru' && item.name === 'REST APIs' ? 'REST API' : item.name}</span>)}
+  </div></div></div>
 
   <AskDemo locale={locale} />
 
-  <section class="explore-section" id="explore"><div class="home-wrap explore-grid"><div class="explore-copy"><h2>{h.explore.title}</h2><p>{h.explore.text}</p><a class="home-button secondary" href={LINKS.waysToUseUseCases} hreflang={locale === 'en' ? undefined : 'en'}>{h.explore.seeHow}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a><span class="scribble join-scribble" aria-hidden="true">{h.explore.joinScribble[0]}<br />{h.explore.joinScribble[1]}<br />{h.explore.joinScribble[2]}</span></div><div class="schema-diagram" role="img" aria-label={h.explore.diagramLabel}>{tables.map((table, i) => <div class={'schema-card schema-' + i}><strong><span>▤</span> {table.name}</strong><small>{fmt(h.explore.rows, { n: table.rows, shown: n0.format(table.rows) }, locale)}</small>{table.fields.map((field) => <div>▫ &nbsp; {field}</div>)}<span class="more-fields">...</span></div>)}</div><div class="explore-aside"><div class="lift-card"><h3><span>💡</span> {h.explore.lift.title}</h3><ul>{h.explore.lift.items.map((item) => <li>{item}</li>)}</ul></div><span class="scribble decision-scribble" aria-hidden="true">{h.explore.decisionScribble[0]}<br />{h.explore.decisionScribble[1]}</span></div></div></section>
+  <section class="explore-section" id="explore"><div class="home-wrap explore-grid"><div class="explore-copy"><h2>{h.explore.title}</h2><p>{h.explore.text}</p><a class="home-button secondary" href={LINKS.waysToUseUseCases} hreflang={locale === 'en' ? undefined : 'en'}>{h.explore.seeHow}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a><VideoThumb class="explore-video" id={explainer.id} poster={explainer.poster} posterWidth={explainer.posterWidth} posterHeight={explainer.posterHeight} title={h.exploreVideo.title} play={h.exploreVideo.play} player={h.exploreVideo.player} close={h.introVideo.close} duration={explainer.duration} objectPosition={explainer.objectPosition} /><span class="scribble join-scribble" aria-hidden="true">{h.explore.joinScribble[0]}<br />{h.explore.joinScribble[1]}<br />{h.explore.joinScribble[2]}</span></div><div class="schema-diagram" role="img" aria-label={h.explore.diagramLabel}>{tables.map((table, i) => <div class={'schema-card schema-' + i}><strong><span>▤</span> {table.name}</strong><small>{fmt(h.explore.rows, { n: table.rows, shown: n0.format(table.rows) }, locale)}</small>{table.fields.map((field) => <div>▫ &nbsp; {field}</div>)}<span class="more-fields">...</span></div>)}</div><div class="explore-aside"><div class="lift-card"><h3><span>💡</span> {h.explore.lift.title}</h3><ul>{h.explore.lift.items.map((item) => <li>{item}</li>)}</ul></div></div></div></section>
 
-  <section class="feature-section" id="capabilities"><div class="home-wrap feature-grid">{h.features.map((feature, i) => <div class="feature"><Illo name={'icon-' + spotIcons[i]} class="feature-spot" w={96} h={72} /><h3>{feature.title}</h3><p>{feature.body}</p></div>)}</div><div class="home-wrap feature-more"><a href={LINKS.features} hreflang={locale === 'en' ? undefined : 'en'}>{h.featuresLink}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a></div></section>
+  <MeaningGraphSection locale={locale} />
 
-  <section class="builder-section"><div class="home-wrap"><div class="builder-window" role="img" tabindex="0" aria-label={b.label}><div class="builder-col explorer-pane"><strong>▣ &nbsp; {b.explorer.title}</strong><div class="pane-search">⌕ &nbsp; {b.explorer.search}</div><b>⌄ &nbsp; Chinook (SQLite)</b><span>⌄ &nbsp; {b.explorer.tables}</span>{explorerTables.map((name) => <span class={name === 'Customer' ? 'selected' : ''}>▤ &nbsp; {name}</span>)}</div><div class="builder-col builder-pane"><strong>▥ &nbsp; {b.builder.title}</strong><div class="builder-canvas"><div class="mini-table"><b>▤ &nbsp; Customer</b><small>{fmt(h.explore.rows, { n: 214, shown: n0.format(214) }, locale)}</small></div><span class="join-line">⟷</span><div class="mini-table"><b>▤ &nbsp; Invoice</b><small>{fmt(h.explore.rows, { n: 412, shown: n0.format(412) }, locale)}</small></div><div class="join-dialog"><b>{b.builder.joinType}</b><div>{b.builder.innerJoin} &nbsp;⌄</div><b>{b.builder.on}</b><div>Customer.Id = Invoice.CustomerId</div><small>{b.builder.addCondition}</small></div><span class="scribble builder-scribble" aria-hidden="true">{b.builder.scribble}</span></div><div class="builder-options">{b.builder.options.map((o) => <span>{o.label}<br /><b>{o.value}</b></span>)}</div><div class="builder-buttons"><span>▷ &nbsp; {b.builder.preview}</span><b>{b.builder.runQuery} &nbsp; ↗</b><span>▣ &nbsp; {b.builder.save}</span></div></div><div class="builder-col output-pane"><strong>{b.output.tabs[0]} &nbsp;&nbsp; {b.output.tabs[1]} &nbsp;&nbsp; {b.output.tabs[2]}</strong><table class="results"><thead><tr><th>{b.output.columns[0]}</th><th>{b.output.columns[1]}</th><th>{b.output.columns[2]}</th><th>{b.output.columns[3]}</th></tr></thead><tbody>{customers.map((c, i) => <tr><td>{i + 1}</td><td>{c.name}</td><td>{c.country}</td><td>{n2.format(c.total)}</td></tr>)}</tbody></table><small>{fmt(b.output.foot, { n: 100, s: seconds }, locale)}</small></div><div class="builder-col context-pane"><strong>♧ &nbsp; {b.context.title} &nbsp;＋</strong>{b.context.items.map((item) => <span>▣ &nbsp; {item}</span>)}<span class="scribble context-scribble" aria-hidden="true">{b.context.scribble[0]}<br />{b.context.scribble[1]}</span></div></div><p class="illustration-note">{h.hero.illustrationNote}</p></div></section>
+  <section class="feature-section" id="capabilities"><div class="home-wrap feature-grid">{h.features.map((feature, i) => <div class="feature"><Illo name={'icon-' + spotIcons[i]} class="feature-spot" w={96} h={72} /><h3>{feature.title}</h3><p>{feature.body}</p></div>)}</div><div class="home-wrap feature-more"><a class="feature-more__context-bag" href={featureHref('context-bag')} hreflang={locale === 'en' ? undefined : 'en'}>{locale === 'ru' ? 'Держите ход расследования вместе с Context Bag (в разработке). Посмотрите сценарий' : 'Keep the investigation together with Context Bag (in development). See the workflow'}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a><a href={LINKS.features} hreflang={locale === 'en' ? undefined : 'en'}>{h.featuresLink}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a></div></section>
+
+  {/* English only. The reviewed promo is untranslated, and a block of English prose on /es/ (and the other homes) would sit in the wrong language. The strings stay in every dictionary so the shape matches; this gate is what keeps them off the translated pages. */}
+  {locale === 'en' && <section class="home-pain" id="pain-points"><div class="home-wrap"><div class="pain-intro"><div><h2>{h.painPoints.title}</h2><p class="pain-lead">{h.painPoints.lead}</p></div><Illo name="logbook" class="pain-illustration" w={240} h={180} /></div><ul class="home-pain-grid">{h.painPoints.cards.map((text, i) => <li><a href={painPointHref(PROMO_SLUGS[i])} hreflang={locale === 'en' ? undefined : 'en'}><span class="pain-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{text}<EnOnly locale={locale} /></span><span class="pain-arrow" aria-hidden="true">→</span></a></li>)}</ul><a class="home-button secondary" href={LINKS.painPoints} hreflang={locale === 'en' ? undefined : 'en'}>{h.painPoints.cta}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a></div></section>}
+  {locale === 'en' && <Related links={[SEO_LINKS.ways, SEO_LINKS.graph, SEO_LINKS.learn, SEO_LINKS.textSql, SEO_LINKS.agent, SEO_LINKS.csv]} />}
+
+  <section class="builder-section"><div class="home-wrap"><div class="builder-window" role="img" tabindex="0" aria-label={b.label}><div class="builder-col explorer-pane"><strong>▣ &nbsp; {b.explorer.title}</strong><div class="pane-search">⌕ &nbsp; {b.explorer.search}</div><b>⌄ &nbsp; Chinook (SQLite)</b><span>⌄ &nbsp; {b.explorer.tables}</span>{explorerTables.map((name) => <span class={name === 'Customer' ? 'selected' : ''}>▤ &nbsp; {name}</span>)}</div><div class="builder-col builder-pane"><strong>▥ &nbsp; {b.builder.title}</strong><div class="builder-canvas"><div class="mini-table"><b>▤ &nbsp; Customer</b><small>{fmt(h.explore.rows, { n: 214, shown: n0.format(214) }, locale)}</small></div><span class="join-line">⟷</span><div class="mini-table"><b>▤ &nbsp; Invoice</b><small>{fmt(h.explore.rows, { n: 412, shown: n0.format(412) }, locale)}</small></div><div class="join-dialog"><b>{b.builder.joinType}</b><div>{b.builder.innerJoin} &nbsp;⌄</div><b>{b.builder.on}</b><div>Customer.Id = Invoice.CustomerId</div><small>{b.builder.addCondition}</small></div><span class="scribble builder-scribble" aria-hidden="true">{b.builder.scribble.replace(/\s*[↘↶]$/, '')}</span></div><div class="builder-options">{b.builder.options.map((o) => <span>{o.label}<br /><b>{o.value}</b></span>)}</div><div class="builder-buttons"><span>▷ &nbsp; {b.builder.preview}</span><b>{b.builder.runQuery} &nbsp; ↗</b><span>▣ &nbsp; {b.builder.save}</span></div></div><div class="builder-col output-pane"><strong>{b.output.tabs[0]} &nbsp;&nbsp; {b.output.tabs[1]} &nbsp;&nbsp; {b.output.tabs[2]}</strong><table class="results"><thead><tr><th>{b.output.columns[0]}</th><th>{b.output.columns[1]}</th><th>{b.output.columns[2]}</th><th>{b.output.columns[3]}</th></tr></thead><tbody>{customers.map((c, i) => <tr><td>{i + 1}</td><td>{c.name}</td><td>{c.country}</td><td>{n2.format(c.total)}</td></tr>)}</tbody></table><small>{fmt(b.output.foot, { n: 100, s: seconds }, locale)}</small></div><div class="builder-col context-pane"><strong>♧ &nbsp; {b.context.title} &nbsp;＋</strong>{b.context.items.map((item) => <span>▣ &nbsp; {item}</span>)}</div></div><p class="illustration-note">{h.hero.illustrationNote}</p></div></section>
 
   <section class="ai-invite"><div class="home-wrap ai-invite-grid"><div class="ai-invite-art"><img src="/static/illustrations/p-harbour-graph-800.webp" alt="" width="800" height="450" loading="lazy"/><span>{h.aiInvite.art[0]}<br/>{h.aiInvite.art[1]}</span></div><div><p class="ai-invite-eyebrow">{h.aiInvite.eyebrow}</p><h2>{h.aiInvite.title[0]}<br/>{' '}<em>{h.aiInvite.title[1]}</em></h2><p>{h.aiInvite.text}</p><a class="ai-invite-link" href={aiSite(locale)}>{h.aiInvite.link} <span class="ai-invite-destination">{h.aiInvite.destination}</span></a><div><a href={LINKS.ai}>{h.aiInvite.seeAi}</a><a href={LINKS.waysToUseIntegrations} hreflang={locale === 'en' ? undefined : 'en'}>{h.aiInvite.integrations}<EnOnly locale={locale} /></a></div></div></div></section>
 
-  <PricingSummary pricing={PRICING} locale={locale} appHref={LINKS.openApp} pricingHref={LINKS.pricing} pricingHreflang={locale === 'en' ? undefined : 'en'} installHref={LINKS.install} actionsLabel={h.pricingActions} copy={{ title: h.pricing.title, body: h.pricing.body, month: h.pricing.month }} priceFormat={h.pricing.priceFormat} businessFormat={h.pricing.businessFormat}>{locale !== 'en' && <EnOnly slot="pricing-mark" locale={locale} />}</PricingSummary>
+  <PricingSummary pricing={PRICING} locale={locale} appHref={LINKS.openApp} pricingHref={LINKS.pricing} pricingHreflang={locale === 'en' ? undefined : 'en'} installHref={installHref(locale)} actionsLabel={h.pricingActions} copy={{ title: h.pricing.title, body: h.pricing.body, month: h.pricing.month }} priceFormat={h.pricing.priceFormat} businessFormat={h.pricing.businessFormat}>{locale !== 'en' && <EnOnly slot="pricing-mark" locale={locale} />}<img slot="illustration" class="pricing-illustration" src="/static/illustrations/pricing-shared-knowledge-480.webp" alt="" width="480" height="320" loading="lazy" /></PricingSummary>
 
   <Incidentius locale={locale} />
 
-  <section class="proof-strip"><div class="home-wrap"><div><strong>{h.proof.sources.value}</strong><span>{h.proof.sources.label}</span></div><div><strong>{h.proof.dtql.value}</strong><span>{h.proof.dtql.label}</span></div><div><strong>{h.proof.licence.value}</strong><span>{h.proof.licence.label}</span></div><blockquote>{h.proof.quote}</blockquote></div></section>
+  <section class="proof-strip"><div class="home-wrap"><div><strong>{n0.format(worksToday.length)}</strong><span>{h.proof.sources.label}</span></div><div><strong>{h.proof.tugql.value}</strong><span>{h.proof.tugql.label}</span></div><div><strong>{h.proof.licence.value}</strong><span>{h.proof.licence.label}</span></div><blockquote>{h.proof.quote}</blockquote></div></section>
 
-  <section id="under-the-hood" class="under-hood-home" aria-labelledby="under-hood-title"><div class="home-wrap under-hood-home__grid"><div class="under-hood-home__intro"><p class="under-hood-home__eyebrow">{h.underTheHood.eyebrow}</p><h2 id="under-hood-title">{h.underTheHood.title}</h2><p>{h.underTheHood.text}</p><a class="under-hood-home__all" href={LINKS.underTheHood} hreflang={locale === 'en' ? undefined : 'en'}>{h.underTheHood.all}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a></div><article class="under-hood-home__card"><div class="under-hood-home__card-copy"><p class="under-hood-home__kicker">{h.underTheHood.articleKicker}</p><h3><a href={LINKS.ovdbSessionStorage} hreflang={locale === 'en' ? undefined : 'en'}>{h.underTheHood.articleTitle}<EnOnly locale={locale} /></a></h3><p>{h.underTheHood.articleText}</p><a class="under-hood-home__read" href={LINKS.ovdbSessionStorage} hreflang={locale === 'en' ? undefined : 'en'}>{h.underTheHood.read}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a></div><div class="under-hood-home__profiles" aria-label={h.underTheHood.profilesLabel}><span>{h.underTheHood.local}<strong>SQLite</strong></span><span>{h.underTheHood.hosted}<strong>Firestore</strong></span></div></article></div></section>
+  <EngineeringStories locale={locale} />
 
-  <section class="closing-section"><div class="home-wrap"><h2>{h.closing.title}</h2><p>{h.closing.text}</p><div class="home-actions"><a class="home-button primary" href={LINKS.getStarted}>{h.closing.getStarted} <span aria-hidden="true">→</span></a><a class="home-button secondary" href={LINKS.docs}>{h.closing.docs}</a></div><a class="local-install" href={LINKS.install}>{h.closing.local}</a><div class="project-search"><label for="project-query">{h.closing.search.label} <span>{h.closing.search.badge}</span></label><div><input id="project-query" type="search" placeholder={h.closing.search.placeholder} /><button type="button" disabled>{h.closing.search.button}</button></div></div></div></section>
+  <section class="closing-section"><div class="home-wrap"><h2>{h.closing.title}</h2><p>{h.closing.text}</p><div class="home-actions"><a class="home-button primary" href={LINKS.getStarted}>{h.closing.getStarted} <span aria-hidden="true">→</span></a><a class="home-button secondary" href={LINKS.docs}>{h.closing.docs}</a></div><a class="local-install" href={installHref(locale)}>{h.closing.local}</a><div class="project-search"><label for="project-query">{h.closing.search.label} <span>{h.closing.search.badge}</span></label><div><input id="project-query" type="search" placeholder={h.closing.search.placeholder} /><button type="button" disabled>{h.closing.search.button}</button></div></div></div></section>
   </div>
 
   {/* Old links. Released CLI versions wrote links like https://datatug.app/#project=github.com/owner/repo/path and

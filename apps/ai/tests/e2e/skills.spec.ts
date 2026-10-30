@@ -14,7 +14,7 @@ const SKILLS = [
   { skill: 'datatug-serve', status: 'available' },
   { skill: 'datatug-datasets', status: 'in-development' },
   { skill: 'datatug-queries', status: 'in-development' },
-  { skill: 'datatug-query-builder', status: 'planned', feature: 'mcp-server' },
+  { skill: 'datatug-query-builder', status: 'planned', feature: 'query-builder-ai' },
 ] as const;
 const LOCALES = [
   { locale: 'en', home: '/', path: '/skills/', h1: /Give your coding agent\s+DataTug skills\./, link: /See the skills and how to install them/ },

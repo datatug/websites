@@ -2,7 +2,7 @@
 /**
  * "What DataTug is": the short platform strip every DataTug site shows right after its hero, so a visitor sees the
  * scope early: the web app, the terminal app and an AI agent integration, one plain line and honest statuses for each
- * capability. AI chat is part of the web and terminal products; skills, MCP server and MCP views sit within the agent
+ * capability. AI chat is part of the web and terminal products; skills, MCP server and MCP Apps explorer sit within the agent
  * integration. The parts, their order and links are platform.ts, the words are strings.ts (`platform`) and
  * every status is the registry's, drawn by <StatusPill/>. A site passes only where it is (`site`), its language and
  * the build's demo switch; it cannot reword a part or re-status it.
@@ -22,6 +22,7 @@
 import StatusPill from './StatusPill.astro';
 import { PLATFORM_PARTS, platformHref, platformWholeHref, type PlatformPartId, type PlatformSite } from '../platform';
 import { kitStrings } from '../strings';
+import { DOORS } from '../ecosystem';
 
 interface Props {
   site: PlatformSite;
@@ -40,7 +41,9 @@ interface Props {
   id?: string;
 }
 const { site, locale, demoLive, appUrl, localeHref, hrefs, containerClass = 'dt-container', id } = Astro.props;
-const p = kitStrings(locale ?? Astro.currentLocale).platform;
+const language = (locale ?? Astro.currentLocale)?.startsWith('ru') ? 'ru' : 'en';
+const p = kitStrings(language).platform;
+const mcpHref = `${DOORS.io}/${language}/docs/integrations/mcp/`;
 const sectionId = id ?? p.id;
 // the intro's last line, an explicit address: only where there is somewhere else to go (datatug.ai)
 const wholeHref = platformWholeHref(site);
@@ -73,7 +76,7 @@ const ICONS: Record<string, string> = {
                 <svg class="dt-platform__icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={ICONS[part.id]} />
                 <a class="dt-platform__link" href={hrefs?.[part.id] ?? platformHref(site, part.id, { appUrl, localeHref })} data-part-link>{t.name}<span class="dt-platform__go" aria-hidden="true">→</span></a>
               </h3>
-              <p class="dt-platform__line">{t.line}</p>
+              <p class="dt-platform__line">{t.line}{part.id === 'agent' && <> <a class="dt-platform__setup" href={mcpHref}>{p.mcpGuide}</a></>}</p>
               <ul class="dt-platform__status" aria-label={p.statusLabel}>
                 {part.features.map((f, i) => (
                   <li>
@@ -137,6 +140,7 @@ const ICONS: Record<string, string> = {
   .dt-platform__go { margin-inline-start: 0.35rem; color: var(--ps-accent); font-weight: 700; transition: transform 0.15s ease; display: inline-block; }
   .dt-platform__part:hover .dt-platform__go { transform: translateX(3px); }
   .dt-platform__line { grid-area: line; margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--ps-muted); }
+  .dt-platform__setup { position: relative; z-index: 1; color: var(--ps-accent-strong); text-underline-offset: 0.15em; }
   .dt-platform__status { grid-area: status; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.35rem 0.75rem; }
   /* named chips line up in two columns: the name, then its status */
   .dt-platform__part--multi .dt-platform__status { display: grid; grid-template-columns: minmax(0, max-content) auto; justify-content: start; min-width: 0; align-items: center; gap: 0.35rem 0.6rem; }

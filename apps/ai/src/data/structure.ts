@@ -8,7 +8,7 @@ import type { EcosystemId } from '@datatug/site-kit/ecosystem';
  */
 export const DIFFERS = [
   { id: 'meaning', feature: 'meaninggraph-integration' },
-  { id: 'sources', feature: 'dtql-joins' },
+  { id: 'sources', feature: 'tugql-joins' },
   { id: 'memory', feature: 'meaning-learning-loop' },
   { id: 'session', feature: 'session-handoff' },
 ] as const satisfies readonly { id: string; feature: FeatureId }[];
@@ -21,11 +21,28 @@ export const DIFFERS = [
 export const WAYS = [
   { id: 'browser', command: 'DataTug.app', features: ['web-app', 'browser-chat-byok', 'web-managed-ai', 'session-handoff'], art: 'p-way-chat' },
   { id: 'terminal', command: 'datatug chat', features: ['tui-app', 'cli-chat', 'cli-managed-ai'], art: 'p-way-chat' },
-  { id: 'agent', command: '/plugin install datatug@sneat-co', features: ['skills-plugin', 'mcp-server', 'uibubbles-runtime'], art: 'p-way-agent' },
+  { id: 'agent', command: '/plugin install datatug@sneat-co', features: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'], art: 'p-way-agent' },
 ] as const satisfies readonly { id: string; command: string; features: readonly FeatureId[]; art: string }[];
 
 /** The skills page (`/skills/`, `/ru/skills/`): the first way's "how do I start" page. Routes go through `i18n.localeHref`. */
 export const SKILLS_ROUTE = '/skills/';
+
+/** The commands page (`/commands/`, `/ru/commands/`): CLI commands an agent can run today, whether or not a skill wraps them. */
+export const COMMANDS_ROUTE = '/commands/';
+
+/**
+ * The commands the commands page promotes, in reading order. Each was run with datatug 0.78.0 on public sample data on
+ * 2026-10-15 (the captured runs are in `@datatug/site-kit/cli-examples`). `ioPath` is its page on datatug.io (the canonical
+ * home of the CLI pages; the locale prefix is added when linking). `skill` is the plugin skill that wraps it, or null:
+ * checked against datatug/ai-plugin@9758aa6 (plugin 0.0.4), whose skills are in `SKILLS` below. `datatug scan` is wrapped
+ * by `datatug-scan`; `datatug show` is not.
+ */
+export const COMMANDS = [
+  { id: 'compare', command: 'datatug compare', ioPath: '/apps/cli/compare/', skill: null },
+  { id: 'copy', command: 'datatug db copy · datatug db export', ioPath: '/apps/cli/backup-migrate/', skill: null },
+  { id: 'queryRun', command: 'datatug query run', ioPath: '/apps/cli/', skill: null },
+  { id: 'scanShow', command: 'datatug scan · datatug show', ioPath: '/apps/cli/', skill: 'datatug-scan' },
+] as const satisfies readonly { id: string; command: string; ioPath: string; skill: string | null }[];
 
 /** Where the plugin lives. Verified 2026-10-03: sneat-co/ai-marketplace@02adac0 lists `datatug` (source datatug/datatug-ai-skills, now datatug/ai-plugin). */
 export const PLUGIN = {
@@ -44,8 +61,8 @@ export const PLUGIN = {
  * against the installed `datatug` 0.51.0 (v0.52.0 is the latest release; same command code on datatug-cli main):
  *   - install, init, projects, scan, validate, serve: the commands exist and run as the skill says (scan: flags match `datatug scan --help`; not run against a database);
  *   - datasets, dataset-def, dataset-data: the CLI has no flag to name a project (`-p` is "unknown shorthand flag"), so they stop at "either project name or project directory is required";
- *   - queries: `datatug queries` exits with `panic: not implemented`; saved queries run today with `datatug query run`, which no skill wraps;
- *   - query-builder: drives an MCP endpoint of `datatug serve` that has no code in datatug-cli (spec only), so it carries the registry's `mcp-server` status.
+ *   - queries: `datatug queries` exited with `panic: not implemented` on 0.51.0. Rechecked 2026-10-15 on 0.78.0: it lists a project's saved queries (`--format json` too), but the skill's references/run.md still names a run subcommand that does not exist; saved queries run with `datatug query run`, which no skill wraps. The status stays in-development;
+ *   - query-builder: needs the planned tab/apply_change/inspect/run UI contract. The local read-only MCP bridge does not implement it; it carries `query-builder-ai`, independently of `mcp-server`.
  * `status` is stated here (one-off pill); `feature` reads the shared registry. Change one only with the same kind of evidence.
  * The words for each id are in the dictionaries (`skills.list`); a `note` there says why a skill is not yet usable.
  */
@@ -58,7 +75,7 @@ export const SKILLS = [
   { id: 'serve', skill: 'datatug-serve', status: 'available' },
   { id: 'datasets', skill: 'datatug-datasets', status: 'in-development', note: true },
   { id: 'queries', skill: 'datatug-queries', status: 'in-development', note: true },
-  { id: 'builder', skill: 'datatug-query-builder', feature: 'mcp-server', note: true },
+  { id: 'builder', skill: 'datatug-query-builder', feature: 'query-builder-ai', note: true },
 ] as const satisfies readonly ({ id: string; skill: string; note?: true } & ({ status: Status; feature?: undefined } | { feature: FeatureId; status?: undefined }))[];
 
 /**

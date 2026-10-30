@@ -4,18 +4,20 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { databases } from '../../src/data/supported-databases.mjs';
+import { LOCALES } from '../../locales.mjs';
 import { INDEXABLE, WIDE_FONT, expectNoClipping, type KnownClip, failOnConsoleErrors, overflowX, scrollThrough } from './helpers';
 
-// The six English-only inner pages: /en/ways-to-use/, /en/knowledge-graph/, /en/pricing/, /en/compare/, /en/terms/, /en/privacy/. The same pages as datatug.io's (pricing: as datatug.io's was before it moved), in the landing's
+// The English-only inner pages: /en/ways-to-use/, /en/knowledge-graph/, /en/pricing/, /en/compare/, /en/terms/, /en/privacy/. The same pages as datatug.io's (pricing: as datatug.io's was before it moved), in the landing's
 // layout, header and footer. Built once, titled, one h1, nothing cut off at four widths and with a wide font, no console error, reachable by keyboard.
 
 const PAGES = [
-  { slug: 'ways-to-use', title: 'Ways to use DataTug — DataTug', h1: /Bring your questions\.\s*Choose where to begin\./, nav: 'Ways to use' },
-  { slug: 'knowledge-graph', title: 'Knowledge graph — DataTug', h1: /Help people and AI\s*make sense of data\./, nav: 'Knowledge graph' },
-  { slug: 'pricing', title: 'Pricing — DataTug', h1: /Start free\. Build shared knowledge\. Grow together\./, nav: 'Pricing' },
-  { slug: 'compare', title: 'Compare — DataTug', h1: /What DataTug is — and isn't\./, nav: undefined },
-  { slug: 'terms', title: 'Terms — DataTug', h1: /Terms of service/, nav: undefined },
-  { slug: 'privacy', title: 'Privacy — DataTug', h1: /Privacy notice/, nav: undefined },
+  { slug: 'ways-to-use', title: 'Database MCP server and SQL CLI — DataTug', h1: /Database MCP server\s*and an SQL CLI tool\./, nav: 'Ways to use' },
+  { slug: 'knowledge-graph', title: 'Data knowledge graph — DataTug', h1: /A data knowledge graph\s*for the sources you use\./, nav: 'Knowledge graph' },
+  { slug: 'pricing', title: 'Pricing — DataTug', h1: /Pricing\. Start free\. Build shared knowledge\. Grow together\./, nav: 'Pricing' },
+  { slug: 'compare', title: 'DBeaver and DataGrip alternative — DataTug', h1: /A DBeaver and DataGrip alternative\./, nav: undefined },
+  { slug: 'terms', title: 'Terms of service — DataTug', h1: /Terms of service/, nav: undefined },
+  { slug: 'privacy', title: 'Privacy notice — DataTug', h1: /Privacy notice/, nav: undefined },
 ] as const;
 const path = (slug: string) => `/en/${slug}/`;
 const WIDTHS = [320, 390, 768, 1280];
@@ -85,12 +87,15 @@ for (const p of PAGES) {
     test('keyboard: the header\'s navigation and the footer\'s links are reached with Tab, in order, at 1280px', async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(path(p.slug));
-      const seen = await tabbedHrefs(page, 90);
-      const nav = ['/', '/en/features/', '/en/ways-to-use/', '/en/knowledge-graph/', '/en/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/', path(p.slug), '/ru/', 'https://datatug.app/login', 'https://datatug.app/home'];
-      // the brand, the navigation, the language switcher's two entries and the two buttons come first, in that order
-      expect(seen.slice(0, nav.length)).toEqual(nav);
+      const seen = await tabbedHrefs(page, 110);
+      const switcherHrefs = [path(p.slug), ...LOCALES.filter((l) => l !== 'en').map((l) => `/${l}/`)];
+      const nav = ['/', '/en/features/', '/en/ways-to-use/', '/en/knowledge-graph/', '/en/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/', ...switcherHrefs, 'https://datatug.app/home'];
+      // the analytics banner (first visit, no choice yet) is the first stop: its link to the privacy notice, after its two buttons
+      expect(seen[0]).toBe('/en/privacy/#analytics');
+      // then the brand, the navigation, the language switcher's entries and the app link, in that order
+      expect(seen.slice(1, nav.length + 1)).toEqual(nav);
       // and the footer's links come after the page
-      for (const href of ['/en/compare/', '/en/privacy/', '/en/terms/']) expect(seen, href).toContain(href);
+      for (const href of ['/en/learn/', '/en/compare/', '/en/privacy/', '/en/terms/']) expect(seen, href).toContain(href);
     });
 
     test('keyboard: at 390px the menu opens with Enter and its links are reached with Tab', async ({ page }) => {
@@ -113,7 +118,7 @@ for (const p of PAGES) {
       for (const href of hrefs) {
         if (href.startsWith('#') || href.startsWith('mailto:')) continue;
         if (href.startsWith('/')) {
-          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s Russian home page)').toMatch(/^\/(?:ru\/|en\/(?:features(?:\/[a-z0-9-]+)?|under-the-hood(?:\/ovdb-session-storage)?|ways-to-use|knowledge-graph|pricing|compare|terms|privacy)\/(?:#[\w-]+)?)?$/);
+          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s locale home page)').toMatch(new RegExp(`^\\/(?:(?:${LOCALES.filter((l) => l !== 'en').join('|')})\\/|en\\/(?:features(?:\\/[a-z0-9-]+)?|under-the-hood(?:\\/(?:ovdb-session-storage|tools-we-built))?|learn(?:\\/[a-z0-9/-]+)?|pain-points(?:\\/[a-z0-9-]+)?|supported-databases|ways-to-use|knowledge-graph|pricing|compare(?:\\/[a-z0-9-]+)?|terms|privacy|videos)\\/(?:#[\\w-]+)?)?$`));
           const r = await request.get(href.replace(/#.*$/, ''));
           expect(r.status(), href).toBe(200);
           expect(await r.text(), href).not.toContain('sneat-datatug-root');
@@ -128,11 +133,12 @@ for (const p of PAGES) {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(path(p.slug));
       const items = page.locator('.site-header .lang-menu a');
-      await expect(items).toHaveCount(2);
+      await expect(items).toHaveCount(14);
       await expect(items.nth(0)).toHaveAttribute('href', path(p.slug));
       await expect(items.nth(0)).toHaveAttribute('aria-current', 'true');
-      await expect(items.nth(1)).toHaveAttribute('href', '/ru/');
-      await expect(items.nth(1)).toHaveAttribute('lang', 'ru');
+      const ruItem = items.filter({ hasText: 'Русский' });
+      await expect(ruItem).toHaveAttribute('href', '/ru/');
+      await expect(ruItem).toHaveAttribute('lang', 'ru');
       await expect(page.getByRole('menuitem', { name: 'Русский (главная)', includeHidden: true })).toHaveAttribute('href', '/ru/');
       // the only link on the page to a Russian address is that entry, and the head names no Russian alternate
       expect(await page.locator('a[href^="/ru"]').evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['/ru/']);
@@ -140,15 +146,15 @@ for (const p of PAGES) {
       expect((await request.get(`/ru/${p.slug}/`)).status(), `/ru/${p.slug}/ does not exist`).toBe(404);
       // and it works: the entry opens the Russian home page
       await page.locator('.site-header .lang-trigger').click();
-      await items.nth(1).click();
+      await ruItem.click();
       await expect(page).toHaveURL((u) => u.pathname === '/ru/');
       await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
     });
 
-    test('the buttons go where the home page\'s go: Sign in to /login, Get started and Open app to /home', async ({ page }) => {
+    test('app navigation uses the expected destinations', async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(path(p.slug));
-      await expect(page.locator('.header-signin')).toHaveAttribute('href', 'https://datatug.app/login');
+      await expect(page.locator('.header-signin')).toHaveCount(0);
       await expect(page.locator('.header-cta')).toHaveAttribute('href', 'https://datatug.app/home');
       await expect(page.locator('.site-footer a', { hasText: 'Open app' })).toHaveAttribute('href', 'https://datatug.app/home');
       await expect(page.locator('.brand')).toHaveAttribute('href', '/');
@@ -186,18 +192,47 @@ async function tabbedHrefs(page: Page, presses: number): Promise<string[]> {
 
 // ---- what is particular to each page ----
 
+test('Context Bag: the Russian homepage marks its English feature link, and the page shows its in-development status and responsive illustration', async ({ page }) => {
+  const check = failOnConsoleErrors(page);
+  await page.goto('/ru/');
+  const promo = page.getByRole('link', { name: /Держите ход расследования вместе с Context Bag/ });
+  await expect(promo).toHaveAttribute('href', '/en/features/context-bag/');
+  await expect(promo).toHaveAttribute('hreflang', 'en');
+  await expect(promo).toContainText('(англ.)');
+  await promo.click();
+
+  await expect(page).toHaveURL('/en/features/context-bag/');
+  await expect(page).toHaveTitle('Keep the investigation together — DataTug');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Keep the investigation together');
+  await expect(page.locator('[data-feature="context-bag"]')).toHaveAttribute('data-status', 'in-development');
+  await expect(page.locator('.feature-detail__hero .eyebrow')).toHaveText('Feature 08 / 09');
+  await expect(page.locator('.feature-media figcaption')).toContainText('Illustration.');
+  await expect(page.locator('.feature-media figcaption')).toContainText('Context Bag is in development');
+
+  const image = page.locator('.feature-media picture img');
+  await expect(image).toHaveAttribute('alt', /tugboat draws a net of fish/);
+  await expect(page.locator('.feature-media picture source[type="image/avif"]')).toHaveAttribute('srcset', /768w.*1536w/);
+  await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+
+  await page.goto('/en/features/');
+  const card = page.locator('.features-card').filter({ hasText: 'Keep the investigation together' });
+  await expect(card.locator('.features-card__number')).toHaveText('08 / 09');
+  await expect(card.locator('[data-feature="context-bag"]')).toHaveAttribute('data-status', 'in-development');
+  check();
+});
+
 test('ways to use: three ways in with their honest statuses, the two jumps of the home page land on their sections', async ({ page }) => {
   const check = failOnConsoleErrors(page);
   await page.goto(path('ways-to-use'));
   await expect(page.locator('.entry-card')).toHaveCount(3);
   await expect(page.locator('.entry-card:nth-child(3) [data-feature="skills-plugin"]')).toHaveAttribute('data-status', 'available');
-  await expect(page.locator('.status-list [data-feature="mcp-server"]')).toHaveAttribute('data-status', 'planned');
+  await expect(page.locator('.status-list [data-feature="mcp-server"]')).toHaveAttribute('data-status', 'available');
   // The browser, terminal and external AI-agent paths each retain their direct next step.
   const card = (n: number) => page.locator(`.entry-card:nth-child(${n}) .entry-body > a:not(.entry-doc-link)`);
   await expect(card(1)).toHaveAttribute('href', 'https://datatug.app/home');
   await expect(card(2)).toHaveAttribute('href', 'https://datatug.io/apps/cli/');
   await expect(card(3)).toHaveAttribute('href', 'https://datatug.io/ai/');
-  await expect(page.locator('.entry-card:nth-child(3) .entry-doc-link')).toHaveAttribute('href', 'https://datatug.io/docs/');
+  await expect(page.locator('.entry-card:nth-child(3) .entry-doc-link')).toHaveAttribute('href', 'https://datatug.io/en/docs/integrations/mcp/');
   await expect(page.locator('.entry-card:nth-child(1) .entry-status [data-feature="browser-chat-byok"]')).toHaveAttribute('data-status', 'available');
   await expect(page.locator('.entry-card:nth-child(2) .entry-status [data-feature="cli-chat"]')).toHaveAttribute('data-status', 'available');
   await expect(page.locator('.ways-close .ways-button')).toHaveAttribute('href', 'https://datatug.ai/');
@@ -218,25 +253,26 @@ test('knowledge graph: the planned integration is marked planned and the example
   await page.goto(path('knowledge-graph'));
   await expect(page.locator('.kg-status [data-feature="meaninggraph-integration"]')).toHaveAttribute('data-status', 'planned');
   await page.getByRole('button', { name: /Country MeaningGraph concept/ }).click();
-  await expect(page.locator('#evidence-title')).toHaveText('A shared concept');
-  await expect(page.locator('#evidence-copy')).toContainText('MeaningGraph can attach');
+  await expect(page.locator('#evidence-title')).toHaveText('An optional shared meaning');
+  await expect(page.locator('#evidence-copy')).toContainText('A MeaningGraph DataModel can include or link a reusable meaning for a ModelSpec field.');
   await expect(page.locator('.kg-close .kg-button')).toHaveAttribute('href', '/en/ways-to-use/');
-  await expect(page.locator('.layer-card:nth-child(4) a')).toHaveAttribute('href', '/');
+  await expect(page.locator('.layer-card')).toHaveCount(3);
+  await expect(page.locator('.layer-card').getByRole('link', { name: 'DataTug · inventory & evidence', exact: true })).toHaveAttribute('href', '/');
   await scrollThrough(page);
   await expect.poll(() => page.locator('.kg-painted-art').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
   check();
 });
 
-test('knowledge graph exposes each ecosystem project and its registry separately', async ({ page }) => {
+test('knowledge graph exposes ecosystem projects, the unified registry, and format documentation', async ({ page }) => {
   await page.goto(path('knowledge-graph'));
   const links = page.locator('.kg-ecosystem-links');
   for (const [name, href] of [
     ['OVDB (OpenVaultDB) ↗', 'https://openvaultdb.com/'],
     ['OVDB Directory ↗', 'https://directory.openvaultdb.com/'],
     ['MeaningGraph ↗', 'https://meaninggraph.io/'],
-    ['MeaningGraph Registry ↗', 'https://meaninggraph.io/graphs/'],
-    ['ModelSpec ↗', 'https://modelspec.org/'],
-    ['ModelSpec Registry ↗', 'https://modelspec.org/registry/'],
+    ['MeaningGraph Registry ↗', 'https://meaninggraph.io/registry/'],
+    ['ModelSpec technical docs ↗', 'https://modelspec.org/'],
+    ['ModelSpec source', 'https://github.com/specscore/modelspec'],
   ]) await expect(links.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
 });
 
@@ -383,7 +419,11 @@ test('compare: eight families and seven named tools, each with the badge where a
   await page.goto(path('compare'));
   await expect(page.locator('.cmp-family')).toHaveCount(8);
   await expect(page.locator('a.card.linked')).toHaveCount(7);
-  await expect(page.locator('.planned-badge')).toHaveCount(10);
+  await expect(page.locator('.planned-badge')).toHaveCount(9);
+  const agentFamily = page.locator('.cmp-family').filter({ has: page.locator('.cmp-family-name', { hasText: 'AI data agents' }) });
+  await expect(agentFamily.locator('dd').last()).toContainText('a local MCP server for project discovery, schemas, and saved SQL queries');
+  // Applicability-ranked query assets remain planned; the shipped MCP bridge has no Planned badge.
+  await expect(agentFamily.locator('.planned-badge')).toHaveCount(1);
   await expect(page.locator('a.card.linked').first()).toHaveAttribute('href', 'https://www.databricks.com/product/ai-bi/genie');
   await expect(page.locator('a.card.linked').first()).toHaveAttribute('rel', 'noopener');
 });
@@ -399,7 +439,7 @@ test('terms and privacy: the legal text, numbered, with the controller named and
   await expect(page.locator('main')).toContainText('Usage charges, prepaid capacity and separate add-ons are excluded.');
   await page.goto(path('privacy'));
   await expect(page.locator('main h2')).toHaveCount(10);
-  await expect(page.locator('main')).toContainText('Effective 9 October 2026.');
+  await expect(page.locator('main')).toContainText('Effective 23 October 2026.');
   await expect(page.locator('main a', { hasText: 'Terms of service' })).toHaveAttribute('href', '/en/terms/');
   // the editorial notes of the source are not in the page
   expect(await page.content()).not.toMatch(/Owner approved|Evidence: sneat-eu|Browser disable verified/);
@@ -412,7 +452,7 @@ test('the English home page links to the inner pages and they open', async ({ pa
   await page.goto('/en/');
   await page.locator('.site-header .nav a', { hasText: 'Knowledge graph' }).click();
   await expect(page).toHaveURL(/\/en\/knowledge-graph\/$/);
-  await expect(page.locator('h1')).toContainText('make sense of data');
+  await expect(page.locator('h1')).toContainText('data knowledge graph');
   await page.locator('.brand').click();
   await expect(page).toHaveURL(/\/$/);
   await page.locator('.site-footer a', { hasText: 'Compare' }).click();
@@ -432,7 +472,7 @@ test('the Russian home page links to the English inner pages and marks every suc
     await expect(link.locator('.en-only')).toHaveClass(inBar ? /en-only--compact/ : /^en-only$/);
     await expect(link.locator('.en-only')).toHaveAttribute('aria-hidden', 'true');
     await expect(link.locator('.en-only')).not.toHaveAttribute('title', /.+/);
-    await expect(link.locator('.sr-only')).toHaveText('(страница на английском)');
+    await expect(link.locator('.en-only + .sr-only')).toHaveText('(страница на английском)');
   }
   // the accessible name of the link reads the label and then that the page is English (the visible mark is not announced twice)
   const names: Record<string, string> = { '/en/features/': 'Возможности (страница на английском)', '/en/ways-to-use/': 'Способы работы (страница на английском)', '/en/knowledge-graph/': 'Граф знаний (страница на английском)', '/en/pricing/': 'Тарифы (страница на английском)', '/en/compare/': 'Сравнение (страница на английском)', '/en/privacy/': 'Конфиденциальность (страница на английском)', '/en/terms/': 'Условия (страница на английском)' };
@@ -455,7 +495,7 @@ test('the Russian home page links to the English inner pages and marks every suc
     await expect(link.locator('.en-only--compact')).toHaveText('EN');
     await expect(link.locator('.en-only--compact')).toHaveAttribute('aria-hidden', 'true');
     await expect(link.locator('.en-only:not(.en-only--compact)')).toHaveCount(0);
-    await expect(link.locator('.sr-only')).toHaveText('(страница на английском)');
+    await expect(link.locator('.en-only + .sr-only')).toHaveText('(страница на английском)');
     await expect(page.locator(`.site-footer a[href="${href}"] .en-only`)).toHaveText('(англ.)');
   }
   await expect(page.locator('.site-header .nav a[href="/en/compare/"]')).toHaveCount(0);
@@ -568,12 +608,15 @@ for (const [what, url] of [['the Russian home page', '/ru/'], ['an English inner
           expect(Math.round(box.width)).toBe(url === '/ru/' ? 250 : 215);
           await summary.click();
         }
-        // the switcher's list (on a Russian or an English page it has two entries; on an inner page the second is «Русский (главная)»)
+        // the switcher's list (all supported languages; on an inner page the Russian entry is «Русский (главная)»)
         await page.locator('.site-header .lang-trigger').hover();
         const items = await oneLine('.site-header .lang-menu a')(page);
-        expect(items).toHaveLength(2);
+        expect(items).toHaveLength(LOCALES.length);
         expect(items.filter((e) => e.lines !== 1), 'entries of the switcher on more than one line').toEqual([]);
-        if (url === '/en/terms/') expect(items.map((e) => e.text)).toEqual(['English', 'Русский (главная)']);
+        if (url === '/en/terms/') {
+          expect(items.find((i) => i.text.startsWith('English'))?.text).toBe('English');
+          expect(items.find((i) => i.text.startsWith('Русский'))?.text).toBe('Русский (главная)');
+        }
         const list = (await page.locator('.site-header .lang-menu').boundingBox())!;
         expect(list.x).toBeGreaterThanOrEqual(0);
         expect(list.x + list.width).toBeLessThanOrEqual(width);
@@ -582,3 +625,28 @@ for (const [what, url] of [['the Russian home page', '/ru/'], ['an English inner
     }
   }
 }
+
+
+test('supported databases: linked catalogue loads and its wide table remains scrollable on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/en/');
+  await page.locator('.sources-strip a.strip-label').first().click();
+  await expect(page).toHaveURL(/\/en\/supported-databases\/$/);
+  await expect(page).toHaveTitle('Supported databases — DataTug');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Supported databases');
+  const region = page.getByRole('region', { name: 'Database capabilities' });
+  await expect(region).toHaveAttribute('tabindex', '0');
+  await region.focus();
+  await expect(region).toBeFocused();
+  expect(await overflowX(page)).toBe(0);
+  await expect(region.locator('tbody tr')).toHaveCount(databases.length);
+  await region.evaluate((el) => { el.scrollLeft = el.scrollWidth; });
+  const evidence = region.getByRole('link', { name: 'SQLite implementation evidence' });
+  const bounds = await region.boundingBox();
+  const link = await evidence.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(link).not.toBeNull();
+  expect(link!.x).toBeGreaterThanOrEqual(bounds!.x);
+  expect(link!.x + link!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width);
+  await expect(evidence).toHaveAttribute('href', /^https:\/\/github\.com\/datatug\/datatug-cli\/blob\/[a-f0-9]{40}\/pkg\/dbcopy\/url\.go$/);
+});

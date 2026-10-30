@@ -2,8 +2,8 @@
   "name": "datatug-sites",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.8.1",
-  "engines": { "node": ">=22.12.0" },
+  "packageManager": "pnpm@12.16.1",
+  "engines": { "node": ">=22.23.4" },
   "scripts": {
     "dev:io": "pnpm --filter datatug-io dev",
     "dev:ai": "pnpm --filter datatug-ai dev",
@@ -13,6 +13,8 @@
     "build:ai": "pnpm --filter datatug-ai build",
     "build:app": "pnpm --filter datatug-app-landing build",
     "test": "pnpm -r test",
-    "check": "pnpm -r check"
+    "test:built": "pnpm -r --filter '!datatug-app-landing' test && pnpm --filter datatug-app-landing test:built",
+    "check": "pnpm -r check",
+    "check:licence": "node packages/site-kit/scripts/check-licence-claims.mjs"
   }
 }

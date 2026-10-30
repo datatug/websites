@@ -4,7 +4,7 @@
   "description": "Shared design system for datatug.io and datatug.ai: tokens (light + navy), self-hosted fonts, Astro components (including the reusable Ask DataTug composer), the feature-status registry and the AG Grid theme.",
   "type": "module",
   "private": true,
-  "license": "Apache-2.0",
+  "license": "UNLICENSED",
   "exports": {
     ".": "./src/index.ts",
     "./features": "./src/features.ts",
@@ -20,13 +20,19 @@
     "./layouts/*": "./src/layouts/*",
     "./styles/*": "./src/styles/*",
     "./scripts/*": "./src/scripts/*",
+    "./analytics/*": "./src/analytics/*",
+    "./feedback/*": "./src/feedback/*",
     "./ask": "./src/ask.ts",
     "./demo": "./src/demo/hero-demo.ts",
+    "./cli-examples": "./src/cli-examples.ts",
+    "./cli-snippets": "./src/cli-snippets.ts",
     "./assets/*": "./src/assets/*"
   },
   "scripts": {
     "check": "astro check",
     "test": "node --test test/*.test.mjs",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='src/analytics/**' --test-coverage-include='src/scripts/analytics-consent.ts' --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/analytics-*.test.mjs",
+    "record:cli": "node --experimental-strip-types scripts/record-cli-examples.mjs",
     "handoff:check": "node scripts/handoff-markup.mjs check",
     "handoff:record": "node scripts/handoff-markup.mjs record"
   },

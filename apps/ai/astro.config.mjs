@@ -4,7 +4,9 @@ import { createSitemapConfig } from '@sneat/astro/scripts/sitemap.mjs';
 
 import { copyFileSync, writeFileSync } from 'node:fs';
 
+import { analyticsCsp, keepConsentScriptExternal, MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import { LOCALES, DEFAULT_LOCALE } from './locales.mjs';
+import { tugqlLinks } from '@datatug/site-kit/scripts/tugql-links.mjs';
 
 const SITE = 'https://datatug.ai';
 
@@ -33,15 +35,18 @@ const previews = {
  */
 const INDEXABLE = ['true', '1'].includes(process.env.PUBLIC_SITE_INDEXABLE ?? '');
 const APP_ORIGIN = new URL(process.env.PUBLIC_DATATUG_APP_URL?.trim() || 'https://datatug.app').origin;
+// Google Analytics sources join the policy only when the site has a measurement ID (analytics/sites.mjs).
+const ga = analyticsCsp(MEASUREMENT_IDS.ai);
 const CSP = [
   "default-src 'self'",
-  // inline: the no-flash theme bootstrap and JSON-LD; no third-party script is loaded
-  "script-src 'self' 'unsafe-inline'",
+  // inline: the no-flash theme bootstrap and JSON-LD; feedback is separate from consent-gated GA.
+  ["script-src 'self' 'unsafe-inline'", ...ga.script, 'https://improveit.now'].join(' '),
+  "frame-src https://improveit.now",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  ["img-src 'self' data:", ...ga.img].join(' '),
   // data: is the AG Grid icon font, which the grid inlines
   "font-src 'self' data:",
-  "connect-src 'self'",
+  ["connect-src 'self'", ...ga.connect].join(' '),
   `form-action 'self' ${APP_ORIGIN}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -105,6 +110,6 @@ export default defineConfig({
   // Astro i18n routing gives components Astro.currentLocale for free.
   i18n: { defaultLocale: DEFAULT_LOCALE, locales: LOCALES, routing: { prefixDefaultLocale: false } },
   // /kit/* are the component examples (PREVIEW_ROUTES only): noindex, and kept out of the sitemap.
-  integrations: [...(PREVIEWS ? [previews] : []), headers, sitemap(sitemapConfig)],
-  vite: { ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
+  integrations: [tugqlLinks(), ...(PREVIEWS ? [previews] : []), headers, sitemap(sitemapConfig)],
+  vite: { build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
 });

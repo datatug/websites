@@ -2,11 +2,11 @@
    words are wider than the English ones, and the headline never wraps (`white-space: nowrap` in home.css): its longest line,
    "Настоящие ответы.", is 17 characters to the English 15 and about 28% wider at the same size. It is set about 16% smaller, per
    breakpoint, so that it keeps to its column as the English one does. */
-html[lang='ru'] .hero-copy h1 { font-size: clamp(35px, 3.35vw, 51px); }
-@media (max-width: 1180px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(29px, 3.35vw, 41px); } }
+html[lang='ru'] .hero-title { font-size: clamp(35px, 3.35vw, 51px); }
+@media (max-width: 1180px) { html[lang='ru'] .hero-title { font-size: clamp(29px, 3.35vw, 41px); } }
 /* one column: the headline has the whole width, so the English sizes fit */
-@media (max-width: 880px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(44px, 8vw, 66px); } }
-@media (max-width: 600px) { html[lang='ru'] .hero-copy h1 { font-size: clamp(26px, 8.4vw, 44px); } }
+@media (max-width: 880px) { html[lang='ru'] .hero-title { font-size: clamp(44px, 8vw, 66px); } }
+@media (max-width: 600px) { html[lang='ru'] .hero-title { font-size: clamp(26px, 8.4vw, 44px); } }
 
 /* The header folds into its menu at 1100px in English and at 1279px in Russian (the rule below), which leaves the six Russian nav labels, the switcher and the two buttons room
    above it. On a narrow phone the tagline under the name is set a little smaller to leave room for the switcher. */
@@ -34,11 +34,12 @@ html[lang='ru'] .benefits li, html[lang='ru'] .lift-card li { display: flex; }
 /* The English-only marks keep the last word of each link together. With the feature link added, the two Russian footer columns exceed a narrow phone's width. */
 @media (max-width: 479px) { html[lang='ru'] .footer-grid { grid-template-columns: minmax(0, 1fr); } }
 
-/* The proof strip: three figures side by side from 380px up. Below that the Russian labels («Открытая лицензия CLI», «Типов источников, которые CLI читает
-   уже сейчас») and the figure «Apache-2.0» (a single unbreakable word) need more than a third of a 320px screen each, and <main> clips what sticks out.
-   Two columns for the first two figures, the licence on a row of its own, and a smaller figure. */
+/* The proof strip: three figures side by side from 380px up. Below that the Russian labels («CLI для личных и рабочих задач, в пределах бесплатного тарифа», «Типов источников, которые CLI читает
+   уже сейчас») and the figure «Бесплатно» (a single unbreakable word) need more than a third of a 320px screen each, and <main> clips what sticks out.
+   Two columns for the first two figures, the licence on a row of its own, no divider after the second figure (it would stand at the screen's edge), and a smaller figure. */
 @media (max-width: 379px) {
   html[lang='ru'] .proof-strip .home-wrap { grid-template-columns: 1fr 1fr; }
+  html[lang='ru'] .proof-strip .home-wrap > :nth-child(2) { border-right: 0; }
   html[lang='ru'] .proof-strip .home-wrap > :nth-child(3) { grid-column: 1 / -1; border: 0; }
   html[lang='ru'] .home-v2 .proof-strip strong { font-size: 21px; }
 }

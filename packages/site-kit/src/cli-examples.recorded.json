@@ -1,0 +1,71 @@
+{
+  "version": "0.78.0",
+  "date": "2026-10-15",
+  "steps": {
+    "compare-setup": {
+      "code": "git clone https://github.com/datatug/datatug-demo-project\ncurl -fsSLo left.sqlite https://northwind.demodb.dev/data/northwind.sqlite\ncp left.sqlite right.sqlite\nsqlite3 right.sqlite \"\n  UPDATE Products SET UnitPrice = UnitPrice + 1 WHERE ProductID IN (1, 2);\n  INSERT INTO Categories (CategoryName, Description) VALUES ('Seeded', 'Added on the right');\n  DELETE FROM Shippers WHERE ShipperID = 3;\n  ALTER TABLE Regions ADD COLUMN Note TEXT;\"\nexport LEFT_DB=\"sqlite://$PWD/left.sqlite\" RIGHT_DB=\"sqlite://$PWD/right.sqlite\"",
+      "output": "Cloning into 'datatug-demo-project'...",
+      "exit": 0
+    },
+    "compare-run": {
+      "code": "datatug compare northwind-sqlite northwind-sqlite \\\n  --project ./datatug-demo-project/demo-project-1 \\\n  --left-environment dev --right-environment dev \\\n  --left-source env:LEFT_DB --right-source env:RIGHT_DB \\\n  --details --limit 20",
+      "output": "dev/northwind-sqlite -> dev/northwind-sqlite: +1 added, -1 removed, ~6 changed, 3303 unchanged\nschema: Regions.Note exists only in right\nrelation Categories (primary-key identity): +1 -0 ~0, 8 unchanged (rows 8 -> 9)\n  added [CategoryID=9] CategoryID: <absent> -> \"9\" CategoryName: <absent> -> \"Seeded\" Description: <absent> -> \"Added on the right\" Picture: <absent> -> null\nrelation CustomerCustomerDemo (primary-key identity): +0 -0 ~0, 0 unchanged (rows 0 -> 0)\nrelation CustomerDemographics (primary-key identity): +0 -0 ~0, 0 unchanged (rows 0 -> 0)\nrelation Customers (multiset identity): +0 -0 ~0, 93 unchanged (rows 93 -> 93)\nrelation EmployeeTerritories (primary-key identity): +0 -0 ~0, 49 unchanged (rows 49 -> 49)\nrelation Employees (primary-key identity): +0 -0 ~0, 9 unchanged (rows 9 -> 9)\nrelation Order Details (primary-key identity): +0 -0 ~0, 2155 unchanged (rows 2155 -> 2155)\nrelation Orders (primary-key identity): +0 -0 ~0, 830 unchanged (rows 830 -> 830)\nrelation Products (primary-key identity): +0 -0 ~2, 75 unchanged (rows 77 -> 77)\n  changed [ProductID=1] UnitPrice: \"18\" -> \"19\"\n  changed [ProductID=2] UnitPrice: \"19\" -> \"20\"\nrelation Regions (primary-key identity): +0 -0 ~4, 0 unchanged (rows 4 -> 4)\n  changed [RegionID=1] Note: null -> null\n  changed [RegionID=2] Note: null -> null\n  changed [RegionID=3] Note: null -> null\n  changed [RegionID=4] Note: null -> null\nrelation Shippers (primary-key identity): +0 -1 ~0, 2 unchanged (rows 3 -> 2)\n  removed [ShipperID=3] CompanyName: \"Federal Shipping\" -> <absent> Phone: \"(503) 555-9931\" -> <absent> ShipperID: \"3\" -> <absent>\nrelation Suppliers (primary-key identity): +0 -0 ~0, 29 unchanged (rows 29 -> 29)\nrelation Territories (primary-key identity): +0 -0 ~0, 53 unchanged (rows 53 -> 53)",
+      "exit": 0
+    },
+    "compare-json": {
+      "code": "datatug compare northwind-sqlite northwind-sqlite \\\n  --project ./datatug-demo-project/demo-project-1 \\\n  --left-environment dev --right-environment dev \\\n  --left-source env:LEFT_DB --right-source env:RIGHT_DB \\\n  --json --details --limit 20 > compare.json\njq -c '.summary, .schemaChanges' compare.json\njq '.relations[] | select(.name == \"Shippers\")' compare.json",
+      "output": "{\"added\":1,\"removed\":1,\"changed\":6,\"unchanged\":3303}\n[\"Regions.Note exists only in right\"]\n{\n  \"name\": \"Shippers\",\n  \"kind\": \"relation\",\n  \"identity\": \"primary-key\",\n  \"leftRows\": 3,\n  \"rightRows\": 2,\n  \"counts\": {\n    \"added\": 0,\n    \"removed\": 1,\n    \"changed\": 0,\n    \"unchanged\": 2\n  },\n  \"details\": [\n    {\n      \"id\": \"ShipperID=3\",\n      \"status\": \"removed\",\n      \"fields\": [\n        {\n          \"name\": \"CompanyName\",\n          \"before\": \"Federal Shipping\",\n          \"after\": null,\n          \"afterAbsent\": true\n        },\n        {\n          \"name\": \"Phone\",\n          \"before\": \"(503) 555-9931\",\n          \"after\": null,\n          \"afterAbsent\": true\n        },\n        {\n          \"name\": \"ShipperID\",\n          \"before\": \"3\",\n          \"after\": null,\n          \"afterAbsent\": true\n        }\n      ]\n    }\n  ]\n}",
+      "exit": 0
+    },
+    "copy-setup": {
+      "code": "git clone https://github.com/datatug/datatug-demo-project\ncurl -fsSLo northwind.sqlite https://northwind.demodb.dev/data/northwind.sqlite\nsqlite3 northwind.sqlite \".backup source.sqlite\"\nsqlite3 source.sqlite \"$(sqlite3 source.sqlite \"select 'DROP VIEW \\\"'||name||'\\\";' from sqlite_master where type='view'\")\n  DROP TABLE Employees; DROP TABLE Orders; DROP TABLE EmployeeTerritories; DROP TABLE \\\"Order Details\\\";\"",
+      "output": "Cloning into 'datatug-demo-project'...",
+      "exit": 0
+    },
+    "copy-backup": {
+      "code": "sqlite3 backup.sqlite \"PRAGMA user_version=1\"     # db copy needs the target SQLite file to exist already\ndatatug db copy --from \"sqlite://$PWD/source.sqlite\" --to \"sqlite://$PWD/backup.sqlite\"",
+      "output": "db copy: replicated schema for 9/9 collections (0 skipped), copied 267 rows",
+      "exit": 0
+    },
+    "copy-verify": {
+      "code": "export LEFT_DB=\"sqlite://$PWD/source.sqlite\" RIGHT_DB=\"sqlite://$PWD/backup.sqlite\"\ndatatug compare northwind-sqlite northwind-sqlite \\\n  --project ./datatug-demo-project/demo-project-1 \\\n  --left-environment dev --right-environment dev \\\n  --left-source env:LEFT_DB --right-source env:RIGHT_DB",
+      "output": "dev/northwind-sqlite -> dev/northwind-sqlite: +0 added, -0 removed, ~0 changed, 267 unchanged\nschema: CustomerCustomerDemo foreign keys differ\nschema: Products foreign keys differ\nschema: Territories foreign keys differ\nrelation Categories (primary-key identity): +0 -0 ~0, 8 unchanged (rows 8 -> 8)\nrelation CustomerCustomerDemo (primary-key identity): +0 -0 ~0, 0 unchanged (rows 0 -> 0)\nrelation CustomerDemographics (primary-key identity): +0 -0 ~0, 0 unchanged (rows 0 -> 0)\nrelation Customers (multiset identity): +0 -0 ~0, 93 unchanged (rows 93 -> 93)\nrelation Products (primary-key identity): +0 -0 ~0, 77 unchanged (rows 77 -> 77)\nrelation Regions (primary-key identity): +0 -0 ~0, 4 unchanged (rows 4 -> 4)\nrelation Shippers (primary-key identity): +0 -0 ~0, 3 unchanged (rows 3 -> 3)\nrelation Suppliers (primary-key identity): +0 -0 ~0, 29 unchanged (rows 29 -> 29)\nrelation Territories (primary-key identity): +0 -0 ~0, 53 unchanged (rows 53 -> 53)",
+      "exit": 0
+    },
+    "copy-export": {
+      "code": "datatug db export --from \"sqlite://$PWD/source.sqlite\" --to \"ingitdb://$PWD/backup-ingitdb\" --records-format jsonl\nls backup-ingitdb\nhead -n 2 backup-ingitdb/Shippers/records.jsonl",
+      "output": "2026/10/15 08:39:51 .ingitdb/settings.yaml and .ingitdb/root-collections.yaml are valid\n2026/10/15 08:39:51 Definition of collection 'CustomerCustomerDemo' is valid\n2026/10/15 08:39:51 Definition of collection 'CustomerDemographics' is valid\n2026/10/15 08:39:51 Definition of collection 'Products' is valid\n2026/10/15 08:39:51 Definition of collection 'Suppliers' is valid\n2026/10/15 08:39:51 Definition of collection 'Territories' is valid\n2026/10/15 08:39:51 Definition of collection 'Categories' is valid\n2026/10/15 08:39:51 Definition of collection 'Customers' is valid\n2026/10/15 08:39:51 Definition of collection 'Regions' is valid\n2026/10/15 08:39:51 Definition of collection 'Shippers' is valid\ndb export: exported 9 collections and 267 rows to ingitdb:///work/backup-ingitdb\nCategories\nCustomerCustomerDemo\nCustomerDemographics\nCustomers\nProducts\nRegions\nShippers\nSuppliers\nTerritories\n{\"$ID\":\"pk-W1siaW50NjQiLDFdXQ\",\"CompanyName\":\"Speedy Express\",\"Phone\":\"(503) 555-9831\",\"ShipperID\":1}\n{\"$ID\":\"pk-W1siaW50NjQiLDJdXQ\",\"CompanyName\":\"United Package\",\"Phone\":\"(503) 555-3199\",\"ShipperID\":2}",
+      "exit": 0
+    },
+    "copy-restore": {
+      "code": "sqlite3 restored.sqlite \"PRAGMA user_version=1\"\ndatatug db copy --from \"ingitdb://$PWD/backup-ingitdb\" --to \"sqlite://$PWD/restored.sqlite\"\nexport RIGHT_DB=\"sqlite://$PWD/restored.sqlite\"\ndatatug compare northwind-sqlite northwind-sqlite \\\n  --project ./datatug-demo-project/demo-project-1 \\\n  --left-environment dev --right-environment dev \\\n  --left-source env:LEFT_DB --right-source env:RIGHT_DB",
+      "output": "db copy: replicated schema for 9/9 collections (0 skipped), copied 267 rows\ndev/northwind-sqlite -> dev/northwind-sqlite: +0 added, -0 removed, ~0 changed, 267 unchanged\nschema: CustomerCustomerDemo foreign keys differ\nschema: Products foreign keys differ\nschema: Territories foreign keys differ\nrelation Categories (primary-key identity): +0 -0 ~0, 8 unchanged (rows 8 -> 8)\nrelation CustomerCustomerDemo (primary-key identity): +0 -0 ~0, 0 unchanged (rows 0 -> 0)\nrelation CustomerDemographics (primary-key identity): +0 -0 ~0, 0 unchanged (rows 0 -> 0)\nrelation Customers (multiset identity): +0 -0 ~0, 93 unchanged (rows 93 -> 93)\nrelation Products (primary-key identity): +0 -0 ~0, 77 unchanged (rows 77 -> 77)\nrelation Regions (primary-key identity): +0 -0 ~0, 4 unchanged (rows 4 -> 4)\nrelation Shippers (primary-key identity): +0 -0 ~0, 3 unchanged (rows 3 -> 3)\nrelation Suppliers (primary-key identity): +0 -0 ~0, 29 unchanged (rows 29 -> 29)\nrelation Territories (primary-key identity): +0 -0 ~0, 53 unchanged (rows 53 -> 53)",
+      "exit": 0
+    },
+    "copy-partial": {
+      "code": "sqlite3 part.sqlite \"PRAGMA user_version=1\"\ndatatug db copy --from \"sqlite://$PWD/source.sqlite\" --to \"sqlite://$PWD/part.sqlite\" \\\n  --include Categories,Shippers --where Categories:CategoryID:'<=':3",
+      "output": "db copy: replicated schema for 2/2 collections (0 skipped), copied 6 rows",
+      "exit": 0
+    },
+    "copy-partial-again": {
+      "code": "datatug db copy --from \"sqlite://$PWD/source.sqlite\" --to \"sqlite://$PWD/part.sqlite\" \\\n  --include Categories,Shippers --where Categories:CategoryID:'<=':3",
+      "output": "          \n   ERROR  \n          \n  target table \"Categories\" already contains 3 row(s) — pass --overwrite=recreate or --overwrite=reload.              ",
+      "exit": 1
+    },
+    "cli-fetch": {
+      "code": "curl -fsSLo northwind.sqlite https://northwind.demodb.dev/data/northwind.sqlite",
+      "output": "",
+      "exit": 0
+    },
+    "cli-query-run": {
+      "code": "datatug query run --db \"sqlite://$PWD/northwind.sqlite\" --from Shippers --no-policies --format json",
+      "output": "access: running without access policies\n[\n{\"$key\":\"__dalgo_record_id\",\"CompanyName\":\"Speedy Express\",\"Phone\":\"(503) 555-9831\",\"ShipperID\":1},\n{\"$key\":\"__dalgo_record_id\",\"CompanyName\":\"United Package\",\"Phone\":\"(503) 555-3199\",\"ShipperID\":2},\n{\"$key\":\"__dalgo_record_id\",\"CompanyName\":\"Federal Shipping\",\"Phone\":\"(503) 555-9931\",\"ShipperID\":3}\n]",
+      "exit": 0
+    },
+    "cli-scan-show": {
+      "code": "datatug scan -D sqlite3 --path ./northwind.sqlite -d ./scanned --env local --db northwind 2>/dev/null\ndatatug show -d ./scanned --depth columns | head -n 9",
+      "output": "Project scanned\nEnvironment local\n  Source northwind (sqlite3)\n    Schema main\n      Table Categories\n        CategoryID INTEGER pk\n        CategoryName TEXT\n        Description TEXT\n        Picture BLOB",
+      "exit": 0
+    }
+  }
+}

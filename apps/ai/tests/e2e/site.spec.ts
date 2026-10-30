@@ -102,7 +102,7 @@ test.describe('edge (the built site behind Workers Assets, via wrangler dev)', (
   test('example pages and photoreal artwork are not part of a production build', async ({ request }) => {
     test.skip(process.env.PREVIEW_ROUTES === '1', 'this run builds the example pages on purpose');
     for (const p of ['/kit/ask-io/', '/directions/h2/', '/img/hero-dawn-1920.webp']) expect((await request.get(p)).status(), p).toBe(404);
-    for (const p of ['/sitemap-index.xml', '/robots.txt', '/favicon.svg', '/og/en.png', '/og/ru.png', '/img/p-hero-dawn-1920.avif']) expect((await request.get(p)).status(), p).toBe(200);
+    for (const p of ['/sitemap-index.xml', '/robots.txt', '/favicon.svg', '/og/en.png', '/og/ru.png', '/img/p-hero-dawn-1920.avif', '/img/p-hero-data-panorama-800.avif', '/img/p-hero-data-panorama-1280.avif', '/img/p-hero-data-panorama-1920.avif', '/img/p-hero-data-panorama-1920.webp']) expect((await request.get(p)).status(), p).toBe(200);
   });
 });
 
@@ -120,7 +120,7 @@ test('without JavaScript there are no dead controls: nothing visible is a button
     });
     expect(dead, `${path}: visible controls that need JavaScript`).toEqual([]);
     // the language switcher is plain links, and the theme toggle is gone
-    await expect(page.locator('.dt-header .lang-menu a')).toHaveCount(2);
+    await expect(page.locator('.dt-header .lang-menu a')).toHaveCount(14);
     for (const a of await page.locator('.dt-header .lang-menu a').all()) await expect(a).toBeVisible();
     await expect(page.locator('[data-theme-toggle]').first()).toBeHidden();
   }

@@ -55,7 +55,7 @@ for (const s of SCENARIOS) {
 test('keyboard only: Tab reaches the question, typing makes it a custom question, Enter asks it', async ({ page }) => {
   await page.goto('/');
   const input = page.locator(`${composer} [data-ask-input]`);
-  for (let i = 0; i < 25 && !(await input.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press('Tab');
+  for (let i = 0; i < 50 && !(await input.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press('Tab');
   await expect(input).toBeFocused();
   await page.keyboard.press('ControlOrMeta+A');
   await page.keyboard.type('Which genre sells best in Canada?');

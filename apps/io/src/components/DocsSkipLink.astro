@@ -1,0 +1,18 @@
+---
+/**
+ * Starlight's skip link, followed by the analytics banner: the banner is the second stop of the Tab order (a fixed-position
+ * element, so its place in the document is only about keyboard order), not the last of the page. Wired up in
+ * astro.config.mjs (starlight `components.SkipLink`); the "Analytics choices" control is in DocsFooter.astro.
+ */
+import Default from '@astrojs/starlight/components/SkipLink.astro';
+import AnalyticsBanner from '@datatug/site-kit/components/AnalyticsBanner.astro';
+import { DOORS } from '@datatug/site-kit/ecosystem';
+import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
+import { localeFromPath } from '../i18n/locale';
+const locale = localeFromPath(Astro.url.pathname);
+---
+<Default {...Astro.props} />
+{/* the privacy notice is English only: on /ru/ the link says so */}
+<AnalyticsBanner measurementId={MEASUREMENT_IDS.io} locale={locale} privacyHref={`${DOORS.app}/en/privacy/`} privacyLang={locale === 'en' ? undefined : 'en'}>
+  {locale !== 'en' && <Fragment slot="privacy-mark">{'\u00a0'}(на английском)</Fragment>}
+</AnalyticsBanner>

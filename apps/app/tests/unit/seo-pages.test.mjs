@@ -1,0 +1,83 @@
+/**
+ * The six SEO pages: document title length, meta description length, one H1,
+ * a BreadcrumbList, the target phrases, and no OVDB in the title or description.
+ */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+
+const dist = fileURLToPath(new URL('../../dist/', import.meta.url));
+const built = existsSync(join(dist, 'index.html'));
+if (!built && process.env.CI) throw new Error('dist/ is missing: build the site before running the tests');
+const opts = { skip: built ? false : 'dist/ not built (run `pnpm build`)' };
+const read = (path) => readFileSync(join(dist, path), 'utf8');
+const decode = (value) => value.replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"');
+
+const pages = [
+  {
+    file: 'en/features/cross-source-joins/index.html',
+    url: 'https://datatug.app/en/features/cross-source-joins/',
+    h1: 'Query multiple databases at once',
+    phrases: ['query multiple databases at once', 'join data across databases', 'join postgresql and mysql'],
+  },
+  {
+    file: 'en/features/mcp-server/index.html',
+    url: 'https://datatug.app/en/features/mcp-server/',
+    h1: 'Database MCP server',
+    phrases: ['database mcp server', 'postgres', 'sqlite', 'give an ai agent read-only database access'],
+  },
+  {
+    file: 'en/compare/chat2db/index.html',
+    url: 'https://datatug.app/en/compare/chat2db/',
+    h1: 'Chat2DB alternative',
+    phrases: ['chat2db alternative'],
+  },
+  {
+    file: 'en/compare/dbeaver/index.html',
+    url: 'https://datatug.app/en/compare/dbeaver/',
+    h1: 'DBeaver alternative',
+    phrases: ['dbeaver alternative'],
+  },
+  {
+    file: 'en/learn/query-firestore-with-sql/index.html',
+    url: 'https://datatug.app/en/learn/query-firestore-with-sql/',
+    h1: 'Query Firestore with SQL',
+    phrases: ['query firestore with sql', 'firestore query tool'],
+  },
+  {
+    file: 'en/learn/ai/what-is-an-mcp-server/index.html',
+    url: 'https://datatug.app/en/learn/ai/what-is-an-mcp-server/',
+    h1: 'What is an MCP server',
+    phrases: ['what is an mcp server'],
+  },
+];
+
+test('each new SEO page has one H1, a short title, a 140-160 character description, and breadcrumbs', opts, () => {
+  const sitemap = read('sitemap-0.xml');
+  for (const page of pages) {
+    const html = read(page.file);
+    const title = decode(html.match(/<title>([^<]*)<\/title>/)[1]);
+    const description = decode(html.match(/<meta name="description" content="([^"]*)"/)[1]);
+    const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((match) => decode(match[1].replace(/<[^>]+>/g, '').trim()));
+    assert.equal(h1s.length, 1, page.file);
+    assert.equal(h1s[0], page.h1, page.file);
+    assert.equal(title, `${page.h1} — DataTug`, page.file);
+    assert.ok(title.length <= 60, `${page.file} title is ${title.length}`);
+    assert.ok(description.length >= 140 && description.length <= 160, `${page.file} description is ${description.length}: ${description}`);
+    assert.match(html, /"@type":"BreadcrumbList"/, page.file);
+    assert.match(sitemap, new RegExp(page.url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    const visible = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ');
+    assert.doesNotMatch(description, /\bovdb\b/i, `${page.file} description`);
+    assert.doesNotMatch(title, /\bovdb\b/i, `${page.file} title`);
+    const haystack = `${title}\n${description}\n${visible}`.toLowerCase();
+    for (const phrase of page.phrases) assert.ok(haystack.includes(phrase), `${page.file} missing ${phrase}`);
+  }
+  const joins = read('en/features/cross-source-joins/index.html');
+  const firestore = read('en/learn/query-firestore-with-sql/index.html');
+  for (const html of [joins, firestore]) {
+    assert.match(html, /href="https:\/\/openvaultdb\.com\/"/);
+    assert.match(html, /href="\/en\/under-the-hood\/ovdb-session-storage\/"/);
+  }
+});

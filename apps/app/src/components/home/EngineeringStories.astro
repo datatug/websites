@@ -1,0 +1,35 @@
+---
+import { dict } from '../../i18n';
+import { LINKS } from '../../links';
+import EnOnly from '../EnOnly.astro';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale).home.underTheHood;
+const articles = [
+  { href: LINKS.toolsWeBuilt, art: 'dev-shipyard', copy: t.tools },
+  { href: LINKS.ovdbSessionStorage, art: 'ovdb-context-desk', copy: t.storage },
+];
+const en = locale === 'en' ? undefined : 'en';
+---
+<section id="under-the-hood" class="under-hood-home" aria-labelledby="under-hood-title">
+  <div class="home-wrap">
+    <div class="under-hood-home__intro">
+      <div><p class="under-hood-home__eyebrow">{t.eyebrow}</p><h2 id="under-hood-title">{t.title}</h2><p>{t.text}</p></div>
+      <a class="under-hood-home__all" href={LINKS.underTheHood} hreflang={en}>{t.all}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="under-hood-home__grid">
+      {articles.map(({ href, art, copy }) => (
+        <article class="under-hood-home__card">
+          <img class="under-hood-home__art" src={`/static/illustrations/${art}-768.webp`} srcset={`/static/illustrations/${art}-768.webp 768w, /static/illustrations/${art}-1440.webp 1440w`} sizes="(max-width: 760px) calc(100vw - 48px), 45vw" width="768" height="512" alt="" loading="lazy" decoding="async" />
+          <div class="under-hood-home__card-copy">
+            <p class="under-hood-home__kicker">{copy.kicker}</p>
+            <h3><a href={href} hreflang={en}>{copy.title}<EnOnly locale={locale} /></a></h3>
+            <p>{copy.text}</p>
+            <a class="under-hood-home__read" href={href} hreflang={en}>{t.read}<span class="sr-only">: {copy.title}</span><EnOnly locale={locale} /> <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

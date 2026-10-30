@@ -4,13 +4,19 @@ import { LINKS, featureHref } from '../../../links';
 import '../../../styles/under-the-hood.css';
 ---
 <InnerLayout title="Why DataTug uses OVDB for working context" description="How DataTug is building durable investigation context with OpenVaultDB: local SQLite, hosted Firestore, explicit revisions, and pinned run inputs.">
-  <article class="hood-page">
+  <article class="hood-page hood-page--story">
     <nav class="container hood-breadcrumb" aria-label="Breadcrumb"><a href={LINKS.underTheHood}>Under the hood</a><span aria-hidden="true">/</span><span>Session storage</span></nav>
-    <header class="container hood-hero hood-hero--article">
+    <header class="container hood-hero hood-hero--article hood-hero--illustrated">
+      <div class="hood-hero__copy">
       <p class="eyebrow">Storage &amp; investigations</p>
       <h1>Why DataTug uses OVDB for working context</h1>
       <p class="hood-lede">A useful investigation should survive the next query, the next page, and the moment you close the app. We are building that continuity on OpenVaultDB.</p>
       <p class="hood-meta"><time datetime="2026-10-13">13 October 2026</time><span aria-hidden="true">·</span>Architecture in progress</p>
+      </div>
+      <figure class="hood-art hood-art--hero">
+        <img src="/static/illustrations/ovdb-context-desk-1440.webp" srcset="/static/illustrations/ovdb-context-desk-768.webp 768w, /static/illustrations/ovdb-context-desk-1440.webp 1440w" sizes="(max-width: 850px) calc(100vw - 48px), 55vw" width="1440" height="960" alt="Watercolor of a navigator's desk with an organized context bag, charts, a logbook, and a laptop, ready to resume work." fetchpriority="high" decoding="async" />
+        <figcaption>The work pauses. Its context should be ready when you return.</figcaption>
+      </figure>
     </header>
     <div class="container hood-article">
       <aside class="hood-note" aria-label="Availability"><strong>Where this stands</strong><p>This article describes the Context Bag architecture under development. The local SQLite and hosted Firestore implementations are being integrated and tested; this is not an announcement that the full workflow is live. Hosted availability depends on deployment and private access controls. Automatic synchronization and collaboration are outside this first delivery.</p></aside>
@@ -22,6 +28,7 @@ import '../../../styles/under-the-hood.css';
       </section>
 
       <section aria-labelledby="contract"><h2 id="contract">One contract, two places to keep it</h2>
+        <p>This storage boundary is part of <a href={LINKS.toolsWeBuilt + '#implement'}>the tools and contracts we use to build DataTug</a>, where DALgo, inGitDB, and OpenVaultDB each have a distinct responsibility.</p>
         <p>OVDB gives a database an identity, a manifest, and a mounted storage engine. DALgo supplies the data-access interfaces beneath it. DataTug’s Core service owns the session rules: what a command may change, who may perform it, and which revision it expects.</p>
         <p>The local CLI and the hosted backend use that same domain service and repository contract, with different storage adapters. The browser sends authorized application commands; it does not write protected session records directly.</p>
         <figure class="hood-diagram">
@@ -47,6 +54,10 @@ import '../../../styles/under-the-hood.css';
       </section>
 
       <section aria-labelledby="history"><h2 id="history">History has to explain what happened</h2>
+        <figure class="hood-art hood-art--chapter">
+          <img src="/static/illustrations/ovdb-run-history-960.webp" srcset="/static/illustrations/ovdb-run-history-480.webp 480w, /static/illustrations/ovdb-run-history-960.webp 960w" sizes="(max-width: 850px) calc(100vw - 48px), 832px" width="960" height="640" alt="Watercolor of a logbook with three separately clipped route cards, preserving the record of earlier runs beside a fresh card." loading="lazy" decoding="async" />
+          <figcaption>A new route gets a new page. Earlier run inputs keep their own record.</figcaption>
+        </figure>
         <p>A saved value needs more than a current state. Entries have stable identities and immutable revisions. Runs refer to the revision they used. Sessions have an explicit lifecycle, so stopping or archiving work is separate from deleting it.</p>
         <p>Commands carry an operation ID and expected versions. If an acknowledgement is lost, retrying the same operation can return its receipt. Reusing that ID for different input is rejected. If the stored version has changed, the command reports a conflict instead of silently overwriting newer work.</p>
         <p>Those properties depend on the actual engine’s transaction behavior. We test each supported profile; an interchangeable interface alone cannot establish crash safety or correct concurrent writes.</p>

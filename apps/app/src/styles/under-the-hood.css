@@ -36,6 +36,7 @@
 .hood-reading li { margin-bottom: .65rem; }
 .hood-page .hood-back { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--color-border); font-size: .9rem; }
 .hood-card { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; border: 1px solid var(--color-border); border-radius: 1rem; padding: 2.5rem; background: var(--color-bg-elev); }
+.hood-index { display: grid; gap: 1.25rem; }
 .hood-card h2 { max-width: 28ch; font-size: clamp(1.4rem, 2.5vw, 2rem); line-height: 1.3; margin: .8rem 0 1rem; }
 .hood-card h2 a { color: inherit; }
 .hood-card p { color: var(--color-fg-muted); line-height: 1.8; }
@@ -46,13 +47,51 @@
 .hood-card__motif > div { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin: 1.2rem 0; }
 .hood-card__motif b { padding: 1rem .4rem; border: 1px solid var(--color-border); border-radius: .5rem; font-size: .95rem; background: var(--color-bg-elev); }
 .hood-card__motif small { font-size: .8rem; font-weight: 400; color: var(--color-fg-muted); }
+.hood-card__art { display: block; align-self: center; width: 100%; height: auto; border-radius: .65rem; }
+.hood-story-map { margin: 2rem 0; padding: 1.4rem; border: 1px solid var(--color-border); border-radius: .85rem; background: var(--color-bg-band); }
+.hood-story-map__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
+.hood-story-map__row > div { min-width: 0; padding: 1rem; border: 1px solid var(--color-border); border-radius: .65rem; background: var(--color-bg-elev); }
+.hood-story-map__row strong, .hood-story-map__row span { display: block; }
+.hood-story-map__row strong { font-size: .95rem; }
+.hood-story-map__row span { margin-top: .5rem; color: var(--color-fg-muted); font-size: .78rem; line-height: 1.55; }
+.hood-story-map figcaption { margin-top: 1rem; color: var(--color-fg-muted); font-size: .8rem; line-height: 1.6; }
+.hood-page .hood-hero--illustrated { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: 2rem; max-width: 82rem; padding-top: 1.5rem; padding-bottom: 1rem; }
+.hood-hero--illustrated h1 { font-size: clamp(2rem, 4vw, 3.5rem); }
+.hood-hero--illustrated .hood-lede { font-size: clamp(1rem, 1.4vw, 1.2rem); line-height: 1.75; }
+.hood-art { margin: 0; min-width: 0; }
+.hood-art img { display: block; width: 100%; height: auto; border-radius: .8rem; }
+.hood-art figcaption { margin-top: .75rem; font-size: .8rem; line-height: 1.65; color: var(--color-fg-muted); }
+.hood-art--hero figcaption { text-align: center; }
+.hood-art--chapter { margin: 2rem -2rem; }
+.hood-page--story .hood-article > section:first-child { margin-top: 2rem; }
+.hood-example { margin: 1.4rem 0; padding: 1rem 1.3rem; border-left: 3px solid var(--color-accent); background: var(--color-bg-band); border-radius: 0 .6rem .6rem 0; }
+.hood-example p { margin-bottom: 0; }
+.hood-tool-links { display: flex; flex-wrap: wrap; gap: .45rem 1rem; font-size: .9rem; }
+.hood-article .hood-tool-links a { font-weight: 650; }
+@media (max-width: 850px) {
+  .hood-page .hood-hero--illustrated { display: flex; flex-direction: column; align-items: stretch; gap: 1.25rem; }
+  .hood-hero__copy { display: contents; }
+  .hood-hero__copy > .eyebrow { order: 0; margin-bottom: 0; }
+  .hood-hero--illustrated h1 { order: 1; max-width: 23ch; margin-bottom: 0; }
+  .hood-art--hero { order: 2; max-width: 44rem; align-self: center; }
+  .hood-hero--illustrated .hood-lede { order: 3; margin: 0; }
+  .hood-hero--illustrated .hood-meta { order: 4; margin: 0; }
+  .hood-art--chapter { margin-inline: 0; }
+}
 @media (max-width: 700px) {
   .hood-page .hood-hero { padding-top: 3rem; }
   .hood-page .hood-hero--article { padding-top: 2rem; }
   .hood-card { grid-template-columns: 1fr; padding: 1.5rem; gap: 2rem; }
   .hood-note { padding: 1rem; }
   .hood-diagram { padding: 1rem; }
+  .hood-story-map__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 420px) {
   .hood-diagram__profiles { grid-template-columns: 1fr; }
+  .hood-story-map__row { grid-template-columns: 1fr; }
 }
+.hood-video { margin: 0 0 2rem; }
+.hood-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: .8rem; background: var(--color-bg-band); }
+.hood-video figcaption { margin-top: .75rem; font-size: .8rem; line-height: 1.65; color: var(--color-fg-muted); }
+.hood-article h3 { font-size: 1.15rem; margin: 2rem 0 .6rem; }
+.hood-article code { font-size: .9em; padding: .05em .3em; border-radius: .3em; background: var(--color-bg-band); overflow-wrap: anywhere; }
