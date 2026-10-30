@@ -1,0 +1,47 @@
+---
+// An opt-in, click-to-load QueryDock embed for one self-contained lesson example (rows defined inline with VALUES).
+// The whole example travels in the iframe's URL fragment, built here at build time with the QueryDock embed grammar
+// (src/lib/querydock-embed.mjs). Nothing is requested from querydock.run until the reader clicks "Try it here"
+// (CSP frame-src in astro.config.mjs allows exactly that origin). Without JavaScript the control is a plain link that
+// opens the same example in QueryDock. The example's own Run in QueryDock / Run in DataTug buttons stay unchanged.
+import examples from '../../content/learn/examples.json';
+import { querydockEmbedLinks } from '../../lib/querydock-embed.mjs';
+interface Props { id: keyof typeof examples; }
+const { id } = Astro.props;
+const example = examples[id];
+const { embed, workspace } = querydockEmbedLinks(example);
+---
+<div class="querydock-embed" data-querydock-embed={id}>
+  <div class="querydock-embed-bar">
+    <p>Run this example right here: QueryDock runs SQLite in your browser, and the whole example travels in the link. Open it in QueryDock to change the SQL.</p>
+    <a class="try-querydock" href={workspace} target="_blank" rel="noopener noreferrer" data-embed-src={embed} data-embed-title={`QueryDock: ${example.title}`} aria-controls={`querydock-embed-${id}`} aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M8 7 3 12l5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <span>Try it here</span>
+    </a>
+  </div>
+  <div class="querydock-embed-frame" id={`querydock-embed-${id}`} hidden></div>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-querydock-embed]')) {
+    const link = root.querySelector<HTMLAnchorElement>('.try-querydock');
+    const slot = root.querySelector<HTMLElement>('.querydock-embed-frame');
+    if (!link || !slot) continue;
+    link.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (!slot.querySelector('iframe')) {
+        const iframe = document.createElement('iframe');
+        iframe.src = link.dataset.embedSrc ?? '';
+        iframe.title = link.dataset.embedTitle ?? 'QueryDock';
+        iframe.width = '100%';
+        iframe.height = '600';
+        iframe.referrerPolicy = 'no-referrer';
+        slot.append(iframe);
+      }
+      slot.hidden = false;
+      link.setAttribute('aria-expanded', 'true');
+      link.hidden = true;
+    });
+  }
+</script>

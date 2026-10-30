@@ -1,0 +1,110 @@
+---
+import { FEEDBACK } from '../feedback/sites.mjs';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const labels: Record<string, string> = {
+  en: 'Suggest an improvement', es: 'Sugerir una mejora', de: 'Verbesserung vorschlagen',
+  fr: 'Proposer une amélioration', it: 'Suggerisci un miglioramento', pl: 'Zaproponuj ulepszenie',
+  'pt-br': 'Sugerir uma melhoria', ru: 'Предложить улучшение', tr: 'İyileştirme öner',
+  uk: 'Запропонувати покращення', ja: '改善を提案', 'zh-cn': '提出改进建议',
+  'zh-tw': '提出改善建議', ko: '개선 제안',
+};
+// The deployed widget supports English and Russian; its form uses English for other site locales.
+const widgetLang = locale === 'ru' ? 'ru' : 'en';
+const label = labels[locale] ?? labels.en;
+---
+{FEEDBACK.app && <>
+  <div class="feedback-page-end" data-feedback-page-end aria-hidden="true" hidden></div>
+  <button type="button" class="feedback-launcher" data-feedback-launcher aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="18" fill="currentColor"/><path d="M18 46 46 18M20 18h26v26" fill="none" stroke="#202c2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    {label}
+  </button>
+  <script is:inline defer id="datatug-feedback-widget" src="https://improveit.now/widget.js"
+    data-space={FEEDBACK.space} data-app={FEEDBACK.app} data-screen={FEEDBACK.screen}
+    data-lang={widgetLang} data-label={label} data-position="right" data-launcher="hidden"></script>
+</>}
+
+<script>
+  const launcher = document.querySelector<HTMLButtonElement>('[data-feedback-launcher]');
+  const embed = document.querySelector<HTMLScriptElement>('#datatug-feedback-widget');
+  const reserve = document.querySelector<HTMLElement>('[data-feedback-page-end]');
+  const bar = document.querySelector<HTMLElement>('.dt-bar');
+  const widget = () => (window as Window & { ImproveIt?: { open: () => void } }).ImproveIt;
+  // A failed download leaves no inert button. The page and analytics choices keep working.
+  const measure = () => {
+    if (!launcher) return;
+    reserve?.style.setProperty('--dt-feedback-trigger-h', `${launcher.getBoundingClientRect().height}px`);
+    if (bar) launcher.style.setProperty('--dt-feedback-bar-h', `${bar.getBoundingClientRect().height}px`);
+  };
+  const ready = () => {
+    if (!launcher || typeof widget()?.open !== 'function') return;
+    // Starlight's main pane isolates its stacking context below the sidebar. Fixed page chrome
+    // belongs directly to the body; leave the page-end reserve beside the original footer.
+    document.body.append(launcher);
+    launcher.hidden = false;
+    if (reserve) reserve.hidden = false;
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(launcher);
+    if (bar) observer.observe(bar);
+  };
+  embed?.addEventListener('load', ready, { once: true });
+  ready(); // The deferred embed may already have loaded before this module runs.
+  launcher?.addEventListener('click', () => widget()?.open());
+</script>
+
+<style>
+  /* At the page end, leave room for the measured trigger plus its bottom gutter and a gap. */
+  .feedback-page-end { height: calc(var(--dt-feedback-trigger-h, 48px) + 24px + 12px); flex: none; }
+  .feedback-page-end[hidden] { display: none; }
+  .feedback-launcher {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1001;
+    max-width: calc(100vw - 48px);
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px 8px 10px;
+    border: 1px solid var(--feedback-border, #788d63);
+    border-radius: 50px;
+    background: var(--feedback-background, #eff7dc);
+    color: var(--feedback-foreground, #202c2a);
+    font: 600 13px/1.4 var(--font-sans, system-ui, sans-serif);
+    box-shadow: 0 4px 16px #17291820;
+    cursor: pointer;
+  }
+  .feedback-launcher[hidden] { display: none; }
+  .feedback-launcher svg { width: 28px; height: 28px; flex: none; color: var(--feedback-mark, #d4ef83); }
+  :global(html[data-theme='dark']) .feedback-launcher {
+    --feedback-background: #344538;
+    --feedback-foreground: #e2edcf;
+    --feedback-border: #82976c;
+    --feedback-mark: #b4cb83;
+  }
+  .feedback-launcher:hover { filter: brightness(0.96); }
+  .feedback-launcher:focus-visible { outline: 3px solid var(--feedback-foreground, #202c2a); outline-offset: 3px; }
+  :global(html[data-dt-menu-shown]) .feedback-launcher { visibility: hidden; }
+  :global(html:has(#starlight__sidebar:popover-open)) .feedback-launcher { visibility: hidden; }
+  /* The shared language menu opens on hover or focus, including inside the fixed header.
+     Its links cannot be scrolled clear of other chrome: give that navigation the whole viewport. */
+  :global(html:has(header .lang:not(.lang-dismissed):is(:hover, :focus-within))) .feedback-launcher { visibility: hidden; }
+  @media (max-width: 767px) {
+    .feedback-launcher { right: 18px; bottom: 18px; }
+  }
+  :global(html:has(.dt-consent:not([hidden]))) .feedback-launcher {
+    /* The consent actions occupy the right corner on desktop as well as mobile.
+       Keep their complete pointer targets and a gap clear above the banner. */
+    bottom: calc(var(--dt-consent-h, 11rem) + 16px + 44px + 12px);
+  }
+  /* The AI site's centered CTA can occupy the same corner on a narrow screen. */
+  :global(html:has(.dt-bar[data-visible='true']:not([data-dismissed='true']))) .feedback-launcher {
+    bottom: calc(var(--dt-feedback-bar-h, 64px) + 14px + 12px);
+  }
+  :global(html:has(.dt-consent:not([hidden])):has(.dt-bar[data-visible='true']:not([data-dismissed='true']))) .feedback-launcher {
+    bottom: calc(var(--dt-consent-h, 11rem) + 16px + 16px + var(--dt-feedback-bar-h, 64px) + 12px);
+  }
+</style>

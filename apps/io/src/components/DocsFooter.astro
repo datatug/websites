@@ -6,6 +6,7 @@
 import Default from '@astrojs/starlight/components/Footer.astro';
 import PoweredByDalgo from './PoweredByDalgo.astro';
 import AnalyticsChoicesButton from '@datatug/site-kit/components/AnalyticsChoicesButton.astro';
+import FeedbackWidget from '@datatug/site-kit/components/FeedbackWidget.astro';
 import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import { localeFromPath } from '../i18n/locale';
 import { siteCopy } from '../i18n/site';
@@ -23,6 +24,7 @@ const copy = siteCopy[locale].footer;
   </nav>
   <PoweredByDalgo locale={locale} />
 </footer>
+<FeedbackWidget locale={locale} />
 
 <style>
   .docs-credit { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-top:1rem; padding:1rem 0; color:var(--sl-color-gray-3); border-top:1px solid var(--sl-color-gray-5); }

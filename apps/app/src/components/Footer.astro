@@ -5,13 +5,15 @@ import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import PoweredByDalgo from './PoweredByDalgo.astro';
 import { dict } from '../i18n';
 import { fmt } from '../lib/format';
-import { aiSite, installHref, LINKS } from '../links';
+import { aiSite, installHref, LINKS, videosHref } from '../links';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
 const t = dict(locale).footer;
 // the hreflang of a link to one of this site's English-only inner pages: on the Russian page it says the destination is English (and EnOnly says so aloud)
 const en = locale === 'en' ? undefined : 'en';
+// the videos page exists in English and Russian: no English mark on the Russian link to it
+const videosOwn = locale === 'en' || locale === 'ru';
 const learnLabels: Record<string, string> = { en: 'Learn', ru: 'Обучение', de: 'Lernen', es: 'Aprender', fr: 'Apprendre', it: 'Impara', ja: '学ぶ', ko: '학습', pl: 'Nauka', 'pt-br': 'Aprender', tr: 'Öğren', uk: 'Навчання', 'zh-cn': '学习', 'zh-tw': '學習' };
 ---
 <footer class="site-footer">
@@ -35,7 +37,7 @@ const learnLabels: Record<string, string> = { en: 'Learn', ru: 'Обучение
           <li><a href={LINKS.learn} hreflang={en}>{learnLabels[locale]}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.painPoints} hreflang={en}>{t.resources.painPoints}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.underTheHood} hreflang={en}>{t.resources.underTheHood}<EnOnly locale={locale} /></a></li>
-          <li><a href={LINKS.videos} hreflang={en}>{dict(locale).home.introVideo.all}<EnOnly locale={locale} /></a></li>
+          <li><a href={videosHref(locale)} hreflang={videosOwn ? undefined : en}>{dict(locale).home.introVideo.all}{!videosOwn && <EnOnly locale={locale} />}</a></li>
           <li><a href={installHref(locale)}>{t.resources.install}</a></li>
           <li><a href={LINKS.compare} hreflang={en}>{t.resources.compare}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.pricing} hreflang={en}>{t.resources.pricing}<EnOnly locale={locale} /></a></li>

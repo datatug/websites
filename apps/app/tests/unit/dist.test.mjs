@@ -21,6 +21,7 @@ import { features } from '../../src/content/features.ts';
 import { featureScreenshots } from '../../src/content/feature-screenshots.ts';
 import { LINKS } from '../../src/links.ts';
 import { DEMO_PAGE_LOCALES, demoPageCopy } from '../../src/i18n/demo-page.ts';
+import { VIDEO_LOCALES } from '../../src/data/videos.ts';
 import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
 import { pricingDescription } from '@datatug/site-kit/pricing/lib.mjs';
 const LANG_CATALOG = {
@@ -94,8 +95,8 @@ test('every file that is not an HTML page is under /static/, except the few that
 
 test('every HTML page is one the Worker has a route for: home, English pages, and 404', opts, () => {
   const pages = files().filter((f) => f.endsWith('.html') && f !== PLAIN_TEXT_404).sort();
-  const expected = ['en/learn/index.html', 'en/learn/sql/index.html', 'en/learn/ai/index.html', 'en/learn/sql/joins-vs-subqueries/index.html', 'en/learn/sql/window-functions/index.html', 'en/learn/sql/where-vs-having/index.html', 'en/learn/sql/group-by-and-having/index.html', ...LEARN_ARTICLES.map((p) => `en/learn/${p}/index.html`), '404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), ...COMPARE_PAGES.map((p) => `en/compare/${p}/index.html`), 'en/under-the-hood/index.html', 'en/videos/index.html', ...UNDER_THE_HOOD_PAGES.map((p) => `en/under-the-hood/${p}/index.html`), 'en/pain-points/index.html', ...PAIN_POINT_PAGES.map((p) => `en/pain-points/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`), ...CHALLENGE_LANDING_PAGES.map((p) => `en/features/${p}/index.html`), ...GUIDE_PAGES.map((p) => `en/features/${p}/index.html`), ...DEMO_PAGE_LOCALES.map((l) => `${l}/demo/index.html`)].sort();
-  assert.deepEqual(pages, expected, 'there is no /ru/<page>/: the inner pages are English only (the demo page, /en/demo/ and /ru/demo/, is the one page in two languages)');
+  const expected = ['en/learn/index.html', 'en/learn/sql/index.html', 'en/learn/ai/index.html', 'en/learn/sql/joins-vs-subqueries/index.html', 'en/learn/sql/window-functions/index.html', 'en/learn/sql/where-vs-having/index.html', 'en/learn/sql/group-by-and-having/index.html', ...LEARN_ARTICLES.map((p) => `en/learn/${p}/index.html`), '404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), ...COMPARE_PAGES.map((p) => `en/compare/${p}/index.html`), 'en/under-the-hood/index.html', ...UNDER_THE_HOOD_PAGES.map((p) => `en/under-the-hood/${p}/index.html`), 'en/pain-points/index.html', ...PAIN_POINT_PAGES.map((p) => `en/pain-points/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`), ...CHALLENGE_LANDING_PAGES.map((p) => `en/features/${p}/index.html`), ...GUIDE_PAGES.map((p) => `en/features/${p}/index.html`), ...DEMO_PAGE_LOCALES.map((l) => `${l}/demo/index.html`), ...VIDEO_LOCALES.map((l) => `${l}/videos/index.html`)].sort();
+  assert.deepEqual(pages, expected, 'there is no /ru/<page>/: the inner pages are English only (the demo page, /en/demo/ and /ru/demo/, and the videos page, /en/videos/ and /ru/videos/, are the two pages in two languages)');
 });
 
 test('the root holds only the pages, the three static files the Worker routes by name, the edge rules, /static/, /install/ and the locale folders', opts, () => {
@@ -377,7 +378,7 @@ test('the Russian page carries no English prose (labels, aria text, alt text and
  */
 const LATIN_ON_RU = new Set([
   // Database and file-format names in the CLI support list retain their official spelling.
-  'DuckDB', 'Parquet', 'OpenVaultDB', 'MongoDB', 'Redis', 'CouchDB', 'PostgREST', 'libSQL',
+  'DuckDB', 'Parquet', 'OpenVaultDB', 'MongoDB', 'Redis', 'CouchDB', 'PostgREST', 'libSQL', 'Typesense',
   'DataTug', 'datatug', 'DataTug.ai', 'DataTug.app', 'DataTug.io', 'DALgo', 'GitHub', 'YouTube', 'Incidentius', 'Incidentius.com', 'Claude', 'Code', 'Chinook', 'Context', 'Bag', 'TugQL', 'CLI', 'MCP', 'API', 'HTTP', 'REST', 'CSV', 'SQL', 'Server', 'SQLite', 'OVDB', 'PostgreSQL', 'MySQL', 'Oracle', 'BigQuery',
   'Snowflake', 'Databricks', 'Airtable', 'Google', 'Sheets', 'Firestore', 'GraphQL', 'Notion', 'inGitDB', 'Go', 'English', 'EN', 'RU', 'Free', 'Pro', 'Business', 'Enterprise',
   // the language switcher's native labels
@@ -852,4 +853,103 @@ test('the sitemap gives the demo page its two versions, not a cluster of fourtee
     const langs = [...entry[1].matchAll(/hreflang="([^"]+)"/g)].map((m) => m[1]).sort();
     assert.deepEqual(langs, ['en', 'ru', 'x-default'], l);
   }
+});
+
+// ---- 7. the videos page in English and Russian, and the Russian films on the Russian home page (founder 2026-10-29: the Russian films, on YouTube) ----
+
+const EN_FILMS = ['tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'FQKSkWI0qDM'];
+const RU_FILMS = ['vZ269hlOMBs', 'GwjmcaiwXLY', 'fIPbE_RpZeI', 'qMVx6FR20GA'];
+const videoPages = built ? Object.fromEntries(VIDEO_LOCALES.map((l) => [l, read(`${l}/videos/index.html`)])) : {};
+const ids = (html, list) => list.filter((id) => html.includes(id));
+
+test('the videos page: /en/videos/ lists the English films, /ru/videos/ the Russian ones, and each names the other (hreflang, x-default English)', opts, () => {
+  const canonical = (html) => [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]);
+  const cluster = (html) => [...html.matchAll(/<link rel="alternate" hreflang="([^"]*)" href="([^"]*)"/g)].map((m) => `${m[1]} ${m[2]}`).sort();
+  for (const [l, html] of Object.entries(videoPages)) {
+    assert.match(html, new RegExp(`<html lang="${LANG_CATALOG[l].tag}"`), l);
+    assert.deepEqual(canonical(html), [`https://datatug.app/${l}/videos/`], l);
+    assert.deepEqual(cluster(html), ['en https://datatug.app/en/videos/', 'ru https://datatug.app/ru/videos/', 'x-default https://datatug.app/en/videos/'], l);
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${l}: one h1`);
+    // four films, each as a card with its YouTube address, and one VideoObject each in the structured data
+    assert.deepEqual(ids(html, l === 'ru' ? RU_FILMS : EN_FILMS), l === 'ru' ? RU_FILMS : EN_FILMS, `${l}: its four films`);
+    assert.deepEqual(ids(html, l === 'ru' ? EN_FILMS : RU_FILMS), [], `${l}: none of the other language's films`);
+    const videoObjects = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].flatMap((m) => JSON.parse(m[1])).filter((o) => o['@type'] === 'VideoObject');
+    assert.equal(videoObjects.length, 4, `${l}: four VideoObjects`);
+    for (const o of videoObjects) {
+      assert.match(o.contentUrl, /^https:\/\/youtu\.be\/[\w-]{11}$/, `${l}: ${o.name}`);
+      assert.equal(o.inLanguage, l === 'ru' ? 'ru' : undefined, `${l}: ${o.name}`);
+    }
+    // the switcher opens the page in the other language, the home page in every other
+    assert.match(html, new RegExp(`href="/${l === 'en' ? 'ru' : 'en'}/videos/"`), `${l}: the switcher's other version`);
+    assert.match(html, /href="\/de\/"/, `${l}: German opens the German home page`);
+  }
+  for (const id of RU_FILMS) assert.match(videoPages.ru, new RegExp(`href="https://youtu\\.be/${id}"`), id);
+});
+
+test('the Russian videos page carries no English prose, and every Latin word on it is a name', opts, () => {
+  const html = videoPages.ru;
+  const english = /\b(the|and|with|your|from|this|that|are|is|of|to|for|by|not|you)\b/i;
+  assert.deepEqual(visibleText(html).filter((t) => !/[А-Яа-яЁё]/.test(t) && english.test(t)), [], 'English text on /ru/videos/');
+  const names = new Set([...LATIN_ON_RU, 'MeaningGraph', 'MeaningGraph.I', 'O', 'I']);
+  assert.deepEqual(latinWords(html).filter((w) => !names.has(w)), [], 'a Latin word on /ru/videos/ that is not a name');
+  assert.ok(!html.includes('Watch on YouTube') && !html.includes('From MeaningGraph.I/O'), 'the English labels are not on the Russian page');
+});
+
+test('the Russian home page shows the Russian films (the hero, the explainer, the MeaningGraph film) and links its own videos page; every other language keeps the English films', opts, () => {
+  for (const [url, html] of Object.entries(homes)) {
+    const ru = url === '/ru/';
+    const shown = [...html.matchAll(/data-youtube-id="([^"]+)"/g)].map((m) => m[1]).sort();
+    const want = (ru ? [RU_FILMS[0], RU_FILMS[2], RU_FILMS[3]] : [EN_FILMS[0], EN_FILMS[2], EN_FILMS[3]]).sort();
+    assert.deepEqual(shown, want, `${url}: the films on the home page`);
+    assert.match(html, ru ? /class="intro-all" href="\/ru\/videos\/"(?![^>]*hreflang)/ : /class="intro-all" href="\/en\/videos\/"[^>]*>/, `${url}: the hero's link to all films`);
+    if (!ru && url !== '/en/' && url !== '/') assert.match(html, /class="intro-all" href="\/en\/videos\/" hreflang="en"/, `${url}: an English page, marked`);
+    assert.ok(!html.includes('/static/illustrations/intro-video-poster-ru-1280.webp') || ru, `${url}: the Russian poster is the Russian page's`);
+  }
+});
+
+test('the sitemap gives the videos page its two versions, not a cluster of fourteen', opts, () => {
+  const sitemap = read('sitemap-0.xml');
+  for (const l of VIDEO_LOCALES) {
+    const entry = sitemap.match(new RegExp(`<url><loc>https://datatug\\.app/${l}/videos/</loc>([\\s\\S]*?)</url>`));
+    assert.ok(entry, `${l}: the videos page is in the sitemap`);
+    const langs = [...entry[1].matchAll(/hreflang="([^"]+)"/g)].map((m) => m[1]).sort();
+    assert.deepEqual(langs, ['en', 'ru', 'x-default'], l);
+  }
+});
+
+// ---- 8. TugQL links to tugql.org (founder 2026-10-29): the first prose mention on a page, added at build time (packages/site-kit/src/scripts/tugql-links.mjs) ----
+
+const TUGQL_LINK = /<a href="https:\/\/tugql\.org\/" rel="noopener">TugQL<\/a>/g;
+const mainOf = (html) => html.slice(html.indexOf('<main'));
+
+test('TugQL: the first prose mention on a representative page links to tugql.org, once, in English and Russian', opts, () => {
+  const pages = ['index.html', 'en/index.html', 'ru/index.html', 'ru/demo/index.html', 'en/demo/index.html', 'en/compare/chat2db/index.html', 'en/features/index.html', 'en/supported-databases/index.html'];
+  for (const p of pages) {
+    const links = mainOf(read(p)).match(TUGQL_LINK) ?? [];
+    assert.equal(links.length, 1, `${p}: one linked mention`);
+  }
+  // the article's TugQL entry is the one prose link (the diagram's labels are not prose, and the entry's own hand-written link is left alone)
+  assert.equal((mainOf(read('en/under-the-hood/tools-we-built/index.html')).match(/<a href="https:\/\/tugql\.org\/"[^>]*>TugQL<\/a>/g) ?? []).length, 1, 'tools-we-built: one prose link');
+  assert.equal((mainOf(read('en/under-the-hood/how-the-demo-works/index.html')).match(/<a href="https:\/\/tugql\.org\/">TugQL<\/a>/g) ?? []).length, 1, 'how-the-demo-works: one prose link, the hand-written one (no second one is added)');
+  assert.match(read('en/under-the-hood/tools-we-built/index.html'), /<strong[^>]*><a href="https:\/\/tugql\.org\/" rel="noopener"[^>]*>TugQL<\/a><\/strong> is the open query language/, 'the entry');
+});
+
+test('TugQL: never in the head, in code or in a label, and a page without a prose mention is unaffected', opts, () => {
+  for (const [p, html] of Object.entries({ en: read('en/index.html'), ru: read('ru/index.html'), demo: read('en/demo/index.html') })) {
+    assert.ok(!/<head>[\s\S]*<\/head>/.exec(html)[0].includes('tugql.org/"'), `${p}: no tugql.org link in the head`);
+    assert.doesNotMatch(html, /<(?:code|pre|button)[^>]*>[^<]*<a href="https:\/\/tugql\.org\//, `${p}: no link inside code or a button`);
+    assert.doesNotMatch(html, /<title>[^<]*<a /, `${p}: no markup in the title`);
+  }
+  // this page names TugQL only in a status label ("TugQL joins in the CLI"): left as it was
+  const label = read('en/features/follow-related-records/index.html');
+  assert.ok(label.includes('TugQL'), 'the page still names TugQL');
+  assert.ok(!label.includes('href="https://tugql.org/"'), 'a label is not linked');
+  // a page that never says TugQL has no link to its site
+  assert.ok(!read('en/pricing/index.html').includes('tugql.org'), 'pricing');
+});
+
+test('TugQL: every built page has at most one prose link to tugql.org, never in a title, figure, code or control', opts, async () => {
+  const { tugqlLinkProblems } = await import('@datatug/site-kit/scripts/tugql-links.mjs');
+  const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : f.endsWith('.html') ? [join(d, f)] : []));
+  for (const file of walk(dist)) assert.deepEqual(tugqlLinkProblems(readFileSync(file, 'utf8')), [], file.slice(dist.length));
 });

@@ -22,6 +22,8 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 .home-button.primary:hover { background: #084dbd; color: #fff; }
 .home-button.secondary { color: #0d397e; background: #fff; }
 .home-button.secondary:hover { background: #edf5ff; color: #0d397e; }
+/* In the stacked mobile hero a white secondary button disappears into the copy; give it a solid tint. */
+@media (max-width: 880px) { .hero-action > .home-button.secondary { background: #d4e4ff; border-color: #8db2f2; color: #0a3270; } .hero-action > .home-button.secondary:hover { background: #c3d8ff; } }
 .hero-fine { list-style: none; padding: 0; color: #345685; font-size: 12px; display: flex; flex-wrap: wrap; justify-content: center; overflow: hidden; margin: 10px 0 0; }
 /* Each item stays whole and carries its separator in front. Every item is pulled 14px left (and gives the 14px back
    on its right), so the separator of whichever item starts a line falls outside the list and is clipped:

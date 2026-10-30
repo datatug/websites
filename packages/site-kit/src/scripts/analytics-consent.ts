@@ -24,12 +24,12 @@ mountAnalytics(document as unknown as PageRoot, {
   focus: {
     win: window,
     doc: document as unknown as FocusEnv['doc'],
-    // datatug.ai's persistent bottom bar rises to just above the banner: a control must clear it too
-    bottomChrome: () => onScreen('.dt-bar').map((el) => el.getBoundingClientRect()),
+    // Fixed feedback and the AI site's persistent bar can sit above the banner: focused page controls clear all three.
+    bottomChrome: () => onScreen('.dt-bar, [data-feedback-launcher]').map((el) => el.getBoundingClientRect()),
     // the sticky page header: a control is never scrolled up under it
     topChrome: () => Math.max(0, ...onScreen('header.dt-header, header.site-header').map((el) => el.getBoundingClientRect().bottom)),
-    // the header's own links and the bar's own buttons are fixed where they are: never scrolled for
-    inChrome: (target) => (target as Element).closest?.('header.dt-header, header.site-header, .dt-bar') != null,
+    // The chrome's own controls are fixed where they are: never scroll the page for them.
+    inChrome: (target) => (target as Element).closest?.('header.dt-header, header.site-header, .dt-bar, [data-feedback-launcher]') != null,
     visible: (banner) => getComputedStyle(banner as unknown as Element).visibility !== 'hidden',
   },
   Observer: (globalThis as { ResizeObserver?: ObserverConstructor }).ResizeObserver,

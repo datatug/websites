@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/locale-ru.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import FeedbackWidget from '@datatug/site-kit/components/FeedbackWidget.astro';
 import EnOnly from '../components/EnOnly.astro';
 import AnalyticsBanner from '@datatug/site-kit/components/AnalyticsBanner.astro';
 import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
@@ -91,5 +92,6 @@ const noindex = notFound || !INDEXABLE;
       <slot />
     </main>
     <Footer locale={locale} />
+    <FeedbackWidget locale={locale} />
   </body>
 </html>
