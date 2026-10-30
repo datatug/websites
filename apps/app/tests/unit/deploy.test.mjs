@@ -19,7 +19,50 @@ test('the Worker is a static one named datatug-app-landing: assets from ./dist, 
   assert.equal(wrangler.preview_urls, false);
 });
 
-const ALWAYS = ['datatug.app/.well-known/*', 'datatug.app/en', 'datatug.app/en/*', 'datatug.app/favicon.ico', 'datatug.app/favicon.svg', 'datatug.app/install/*', 'datatug.app/robots.txt', 'datatug.app/ru', 'datatug.app/ru/*', 'datatug.app/sitemap*', 'datatug.app/static/*'];
+const ALWAYS = [
+  'datatug.app/.well-known/*',
+  'datatug.app/de',
+  'datatug.app/de/*',
+  // exact: bare /demo only (dist/_redirects sends it to /en/demo/); /demo?…, /demo/start and the rest of /demo/… stay the app's
+  'datatug.app/demo',
+  // exact: the Incident Replay landing's bare logical entry only (dist/_redirects sends it to /en/features/incident-replay/);
+  // its query-bearing, trailing-slash and subpath variants stay the app's, and there is no /features/* wildcard
+  'datatug.app/features/incident-replay',
+  // exact: bare /pain-points only (dist/_redirects sends it to /en/pain-points/)
+  'datatug.app/pain-points',
+  'datatug.app/en',
+  'datatug.app/en/*',
+  'datatug.app/es',
+  'datatug.app/es/*',
+  'datatug.app/favicon.ico',
+  'datatug.app/favicon.svg',
+  'datatug.app/fr',
+  'datatug.app/fr/*',
+  'datatug.app/install/*',
+  'datatug.app/it',
+  'datatug.app/it/*',
+  'datatug.app/ja',
+  'datatug.app/ja/*',
+  'datatug.app/ko',
+  'datatug.app/ko/*',
+  'datatug.app/pl',
+  'datatug.app/pl/*',
+  'datatug.app/pt-br',
+  'datatug.app/pt-br/*',
+  'datatug.app/robots.txt',
+  'datatug.app/ru',
+  'datatug.app/ru/*',
+  'datatug.app/sitemap*',
+  'datatug.app/static/*',
+  'datatug.app/tr',
+  'datatug.app/tr/*',
+  'datatug.app/uk',
+  'datatug.app/uk/*',
+  'datatug.app/zh-cn',
+  'datatug.app/zh-cn/*',
+  'datatug.app/zh-tw',
+  'datatug.app/zh-tw/*',
+];
 const ROOT_ROUTE = 'datatug.app/';
 
 test('the routes are the landing\'s paths on the datatug.app zone, and nothing that would take a path of the app', () => {
@@ -62,7 +105,7 @@ function smokeCommand() {
   const flags = tokens.slice(3);
   return { flags: new Set(flags.filter((t) => t.startsWith('--'))), all: flags, expressions };
 }
-const SMOKE_FLAGS = ['--pro-checkout', '--bare-root-is-landing', '--root-is-landing', '--root-fallback', '--locale-slash', '--pages-redirects', '--www', '--indexable'];
+const SMOKE_FLAGS = ['--pro-checkout', '--bare-root-is-landing', '--root-is-landing', '--root-fallback', '--locale-slash', '--pages-redirects', '--www', '--demo', '--indexable'];
 const SMOKE_VALUE_FLAGS = ['--attempts', '--delay', '--timeout', '--deadline'];
 
 test('deploy-app.yml: a verify job (check, build, test) and then the same pinned reusable deploy as datatug.io, from apps/app, with the landing\'s smoke test', () => {
@@ -228,4 +271,16 @@ test('Business deploy arm is separate, dormant by default, and identical in veri
 test('the existing armed browser matrix also exercises Business, without another CI job', () => {
   assert.match(build, /name: "pro checkout armed"[^\n]*businessArmed: "1"/);
   assert.ok(build.includes('PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED: ${{ matrix.businessArmed }}'));
+});
+
+
+test('deployment and build matrices test existing output without rebuilding its mode', () => {
+  const appPackage = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.equal(appPackage.scripts['test:built'], 'node --test "tests/unit/*.test.mjs"');
+  assert.match(appPackage.scripts.test, /^astro build && /);
+  const deployment = readFileSync(new URL('../../../../.github/workflows/deploy-app.yml', import.meta.url), 'utf8');
+  const ci = readFileSync(new URL('../../../../.github/workflows/build.yml', import.meta.url), 'utf8');
+  assert.match(deployment, /run: pnpm --filter datatug-app-landing test:built/);
+  for (const yaml of [deployment, ci]) assert.doesNotMatch(yaml, /run: pnpm --filter datatug-app-landing test\n/);
+  assert.match(ci, /run: pnpm test:built/);
 });

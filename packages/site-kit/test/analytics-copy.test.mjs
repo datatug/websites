@@ -28,7 +28,7 @@ test('the banner wording is the shared contract, in English and Russian', () => 
 test('privacy notice: section 6 carries the analytics wording, the anchor and the new date; the old "disabled" sentence is gone', () => {
   const src = read('src', 'components', 'pages', 'PrivacyBody.astro');
   assert.match(src, /<h2 id="analytics">6\. /);
-  assert.match(src, /<strong>Effective 19 October 2026\.<\/strong>/);
+  assert.match(src, /<strong>Effective 23 October 2026\.<\/strong>/);
   assert.doesNotMatch(src, /Optional browser Google Analytics, Firebase Analytics and PostHog capture\/session recording are disabled in the DataTug app for launch/);
   for (const sentence of [
     'Google Analytics, provided by Google Ireland Limited, runs on datatug.app, datatug.io and datatug.ai only if you choose "Accept analytics" in the analytics banner.',
@@ -37,7 +37,11 @@ test('privacy notice: section 6 carries the analytics wording, the anchor and th
     'You can withdraw it at any time with "Analytics choices" in the site footer or the button below, which also deletes those cookies on that site.',
     'The button below withdraws your choice for datatug.app only; on datatug.io and datatug.ai use "Analytics choices" in that site\'s footer.',
     'We keep Google Analytics event data for no longer than 14 months.',
-    'Firebase Analytics and PostHog capture/session recording remain disabled in the DataTug app.',
+    'Firebase Analytics and PostHog session recording and automatic capture remain disabled in the DataTug app.',
+    'This is a separate choice from Google Analytics: PostHog starts only after you choose "Accept analytics" in the DataTug app\'s own analytics banner, which names PostHog, and accepting Google Analytics on our websites never starts it.',
+    'it never runs on checkout pages or on a local development copy (localhost)',
+    'campaign parameters (such as <code>utm_source</code>) or ad click IDs (such as <code>gclid</code>)',
+    'Planned, and sent only once those features exist:',
   ]) assert.ok(src.includes(sentence), sentence);
   assert.match(src, /<strong>Google Analytics<\/strong>.*Section 6 says/s, 'section 4 lists Google Analytics and points to section 6');
 });

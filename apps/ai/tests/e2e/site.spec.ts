@@ -120,7 +120,7 @@ test('without JavaScript there are no dead controls: nothing visible is a button
     });
     expect(dead, `${path}: visible controls that need JavaScript`).toEqual([]);
     // the language switcher is plain links, and the theme toggle is gone
-    await expect(page.locator('.dt-header .lang-menu a')).toHaveCount(2);
+    await expect(page.locator('.dt-header .lang-menu a')).toHaveCount(14);
     for (const a of await page.locator('.dt-header .lang-menu a').all()) await expect(a).toBeVisible();
     await expect(page.locator('[data-theme-toggle]').first()).toBeHidden();
   }

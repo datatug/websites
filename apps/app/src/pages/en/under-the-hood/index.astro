@@ -1,25 +1,31 @@
 ---
 import InnerLayout from '../../../layouts/InnerLayout.astro';
-import { LINKS } from '../../../links';
+import Related from '../../../components/inner/Related.astro';
+import { LINKS, SEO_LINKS } from '../../../links';
 import '../../../styles/under-the-hood.css';
 ---
-<InnerLayout title="Under the hood" description="The engineering choices behind DataTug, explained through the problems they help people solve.">
+<InnerLayout title="Under the hood" description="Under the hood: how the public demo works, the tools used to build DataTug, and why working context is stored with OpenVaultDB between sessions.">
   <div class="hood-page">
     <header class="container hood-hero">
       <p class="eyebrow">Under the hood</p>
-      <h1>The choices behind the product.</h1>
-      <p class="hood-lede">How we build DataTug to make investigations useful, understandable, and worth returning to.</p>
+      <h1>Under the hood.</h1>
+      <p class="hood-lede">Under the hood is where the engineering choices sit: how the public demo works, which tools we built, and how a working session keeps its context. The aim is an investigation you can understand and return to.</p>
     </header>
     <section class="container hood-index" aria-label="Engineering articles">
       <article class="hood-card">
+        <div><p class="hood-kicker">Demo · Video tour</p><h2><a href={LINKS.howTheDemoWorks}>How the DataTug demo works</a></h2><p>A three-minute tour of the public demo, and what happens underneath: a project as files in Git, anonymous GitHub reads, TugQL, and queries that run in your browser or on public OpenVaultDB databases.</p><a class="hood-read" href={LINKS.howTheDemoWorks}>Watch and read <span aria-hidden="true">→</span></a></div>
+        <img class="hood-card__art" src="/static/video/datatug-demo-tour-poster.webp" width="1280" height="720" alt="Still from the three-minute DataTug demo tour." loading="lazy" decoding="async" />
+      </article>
+      <article class="hood-card">
         <div><p class="hood-kicker">Developer process · Open source</p><h2><a href={LINKS.toolsWeBuilt}>The tools we built to build DataTug</a></h2><p>Why our development process earns trust: proven open-source foundations, checkable contracts, reviewed delivery, and tools we share back with developers.</p><a class="hood-read" href={LINKS.toolsWeBuilt}>Read the story <span aria-hidden="true">→</span></a></div>
-        <img class="hood-card__art" src="/static/illustrations/dev-shipyard-768.webp" width="768" height="512" alt="" loading="lazy" decoding="async" />
+        <img class="hood-card__art" src="/static/illustrations/dev-shipyard-768.webp" width="768" height="512" alt="Illustration of people building a tugboat together in a shipyard." loading="lazy" decoding="async" />
       </article>
       <article class="hood-card">
         <div><p class="hood-kicker">Storage · Architecture in progress</p><h2><a href={LINKS.ovdbSessionStorage}>Why DataTug uses OVDB for working context</a></h2><p>An investigation is more than a query. Here is how we are preserving its context with one storage contract, a local SQLite profile, and a hosted Firestore profile.</p><a class="hood-read" href={LINKS.ovdbSessionStorage}>Read the article <span aria-hidden="true">→</span></a></div>
-        <img class="hood-card__art" src="/static/illustrations/ovdb-context-desk-768.webp" width="768" height="512" alt="" loading="lazy" decoding="async" />
+        <img class="hood-card__art" src="/static/illustrations/ovdb-context-desk-768.webp" width="768" height="512" alt="Illustration of a navigator's desk with charts, a logbook and a laptop." loading="lazy" decoding="async" />
       </article>
     </section>
     <nav class="container hood-back" aria-label="Explore DataTug"><a href={LINKS.features}>Explore the product features <span aria-hidden="true">→</span></a><a href={LINKS.docs}>Read the documentation <span aria-hidden="true">↗</span></a></nav>
+    <Related links={[SEO_LINKS.learn, SEO_LINKS.ways, SEO_LINKS.compare, SEO_LINKS.pains]} />
   </div>
 </InnerLayout>

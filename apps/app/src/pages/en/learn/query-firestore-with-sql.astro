@@ -1,0 +1,48 @@
+---
+import LearnLayout from '../../../layouts/LearnLayout.astro';
+import { LINKS } from '../../../links';
+import { implementation, release } from '../../../data/supported-databases.mjs';
+
+const description = 'Query Firestore with SQL using DataTug as a Firestore query tool. The DataTug CLI runs TugQL filters, and native SQL against Firestore is rejected.';
+const lede = 'To query Firestore with SQL is the search people use when a document database will not take the language they already know. Firestore is Google\'s document database. SQL (Structured Query Language) is the language a relational database runs. A Firestore query tool in DataTug is the command-line interface (CLI), the datatug program in a terminal. TugQL is DataTug\'s query language. IAM (Identity and Access Management) is the Google permission check this connection uses. Firestore direct CLI queries have been available since release 0.125.1, which runs structured TugQL against Firestore and rejects SQL.';
+const toc = [
+  { id: 'command', label: 'The command' },
+  { id: 'auth', label: 'Sign-in and IAM' },
+  { id: 'shape', label: 'What the query can say' },
+  { id: 'rejected', label: 'What is rejected' },
+  { id: 'policies', label: 'Policies' },
+  { id: 'next', label: 'Next' },
+];
+---
+<LearnLayout title="Query Firestore with SQL" description={description} lede={lede} toc={toc}>
+<section id="command">
+  <h2>Run a structured query, not a SQL string</h2>
+  <p>The source guide for this path is <a href={`https://github.com/${implementation.repository}/blob/${implementation.revision}/docs/sources/firestore.md`}>docs/sources/firestore.md</a> at the CLI revision the <a href="/en/supported-databases/#firestore">supported databases</a> catalogue cites. The command it shows is:</p>
+  <pre><code>gcloud auth application-default login
+datatug query run --db 'firestore://my-google-project/(default)' --from customers --no-policies --format json</code></pre>
+  <p>Use <code>firestore://PROJECT/DATABASE</code> for a named database. Omitting <code>/DATABASE</code> selects <code>(default)</code>. <code>--from customers</code> names one collection. It is not a SQL <code>FROM</code> clause, and the CLI will not accept one.</p>
+</section>
+<section id="auth">
+  <h2>Application Default Credentials and a read-only role</h2>
+  <p>Authentication uses Google Application Default Credentials, including <code>GOOGLE_APPLICATION_CREDENTIALS</code> when you set that variable. The Google identity needs Firestore read permission on the project and database you named. This is a server software development kit (SDK) connection governed by IAM. Firebase client Security Rules do not apply. Use an identity with read-only IAM permission when you only want to query. DataTug cannot reduce permissions that identity already has.</p>
+  <p>For a local emulator, the guide says to set <code>FIRESTORE_EMULATOR_HOST=127.0.0.1:PORT</code> and use a disposable project such as <code>demo-datatug-firestore</code>. The Google SDK then connects without production credentials. Do not set that variable for a production query.</p>
+</section>
+<section id="shape">
+  <h2>Filters, order, limits, offsets, and cursors</h2>
+  <p>The guide says filters, ordering, limits, offsets, and document cursors use the Firestore adapter in DALgo (Database Abstraction Layer for Go), the library DataTug uses for structured reads. Firestore indexes and the provider's own query limits still apply. The catalogue also lists windows among the structured operations. SQL, joins, projection aliases, computed projections, and aggregation are rejected. The guide names GROUP BY and HAVING among the unsupported SQL shapes.</p>
+  <p>Saved project catalogs use the driver name <code>firestore</code> and a connection descriptor whose <code>path</code> contains <code>dsnEnv: DATATUG_FIRESTORE_SOURCE_URL</code>. That environment variable holds the Firestore URL. Credentials stay outside project files.</p>
+</section>
+<section id="rejected">
+  <h2>Joins and writes are not this source</h2>
+  <p>You cannot join Firestore to <a href="/en/features/cross-source-joins/">PostgreSQL or MySQL</a> through this command. Cross-source TugQL joins are a different, CLI capability, and the Firestore guide says joins are unsupported on this source. Copying into Firestore and DALgo read-write transactions are rejected. Terminal browsing of Firestore that already existed is unchanged. Browser and hosted availability are not verified by the catalogue review.</p>
+  <p>Querying your Firestore database is separate from storage DataTug uses for itself. <a href="/en/under-the-hood/ovdb-session-storage/">Why DataTug uses OVDB for working context</a> describes one such boundary: investigation sessions mounted through <a href="https://openvaultdb.com/">OpenVaultDB (OVDB)</a>. That article is architecture in progress, not this query path. The URL in <code>--db</code> always selects the database you are querying.</p>
+</section>
+<section id="policies">
+  <h2><code>--no-policies</code> is an explicit opt-out</h2>
+  <p>The sample command passes <code>--no-policies</code>. The guide calls that a trusted operator query. To enforce DataTug owner policies, configure <code>--as</code> and <code>--role</code> instead, as <a href="https://datatug.io/en/docs/concepts/access-policies/">access policies</a> describe for <code>datatug query run</code>. With no policy loaded and no <code>--no-policies</code>, that command refuses to run.</p>
+</section>
+<section id="next">
+  <h2>If you wanted SQL, start here</h2>
+  <p>The <a href="/en/learn/sql/">SQL lessons</a> teach joins and filters against the Chinook SQLite database. They do not run on Firestore. <a href={LINKS.whatIsMcp}>What is an MCP server</a> is a separate question. The MCP server's published walkthrough is saved SQL on SQLite, not this Firestore command. Install the CLI from <a href={LINKS.install}>the installer</a>. The current reviewed catalogue release is <a href={release.url}>DataTug CLI {release.version}</a>; Firestore direct CLI queries have been available since <a href="https://github.com/datatug/datatug-cli/releases/tag/v0.125.1">DataTug CLI 0.125.1</a>.</p>
+</section>
+</LearnLayout>

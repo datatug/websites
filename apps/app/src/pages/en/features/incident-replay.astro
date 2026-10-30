@@ -1,0 +1,104 @@
+---
+/**
+ * The Incident Replay landing: a dedicated static page, not a feature-registry entry.
+ *
+ * The typed registry (content/features.ts) is the single source of shipped capability claims; a
+ * planned capability must not join it, and the worked-example model every feature page shares
+ * cannot honestly express a story that does not exist. So this page reuses the inner layout,
+ * the feature page presentation (features.css) and <StatusPill> for editorially declared status,
+ * and makes the released-versus-planned boundary the page's subject.
+ *
+ * It offers no Play, subscribe, team, share or private-authoring control. The only actions are
+ * the released pinned exercise, the released learning pages, and an explicit email contact.
+ */
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { LINKS } from '../../../links';
+import { RELEASED_EXERCISE, REPLAY_INTEREST } from '../../../content/learn/challenge-hub.ts';
+import '../../../styles/features.css';
+
+const title = 'Incident Replay';
+const description =
+  'Incident Replay would add a guided, versioned replay of a reviewed incident on synthetic data. The guided story is planned; one graded SQL exercise is released.';
+---
+<InnerLayout title={title} description={description}>
+  <article class="features-page feature-replay">
+    <div class="container feature-detail__breadcrumb"><a href={LINKS.features}>Features</a><span aria-hidden="true">/</span><span>Incident Replay</span></div>
+
+    <header class="container feature-detail__hero">
+      <p class="eyebrow">Incident Replay · Content landing</p>
+      <h1>Your last incident could train your next expert.</h1>
+      <p class="features-lede">A postmortem explains what happened, but it cannot show whether the next engineer would have found it. Incident Replay is the planned way to turn a reviewed incident into a guided, versioned exercise over synthetic data. This page is explicit about what is released and what is not.</p>
+      <p class="feature-availability"><span>Incident Replay (guided story)</span><StatusPill status="planned" locale="en" /></p>
+      <p class="feature-availability"><span>Private authoring and team learning</span><StatusPill status="planned" locale="en" /></p>
+      <p class="feature-availability"><span>One standalone graded exercise</span><StatusPill status="available" locale="en" /></p>
+      <div class="features-hero__actions">
+        <a class="features-button features-button--primary" href={RELEASED_EXERCISE.href} data-released-exercise>Try “{RELEASED_EXERCISE.title}” <span aria-hidden="true">→</span></a>
+        <a class="features-button" href={LINKS.learn}>Browse the learning hub</a>
+      </div>
+      <p class="feature-replay__note">The exercise opens in the DataTug app without an account. No Phantom Orders story is playable, and there is no Play button on this page.</p>
+    </header>
+
+    <div class="container feature-detail__story feature-replay__story">
+      <section aria-labelledby="problem">
+        <h2 id="problem">A postmortem is a document, not a rehearsal</h2>
+        <p class="feature-detail__question">Who actually practises the investigation before the next incident?</p>
+        <p>A static postmortem is written for a reader who already has the timeline. It records the cause and the fix, but not the moment where the evidence was ambiguous. A new engineer cannot test whether they would have noticed the missing successful-payment filter, the wrong join grain or the timestamp tie — they can only read that someone else did.</p>
+        <p>Reading is not practice, and nothing is graded, so the same misunderstanding can survive into the next incident.</p>
+      </section>
+
+      <section aria-labelledby="what">
+        <h2 id="what">What a guided replay would add</h2>
+        <ol class="feature-steps">
+          <li><h3>Start from a reviewed incident</h3><p>A published replay would be derived from an incident postmortem that already passed review — not a story invented for marketing.</p></li>
+          <li><h3>Follow a labelled transcript</h3><p>The story would present a clearly fictional transcript with the timeline, the claims and the evidence, so a learner can tell narration from production data.</p></li>
+          <li><h3>Answer checkpoints with real queries</h3><p>At a checkpoint the learner would run SQL against pinned synthetic fixtures and be graded on the actual result, including the cases that look right but are wrong.</p></li>
+          <li><h3>Separate watching from playing</h3><p>Watch and Play would be different modes. Watching, replaying or seeking would never create completion credit; only a real checkpoint result would.</p></li>
+        </ol>
+        <p class="feature-replay__note">None of this is playable today. It is the intended design, and the status above says so.</p>
+      </section>
+
+      <section aria-labelledby="released">
+        <h2 id="released">Released today: one standalone graded exercise</h2>
+        <p class="feature-availability"><span>{RELEASED_EXERCISE.title}</span><StatusPill status="available" locale="en" /></p>
+        <p>{RELEASED_EXERCISE.summary}</p>
+        <p class="feature-replay__meta"><span>Difficulty: {RELEASED_EXERCISE.difficulty}</span><span>{RELEASED_EXERCISE.estimatedTime}</span><span>Pinned to {RELEASED_EXERCISE.pin}</span></p>
+        <p><a class="features-button features-button--primary" href={RELEASED_EXERCISE.href}>Open the graded exercise <span aria-hidden="true">→</span></a></p>
+        <p class="feature-replay__note">This is a graded challenge in the released app, not an Incident Replay story, and it is not Phantom Orders. The lesson Run links elsewhere on the site remain ordinary SQL handoffs.</p>
+      </section>
+
+      <section aria-labelledby="team">
+        <h2 id="team">Private team learning is later</h2>
+        <p>Private team challenges — invitations, rosters, shared progress and comparison — are proposed and unreleased. They need authenticated membership and access rules that do not exist here yet.</p>
+        <p>There is deliberately no team signup, invitation, roster, share or "add to workspace" control on this page. None is offered as a placeholder, and no anonymous Work item is created or written to.</p>
+      </section>
+
+      <section aria-labelledby="data">
+        <h2 id="data">Synthetic training data, not production evidence</h2>
+        <p>The one released exercise uses a pinned public demo project and nine fixtures at SQLite 3.54.1. The data is synthetic and versioned so a result can be reproduced; the challenge revision and the demo-project commit are fixed in the link, not "latest".</p>
+        <p>Incident Replay would keep the same boundary: training happens on synthetic or explicitly published sample data, never on a visitor's production records. This page never asks for credentials, a connection string or a private database, and the graded exercise is executed by the DataTug app, not by this static page.</p>
+        <p>Real incident evidence stays in the normal reviewed private workflow. A training replay would not publish that evidence, and nothing on this page implies that it does.</p>
+      </section>
+
+      <section aria-labelledby="interest">
+        <h2 id="interest">Interested in piloting Incident Replay?</h2>
+        <p>If a guided replay of your own reviewed incidents would help your team, write to <a href={REPLAY_INTEREST.href}>{REPLAY_INTEREST.email}</a> with the subject “Incident Replay interest”. Tell us what you would want to practise and which data boundary you need.</p>
+        <p class="feature-replay__note">That is an ordinary email to the existing support address. It starts a conversation; it does not add you to a mailing list, and there is no subscription form on this page.</p>
+      </section>
+    </div>
+
+    <nav class="container feature-detail__next" aria-label="More learning and features">
+      <div><span>Keep learning</span><a href={LINKS.learn}>Learn SQL and data skills <span aria-hidden="true">→</span></a></div>
+      <a href={LINKS.features}>All features</a>
+    </nav>
+  </article>
+</InnerLayout>
+
+<style>
+  .feature-replay__story { max-width: 52rem; }
+  .feature-replay__note { color: #3c5888; font-size: 0.92rem; }
+  .feature-replay__meta { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; color: #3c5888; font-size: 0.82rem; }
+  @media (max-width: 480px) {
+    .features-hero__actions .features-button { width: 100%; }
+  }
+</style>

@@ -30,6 +30,7 @@
 /* Out of flow in the hero, so the window alone sets the row height and the tug's
    place under its corner never depends on the caption. */
 .home-v2 .hero-visual .illustration-note { position: absolute; left: 18px; top: 100%; }
+.home-v2 .hero-visual .illustration-note a { color: #0d397e; font-weight: 600; text-decoration: underline; }
 /* Two columns: the window keeps its natural height. When the copy is taller than the window the
    window sits at the bottom of the row, so the tug under its corner always clears the copy. */
 @media (min-width: 881px) {
@@ -50,9 +51,10 @@
 .sources-strip .strip-label { font-size: 11px; font-weight: 700; color: #0b6b47; background: #e6f6ee; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
 .sources-strip .strip-label.not-yet { color: #51678a; background: #eef3fa; margin-left: 14px; }
 .sources-strip span.not-yet { color: #586e90; }
-.sources-strip span.not-yet img { filter: grayscale(1); opacity: .55; }
+.sources-strip span.not-yet img, .sources-strip span.not-yet .integration-icon { filter: grayscale(1); opacity: .55; }
 .integration-icon.tone-green { background: #208764; }
 .integration-icon.tone-orange { background: #e4772c; }
+.integration-icon.tone-red { background: #c74634; }
 .integration-icon.tone-navy { background: #102047; }
 .integration-icon.tone-blue { background: #176cd8; }
 
@@ -141,6 +143,8 @@ html:not(.js) .dt-js-only { display: none !important; }
   .home-v2 .waterline { height: 96px; }
   .home-v2 .waterline-lighthouse { right: auto; left: 1.5rem; width: 76px; bottom: 44px; }
   .home-v2 .hero-visual .illustration-note { left: 0; }
+  /* the tug crosses under the window's right corner here, so the caption keeps to its short form; the demo button is just above */
+  .home-v2 .hero-visual .illustration-note :is(a, span) { display: none; }
   .ask-grid { grid-template-columns: 1fr; }
   .ask-scribble { display: none; }
   .sources-strip .strip-label.not-yet { margin-left: 0; }
@@ -176,3 +180,18 @@ html:not(.js) .dt-js-only { display: none !important; }
 
 /* the illustration scrolls sideways on phones: reachable by keyboard */
 .builder-window:focus-visible { outline: 2px solid #0d63e9; outline-offset: 2px; }
+
+/* Source groups stay on distinct rows, including when the names wrap. */
+.sources-rows { display: grid; gap: 12px; }
+.sources-strip .strip-label.not-yet { margin-left: 0; white-space: normal; }
+.sources-rows, .sources-strip .integrations-inner { min-width: 0; }
+.pain-intro { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.pain-illustration { width: clamp(120px, 17vw, 200px); flex: none; }
+.home-pain-grid a { display: flex; align-items: center; gap: 14px; }
+.pain-number { color: #315b91; font-size: 12px; letter-spacing: .08em; }
+.pain-arrow { margin-left: auto; font-size: 20px; }
+.builder-scribble, html[lang='ru'] .builder-scribble { transform: none; }
+@media (max-width: 600px) { .pain-illustration { width: 100px; } .pain-intro { gap: 12px; } }
+
+.sources-strip .source-group-caption { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; max-width: 100%; }
+.sources-strip .source-availability { font-size: .75rem; font-weight: 400; text-transform: none; letter-spacing: normal; }

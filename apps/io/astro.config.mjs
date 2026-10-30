@@ -4,6 +4,7 @@ import starlight from '@astrojs/starlight';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { redirectRules } from './redirects.mjs';
 import { keepConsentScriptExternal } from '@datatug/site-kit/analytics/sites.mjs';
+import { tugqlLinks } from '@datatug/site-kit/scripts/tugql-links.mjs';
 
 // Review-only pages under /directions/ exist only in PREVIEW_ROUTES=1 builds (a
 // production build has none: src/pages/directions/[slug].astro returns no paths).
@@ -39,13 +40,26 @@ const edgeRedirects = {
 export default defineConfig({
   site: 'https://datatug.io',
   integrations: [
+    tugqlLinks(),
     starlight({
       title: 'DataTug Docs',
       disable404Route: true,
       defaultLocale: 'en',
       locales: {
         en: { label: 'English', lang: 'en' },
+        es: { label: 'Español', lang: 'es' },
+        de: { label: 'Deutsch', lang: 'de' },
+        fr: { label: 'Français', lang: 'fr' },
+        it: { label: 'Italiano', lang: 'it' },
+        pl: { label: 'Polski', lang: 'pl' },
+        'pt-br': { label: 'Português (BR)', lang: 'pt-BR' },
         ru: { label: 'Русский', lang: 'ru' },
+        tr: { label: 'Türkçe', lang: 'tr' },
+        uk: { label: 'Українська', lang: 'uk' },
+        ja: { label: '日本語', lang: 'ja' },
+        'zh-cn': { label: '中文', lang: 'zh-CN' },
+        'zh-tw': { label: '繁體中文', lang: 'zh-TW' },
+        ko: { label: '한국어', lang: 'ko' },
       },
       description:
         'Documentation for DataTug — safe, deterministic data tooling for AI agents and infrastructure workflows.',

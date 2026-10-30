@@ -6,6 +6,8 @@ styles for now and uses the kit's Ask composer in its "Ask it in plain words" se
 (`apps/io/src/components/home/AskDemo.astro`), and the kit's palette and type are taken from datatug.io so it can
 adopt the kit without a change of identity.
 
+`components/FeedbackWidget.astro` supplies product feedback on datatug.app, datatug.io (marketing and Starlight docs), and datatug.ai. All three use the verified DataTug product routing in `feedback/sites.mjs`, a stable `landing` screen, localized trigger labels, and English/Russian form selection. The host supplies no page URL, query, fragment or visitor identity. The deferred remote script creates its iframe only on opening; a failed download leaves no inert trigger or page-end reserve. The measured trigger reserve keeps final footer content reachable. The trigger rises above mobile consent and datatug.ai's measured persistent CTA when visible, and steps aside for mobile/docs menus. Checkout hand-offs on datatug.io explicitly disable feedback; its standalone 404 has no widget shell. App/AI CSP adds only the exact ImproveIt script/frame origin; IO keeps its existing header policy. Shared output tests and explicitly stubbed Playwright tests verify host integration; they do not prove live feedback submission.
+
 - **Tokens** `styles/tokens.css`: the `@sneat/astro` `--color-*` contract plus
   `--dt-*` extras. Royal blue `#0865e9` on white, navy `#102047` ink. **Light is the
   default on a first visit whatever the OS prefers**; the navy palette is ONE block

@@ -1,0 +1,103 @@
+---
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import { LINKS } from '../../../links';
+import '../../../styles/under-the-hood.css';
+
+const shot = (name: string) => ({
+  src: `/static/under-the-hood/demo/${name}-1440.webp`,
+  srcset: `/static/under-the-hood/demo/${name}-960.webp 960w, /static/under-the-hood/demo/${name}-1440.webp 1440w`,
+});
+const sizes = '(max-width: 850px) calc(100vw - 48px), 832px';
+---
+<InnerLayout title="How the DataTug demo works" description="How the DataTug demo works: a public project as files in Git, anonymous GitHub reads, TugQL, and queries in your browser or on public OpenVaultDB databases.">
+  <article class="hood-page hood-page--story">
+    <nav class="container hood-breadcrumb" aria-label="Breadcrumb"><a href={LINKS.underTheHood}>Under the hood</a><span aria-hidden="true">/</span><span>How the demo works</span></nav>
+    <header class="container hood-hero hood-hero--article">
+      <p class="eyebrow">Demo · Architecture</p>
+      <h1>How the DataTug demo works</h1>
+      <p class="hood-lede">The public demo opens a real DataTug project straight from GitHub, with no account. Here is the three-minute tour, and what the app does underneath at each step.</p>
+      <p class="hood-meta"><time datetime="2026-10-23">23 October 2026</time><span aria-hidden="true">·</span>About 7 minutes to read</p>
+    </header>
+    <div class="container hood-article">
+      <figure class="hood-video" id="tour">
+        <video controls preload="none" playsinline width="1280" height="720" poster="/static/video/datatug-demo-tour-poster.webp" aria-label="DataTug demo tour, with narration and burned-in captions">
+          <source src="/static/video/datatug-demo-tour-720p.mp4" type="video/mp4" />
+          <track kind="captions" src="/static/video/datatug-demo-tour.en.vtt" srclang="en" label="English" />
+          <p>Your browser cannot play this video. <a href="/static/video/datatug-demo-tour-720p.mp4">Download the tour (MP4, 7 MB)</a>.</p>
+        </video>
+        <figcaption>The tour, recorded in the public demo project (2 min 52 s). The captions are part of the picture, and a captions track is available too.</figcaption>
+      </figure>
+      <aside class="hood-note" aria-label="Try it"><strong>Try it yourself</strong><p>Everything in the video is the live demo. Open <a href={LINKS.demoProjectStart}>the demo project</a>; no sign-in is needed to browse it or to run the queries shown here.</p></aside>
+
+      <section aria-labelledby="files"><h2 id="files">A project is a folder in a Git repository</h2>
+        <p>Data knowledge tends to live in the wrong places: a query in a chat thread, a join on one laptop, a wiki page that says what "customer" means and has not been updated since. DataTug keeps that knowledge as plain files, in a Git repository, next to the rest of your work.</p>
+        <p>The demo is the folder <code>demo-project-1</code> in the public <a href="https://github.com/datatug/datatug-demo-project">datatug-demo-project</a> repository. Every saved query is two files: a definition in JSON (title, connection, parameters, expected columns) and a body in SQL, TugQL or HTTP. Boards, entities, environments and database connections are files too. Changing any of them is a commit, so it can be reviewed in a pull request and versioned with your code.</p>
+        <figure class="hood-art hood-art--chapter"><img {...shot('github-tree')} sizes={sizes} width="1440" height="810" alt="GitHub listing of the demo-project-1 folder: boards, cards, checks, connections, data, entities, environments, queries and more." loading="lazy" decoding="async" /><figcaption>The demo project on GitHub. Everything the app shows comes from these folders.</figcaption></figure>
+        <figure class="hood-art hood-art--chapter"><img {...shot('overview')} sizes={sizes} width="1440" height="810" alt="The demo project's overview in DataTug: store GitHub.com, public access, five environments from LOCAL to PROD, and a list of 70 saved queries." loading="lazy" decoding="async" /><figcaption>The overview of the same project in DataTug.app: where it lives, its environments and its 70 saved queries.</figcaption></figure>
+      </section>
+
+      <section aria-labelledby="github"><h2 id="github">Reading GitHub without an account</h2>
+        <p>The app reads public repositories anonymously, so you can browse the demo without any account at all. GitHub allows 60 anonymous API calls an hour per network address, so the reader is built to spend as few as possible:</p>
+        <ol class="hood-steps">
+          <li><strong>One call names the commit.</strong><p>The app asks GitHub which commit the branch points to. The answer is remembered for five minutes, across page loads.</p></li>
+          <li><strong>One call lists the whole project.</strong><p>A single recursive listing of that commit answers every "what is in this folder" question. The app never walks folders one API call at a time.</p></li>
+          <li><strong>Files come from the file host, not the API.</strong><p>Each file is read from <code>raw.githubusercontent.com</code> at that exact commit, so a push in the middle of your visit cannot mix two versions. If that host refuses or fails, the same file is read from jsDelivr, at the same commit.</p></li>
+          <li><strong>A commit is read once.</strong><p>A commit's files never change, so they are kept in your browser's IndexedDB, keyed by commit, and never fetched twice. The cache is bounded: 20 MB, 20 repositories and two commits per repository, least recently used out first.</p></li>
+        </ol>
+        <p>When GitHub does refuse anonymous calls, the app remembers until when, says so in the page, and stops asking until the limit resets. Anonymous reads send no credentials; the reader follows no redirects and refuses a project file larger than 256 KB.</p>
+      </section>
+
+      <section aria-labelledby="search"><h2 id="search">Quick search runs on what is already loaded</h2>
+        <p>Typing "customer" in Quick Search suggests queries, a board, a table and its columns as you type. The search runs in memory, over the project metadata the app has already read to show the project: queries, boards, entities, databases, sources, tables, columns and tags. Nothing is uploaded, and it only finds what you could already open.</p>
+        <figure class="hood-art hood-art--chapter"><img {...shot('quick-search')} sizes={sizes} width="1440" height="810" alt="Quick Search for 'customer' showing matching queries, the Chinook customer insights board, the Customer table and its columns." loading="lazy" decoding="async" /><figcaption>Suggestions grouped by kind, with the matching words highlighted.</figcaption></figure>
+      </section>
+
+      <section aria-labelledby="tugql"><h2 id="tugql">TugQL, in two forms</h2>
+        <p><a href="https://tugql.org/">TugQL</a> is DataTug's query language. It describes what to read (sources, joins, filters, groups, columns) without tying the query to one database engine. Every TugQL query page links to the language guide from the "Learn about TugQL" link.</p>
+        <p>A TugQL query is written in one of two forms, and the file name says which. The text form, <code>.tugql</code>, reads a little like SQL, and takes <code>--</code> and <code>//</code> end-of-line comments. The YAML form, <code>.tugql.yaml</code>, is the same query as structured data, with <code>#</code> comments. Both forms parse to the same query tree. A saved query has exactly one body file.</p>
+        <figure class="hood-art hood-art--chapter"><img {...shot('tugql-text')} sizes={sizes} width="1440" height="810" alt="A TugQL text-form query with a required CustomerId parameter, a common table expression and a join, in the DataTug query editor." loading="lazy" decoding="async" /><figcaption>The text form: parameters, a common table expression, then <code>from … select</code>.</figcaption></figure>
+        <figure class="hood-art hood-art--chapter"><img {...shot('tugql-yaml')} sizes={sizes} width="1440" height="810" alt="The YAML form of a TugQL query, opening with comments that explain which source each table comes from." loading="lazy" decoding="async" /><figcaption>The YAML form, with comments: the query from the video.</figcaption></figure>
+      </section>
+
+      <section aria-labelledby="where"><h2 id="where">Where a query runs</h2>
+        <p>A saved query names a connection, and the connection decides where the query runs. In the demo that means three places.</p>
+        <h3 id="browser">In your browser, on SQLite</h3>
+        <p>The SQL query in the video, Northwind orders by shipping country, never leaves your browser. The app downloads a pinned SQLite snapshot of the Northwind sample database from DataTug.app itself, checks its SHA-256 fingerprint against the project's pin, and runs the query with SQLite compiled to WebAssembly, in a web worker. The limits are deliberate: one read-only <code>SELECT</code>, a file of at most 10 MiB, at most 1,000 rows and 1 MiB of results. The result is labelled "snapshot" because it comes from that pinned file, not from a live server. Pick a category column and a count column and the result becomes a chart.</p>
+        <figure class="hood-art hood-art--chapter"><img {...shot('sql-browser-chart')} sizes={sizes} width="1440" height="810" alt="Results of a SQL query labelled 'snapshot', charted as horizontal bars of order counts by shipping country." loading="lazy" decoding="async" /><figcaption>SQL on an in-browser SQLite snapshot, charted from the result.</figcaption></figure>
+        <h3 id="ovdb">On public OpenVaultDB databases</h3>
+        <p><a href="https://openvaultdb.com">OpenVaultDB (OVDB)</a> gives a database an address, a manifest and a query endpoint. The demo's sample databases, Chinook and Northwind among them, are served read-only by an OVDB server at <code>cloud.openvaultdb.com</code>.</p>
+        <p>The TugQL query in the video reaches further. It counts Chinook customers per country and joins them to World Bank population figures. The customers come from the OVDB server. The country and population tables come from <a href="https://github.com/ingitdb/geo-ingitdb">geo-ingitdb</a>, an inGitDB database kept as plain files on GitHub, which your browser reads at a pinned commit, with no server in between. The app combines the two in your browser, and the result says where each part came from.</p>
+        <figure class="hood-art hood-art--chapter"><img {...shot('tugql-results')} sizes={sizes} width="1440" height="810" alt="Results of the TugQL query: live from cloud.openvaultdb.com and GitHub, with country, customers, population and year for Canada, Portugal, Czech Republic, Ireland and Norway." loading="lazy" decoding="async" /><figcaption>One result, two sources: an OVDB server and an inGitDB database on GitHub.</figcaption></figure>
+        <h3 id="agent">On your machine, through a DataTug agent</h3>
+        <p>Some demo queries need a database that only exists on your machine, or credentials that should never reach a web page. Those run through a DataTug agent: clone the repository and run <code>datatug serve --project &lt;path&gt;</code>, and the app talks to it on your own computer. In the hosted demo, a query that needs the agent says so instead of failing.</p>
+      </section>
+
+      <section aria-labelledby="boards"><h2 id="boards">Boards are saved queries, drawn</h2>
+        <p>A board is a <code>board.json</code> file: rows of cards, and each card names a saved query and how to draw it. The showcase board in the video reads all 830 Northwind orders, counts them by month and shipping country, and replays them as a bar race. Every card links back to the saved query behind it, so a chart is never a dead end.</p>
+        <figure class="hood-art hood-art--chapter"><img {...shot('board-showcase')} sizes={sizes} width="1440" height="810" alt="The 'Orders in motion' showcase board: a bar race of Northwind orders by shipping country, paused at October 2017." loading="lazy" decoding="async" /><figcaption>The showcase board, with controls to play, step through or change the speed of the race.</figcaption></figure>
+      </section>
+
+      <section aria-labelledby="meaning"><h2 id="meaning">Servers and entities: where data lives, and what it means</h2>
+        <p>The Servers page lists every database the project declares, per environment: SQLite, PostgreSQL and inGitDB copies of the same sample datasets, and local catalogues for use with an agent. Entities describe meaning rather than storage. The Customer entity names its fields and lists the saved queries that use it, so people and queries share one vocabulary.</p>
+        <figure class="hood-art hood-art--chapter"><img {...shot('servers')} sizes={sizes} width="1440" height="810" alt="The Servers page: 13 database sources grouped by dataset, each with its engine, environments and readiness." loading="lazy" decoding="async" /><figcaption>Database sources by dataset, engine and environment.</figcaption></figure>
+        <figure class="hood-art hood-art--chapter"><img {...shot('entity-customer')} sizes={sizes} width="1440" height="810" alt="The Customer entity: fields ID, CompanyName, ContactName and City, and two related saved queries." loading="lazy" decoding="async" /><figcaption>An entity, with the queries that use it.</figcaption></figure>
+      </section>
+
+      <section aria-labelledby="app"><h2 id="app">The app itself</h2>
+        <p>DataTug.app is an Angular and Ionic application. It runs without Zone.js: components keep their state in signals and tell Angular exactly what changed. The build is a set of static files served from Cloudflare's edge, and every route falls back to the same single page. For every step of this tour, the browser reads the project and its data directly: from GitHub, from the OVDB server, from DataTug.app's own static files (the SQLite snapshot), or from your own agent.</p>
+      </section>
+
+      <section aria-labelledby="safety"><h2 id="safety">Choices that keep the demo safe</h2>
+        <ul class="hood-limits">
+          <li><strong>Read-only without an account.</strong> Signed out, the app can open and run the project's queries but cannot save changes to the project, and the demo databases are served read-only.</li>
+          <li><strong>Analytics only with consent.</strong> Until you accept the analytics banner, no Google host is contacted and no analytics cookie is set. In the video we say no.</li>
+          <li><strong>Nothing personal needed.</strong> You do not sign in or give an address to use the demo. The sample databases are public datasets whose people are fictional.</li>
+          <li><strong>Pinned inputs.</strong> The browser SQLite file is checked against its SHA-256 pin, and GitHub files are read at one named commit.</li>
+        </ul>
+      </section>
+
+      <nav class="hood-reading" aria-label="Further reading"><h2>Keep exploring</h2><ul><li><a href={LINKS.demoProjectStart}>Open the demo project</a></li><li><a href="https://tugql.org/">TugQL language guide</a></li><li><a href="https://github.com/datatug/datatug-demo-project">The demo project's repository</a></li><li><a href={LINKS.ovdbSessionStorage}>Why DataTug uses OVDB for working context</a></li></ul></nav>
+    </div>
+    <nav class="container hood-back" aria-label="Article navigation"><a href={LINKS.underTheHood}><span aria-hidden="true">←</span> All Under the hood articles</a><a href={LINKS.features}>Explore DataTug features <span aria-hidden="true">→</span></a></nav>
+  </article>
+</InnerLayout>

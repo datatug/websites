@@ -1,147 +1,32 @@
 import type { Locale } from './locale';
+import { platformHomeCopy as en } from './locales/en.ts';
+import { platformHomeCopy as ru } from './locales/ru.ts';
+import { platformHomeCopy as de } from './locales/de.ts';
+import { platformHomeCopy as es } from './locales/es.ts';
+import { platformHomeCopy as fr } from './locales/fr.ts';
+import { platformHomeCopy as it } from './locales/it.ts';
+import { platformHomeCopy as ja } from './locales/ja.ts';
+import { platformHomeCopy as ko } from './locales/ko.ts';
+import { platformHomeCopy as pl } from './locales/pl.ts';
+import { platformHomeCopy as ptBr } from './locales/pt-br.ts';
+import { platformHomeCopy as tr } from './locales/tr.ts';
+import { platformHomeCopy as uk } from './locales/uk.ts';
+import { platformHomeCopy as zhCn } from './locales/zh-cn.ts';
+import { platformHomeCopy as zhTw } from './locales/zh-tw.ts';
 
-const en = {
-  title: 'DataTug Platform',
-  description: 'One open platform for exploring and understanding data in a browser, from a terminal, or with an AI agent.',
-  brand: 'THE DATATUG PLATFORM',
-  lighthouseAlt: 'A lighthouse shining over the harbour',
-  headline: 'One platform.',
-  headlineAccent: 'More from your data.',
-  lede: 'Explore, connect, and automate data with open tools that work the way you do. Bring one question to a browser, the terminal, or an AI agent, then keep useful context close.',
-  choose: 'Choose your way in', docs: 'Read the documentation',
-  proof: ['Open formats', 'Local and hosted workflows', 'Built for people and AI'],
-  heroAlt: 'Illustration of tugboats working together to guide ships through a blue-hour harbour',
-  heroCaption: 'The DataTug harbour · Illustration',
-  jumpLabel: 'Explore the platform', jump: ['Three ways in', 'Open formats', 'Built on DataTug', 'Ecosystem'],
-  waysKicker: 'THREE WAYS INTO YOUR DATA', waysTitle: 'One platform. Choose your workspace.',
-  waysLede: 'AI chat is part of both the browser workspace and terminal app. Agent skills, MCP, and in-chat views are capabilities inside the AI-agent path, with status shown for each.',
-  showcase: { kicker: 'EXPLORE THE BROWSER WORKSPACE', title: 'A dashboard you can finish yourself.', body: 'Start with a complete Northwind dashboard, or follow a guided path that adds its cards one by one. Both paths lead to the same saved board; tutorial changes stay in your browser session.', link: 'Explore the dashboard showcase', pending: 'In preparation' },
-  preview: {
-    browserCaption: 'Browser UI preview', terminalCaption: 'Terminal UI preview', agentCaption: 'Agent UI preview',
-    browser: 'Browser workspace preview', terminal: 'Terminal workspace preview', agent: 'AI-agent tool preview',
-    workspace: 'Workspace', source: 'Chinook · SQLite', tables: 'Tables', customer: 'Customer', invoice: 'Invoice',
-    queryName: 'Total spend by country', question: 'Which countries have the highest total spend?',
-    run: 'Run', results: 'Results', country: 'Country', invoices: 'Invoices', totalSpend: 'Total',
-    aiChat: 'AI chat', assistant: 'DataTug', answer: 'Here are the countries with the highest total spend.',
-    command: 'datatug', agentTitle: 'Coding agent', toolCall: 'POST /datatug/exec/run_query', completed: 'Illustrative result',
-    toolSummary: 'Chinook · Invoice totals · 3 countries', askFollowUp: 'Ask a follow-up…',
-    countries: ['USA', 'Canada', 'France'], invoicesList: ['91', '56', '35'], totals: ['$523.06', '$303.96', '$195.10'],
-  },
-  interfaces: [
-    { title: 'In your browser', eyebrow: 'DataTug.app', alt: 'Illustration of exploring a connected data schema', body: 'Explore projects, inspect schemas, use the visual query builder to drag-to-join relationships, view interactive charts, collaborate with a team, and chat with AI. Choose the hosted app or explore self-hosted options.', links: ['Open DataTug.app ↗', 'Ways to use DataTug'] },
-    { title: 'In your terminal', eyebrow: 'Terminal UI & CLI', alt: 'Illustration of a query and terminal workflow', body: 'Use the standalone Go binary for a keyboard-driven TUI, AI chat, TugQL queries, schema exploration and validation, or scriptable commands and dbcopy in repeatable workflows.', links: ['Terminal app guide →', 'CLI reference →'] },
-    { title: 'Integrated into your AI agent', eyebrow: 'Skills, MCP & embedded views', alt: 'Illustration of AI agent integrations', body: 'Claude Code skills support setup, discovery, schema scans, and validation today. Parameterized query and documentation workflows have their own readiness. MCP connections for clients such as Claude Desktop and Cursor, plus MCP web apps for interactive in-chat views, are planned.', links: ['Explore skills on DataTug.ai ↗', 'Claude Code integration guide →', 'MCP setup guide →', 'Agent API reference →'] },
-  ],
-  statusesLabel: 'Capability status',
-  foundationKicker: 'A SHARED FOUNDATION', foundationTitle: 'From source to shared context.',
-  foundationLede: 'DataTug brings data work into a project people and tools can return to. Each layer connects to the next; exact source and feature support depends on the current product path.',
-  foundationLink: 'See how the platform fits together',
-  layers: [
-    { title: 'Your data sources', text: 'Databases, APIs, files, and cloud services. The supported set depends on the driver and workflow.' },
-    { title: 'Reusable project context', text: 'Projects, schemas, TugQL queries, and domain meaning give people and tools a shared place to work.' },
-    { title: 'Three ways to work', text: 'Use the browser workspace, terminal UI and CLI, or integrate DataTug into an AI agent.' },
-  ],
-  formatsKicker: 'OPEN FORMATS', formatsTitle: 'Keep your data work understandable.',
-  formatsIntro: 'Your data definitions, queries, and semantic metadata belong to you. DataTug uses human-readable, Git-versioned formats that teams can inspect, review, and reuse.',
-  formats: [
-    { title: 'Git-native projects', code: '.datatug/', body: 'Project definitions, environments, and saved queries can be kept as readable JSON or YAML in your Git repository. Branch, review changes in pull requests, and inspect their history with familiar tools.', link: 'Learn about Git-native projects' },
-    { title: 'TugQL query language', code: 'Tug Query Language · formerly DTQL', body: 'A portable query definition language for working across SQL, NoSQL, and file sources. It supports parameters, access policies, and query composition; source support and execution paths vary by release.', link: 'Learn about TugQL query language' },
-    { title: 'ModelSpec data models', code: 'Structured schema definitions', body: 'A declarative format for describing tables, fields, types, and constraints in a syntax that engineers and tools can inspect.', link: 'Learn about ModelSpec data models' },
-    { title: 'MeaningGraph semantics', code: 'Shared domain meaning', body: 'A semantic knowledge graph connects business concepts, terms, and data objects across databases without changing upstream schemas. DataTug integration is planned.', link: 'Learn about MeaningGraph semantics' },
-  ],
-  incident: {
-    kicker: 'A DATATUG PLATFORM PRODUCT', title: 'Incidents surface the truth. Incidentius preserves it.',
-    body: 'Incidentius is an upcoming product in the DataTug platform, envisioned as a place to preserve an incident, its evidence, and its resolution so hard-won operational insight can inform what comes next. It will build on DataTug.app’s investigation foundation to help engineers preserve context as incidents unfold.',
-    alt: 'Illustration of an open logbook for recording what an incident teaches', caption: 'Incident learning · illustration', statusTitle: 'Where Incidentius stands',
-    status: ['Incidentius landing page', 'Incident workspace', 'DataTug engine integration'],
-    state: ['Live', 'In development', 'Planned'], explore: 'Explore Incidentius', docs: 'Explore DataTug documentation',
-  },
-  ecosystemKicker: 'THE DATATUG ECOSYSTEM', ecosystemTitle: 'Connected projects, distinct roles.',
-  ecosystemIntro: 'These projects form a wider ecosystem around DataTug. Each has its own scope, release, and level of integration.',
-  ecosystem: [
-    { name: 'inGitDB', badge: 'DataTug ecosystem', role: 'A versioned database that stores structured data in text files under Git, designed to support Git-backed DataTug projects and pull-request or CI workflows.', link: 'Visit inGitDB' },
-    { name: 'DALgo', badge: 'DataTug ecosystem', role: 'A database abstraction layer for Go. DataTug uses DALgo to work with heterogeneous databases through a shared interface; access behavior depends on the configured source and policy.', link: 'Visit DALgo' },
-    { name: 'SpecScore', badge: 'DataTug ecosystem', role: 'A specification and linting methodology used in the wider engineering ecosystem to make requirements and implementation traceable.', link: 'Visit SpecScore' },
-  ],
-  ecosystemAlt: 'Illustration of connected data paths across a harbour', ecosystemCaption: 'Connected data paths · Illustration',
-  dependencies: 'View the open-source dependencies list', wider: 'Also in the wider ecosystem: ModelSpec, MeaningGraph, OpenVaultDB, UIBubbles, and Incidentius.',
-  ctaKicker: 'START WHERE YOU ARE', ctaTitle: 'Bring one data question.',
-  ctaLede: 'Install the CLI, explore the docs, or open the browser workspace. Choose a path and see the current capability status as you go.',
-  openApp: 'Open DataTug.app', exploreDocs: 'Explore documentation', cliOptions: 'CLI install options',
-  quickInstall: 'QUICK INSTALL · macOS & Linux', copy: 'Copy', copyLabel: 'Copy the macOS and Linux CLI install command',
-  windows: 'Windows PowerShell:', copied: 'Copied', copyFeedback: 'Install command copied.', copyFailed: 'Copy failed', clipboardFailed: 'Clipboard access was blocked. Select and copy the command above.',
-} as const;
-
-const ru = {
-  title: 'Платформа DataTug',
-  description: 'Открытая платформа для исследования и понимания данных в браузере, терминале и с помощью ИИ-агента.',
-  brand: 'ПЛАТФОРМА DATATUG',
-  lighthouseAlt: 'Маяк освещает гавань',
-  headline: 'Одна платформа.',
-  headlineAccent: 'Больше пользы от ваших данных.',
-  lede: 'Исследуйте данные, связывайте источники и автоматизируйте работу с открытыми инструментами. Задайте вопрос в браузере, терминале или ИИ-агенте и сохраните полезный контекст рядом.',
-  choose: 'Выбрать способ работы', docs: 'Документация',
-  proof: ['Открытые форматы', 'Локальная и облачная работа', 'Для людей и ИИ'],
-  heroAlt: 'Иллюстрация буксиров, которые помогают кораблям пройти через гавань в сумерках',
-  heroCaption: 'Гавань DataTug · Иллюстрация',
-  jumpLabel: 'Разделы платформы', jump: ['Три способа работы', 'Открытые форматы', 'На платформе DataTug', 'Экосистема'],
-  waysKicker: 'ТРИ СПОСОБА РАБОТАТЬ С ДАННЫМИ', waysTitle: 'Одна платформа. Выберите рабочую среду.',
-  waysLede: 'ИИ-чат доступен и в браузере, и в терминале. Навыки агента, MCP и интерактивные виды в чате относятся к интеграции с ИИ-агентом; статус каждой возможности указан отдельно.',
-  showcase: { kicker: 'ИССЛЕДУЙТЕ РАБОТУ В БРАУЗЕРЕ', title: 'Панель, которую вы соберёте сами.', body: 'Откройте готовую панель Northwind или добавляйте её карточки по шагам. Оба пути ведут к одной сохранённой панели; учебные изменения остаются в сессии браузера.', link: 'Демонстрация панели', pending: 'В разработке' },
-  preview: {
-    browserCaption: 'Макет веб-интерфейса', terminalCaption: 'Макет терминала', agentCaption: 'Макет чата агента',
-    browser: 'Пример браузерного рабочего пространства', terminal: 'Пример терминального рабочего пространства', agent: 'Пример работы ИИ-агента с инструментом',
-    workspace: 'Рабочее пространство', source: 'Chinook · SQLite', tables: 'Таблицы', customer: 'Customer', invoice: 'Invoice',
-    queryName: 'Расходы по странам', question: 'В каких странах общие расходы выше всего?',
-    run: 'Запустить', results: 'Результаты', country: 'Страна', invoices: 'Счета', totalSpend: 'Всего',
-    aiChat: 'Чат с ИИ', assistant: 'DataTug', answer: 'Вот страны с наибольшими общими расходами.',
-    command: 'datatug', agentTitle: 'ИИ-агент для кода', toolCall: 'POST /datatug/exec/run_query', completed: 'Пример результата',
-    toolSummary: 'Chinook · Сумма счетов · 3 страны', askFollowUp: 'Задайте уточняющий вопрос…',
-    countries: ['США', 'Канада', 'Франция'], invoicesList: ['91', '56', '35'], totals: ['$523.06', '$303.96', '$195.10'],
-  },
-  interfaces: [
-    { title: 'В браузере', eyebrow: 'DataTug.app', alt: 'Иллюстрация исследования связанной схемы данных', body: 'Исследуйте проекты и схемы, визуально собирайте запросы и связывайте таблицы перетаскиванием, просматривайте интерактивные графики, работайте в команде и общайтесь с ИИ. Выберите облачное приложение или изучите варианты самостоятельного размещения.', links: ['Открыть DataTug.app ↗', 'Как работать с DataTug (на английском)'] },
-    { title: 'В терминале', eyebrow: 'Терминальный интерфейс и CLI', alt: 'Иллюстрация запроса и работы в терминале', body: 'Используйте отдельный бинарный файл на Go: клавиатурный TUI, ИИ-чат, запросы TugQL, исследование и проверку схем, команды для скриптов и dbcopy в повторяемых процессах.', links: ['Руководство по терминальному приложению →', 'Справочник CLI →'] },
-    { title: 'Внутри вашего ИИ-агента', eyebrow: 'Навыки, MCP и встроенные виды', alt: 'Иллюстрация интеграций с ИИ-агентами', body: 'Навыки Claude Code помогают настроить проект, изучить схемы, выполнить сканирование и проверить запросы. У параметризованных запросов и ведения документации свой статус готовности. Подключения MCP для Claude Desktop и Cursor, а также веб-приложения MCP с интерактивными видами в чате находятся в планах.', links: ['Навыки DataTug на DataTug.ai ↗', 'Интеграция с Claude Code →', 'Настройка MCP →', 'Справочник API агента →'] },
-  ],
-  statusesLabel: 'Статус возможностей',
-  foundationKicker: 'ОБЩАЯ ОСНОВА', foundationTitle: 'От источника — к общему контексту.',
-  foundationLede: 'DataTug собирает работу с данными в проект, к которому могут возвращаться люди и инструменты. Слои связаны между собой; поддержка источников и функций зависит от выбранного пути.',
-  foundationLink: 'Как устроена платформа',
-  layers: [
-    { title: 'Ваши источники данных', text: 'Базы данных, API, файлы и облачные сервисы. Набор зависит от драйвера и рабочего процесса.' },
-    { title: 'Общий контекст проекта', text: 'Проекты, схемы, запросы TugQL и предметный смысл дают людям и инструментам общее рабочее пространство.' },
-    { title: 'Три способа работы', text: 'Работайте в браузере, в терминальном интерфейсе и CLI или подключите DataTug к ИИ-агенту.' },
-  ],
-  formatsKicker: 'ОТКРЫТЫЕ ФОРМАТЫ', formatsTitle: 'Данные и запросы остаются понятными.',
-  formatsIntro: 'Определения данных, запросы и семантические метаданные принадлежат вам. DataTug использует читаемые форматы, которые можно хранить в Git, проверять и повторно использовать.',
-  formats: [
-    { title: 'Проекты в Git', code: '.datatug/', body: 'Определения проектов, окружения и сохранённые запросы можно хранить в репозитории Git в виде читаемых JSON или YAML. Создавайте ветки, проверяйте изменения в pull request и изучайте историю привычными инструментами.', link: 'Подробнее о проектах в Git' },
-    { title: 'Язык запросов TugQL', code: 'Tug Query Language · ранее DTQL', body: 'Переносимый формат запросов для SQL, NoSQL и файловых источников. Поддерживает параметры, политики доступа и композицию запросов; поддержка источников и способы выполнения зависят от версии.', link: 'Подробнее о TugQL' },
-    { title: 'Модели данных ModelSpec', code: 'Структурированные определения схем', body: 'Декларативный формат для описания таблиц, полей, типов и ограничений в синтаксисе, понятном инженерам и инструментам.', link: 'Подробнее о моделях ModelSpec' },
-    { title: 'Семантика MeaningGraph', code: 'Общий смысл предметной области', body: 'Семантический граф знаний связывает понятия бизнеса, термины и объекты данных в разных базах без изменения исходных схем. Интеграция с DataTug запланирована.', link: 'Подробнее о MeaningGraph' },
-  ],
-  incident: {
-    kicker: 'ПРОДУКТ ПЛАТФОРМЫ DATATUG', title: 'Инциденты показывают правду. Incidentius сохраняет её.',
-    body: 'Incidentius — будущий продукт платформы DataTug. Он задуман как место, где можно сохранить инцидент, его доказательства и решение, чтобы накопленный опыт помогал в дальнейшей работе. В основе будет исследовательская среда DataTug.app, которая поможет инженерам сохранять контекст по мере развития инцидента.',
-    alt: 'Иллюстрация раскрытого журнала для записи уроков инцидента', caption: 'Уроки инцидентов · Иллюстрация', statusTitle: 'Статус Incidentius',
-    status: ['Сайт Incidentius', 'Рабочее пространство инцидентов', 'Интеграция с движком DataTug'],
-    state: ['Доступно', 'В разработке', 'В планах'], explore: 'Открыть Incidentius', docs: 'Документация DataTug',
-  },
-  ecosystemKicker: 'ЭКОСИСТЕМА DATATUG', ecosystemTitle: 'Связанные проекты, разные роли.',
-  ecosystemIntro: 'Эти проекты образуют более широкую экосистему вокруг DataTug. У каждого свои задачи, выпуск и уровень интеграции.',
-  ecosystem: [
-    { name: 'inGitDB', badge: 'Экосистема DataTug', role: 'Версионируемая база данных, которая хранит структурированные данные в текстовых файлах под Git и предназначена для проектов DataTug и процессов с pull request или CI.', link: 'Посетить inGitDB' },
-    { name: 'DALgo', badge: 'Экосистема DataTug', role: 'Слой абстракции баз данных для Go. DataTug использует DALgo для работы с разными базами через общий интерфейс; поведение доступа зависит от источника и настроенной политики.', link: 'Посетить DALgo' },
-    { name: 'SpecScore', badge: 'Экосистема DataTug', role: 'Методология спецификаций и линтинга в инженерной экосистеме, которая помогает связать требования с реализацией.', link: 'Посетить SpecScore' },
-  ],
-  ecosystemAlt: 'Иллюстрация связей данных в гавани', ecosystemCaption: 'Связанные потоки данных · Иллюстрация',
-  dependencies: 'Открытые зависимости проекта', wider: 'Также в экосистеме: ModelSpec, MeaningGraph, OpenVaultDB, UIBubbles и Incidentius.',
-  ctaKicker: 'НАЧНИТЕ С ТОГО, ЧТО УДОБНО', ctaTitle: 'Принесите один вопрос о данных.',
-  ctaLede: 'Установите CLI, изучите документацию или откройте браузерное приложение. Выберите путь и смотрите актуальный статус возможностей.',
-  openApp: 'Открыть DataTug.app', exploreDocs: 'Документация', cliOptions: 'Варианты установки CLI',
-  quickInstall: 'БЫСТРАЯ УСТАНОВКА · macOS И LINUX', copy: 'Копировать', copyLabel: 'Скопировать команду установки CLI для macOS и Linux',
-  windows: 'Windows PowerShell:', copied: 'Скопировано', copyFeedback: 'Команда установки скопирована.', copyFailed: 'Не удалось скопировать', clipboardFailed: 'Доступ к буферу обмена запрещён. Выделите команду и скопируйте её вручную.',
-} as const;
-
-export const platformHomeCopy = { en, ru } as const satisfies Record<Locale, object>;
+export const platformHomeCopy = {
+  en,
+  ru,
+  de,
+  es,
+  fr,
+  it,
+  ja,
+  ko,
+  pl,
+  'pt-br': ptBr,
+  tr,
+  uk,
+  'zh-cn': zhCn,
+  'zh-tw': zhTw,
+} as const satisfies Record<Locale, object>;

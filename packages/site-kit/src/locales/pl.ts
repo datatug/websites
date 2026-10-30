@@ -1,0 +1,253 @@
+import type { KitStrings } from '../strings';
+
+type Deep<T> = { [K in keyof T]?: T[K] extends object ? Deep<T[K]> : T[K] };
+
+export const pl: Deep<KitStrings> = {
+  "chrome": {
+    "skipToContent": "Przejdź do treści",
+    "primaryNav": "Nawigacja główna",
+    "menuOpen": "Otwórz menu",
+    "menuClose": "Zamknij menu",
+    "themeToDark": "Przełącz na ciemny motyw",
+    "themeToLight": "Przełącz na jasny motyw",
+    "language": "Zmień język",
+    "doors": {
+      "io": "Platforma",
+      "ai": "AI",
+      "app": "Aplikacja",
+      "docs": "Dokumentacja",
+      "pricing": "Cennik"
+    },
+    "skills": "Skille"
+  },
+  "github": {
+    "star": "Gwiazdka na GitHubie",
+    "stars": "gwiazdek",
+    "dismiss": "Odrzuć"
+  },
+  "footer": {
+    "tagline": "Złożone dane. Spokojny interfejs.",
+    "product": "DataTug",
+    "ecosystem": "Ekosystem",
+    "resources": "Zasoby",
+    "legal": "Informacje prawne",
+    "install": "Zainstaluj CLI",
+    "docs": "Dokumentacja",
+    "skills": "Wtyczka skilli",
+    "github": "GitHub",
+    "privacy": "Prywatność",
+    "terms": "Regulamin",
+    "note": "Stworzone ze starannością.",
+    "languages": "Języki"
+  },
+  "analytics": {
+    "label": "Wybór dotyczący analityki",
+    "text": "Chcielibyśmy używać Google Analytics, aby mierzyć odwiedziny i wiedzieć, które strony pomagają. Pliki cookie są zapisywane tylko po wyrażeniu zgody.",
+    "accept": "Akceptuję analitykę",
+    "reject": "Odrzuć",
+    "privacy": "Polityka prywatności",
+    "choices": "Ustawienia analityki"
+  },
+  "status": {
+    "available": "Dostępne",
+    "preview": "Wersja zapoznawcza",
+    "in-development": "W przygotowaniu",
+    "planned": "Planowane",
+    "exploring": "W fazie analizy",
+    "concept": "Koncepcja"
+  },
+  "statusTitle": "Status",
+  "platform": {
+    "id": "platform",
+    "title": "Jedna platforma,",
+    "accent": "trzy sposoby pracy.",
+    "lede": "Eksploruj i rozmawiaj w przeglądarce, pracuj w terminalu lub połącz agenta AI. Status każdej funkcji jest widoczny poniżej.",
+    "label": "Elementy DataTug",
+    "statusLabel": "Status",
+    "mcpGuide": "Skonfiguruj MCP i explorer →",
+    "whole": {
+      "label": "Cała platforma:",
+      "link": "datatug.io"
+    },
+    "parts": {
+      "app": {
+        "name": "DataTug.app",
+        "line": "Przeglądaj, odpytuj i rozmawiaj o danych bezpośrednio w przeglądarce.",
+        "chips": [
+          "Aplikacja webowa",
+          "Czat AI",
+          "Zarządzane AI"
+        ]
+      },
+      "terminal": {
+        "name": "UI terminala i CLI",
+        "line": "Eksploruj projekty, uruchamiaj TugQL, korzystaj z czatu AI lub automatyzuj zadania skryptami.",
+        "chips": [
+          "Aplikacja terminalowa",
+          "Czat AI",
+          "Zarządzane AI"
+        ]
+      },
+      "agent": {
+        "name": "Zintegrowane z Twoim agentem AI",
+        "line": "Korzystaj ze skilli w Claude Code, łącz narzędzia MCP lub przeglądaj wyniki SQLite w MCP Apps explorer.",
+        "chips": [
+          "Wtyczka skilli",
+          "Serwer MCP",
+          "MCP Apps explorer"
+        ]
+      }
+    }
+  },
+  "provenance": {
+    "schema": {
+      "name": "Znane ze schematu",
+      "blurb": "Zadeklarowane bezpośrednio przez bazę danych: typy, klucze, ograniczenia."
+    },
+    "declared": {
+      "name": "Zadeklarowane",
+      "blurb": "Zapisane przez człowieka lub w opisie API."
+    },
+    "confirmed": {
+      "name": "Potwierdzone przez człowieka",
+      "blurb": "Sprawdzone i zaakceptowane przez kogoś z zespołu."
+    },
+    "verified": {
+      "name": "Zweryfikowane",
+      "blurb": "Deterministycznie sprawdzone na rzeczywistych danych."
+    },
+    "observed": {
+      "name": "Zaobserwowane",
+      "blurb": "Wielokrotnie spotkane w zapytaniach i nawigacji."
+    },
+    "inferred": {
+      "name": "Wywnioskowane z danych",
+      "blurb": "Wskazują na to regularności i wzorce w wartościach."
+    },
+    "ai": {
+      "name": "Zasugerowane przez AI",
+      "blurb": "Zaproponowane przez model. Wymaga weryfikacji."
+    },
+    "hypothesis": {
+      "name": "Hipoteza",
+      "blurb": "Przypuszczenie warte sprawdzenia, nigdy niewykorzystywane bez wiedzy użytkownika."
+    }
+  },
+  "tiers": {
+    "authoritative": {
+      "name": "Autorytatywne",
+      "blurb": "Używane bez pytania."
+    },
+    "corroborated": {
+      "name": "Potwierdzone",
+      "blurb": "Używane z widocznymi dowodami."
+    },
+    "suggested": {
+      "name": "Sugerowane",
+      "blurb": "Prezentowane, nigdy nieprzyjmowane automatycznie."
+    }
+  },
+  "ecosystem": {
+    "datatug": {
+      "job": "Badać i uczyć się",
+      "blurb": "Przestrzeń, w której Ty i AI analizujecie powiązane dane."
+    },
+    "meaninggraph": {
+      "job": "Rozumieć",
+      "blurb": "Co oznaczają pola, wartości i relacje, wraz z dowodami."
+    },
+    "ovdb": {
+      "job": "Udostępniać i integrować",
+      "blurb": "Jednolity sposób dotarcia do zróżnicowanych źródeł danych i ich publikacji."
+    },
+    "ingitdb": {
+      "job": "Utrwalać i wersjonować dane",
+      "blurb": "Dane referencyjne i migawki jako czytelne pliki w repozytorium Git."
+    },
+    "uibubbles": {
+      "job": "Wchodzić w interakcję",
+      "blurb": "Tabele, wykresy i inspektory pojawiające się bezpośrednio w odpowiedzi."
+    },
+    "incidentius": {
+      "job": "Zachowywać wnioski z incydentów",
+      "blurb": "Kontekst incydentów i reakcji, by wiedza przetrwała po zakończeniu problemu."
+    }
+  },
+  "ask": {
+    "label": "Zapytaj o sklep muzyczny Chinook",
+    "placeholder": "Zadaj pytanie dotyczące tych danych",
+    "suggestions": "Lub zacznij od jednego z tych przykładów",
+    "empty": "Najpierw wpisz pytanie.",
+    "live": {
+      "cta": "Zapytaj DataTug",
+      "note": "Otwiera demo na żywo w DataTug.app z Twoim pytaniem. Bez rejestracji.",
+      "bar": "Demo na żywo, bez konta"
+    },
+    "preview": {
+      "cta": "Zobacz, jak odpowiada DataTug",
+      "note": "Demo na żywo w DataTug.app jest w trakcie budowy. Otwiera prototyp analizy.",
+      "bar": "Demo w budowie"
+    },
+    "scenarios": {
+      "countries-music-per-capita": {
+        "label": "Sprzedaż na mieszkańca",
+        "q": "Które kraje kupują najwięcej muzyki w przeliczeniu na mieszkańca?",
+        "shows": "Łączy sprzedaż z Chinook z danymi Banku Światowego o populacji przez tabelę nazw państw."
+      },
+      "jazz-artists": {
+        "label": "Słuchacze jazzu",
+        "q": "Którzy wykonawcy cieszą się największą popularnością wśród kupujących jazz?",
+        "shows": "Dobiera odpowiednie tabele i ścieżki łączenia, a w razie wątpliwości pyta o uściślenie."
+      },
+      "customer-artist-path": {
+        "label": "Jak łączą się dane",
+        "q": "Jak w tych danych powiązany jest klient z artystą?",
+        "shows": "Objaśnia ścieżkę Customer, Invoice, InvoiceLine, Track, Album, Artist oraz znaczenie każdej relacji."
+      }
+    },
+    "answer": {
+      "label": "Podgląd odpowiedzi",
+      "title": "Sprzedaż na milion mieszkańców",
+      "unit": "USD na milion mieszkańców",
+      "realBadge": "Rzeczywiste uruchomienie demo",
+      "preparedBadge": "Przygotowana ilustracja",
+      "insight": "USA kupuje łącznie najwięcej, lecz w przeliczeniu na osobę zajmuje {rank}. miejsce.",
+      "jazzTitle": "Artyści popularni wśród kupujących jazz",
+      "jazzUnit": "klientów",
+      "pathTitle": "Od klienta do artysty",
+      "pathLinks": [
+        "składa",
+        "zawiera",
+        "dotyczy",
+        "należy do",
+        "jest autorstwa"
+      ]
+    }
+  },
+  "countries": {
+    "IRL": "Irlandia",
+    "CZE": "Czechy",
+    "FIN": "Finlandia",
+    "CAN": "Kanada",
+    "PRT": "Portugalia",
+    "NOR": "Norwegia",
+    "DNK": "Dania",
+    "HUN": "Węgry",
+    "AUT": "Austria",
+    "SWE": "Szwecja",
+    "BEL": "Belgia",
+    "FRA": "Francja",
+    "CHL": "Chile",
+    "NLD": "Holandia",
+    "DEU": "Niemcy",
+    "GBR": "Wielka Brytania",
+    "USA": "USA",
+    "AUS": "Australia",
+    "POL": "Polska",
+    "BRA": "Brazylia",
+    "ARG": "Argentyna",
+    "ESP": "Hiszpania",
+    "ITA": "Włochy",
+    "IND": "Indie"
+  }
+};

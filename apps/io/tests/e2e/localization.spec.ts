@@ -26,7 +26,7 @@ for (const [english, russian] of MARKETING_PAIRS) {
       await expect(trigger).toBeVisible();
       await expect(trigger.locator('.lang-label')).toHaveText(currentName);
       const links = switcher.locator('.lang-menu a');
-      await expect(links).toHaveCount(2);
+      await expect(links).toHaveCount(14);
       await expect(switcher.locator(`.lang-item[hreflang="${lang}"]`)).toHaveAttribute('aria-current', 'true');
       await expect(switcher.locator(`.lang-item[hreflang="${lang === 'en' ? 'ru' : 'en'}"]`)).toHaveAttribute('href', alternate);
       await trigger.click();
@@ -74,6 +74,8 @@ test('language dropdown works with keyboard, closes on outside click and Escape,
   await expect(dropdown.getByRole('menuitem', { name: 'Русский' })).toBeHidden();
 
   await trigger.click();
+  await expect(dropdown.getByRole('menuitem', { name: 'Русский' })).toBeVisible();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.lang-menu')!).opacity === '1');
   const axe = await new AxeBuilder({ page }).include('.site-header .lang').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 

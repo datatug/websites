@@ -4,7 +4,7 @@
   "description": "Shared design system for datatug.io and datatug.ai: tokens (light + navy), self-hosted fonts, Astro components (including the reusable Ask DataTug composer), the feature-status registry and the AG Grid theme.",
   "type": "module",
   "private": true,
-  "license": "Apache-2.0",
+  "license": "UNLICENSED",
   "exports": {
     ".": "./src/index.ts",
     "./features": "./src/features.ts",
@@ -21,6 +21,7 @@
     "./styles/*": "./src/styles/*",
     "./scripts/*": "./src/scripts/*",
     "./analytics/*": "./src/analytics/*",
+    "./feedback/*": "./src/feedback/*",
     "./ask": "./src/ask.ts",
     "./demo": "./src/demo/hero-demo.ts",
     "./cli-examples": "./src/cli-examples.ts",

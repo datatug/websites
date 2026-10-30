@@ -1,16 +1,18 @@
 ---
+import type { Locale } from '../i18n/locale';
+import { installCopy } from '../i18n/install';
+
 interface Props {
   compact?: boolean;
-  locale?: 'en' | 'ru';
+  locale?: Locale;
 }
 
-import { installCopy } from '../i18n/install';
 const { compact = false, locale = 'en' } = Astro.props;
 const c = installCopy[locale];
 const suffix = compact ? 'home' : 'page';
 const aiPrompt = locale === 'ru'
   ? `Установи или обнови CLI DataTug на этом компьютере.\n\nСледуй официальной инструкции:\nhttps://datatug.io/ru/agent-instructions/install/`
-  : `Install or update the DataTug CLI on this machine.\n\nFollow the official instructions:\nhttps://datatug.io/en/agent-instructions/install/`;
+  : `Install or update the DataTug CLI on this machine.\n\nFollow the official instructions:\nhttps://datatug.io/${locale}/agent-instructions/install/`;
 const unixCommand = `(p=$(mktemp) && trap 'rm -f "$p"' EXIT && curl -fsSL https://datatug.app/install/get-cli -o "$p" && sh "$p")`;
 const windowsCommand = `$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try { irm https://datatug.app/install/get-cli.ps1 -OutFile $p -EA Stop; & $p } finally { Remove-Item $p -EA SilentlyContinue }`;
 ---

@@ -12,5 +12,20 @@
  *   4. run `pnpm og` to generate its social card.
  * A listed locale without a dictionary fails the build (src/i18n/index.ts).
  */
-export const LOCALES = ['en', 'ru'];
+export const LOCALES = [
+  'en',
+  'es',
+  'de',
+  'fr',
+  'it',
+  'pl',
+  'pt-br',
+  'ru',
+  'tr',
+  'uk',
+  'ja',
+  'zh-cn',
+  'zh-tw',
+  'ko',
+];
 export const DEFAULT_LOCALE = 'en';

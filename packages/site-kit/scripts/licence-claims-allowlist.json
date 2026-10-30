@@ -1,0 +1,36 @@
+{
+  "repos": [
+    "datatug/datatug-cli",
+    "datatug/ai-plugin",
+    "filetug/filetug"
+  ],
+  "pages": [
+    "apps/app/dist/en/under-the-hood/"
+  ],
+  "phrases": [
+    "Developer process · Open source",
+    "how we build on open source and share our tools",
+    "Разработка · Открытый код",
+    "как мы опираемся на открытый код",
+    "Built on open-source foundations",
+    "The open-source building blocks DataTug stands on",
+    "View the open-source dependencies list",
+    "Современный быстрый файловый браузер",
+    "Entwicklungsprozess · Open Source",
+    "Wie wir auf Open Source aufbauen und unsere Tools teilen",
+    "Liste der Open-Source-Abhängigkeiten anzeigen",
+    "Processus d’ingénierie · Open source",
+    "Processus d'ingénierie · Open source",
+    "comment nous nous appuyons sur l’open source et partageons nos réalisations",
+    "comment nous nous appuyons sur l'open source et partageons nos réalisations",
+    "Voir la liste des dépendances open source",
+    "Processo di sviluppo · Open source",
+    "come sfruttiamo l’open source e condividiamo i nostri tool",
+    "come sfruttiamo l'open source e condividiamo i nostri tool",
+    "Visualizza l'elenco delle dipendenze open source",
+    "Visualizza l&#39;elenco delle dipendenze open source",
+    "Proces inżynieryjny · Open source",
+    "jak korzystamy z open source i dzielimy się naszymi narzędziami",
+    "Zobacz listę zależności open source"
+  ]
+}

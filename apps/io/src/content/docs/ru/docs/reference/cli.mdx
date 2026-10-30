@@ -6,7 +6,7 @@ description: Все команды datatug, сверенные со справк
 import Planned from '../../../../../components/Planned.astro';
 
 Справочник вручную сверяется с `datatug --help` и справкой `--help` каждой подкоманды
-в основной ветке [`datatug-cli`](https://github.com/datatug/datatug-cli). Примеры ниже
+в основной ветке `datatug-cli`. Примеры ниже
 выполняются на проекте [`datatug-demo-project/demo-project-1`](https://github.com/datatug/datatug-demo-project).
 Команды, которых пока нет в дереве CLI, помечены <Planned />, а не удалены. Рабочий путь
 на сегодня описан в разделе [Быстрый старт](/ru/docs/quickstart).
@@ -80,7 +80,7 @@ curl http://localhost:8989/datatug/agent-info      # -> {"version":"0.0.1","upti
 Сейчас `serve` регистрирует около 30 маршрутов в `/datatug`: `ping`/`agent-info` и CRUD API,
 которым пользуется веб-интерфейс (`projects`, `queries`, `boards`, `entities`, `recordsets`).
 В этой сборке добавлен `POST /datatug/exec/run_query`: он запускает сохранённый запрос
-(`queryId`) или документ TugQL (`dtql`) через тот же механизм с проверкой политик, что и
+(`queryId`) или документ TugQL (`tugql`) через тот же механизм с проверкой политик, что и
 `datatug query run`. В JSON-теле указываются `project`, `environment`, `database` и,
 необязательно, `parameters`. Сейчас вызов завершается ошибкой для любого запроса и
 окружения: `resolveSourceURL` загружает окружение из файла с жёстко заданным именем
@@ -89,7 +89,7 @@ curl http://localhost:8989/datatug/agent-info      # -> {"version":"0.0.1","upti
 
 ```bash
 curl -X POST http://localhost:8989/datatug/exec/run_query -H 'Content-Type: application/json' \
-  -d '{"project":"datatug-demo-project","environment":"local","database":"chinook-local","dtql":"from:\n  name: Customer\ncolumns:\n  - field: CustomerId\n"}'
+  -d '{"project":"datatug-demo-project","environment":"local","database":"chinook-local","tugql":"from:\n  name: Customer\ncolumns:\n  - field: CustomerId\n"}'
 # {"error":"load environment \"local\": failed to load *datatug.Environment[local] from
 #  project: open …/environments/local/environment-summary.json: no such file or directory"}
 ```
@@ -113,7 +113,7 @@ datatug query run [--flags]
 | Параметр | Описание |
 |---|---|
 | `--as` | ID пользователя-субъекта; также задаёт `$currentUser` |
-| `--db` | URL базы (`sqlite://`, `ingitdb://`, `postgres://`, `http://`, `https://`); альтернатива `--project` |
+| `--db` | URL базы (`sqlite://`, `ingitdb://`, `http://`, `https://`) или `env:NAME` для URL PostgreSQL, MySQL, Oracle или SQL Server в переменной окружения; альтернатива `--project` |
 | `--env` | ID окружения для сохранённого запроса (по умолчанию — единственное окружение проекта); только с `--project`/`--query` |
 | `-f, --file` | Документ запроса TugQL (YAML или JSON); `-` читает stdin |
 | `--format` | Формат вывода: `grid`, `json`, `jsonl`, `yaml`, `csv` (по умолчанию `grid`) |
@@ -129,9 +129,9 @@ datatug query run [--flags]
 | `--var` | Переменная политики или запроса `name=value` (параметр можно повторять); значения — скаляры YAML или `[списки]` |
 
 Параметр `-f`/`--file` принимает **документ запроса TugQL** той же структуры, что и
-файл проекта `<id>.query.tugql` или `<id>.query.dtql`. Он не принимает пару файлов
+файл проекта `<id>.query.tugql` (текст) или `<id>.query.tugql.yaml` (структурированный). Он не принимает пару файлов
 `<id>.query.json`/`<id>.query.sql` и не принимает текст SQL; в обоих случаях возвращается
-ошибка `invalid DTQL-YAML`.
+ошибка `invalid TugQL`.
 
 URL `--db` с HTTP/HTTPS указывает на каталог локального проекта, где в `.query.http`
 хранятся настоящие удалённые эндпоинты. Это не URL самого удалённого эндпоинта; действует
@@ -168,7 +168,7 @@ access: policy "demo-project-1" (…/policies/customers.yaml) rule "support/cust
 
 ```bash
 datatug query run --db sqlite://chinook.sqlite \
-  -f demo-project-1/queries/customers/customer-invoices.query.dtql \
+  -f demo-project-1/queries/customers/customer-invoices.query.tugql.yaml \
   --var CustomerId=5 --no-policies
 ```
 
@@ -187,7 +187,7 @@ datatug query run --db ingitdb://demo-project-1/data/ingitdb \
 ### Запуск сохранённого запроса по ID
 
 Параметры `--project <dir-or-registered-id> --query <id>` запускают сохранённый запрос
-библиотеки проекта (`SQL`, `TugQL`/`DTQL` или `HTTP`, согласно полю `type` файла
+библиотеки проекта (`SQL`, `TugQL` или `HTTP`, согласно полю `type` файла
 `<id>.query.json`) по ID, без URL `--db` и параметров `-f`/`--from`. Запрос типа `SQL` —
 непрозрачный текст, который DALgo не может переписать, поэтому для него требуется
 отдельное разрешение политики `opaqueQuery: true`, независимо от областей `path`. Причина
@@ -389,8 +389,8 @@ datatug db copy   --from <url> --to <url> [--include t1,t2 | --exclude t1] [--wh
 datatug db export --from <url> --to ingitdb://<new-folder> [--records-format json|jsonl|ingr|csv|yaml]
 ```
 
-Схемы URL из справки: `sqlite://`, `ingitdb://`, `postgres://` (предварительная версия, нужен
-`DATATUG_PREVIEW_POSTGRES=1`), `http(s)://` проект DataTug, `openvaultdb://` и `bigquery://` как цель
+Схемы URL из справки: `sqlite://`, `ingitdb://`, `postgres://` (как источник только
+для чтения), `http(s)://` проект DataTug, `openvaultdb://` и `bigquery://` как цель
 копирования. Существующая целевая таблица не перезаписывается, пока `--overwrite` не скажет, что делать.
 Целевой файл SQLite должен уже существовать (при его отсутствии ошибка гласит «source file does not exist»). Сегодня это надёжно для таблиц без столбцов с датами: представления и внешние ключи не копируются, а текст дат SQLite переписывается (см. страницу выше). Флаги: `datatug db copy -h`, `datatug db export -h`.
 
@@ -413,6 +413,7 @@ datatug db export --from <url> --to ingitdb://<new-folder> [--records-format jso
 | `init [project] [projectPath]` | Создать проект datatug. В этой сборке команда всегда завершается panic (`panic: var 'NewDatatugStore' is not initialized`, `pkg/storage/vars.go` в `datatug-core`); см. аудит текущего состояния в репозитории-хабе `datatug/datatug` |
 | `projects [command] [--flags]` | Список проектов DataTug и управление ими |
 | `queries` | Вывести запросы, если подкоманда не указана |
+| `mcp [--agent-url http://127.0.0.1:8989]` | Локальный stdio-мост MCP к запущенному `datatug serve`: проекты, схемы и сохранённые SQL-запросы; MCP Apps для разработчиков через эталонный тестовый клиент. [Настройка](/ru/docs/integrations/mcp/) |
 | `render` | Сформировать файлы readme.md |
 | `show` | Показывает, что скан записал в проект: окружения, источники, схемы, таблицы, столбцы (есть `--format json`) |
 | `ui [--flags]` | Запустить интерфейс командной строки |
@@ -430,7 +431,5 @@ datatug db export --from <url> --to ingitdb://<new-folder> [--records-format jso
 - `datatug diff` — сравнение по снимкам; сравнение двух баз данных — это [`datatug compare`](#datatug-compare), он уже есть.<Planned />
 - `datatug schema` — изучить схемы, таблицы и столбцы.<Planned />
 - `datatug transform` — применить именованное детерминированное преобразование.<Planned />
-- `datatug mcp` — запустить сервер MCP.<Planned />
 
-Актуальное и авторитетное дерево команд (`datatug --help`) см. в репозитории
-[github.com/datatug/datatug-cli](https://github.com/datatug/datatug-cli).
+Актуальное и авторитетное дерево команд выводит `datatug --help`.

@@ -14,8 +14,37 @@ import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
 import { COMMANDS, COMMANDS_ROUTE, SKILLS } from '../../src/data/structure.ts';
 import { en } from '../../src/i18n/locales/en.ts';
 import { ru } from '../../src/i18n/locales/ru.ts';
+import { de } from '../../src/i18n/locales/de.ts';
+import { es } from '../../src/i18n/locales/es.ts';
+import { fr } from '../../src/i18n/locales/fr.ts';
+import { it } from '../../src/i18n/locales/it.ts';
+import { ja } from '../../src/i18n/locales/ja.ts';
+import { ko } from '../../src/i18n/locales/ko.ts';
+import { pl } from '../../src/i18n/locales/pl.ts';
+import { ptBr } from '../../src/i18n/locales/pt-br.ts';
+import { tr } from '../../src/i18n/locales/tr.ts';
+import { uk } from '../../src/i18n/locales/uk.ts';
+import { zhCn } from '../../src/i18n/locales/zh-cn.ts';
+import { zhTw } from '../../src/i18n/locales/zh-tw.ts';
 
-const dictionaries = { en, ru };
+const dictionaries = {
+  en,
+  ru,
+  de,
+  es,
+  fr,
+  it,
+  ja,
+  ko,
+  pl,
+  'pt-br': ptBr,
+  tr,
+  uk,
+  'zh-cn': zhCn,
+  'zh-tw': zhTw,
+};
+
+const tag = (l) => ({ 'pt-br': 'pt-BR', 'zh-cn': 'zh-CN', 'zh-tw': 'zh-TW' }[l] || l);
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const dist = join(root, 'dist');
@@ -48,9 +77,10 @@ test('commands page: built in every locale, with the captured compare JSON, a sk
     assert.ok(t.includes(code('compare-json')) && t.includes(shownOutput('compare-json')), `${l}: captured run`);
     const cards = [...html.matchAll(/<li class="cm-card" data-command="(\w+)"/g)].map((m) => m[1]);
     assert.deepEqual(cards, COMMANDS.map((c) => c.id), `${l}: commands in order`);
-    for (const c of COMMANDS) assert.ok(html.includes(`https://datatug.io/${l === 'ru' ? 'ru' : 'en'}${c.ioPath}`), `${l}: ${c.id} link`);
-    assert.ok(html.includes(`<html lang="${l}"`), `${l}: lang`);
-    assert.match(html, /rel="canonical" href="https:\/\/datatug\.ai(\/ru)?\/commands\/"/);
+    for (const c of COMMANDS) assert.ok(html.includes(`https://datatug.io/${l}${c.ioPath}`), `${l}: ${c.id} link`);
+    assert.ok(html.includes(`<html lang="${tag(l)}"`), `${l}: lang`);
+    const canPath = l === DEFAULT_LOCALE ? '' : `/${l}`;
+    assert.ok(html.includes(`rel="canonical" href="https://datatug.ai${canPath}/commands/"`), `${l}: canonical`);
     assert.ok(html.includes(`href="${l === DEFAULT_LOCALE ? '' : `/${l}`}/skills/"`), `${l}: links to skills`);
     if (l === 'ru') assert.match(t, /Команды, которые может запускать ваш агент/);
   }
@@ -67,8 +97,10 @@ test('the skills page and the home page link to the commands page, in every loca
 
 test('the commands page is in the sitemap', opts, () => {
   const sm = readdirSitemap();
-  assert.match(sm, /https:\/\/datatug\.ai\/commands\//);
-  assert.match(sm, /https:\/\/datatug\.ai\/ru\/commands\//);
+  for (const l of LOCALES) {
+    const prefix = l === DEFAULT_LOCALE ? '' : `/${l}`;
+    assert.ok(sm.includes(`https://datatug.ai${prefix}/commands/`), `${l}: in sitemap`);
+  }
 });
 
 function readdirSitemap() {

@@ -19,6 +19,9 @@ test('every feature offers a concrete question, steps, outcome, and a relevant s
     if (feature.slug === 'context-bag') {
       assert.equal(example.action.destination, 'features');
       assert.equal(destination.pathname, '/en/features/');
+    } else if (feature.slug === 'cross-source-joins') {
+      assert.equal(example.action.destination, 'demoProjectStart');
+      assert.equal(destination.pathname, '/demo/start');
     } else if (['detective-cases', 'reusable-checks', 'http-queries', 'log-viewer'].includes(feature.slug)) {
       assert.equal(example.action.destination, 'openApp', `${feature.slug}: no public seeded project for this capability`);
     } else {
@@ -93,7 +96,7 @@ test('features follow the order 11045 story: numbered in order, each linking to 
   const slugs = features.map((feature) => feature.slug);
   assert.deepEqual(slugs, [
     'find-your-data', 'query-workspace', 'cards',
-    'follow-related-records', 'work-across-sources', 'http-queries',
+    'follow-related-records', 'work-across-sources', 'cross-source-joins', 'http-queries',
     'public-data', 'dashboards',
     'log-viewer', 'investigate-production-issues', 'incidents', 'detective-cases', 'context-bag',
     'meanings', 'reusable-checks', 'preserve-data-knowledge',
