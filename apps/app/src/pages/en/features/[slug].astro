@@ -3,7 +3,7 @@ import InnerLayout from '../../../layouts/InnerLayout.astro';
 import FeatureMedia from '../../../components/features/FeatureMedia.astro';
 import Rich from '../../../components/seo/Rich.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
-import { features, featureBySlug, type Feature } from '../../../content/features';
+import { features, featureBySlug, STORY_TITLE, type Feature } from '../../../content/features';
 import { featureHref, LINKS, SEO_LINKS } from '../../../links';
 import Related from '../../../components/inner/Related.astro';
 import { DEMO_LIVE } from '../../../lib/demo';
@@ -32,10 +32,11 @@ const lede = 'lede' in feature ? feature.lede : feature.summary;
           <h2 id="example">{feature.example.title}</h2>
           <h3>Starting question</h3><p class="feature-detail__question">{feature.example.question}</p>
           <h3>Steps to follow</h3><ol class="feature-example__steps">{feature.example.steps.map((step) => <li><Rich text={step} /></li>)}</ol>
-          <h3>{feature.example.label === 'Worked example' ? 'What you learn' : 'Evidence to assemble'}</h3><p><Rich text={feature.example.result} /></p>
+          <h3>{feature.example.label === 'Worked example' || feature.example.label === 'Sample content' ? 'What you learn' : feature.example.label === 'Illustrative workflow' ? 'What this shows' : 'Evidence to assemble'}</h3><p><Rich text={feature.example.result} /></p>
           <a class="features-button features-button--primary" href={LINKS[feature.example.action.destination]}>{feature.example.action.label} <span aria-hidden="true">→</span></a>
         </section>
         <section class="feature-detail__outcome" aria-labelledby="outcome"><h2 id="outcome">What changes</h2><p><Rich text={feature.outcome} /></p></section>
+        <section class="feature-story" aria-labelledby="story"><p class="feature-story__label">{STORY_TITLE} · {feature.story.act}</p><h2 id="story">In the demo story</h2><p>{feature.story.line}</p><p class="feature-story__note">The guided demo of this story is being built.{feature.example.label === 'Worked example' ? ' The worked example above runs in today’s demo project.' : feature.example.label === 'Sample content' ? ' The sample above is curated, read-only content in today’s demo project.' : ''}</p></section>
       </div>
       <aside class="feature-detail__visual"><FeatureMedia feature={feature} /></aside>
     </div>
