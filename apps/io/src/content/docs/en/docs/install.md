@@ -17,6 +17,15 @@ Environment overrides:
 
 - `DATATUG_VERSION` — version tag to install (default: latest release).
 - `DATATUG_INSTALL_DIR` — install location.
+- `DATATUG_MODIFY_PATH=0` — do not edit a shell startup file.
+
+When the install directory is not on your `PATH`, the installer appends one line
+that adds it to your shell's startup file: `~/.zshrc` for zsh, `~/.bashrc` for
+bash (`~/.bash_profile` on macOS), `~/.config/fish/config.fish` for fish, and
+`~/.profile` otherwise. It prints the file, the line number and the line, for
+example `export PATH="/Users/you/.local/bin:$PATH"`, and never adds the same line
+twice. Open a new terminal, or run that line in the current one. With
+`DATATUG_MODIFY_PATH=0` it changes no file and prints the line to add yourself.
 
 To audit before running:
 
