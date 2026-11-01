@@ -31,10 +31,14 @@
    place under its corner never depends on the caption. */
 .home-v2 .hero-visual .illustration-note { position: absolute; left: 18px; top: 100%; }
 .home-v2 .hero-visual .illustration-note a { color: #0d397e; font-weight: 600; text-decoration: underline; }
-/* Two columns: the window keeps its natural height. When the copy is taller than the window the
-   window sits at the bottom of the row, so the tug under its corner always clears the copy. */
+/* Keep the product beside the introductory copy rather than below its video.
+   The tug stays under the right corner, clear of the taller copy/video column. */
 @media (min-width: 881px) {
-  .home-v2 .hero-visual { align-self: end; }
+  .home-v2 .hero-visual { align-self: start; }
+  .home-v2 .tow-tug { right: calc(var(--tow-gap) * 1px); }
+  .home-v2 .tow-line { right: -2px; }
+  .home-v2 .tow-cleat { left: auto; right: -5px; }
+  .home-v2 .waterline-lighthouse { left: max(2.25rem, calc((100% - 1510px) / 2)); right: auto; }
 }
 
 /* One moment, on load: the tug takes up the slack and the line comes taut.
@@ -190,7 +194,7 @@ html:not(.js) .dt-js-only { display: none !important; }
 .home-pain-grid a { display: flex; align-items: center; gap: 14px; }
 .pain-number { color: #315b91; font-size: 12px; letter-spacing: .08em; }
 .pain-arrow { margin-left: auto; font-size: 20px; }
-.builder-scribble, html[lang='ru'] .builder-scribble { transform: none; }
+
 @media (max-width: 600px) { .pain-illustration { width: 100px; } .pain-intro { gap: 12px; } }
 
 .sources-strip .source-group-caption { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; max-width: 100%; }
