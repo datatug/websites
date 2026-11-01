@@ -85,11 +85,12 @@ for (const lang of LANGS) {
       }
     });
 
-    test('hero: the headline stays in its column and clear of the product window, the tug sits under the window, at every layout', async ({ browser }) => {
-      for (const width of [390, 768, 881, 1000, 1180, 1280, 1440, 1920]) {
+    test('hero and builder: illustrations align with their copy and callouts stay clear of pictured controls', async ({ browser }) => {
+      for (const width of [390, 768, 881, 1000, 1180, 1280, 1440, 1680, 1920]) {
         const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
         const page = await ctx.newPage();
         await page.goto(home);
+        await page.evaluate(() => document.fonts.ready);
         const win = (await page.locator('.app-window').boundingBox())!;
         const tug = (await page.locator('.home-hero .tow-tug').boundingBox())!;
         expect(tug.y, `tug is below the window at ${width}px`).toBeGreaterThan(win.y + win.height - 4);
@@ -98,7 +99,32 @@ for (const lang of LANGS) {
           // the headline has its own row across the hero: it may never run into the window below it
           const h1Bottom = await page.locator('.hero-title').evaluate((h) => { const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().bottom; });
           expect(h1Bottom, `the headline ends above the window at ${width}px`).toBeLessThan(win.y);
+          const intro = (await page.locator('.hero-intro').boundingBox())!;
+          const visual = (await page.locator('.hero-visual').boundingBox())!;
+          const note = (await page.locator('.hero-scribble').boundingBox())!;
+          expect(Math.abs(visual.y - intro.y), `${width}px: the visual starts beside the introduction`).toBeLessThanOrEqual(1);
+          expect(win.y - intro.y, `${width}px: only the compact callout separates the window from the introduction`).toBeLessThanOrEqual(64);
+          expect(note.y + note.height, `${width}px: the callout stays above the window toolbar`).toBeLessThanOrEqual(win.y - 4);
+          const copy = (await page.locator('.hero-copy').boundingBox())!;
+          expect(tug.x, `${width}px: the tug clears the copy and video`).toBeGreaterThanOrEqual(copy.x + copy.width);
         }
+        const layout = await page.locator('.builder-pane').evaluate(pane => {
+          const rect = (selector: string) => {
+            const r = pane.querySelector(selector)!.getBoundingClientRect();
+            return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+          };
+          return { note: rect('.builder-scribble'), arrow: rect('.builder-scribble svg'), pair: rect('.builder-tables'), join: rect('.join-line'), settings: rect('.join-dialog'), options: rect('.builder-options'), canvas: rect('.builder-canvas') };
+        });
+        expect(layout.note.top, `${width}px: the builder note is below the table pair`).toBeGreaterThan(layout.pair.bottom + 20);
+        expect(layout.note.bottom, `${width}px: the builder note clears Columns and the other options`).toBeLessThan(layout.options.top - 4);
+        expect(layout.note.left, `${width}px: the localized note stays within the canvas`).toBeGreaterThanOrEqual(layout.canvas.left);
+        expect(layout.note.right).toBeLessThanOrEqual(layout.canvas.right);
+        const overlapsSettings = layout.note.left < layout.settings.right && layout.note.right > layout.settings.left && layout.note.top < layout.settings.bottom && layout.note.bottom > layout.settings.top;
+        expect(overlapsSettings, `${width}px: the callout does not cover join settings`).toBe(false);
+        const joinCenter = (layout.join.left + layout.join.right) / 2;
+        expect(joinCenter, `${width}px: the arrow points toward the table relationship`).toBeGreaterThan(layout.arrow.left);
+        expect(joinCenter).toBeLessThan(layout.arrow.right);
+        expect(layout.arrow.top).toBeLessThan(layout.join.bottom + 12);
         await ctx.close();
       }
     });
