@@ -117,9 +117,22 @@ for (const lang of LANGS) {
         const water = (await page.locator('.home-hero .waterline').boundingBox())!;
         expect(Math.abs(win.width - column.width), `${width}px: the window fills the column`).toBeLessThanOrEqual(1);
         expect(tug.y, `${width}px: the tug is under the window`).toBeGreaterThanOrEqual(win.y + win.height);
+        expect(Math.abs(win.x + win.width - (tug.x + tug.width) - 27), `${width}px: the tug keeps its place under the window's right corner`).toBeLessThanOrEqual(2);
         expect(tug.y + tug.height * .9, `${width}px: the keel is in the water`).toBeGreaterThan(water.y);
         expect(tug.y + tug.height * .9, `${width}px: the keel is in the water`).toBeLessThanOrEqual(water.y + water.height);
         await ctx.close();
+      }
+    });
+
+    test('hero: the tow line stays on the stern through the entrance animation', async ({ page }) => {
+      for (const width of [1000, 1920, 2560]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(home);
+        const gap = await page.evaluate(() => {
+          document.getAnimations().filter((a) => /tow-/.test((a as CSSAnimation).animationName ?? '')).forEach((a) => { a.pause(); a.currentTime = 250; });
+          return document.querySelector('.tow-line')!.getBoundingClientRect().left - document.querySelector('.tow-tug')!.getBoundingClientRect().right;
+        });
+        expect(Math.abs(gap), `${width}px: the line reaches the tug at the animation's start`).toBeLessThanOrEqual(16);
       }
     });
 
