@@ -87,8 +87,7 @@ export const pl: Dict = {
       "openApp": "Otwórz DataTug", "openWebUi": "Otwórz DataTug Web UI", "subtitle": "Automatyczne złączenie 1 kliknięciem — po znaczeniu, bez klauzuli ON.", "vision": "Buduj swój graf znaczeń z pomocą AI.",
       "fine": [
         "Demo bez konieczności rejestracji",
-        "Darmowe dla projektów osobistych i publicznych",
-        "Karta kredytowa nie jest wymagana"
+        "Darmowe dla projektów osobistych i publicznych"
       ],
       "installCli": "lub zainstaluj CLI",
       "scribble": [

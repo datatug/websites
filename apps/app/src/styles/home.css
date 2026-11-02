@@ -12,6 +12,8 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 .hero-subtitle a { color: #145abf; text-decoration: none; }
 .hero-subtitle a:hover, .hero-subtitle a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
 .hero-vision { grid-column: 1 / -1; margin: -32px 0 -14px; font-size: clamp(16px, 1.35vw, 20px); font-weight: 600; line-height: 1.25; letter-spacing: -.01em; color: #4a6a92; }
+/* The grid gap is 25px here, not 38px: the same margins would pull the vision line up over the subtitle. */
+@media (min-width: 881px) and (max-width: 1180px) { .hero-vision { margin: -19px 0 6px; } }
 @media (max-width: 880px) { .hero-subtitle { margin: -38px 0 0; } .hero-vision { margin: -18px 0 -6px; } }
 .hero-intro { font-size: clamp(15px, 1.15vw, 19px); line-height: 1.55; max-width: 510px; margin: 0 0 24px; }
 .benefits { list-style: none; padding: 0; margin: 0 0 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; font-size: 15px; }
@@ -34,7 +36,7 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 .hero-cli:hover { color: #084dbd; }
 .hero-visual { position: relative; min-width: 0; }
 .scribble { color: #1265d7; font: italic 18px/1.12 Georgia,serif; transform: rotate(-10deg); letter-spacing: .015em; }
-.hero-scribble { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 0 10px 8px 0; text-align: center; transform: none; }
+.hero-scribble { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 6px; width: fit-content; margin: 0 0 -4px 175px; text-align: left; transform: none; pointer-events: none; }
 .hero-scribble svg { width: 48px; height: 48px; flex: none; }
 .hero-scribble path, .builder-scribble path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .app-window, .builder-window { overflow: hidden; border: 1px solid #cfe2f9; border-radius: 10px; background: white; box-shadow: 0 11px 31px #315c9b1c; }
@@ -93,7 +95,9 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 .explore-copy { position: relative; align-self: start; }
 .explore-copy h2 { font-size: clamp(24px,2.1vw,36px); letter-spacing: -.05em; margin: 0 0 12px; }
 .explore-copy p { color: #3c5888; font-size: 15px; line-height: 1.6; margin: 0 0 22px; }
-.join-scribble { display: block; width: fit-content; margin: 11px 0 0 auto; text-align: center; }
+.join-scribble { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 6px; margin: 14px 0 0 -22px; text-align: left; transform: none; }
+.join-scribble svg { width: 58px; height: 34px; flex: none; margin-top: 4px; }
+.join-scribble path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .explore-video { --video-thumb-margin: 18px 0 0; --video-thumb-label-wrap: normal; }
 .schema-diagram { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 23px 25px; position: relative; }
 .schema-card { position: relative; border: 1px solid #d6e5f6; border-radius: 7px; padding: 9px 10px; min-width: 0; background: white; box-shadow: 0 8px 16px #17457515; font: 10px/1.4 Arial,sans-serif; }
@@ -187,6 +191,9 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
   /* fr, not %: three percentages that add up to 100% plus two 15px gaps are 30px wider than the row, and <main> clips that (881 to 1180px). */
   .explore-grid { grid-template-columns: minmax(0, .24fr) minmax(0, .45fr) minmax(0, .31fr); gap: 15px; }
   .lift-card { padding: 16px; }
+  /* The card is taller here, so the note can land below the tables: its arrow points up at them. */
+  .join-scribble { margin-left: -9px; }
+  .join-scribble svg { transform: rotate(28deg); }
 }
 @media (max-width: 880px) {
   .hero-grid { grid-template-columns: 1fr; }
@@ -195,7 +202,6 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
   .hero-visual { margin-top: 25px; }
   .explore-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
   .explore-copy { grid-column: 1 / -1; }
-  .join-scribble { display: none; }
   .feature-grid { grid-template-columns: repeat(3,1fr); gap: 20px; }
   .builder-window { grid-template-columns: 20% 48% 32%; }
   .context-pane { display: none; }
@@ -214,6 +220,10 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
   .integrations-inner { justify-content: start; }
   .explore-grid { grid-template-columns: 1fr; }
   .schema-diagram { gap: 13px; }
+  /* One column: the tables are straight above, so the note comes first and its arrow points up at them. */
+  .explore-aside { display: flex; flex-direction: column; }
+  .join-scribble { order: -1; margin: 0 0 14px 24px; }
+  .join-scribble svg { width: 34px; height: 44px; margin-top: 0; transform: rotate(62deg); }
   .schema-card { padding: 5px; font-size: 9px; }
   .schema-card::after { right: -15px; font-size: 13px; }
   .lift-card { padding: 16px; }

@@ -87,8 +87,7 @@ export const ja: Dict = {
       "openApp": "DataTug を開く", "openWebUi": "DataTug Web UI を開く", "subtitle": "ワンクリックで自動結合 — 意味で、ON 句なしで。", "vision": "AI で意味のグラフを育てる。",
       "fine": [
         "デモ利用に登録不要",
-        "個人および公開プロジェクトは無料",
-        "クレジットカード不要"
+        "個人および公開プロジェクトは無料"
       ],
       "installCli": "または CLI をインストール",
       "scribble": [

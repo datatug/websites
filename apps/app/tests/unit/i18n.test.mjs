@@ -114,7 +114,7 @@ test('English keeps the founder\'s checklist and buttons; the hero names the sea
   assert.equal(h.hero.vision, 'Build up your meaning graph with AI.');
   assert.equal(h.hero.installCli, 'or install the CLI');
   // free is a usage tier, not a trial
-  assert.deepEqual(h.hero.fine, ['No sign-up for the demo', 'Free for personal and public projects', 'No credit card']);
+  assert.deepEqual(h.hero.fine, ['No sign-up for the demo', 'Free for personal and public projects']);
   assert.deepEqual(h.hero.illustrationNote, 'Product illustration');
   assert.equal(h.ask.title, 'Ask it in plain words.');
   assert.deepEqual(h.features.map((f) => f.title), ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share']);

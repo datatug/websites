@@ -87,8 +87,7 @@ export const tr: Dict = {
       "openApp": "DataTug’ı Aç", "openWebUi": "DataTug Web UI’ı Aç", "subtitle": "Tek tıkla otomatik birleştirme — anlama göre, ON koşulu olmadan.", "vision": "Anlam grafınızı yapay zekâyla büyütün.",
       "fine": [
         "Demo için kayıt gerekmez",
-        "Kişisel ve açık projeler için ücretsiz",
-        "Kredi kartı gerekmez"
+        "Kişisel ve açık projeler için ücretsiz"
       ],
       "installCli": "ya da CLI’yi kurun",
       "scribble": [
