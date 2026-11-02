@@ -87,8 +87,7 @@ export const ko: Dict = {
       "openApp": "DataTug 열기", "openWebUi": "DataTug Web UI 열기", "subtitle": "클릭 한 번으로 자동 조인 — 의미로, ON 절 없이.", "vision": "AI와 함께 의미 그래프를 키우세요.",
       "fine": [
         "가입 없이 데모 체험 가능",
-        "개인 및 공개 프로젝트 무료",
-        "신용카드 등록 불필요"
+        "개인 및 공개 프로젝트 무료"
       ],
       "installCli": "또는 CLI 설치",
       "scribble": [
