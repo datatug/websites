@@ -87,8 +87,7 @@ export const zhCn: Dict = {
       "openApp": "打开 DataTug", "openWebUi": "打开 DataTug Web UI", "subtitle": "一键自动关联——按含义，无需 ON 子句。", "vision": "借助 AI，构建你的含义图谱。",
       "fine": [
         "演示免注册体验",
-        "个人与开源公开项目完全免费",
-        "无需信用卡"
+        "个人与开源公开项目完全免费"
       ],
       "installCli": "或安装 CLI",
       "scribble": [

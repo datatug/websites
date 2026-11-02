@@ -87,8 +87,7 @@ export const ptBr: Dict = {
       "openApp": "Abrir DataTug", "openWebUi": "Abrir DataTug Web UI", "subtitle": "Junção automática em 1 clique — pelo significado, sem cláusula ON.", "vision": "Construa seu grafo de significados com IA.",
       "fine": [
         "Sem cadastro para a demo",
-        "Gratuito para projetos pessoais e públicos",
-        "Sem cartão de crédito"
+        "Gratuito para projetos pessoais e públicos"
       ],
       "installCli": "ou instale a CLI",
       "scribble": [

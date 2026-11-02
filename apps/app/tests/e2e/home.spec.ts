@@ -77,11 +77,74 @@ for (const lang of LANGS) {
         expect(r.columns, `${width}px`).toBe(2);
         expect(r.fineInDemoColumn, `${width}px: the fine print is under the demo button`).toBe(true);
         expect(r.cliInWebUiColumn, `${width}px: the CLI link is under the Web UI button`).toBe(true);
-        expect(r.count, `${width}px`).toBe(3);
+        expect(r.count, `${width}px`).toBe(2);
         expect(r.stacked, `${width}px: one item per line`).toBe(true);
-        expect(r.dots, `${width}px: no separator`).toEqual(['none', 'none', 'none']);
+        expect(r.dots, `${width}px: no separator`).toEqual(['none', 'none']);
         expect(r.centred, `${width}px`).toBe(true);
         expect(r.inside, `${width}px: no item runs out of the list`).toBe(true);
+      }
+    });
+
+    test('explore: the join note sits with the heavy-lifting card and its arrow points at the tables, at every layout', async ({ browser }) => {
+      for (const width of [390, 768, 1000, 1440]) {
+        const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+        const page = await ctx.newPage();
+        await page.goto(home);
+        const arrow = (await page.locator('.join-scribble svg').boundingBox())!;
+        const tables = (await page.locator('.schema-diagram').boundingBox())!;
+        const card = (await page.locator('.lift-card').boundingBox())!;
+        if (width > 600) {
+          expect(arrow.y, `${width}px: the note is under the card`).toBeGreaterThanOrEqual(card.y + card.height);
+          const tip = arrow.x + arrow.width * 6 / 58;
+          expect(tip, `${width}px: the arrow's tip stops clear of the tables`).toBeGreaterThanOrEqual(tables.x + tables.width);
+          expect(tip, `${width}px: the arrow's tip reaches the gap beside the tables`).toBeLessThanOrEqual(tables.x + tables.width + 28);
+        } else {
+          expect(arrow.y, `${width}px: the note is right under the tables`).toBeGreaterThanOrEqual(tables.y + tables.height);
+          expect(arrow.y + arrow.height, `${width}px: the note comes before the card`).toBeLessThanOrEqual(card.y);
+        }
+        await ctx.close();
+      }
+    });
+
+    test('hero: on phones the window fills the column and the tug stays locked to its corner, in the water', async ({ browser }) => {
+      for (const width of [320, 360, 390, 430, 500, 600]) {
+        const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+        const page = await ctx.newPage();
+        await page.goto(home);
+        const win = (await page.locator('.app-window').boundingBox())!;
+        const column = (await page.locator('.hero-visual').boundingBox())!;
+        const tug = (await page.locator('.home-hero .tow-tug').boundingBox())!;
+        const water = (await page.locator('.home-hero .waterline').boundingBox())!;
+        expect(Math.abs(win.width - column.width), `${width}px: the window fills the column`).toBeLessThanOrEqual(1);
+        expect(tug.y, `${width}px: the tug is under the window`).toBeGreaterThanOrEqual(win.y + win.height);
+        expect(Math.abs(win.x + win.width - (tug.x + tug.width) - 27), `${width}px: the tug keeps its place under the window's right corner`).toBeLessThanOrEqual(2);
+        expect(tug.y + tug.height * .9, `${width}px: the keel is in the water`).toBeGreaterThan(water.y);
+        expect(tug.y + tug.height * .9, `${width}px: the keel is in the water`).toBeLessThanOrEqual(water.y + water.height);
+        await ctx.close();
+      }
+    });
+
+    test('hero: the tow line stays on the stern through the entrance animation', async ({ page }) => {
+      for (const width of [1000, 1920, 2560]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(home);
+        const gap = await page.evaluate(() => {
+          document.getAnimations().filter((a) => /tow-/.test((a as CSSAnimation).animationName ?? '')).forEach((a) => { a.pause(); a.currentTime = 250; });
+          return document.querySelector('.tow-line')!.getBoundingClientRect().left - document.querySelector('.tow-tug')!.getBoundingClientRect().right;
+        });
+        expect(Math.abs(gap), `${width}px: the line reaches the tug at the animation's start`).toBeLessThanOrEqual(16);
+      }
+    });
+
+    test('hero: the boat and the water are above the fold on common screens', async ({ browser }) => {
+      for (const [width, height] of [[1280, 680], [1440, 790], [1536, 730], [1600, 900], [1720, 1000], [1920, 970]]) {
+        const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
+        const page = await ctx.newPage();
+        await page.goto(home);
+        await page.evaluate(() => document.fonts.ready);
+        const tug = (await page.locator('.home-hero .tow-tug').boundingBox())!;
+        expect(tug.y + tug.height * .9, `${width}x${height}: the keel is on the first screen`).toBeLessThanOrEqual(height);
+        await ctx.close();
       }
     });
 
@@ -99,14 +162,30 @@ for (const lang of LANGS) {
           // the headline has its own row across the hero: it may never run into the window below it
           const h1Bottom = await page.locator('.hero-title').evaluate((h) => { const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().bottom; });
           expect(h1Bottom, `the headline ends above the window at ${width}px`).toBeLessThan(win.y);
+          const textBox = (selector: string) => page.locator(selector).evaluate((h) => { const r = document.createRange(); r.selectNodeContents(h); const b = r.getBoundingClientRect(); return { top: b.top, right: b.right, bottom: b.bottom }; });
+          const subtitle = await textBox('.hero-subtitle');
+          const vision = await textBox('.hero-vision');
+          expect(vision.top, `${width}px: the vision line stays clear of the subtitle`).toBeGreaterThanOrEqual(subtitle.bottom - 1);
           const intro = (await page.locator('.hero-intro').boundingBox())!;
-          const visual = (await page.locator('.hero-visual').boundingBox())!;
-          const note = (await page.locator('.hero-scribble').boundingBox())!;
-          expect(Math.abs(visual.y - intro.y), `${width}px: the visual starts beside the introduction`).toBeLessThanOrEqual(1);
-          expect(win.y - intro.y, `${width}px: only the compact callout separates the window from the introduction`).toBeLessThanOrEqual(64);
-          expect(note.y + note.height, `${width}px: the callout stays above the window toolbar`).toBeLessThanOrEqual(win.y - 4);
+          const thumb = (await page.locator('.intro-thumb').boundingBox())!;
+          const water = (await page.locator('.home-hero .waterline').boundingBox())!;
+          expect(Math.abs(win.y - intro.y), `${width}px: the window starts level with the introduction`).toBeLessThanOrEqual(1);
+          expect(Math.abs(win.y + win.height - (thumb.y + thumb.height)), `${width}px: the window ends level with the video`).toBeLessThanOrEqual(2);
+          // the tug is part of the painting: the same spot on the same wave, whatever the window above it does
+          expect(Math.abs(tug.y + tug.height * .9 - water.y - width * .066), `${width}px: the keel stays at one depth in the painting`).toBeLessThanOrEqual(3);
+          expect(Math.abs(tug.x + tug.width / 2 - width * .3), `${width}px: the tug stays at one spot across the painting`).toBeLessThanOrEqual(3);
+          const lighthouse = (await page.locator('.home-hero .waterline-lighthouse').boundingBox())!;
+          expect(lighthouse.x, `${width}px: the lighthouse is on the right, the tug on the left`).toBeGreaterThan(width / 2);
+          expect(tug.x + tug.width, `${width}px: the tug tows from the window's bottom-left corner`).toBeLessThanOrEqual(win.x);
+          const arrow = (await page.locator('.hero-scribble svg').boundingBox())!;
+          const workspace = (await page.locator('.workspace').boundingBox())!;
+          const tip = { x: arrow.x + arrow.width * 12 / 48, y: arrow.y + arrow.height * 43 / 48 };
+          expect(tip.x, `${width}px: the callout's arrow points at My Workspace`).toBeGreaterThanOrEqual(workspace.x);
+          expect(tip.x, `${width}px: the callout's arrow points at My Workspace`).toBeLessThanOrEqual(workspace.x + workspace.width);
+          expect(arrow.x, `${width}px: the callout stays clear of the vision line`).toBeGreaterThan(vision.right);
+          expect(Math.abs(tip.y - workspace.y), `${width}px: the arrow ends at the top of My Workspace`).toBeLessThanOrEqual(8);
           const copy = (await page.locator('.hero-copy').boundingBox())!;
-          expect(tug.x, `${width}px: the tug clears the copy and video`).toBeGreaterThanOrEqual(copy.x + copy.width);
+          expect(tug.y, `${width}px: the tug clears the copy and video`).toBeGreaterThanOrEqual(copy.y + copy.height);
         }
         const layout = await page.locator('.builder-pane').evaluate(pane => {
           const rect = (selector: string) => {
