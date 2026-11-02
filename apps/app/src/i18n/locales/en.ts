@@ -259,8 +259,8 @@ export const en = {
       },
       storage: {
         kicker: 'Storage · Architecture in progress',
-        title: 'Why DataTug uses OVDB for working context',
-        text: 'How we are keeping sessions, Context Bags, and run inputs together with local SQLite and hosted Firestore profiles.',
+        title: 'OVDB (OpenVaultDB) session storage',
+        text: 'How DataTug is building working context with OVDB (OpenVaultDB): sessions, Context Bags, and run inputs, on local SQLite and hosted Firestore.',
       },
     },
 
