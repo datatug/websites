@@ -149,7 +149,7 @@ for (const lang of LANGS) {
     });
 
     test('hero and builder: illustrations align with their copy and callouts stay clear of pictured controls', async ({ browser }) => {
-      for (const width of [390, 768, 881, 1000, 1180, 1280, 1440, 1680, 1920]) {
+      for (const width of [390, 600, 601, 768, 881, 1000, 1180, 1280, 1440, 1680, 1920]) {
         const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
         const page = await ctx.newPage();
         await page.goto(home);
@@ -187,6 +187,14 @@ for (const lang of LANGS) {
           const copy = (await page.locator('.hero-copy').boundingBox())!;
           expect(tug.y, `${width}px: the tug clears the copy and video`).toBeGreaterThanOrEqual(copy.y + copy.height);
         }
+        if (width <= 600) {
+          await expect(page.locator('.builder-scribble')).toBeHidden();
+          // The earlier Drag-to-join note is separate from the later decorative builder callout.
+          await expect(page.locator('.join-scribble')).toBeVisible();
+          await ctx.close();
+          continue;
+        }
+        await expect(page.locator('.builder-scribble')).toBeVisible();
         const layout = await page.locator('.builder-pane').evaluate(pane => {
           const rect = (selector: string) => {
             const r = pane.querySelector(selector)!.getBoundingClientRect();
