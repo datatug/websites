@@ -217,6 +217,9 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
   .hero-visual { overflow: hidden; }
   .app-window { width: 680px; transform: scale(.49); transform-origin: top left; margin-bottom: -260px; }
   .hero-scribble { display: none; }
+  .builder-scribble {
+    display: none;
+  }
   .integrations-inner { justify-content: start; }
   .explore-grid { grid-template-columns: 1fr; }
   .schema-diagram { gap: 13px; }
