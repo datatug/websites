@@ -174,7 +174,7 @@ export const features = [
       { title: 'Join in the CLI', body: 'Cross-source TugQL joins are available in the command-line interface. One TugQL query can name more than one source. [Join PostgreSQL and MySQL](/en/learn/join-postgresql-and-mysql/) is the how-to for those two engines. The browser join has its own status pill on this page, and [Work across sources](/en/features/work-across-sources/) is the investigation plan for when the answer is not one join yet.' },
       { title: 'Keep the query with the project', body: 'A saved query is a file you can review. [How the demo works](/en/under-the-hood/how-the-demo-works/) shows a project as files in Git, and the [knowledge graph](/en/knowledge-graph/) page describes the longer model being built around that project.' },
     ],
-    outcome: 'You can join data across databases from the CLI without a spreadsheet in the middle. The [compare hub](/en/compare/) says how that differs from a client attached to one connection, and [reconciling two exports](/en/pain-points/reconciling-exports-by-hand/) is the same problem told from the weekly sheet.',
+    outcome: 'You can join data across databases from the CLI without a spreadsheet in the middle. The [compare hub](/en/compare/) says how that differs from a client attached to one connection. The [DataGrip alternative](/en/compare/datagrip/) is the named page for JetBrains DataGrip, and [reconciling two exports](/en/pain-points/reconciling-exports-by-hand/) is the same problem told from the weekly sheet.',
     example: {
       title: 'See a cross-source join in the live demo',
       label: 'Worked example',

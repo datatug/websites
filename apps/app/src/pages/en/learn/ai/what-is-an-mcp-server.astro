@@ -25,7 +25,7 @@ const toc = [
 <section id="datatug">
   <h2>DataTug runs one local database server</h2>
   <p>DataTug's <a href={LINKS.mcpServer}>database MCP server</a> is that adapter for a DataTug project. The CLI command <code>datatug mcp</code> speaks stdio (standard input and output) to a desktop client and talks to a <code>datatug serve</code> daemon you already started. The published tools list projects, schemas, and saved SQL, then run a saved query. They do not include a text-to-SQL tool or a write. When a model writes SQL somewhere else, <a href="/en/pain-points/text-to-sql-you-cannot-trust/">text to SQL accuracy</a> is the check: read the statement before you trust the number. The setup, including Postgres and SQLite scope, is on that page, taken from the project documentation.</p>
-  <p><a href={LINKS.waysToUse}>Ways to use DataTug</a> shows the same server as one status among the agent integrations. <a href="/en/features/cross-source-joins/">Query multiple databases at once</a> is a CLI join, not an MCP tool.</p>
+  <p><a href={LINKS.waysToUse}>Ways to use DataTug</a> shows the same server as one status among the agent integrations. <a href="/en/features/cross-source-joins/">Query multiple databases at once</a> is a CLI join, not an MCP tool. <a href={LINKS.compareDatagrip}>DataTug vs DataGrip</a> compares that server with JetBrains DataGrip.</p>
 </section>
 <section id="read-only">
   <h2>Read-only is a choice you still have to make</h2>

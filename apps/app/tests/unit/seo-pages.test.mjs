@@ -41,6 +41,12 @@ const pages = [
     phrases: ['dbeaver alternative'],
   },
   {
+    file: 'en/compare/datagrip/index.html',
+    url: 'https://datatug.app/en/compare/datagrip/',
+    h1: 'DataGrip alternative',
+    phrases: ['datagrip alternative', 'free datagrip alternative', 'datatug vs datagrip'],
+  },
+  {
     file: 'en/learn/query-firestore-with-sql/index.html',
     url: 'https://datatug.app/en/learn/query-firestore-with-sql/',
     h1: 'Query Firestore with SQL',

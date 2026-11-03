@@ -74,6 +74,7 @@ export const LINKS = {
   pricing: PRICING_PATH,
   compare: '/en/compare/',
   compareChat2db: '/en/compare/chat2db/',
+  compareDatagrip: '/en/compare/datagrip/',
   compareDbeaver: '/en/compare/dbeaver/',
   mcpServer: '/en/features/mcp-server/',
   queryFirestoreWithSql: '/en/learn/query-firestore-with-sql/',
@@ -113,7 +114,7 @@ export const PAIN_POINT_PAGES = ARTICLES.map((article) => article.slug);
 export const GUIDE_PAGES = ['mcp-server'] as const;
 
 /** Named product comparisons. The hub stays at `/en/compare/`. */
-export const COMPARE_PAGES = ['chat2db', 'dbeaver'] as const;
+export const COMPARE_PAGES = ['chat2db', 'datagrip', 'dbeaver'] as const;
 
 /** Learn articles outside the four Chinook SQL lessons. */
 export const LEARN_ARTICLES = ['query-firestore-with-sql', 'join-postgresql-and-mysql', 'ai/what-is-an-mcp-server'] as const;
