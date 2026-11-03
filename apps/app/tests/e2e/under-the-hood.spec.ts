@@ -65,7 +65,7 @@ test('read from the home page, open the article, refresh, and return to the sect
   await page.getByRole('link', { name: 'Read the article', exact: false }).click();
   await expect(page).toHaveURL(ARTICLE);
   await page.reload();
-  await expect(page).toHaveTitle('Why DataTug uses OVDB for working context — DataTug');
+  await expect(page).toHaveTitle('OVDB (OpenVaultDB) session storage — DataTug');
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://datatug.app${ARTICLE}`);
