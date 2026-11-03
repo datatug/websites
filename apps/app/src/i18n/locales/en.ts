@@ -98,8 +98,10 @@ export const en = {
     },
 
     sources: {
+      title: 'Connect the data sources you already use',
       worksToday: 'Works today',
-      notYet: 'Not supported yet',
+      comingSoon: 'Coming soon',
+      details: 'See what each source supports',
       http: 'REST APIs',
     },
 

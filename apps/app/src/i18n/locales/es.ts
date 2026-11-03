@@ -150,8 +150,10 @@ export const es: Dict = {
       }
     },
     "sources": {
+      "title": "Conecta las fuentes de datos que ya usas",
       "worksToday": "Funciona hoy",
-      "notYet": "Aún no compatible",
+      "comingSoon": "Próximamente",
+      "details": "Qué admite cada fuente",
       "http": "APIs REST"
     },
     "pricingActions": "Acciones de precios",

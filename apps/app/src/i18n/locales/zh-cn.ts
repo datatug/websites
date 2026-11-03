@@ -150,8 +150,10 @@ export const zhCn: Dict = {
       }
     },
     "sources": {
+      "title": "连接您已在使用的数据源",
       "worksToday": "现已支持",
-      "notYet": "即将推出",
+      "comingSoon": "即将支持",
+      "details": "查看各数据源的支持情况",
       "http": "REST API"
     },
     "pricingActions": "方案操作",

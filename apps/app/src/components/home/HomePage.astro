@@ -45,6 +45,7 @@ const seconds = nf(2).format(0.42);
 
 const worksToday = databases.filter(db => db.group === 'implemented');
 const notYet = databases.filter(db => db.group !== 'implemented');
+const sourceName = (name: string) => (name === 'REST APIs' ? h.sources.http : name);
 const w = h.window;
 const sources = [
   { name: w.sources.local, items: ['SQLite', 'PostgreSQL', 'MySQL', w.sources.files] },
@@ -138,13 +139,15 @@ const b = h.builder;
   {/* What DataTug consists of: the kit's strip, shared with datatug.io and datatug.ai. Its look is mapped onto this palette in home-extras.css. On this site the app card opens the app's start page and the others leave for datatug.io and datatug.ai (the kit's platform.ts). */}
   <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ agent: skillsHref(locale) }} />
 
-  <div class="integrations sources-strip"><div class="home-wrap sources-rows"><div class="integrations-inner">
-    <a class="strip-label" href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{h.sources.worksToday}<EnOnly locale={locale} /></a>
-    {worksToday.map((item) => <span>{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + 'blue'} aria-hidden="true">{String(item.name)[0]}</b>}{locale === 'ru' && item.name === 'REST APIs' ? 'REST API' : item.name}</span>)}
-    </div><div class="integrations-inner">
-    <div class="source-group-caption"><a class="strip-label not-yet" href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{locale === 'ru' ? 'Другие источники' : 'More sources'}<EnOnly locale={locale} /></a><small class="source-availability">{locale === 'ru' ? 'Доступность зависит от источника' : 'Availability varies — see support details'}</small></div>
-    {notYet.map((item) => <span class="not-yet">{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + 'blue'} aria-hidden="true">{String(item.name)[0]}</b>}{locale === 'ru' && item.name === 'REST APIs' ? 'REST API' : item.name}</span>)}
-  </div></div></div>
+  {/* Data sources: what works today and what is coming, as two plain lists from the supported-databases catalogue. */}
+  <section class="sources-section" aria-labelledby="sources-title"><div class="home-wrap">
+    <h2 id="sources-title">{h.sources.title}</h2>
+    <div class="sources-columns">
+      <div class="sources-group"><h3>{h.sources.worksToday}</h3><p class="sources-list">{worksToday.map((item) => sourceName(item.name)).join(', ')}</p></div>
+      <div class="sources-group not-yet"><h3>{h.sources.comingSoon}</h3><p class="sources-list">{notYet.map((item) => sourceName(item.name)).join(', ')}</p></div>
+    </div>
+    <a class="sources-details" href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{h.sources.details}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a>
+  </div></section>
 
   <AskDemo locale={locale} />
 

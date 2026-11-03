@@ -150,8 +150,10 @@ export const uk: Dict = {
       }
     },
     "sources": {
+      "title": "Підключайте джерела даних, якими вже користуєтеся",
       "worksToday": "Працює вже зараз",
-      "notYet": "Поки не підтримується",
+      "comingSoon": "Незабаром",
+      "details": "Що підтримує кожне джерело",
       "http": "REST API"
     },
     "pricingActions": "Дії з тарифами",
