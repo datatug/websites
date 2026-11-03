@@ -87,8 +87,7 @@ export const ja: Dict = {
       "openApp": "DataTug を開く", "openWebUi": "DataTug Web UI を開く", "subtitle": "ワンクリックで自動結合 — 意味で、ON 句なしで。", "vision": "AI で意味のグラフを育てる。",
       "fine": [
         "デモ利用に登録不要",
-        "個人および公開プロジェクトは無料",
-        "クレジットカード不要"
+        "個人および公開プロジェクトは無料"
       ],
       "installCli": "または CLI をインストール",
       "scribble": [
@@ -151,8 +150,10 @@ export const ja: Dict = {
       }
     },
     "sources": {
+      "title": "すでにお使いのデータソースに接続",
       "worksToday": "現在利用可能",
-      "notYet": "今後対応予定",
+      "comingSoon": "近日対応",
+      "details": "各データソースの対応内容",
       "http": "REST API"
     },
     "pricingActions": "料金プランの確認",
@@ -367,7 +368,6 @@ export const ja: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "現在 CLI が対応しているデータソース種類"
       },
       "tugql": {

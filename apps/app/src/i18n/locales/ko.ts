@@ -87,8 +87,7 @@ export const ko: Dict = {
       "openApp": "DataTug 열기", "openWebUi": "DataTug Web UI 열기", "subtitle": "클릭 한 번으로 자동 조인 — 의미로, ON 절 없이.", "vision": "AI와 함께 의미 그래프를 키우세요.",
       "fine": [
         "가입 없이 데모 체험 가능",
-        "개인 및 공개 프로젝트 무료",
-        "신용카드 등록 불필요"
+        "개인 및 공개 프로젝트 무료"
       ],
       "installCli": "또는 CLI 설치",
       "scribble": [
@@ -151,8 +150,10 @@ export const ko: Dict = {
       }
     },
     "sources": {
+      "title": "이미 사용 중인 데이터 소스에 연결하세요",
       "worksToday": "지금 바로 사용 가능",
-      "notYet": "출시 예정",
+      "comingSoon": "곧 지원 예정",
+      "details": "소스별 지원 내용 보기",
       "http": "REST API"
     },
     "pricingActions": "요금제 옵션",
@@ -367,7 +368,6 @@ export const ko: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "현재 CLI가 읽을 수 있는 데이터 소스 종류"
       },
       "tugql": {
