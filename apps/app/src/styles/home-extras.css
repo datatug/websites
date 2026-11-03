@@ -118,15 +118,15 @@
 
 /* ---- data sources: two plain lists, side by side from 700px ---- */
 .sources-section { background: #fff; border-block: 1px solid #eef3fa; padding: 36px 0; }
-.sources-layout { display: grid; grid-template-columns: minmax(0, 1fr) 200px; column-gap: 32px; align-items: center; }
-.sources-layout > h2, .sources-layout > .sources-columns, .sources-layout > .sources-details { grid-column: 1; }
-.sources-illo { grid-column: 2; grid-row: 1 / span 3; width: 200px; }
+.sources-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 32px; align-items: center; }
+.sources-layout > h2, .sources-layout > .sources-columns, .sources-layout > .sources-details { grid-column: 2; }
+.sources-illo { grid-column: 1; grid-row: 1 / span 3; width: 200px; }
 @media (max-width: 600px) {
-  .sources-layout { grid-template-columns: minmax(0, 1fr) 120px; column-gap: 12px; }
+  .sources-layout { grid-template-columns: 120px minmax(0, 1fr); column-gap: 12px; }
   .sources-illo { grid-row: 1; width: 120px; }
   .sources-layout > .sources-columns, .sources-layout > .sources-details { grid-column: 1 / -1; }
 }
-.sources-section h2 { margin: 0 0 18px; color: var(--home-navy); font-size: clamp(24px, 2.2vw, 36px); line-height: 1.15; letter-spacing: -.045em; }
+.sources-section h2 { overflow-wrap: anywhere; margin: 0 0 18px; color: var(--home-navy); font-size: clamp(24px, 2.2vw, 36px); line-height: 1.15; letter-spacing: -.045em; }
 .sources-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 40px; }
 @media (min-width: 700px) { .sources-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sources-group h3 { margin: 0 0 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #0b6b47; }
