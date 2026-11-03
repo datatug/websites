@@ -87,8 +87,7 @@ export const zhTw: Dict = {
       "openApp": "開啟 DataTug", "openWebUi": "開啟 DataTug Web UI", "subtitle": "一鍵自動關聯——依意義，不需 ON 子句。", "vision": "借助 AI，建立你的意義圖譜。",
       "fine": [
         "示範免註冊直接體驗",
-        "個人與公開開源專案完全免費",
-        "無需信用卡"
+        "個人與公開開源專案完全免費"
       ],
       "installCli": "或安裝 CLI",
       "scribble": [
@@ -151,8 +150,10 @@ export const zhTw: Dict = {
       }
     },
     "sources": {
+      "title": "連接您已在使用的資料來源",
       "worksToday": "現已支援",
-      "notYet": "即將推出",
+      "comingSoon": "即將支援",
+      "details": "查看各資料來源的支援情況",
       "http": "REST API"
     },
     "pricingActions": "方案選項",
@@ -367,7 +368,6 @@ export const zhTw: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "CLI 目前已支援連接的資料來源種類"
       },
       "tugql": {

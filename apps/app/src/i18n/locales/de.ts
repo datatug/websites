@@ -87,8 +87,7 @@ export const de: Dict = {
       "openApp": "DataTug öffnen", "openWebUi": "DataTug Web UI öffnen", "subtitle": "Automatisch verknüpfen mit 1 Klick – nach Bedeutung, ohne ON-Klausel.", "vision": "Bauen Sie Ihren Bedeutungsgraphen mit KI auf.",
       "fine": [
         "Keine Registrierung für die Demo nötig",
-        "Kostenlos für persönliche und öffentliche Projekte",
-        "Keine Kreditkarte erforderlich"
+        "Kostenlos für persönliche und öffentliche Projekte"
       ],
       "installCli": "oder die CLI installieren",
       "scribble": [
@@ -151,8 +150,10 @@ export const de: Dict = {
       }
     },
     "sources": {
+      "title": "Verbinden Sie die Datenquellen, die Sie bereits nutzen",
       "worksToday": "Funktioniert bereits",
-      "notYet": "Noch nicht unterstützt",
+      "comingSoon": "Demnächst",
+      "details": "Was jede Quelle unterstützt",
       "http": "REST-APIs"
     },
     "pricingActions": "Preise anzeigen",
@@ -367,7 +368,6 @@ export const de: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "Quellentypen, die die CLI heute unterstützt"
       },
       "tugql": {

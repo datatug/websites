@@ -3,9 +3,11 @@ import type { Feature } from '../../content/features';
 
 interface Props { kind: Feature['visual']; compact?: boolean }
 const { kind, compact = false } = Astro.props;
+/** Illustrations drawn from the demo story (the case of order 11045) rather than from the live demo project. */
+const storyKinds: readonly string[] = ['query', 'card', 'http', 'publicdata', 'board', 'logs', 'incident', 'meanings'];
 ---
 <div class:list={['feature-visual', `feature-visual--${kind}`, { 'feature-visual--compact': compact }]} aria-hidden="true">
-  <div class="feature-visual__top"><span></span><span></span><span></span><strong>{kind === 'detective' ? 'STATIC CASE ILLUSTRATION' : kind === 'checks' ? 'STATIC CHECK ILLUSTRATION' : 'DataTug / Demo project'}</strong></div>
+  <div class="feature-visual__top"><span></span><span></span><span></span><strong>{kind === 'detective' ? 'STATIC CASE ILLUSTRATION' : kind === 'checks' ? 'STATIC CHECK ILLUSTRATION' : storyKinds.includes(kind) ? 'STATIC ILLUSTRATION · ORDER 11045' : 'DataTug / Demo project'}</strong></div>
   {kind === 'schema' && <div class="feature-visual__body">
     <div class="feature-visual__side"><b>Data explorer</b><span>⌕ &nbsp; Search tables</span><em>Chinook / SQLite</em><strong>Customer</strong><span>Invoice</span><span>InvoiceLine</span></div>
     <div class="feature-visual__main"><small>SCHEMA · CUSTOMER</small><h4>Customer</h4><div class="feature-visual__fields"><span>Id <i>primary key</i></span><span>FirstName</span><span>LastName</span><span>Email</span></div><div class="feature-visual__relation">Customer.Id <b>→</b> Invoice.CustomerId</div></div>
@@ -28,5 +30,31 @@ const { kind, compact = false } = Astro.props;
   </div>}
   {kind === 'checks' && <div class="feature-visual__body">
     <div class="feature-visual__main feature-visual__main--wide"><small>MANUAL CHECK · validate-invoice</small><h4>Invoice expectations</h4><div class="feature-visual__check-tree"><div><b>validate-invoice</b><span>2 queries · 1 nested Check</span></div><i aria-hidden="true">↳</i><div class="feature-visual__check-child"><b>invoice-lines-total</b><span>row · invoice 1042 · failed</span></div><i aria-hidden="true">↳</i><div class="feature-visual__check-child"><b>crm-customer</b><span>set · customer 88 · passed</span></div></div><div class="feature-visual__check-outcome"><b>Outcome · needs review</b><span>Severity · warning</span></div></div>
+  </div>}
+  {kind === 'query' && <div class="feature-visual__body">
+    <div class="feature-visual__main feature-visual__main--wide"><small>SAVED QUERY · NORTHWIND</small><h4>Orders for a customer</h4><div class="feature-visual__param"><b>Parameter</b><span>CustomerID = BOTTM</span></div><div class="feature-visual__code">select OrderID, RequiredDate, ShippedDate<br />from Orders<br />where CustomerID = @CustomerID</div><div class="feature-visual__record"><b>11045</b><span>required 21 May 2018</span><span>not shipped</span></div><div class="feature-visual__hint">Preview the SQL, then run · results below the editor</div></div>
+  </div>}
+  {kind === 'card' && <div class="feature-visual__body">
+    <div class="feature-visual__side"><b>Orders</b><div class="feature-visual__grid"><span>11038 · SUPRD</span><span class="is-selected">11045 · BOTTM</span><span>11062 · REGGC</span></div></div>
+    <div class="feature-visual__main"><small>CARD · CUSTOMER</small><h4>Bottom-Dollar Markets</h4><div class="feature-visual__fields"><span>BOTTM <i>customer ID</i></span><span>Tsawassen <i>Canada</i></span></div><div class="feature-visual__connector">Recent orders</div><div class="feature-visual__record"><b>11045</b><span>due 21 May · not shipped</span></div><div class="feature-visual__hint">Opens beside the grid when a CustomerID is selected</div></div>
+  </div>}
+  {kind === 'http' && <div class="feature-visual__body">
+    <div class="feature-visual__main feature-visual__main--wide"><small>HTTP QUERY · CARRIER</small><h4>Booking for an order</h4><div class="feature-visual__param"><b>GET</b><span>/bookings?order=11045</span></div><div class="feature-visual__fields"><span>order <i>from the selected row</i></span><span>Authorization <i>not saved</i></span></div><div class="feature-visual__code">{'{'} "order": 11045,<br />&nbsp;&nbsp;"booking": null {'}'}</div><div class="feature-visual__hint">Status · timing · headers · formatted JSON</div></div>
+  </div>}
+  {kind === 'publicdata' && <div class="feature-visual__body">
+    <div class="feature-visual__main feature-visual__main--wide"><small>PUBLIC DATA · OVDB DIRECTORY</small><h4>Add what your database lacks</h4><div class="feature-visual__source"><b>▤ &nbsp; Northwind orders</b><span>11045 · ShipCountry Canada</span></div><div class="feature-visual__connector">↓ Country meaning</div><div class="feature-visual__source"><b>◇ &nbsp; Countries (public)</b><span>Canada · CAD</span></div><div class="feature-visual__source"><b>▣ &nbsp; Exchange rate</b><span>USD → CAD · dated</span></div><div class="feature-visual__hint">Release, provenance and licence stay with the query</div></div>
+  </div>}
+  {kind === 'board' && <div class="feature-visual__body">
+    <div class="feature-visual__main feature-visual__main--wide"><small>BOARD · ORDERS AT RISK</small><h4>Unshipped orders · days left</h4><div class="feature-visual__bars"><span class="is-risk">11045 · 1 <i style="width: 12%"></i></span><span>11062 · 8 <i style="width: 100%"></i></span></div><div class="feature-visual__record"><b>Demo clock</b><span>20 May 2018 10:00 UTC</span></div><div class="feature-visual__hint">Each widget runs a saved project query</div></div>
+  </div>}
+  {kind === 'logs' && <div class="feature-visual__body">
+    <div class="feature-visual__main feature-visual__main--wide"><small>LOGS · correlation-11045</small><h4>Read where they live</h4><div class="feature-visual__log"><span><b>INFO</b>request-11045 received</span><span class="is-warn"><b>WARN</b>route-17-2 expired 19 May</span><span class="is-error"><b>ERROR</b>attempt-11045-1 blocked</span></div><div class="feature-visual__hint">Filtered in place · nothing ingested</div></div>
+  </div>}
+  {kind === 'incident' && <div class="feature-visual__body">
+    <div class="feature-visual__side"><b>INCIDENT</b><span>Order 11045 not shipped</span><strong>Investigating</strong><span>Raised by Sarah</span><span>Case by Maya</span></div>
+    <div class="feature-visual__main"><small>APPEND-ONLY HISTORY</small><h4>What happened</h4><div class="feature-visual__case-trail"><span><b>Raised</b> customer asks about 11045</span><i aria-hidden="true">↓</i><span><b>Evidence</b> attempt blocked, route expired</span><i aria-hidden="true">↓</i><span><b>Resolved</b> with a Resolution Record</span></div><div class="feature-visual__hint">Replay shows what the team knew at each step</div></div>
+  </div>}
+  {kind === 'meanings' && <div class="feature-visual__body">
+    <div class="feature-visual__main feature-visual__main--wide"><small>MEANING · Order.id</small><h4>Same order, two databases</h4><div class="feature-visual__fields"><span>Orders.OrderID <i>Northwind</i></span><span>requests.order_id <i>Shipping</i></span></div><div class="feature-visual__relation">Orders.OrderID <b>≡</b> Order.id <b>≡</b> requests.order_id</div><div class="feature-visual__hint">Results show the meaning of each mapped column</div></div>
   </div>}
 </div>

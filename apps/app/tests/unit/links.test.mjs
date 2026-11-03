@@ -32,13 +32,15 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
   assert.equal(LINKS.waysToUseIntegrations, '/en/ways-to-use/#integrations');
   // and nothing else is built there: a page without a link here is a page nobody can reach
   const pageNames = readdirSync(new URL('../../src/pages/en/', import.meta.url)).map((f) => f.replace(/\.astro$/, ''));
-  assert.deepEqual([...new Set(pageNames)].sort(), [...INNER_PAGES, 'features', 'under-the-hood', 'videos', 'learn', 'pain-points'].sort());
+  // (the videos page is built from src/pages/[locale]/videos.astro, in English and Russian, like the demo page)
+  assert.deepEqual([...new Set(pageNames)].sort(), [...INNER_PAGES, 'features', 'under-the-hood', 'learn', 'pain-points'].sort());
+  assert.ok(existsSync(new URL('../../src/pages/[locale]/videos.astro', import.meta.url)), 'the videos page: /en/videos/ and /ru/videos/');
   assert.equal(pageNames.filter((name) => name === 'compare').length, 2, 'compare.astro and compare/ both exist');
   assert.equal(LINKS.features, '/en/features/');
   assert.ok(existsSync(new URL('../../src/pages/en/features/index.astro', import.meta.url)));
   assert.ok(existsSync(new URL('../../src/pages/en/features/[slug].astro', import.meta.url)));
   assert.equal(FEATURE_PAGES.length, features.length);
-  assert.equal(FEATURE_PAGES.at(-1), 'cross-source-joins');
+  assert.equal(FEATURE_PAGES.at(-1), 'preserve-data-knowledge');
   assert.deepEqual(GUIDE_PAGES, ['mcp-server']);
   assert.deepEqual(COMPARE_PAGES, ['chat2db', 'datagrip', 'dbeaver']);
   assert.deepEqual(LEARN_ARTICLES, ['query-firestore-with-sql', 'ai/what-is-an-mcp-server']);

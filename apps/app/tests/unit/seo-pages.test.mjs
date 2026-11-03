@@ -58,6 +58,12 @@ const pages = [
     h1: 'What is an MCP server',
     phrases: ['what is an mcp server'],
   },
+  {
+    file: 'en/pain-points/text-to-sql-you-cannot-trust/index.html',
+    url: 'https://datatug.app/en/pain-points/text-to-sql-you-cannot-trust/',
+    h1: 'Text to SQL accuracy',
+    phrases: ['text to sql accuracy', 'verify ai generated sql', 'can you trust ai-generated sql'],
+  },
 ];
 
 test('each new SEO page has one H1, a short title, a 140-160 character description, and breadcrumbs', opts, () => {

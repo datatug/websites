@@ -81,7 +81,7 @@ export function isoDuration(seconds: number): string {
 }
 
 /** One VideoObject per film on the videos page. The thumbnail is an absolute address; the player is the privacy-enhanced embed. */
-export function videoStructuredData(videos: { id: string; title: string; description: string; seconds: number; poster: string }[], uploadDate: string) {
+export function videoStructuredData(videos: { id: string; title: string; description: string; seconds: number; poster: string }[], uploadDate: string, inLanguage?: string) {
   return videos.map((video) => ({
     '@context': 'https://schema.org',
     '@type': 'VideoObject',
@@ -89,6 +89,7 @@ export function videoStructuredData(videos: { id: string; title: string; descrip
     description: video.description,
     thumbnailUrl: new URL(video.poster, SITE).href,
     uploadDate,
+    ...(inLanguage ? { inLanguage } : {}),
     duration: isoDuration(video.seconds),
     embedUrl: `https://www.youtube-nocookie.com/embed/${video.id}`,
     contentUrl: `https://youtu.be/${video.id}`,
