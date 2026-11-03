@@ -118,11 +118,11 @@
 
 /* ---- data sources: two plain lists, side by side from 700px ---- */
 .sources-section { background: #fff; border-block: 1px solid #eef3fa; padding: 36px 0; }
-.sources-layout { display: grid; grid-template-columns: minmax(0, 1fr) 200px; column-gap: 32px; align-items: center; }
-.sources-layout > h2, .sources-layout > .sources-columns, .sources-layout > .sources-details { grid-column: 1; }
-.sources-illo { grid-column: 2; grid-row: 1 / span 3; width: 200px; }
+.sources-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 32px; align-items: center; }
+.sources-layout > h2, .sources-layout > .sources-columns, .sources-layout > .sources-details { grid-column: 2; }
+.sources-illo { grid-column: 1; grid-row: 1 / span 3; width: 200px; }
 @media (max-width: 600px) {
-  .sources-layout { grid-template-columns: minmax(0, 1fr) 120px; column-gap: 12px; }
+  .sources-layout { grid-template-columns: 120px minmax(0, 1fr); column-gap: 12px; }
   .sources-illo { grid-row: 1; width: 120px; }
   .sources-layout > .sources-columns, .sources-layout > .sources-details { grid-column: 1 / -1; }
 }
