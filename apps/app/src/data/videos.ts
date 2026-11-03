@@ -1,7 +1,8 @@
 /**
  * DataTug's films, in the order the videos page (src/pages/en/videos.astro) shows them. One list feeds the cards and the
  * VideoObject structured data, so a film is added in one place. The page exists in English and Russian (`/en/videos/`, `/ru/videos/`):
- * the Russian films are the same four with Russian narration and on-screen words (YouTube, Unlisted, 2026-10-29), listed below the English ones.
+ * the Russian films are the first four with Russian narration and on-screen words (YouTube, Unlisted, 2026-10-29), listed below the English ones.
+ * The Perimeter vision film (2026-11-03) is English only.
  */
 export interface Video {
   id: string;
@@ -57,6 +58,17 @@ export const DATATUG_VIDEOS: Video[] = [
     posterHeight: 720,
     objectPosition: '50% 40%',
   },
+  {
+    id: 'OEqX2CdP6CQ',
+    title: 'DataTug Perimeter — who can reach your data',
+    duration: '2:03',
+    seconds: 123,
+    description: 'A vision of DataTug Perimeter, in development: see who can reach which data and why, grant temporary access with approval, and audit who did what, when.',
+    poster: '/static/illustrations/perimeter-vision-poster-1280.webp',
+    posterWidth: 1280,
+    posterHeight: 720,
+    objectPosition: '50% 50%',
+  },
 ];
 
 /** The film from the MeaningGraph.I/O project, shown under its own sub-heading. */
@@ -75,7 +87,7 @@ export const MEANINGGRAPH_VIDEO: Video = {
 
 export const ALL_VIDEOS: Video[] = [...DATATUG_VIDEOS, MEANINGGRAPH_VIDEO];
 
-/** The languages that have their own films, and so their own videos page: English, and Russian (narration and on-screen words; the same four films). */
+/** The languages that have their own films, and so their own videos page: English, and Russian (narration and on-screen words; the first four films). */
 export const VIDEO_LOCALES = ['en', 'ru'] as const;
 export type VideoLocale = (typeof VIDEO_LOCALES)[number];
 

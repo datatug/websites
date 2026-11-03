@@ -4,7 +4,7 @@ import { failOnConsoleErrors, overflowX } from './helpers';
 
 /** The films of each language, by YouTube id: the English ones, and the Russian ones (Unlisted, 2026-10-29). */
 const FILMS = {
-  en: { intro: 'tjOzdzB_PGA', overview: 'mBKmMAXO3z8', explainer: '_mla67RoPWY', meaningGraph: 'FQKSkWI0qDM' },
+  en: { intro: 'tjOzdzB_PGA', overview: 'mBKmMAXO3z8', explainer: '_mla67RoPWY', perimeter: 'OEqX2CdP6CQ', meaningGraph: 'FQKSkWI0qDM' },
   ru: { intro: 'vZ269hlOMBs', overview: 'GwjmcaiwXLY', explainer: 'fIPbE_RpZeI', meaningGraph: 'qMVx6FR20GA' },
 } as const;
 
@@ -70,11 +70,11 @@ test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () 
     check();
   });
 
-  test('/en/videos/: the English films, unchanged', async ({ page }) => {
+  test('/en/videos/: the English films, with the Perimeter vision film (English only) before the MeaningGraph one', async ({ page }) => {
     await page.goto('/en/videos/');
     await expect(page.locator('h1')).toHaveText('DataTug videos');
     const ids = await page.locator('.video-card .video-thumb').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId));
-    expect(ids).toEqual([FILMS.en.intro, FILMS.en.overview, FILMS.en.explainer, FILMS.en.meaningGraph]);
+    expect(ids).toEqual([FILMS.en.intro, FILMS.en.overview, FILMS.en.explainer, FILMS.en.perimeter, FILMS.en.meaningGraph]);
     await expect(page.locator('link[rel="alternate"][hreflang="ru"]')).toHaveAttribute('href', 'https://datatug.app/ru/videos/');
   });
 

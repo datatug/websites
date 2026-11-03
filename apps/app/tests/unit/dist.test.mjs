@@ -857,7 +857,7 @@ test('the sitemap gives the demo page its two versions, not a cluster of fourtee
 
 // ---- 7. the videos page in English and Russian, and the Russian films on the Russian home page (founder 2026-10-29: the Russian films, on YouTube) ----
 
-const EN_FILMS = ['tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'FQKSkWI0qDM'];
+const EN_FILMS = ['tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'OEqX2CdP6CQ', 'FQKSkWI0qDM'];
 const RU_FILMS = ['vZ269hlOMBs', 'GwjmcaiwXLY', 'fIPbE_RpZeI', 'qMVx6FR20GA'];
 const videoPages = built ? Object.fromEntries(VIDEO_LOCALES.map((l) => [l, read(`${l}/videos/index.html`)])) : {};
 const ids = (html, list) => list.filter((id) => html.includes(id));
@@ -870,11 +870,11 @@ test('the videos page: /en/videos/ lists the English films, /ru/videos/ the Russ
     assert.deepEqual(canonical(html), [`https://datatug.app/${l}/videos/`], l);
     assert.deepEqual(cluster(html), ['en https://datatug.app/en/videos/', 'ru https://datatug.app/ru/videos/', 'x-default https://datatug.app/en/videos/'], l);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${l}: one h1`);
-    // four films, each as a card with its YouTube address, and one VideoObject each in the structured data
-    assert.deepEqual(ids(html, l === 'ru' ? RU_FILMS : EN_FILMS), l === 'ru' ? RU_FILMS : EN_FILMS, `${l}: its four films`);
+    // its films (five English, four Russian: the Perimeter film is English only), each as a card with its YouTube address, and one VideoObject each in the structured data
+    assert.deepEqual(ids(html, l === 'ru' ? RU_FILMS : EN_FILMS), l === 'ru' ? RU_FILMS : EN_FILMS, `${l}: its films`);
     assert.deepEqual(ids(html, l === 'ru' ? EN_FILMS : RU_FILMS), [], `${l}: none of the other language's films`);
     const videoObjects = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].flatMap((m) => JSON.parse(m[1])).filter((o) => o['@type'] === 'VideoObject');
-    assert.equal(videoObjects.length, 4, `${l}: four VideoObjects`);
+    assert.equal(videoObjects.length, (l === 'ru' ? RU_FILMS : EN_FILMS).length, `${l}: one VideoObject per film`);
     for (const o of videoObjects) {
       assert.match(o.contentUrl, /^https:\/\/youtu\.be\/[\w-]{11}$/, `${l}: ${o.name}`);
       assert.equal(o.inLanguage, l === 'ru' ? 'ru' : undefined, `${l}: ${o.name}`);
@@ -899,7 +899,7 @@ test('the Russian home page shows the Russian films (the hero, the explainer, th
   for (const [url, html] of Object.entries(homes)) {
     const ru = url === '/ru/';
     const shown = [...html.matchAll(/data-youtube-id="([^"]+)"/g)].map((m) => m[1]).sort();
-    const want = (ru ? [RU_FILMS[0], RU_FILMS[2], RU_FILMS[3]] : [EN_FILMS[0], EN_FILMS[2], EN_FILMS[3]]).sort();
+    const want = (ru ? [RU_FILMS[0], RU_FILMS[2], RU_FILMS.at(-1)] : [EN_FILMS[0], EN_FILMS[2], EN_FILMS.at(-1)]).sort(); // the hero, the explainer and the MeaningGraph film (last)
     assert.deepEqual(shown, want, `${url}: the films on the home page`);
     assert.match(html, ru ? /class="intro-all" href="\/ru\/videos\/"(?![^>]*hreflang)/ : /class="intro-all" href="\/en\/videos\/"[^>]*>/, `${url}: the hero's link to all films`);
     if (!ru && url !== '/en/' && url !== '/') assert.match(html, /class="intro-all" href="\/en\/videos\/" hreflang="en"/, `${url}: an English page, marked`);
