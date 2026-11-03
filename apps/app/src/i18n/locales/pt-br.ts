@@ -368,7 +368,6 @@ export const ptBr: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "Tipos de fontes que a CLI lê hoje"
       },
       "tugql": {

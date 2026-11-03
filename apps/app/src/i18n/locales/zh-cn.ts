@@ -368,7 +368,6 @@ export const zhCn: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "CLI 当前已支持接入的数据源类型"
       },
       "tugql": {

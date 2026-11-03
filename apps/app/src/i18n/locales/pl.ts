@@ -368,7 +368,6 @@ export const pl: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "Typów źródeł obsługiwanych dziś przez CLI"
       },
       "tugql": {

@@ -368,7 +368,6 @@ export const ja: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "現在 CLI が対応しているデータソース種類"
       },
       "tugql": {

@@ -368,7 +368,6 @@ export const zhTw: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "CLI 目前已支援連接的資料來源種類"
       },
       "tugql": {
