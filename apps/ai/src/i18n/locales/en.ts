@@ -335,9 +335,11 @@ export const en = {
       id: 'skills-agents',
       title: 'Which agents',
       accent: 'it works with.',
-      lede: 'Claude Code today. The others are not ready.',
+      lede: 'Claude Code and DeepSeek Harness today. The others are not ready.',
+      linkLabel: 'Setup guide',
       items: {
         claude: { name: 'Claude Code', text: 'Install it with the two commands above.' },
+        harness: { name: 'DeepSeek Harness', text: 'Install the DataTug plugin bundle into DeepSeek Harness: a DataTug tab in the right sidebar and a `datatug` tool for the agent.' },
         codex: { name: 'Codex', text: 'Not installable from this marketplace yet. The plugin repository has a Codex manifest that has not been tested, and the marketplace\'s Codex catalog does not list DataTug.' },
         cursor: { name: 'Cursor', text: 'Not installable from this marketplace yet. The plugin repository has a manifest Cursor can read, which has not been tested in Cursor.' },
       },

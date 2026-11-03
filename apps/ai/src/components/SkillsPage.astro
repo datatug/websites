@@ -88,6 +88,7 @@ const STEPS = [
             {'feature' in a ? <StatusPill feature={a.feature} demoLive={DEMO_LIVE} locale={locale} /> : <StatusPill status={a.status} locale={locale} />}
           </p>
           <p class="sk-agent__text">{s.agents.items[a.id].text}</p>
+          {'href' in a && a.href ? <p class="sk-agent__link"><a href={a.href}>{s.agents.linkLabel}</a></p> : null}
         </li>
       ))}
     </ul>
@@ -169,6 +170,8 @@ const STEPS = [
   .sk-agent__head { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.8rem; }
   .sk-agent__head strong { font: 800 1.15rem/1.2 var(--font-display); letter-spacing: -0.025em; }
   .sk-agent__text { margin: 0; color: var(--color-text-muted); font-size: 0.93rem; line-height: 1.55; }
+  .sk-agent__link { margin: 0.4rem 0 0; font-size: 0.9rem; }
+  .sk-agent__link a { color: inherit; text-underline-offset: 2px; }
   @media (min-width: 900px) { .sk-agents { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
   .sk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }

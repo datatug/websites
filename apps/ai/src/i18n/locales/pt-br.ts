@@ -353,12 +353,14 @@ const ptBr: Dict = {
       "id": "skills-agents",
       "title": "Com quais agentes",
       "accent": "funciona.",
-      "lede": "Claude Code hoje. Os outros não estão prontos.",
+      "lede": "Hoje Claude Code e DeepSeek Harness. Os outros ainda não estão prontos.",
+      "linkLabel": "Guia de instalação",
       "items": {
         "claude": {
           "name": "Claude Code",
           "text": "Instale com os dois comandos acima."
         },
+        "harness": { "name": "DeepSeek Harness", "text": "Instale o plugin DataTug no DeepSeek Harness: uma aba DataTug na barra lateral direita e uma ferramenta `datatug` para o agente." },
         "codex": {
           "name": "Codex",
           "text": "Ainda não instalável a partir deste marketplace. O repositório do plugin tem um manifesto Codex que não foi testado, e o catálogo Codex do marketplace não lista o DataTug."

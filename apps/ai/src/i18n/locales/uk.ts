@@ -353,12 +353,14 @@ export const uk: Dict = {
       "id": "skills-agents",
       "title": "З якими агентами",
       "accent": "він працює.",
-      "lede": "Наразі Claude Code. Інші ще не готові.",
+      "lede": "Сьогодні з Claude Code і DeepSeek Harness. Інші ще не готові.",
+      "linkLabel": "Посібник з налаштування",
       "items": {
         "claude": {
           "name": "Claude Code",
           "text": "Встановіть його двома командами вище."
         },
+        "harness": { "name": "DeepSeek Harness", "text": "Встановіть плагін DataTug у DeepSeek Harness: вкладка DataTug у правій панелі та інструмент `datatug` для агента." },
         "codex": {
           "name": "Codex",
           "text": "Поки що не встановлюється з цього маркетплейсу. У репозиторії плагіна є маніфест для Codex, який не тестувався, а каталог Codex маркетплейсу не містить DataTug."

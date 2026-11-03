@@ -85,9 +85,10 @@ export const SKILLS = [
  */
 export const AGENTS = [
   { id: 'claude', feature: 'skills-plugin' },
+  { id: 'harness', feature: 'skills-plugin-deepseek-harness', href: 'https://datatug.io/en/docs/integrations/deepseek-harness' },
   { id: 'codex', status: 'planned' },
   { id: 'cursor', status: 'planned' },
-] as const satisfies readonly ({ id: string } & ({ status: Status; feature?: undefined } | { feature: FeatureId; status?: undefined }))[];
+] as const satisfies readonly ({ id: string; href?: string } & ({ status: Status; feature?: undefined } | { feature: FeatureId; status?: undefined }))[];
 
 /** The doors that remain after the three ways (the section "One intelligence, many interfaces"). */
 export const CHANNELS = [

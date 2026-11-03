@@ -87,6 +87,8 @@ export const FEATURES = {
   'session-handoff': f('available', 'interfaces'),
   'embed-elements': f('available', 'interfaces'),
   'skills-plugin': f('available', 'interfaces'),
+  // The same skills as a DeepSeek Harness plugin bundle (datatug/ai-plugin `dsh/`), installed from the repository.
+  'skills-plugin-deepseek-harness': f('available', 'interfaces'),
   // Local stdio MCP bridge to authenticated `datatug serve`; saved SQL execution and schema discovery.
   // Release gate: publish only after the CLI release binary passes the real-process setup in apps/io/src/content/docs/en/docs/integrations/mcp.mdx.
   // The saved-query MCP Apps developer preview has its own status; query-builder/UIBubbles composition remains planned.

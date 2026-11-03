@@ -353,12 +353,14 @@ export const tr: Dict = {
       "id": "skills-agents",
       "title": "Hangi ajanlarla",
       "accent": "çalışır.",
-      "lede": "Bugün Claude Code. Diğerleri hazır değil.",
+      "lede": "Bugün Claude Code ve DeepSeek Harness. Diğerleri henüz hazır değil.",
+      "linkLabel": "Kurulum kılavuzu",
       "items": {
         "claude": {
           "name": "Claude Code",
           "text": "Yukarıdaki iki komutla yükleyin."
         },
+        "harness": { "name": "DeepSeek Harness", "text": "DataTug eklentisini DeepSeek Harness'a kurun: sağ kenar çubuğunda bir DataTug sekmesi ve ajan için bir `datatug` aracı." },
         "codex": {
           "name": "Codex",
           "text": "Henüz bu marketplace'ten yüklenemez. Eklenti deposunda test edilmemiş bir Codex manifestosu var ve marketplace'in Codex kataloğu DataTug'u listelemiyor."
