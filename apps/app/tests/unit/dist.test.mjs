@@ -468,7 +468,7 @@ test('the English page is the datatug.io home page: the headline and the intro t
 const hrefs = (html) => [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => m[1]);
 /** One of this site's own inner pages, with or without a fragment. */
 const featureSlugs = [...FEATURE_PAGES, ...CHALLENGE_LANDING_PAGES, ...GUIDE_PAGES].join('|');
-const OWN_PAGE = new RegExp(`^/en/(?:(?:${INNER_PAGES.join('|')})|compare/(?:${COMPARE_PAGES.join('|')})|learn(?:/(?:sql(?:/(?:joins-vs-subqueries|window-functions|where-vs-having|group-by-and-having))?|ai(?:/what-is-an-mcp-server)?|query-firestore-with-sql))?|under-the-hood(?:/(?:${UNDER_THE_HOOD_PAGES.join('|')}))?|videos|pain-points(?:/(?:${PAIN_POINT_PAGES.join('|')}))?|features(?:/(?:${featureSlugs}))?)/(?:#[\\w-]+)?$`);
+const OWN_PAGE = new RegExp(`^/en/(?:(?:${INNER_PAGES.join('|')})|compare/(?:${COMPARE_PAGES.join('|')})|learn(?:/(?:sql(?:/(?:joins-vs-subqueries|window-functions|where-vs-having|group-by-and-having))?|ai(?:/what-is-an-mcp-server)?|query-firestore-with-sql|join-postgresql-and-mysql))?|under-the-hood(?:/(?:${UNDER_THE_HOOD_PAGES.join('|')}))?|videos|pain-points(?:/(?:${PAIN_POINT_PAGES.join('|')}))?|features(?:/(?:${featureSlugs}))?)/(?:#[\\w-]+)?$`);
 
 test('app navigation uses the expected destinations', opts, () => {
   for (const url of Object.keys(homes)) {

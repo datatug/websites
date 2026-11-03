@@ -30,6 +30,7 @@ import { SEO_LINKS } from '../../../links';
         )}
         {group.plannedNote && <p class="challenge-note">{group.plannedNote}</p>}
         {group.related && <p class="challenge-related-row"><a class="challenge-related" href={group.related.href}>{group.related.label} <span aria-hidden="true">→</span></a></p>}
+        {group.further?.map((item) => <p class="challenge-related-row"><a class="challenge-related" href={item.href}>{item.label} <span aria-hidden="true">→</span></a></p>)}
       </section>
     ))}
   </div>

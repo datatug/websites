@@ -99,6 +99,11 @@ export default defineConfig({
               translations: { ru: 'Плагин навыков (Claude Code)' },
               slug: 'docs/integrations/skills-claude-code',
             },
+            {
+              label: 'DeepSeek Harness',
+              translations: { ru: 'DeepSeek Harness' },
+              slug: 'docs/integrations/deepseek-harness',
+            },
           ],
         },
         {

@@ -42,6 +42,8 @@ export interface HubGroup {
   plannedNote?: string;
   /** A released page that explains the group's next step, when one exists. */
   related?: { label: string; href: string };
+  /** Further released pages, after `related`. */
+  further?: readonly { label: string; href: string }[];
 }
 
 /** The words the hub prints for each availability; text first, never colour alone. */
@@ -61,6 +63,7 @@ export const GROUPS: readonly HubGroup[] = [
     availability: 'available',
     href: '/en/learn/sql/',
     related: { label: 'Query Firestore with SQL', href: '/en/learn/query-firestore-with-sql/' },
+    further: [{ label: 'Join PostgreSQL and MySQL', href: LINKS.joinPostgresqlAndMysql }],
     lessons: [
       {
         slug: 'group-by-and-having',

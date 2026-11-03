@@ -140,8 +140,9 @@ const b = h.builder;
   <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ agent: skillsHref(locale) }} />
 
   {/* Data sources: what works today and what is coming, as two plain lists from the supported-databases catalogue. */}
-  <section class="sources-section" aria-labelledby="sources-title"><div class="home-wrap">
+  <section class="sources-section" aria-labelledby="sources-title"><div class="home-wrap sources-layout">
     <h2 id="sources-title">{h.sources.title}</h2>
+    <Illo name="connect-sources" w={200} h={133} widths={[200, 400]} sizes="(max-width: 600px) 120px, 200px" class="sources-illo is-cut" />
     <div class="sources-columns">
       <div class="sources-group"><h3>{h.sources.worksToday}</h3><p class="sources-list">{worksToday.map((item) => sourceName(item.name)).join(', ')}</p></div>
       <div class="sources-group not-yet"><h3>{h.sources.comingSoon}</h3><p class="sources-list">{notYet.map((item) => sourceName(item.name)).join(', ')}</p></div>
