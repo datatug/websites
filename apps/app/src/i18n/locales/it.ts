@@ -150,7 +150,10 @@ export const it: Dict = {
       }
     },
     "sources": {
+      "title": "Collega le fonti di dati che usi già",
       "worksToday": "Funziona oggi",
+      "comingSoon": "In arrivo",
+      "details": "Cosa supporta ogni fonte",
       "notYet": "Non ancora supportato",
       "http": "API REST"
     },

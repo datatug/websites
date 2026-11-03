@@ -286,19 +286,17 @@ for (const lang of LANGS) {
       await expect(section.locator('picture.illo')).toHaveAttribute('aria-hidden', 'true');
     });
 
-    test('sources strip: catalogue groups, source names and support details link', async ({ page }) => {
+    test('data sources: a titled section with two lists from the catalogue and a support details link', async ({ page }) => {
       await page.goto(home);
-      const strip = page.locator('.sources-strip');
-      await expect(strip.locator('.strip-label')).toHaveCount(2);
+      const section = page.locator('.sources-section');
+      await expect(section.locator('h2')).toHaveText(lang === 'ru' ? 'Подключайте источники данных, которыми уже пользуетесь' : 'Connect the data sources you already use');
+      await expect(section.locator('.sources-group h3')).toHaveText(lang === 'ru' ? ['Уже работает', 'Скоро'] : ['Works today', 'Coming soon']);
       const implemented = databases.filter((db) => db.group === 'implemented');
       const limited = databases.filter((db) => db.group !== 'implemented');
-      const sourceNames = (selector: string) => strip.locator(selector).evaluateAll((els) => els.map((el) => Array.from(el.childNodes).filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent).join('').trim()));
       const localName = (name: string) => lang === 'ru' && name === 'REST APIs' ? 'REST API' : name;
-      expect(await sourceNames('.integrations-inner > span:not(.not-yet)')).toEqual(implemented.map((db) => localName(db.name)));
-      expect(await sourceNames('.integrations-inner > span.not-yet')).toEqual(limited.map((db) => localName(db.name)));
-      await expect(strip.locator('a.strip-label').first()).toHaveAttribute('href', '/en/supported-databases/');
-      await expect(strip.locator('a.strip-label.not-yet')).toContainText(lang === 'ru' ? 'Другие источники' : 'More sources');
-      await expect(strip.locator('.integrations-inner')).toHaveCount(2);
+      await expect(section.locator('.sources-group:not(.not-yet) .sources-list')).toHaveText(implemented.map((db) => localName(db.name)).join(', '));
+      await expect(section.locator('.sources-group.not-yet .sources-list')).toHaveText(limited.map((db) => localName(db.name)).join(', '));
+      await expect(section.locator('a.sources-details')).toHaveAttribute('href', '/en/supported-databases/');
       await expect(page.locator('.proof-strip > .home-wrap > div').first().locator('strong')).toHaveText(String(implemented.length));
     });
 
@@ -388,7 +386,7 @@ for (const lang of LANGS) {
           expect(await overflowX(page), 'the page scrolls sideways').toBeLessThanOrEqual(0);
           await expectNoClipping(page, `at ${width}px`);
           // nothing in the sections this page adds sticks out of the viewport either
-          for (const sel of ['.site-header .container', '.home-hero .hero-copy', '.ask-section .home-wrap', '.incident-section .home-wrap', '.sources-strip .home-wrap', '#capabilities', '.site-footer .container']) {
+          for (const sel of ['.site-header .container', '.home-hero .hero-copy', '.ask-section .home-wrap', '.incident-section .home-wrap', '.sources-section .home-wrap', '#capabilities', '.site-footer .container']) {
             const box = (await page.locator(sel).first().boundingBox())!;
             expect(box.x, `${sel} left edge`).toBeGreaterThanOrEqual(-1);
             expect(box.x + box.width, `${sel} right edge`).toBeLessThanOrEqual(width + 1);

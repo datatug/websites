@@ -150,7 +150,10 @@ export const tr: Dict = {
       }
     },
     "sources": {
+      "title": "Zaten kullandığınız veri kaynaklarını bağlayın",
       "worksToday": "Bugün çalışıyor",
+      "comingSoon": "Yakında",
+      "details": "Her kaynağın neyi desteklediğini görün",
       "notYet": "Henüz desteklenmiyor",
       "http": "REST API’ler"
     },

@@ -150,7 +150,10 @@ export const de: Dict = {
       }
     },
     "sources": {
+      "title": "Verbinden Sie die Datenquellen, die Sie bereits nutzen",
       "worksToday": "Funktioniert bereits",
+      "comingSoon": "Demnächst",
+      "details": "Was jede Quelle unterstützt",
       "notYet": "Noch nicht unterstützt",
       "http": "REST-APIs"
     },

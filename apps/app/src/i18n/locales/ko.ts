@@ -150,7 +150,10 @@ export const ko: Dict = {
       }
     },
     "sources": {
+      "title": "이미 사용 중인 데이터 소스에 연결하세요",
       "worksToday": "지금 바로 사용 가능",
+      "comingSoon": "곧 지원 예정",
+      "details": "소스별 지원 내용 보기",
       "notYet": "출시 예정",
       "http": "REST API"
     },

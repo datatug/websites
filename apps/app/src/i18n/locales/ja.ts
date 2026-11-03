@@ -150,7 +150,10 @@ export const ja: Dict = {
       }
     },
     "sources": {
+      "title": "すでにお使いのデータソースに接続",
       "worksToday": "現在利用可能",
+      "comingSoon": "近日対応",
+      "details": "各データソースの対応内容",
       "notYet": "今後対応予定",
       "http": "REST API"
     },

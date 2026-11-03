@@ -150,7 +150,10 @@ export const ptBr: Dict = {
       }
     },
     "sources": {
+      "title": "Conecte as fontes de dados que você já usa",
       "worksToday": "Funciona hoje",
+      "comingSoon": "Em breve",
+      "details": "O que cada fonte suporta",
       "notYet": "Ainda não suportado",
       "http": "APIs REST"
     },
