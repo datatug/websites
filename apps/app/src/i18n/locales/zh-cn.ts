@@ -84,13 +84,12 @@ export const zhCn: Dict = {
         "支持云端或私有部署"
       ],
       "tryDemo": "探索演示项目",
-      "openApp": "打开 DataTug",
+      "openApp": "打开 DataTug", "openWebUi": "打开 DataTug Web UI", "subtitle": "一键自动关联——按含义，无需 ON 子句。", "vision": "借助 AI，构建你的含义图谱。",
       "fine": [
         "演示免注册体验",
-        "个人与开源公开项目完全免费",
-        "无需信用卡"
+        "个人与开源公开项目完全免费"
       ],
-      "installCli": "习惯终端操作？安装 CLI",
+      "installCli": "或安装 CLI",
       "scribble": [
         "任意数据。",
         "探索之旅。 ↙"
@@ -151,8 +150,10 @@ export const zhCn: Dict = {
       }
     },
     "sources": {
+      "title": "连接您已在使用的数据源",
       "worksToday": "现已支持",
-      "notYet": "即将推出",
+      "comingSoon": "即将支持",
+      "details": "查看各数据源的支持情况",
       "http": "REST API"
     },
     "pricingActions": "方案操作",
@@ -302,7 +303,32 @@ export const zhCn: Dict = {
       "title": "观看 1 分钟快速介绍",
       "close": "关闭视频",
       "play": "播放 DataTug 简介视频",
-      "player": "DataTug 视频介绍"
+      "player": "DataTug 视频介绍",
+      "all": "全部视频"
+    },
+    "exploreVideo": {
+      "title": "观看：我们在哪里卖得不够？",
+      "play": "播放人均销售额讲解视频",
+      "player": "我们在哪里卖得不够？— DataTug 讲解视频"
+    },
+    "meaningGraph": {
+      "eyebrow": "含义，与 MeaningGraph.I/O 一起",
+      "title": [
+        "你的数据，",
+        "自带含义。"
+      ],
+      "text": "MeaningGraph.I/O 是一个开放的共享含义注册表——Country、Order、Customer——人、工具和 AI 智能体都能读取。DataTug 出发点相同：只需为一列赋予一次含义，就能按含义而不是列名恰好叫什么，在你的各个数据库之间追踪相关记录。把 DataTug 连接到 MeaningGraph 注册表是下一步。",
+      "points": [
+        "直接在结果表格中，把一列映射到它的含义",
+        "按含义跨数据源追踪相关记录",
+        "下一步：在 DataTug 中查找并共享 MeaningGraph 注册表里的含义"
+      ],
+      "link": "了解 MeaningGraph.I/O",
+      "film": {
+        "title": "数字意味着什么",
+        "play": "播放 MeaningGraph.I/O 介绍短片",
+        "player": "MeaningGraph.I/O 介绍短片"
+      }
     },
     "aiInvite": {
       "eyebrow": "AI 与 DataTug",
@@ -342,7 +368,6 @@ export const zhCn: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "CLI 当前已支持接入的数据源类型"
       },
       "tugql": {

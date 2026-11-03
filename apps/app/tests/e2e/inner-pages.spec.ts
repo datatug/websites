@@ -118,7 +118,7 @@ for (const p of PAGES) {
       for (const href of hrefs) {
         if (href.startsWith('#') || href.startsWith('mailto:')) continue;
         if (href.startsWith('/')) {
-          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s locale home page)').toMatch(new RegExp(`^\\/(?:(?:${LOCALES.filter((l) => l !== 'en').join('|')})\\/|en\\/(?:features(?:\\/[a-z0-9-]+)?|under-the-hood(?:\\/(?:ovdb-session-storage|tools-we-built))?|learn(?:\\/[a-z0-9/-]+)?|pain-points(?:\\/[a-z0-9-]+)?|supported-databases|ways-to-use|knowledge-graph|pricing|compare(?:\\/[a-z0-9-]+)?|terms|privacy)\\/(?:#[\\w-]+)?)?$`));
+          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s locale home page)').toMatch(new RegExp(`^\\/(?:(?:${LOCALES.filter((l) => l !== 'en').join('|')})\\/|en\\/(?:features(?:\\/[a-z0-9-]+)?|under-the-hood(?:\\/(?:ovdb-session-storage|tools-we-built))?|learn(?:\\/[a-z0-9/-]+)?|pain-points(?:\\/[a-z0-9-]+)?|supported-databases|ways-to-use|knowledge-graph|pricing|compare(?:\\/[a-z0-9-]+)?|terms|privacy|videos)\\/(?:#[\\w-]+)?)?$`));
           const r = await request.get(href.replace(/#.*$/, ''));
           expect(r.status(), href).toBe(200);
           expect(await r.text(), href).not.toContain('sneat-datatug-root');
@@ -205,7 +205,7 @@ test('Context Bag: the Russian homepage marks its English feature link, and the 
   await expect(page).toHaveTitle('Keep the investigation together — DataTug');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Keep the investigation together');
   await expect(page.locator('[data-feature="context-bag"]')).toHaveAttribute('data-status', 'in-development');
-  await expect(page.locator('.feature-detail__hero .eyebrow')).toHaveText('Feature 08 / 09');
+  await expect(page.locator('.feature-detail__hero .eyebrow')).toHaveText('Feature 14 / 17');
   await expect(page.locator('.feature-media figcaption')).toContainText('Illustration.');
   await expect(page.locator('.feature-media figcaption')).toContainText('Context Bag is in development');
 
@@ -216,7 +216,7 @@ test('Context Bag: the Russian homepage marks its English feature link, and the 
 
   await page.goto('/en/features/');
   const card = page.locator('.features-card').filter({ hasText: 'Keep the investigation together' });
-  await expect(card.locator('.features-card__number')).toHaveText('08 / 09');
+  await expect(card.locator('.features-card__number')).toHaveText('14 / 17');
   await expect(card.locator('[data-feature="context-bag"]')).toHaveAttribute('data-status', 'in-development');
   check();
 });
@@ -630,7 +630,7 @@ for (const [what, url] of [['the Russian home page', '/ru/'], ['an English inner
 test('supported databases: linked catalogue loads and its wide table remains scrollable on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('/en/');
-  await page.locator('.sources-strip a.strip-label').first().click();
+  await page.locator('.sources-section a.sources-details').click();
   await expect(page).toHaveURL(/\/en\/supported-databases\/$/);
   await expect(page).toHaveTitle('Supported databases — DataTug');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Supported databases');

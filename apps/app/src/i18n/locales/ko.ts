@@ -84,13 +84,12 @@ export const ko: Dict = {
         "클라우드 또는 자체 호스팅 지원"
       ],
       "tryDemo": "데모 프로젝트 살펴보기",
-      "openApp": "DataTug 열기",
+      "openApp": "DataTug 열기", "openWebUi": "DataTug Web UI 열기", "subtitle": "클릭 한 번으로 자동 조인 — 의미로, ON 절 없이.", "vision": "AI와 함께 의미 그래프를 키우세요.",
       "fine": [
         "가입 없이 데모 체험 가능",
-        "개인 및 공개 프로젝트 무료",
-        "신용카드 등록 불필요"
+        "개인 및 공개 프로젝트 무료"
       ],
-      "installCli": "터미널 환경을 선호하시나요? CLI 설치",
+      "installCli": "또는 CLI 설치",
       "scribble": [
         "모든 데이터.",
         "당신의 여정. ↙"
@@ -151,8 +150,10 @@ export const ko: Dict = {
       }
     },
     "sources": {
+      "title": "이미 사용 중인 데이터 소스에 연결하세요",
       "worksToday": "지금 바로 사용 가능",
-      "notYet": "출시 예정",
+      "comingSoon": "곧 지원 예정",
+      "details": "소스별 지원 내용 보기",
       "http": "REST API"
     },
     "pricingActions": "요금제 옵션",
@@ -302,7 +303,32 @@ export const ko: Dict = {
       "title": "1분 소개 영상 시청",
       "close": "동영상 닫기",
       "play": "DataTug 소개 동영상 재생",
-      "player": "DataTug 소개 영상"
+      "player": "DataTug 소개 영상",
+      "all": "모든 동영상"
+    },
+    "exploreVideo": {
+      "title": "영상 보기: 우리는 어디서 덜 팔고 있을까?",
+      "play": "1인당 매출 설명 영상 재생",
+      "player": "우리는 어디서 덜 팔고 있을까? — DataTug 설명 영상"
+    },
+    "meaningGraph": {
+      "eyebrow": "의미를 MeaningGraph.I/O와 함께",
+      "title": [
+        "데이터에,",
+        "의미를 더하세요."
+      ],
+      "text": "MeaningGraph.I/O는 Country, Order, Customer처럼 공유된 의미를 담은 오픈 레지스트리로, 사람과 도구, AI 에이전트 모두가 읽을 수 있습니다. DataTug도 같은 생각에서 출발합니다. 열에 의미를 한 번만 부여하면, 열 이름이 어떻게 붙어 있든 상관없이 의미를 기준으로 여러 데이터베이스에 걸친 관련 레코드를 따라갈 수 있습니다. DataTug와 MeaningGraph 레지스트리를 연결하는 일이 다음 단계입니다.",
+      "points": [
+        "결과 그리드에서 바로 열에 의미를 연결",
+        "의미를 기준으로 여러 소스에 걸친 관련 레코드 추적",
+        "다음 단계: DataTug에서 MeaningGraph 레지스트리의 의미를 검색하고 공유"
+      ],
+      "link": "MeaningGraph.I/O 알아보기",
+      "film": {
+        "title": "숫자가 말하는 의미",
+        "play": "MeaningGraph.I/O 소개 영상 재생",
+        "player": "MeaningGraph.I/O 소개 영상"
+      }
     },
     "aiInvite": {
       "eyebrow": "AI 및 DataTug",
@@ -342,7 +368,6 @@ export const ko: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "현재 CLI가 읽을 수 있는 데이터 소스 종류"
       },
       "tugql": {

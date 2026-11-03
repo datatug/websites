@@ -5,6 +5,7 @@ import Comparison from '../../../../components/learn/Comparison.astro';
 import Diagram from '../../../../components/learn/Diagram.astro';
 import Exercise from '../../../../components/learn/Exercise.astro';
 import Reproduce from '../../../../components/learn/Reproduce.astro';
+import QueryDockEmbed from '../../../../components/learn/QueryDockEmbed.astro';
 const toc = [{id:'question',label:'Preserve detail'},{id:'dataset',label:'Reproduce examples'},{id:'grouping',label:'GROUP BY versus windows'},{id:'over',label:'OVER and PARTITION BY'},{id:'ordering',label:'Two orderings'},{id:'ranking',label:'Ranking and ties'},{id:'running',label:'Running totals'},{id:'moving',label:'Moving averages'},{id:'neighbors',label:'LAG and LEAD'},{id:'frames',label:'ROWS and RANGE'},{id:'top',label:'Top N per group'},{id:'mistakes',label:'Mistakes and performance'},{id:'exercises',label:'Exercises'},{id:'references',label:'References'}];
 ---
 <LearnLayout title="SQL window functions explained" description="SQL window functions keep detail rows while calculating totals, ranks and trends with OVER and PARTITION BY. Tested Chinook SQLite examples and charts." article modifiedDate="2026-10-26" toc={toc}>
@@ -34,6 +35,7 @@ const toc = [{id:'question',label:'Preserve detail'},{id:'dataset',label:'Reprod
 <p>ROW_NUMBER assigns consecutive positions; make its ordering unique for deterministic ties. RANK gives equal values the same position and leaves gaps. DENSE_RANK shares positions without gaps. Choose the business rule: exactly three rows, three competition places, or three distinct values?</p>
 <p>The synthetic VALUES set deliberately has a tie followed by a lower amount. Switch to the frame view to see how the same peers affect aggregates.</p>
 <Comparison title="A tied dataset: ranking and frame views" ids={['ties','frames']} />
+<QueryDockEmbed id="ties" />
 <p>Adding SaleId to RANK’s ordering makes every tuple unique and destroys the intended amount tie. Here it belongs only in ROW_NUMBER’s ordering. Do not add a unique key mechanically to every ranking expression.</p></section>
 <section id="running"><h2>Make the running-total frame explicit</h2>
 <p>A running total answers “how much has accumulated through this invoice?” The frame starts at the first row and ends at the current one. <code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code> makes this visible. SQLite’s default cumulative RANGE frame also gives this running total with the unique (InvoiceDate, InvoiceId) ordering. Explicit ROWS documents the intended row-by-row behavior, including how ties would be handled if the ordering changed.</p>

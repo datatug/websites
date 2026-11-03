@@ -32,13 +32,15 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
   assert.equal(LINKS.waysToUseIntegrations, '/en/ways-to-use/#integrations');
   // and nothing else is built there: a page without a link here is a page nobody can reach
   const pageNames = readdirSync(new URL('../../src/pages/en/', import.meta.url)).map((f) => f.replace(/\.astro$/, ''));
+  // (the videos page is built from src/pages/[locale]/videos.astro, in English and Russian, like the demo page)
   assert.deepEqual([...new Set(pageNames)].sort(), [...INNER_PAGES, 'features', 'under-the-hood', 'learn', 'pain-points'].sort());
+  assert.ok(existsSync(new URL('../../src/pages/[locale]/videos.astro', import.meta.url)), 'the videos page: /en/videos/ and /ru/videos/');
   assert.equal(pageNames.filter((name) => name === 'compare').length, 2, 'compare.astro and compare/ both exist');
   assert.equal(LINKS.features, '/en/features/');
   assert.ok(existsSync(new URL('../../src/pages/en/features/index.astro', import.meta.url)));
   assert.ok(existsSync(new URL('../../src/pages/en/features/[slug].astro', import.meta.url)));
   assert.equal(FEATURE_PAGES.length, features.length);
-  assert.equal(FEATURE_PAGES.at(-1), 'cross-source-joins');
+  assert.equal(FEATURE_PAGES.at(-1), 'preserve-data-knowledge');
   assert.deepEqual(GUIDE_PAGES, ['mcp-server']);
   assert.deepEqual(COMPARE_PAGES, ['chat2db', 'dbeaver']);
   assert.deepEqual(LEARN_ARTICLES, ['query-firestore-with-sql', 'join-postgresql-and-mysql', 'ai/what-is-an-mcp-server']);
@@ -52,7 +54,7 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
 });
 
 test('no destination is a path except this site\'s own pages: on datatug.app a path the landing does not own is answered by the app, so it would never show as broken', () => {
-  const ownPages = /^\/(?:en\/(?:features(?:\/[a-z0-9-]+)?|under-the-hood(?:\/(?:ovdb-session-storage|tools-we-built|how-the-demo-works))?|ways-to-use|knowledge-graph|pricing|compare(?:\/[a-z0-9-]+)?|terms|privacy|demo|learn(?:\/[a-z0-9/-]+)?|pain-points(?:\/[a-z0-9-]+)?)\/(?:#[\w-]+)?)?$/;
+  const ownPages = /^\/(?:en\/(?:features(?:\/[a-z0-9-]+)?|under-the-hood(?:\/(?:ovdb-session-storage|tools-we-built|how-the-demo-works))?|ways-to-use|knowledge-graph|pricing|compare(?:\/[a-z0-9-]+)?|terms|privacy|demo|videos|learn(?:\/[a-z0-9/-]+)?|pain-points(?:\/[a-z0-9-]+)?)\/(?:#[\w-]+)?)?$/;
   for (const [key, value] of Object.entries(LINKS)) assert.match(value, value.startsWith('/') ? ownPages : /^https:\/\//, key);
   assert.equal(aiSite('en'), 'https://datatug.ai/');
   assert.equal(aiSite('ru'), 'https://datatug.ai/ru/');

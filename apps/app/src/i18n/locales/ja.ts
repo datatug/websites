@@ -84,13 +84,12 @@ export const ja: Dict = {
         "クラウドまたはセルフホスト"
       ],
       "tryDemo": "デモプロジェクトを試す",
-      "openApp": "DataTug を開く",
+      "openApp": "DataTug を開く", "openWebUi": "DataTug Web UI を開く", "subtitle": "ワンクリックで自動結合 — 意味で、ON 句なしで。", "vision": "AI で意味のグラフを育てる。",
       "fine": [
         "デモ利用に登録不要",
-        "個人および公開プロジェクトは無料",
-        "クレジットカード不要"
+        "個人および公開プロジェクトは無料"
       ],
-      "installCli": "ターミナルがお好みですか？ CLI をインストール",
+      "installCli": "または CLI をインストール",
       "scribble": [
         "あらゆるデータ。",
         "あなたの道標。 ↙"
@@ -151,8 +150,10 @@ export const ja: Dict = {
       }
     },
     "sources": {
+      "title": "すでにお使いのデータソースに接続",
       "worksToday": "現在利用可能",
-      "notYet": "今後対応予定",
+      "comingSoon": "近日対応",
+      "details": "各データソースの対応内容",
       "http": "REST API"
     },
     "pricingActions": "料金プランの確認",
@@ -302,7 +303,32 @@ export const ja: Dict = {
       "title": "1分間の紹介を見る",
       "close": "動画を閉じる",
       "play": "DataTug 紹介動画を再生",
-      "player": "DataTug 紹介"
+      "player": "DataTug 紹介",
+      "all": "すべての動画"
+    },
+    "exploreVideo": {
+      "title": "動画を見る：売り伸ばせていない市場はどこ？",
+      "play": "人口あたり売上の解説動画を再生",
+      "player": "売り伸ばせていない市場はどこ？ — DataTug 解説動画"
+    },
+    "meaningGraph": {
+      "eyebrow": "意味を、MeaningGraph.I/O とともに",
+      "title": [
+        "データに、",
+        "意味を添えて。"
+      ],
+      "text": "MeaningGraph.I/O は、Country、Order、Customer のような共有された意味のオープンなレジストリで、人もツールも AI エージェントも同じように読めます。DataTug も同じ考え方に立っています。列に意味を一度与えれば、列名がたまたまどうなっているかではなく、その意味をたどって、データベースをまたいで関連レコードを追えます。DataTug と MeaningGraph レジストリの接続は、これからの予定です。",
+      "points": [
+        "結果グリッド上で、列にそのまま意味を割り当て",
+        "意味をたどって、ソースをまたいで関連レコードを追跡",
+        "次の予定：DataTug から MeaningGraph レジストリの意味を検索・共有"
+      ],
+      "link": "MeaningGraph.I/O を見る",
+      "film": {
+        "title": "数字が意味するもの",
+        "play": "MeaningGraph.I/O の紹介フィルムを再生",
+        "player": "MeaningGraph.I/O 紹介フィルム"
+      }
     },
     "aiInvite": {
       "eyebrow": "AI と DataTug",
@@ -342,7 +368,6 @@ export const ja: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "現在 CLI が対応しているデータソース種類"
       },
       "tugql": {

@@ -72,3 +72,26 @@ export function breadcrumbStructuredData(items: { name: string; item: string }[]
     })),
   };
 }
+
+/** ISO 8601 duration of a length in seconds (61 → PT1M1S). */
+export function isoDuration(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return 'PT' + (m ? `${m}M` : '') + (s || !m ? `${s}S` : '');
+}
+
+/** One VideoObject per film on the videos page. The thumbnail is an absolute address; the player is the privacy-enhanced embed. */
+export function videoStructuredData(videos: { id: string; title: string; description: string; seconds: number; poster: string }[], uploadDate: string, inLanguage?: string) {
+  return videos.map((video) => ({
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: video.title,
+    description: video.description,
+    thumbnailUrl: new URL(video.poster, SITE).href,
+    uploadDate,
+    ...(inLanguage ? { inLanguage } : {}),
+    duration: isoDuration(video.seconds),
+    embedUrl: `https://www.youtube-nocookie.com/embed/${video.id}`,
+    contentUrl: `https://youtu.be/${video.id}`,
+  }));
+}

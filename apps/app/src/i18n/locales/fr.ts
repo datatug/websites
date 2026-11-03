@@ -84,13 +84,12 @@ export const fr: Dict = {
         "Cloud ou auto-hébergé"
       ],
       "tryDemo": "Explorer le projet de démo",
-      "openApp": "Ouvrir DataTug",
+      "openApp": "Ouvrir DataTug", "openWebUi": "Ouvrir DataTug Web UI", "subtitle": "Jointure automatique en 1 clic — par le sens, sans clause ON.", "vision": "Construisez votre graphe de sens avec l’IA.",
       "fine": [
         "Sans inscription pour la démo",
-        "Gratuit pour projets personnels et publics",
-        "Aucune carte de crédit requise"
+        "Gratuit pour projets personnels et publics"
       ],
-      "installCli": "Vous préférez le terminal ? Installez la CLI",
+      "installCli": "ou installez la CLI",
       "scribble": [
         "Vos données.",
         "Votre parcours. ↙"
@@ -151,8 +150,10 @@ export const fr: Dict = {
       }
     },
     "sources": {
+      "title": "Connectez les sources de données que vous utilisez déjà",
       "worksToday": "Fonctionne aujourd’hui",
-      "notYet": "Pas encore pris en charge",
+      "comingSoon": "Bientôt disponible",
+      "details": "Ce que chaque source prend en charge",
       "http": "APIs REST"
     },
     "pricingActions": "Actions tarifaires",
@@ -302,7 +303,32 @@ export const fr: Dict = {
       "title": "Voir l’introduction en 1 minute",
       "close": "Fermer la vidéo",
       "play": "Lire la vidéo de présentation de DataTug",
-      "player": "Introduction à DataTug"
+      "player": "Introduction à DataTug",
+      "all": "Toutes les vidéos"
+    },
+    "exploreVideo": {
+      "title": "À voir : où vendons-nous trop peu ?",
+      "play": "Lire la vidéo explicative sur les ventes par habitant",
+      "player": "Où vendons-nous trop peu ? — vidéo explicative DataTug"
+    },
+    "meaningGraph": {
+      "eyebrow": "Le sens, avec MeaningGraph.I/O",
+      "title": [
+        "Vos données,",
+        "avec leur sens attaché."
+      ],
+      "text": "MeaningGraph.I/O est un registre ouvert de significations partagées — Country, Order, Customer — que les personnes, les outils et les agents IA peuvent tous lire. DataTug part de la même idée : donnez une fois son sens à une colonne, puis suivez les enregistrements liés d’une base à l’autre selon ce qu’ils signifient, et non selon le nom que portent leurs colonnes. Connecter DataTug au registre MeaningGraph est la prochaine étape.",
+      "points": [
+        "Associez une colonne à son sens, directement dans la grille de résultats",
+        "Suivez les enregistrements liés d’une source à l’autre, selon leur sens",
+        "Prochaine étape : rechercher et partager des significations dans le registre MeaningGraph, depuis DataTug"
+      ],
+      "link": "Découvrir MeaningGraph.I/O",
+      "film": {
+        "title": "Ce que signifie un chiffre",
+        "play": "Lire le film de présentation de MeaningGraph.I/O",
+        "player": "Film de présentation de MeaningGraph.I/O"
+      }
     },
     "aiInvite": {
       "eyebrow": "L’IA et DataTug",
@@ -342,7 +368,6 @@ export const fr: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "Types de sources lus par la CLI aujourd’hui"
       },
       "tugql": {

@@ -10,8 +10,8 @@ const tab = (page: Page, id: string) => page.locator(`${composer} input[data-sce
 
 /** What each language's home page says in the places the tests pin. */
 const WORDS = {
-  en: { h1: /Query multiple\s*databases\s*at once\./, intro: 'data exploration tool', tryDemo: 'Explore the demo project', openApp: 'Open DataTug', askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
-  ru: { h1: /Запрос к разным\s*базам данных\s*сразу\./, intro: 'инструмент исследования данных', tryDemo: 'Посмотреть демо-проект', openApp: 'Открыть DataTug', askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
+  en: { h1: /Query multiple\s*databases\s*at once\./, intro: 'data exploration tool', tryDemo: 'Explore the demo project', openApp: 'Open DataTug', openWebUi: 'Open DataTug Web UI', askTitle: 'Ask it in plain words.', capabilities: ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share'], incident: 'Incidents surface the truth. Preserve it.', note: 'Product illustration', signIn: 'Sign in', getStarted: 'Get started' },
+  ru: { h1: /Запрос к разным\s*базам данных\s*сразу\./, intro: 'инструмент исследования данных', tryDemo: 'Посмотреть демо-проект', openApp: 'Открыть DataTug', openWebUi: 'Открыть веб-интерфейс DataTug', askTitle: 'Спросите обычными словами.', capabilities: ['Подключение', 'Исследование', 'Запросы', 'Анализ', 'ИИ-чат', 'Общий доступ'], incident: 'Инциденты вскрывают правду. Сохраните её.', note: 'Иллюстрация продукта', signIn: 'Войти', getStarted: 'Начать' },
 } as const;
 
 for (const lang of LANGS) {
@@ -30,7 +30,7 @@ for (const lang of LANGS) {
       const demo = 'https://datatug.app/demo/start';
       const actions = page.locator('.hero-cta .home-actions');
       await expect(actions.getByRole('link', { name: w.tryDemo })).toHaveAttribute('href', demo);
-      await expect(actions.getByRole('link', { name: w.openApp, exact: true })).toHaveAttribute('href', 'https://datatug.app/home');
+      await expect(actions.getByRole('link', { name: w.openWebUi, exact: true })).toHaveAttribute('href', 'https://datatug.app/home');
       // the product picture's caption also leads to the live demo
       await expect(page.locator('.hero-visual .illustration-note a')).toHaveAttribute('href', demo);
       // the painted pieces are decorative (alt="", hidden from assistive technology) and actually load
@@ -50,31 +50,110 @@ for (const lang of LANGS) {
       check();
     });
 
-    test('hero: the fine print never leaves a separator dot at the start or end of a line, at every layout', async ({ page }) => {
-      // the layout is CSS only: one load, then each width, measured once the web fonts have settled
+    // Founder, 2026-10-28: under the demo button the fine print is three centred lines, one under another, with no separators; the CLI link sits under
+    // the Web UI button. Each button has its own column, and the columns share a row only when they have room.
+    test('hero: the fine print stacks under the demo button, centred, without separators, and each note stays with its own button, at every layout', async ({ page }) => {
       await page.goto(home);
       for (const width of [320, 375, 768, 900, 1000, 1280, 1440, 1920]) {
         await page.setViewportSize({ width, height: 900 });
         await page.evaluate(() => document.fonts.ready);
-        // each item carries its dot in front and is pulled left by the dot's width: the item that starts a line has its dot
-        // outside the clipping list, every other item has its dot inside it, and no item runs past the list's right edge
-        const lines = await page.locator('.hero-fine').evaluate((ul) => {
-          const box = ul.getBoundingClientRect();
-          const items = [...ul.children].map((li) => li.getBoundingClientRect());
-          return items.map((b, i) => ({ startsLine: i === 0 || b.top > items[i - 1].top + 1, dotClipped: b.left < box.left - 0.5, overflows: b.right > box.right + 0.5 }));
+        const r = await page.locator('.hero-cta .home-actions').evaluate((actions) => {
+          const columns = [...actions.querySelectorAll('.hero-action')];
+          const fine = actions.querySelector('.hero-fine') as HTMLElement;
+          const items = [...fine.children] as HTMLElement[];
+          const tops = items.map((li) => li.getBoundingClientRect().top);
+          const box = fine.getBoundingClientRect();
+          return {
+            columns: columns.length,
+            fineInDemoColumn: columns[0].contains(fine) && columns[0].querySelector('.home-button.primary') !== null,
+            cliInWebUiColumn: columns[1].querySelector('a.hero-cli') !== null && columns[1].querySelector('.home-button.secondary') !== null,
+            count: items.length,
+            stacked: tops.every((t, i) => i === 0 || t > tops[i - 1] + 1),
+            dots: items.map((li) => getComputedStyle(li, '::before').display),
+            centred: getComputedStyle(fine).alignItems === 'center' && getComputedStyle(fine).textAlign === 'center',
+            inside: items.every((li) => { const b = li.getBoundingClientRect(); return b.left >= box.left - 0.5 && b.right <= box.right + 0.5; }),
+          };
         });
-        for (const [i, item] of lines.entries()) {
-          expect(item.dotClipped, `${width}px, item ${i}`).toBe(item.startsLine);
-          expect(item.overflows, `${width}px, item ${i}`).toBe(false);
-        }
+        expect(r.columns, `${width}px`).toBe(2);
+        expect(r.fineInDemoColumn, `${width}px: the fine print is under the demo button`).toBe(true);
+        expect(r.cliInWebUiColumn, `${width}px: the CLI link is under the Web UI button`).toBe(true);
+        expect(r.count, `${width}px`).toBe(2);
+        expect(r.stacked, `${width}px: one item per line`).toBe(true);
+        expect(r.dots, `${width}px: no separator`).toEqual(['none', 'none']);
+        expect(r.centred, `${width}px`).toBe(true);
+        expect(r.inside, `${width}px: no item runs out of the list`).toBe(true);
       }
     });
 
-    test('hero: the headline stays in its column and clear of the product window, the tug sits under the window, at every layout', async ({ browser }) => {
-      for (const width of [390, 768, 881, 1000, 1180, 1280, 1440, 1920]) {
+    test('explore: the join note sits with the heavy-lifting card and its arrow points at the tables, at every layout', async ({ browser }) => {
+      for (const width of [390, 768, 1000, 1440]) {
         const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
         const page = await ctx.newPage();
         await page.goto(home);
+        const arrow = (await page.locator('.join-scribble svg').boundingBox())!;
+        const tables = (await page.locator('.schema-diagram').boundingBox())!;
+        const card = (await page.locator('.lift-card').boundingBox())!;
+        if (width > 600) {
+          expect(arrow.y, `${width}px: the note is under the card`).toBeGreaterThanOrEqual(card.y + card.height);
+          const tip = arrow.x + arrow.width * 6 / 58;
+          expect(tip, `${width}px: the arrow's tip stops clear of the tables`).toBeGreaterThanOrEqual(tables.x + tables.width);
+          expect(tip, `${width}px: the arrow's tip reaches the gap beside the tables`).toBeLessThanOrEqual(tables.x + tables.width + 28);
+        } else {
+          expect(arrow.y, `${width}px: the note is right under the tables`).toBeGreaterThanOrEqual(tables.y + tables.height);
+          expect(arrow.y + arrow.height, `${width}px: the note comes before the card`).toBeLessThanOrEqual(card.y);
+        }
+        await ctx.close();
+      }
+    });
+
+    test('hero: on phones the window fills the column and the tug stays locked to its corner, in the water', async ({ browser }) => {
+      for (const width of [320, 360, 390, 430, 500, 600]) {
+        const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+        const page = await ctx.newPage();
+        await page.goto(home);
+        const win = (await page.locator('.app-window').boundingBox())!;
+        const column = (await page.locator('.hero-visual').boundingBox())!;
+        const tug = (await page.locator('.home-hero .tow-tug').boundingBox())!;
+        const water = (await page.locator('.home-hero .waterline').boundingBox())!;
+        expect(Math.abs(win.width - column.width), `${width}px: the window fills the column`).toBeLessThanOrEqual(1);
+        expect(tug.y, `${width}px: the tug is under the window`).toBeGreaterThanOrEqual(win.y + win.height);
+        expect(Math.abs(win.x + win.width - (tug.x + tug.width) - 27), `${width}px: the tug keeps its place under the window's right corner`).toBeLessThanOrEqual(2);
+        expect(tug.y + tug.height * .9, `${width}px: the keel is in the water`).toBeGreaterThan(water.y);
+        expect(tug.y + tug.height * .9, `${width}px: the keel is in the water`).toBeLessThanOrEqual(water.y + water.height);
+        await ctx.close();
+      }
+    });
+
+    test('hero: the tow line stays on the stern through the entrance animation', async ({ page }) => {
+      for (const width of [1000, 1920, 2560]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(home);
+        const gap = await page.evaluate(() => {
+          document.getAnimations().filter((a) => /tow-/.test((a as CSSAnimation).animationName ?? '')).forEach((a) => { a.pause(); a.currentTime = 250; });
+          return document.querySelector('.tow-line')!.getBoundingClientRect().left - document.querySelector('.tow-tug')!.getBoundingClientRect().right;
+        });
+        expect(Math.abs(gap), `${width}px: the line reaches the tug at the animation's start`).toBeLessThanOrEqual(16);
+      }
+    });
+
+    test('hero: the boat and the water are above the fold on common screens', async ({ browser }) => {
+      for (const [width, height] of [[1280, 680], [1440, 790], [1536, 730], [1600, 900], [1720, 1000], [1920, 970]]) {
+        const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
+        const page = await ctx.newPage();
+        await page.goto(home);
+        await page.evaluate(() => document.fonts.ready);
+        const tug = (await page.locator('.home-hero .tow-tug').boundingBox())!;
+        expect(tug.y + tug.height * .9, `${width}x${height}: the keel is on the first screen`).toBeLessThanOrEqual(height);
+        await ctx.close();
+      }
+    });
+
+    test('hero and builder: illustrations align with their copy and callouts stay clear of pictured controls', async ({ browser }) => {
+      for (const width of [390, 600, 601, 768, 881, 1000, 1180, 1280, 1440, 1680, 1920]) {
+        const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+        const page = await ctx.newPage();
+        await page.goto(home);
+        await page.evaluate(() => document.fonts.ready);
         const win = (await page.locator('.app-window').boundingBox())!;
         const tug = (await page.locator('.home-hero .tow-tug').boundingBox())!;
         expect(tug.y, `tug is below the window at ${width}px`).toBeGreaterThan(win.y + win.height - 4);
@@ -83,7 +162,56 @@ for (const lang of LANGS) {
           // the headline has its own row across the hero: it may never run into the window below it
           const h1Bottom = await page.locator('.hero-title').evaluate((h) => { const r = document.createRange(); r.selectNodeContents(h); return r.getBoundingClientRect().bottom; });
           expect(h1Bottom, `the headline ends above the window at ${width}px`).toBeLessThan(win.y);
+          const textBox = (selector: string) => page.locator(selector).evaluate((h) => { const r = document.createRange(); r.selectNodeContents(h); const b = r.getBoundingClientRect(); return { top: b.top, right: b.right, bottom: b.bottom }; });
+          const subtitle = await textBox('.hero-subtitle');
+          const vision = await textBox('.hero-vision');
+          expect(vision.top, `${width}px: the vision line stays clear of the subtitle`).toBeGreaterThanOrEqual(subtitle.bottom - 1);
+          const intro = (await page.locator('.hero-intro').boundingBox())!;
+          const thumb = (await page.locator('.intro-thumb').boundingBox())!;
+          const water = (await page.locator('.home-hero .waterline').boundingBox())!;
+          expect(Math.abs(win.y - intro.y), `${width}px: the window starts level with the introduction`).toBeLessThanOrEqual(1);
+          expect(Math.abs(win.y + win.height - (thumb.y + thumb.height)), `${width}px: the window ends level with the video`).toBeLessThanOrEqual(2);
+          // the tug is part of the painting: the same spot on the same wave, whatever the window above it does
+          expect(Math.abs(tug.y + tug.height * .9 - water.y - width * .066), `${width}px: the keel stays at one depth in the painting`).toBeLessThanOrEqual(3);
+          expect(Math.abs(tug.x + tug.width / 2 - width * .3), `${width}px: the tug stays at one spot across the painting`).toBeLessThanOrEqual(3);
+          const lighthouse = (await page.locator('.home-hero .waterline-lighthouse').boundingBox())!;
+          expect(lighthouse.x, `${width}px: the lighthouse is on the right, the tug on the left`).toBeGreaterThan(width / 2);
+          expect(tug.x + tug.width, `${width}px: the tug tows from the window's bottom-left corner`).toBeLessThanOrEqual(win.x);
+          const arrow = (await page.locator('.hero-scribble svg').boundingBox())!;
+          const workspace = (await page.locator('.workspace').boundingBox())!;
+          const tip = { x: arrow.x + arrow.width * 12 / 48, y: arrow.y + arrow.height * 43 / 48 };
+          expect(tip.x, `${width}px: the callout's arrow points at My Workspace`).toBeGreaterThanOrEqual(workspace.x);
+          expect(tip.x, `${width}px: the callout's arrow points at My Workspace`).toBeLessThanOrEqual(workspace.x + workspace.width);
+          expect(arrow.x, `${width}px: the callout stays clear of the vision line`).toBeGreaterThan(vision.right);
+          expect(Math.abs(tip.y - workspace.y), `${width}px: the arrow ends at the top of My Workspace`).toBeLessThanOrEqual(8);
+          const copy = (await page.locator('.hero-copy').boundingBox())!;
+          expect(tug.y, `${width}px: the tug clears the copy and video`).toBeGreaterThanOrEqual(copy.y + copy.height);
         }
+        if (width <= 600) {
+          await expect(page.locator('.builder-scribble')).toBeHidden();
+          // The earlier Drag-to-join note is separate from the later decorative builder callout.
+          await expect(page.locator('.join-scribble')).toBeVisible();
+          await ctx.close();
+          continue;
+        }
+        await expect(page.locator('.builder-scribble')).toBeVisible();
+        const layout = await page.locator('.builder-pane').evaluate(pane => {
+          const rect = (selector: string) => {
+            const r = pane.querySelector(selector)!.getBoundingClientRect();
+            return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+          };
+          return { note: rect('.builder-scribble'), arrow: rect('.builder-scribble svg'), pair: rect('.builder-tables'), join: rect('.join-line'), settings: rect('.join-dialog'), options: rect('.builder-options'), canvas: rect('.builder-canvas') };
+        });
+        expect(layout.note.top, `${width}px: the builder note is below the table pair`).toBeGreaterThan(layout.pair.bottom + 20);
+        expect(layout.note.bottom, `${width}px: the builder note clears Columns and the other options`).toBeLessThan(layout.options.top - 4);
+        expect(layout.note.left, `${width}px: the localized note stays within the canvas`).toBeGreaterThanOrEqual(layout.canvas.left);
+        expect(layout.note.right).toBeLessThanOrEqual(layout.canvas.right);
+        const overlapsSettings = layout.note.left < layout.settings.right && layout.note.right > layout.settings.left && layout.note.top < layout.settings.bottom && layout.note.bottom > layout.settings.top;
+        expect(overlapsSettings, `${width}px: the callout does not cover join settings`).toBe(false);
+        const joinCenter = (layout.join.left + layout.join.right) / 2;
+        expect(joinCenter, `${width}px: the arrow points toward the table relationship`).toBeGreaterThan(layout.arrow.left);
+        expect(joinCenter).toBeLessThan(layout.arrow.right);
+        expect(layout.arrow.top).toBeLessThan(layout.join.bottom + 12);
         await ctx.close();
       }
     });
@@ -158,19 +286,17 @@ for (const lang of LANGS) {
       await expect(section.locator('picture.illo')).toHaveAttribute('aria-hidden', 'true');
     });
 
-    test('sources strip: catalogue groups, source names and support details link', async ({ page }) => {
+    test('data sources: a titled section with two lists from the catalogue and a support details link', async ({ page }) => {
       await page.goto(home);
-      const strip = page.locator('.sources-strip');
-      await expect(strip.locator('.strip-label')).toHaveCount(2);
+      const section = page.locator('.sources-section');
+      await expect(section.locator('h2')).toHaveText(lang === 'ru' ? 'Подключайте источники данных, которыми уже пользуетесь' : 'Connect the data sources you already use');
+      await expect(section.locator('.sources-group h3')).toHaveText(lang === 'ru' ? ['Уже работает', 'Скоро появятся'] : ['Works today', 'Coming soon']);
       const implemented = databases.filter((db) => db.group === 'implemented');
       const limited = databases.filter((db) => db.group !== 'implemented');
-      const sourceNames = (selector: string) => strip.locator(selector).evaluateAll((els) => els.map((el) => Array.from(el.childNodes).filter((node) => node.nodeType === Node.TEXT_NODE).map((node) => node.textContent).join('').trim()));
       const localName = (name: string) => lang === 'ru' && name === 'REST APIs' ? 'REST API' : name;
-      expect(await sourceNames('.integrations-inner > span:not(.not-yet)')).toEqual(implemented.map((db) => localName(db.name)));
-      expect(await sourceNames('.integrations-inner > span.not-yet')).toEqual(limited.map((db) => localName(db.name)));
-      await expect(strip.locator('a.strip-label').first()).toHaveAttribute('href', '/en/supported-databases/');
-      await expect(strip.locator('a.strip-label.not-yet')).toContainText(lang === 'ru' ? 'Другие источники' : 'More sources');
-      await expect(strip.locator('.integrations-inner')).toHaveCount(2);
+      await expect(section.locator('.sources-group:not(.not-yet) .sources-list')).toHaveText(implemented.map((db) => localName(db.name)).join(', '));
+      await expect(section.locator('.sources-group.not-yet .sources-list')).toHaveText(limited.map((db) => localName(db.name)).join(', '));
+      await expect(section.locator('a.sources-details')).toHaveAttribute('href', '/en/supported-databases/');
       await expect(page.locator('.proof-strip > .home-wrap > div').first().locator('strong')).toHaveText(String(implemented.length));
     });
 
@@ -260,7 +386,7 @@ for (const lang of LANGS) {
           expect(await overflowX(page), 'the page scrolls sideways').toBeLessThanOrEqual(0);
           await expectNoClipping(page, `at ${width}px`);
           // nothing in the sections this page adds sticks out of the viewport either
-          for (const sel of ['.site-header .container', '.home-hero .hero-copy', '.ask-section .home-wrap', '.incident-section .home-wrap', '.sources-strip .home-wrap', '#capabilities', '.site-footer .container']) {
+          for (const sel of ['.site-header .container', '.home-hero .hero-copy', '.ask-section .home-wrap', '.incident-section .home-wrap', '.sources-section .home-wrap', '#capabilities', '.site-footer .container']) {
             const box = (await page.locator(sel).first().boundingBox())!;
             expect(box.x, `${sel} left edge`).toBeGreaterThanOrEqual(-1);
             expect(box.x + box.width, `${sel} right edge`).toBeLessThanOrEqual(width + 1);
@@ -320,6 +446,24 @@ for (const lang of LANGS) {
         }
       });
     }
+  });
+}
+
+// The hero's two buttons wrap onto two rows when they do not fit side by side, and a label never spills out of its button: swept from 320 to 1920px
+// in steps of about 40px, in English, Russian and German (the long labels), against the home page of each.
+for (const [lang, path] of [['en', '/en/'], ['ru', '/ru/'], ['de', '/de/']] as const) {
+  test(`hero buttons: no label is clipped by its button from 320 to 1920px (${lang})`, async ({ browser }) => {
+    test.slow();
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(path);
+    for (let width = 320; width <= 1920; width += 40) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => document.fonts.ready);
+      const clipped = await page.locator('.hero-cta .home-button').evaluateAll((buttons) => buttons.map((b) => ({ text: (b.textContent ?? '').trim(), over: b.scrollWidth - b.clientWidth })).filter((b) => b.over > 0));
+      expect(clipped, `${lang} at ${width}px`).toEqual([]);
+    }
+    await ctx.close();
   });
 }
 

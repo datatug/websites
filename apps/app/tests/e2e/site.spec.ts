@@ -40,7 +40,7 @@ test('files: every kind of file under /static/ is served with its own type, neve
   await page.goto('/en/');
   const css = await page.locator('link[rel="stylesheet"]').first().getAttribute('href');
   expect(css).toMatch(/^\/static\/_astro\/.+\.css$/);
-  const types: Record<string, RegExp> = { [css!]: /text\/css/, '/static/datatug-logo.png': /image\/png/, '/static/illustrations/tug-210.webp': /image\/webp/, '/static/integrations/sqlite.svg': /image\/svg/, '/favicon.svg': /image\/svg/, '/favicon.ico': /image\//, };
+  const types: Record<string, RegExp> = { [css!]: /text\/css/, '/static/datatug-logo.png': /image\/png/, '/static/illustrations/tug-210.webp': /image\/webp/, '/favicon.svg': /image\/svg/, '/favicon.ico': /image\//, };
   for (const [p, type] of Object.entries(types)) {
     const r = await request.get(p);
     expect(r.status(), p).toBe(200);

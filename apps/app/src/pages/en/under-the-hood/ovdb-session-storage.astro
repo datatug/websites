@@ -3,14 +3,14 @@ import InnerLayout from '../../../layouts/InnerLayout.astro';
 import { LINKS, featureHref } from '../../../links';
 import '../../../styles/under-the-hood.css';
 ---
-<InnerLayout title="Why DataTug uses OVDB for working context" description="How DataTug is building durable investigation context with OpenVaultDB: local SQLite, hosted Firestore, explicit revisions, and pinned run inputs.">
+<InnerLayout title="OVDB (OpenVaultDB) session storage" description="OVDB (OpenVaultDB) is how DataTug is building session storage: local SQLite, hosted Firestore, explicit revisions, and pinned run inputs for working context.">
   <article class="hood-page hood-page--story">
-    <nav class="container hood-breadcrumb" aria-label="Breadcrumb"><a href={LINKS.underTheHood}>Under the hood</a><span aria-hidden="true">/</span><span>Session storage</span></nav>
+    <nav class="container hood-breadcrumb" aria-label="Breadcrumb"><a href={LINKS.underTheHood}>Under the hood</a><span aria-hidden="true">/</span><span>OVDB session storage</span></nav>
     <header class="container hood-hero hood-hero--article hood-hero--illustrated">
       <div class="hood-hero__copy">
       <p class="eyebrow">Storage &amp; investigations</p>
-      <h1>Why DataTug uses OVDB for working context</h1>
-      <p class="hood-lede">A useful investigation should survive the next query, the next page, and the moment you close the app. We are building that continuity on OpenVaultDB.</p>
+      <h1>OVDB (OpenVaultDB) session storage</h1>
+      <p class="hood-lede"><a href="https://openvaultdb.com/">OVDB (OpenVaultDB)</a> gives a database an identity, a manifest, and a mounted storage engine. Session storage is DataTug’s working context: the investigation session, its Context Bags, their revisions, and the inputs each run used, kept so you can reopen the work. SQLite is the local database file for a session on your machine. Firestore is the hosted record store the application backend mounts for the same model. The command-line interface (CLI) is the local service that mounts the private SQLite profile for a session. SQL (Structured Query Language) is the language a relational database runs. A query against a database you investigate is separate from this session store.</p>
       <p class="hood-meta"><time datetime="2026-10-13">13 October 2026</time><span aria-hidden="true">·</span>Architecture in progress</p>
       </div>
       <figure class="hood-art hood-art--hero">
@@ -23,13 +23,13 @@ import '../../../styles/under-the-hood.css';
 
       <section aria-labelledby="investigation"><h2 id="investigation">The query is only part of the work</h2>
         <p>You start with invoice 42. You inspect its lines, look up the customer, and compare a related payment. Each step needs the same starting context. Tomorrow, you want to reopen the investigation and understand which invoice, environment, and inputs produced yesterday’s answer.</p>
-        <p>Keeping an ID in a text box solves the next click. Keeping a session, its Context Bags, their revisions, and the inputs used by each run solves a much more useful problem: continuing the work without reconstructing it from memory.</p>
-        <p>That is the operational data we are storing through <a href="https://openvaultdb.com/">OpenVaultDB (OVDB)</a>. It is distinct from the databases you investigate and from the project definitions you keep in Git.</p>
+        <p>Keeping an identifier (ID) in a text box solves the next click. Keeping a session, its <a href={featureHref('context-bag')}>Context Bags</a>, their revisions, and the inputs used by each run solves a much more useful problem: continuing the work without reconstructing it from memory.</p>
+        <p>That is the operational data we are storing. It is distinct from the databases you investigate — including <a href={LINKS.howTheDemoWorks}>public databases served by an OVDB server in the demo</a> — and from the project definitions you keep in Git.</p>
       </section>
 
       <section aria-labelledby="contract"><h2 id="contract">One contract, two places to keep it</h2>
         <p>This storage boundary is part of <a href={LINKS.toolsWeBuilt + '#implement'}>the tools and contracts we use to build DataTug</a>, where DALgo, inGitDB, and OpenVaultDB each have a distinct responsibility.</p>
-        <p>OVDB gives a database an identity, a manifest, and a mounted storage engine. DALgo supplies the data-access interfaces beneath it. DataTug’s Core service owns the session rules: what a command may change, who may perform it, and which revision it expects.</p>
+        <p>DALgo (Database Abstraction Layer for Go) supplies the data-access interfaces beneath OVDB. DataTug’s Core service owns the session rules: what a command may change, who may perform it, and which revision it expects.</p>
         <p>The local CLI and the hosted backend use that same domain service and repository contract, with different storage adapters. The browser sends authorized application commands; it does not write protected session records directly.</p>
         <figure class="hood-diagram">
           <div class="hood-diagram__shared"><span>DataTug session commands</span><strong>Authorization · revisions · operation receipts</strong><small>Shared Core service and OVDB repository contract</small></div>
@@ -39,8 +39,8 @@ import '../../../styles/under-the-hood.css';
           </div>
           <figcaption>Architecture diagram. These are deployment choices for the same model; there is no automatic sync between the two stores.</figcaption>
         </figure>
-        <p>For a local session, SQLite is the authoritative store, rather than a disposable cache. The implementation keeps it in a private directory outside the project’s Git checkout. For a hosted session, the backend uses an OVDB Firestore mount and checks the caller’s project and environment access.</p>
-        <p>UI details such as open tabs, draft selections, and result display caches remain device-local. They help restore the workspace, but do not become the authority for a saved session or a completed operation.</p>
+        <p>For a local session, SQLite is the authoritative store, rather than a disposable cache. The implementation keeps it in a private directory outside the project’s Git checkout. For a hosted session, the backend uses an OVDB Firestore mount and checks the caller’s project and environment access. <a href={LINKS.queryFirestoreWithSql}>Querying a Firestore database with SQL (Structured Query Language)</a> is a different path, and it is not this session store.</p>
+        <p>User interface (UI) details such as open tabs, draft selections, and result display caches remain device-local. They help restore the workspace, but do not become the authority for a saved session or a completed operation.</p>
       </section>
 
       <section aria-labelledby="invoice"><h2 id="invoice">Follow invoice 42 without losing its meaning</h2>
@@ -79,7 +79,7 @@ import '../../../styles/under-the-hood.css';
         <p>The product benefit is concrete: less repeated input, clearer boundaries between environments, and an investigation whose recorded context remains understandable after its bag has changed. OVDB provides the storage boundary that lets us build those behaviors for both local and hosted use.</p>
       </section>
 
-      <nav class="hood-reading" aria-label="Further reading"><h2>Keep exploring</h2><ul><li><a href={featureHref('follow-related-records')}>Follow related records in DataTug</a></li><li><a href={LINKS.knowledgeGraph}>How DataTug connects structure and meaning</a></li><li><a href="https://github.com/openvaultdb/openvaultdb-go/blob/main/docs/architecture.md">OVDB architecture and storage engines</a></li><li><a href="https://github.com/openvaultdb/openvaultdb-go">OVDB Go library and source</a></li></ul></nav>
+      <nav class="hood-reading" aria-label="Further reading"><h2>Keep exploring</h2><ul><li><a href={featureHref('context-bag')}>Context Bag, the working-context feature</a></li><li><a href={featureHref('follow-related-records')}>Follow related records in DataTug</a></li><li><a href={LINKS.howTheDemoWorks}>How the demo uses public OVDB databases</a></li><li><a href={LINKS.queryFirestoreWithSql}>Query Firestore with SQL</a></li><li><a href={LINKS.knowledgeGraph}>How DataTug connects structure and meaning</a></li><li><a href="https://github.com/openvaultdb/openvaultdb-go/blob/main/docs/architecture.md">OVDB architecture and storage engines</a></li><li><a href="https://github.com/openvaultdb/openvaultdb-go">OVDB Go library and source</a></li></ul></nav>
     </div>
     <nav class="container hood-back" aria-label="Article navigation"><a href={LINKS.underTheHood}><span aria-hidden="true">←</span> All Under the hood articles</a><a href={LINKS.features}>Explore DataTug features <span aria-hidden="true">→</span></a></nav>
   </article>

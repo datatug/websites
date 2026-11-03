@@ -84,13 +84,12 @@ export const de: Dict = {
         "Cloud oder selbst gehostet"
       ],
       "tryDemo": "Demo-Projekt erkunden",
-      "openApp": "DataTug öffnen",
+      "openApp": "DataTug öffnen", "openWebUi": "DataTug Web UI öffnen", "subtitle": "Automatisch verknüpfen mit 1 Klick – nach Bedeutung, ohne ON-Klausel.", "vision": "Bauen Sie Ihren Bedeutungsgraphen mit KI auf.",
       "fine": [
         "Keine Registrierung für die Demo nötig",
-        "Kostenlos für persönliche und öffentliche Projekte",
-        "Keine Kreditkarte erforderlich"
+        "Kostenlos für persönliche und öffentliche Projekte"
       ],
-      "installCli": "Bevorzugen Sie das Terminal? CLI installieren",
+      "installCli": "oder die CLI installieren",
       "scribble": [
         "Beliebige Daten.",
         "Ihre Entdeckungsreise. ↙"
@@ -151,8 +150,10 @@ export const de: Dict = {
       }
     },
     "sources": {
+      "title": "Verbinden Sie die Datenquellen, die Sie bereits nutzen",
       "worksToday": "Funktioniert bereits",
-      "notYet": "Noch nicht unterstützt",
+      "comingSoon": "Demnächst",
+      "details": "Was jede Quelle unterstützt",
       "http": "REST-APIs"
     },
     "pricingActions": "Preise anzeigen",
@@ -302,7 +303,32 @@ export const de: Dict = {
       "title": "1-minütige Einführung ansehen",
       "close": "Video schließen",
       "play": "DataTug-Einführungsvideo abspielen",
-      "player": "DataTug-Einführung"
+      "player": "DataTug-Einführung",
+      "all": "Alle Videos"
+    },
+    "exploreVideo": {
+      "title": "Ansehen: Wo verkaufen wir zu wenig?",
+      "play": "Das Erklärvideo zum Umsatz pro Kopf abspielen",
+      "player": "Wo verkaufen wir zu wenig? – DataTug-Erklärvideo"
+    },
+    "meaningGraph": {
+      "eyebrow": "Bedeutungen, mit MeaningGraph.I/O",
+      "title": [
+        "Ihre Daten,",
+        "samt ihrer Bedeutung."
+      ],
+      "text": "MeaningGraph.I/O ist ein offenes Register gemeinsamer Bedeutungen – Country, Order, Customer –, die Menschen, Tools und KI-Agenten gleichermaßen lesen können. DataTug arbeitet nach derselben Idee: Geben Sie einer Spalte einmal ihre Bedeutung und folgen Sie verwandten Datensätzen über Ihre Datenbanken hinweg danach, was sie bedeuten – nicht danach, wie ihre Spalten zufällig heißen. Die Anbindung von DataTug an das MeaningGraph-Register ist der nächste Schritt.",
+      "points": [
+        "Eine Spalte direkt im Ergebnisraster ihrer Bedeutung zuordnen",
+        "Verwandten Datensätzen quellenübergreifend nach Bedeutung folgen",
+        "Als Nächstes: Bedeutungen im MeaningGraph-Register nachschlagen und teilen – direkt aus DataTug"
+      ],
+      "link": "MeaningGraph.I/O entdecken",
+      "film": {
+        "title": "Was eine Zahl bedeutet",
+        "play": "MeaningGraph.I/O-Einführungsfilm abspielen",
+        "player": "MeaningGraph.I/O-Einführungsfilm"
+      }
     },
     "aiInvite": {
       "eyebrow": "KI und DataTug",
@@ -342,7 +368,6 @@ export const de: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "Quellentypen, die die CLI heute unterstützt"
       },
       "tugql": {

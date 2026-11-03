@@ -57,10 +57,10 @@ export const en = {
       benefits: ['Connect to anything', 'Join data in seconds', 'AI-powered insights', 'Cloud or self-host'],
       // the first button opens the public demo project (no account needed); the second opens the app's start page
       tryDemo: 'Explore the demo project',
-      openApp: 'Open DataTug',
+      openApp: 'Open DataTug', openWebUi: 'Open DataTug Web UI', subtitle: 'Auto-join in 1 click — by meaning, no ON clause.', vision: 'Build up your meaning graph with AI.',
       // free is a usage tier, not a trial: say who it is free for rather than "free to start"
-      fine: ['No sign-up for the demo', 'Free for personal and public projects', 'No credit card'],
-      installCli: 'Prefer the terminal? Install the CLI',
+      fine: ['No sign-up for the demo', 'Free for personal and public projects'],
+      installCli: 'or install the CLI',
       scribble: ['Any data.', 'Your journey. ↙'],
       illustrationNote: 'Product illustration',
       illustrationLink: 'Open the real demo project',
@@ -98,8 +98,10 @@ export const en = {
     },
 
     sources: {
+      title: 'Connect the data sources you already use',
       worksToday: 'Works today',
-      notYet: 'Not supported yet',
+      comingSoon: 'Coming soon',
+      details: 'See what each source supports',
       http: 'REST APIs',
     },
 
@@ -193,6 +195,28 @@ export const en = {
       close: 'Close video',
       play: 'Play the DataTug intro video',
       player: 'DataTug introduction',
+      all: 'All videos',
+    },
+    exploreVideo: {
+      title: 'Watch: where are we underselling?',
+      play: 'Play the sales-per-capita explainer',
+      player: 'Where are we underselling? — DataTug explainer',
+    },
+    meaningGraph: {
+      eyebrow: 'Meanings, with MeaningGraph.I/O',
+      title: ['Your data,', 'with its meaning attached.'],
+      text: "MeaningGraph.I/O is an open registry of shared meanings — Country, Order, Customer — that people, tools and AI agents can all read. DataTug works from the same idea: give a column its meaning once, and follow related records across your databases by what they mean, not by what their columns happen to be called. Connecting DataTug to the MeaningGraph registry is next.",
+      points: [
+        'Map a column to its meaning, right in the results grid',
+        'Follow related records across sources, by meaning',
+        'Next: look up and share meanings in the MeaningGraph registry, from DataTug',
+      ],
+      link: 'Explore MeaningGraph.I/O',
+      film: {
+        title: 'What a number means',
+        play: 'Play the MeaningGraph.I/O intro film',
+        player: 'MeaningGraph.I/O intro film',
+      },
     },
     aiInvite: {
       eyebrow: 'AI and DataTug',
@@ -218,7 +242,7 @@ export const en = {
     },
 
     proof: {
-      sources: { value: '8', label: 'Source types the CLI reads today' },
+      sources: { label: 'Source types the CLI reads today' },
       tugql: { value: '1', label: 'Portable query language, TugQL' },
       licence: { value: 'Free CLI', label: 'For personal and business use, within free limits' },
       quote: 'Bring scattered data together and turn questions into a clearer next step.',
@@ -237,8 +261,8 @@ export const en = {
       },
       storage: {
         kicker: 'Storage · Architecture in progress',
-        title: 'Why DataTug uses OVDB for working context',
-        text: 'How we are keeping sessions, Context Bags, and run inputs together with local SQLite and hosted Firestore profiles.',
+        title: 'OVDB (OpenVaultDB) session storage',
+        text: 'How DataTug is building working context with OVDB (OpenVaultDB): sessions, Context Bags, and run inputs, on local SQLite and hosted Firestore.',
       },
     },
 
