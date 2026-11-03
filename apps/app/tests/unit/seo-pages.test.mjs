@@ -1,5 +1,5 @@
 /**
- * The six SEO pages: document title length, meta description length, one H1,
+ * SEO pages: document title length, meta description length, one H1,
  * a BreadcrumbList, the target phrases, and no OVDB in the title or description.
  */
 import assert from 'node:assert/strict';
@@ -51,6 +51,12 @@ const pages = [
     url: 'https://datatug.app/en/learn/ai/what-is-an-mcp-server/',
     h1: 'What is an MCP server',
     phrases: ['what is an mcp server'],
+  },
+  {
+    file: 'en/pain-points/text-to-sql-you-cannot-trust/index.html',
+    url: 'https://datatug.app/en/pain-points/text-to-sql-you-cannot-trust/',
+    h1: 'Text to SQL accuracy',
+    phrases: ['text to sql accuracy', 'verify ai generated sql', 'can you trust ai-generated sql'],
   },
 ];
 

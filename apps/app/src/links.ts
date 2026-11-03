@@ -130,7 +130,7 @@ export const SEO_LINKS = {
   compare: { href: LINKS.compare, text: 'DBeaver and DataGrip alternative' },
   learn: { href: LINKS.learn, text: 'learn SQL' },
   pains: { href: LINKS.painPoints, text: 'pain points of data tools' },
-  textSql: { href: `${LINKS.painPoints}text-to-sql-you-cannot-trust/`, text: 'text to SQL you can trust' },
+  textSql: { href: `${LINKS.painPoints}text-to-sql-you-cannot-trust/`, text: 'text to SQL accuracy' },
   agent: { href: `${LINKS.painPoints}ungoverned-agent-database-access/`, text: 'safe AI agent database access' },
   csv: { href: `${LINKS.painPoints}reconciling-exports-by-hand/`, text: 'reconcile two CSV exports' },
 } as const;

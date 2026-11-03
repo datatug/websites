@@ -9,11 +9,13 @@ interface Props {
   /** Document title. The hub passes its frontmatter seo_title; an article falls back to the learn-page pattern. */
   seoTitle?: string;
   description: string;
+  /** Visible opening paragraph. Defaults to the meta description. An article can pass a longer definition. */
+  lede?: string;
   article?: boolean;
   publishedDate?: string;
   toc?: { id: string; label: string }[];
 }
-const { title, seoTitle, description, article = false, publishedDate = '2026-10-27', toc = [] } = Astro.props;
+const { title, seoTitle, description, lede, article = false, publishedDate = '2026-10-27', toc = [] } = Astro.props;
 const documentTitle = seoTitle ?? `${title} — DataTug`;
 const publishedLabel = new Date(`${publishedDate}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const canonical = new URL(Astro.url.pathname, Astro.site!).href;
@@ -49,7 +51,7 @@ const structured = [
     <header class="learn-header">
       <p class="eyebrow">Pain points · English</p>
       <h1>{title}</h1>
-      <p class="learn-lede">{description}</p>
+      <p class="learn-lede">{lede ?? description}</p>
       {article && <p class="editorial-note">Published <time datetime={publishedDate}>{publishedLabel}</time></p>}
     </header>
     <div class:list={['learn-body', { 'has-toc': toc.length > 0 }]}>

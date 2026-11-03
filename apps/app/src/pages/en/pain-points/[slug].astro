@@ -13,7 +13,7 @@ const article = ARTICLES[index];
 const next = ARTICLES[index + 1];
 const toc = article.sections.map((section) => ({ id: section.id, label: section.heading }));
 ---
-<PainPointsLayout title={article.title} description={article.description} article publishedDate={PAIN_POINTS_PUBLISHED} toc={toc}>
+<PainPointsLayout title={article.title} description={article.description} lede={article.lede} article publishedDate={PAIN_POINTS_PUBLISHED} toc={toc}>
   {article.opening.map((paragraph) => <p set:html={renderInline(paragraph)} />)}
   {article.sections.map((section) => (
     <section id={section.id}>
