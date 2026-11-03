@@ -40,7 +40,7 @@ export const features = [
     problem: 'Useful queries end up in chat threads and text files with values pasted in by hand. Changing the customer means editing SQL, and nobody can tell which version produced last week’s answer.',
     steps: [
       { title: 'Start from a saved query', body: 'Open a query from the project library, or write one in SQL or TugQL with named parameters such as a customer ID.' },
-      { title: 'Compose and preview', body: 'Add tables and joins in Compose, check the declared relationships under Sources and Related, and inspect the SQL in Preview before anything runs.' },
+      { title: 'Compose and preview', body: 'Add tables and joins in Compose, check the declared relationships under Sources and Related, and inspect the SQL in Preview before anything runs. SQL a model wrote belongs in that editor too, so you can [verify AI generated SQL](/en/pain-points/text-to-sql-you-cannot-trust/) before it runs.' },
       { title: 'Run with parameters', body: 'Enter the parameter values, run against a source you are allowed to use, and read the results beneath the editor.' },
     ],
     outcome: 'A question becomes a named, reusable query that anyone on the project can rerun with new values.',
@@ -181,7 +181,7 @@ export const features = [
       question: 'Where can you watch one query read two sources?',
       steps: [
         'Open the [live demo](https://datatug.app/demo/start). It needs no account.',
-        'Read [How the demo works](/en/under-the-hood/how-the-demo-works/). That TugQL query counts Chinook customers by country and joins them to population figures kept as an inGitDB database. The customer rows come from an [OpenVaultDB (OVDB)](https://openvaultdb.com/) server. Session storage is a different use of OVDB, described in [Why DataTug uses OVDB for working context](/en/under-the-hood/ovdb-session-storage/).',
+        'Read [How the demo works](/en/under-the-hood/how-the-demo-works/). That TugQL query counts Chinook customers by country and joins them to population figures kept as an inGitDB database. The customer rows come from an [OpenVaultDB (OVDB)](https://openvaultdb.com/) server. Session storage is a different use of OVDB, described in [OVDB (OpenVaultDB) session storage](/en/under-the-hood/ovdb-session-storage/).',
         'Treat that demo as the public cross-source example. It is not a recorded PostgreSQL-to-MySQL result. A separate recorded CLI run, described on [DataTug.ai](https://datatug.ai/), joined Chinook invoices, a country-alias table and a population snapshot.',
       ],
       result: 'The CLI cross-source join is available today. The browser join follows the second status on this page. This example does not invent a PostgreSQL-to-MySQL row count.',
@@ -236,7 +236,7 @@ export const features = [
     summary: 'Find public datasets in the OpenVaultDB Directory and read them beside your own sources, with their release, provenance and licence kept with the query.',
     problem: 'Reference data such as countries, currencies or population gets copied into spreadsheets and pasted into queries. Nobody remembers which release it came from, under what licence, or whether it still matches.',
     steps: [
-      { title: 'Find a provider', body: 'Look up a public dataset in the OVDB Directory, with its source, release and licence.' },
+      { title: 'Find a provider', body: 'Look up a public dataset in the OVDB Directory, with its source, release and licence. That Directory is a catalogue of database instances, separate from [OVDB (OpenVaultDB) session storage](/en/under-the-hood/ovdb-session-storage/), which is DataTug’s own working context.' },
       { title: 'Connect your field', body: 'Choose a source, table and field in your project. DataTug resolves it to the provider through declared mappings and meanings, never by guessing from names.' },
       { title: 'Run within limits', body: 'Run explicitly with bounded keys, rows and time, and keep the source and release pins with the saved query.' },
     ],
@@ -302,7 +302,7 @@ export const features = [
     summary: 'Read log entries straight from where they are stored, filter them by order, correlation ID, time and severity, and inspect them in a grid, with no ingestion pipeline.',
     problem: 'Logs sit in files and cloud logging while the business record sits in a database. Lining them up means exporting, searching and copying timestamps, or copying the logs into yet another store just to look at them.',
     steps: [
-      { title: 'Point at the source', body: 'Choose a log collection served through OpenVaultDB, or an allowed Cloud Logging view. Nothing is copied or ingested.' },
+      { title: 'Point at the source', body: 'Choose a log collection served through OpenVaultDB, or an allowed Cloud Logging view. Nothing is copied or ingested. Serving logs is separate from [OVDB (OpenVaultDB) session storage](/en/under-the-hood/ovdb-session-storage/), which is DataTug’s own working context.' },
       { title: 'Filter to the case', body: 'Narrow by order ID, correlation ID, time range and severity. For log files, include untimed or malformed entries when you need them.' },
       { title: 'Inspect the evidence', body: 'Sort and select entries in a grid, and read the original raw entry beside its parsed fields.' },
     ],
@@ -438,7 +438,7 @@ export const features = [
       { title: 'Clear only the active bag', body: 'Choose Clear and confirm. The current context is removed while sent turns and saved runs remain available as history.' },
       { title: 'Return without re-running', body: 'Reopen the session to review its turns, pinned input, and saved evidence. Queries, dashboards, and Checks run only after an explicit action.' },
     ],
-    outcome: 'Related queries, dashboards, and saved evidence stay with the investigation, while named environment bags keep their inputs separate.',
+    outcome: 'Related queries, dashboards, and saved evidence stay with the investigation, while named environment bags keep their inputs separate. How that working context is stored is described in [OVDB (OpenVaultDB) session storage](/en/under-the-hood/ovdb-session-storage/): a local SQLite profile and a hosted Firestore profile, still being integrated.',
     example: {
       title: 'Follow an invoice into its line items',
       label: 'Illustrated workflow',

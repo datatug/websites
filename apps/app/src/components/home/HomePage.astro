@@ -45,6 +45,7 @@ const seconds = nf(2).format(0.42);
 
 const worksToday = databases.filter(db => db.group === 'implemented');
 const notYet = databases.filter(db => db.group !== 'implemented');
+const sourceName = (name: string) => (name === 'REST APIs' ? h.sources.http : name);
 const w = h.window;
 const sources = [
   { name: w.sources.local, items: ['SQLite', 'PostgreSQL', 'MySQL', w.sources.files] },
@@ -68,6 +69,11 @@ const results = [
   { country: country('BRA', 'Brazil'), invoices: 658, total: 140118.21 },
   { country: country('DEU', 'Germany'), invoices: 512, total: 98431.77 },
   { country: country('FRA', 'France'), invoices: 493, total: 87612.33 },
+  { country: country('GBR', 'United Kingdom'), invoices: 431, total: 76204.55 },
+  { country: country('PRT', 'Portugal'), invoices: 387, total: 64118.9 },
+  { country: country('IND', 'India'), invoices: 352, total: 58932.4 },
+  { country: country('CHL', 'Chile'), invoices: 298, total: 47660.15 },
+  { country: country('CZE', 'Czech Republic'), invoices: 264, total: 41305.72 },
 ];
 const chart = [
   [country('USA', 'USA'), '100%', '320K'],
@@ -107,20 +113,20 @@ const b = h.builder;
       </div>
     </div>
     <div class="hero-visual">
-      <span class="scribble hero-scribble" aria-hidden="true"><span>{h.hero.scribble[0]}<br />{h.hero.scribble[1].replace(/\s*↙$/, '')}</span><svg viewBox="0 0 48 48" focusable="false"><path d="M5 4 C 32 5, 41 20, 34 43 M28 35 L34 43 L42 36" /></svg></span>
+      <span class="scribble hero-scribble" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M44 8 C 22 5, 9 18, 12 43 M5 35 L12 43 L19 36" /></svg><span>{h.hero.scribble[0]}<br />{h.hero.scribble[1].replace(/\s*↙$/, '')}</span></span>
       <div class="window-wrap">
       <div class="app-window" role="img" aria-label={w.label}>
         <div class="app-top"><strong><img src="/static/datatug-logo.png" alt="" /> DataTug</strong><span class="workspace">▣ &nbsp; {w.workspace} &nbsp;⌄</span><span class="app-top-tools">◉ &nbsp; ⓘ &nbsp; ◷</span></div>
         <div class="app-content">
           <aside class="app-sidebar"><strong>{w.sources.title}</strong><div class="add-source">＋ &nbsp; {w.sources.connect}</div><div class="search-source">⌕ &nbsp; {w.sources.search}</div>{sources.map((group) => <div class="source-group"><b>⌄ &nbsp; {group.name}</b>{group.items.map((item) => <span><i>▣</i>{item}</span>)}</div>)}</aside>
-          <div class="app-center"><div class="app-tabs"><b>{w.tabs[0]}</b><span>{w.tabs[1]}</span><span>{w.tabs[2]}</span><span>{w.tabs[3]}</span><span>{w.tabs[4]}</span><span class="mock-run">▷ &nbsp; {w.run}</span></div><div class="editor"><div class="numbers">1<br />2<br />3<br />4<br />5<br />6<br />7<br />8<br />9</div><code><span>{w.queryComment}</span><br />from <em>Invoices</em> as i<br /><em>join</em> Customer as c on i.CustomerId = c.Id<br /><em>join</em> Country as co on c.Country = co.Name<br /><em>select</em><br />&nbsp;&nbsp; co.Name as Country,<br />&nbsp;&nbsp; count(i.Id) as Invoices,<br />&nbsp;&nbsp; sum(i.Total) as TotalSpend<br /><em>group by</em> co.Name<br /><em>order by</em> TotalSpend desc<br /><em>limit</em> 10</code></div><div class="result-tabs"><b>{w.resultTabs[0]}</b><span>{w.resultTabs[1]}</span><span>{w.resultTabs[2]}</span><span>{w.resultTabs[3]}</span></div><table class="results"><thead><tr><th>{w.columns[0]}</th><th>{w.columns[1]}</th><th>{w.columns[2]}</th><th>{w.columns[3]}</th></tr></thead><tbody>{results.map((r, i) => <tr><td>{i + 1}</td><td>{r.country}</td><td>{n0.format(r.invoices)}</td><td>{n2.format(r.total)}</td></tr>)}</tbody></table><div class="result-foot">{fmt(w.foot, { n: 10, s: seconds }, locale)} <span>{w.openTab}</span></div></div>
+          <div class="app-center"><div class="app-tabs"><b>{w.tabs[0]}</b><span>{w.tabs[1]}</span><span>{w.tabs[2]}</span><span>{w.tabs[3]}</span><span>{w.tabs[4]}</span><span class="mock-run">▷ &nbsp; {w.run}</span></div><div class="editor"><div class="numbers">1<br />2<br />3<br />4<br />5<br />6<br />7<br />8<br />9</div><code><span>{w.queryComment}</span><br />from <em>Invoices</em> as i<br /><em>join</em> Customer as c on i.CustomerId = c.Id<br /><em>join</em> Country as co on c.Country = co.Name<br /><em>select</em><br />&nbsp;&nbsp; co.Name as Country,<br />&nbsp;&nbsp; count(i.Id) as Invoices,<br />&nbsp;&nbsp; sum(i.Total) as TotalSpend<br /><em>group by</em> co.Name<br /><em>order by</em> TotalSpend desc<br /><em>limit</em> 10</code></div><div class="result-tabs"><b>{w.resultTabs[0]}</b><span>{w.resultTabs[1]}</span><span>{w.resultTabs[2]}</span><span>{w.resultTabs[3]}</span></div><div class="results-scroll"><table class="results"><thead><tr><th>{w.columns[0]}</th><th>{w.columns[1]}</th><th>{w.columns[2]}</th><th>{w.columns[3]}</th></tr></thead><tbody>{results.map((r, i) => <tr><td>{i + 1}</td><td>{r.country}</td><td>{n0.format(r.invoices)}</td><td>{n2.format(r.total)}</td></tr>)}</tbody></table></div><div class="result-foot">{fmt(w.foot, { n: 10, s: seconds }, locale)} <span>{w.openTab}</span></div></div>
           <aside class="app-ai"><strong>{w.ai.title}</strong><div class="chat-bubble">{w.ai.question}</div><p>{w.ai.found}</p><span>▤ &nbsp; {w.ai.actions[0]}</span><span>⌕ &nbsp; {w.ai.actions[1]}</span><span>♧ &nbsp; {w.ai.actions[2]}</span><div class="follow-up">{w.ai.followUp} &nbsp; ➤</div><div class="chart-tabs">{w.ai.chartTabs[0]} &nbsp;&nbsp; {w.ai.chartTabs[1]} &nbsp;&nbsp; {w.ai.chartTabs[2]}</div>{chart.map(([name,width,total]) => <div class="chart-row"><span>{name}</span><i style={'width:' + width}></i><small>{total}</small></div>)}</aside>
         </div>
       </div>
         {/* The tug tows the product window: line and cleat are anchored to the window's corner. */}
         <svg class="tow-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M100 2 C 88 62, 44 96, 0 86" /></svg>
         <span class="tow-cleat" aria-hidden="true"></span>
-        <Illo name="tug" class="tow-tug is-cut" w={210} h={140} widths={[110, 150, 210, 300, 420]} sizes="(max-width: 600px) 110px, (max-width: 880px) 150px, 210px" eager />
+        <Illo name="tug" class="tow-tug is-cut" w={210} h={140} widths={[110, 150, 210, 300, 420]} sizes="(max-width: 600px) 110px, (max-width: 880px) 150px, 12vw" eager />
       </div>
       <p class="illustration-note">{h.hero.illustrationNote} <span aria-hidden="true">·</span> <a href={LINKS.demoProjectStart}>{h.hero.illustrationLink} <span aria-hidden="true">→</span></a></p>
     </div>
@@ -133,17 +139,20 @@ const b = h.builder;
   {/* What DataTug consists of: the kit's strip, shared with datatug.io and datatug.ai. Its look is mapped onto this palette in home-extras.css. On this site the app card opens the app's start page and the others leave for datatug.io and datatug.ai (the kit's platform.ts). */}
   <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ agent: skillsHref(locale) }} />
 
-  <div class="integrations sources-strip"><div class="home-wrap sources-rows"><div class="integrations-inner">
-    <a class="strip-label" href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{h.sources.worksToday}<EnOnly locale={locale} /></a>
-    {worksToday.map((item) => <span>{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + 'blue'} aria-hidden="true">{String(item.name)[0]}</b>}{locale === 'ru' && item.name === 'REST APIs' ? 'REST API' : item.name}</span>)}
-    </div><div class="integrations-inner">
-    <div class="source-group-caption"><a class="strip-label not-yet" href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{locale === 'ru' ? 'Другие источники' : 'More sources'}<EnOnly locale={locale} /></a><small class="source-availability">{locale === 'ru' ? 'Доступность зависит от источника' : 'Availability varies — see support details'}</small></div>
-    {notYet.map((item) => <span class="not-yet">{item.icon ? <img src={'/static/integrations/' + item.icon + '.svg'} alt="" width="20" height="20" /> : <b class={'integration-icon tone-' + 'blue'} aria-hidden="true">{String(item.name)[0]}</b>}{locale === 'ru' && item.name === 'REST APIs' ? 'REST API' : item.name}</span>)}
-  </div></div></div>
+  {/* Data sources: what works today and what is coming, as two plain lists from the supported-databases catalogue. */}
+  <section class="sources-section" aria-labelledby="sources-title"><div class="home-wrap sources-layout">
+    <h2 id="sources-title">{h.sources.title}</h2>
+    <Illo name="connect-sources" w={200} h={133} widths={[200, 400]} sizes="(max-width: 600px) 120px, 200px" class="sources-illo is-cut" />
+    <div class="sources-columns">
+      <div class="sources-group"><h3>{h.sources.worksToday}</h3><p class="sources-list">{worksToday.map((item) => sourceName(item.name)).join(', ')}</p></div>
+      <div class="sources-group not-yet"><h3>{h.sources.comingSoon}</h3><p class="sources-list">{notYet.map((item) => sourceName(item.name)).join(', ')}</p></div>
+    </div>
+    <a class="sources-details" href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{h.sources.details}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a>
+  </div></section>
 
   <AskDemo locale={locale} />
 
-  <section class="explore-section" id="explore"><div class="home-wrap explore-grid"><div class="explore-copy"><h2>{h.explore.title}</h2><p>{h.explore.text}</p><a class="home-button secondary" href={LINKS.waysToUseUseCases} hreflang={locale === 'en' ? undefined : 'en'}>{h.explore.seeHow}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a><VideoThumb class="explore-video" id={explainer.id} poster={explainer.poster} posterWidth={explainer.posterWidth} posterHeight={explainer.posterHeight} title={h.exploreVideo.title} play={h.exploreVideo.play} player={h.exploreVideo.player} close={h.introVideo.close} duration={explainer.duration} objectPosition={explainer.objectPosition} /><span class="scribble join-scribble" aria-hidden="true">{h.explore.joinScribble[0]}<br />{h.explore.joinScribble[1]}<br />{h.explore.joinScribble[2]}</span></div><div class="schema-diagram" role="img" aria-label={h.explore.diagramLabel}>{tables.map((table, i) => <div class={'schema-card schema-' + i}><strong><span>▤</span> {table.name}</strong><small>{fmt(h.explore.rows, { n: table.rows, shown: n0.format(table.rows) }, locale)}</small>{table.fields.map((field) => <div>▫ &nbsp; {field}</div>)}<span class="more-fields">...</span></div>)}</div><div class="explore-aside"><div class="lift-card"><h3><span>💡</span> {h.explore.lift.title}</h3><ul>{h.explore.lift.items.map((item) => <li>{item}</li>)}</ul></div></div></div></section>
+  <section class="explore-section" id="explore"><div class="home-wrap explore-grid"><div class="explore-copy"><h2>{h.explore.title}</h2><p>{h.explore.text}</p><a class="home-button secondary" href={LINKS.waysToUseUseCases} hreflang={locale === 'en' ? undefined : 'en'}>{h.explore.seeHow}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a><VideoThumb class="explore-video" id={explainer.id} poster={explainer.poster} posterWidth={explainer.posterWidth} posterHeight={explainer.posterHeight} title={h.exploreVideo.title} play={h.exploreVideo.play} player={h.exploreVideo.player} close={h.introVideo.close} duration={explainer.duration} objectPosition={explainer.objectPosition} /></div><div class="schema-diagram" role="img" aria-label={h.explore.diagramLabel}>{tables.map((table, i) => <div class={'schema-card schema-' + i}><strong><span>▤</span> {table.name}</strong><small>{fmt(h.explore.rows, { n: table.rows, shown: n0.format(table.rows) }, locale)}</small>{table.fields.map((field) => <div>▫ &nbsp; {field}</div>)}<span class="more-fields">...</span></div>)}</div><div class="explore-aside"><div class="lift-card"><h3><span>💡</span> {h.explore.lift.title}</h3><ul>{h.explore.lift.items.map((item) => <li>{item}</li>)}</ul></div><span class="scribble join-scribble" aria-hidden="true"><svg viewBox="0 0 58 34" focusable="false"><path d="M56 5 C 46 19, 28 25, 6 21 M17 11 L6 21 L19 29" /></svg><span>{h.explore.joinScribble[0]}<br />{h.explore.joinScribble[1]}<br />{h.explore.joinScribble[2].replace(/\s*↝$/, '')}</span></span></div></div></section>
 
   <MeaningGraphSection locale={locale} />
 

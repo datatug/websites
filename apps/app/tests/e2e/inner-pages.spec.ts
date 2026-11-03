@@ -630,7 +630,7 @@ for (const [what, url] of [['the Russian home page', '/ru/'], ['an English inner
 test('supported databases: linked catalogue loads and its wide table remains scrollable on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('/en/');
-  await page.locator('.sources-strip a.strip-label').first().click();
+  await page.locator('.sources-section a.sources-details').click();
   await expect(page).toHaveURL(/\/en\/supported-databases\/$/);
   await expect(page).toHaveTitle('Supported databases — DataTug');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Supported databases');

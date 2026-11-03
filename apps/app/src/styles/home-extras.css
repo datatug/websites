@@ -23,22 +23,85 @@
 .home-v2 .tow-cleat { position: absolute; left: -5px; bottom: -5px; width: 10px; height: 10px; border-radius: 50%; background: #1d3569; box-shadow: 0 0 0 3px #fff; }
 .home-v2 .waterline { position: absolute; left: 0; right: 0; bottom: 0; height: var(--wave); overflow: hidden; }
 .home-v2 .waterline img { height: 100%; object-fit: cover; object-position: center top; }
-/* Wide screens scale the painting up: show the deeper water, not just the pale crests. */
-@media (min-width: 1700px) { .home-v2 .waterline { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%); mask-image: linear-gradient(to bottom, transparent, #000 32%); } .home-v2 .waterline img { object-position: center 32%; } .home-v2 .waterline-lighthouse { bottom: calc(var(--wave) * .6); } }
 .home-v2 .waterline-lighthouse { position: absolute; right: max(5vw, calc((100% - 1510px) / 2 + 2.25rem)); bottom: calc(var(--wave) * .45); width: 96px; }
 .home-v2 .illustration-note { margin: 8px 4px 0; text-align: right; font-size: 11px; line-height: 1.2; color: #4f6d96; }
-/* Out of flow in the hero, so the window alone sets the row height and the tug's
-   place under its corner never depends on the caption. */
+/* Stacked layouts: out of flow, so the tug's place under the corner never depends on the caption. */
 .home-v2 .hero-visual .illustration-note { position: absolute; left: 18px; top: 100%; }
 .home-v2 .hero-visual .illustration-note a { color: #0d397e; font-weight: 600; text-decoration: underline; }
-/* Keep the product beside the introductory copy rather than below its video.
-   The tug stays under the right corner, clear of the taller copy/video column. */
+/* Founder, 2026-11-02: both columns start and end together, and the tug is part of the painting: the same spot on the
+   same wave at every width. Side by side it is on the left, under the copy column, towing from the window's bottom-left
+   corner, with the lighthouse on the right. The painting is cropped from its top and scales with the viewport, so the tug
+   is placed in vw: its centre 30% across, its top .5vw above the water's top, which puts the keel 6.6vw down the painting,
+   riding the waves. --corner is the window's left edge; the line spans what is left between that corner and the stern.
+   The window stretches to the copy column's height, and the result grid shows more of its rows, as a real grid would.
+   The callout is out of flow in the gap above the window, so it adds no empty band on top of the screenshot. */
 @media (min-width: 881px) {
-  .home-v2 .hero-visual { align-self: start; }
-  .home-v2 .tow-tug { right: calc(var(--tow-gap) * 1px); }
-  .home-v2 .tow-line { right: -2px; }
-  .home-v2 .tow-cleat { left: auto; right: -5px; }
-  .home-v2 .waterline-lighthouse { left: max(2.25rem, calc((100% - 1510px) / 2)); right: auto; }
+  .home-v2 .home-hero { --wave: max(112px, 10vw); --sea-gap: 12px; padding-bottom: calc(var(--wave) + var(--sea-gap)); }
+  .home-v2 .hero-grid { grid-template-columns: minmax(0, .4fr) minmax(0, .6fr); }
+  .home-v2 .hero-visual { align-self: stretch; display: flex; flex-direction: column; }
+  .home-v2 .hero-scribble { position: absolute; left: 175px; top: -44px; margin: 0; }
+  .home-v2 .window-wrap { flex: 1; display: flex; min-height: 0; --note-h: 28px; --wrap-margin: max(2.25rem, (100vw - 1510px) / 2); --hero-gap: 38px; --corner: calc(var(--wrap-margin) + (100vw - 2 * var(--wrap-margin) - var(--hero-gap)) * .4 + var(--hero-gap)); --tug-width: 11.8vw; --tug-top: calc(var(--note-h) + var(--sea-gap) - .5vw); --tow-span: calc(var(--corner) - 35.9vw); --line-w: calc(var(--tow-span) + var(--tug-width) * .05); }
+  .home-v2 .app-window { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .home-v2 .app-content { flex: 1; min-height: 0; }
+  .home-v2 .app-center { display: flex; flex-direction: column; min-height: 0; }
+  /* Rows that do not fit wrap into a clipped second column, so the grid never shows half a row. */
+  .home-v2 .results-scroll { flex: 1 1 0; min-height: 185px; overflow: hidden; display: flex; flex-flow: column wrap; align-content: flex-start; }
+  .home-v2 .results-scroll :is(table, thead, tbody) { display: contents; }
+  .home-v2 .results-scroll tr { display: grid; grid-template-columns: 34px 1.5fr 1fr 1fr; flex: none; width: 100%; }
+  .home-v2 .results-scroll :is(th, td) { border-width: 0 1px 1px 0; overflow: hidden; }
+  .home-v2 .hero-visual .illustration-note { position: static; margin: 11px 0 4px 18px; text-align: left; }
+  .home-v2 .tow-tug { width: var(--tug-width); right: calc(100% + var(--tow-span)); top: calc(100% + var(--tug-top)); }
+  .home-v2 .tow-line { width: var(--line-w); height: calc((var(--tug-top) + var(--tug-width) * .42 + 3px) / .86); }
+}
+@media (min-width: 881px) and (max-width: 1180px) { .home-v2 .window-wrap { --wrap-margin: 1.5rem; --hero-gap: 25px; } }
+/* Founder, 2026-11-02: the boat and the water are above the fold on load. Below the height where everything fits at full
+   size, the hero is exactly one screen: the spacing tightens and the video strip takes what is left, down to a slim bar.
+   The window is out of flow here, so only the copy column sets the row. Only a screen too short even for that scrolls. */
+@media (min-width: 881px) and (max-height: 1149px) {
+  .home-v2 .home-hero { --site-head: 59px; padding-top: 22px; }
+  .home-v2 .hero-grid { grid-template-rows: auto auto auto 1fr; row-gap: 0; min-height: calc(100svh - var(--site-head) - 22px - var(--wave) - var(--sea-gap)); }
+  .home-v2 .hero-title { margin: 0 0 4px; }
+  .home-v2 .hero-subtitle { margin: 0 0 2px; }
+  .home-v2 .hero-vision { margin: 0 0 20px; }
+  .home-v2 .hero-intro { margin-bottom: 12px; }
+  .home-v2 .benefits { margin-bottom: 14px; gap: 6px 20px; }
+  .home-v2 .hero-fine { margin-top: 6px; line-height: 1.3; }
+  .home-v2 .hero-cli { margin-top: 6px; }
+  .home-v2 .hero-copy { align-self: stretch; display: flex; flex-direction: column; min-height: 0; }
+  .home-v2 .hero-cta .hero-action { flex-basis: 13.5rem; }
+  .home-v2 .hero-cta .home-button { padding-inline: 8px; gap: 8px; }
+  .home-v2 .hero-cta { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .home-v2 .hero-cta .intro-all { align-self: flex-end; }
+  .home-v2 .hero-cta .intro-thumb { --video-thumb-margin: 12px 0 4px; flex: 1 1 0; min-height: 60px; }
+  .home-v2 .hero-cta .intro-thumb .thumb { flex: 1; aspect-ratio: auto; min-height: 0; container: hero-strip / size; }
+  .home-v2 .window-wrap { position: relative; min-height: 340px; }
+  .home-v2 .app-window { position: absolute; inset: 0; min-height: 0; }
+  .home-v2 .app-content { min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .home-v2 .app-sidebar { overflow: hidden; }
+  .home-v2 .app-center .editor { flex: 0 1 192px; height: auto; min-height: 70px; }
+  .home-v2 .results-scroll { flex: 1 1 125px; min-height: 125px; }
+}
+/* A strip too low for a centred play button to clear the film's title: the button moves aside and the title stops short of it.
+   Keyed on the strip's own height, which also depends on the column's width and the language's copy. */
+@container hero-strip (max-height: 111px) {
+  .home-v2 .hero-cta .intro-thumb .play { left: 80%; }
+  .home-v2 .hero-cta .intro-thumb .label { right: 30%; }
+}
+/* A small laptop screen: everything tightens once more, and the video stays as the slimmest strip that still shows its title. */
+@media (min-width: 881px) and (max-height: 759px) {
+  .home-v2 .home-hero { padding-top: 6px; }
+  .home-v2 .hero-grid { min-height: calc(100svh - var(--site-head) - 6px - var(--wave) - var(--sea-gap)); }
+  .home-v2 .hero-title { font-size: clamp(34px, 3.2vw, 46px); }
+  .home-v2 .hero-subtitle { font-size: clamp(18px, 1.55vw, 24px); }
+  .home-v2 .hero-vision { margin-bottom: 8px; }
+  .home-v2 .hero-intro { font-size: 14px; line-height: 1.4; margin-bottom: 8px; }
+  .home-v2 .benefits { font-size: 14px; margin-bottom: 8px; }
+  .home-v2 .hero-cta .home-button { min-height: 40px; padding-block: 8px; }
+  .home-v2 .hero-fine { font-size: 11px; margin-top: 4px; line-height: 1.2; }
+  .home-v2 .hero-cta .intro-thumb { --video-thumb-margin: 8px 0 2px; min-height: 44px; }
+  .home-v2 .hero-cta .intro-thumb .label { bottom: 9px; font-size: 14px; }
+  .home-v2 .hero-cta .intro-thumb .duration { bottom: 9px; }
+  .home-v2 .hero-cta .intro-thumb .play { width: 40px; height: 26px; }
 }
 
 /* One moment, on load: the tug takes up the slack and the line comes taut.
@@ -49,18 +112,29 @@
 }
 @keyframes tow-tug { from { transform: translateX(calc(var(--tow-slack) * 1px)); } to { transform: none; } }
 @keyframes tow-line { from { transform: scale(calc((var(--tow-w) - var(--tow-slack)) / var(--tow-w)), 1.08); } to { transform: none; } }
+/* Side by side the line's width is in vw, not --tow-w: it shortens by the tug's slack directly, so its end stays on the stern. */
+@media (min-width: 881px) and (prefers-reduced-motion: no-preference) { .home-v2 .tow-line { animation-name: tow-line-span; } }
+@keyframes tow-line-span { from { width: calc(var(--line-w) - var(--tow-slack) * 1px); } to { width: var(--line-w); } }
 
-/* ---- sources strip: what works today, what does not yet ---- */
-.sources-strip .integrations-inner { justify-content: flex-start; gap: 12px 26px; flex-wrap: wrap; overflow: visible; }
-.sources-strip .strip-label { font-size: 11px; font-weight: 700; color: #0b6b47; background: #e6f6ee; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
-.sources-strip .strip-label.not-yet { color: #51678a; background: #eef3fa; margin-left: 14px; }
-.sources-strip span.not-yet { color: #586e90; }
-.sources-strip span.not-yet img, .sources-strip span.not-yet .integration-icon { filter: grayscale(1); opacity: .55; }
-.integration-icon.tone-green { background: #208764; }
-.integration-icon.tone-orange { background: #e4772c; }
-.integration-icon.tone-red { background: #c74634; }
-.integration-icon.tone-navy { background: #102047; }
-.integration-icon.tone-blue { background: #176cd8; }
+/* ---- data sources: two plain lists, side by side from 700px ---- */
+.sources-section { background: #fff; border-block: 1px solid #eef3fa; padding: 36px 0; }
+.sources-layout { display: grid; grid-template-columns: minmax(0, 1fr) 200px; column-gap: 32px; align-items: center; }
+.sources-layout > h2, .sources-layout > .sources-columns, .sources-layout > .sources-details { grid-column: 1; }
+.sources-illo { grid-column: 2; grid-row: 1 / span 3; width: 200px; }
+@media (max-width: 600px) {
+  .sources-layout { grid-template-columns: minmax(0, 1fr) 120px; column-gap: 12px; }
+  .sources-illo { grid-row: 1; width: 120px; }
+  .sources-layout > .sources-columns, .sources-layout > .sources-details { grid-column: 1 / -1; }
+}
+.sources-section h2 { margin: 0 0 18px; color: var(--home-navy); font-size: clamp(24px, 2.2vw, 36px); line-height: 1.15; letter-spacing: -.045em; }
+.sources-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 40px; }
+@media (min-width: 700px) { .sources-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sources-group h3 { margin: 0 0 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #0b6b47; }
+.sources-group.not-yet h3 { color: #51678a; }
+.sources-list { margin: 0; font-size: 15px; line-height: 1.6; color: var(--home-navy); }
+.sources-group.not-yet .sources-list { color: #586e90; }
+.sources-details { display: inline-block; margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--home-blue); text-decoration: none; }
+.sources-details:hover, .sources-details:focus-visible { text-decoration: underline; }
 
 /* ---- Ask DataTug ---- */
 .ask-section { background: #fff; padding: 46px 0 44px; border-bottom: 1px solid #eef3fa; }
@@ -138,7 +212,9 @@ html:not(.js) .dt-js-only { display: none !important; }
 }
 @media (max-width: 880px) {
   /* Single column: the tug moves under the window's right corner and the
-     lighthouse crosses to the left, so the line still runs stern to corner. */
+     lighthouse crosses to the left, so the line still runs stern to corner.
+     The window keeps its own height here, so the grid keeps to its first rows. */
+  .home-v2 .results-scroll tbody tr:nth-child(n+6) { display: none; }
   .home-v2 .home-hero { padding-bottom: 150px; }
   .home-v2 .window-wrap { --tow-w: 52; --tow-h: 78; --tow-gap: 38; --tow-slack: 20; --tug-w: 160; }
   .home-v2 .tow-tug { right: calc(var(--tow-gap) * 1px); }
@@ -151,44 +227,32 @@ html:not(.js) .dt-js-only { display: none !important; }
   .home-v2 .hero-visual .illustration-note :is(a, span) { display: none; }
   .ask-grid { grid-template-columns: 1fr; }
   .ask-scribble { display: none; }
-  .sources-strip .strip-label.not-yet { margin-left: 0; }
   .incident-grid { grid-template-columns: 150px minmax(0, 1fr); }
   .incident-illo { width: 150px; align-self: start; }
   .incident-status { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
-  /* home.css scales the 680px window down on phones. Here the wrapper is scaled
-     instead, so the tug, line and cleat stay locked to the window's corner; their
-     sizes are written at the unscaled size (x 1 / .49). */
+  /* The 680px window is zoomed to fill the column at every phone width (tan(atan2()) turns the length ratio into a number).
+     Zoom changes its layout size too, so the tug, line and cleat stay locked to its corner at their own real sizes. */
   .home-v2 .home-hero { padding-bottom: 112px; }
-  .home-v2 .hero-visual { overflow: visible; }
-  .home-v2 .app-window { width: auto; transform: none; margin-bottom: 0; }
-  .home-v2 .window-wrap { width: 680px; transform: scale(.49); transform-origin: top left; margin-bottom: -260px; --tow-w: 82; --tow-h: 112; --tow-gap: 56; --tow-slack: 34; --tug-w: 232; }
-  .home-v2 .tow-tug { top: calc(100% + 10px); }
-  .home-v2 .tow-cleat { width: 18px; height: 18px; right: -9px; bottom: -9px; box-shadow: 0 0 0 5px #fff; }
+  .home-v2 .hero-visual { overflow: visible; container-type: inline-size; }
+  .home-v2 .app-window { transform: none; margin-bottom: 0; zoom: .49; zoom: tan(atan2(100cqw, 680px)); }
+  .home-v2 .window-wrap { --tow-w: 40; --tow-h: 55; --tow-gap: 27; --tow-slack: 17; --tug-w: 114; }
+  .home-v2 .tow-tug { top: calc(100% + 5px); }
   .home-v2 .waterline { height: 70px; }
   .home-v2 .waterline-lighthouse { width: 56px; bottom: 32px; left: 1rem; }
   .home-v2 .illustration-note { font-size: 10px; }
   .home-v2 .hero-visual .illustration-note { margin-top: 2px; }
-  .sources-strip .integrations-inner { gap: 10px 16px; }
   .ask-section { padding: 30px 0 32px; }
   .feature-spot { width: 72px; }
   .incident-section { padding: 30px 0 32px; }
   .incident-grid { grid-template-columns: 1fr; gap: 16px; }
   .incident-illo { width: 150px; }
 }
-@media (max-width: 360px) {
-  .home-v2 .app-window { transform: none; margin-bottom: 0; }
-  .home-v2 .window-wrap { transform: scale(.42); margin-bottom: -303px; }
-}
 
 /* the illustration scrolls sideways on phones: reachable by keyboard */
 .builder-window:focus-visible { outline: 2px solid #0d63e9; outline-offset: 2px; }
 
-/* Source groups stay on distinct rows, including when the names wrap. */
-.sources-rows { display: grid; gap: 12px; }
-.sources-strip .strip-label.not-yet { margin-left: 0; white-space: normal; }
-.sources-rows, .sources-strip .integrations-inner { min-width: 0; }
 .pain-intro { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .pain-illustration { width: clamp(120px, 17vw, 200px); flex: none; }
 .home-pain-grid a { display: flex; align-items: center; gap: 14px; }
@@ -196,6 +260,3 @@ html:not(.js) .dt-js-only { display: none !important; }
 .pain-arrow { margin-left: auto; font-size: 20px; }
 
 @media (max-width: 600px) { .pain-illustration { width: 100px; } .pain-intro { gap: 12px; } }
-
-.sources-strip .source-group-caption { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; max-width: 100%; }
-.sources-strip .source-availability { font-size: .75rem; font-weight: 400; text-transform: none; letter-spacing: normal; }

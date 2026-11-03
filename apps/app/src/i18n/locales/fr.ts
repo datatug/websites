@@ -87,8 +87,7 @@ export const fr: Dict = {
       "openApp": "Ouvrir DataTug", "openWebUi": "Ouvrir DataTug Web UI", "subtitle": "Jointure automatique en 1 clic — par le sens, sans clause ON.", "vision": "Construisez votre graphe de sens avec l’IA.",
       "fine": [
         "Sans inscription pour la démo",
-        "Gratuit pour projets personnels et publics",
-        "Aucune carte de crédit requise"
+        "Gratuit pour projets personnels et publics"
       ],
       "installCli": "ou installez la CLI",
       "scribble": [
@@ -151,8 +150,10 @@ export const fr: Dict = {
       }
     },
     "sources": {
+      "title": "Connectez les sources de données que vous utilisez déjà",
       "worksToday": "Fonctionne aujourd’hui",
-      "notYet": "Pas encore pris en charge",
+      "comingSoon": "Bientôt disponible",
+      "details": "Ce que chaque source prend en charge",
       "http": "APIs REST"
     },
     "pricingActions": "Actions tarifaires",
@@ -367,7 +368,6 @@ export const fr: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "Types de sources lus par la CLI aujourd’hui"
       },
       "tugql": {
