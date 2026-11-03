@@ -87,8 +87,7 @@ export const tr: Dict = {
       "openApp": "DataTug’ı Aç", "openWebUi": "DataTug Web UI’ı Aç", "subtitle": "Tek tıkla otomatik birleştirme — anlama göre, ON koşulu olmadan.", "vision": "Anlam grafınızı yapay zekâyla büyütün.",
       "fine": [
         "Demo için kayıt gerekmez",
-        "Kişisel ve açık projeler için ücretsiz",
-        "Kredi kartı gerekmez"
+        "Kişisel ve açık projeler için ücretsiz"
       ],
       "installCli": "ya da CLI’yi kurun",
       "scribble": [
@@ -151,8 +150,10 @@ export const tr: Dict = {
       }
     },
     "sources": {
+      "title": "Zaten kullandığınız veri kaynaklarını bağlayın",
       "worksToday": "Bugün çalışıyor",
-      "notYet": "Henüz desteklenmiyor",
+      "comingSoon": "Yakında",
+      "details": "Her kaynağın neyi desteklediğini görün",
       "http": "REST API’ler"
     },
     "pricingActions": "Fiyatlandırma işlemleri",
@@ -367,7 +368,6 @@ export const tr: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "CLI’nin bugün okuduğu kaynak türleri"
       },
       "tugql": {
