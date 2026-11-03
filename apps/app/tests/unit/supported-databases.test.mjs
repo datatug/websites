@@ -156,21 +156,22 @@ test('scheduled evidence uses the existing App with only implementation reposito
 });
 
 
-test('current release evidence pins the verified 0.129.0 release and exact source',()=>{
- assert.equal(release.version,'0.129.0');
- assert.equal(release.revision,'d53ba25a38ef0af9dc20ee2c64bbdd923a3cf519');
+test('current release evidence pins the verified 0.136.1 release and exact source',()=>{
+ assert.equal(release.version,'0.136.1');
+ assert.equal(release.revision,'b728a0e4d27243268dbdd0f6ddea0003c02370af');
  assert.equal(release.revision,implementation.revision);
- assert.equal(release.published,'2026-10-29');
- assert.equal(release.url,'https://github.com/datatug/datatug-cli/releases/tag/v0.129.0');
- assert.equal(release.hubUrl,'https://github.com/datatug/datatug/releases/tag/v0.129.0');
+ assert.equal(release.published,'2026-11-02');
+ assert.equal(release.url,'https://github.com/datatug/datatug-cli/releases/tag/v0.136.1');
+ assert.equal(release.hubUrl,'https://github.com/datatug/datatug/releases/tag/v0.136.1');
  const html=source('../../dist/en/supported-databases/index.html');
  assert.ok(html.includes(release.url));
  assert.ok(html.includes(release.hubUrl));
- assert.match(html,/DataTug CLI 0\.129\.0/);
- assert.match(html,/Typesense direct CLI queries ship in/);
+ assert.match(html,/DataTug CLI 0\.136\.1/);
+ assert.match(html,/ClickHouse CLI reads have shipped since CLI 0\.132\.0 but have not been run end to end yet/);
+ assert.match(html,/Typesense direct CLI queries have been available since CLI 0\.129\.0/);
  assert.match(html,/libSQL direct CLI queries have been available since CLI 0\.127\.0/);
  assert.match(html,/CouchDB and PostgREST direct CLI queries have been available since CLI 0\.126\.0/);
  assert.match(html,/Firestore, MongoDB and Redis direct CLI queries have been available since CLI 0\.125\.1/);
- assert.match(html,/<time datetime="2026-10-29"[^>]*>29 October 2026<\/time>/);
+ assert.match(html,/<time datetime="2026-11-02"[^>]*>2 November 2026<\/time>/);
  assert.doesNotMatch(html,/source build|no released CLI version is verified here/);
 });
