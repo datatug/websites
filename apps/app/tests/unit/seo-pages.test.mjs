@@ -47,6 +47,12 @@ const pages = [
     phrases: ['query firestore with sql', 'firestore query tool'],
   },
   {
+    file: 'en/learn/join-postgresql-and-mysql/index.html',
+    url: 'https://datatug.app/en/learn/join-postgresql-and-mysql/',
+    h1: 'How to join PostgreSQL and MySQL',
+    phrases: ['join postgresql and mysql', 'join tables across postgresql and mysql', 'query postgresql and mysql together', 'cross-database join'],
+  },
+  {
     file: 'en/learn/ai/what-is-an-mcp-server/index.html',
     url: 'https://datatug.app/en/learn/ai/what-is-an-mcp-server/',
     h1: 'What is an MCP server',
