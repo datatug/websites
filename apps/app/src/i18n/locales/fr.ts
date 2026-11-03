@@ -154,7 +154,6 @@ export const fr: Dict = {
       "worksToday": "Fonctionne aujourd’hui",
       "comingSoon": "Bientôt disponible",
       "details": "Ce que chaque source prend en charge",
-      "notYet": "Pas encore pris en charge",
       "http": "APIs REST"
     },
     "pricingActions": "Actions tarifaires",

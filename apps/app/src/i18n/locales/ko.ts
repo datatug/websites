@@ -154,7 +154,6 @@ export const ko: Dict = {
       "worksToday": "지금 바로 사용 가능",
       "comingSoon": "곧 지원 예정",
       "details": "소스별 지원 내용 보기",
-      "notYet": "출시 예정",
       "http": "REST API"
     },
     "pricingActions": "요금제 옵션",

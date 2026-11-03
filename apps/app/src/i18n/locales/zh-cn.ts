@@ -154,7 +154,6 @@ export const zhCn: Dict = {
       "worksToday": "现已支持",
       "comingSoon": "即将支持",
       "details": "查看各数据源的支持情况",
-      "notYet": "即将推出",
       "http": "REST API"
     },
     "pricingActions": "方案操作",

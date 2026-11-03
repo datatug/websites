@@ -154,7 +154,6 @@ export const zhTw: Dict = {
       "worksToday": "現已支援",
       "comingSoon": "即將支援",
       "details": "查看各資料來源的支援情況",
-      "notYet": "即將推出",
       "http": "REST API"
     },
     "pricingActions": "方案選項",

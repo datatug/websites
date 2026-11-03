@@ -102,7 +102,6 @@ export const en = {
       worksToday: 'Works today',
       comingSoon: 'Coming soon',
       details: 'See what each source supports',
-      notYet: 'Not supported yet',
       http: 'REST APIs',
     },
 

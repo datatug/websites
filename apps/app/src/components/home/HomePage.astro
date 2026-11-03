@@ -45,7 +45,7 @@ const seconds = nf(2).format(0.42);
 
 const worksToday = databases.filter(db => db.group === 'implemented');
 const notYet = databases.filter(db => db.group !== 'implemented');
-const sourceName = (name: string) => (locale === 'ru' && name === 'REST APIs' ? 'REST API' : name);
+const sourceName = (name: string) => (name === 'REST APIs' ? h.sources.http : name);
 const w = h.window;
 const sources = [
   { name: w.sources.local, items: ['SQLite', 'PostgreSQL', 'MySQL', w.sources.files] },

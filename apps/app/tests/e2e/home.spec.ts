@@ -290,7 +290,7 @@ for (const lang of LANGS) {
       await page.goto(home);
       const section = page.locator('.sources-section');
       await expect(section.locator('h2')).toHaveText(lang === 'ru' ? 'Подключайте источники данных, которыми уже пользуетесь' : 'Connect the data sources you already use');
-      await expect(section.locator('.sources-group h3')).toHaveText(lang === 'ru' ? ['Уже работает', 'Скоро'] : ['Works today', 'Coming soon']);
+      await expect(section.locator('.sources-group h3')).toHaveText(lang === 'ru' ? ['Уже работает', 'Скоро появятся'] : ['Works today', 'Coming soon']);
       const implemented = databases.filter((db) => db.group === 'implemented');
       const limited = databases.filter((db) => db.group !== 'implemented');
       const localName = (name: string) => lang === 'ru' && name === 'REST APIs' ? 'REST API' : name;

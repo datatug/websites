@@ -95,9 +95,8 @@ export const ru: Dict = {
     sources: {
       title: 'Подключайте источники данных, которыми уже пользуетесь',
       worksToday: 'Уже работает',
-      comingSoon: 'Скоро',
+      comingSoon: 'Скоро появятся',
       details: 'Что поддерживает каждый источник',
-      notYet: 'Пока не поддерживается',
       http: 'REST API',
     },
 

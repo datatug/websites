@@ -154,7 +154,6 @@ export const tr: Dict = {
       "worksToday": "Bugün çalışıyor",
       "comingSoon": "Yakında",
       "details": "Her kaynağın neyi desteklediğini görün",
-      "notYet": "Henüz desteklenmiyor",
       "http": "REST API’ler"
     },
     "pricingActions": "Fiyatlandırma işlemleri",

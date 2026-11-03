@@ -154,7 +154,6 @@ export const uk: Dict = {
       "worksToday": "Працює вже зараз",
       "comingSoon": "Незабаром",
       "details": "Що підтримує кожне джерело",
-      "notYet": "Поки не підтримується",
       "http": "REST API"
     },
     "pricingActions": "Дії з тарифами",

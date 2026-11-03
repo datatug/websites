@@ -118,7 +118,7 @@
 
 /* ---- data sources: two plain lists, side by side from 700px ---- */
 .sources-section { background: #fff; border-block: 1px solid #eef3fa; padding: 36px 0; }
-.sources-section h2 { margin: 0 0 18px; color: var(--home-navy); font-size: clamp(22px, 1.9vw, 30px); line-height: 1.15; letter-spacing: -.04em; }
+.sources-section h2 { margin: 0 0 18px; color: var(--home-navy); font-size: clamp(24px, 2.2vw, 36px); line-height: 1.15; letter-spacing: -.045em; }
 .sources-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 40px; }
 @media (min-width: 700px) { .sources-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sources-group h3 { margin: 0 0 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #0b6b47; }
@@ -127,11 +127,6 @@
 .sources-group.not-yet .sources-list { color: #586e90; }
 .sources-details { display: inline-block; margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--home-blue); text-decoration: none; }
 .sources-details:hover, .sources-details:focus-visible { text-decoration: underline; }
-.integration-icon.tone-green { background: #208764; }
-.integration-icon.tone-orange { background: #e4772c; }
-.integration-icon.tone-red { background: #c74634; }
-.integration-icon.tone-navy { background: #102047; }
-.integration-icon.tone-blue { background: #176cd8; }
 
 /* ---- Ask DataTug ---- */
 .ask-section { background: #fff; padding: 46px 0 44px; border-bottom: 1px solid #eef3fa; }
@@ -250,7 +245,6 @@ html:not(.js) .dt-js-only { display: none !important; }
 /* the illustration scrolls sideways on phones: reachable by keyboard */
 .builder-window:focus-visible { outline: 2px solid #0d63e9; outline-offset: 2px; }
 
-/* Source groups stay on distinct rows, including when the names wrap. */
 .pain-intro { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .pain-illustration { width: clamp(120px, 17vw, 200px); flex: none; }
 .home-pain-grid a { display: flex; align-items: center; gap: 14px; }

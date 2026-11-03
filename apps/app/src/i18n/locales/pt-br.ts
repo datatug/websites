@@ -154,7 +154,6 @@ export const ptBr: Dict = {
       "worksToday": "Funciona hoje",
       "comingSoon": "Em breve",
       "details": "O que cada fonte suporta",
-      "notYet": "Ainda não suportado",
       "http": "APIs REST"
     },
     "pricingActions": "Ações de preços",

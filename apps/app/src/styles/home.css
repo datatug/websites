@@ -83,13 +83,6 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 .chart-row span { text-align: right; }
 .chart-row i { display: block; height: 13px; background: linear-gradient(90deg,#80b6ff,#337cf2); border-radius: 2px; }
 .chart-row small { font-size: 9px; }
-.integrations { background: #fff; border-block: 1px solid #eef3fa; padding: 20px 0; }
-.integrations-inner { display: flex; justify-content: space-between; align-items: center; gap: 15px; overflow-x: auto; scrollbar-width: none; }
-.integrations-inner > span { display: flex; align-items: center; gap: 7px; font-size: 11px; white-space: nowrap; }
-.integrations-inner img { width: 20px; height: 20px; object-fit: contain; flex: none; }
-.integration-icon { display: inline-grid; place-items: center; width: 20px; height: 20px; font-size: 13px; color: #fff; background: #176cd8; border-radius: 4px; }
-.i-2,.i-7 { background: #e4772c; }.i-3,.i-8 { background: #208764; }.i-5 { background: #36b7dc; }
-.integrations .and-more { font-size: 11px; white-space: nowrap; border: 1px solid #d6e6fa; padding: 5px 9px; border-radius: 5px; color: #41608e; }
 .explore-section { background: linear-gradient(135deg,#fff 35%,#f2f9ff); padding: 40px 0 45px; }
 .explore-grid { display: grid; grid-template-columns: minmax(205px,.26fr) minmax(390px,.44fr) minmax(225px,.3fr); gap: 28px; align-items: center; }
 .explore-copy { position: relative; align-self: start; }
@@ -220,7 +213,6 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
   .builder-scribble {
     display: none;
   }
-  .integrations-inner { justify-content: start; }
   .explore-grid { grid-template-columns: 1fr; }
   .schema-diagram { gap: 13px; }
   /* One column: the tables are straight above, so the note comes first and its arrow points up at them. */

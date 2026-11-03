@@ -120,7 +120,7 @@ test('English keeps the founder\'s checklist and buttons; the hero names the sea
   assert.deepEqual(h.features.map((f) => f.title), ['Connect', 'Explore', 'Query', 'Analyse', 'AI Chat', 'Share']);
   assert.equal(h.incidentius.title, 'Incidents surface the truth. Preserve it.');
   assert.deepEqual(h.incidentius.rows.map((r) => r.state), ['Live', 'In development', 'Planned']);
-  assert.deepEqual([h.sources.worksToday, h.sources.notYet], ['Works today', 'Not supported yet']);
+  assert.deepEqual([h.sources.title, h.sources.worksToday, h.sources.comingSoon, h.sources.details], ['Connect the data sources you already use', 'Works today', 'Coming soon', 'See what each source supports']);
   assert.equal(h.proof.sources.label, 'Source types the CLI reads today');
   assert.deepEqual(en.home.window.sources.files, 'CSV / Files');
 });

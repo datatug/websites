@@ -154,7 +154,6 @@ export const ja: Dict = {
       "worksToday": "現在利用可能",
       "comingSoon": "近日対応",
       "details": "各データソースの対応内容",
-      "notYet": "今後対応予定",
       "http": "REST API"
     },
     "pricingActions": "料金プランの確認",
