@@ -353,12 +353,14 @@ export const ko: Dict = {
       "id": "skills-agents",
       "title": "작동하는 에이전트",
       "accent": "현재 지원.",
-      "lede": "현재 Claude Code만 지원합니다. 다른 에이전트는 준비되지 않았습니다.",
+      "lede": "현재 Claude Code와 DeepSeek Harness를 지원합니다. 나머지는 아직 준비 중입니다.",
+      "linkLabel": "설치 안내",
       "items": {
         "claude": {
           "name": "Claude Code",
           "text": "위의 두 명령으로 설치하세요."
         },
+        "harness": { name: 'DeepSeek Harness', text: "DataTug 플러그인을 DeepSeek Harness에 설치하세요. 오른쪽 사이드바에 DataTug 탭과 에이전트용 `datatug` 도구가 추가됩니다." },
         "codex": {
           "name": "Codex",
           "text": "아직 이 마켓플레이스에서 설치할 수 없습니다. 플러그인 저장소에 테스트되지 않은 Codex 매니페스트가 있으며, 마켓플레이스의 Codex 카탈로그에 DataTug가 나열되어 있지 않습니다."

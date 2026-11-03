@@ -353,12 +353,14 @@ const zhTw: Dict = {
       "id": "skills-agents",
       "title": "它可與哪些代理",
       "accent": "搭配使用。",
-      "lede": "目前僅適用於 Claude Code。其他代理尚未就緒。",
+      "lede": "目前支援 Claude Code 與 DeepSeek Harness，其他尚未就緒。",
+      "linkLabel": "安裝指南",
       "items": {
         "claude": {
           "name": "Claude Code",
           "text": "使用上述兩個命令安裝。"
         },
+        "harness": { "name": "DeepSeek Harness", "text": "在 DeepSeek Harness 中安裝 DataTug 外掛：右側邊欄的 DataTug 分頁，以及供代理使用的 `datatug` 工具。" },
         "codex": {
           "name": "Codex",
           "text": "目前尚無法從此市集安裝。此外掛儲存庫有一個未經測試的 Codex 清單，且市集的 Codex 目錄並未列出 DataTug。"

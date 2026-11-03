@@ -353,12 +353,14 @@ export const ja: Dict = {
       "id": "skills-agents",
       "title": "対応エージェント",
       "accent": "はこちらです。",
-      "lede": "現在はClaude Codeのみです。他のエージェントは準備中です。",
+      "lede": "現在は Claude Code と DeepSeek Harness に対応しています。ほかはまだ準備中です。",
+      "linkLabel": "セットアップガイド",
       "items": {
         "claude": {
           "name": "Claude Code",
           "text": "上記の2つのコマンドでインストールできます。"
         },
+        "harness": { name: 'DeepSeek Harness', text: "DataTug プラグインを DeepSeek Harness にインストールします。右サイドバーに DataTug タブ、エージェント用の `datatug` ツールが追加されます。" },
         "codex": {
           "name": "Codex",
           "text": "このマーケットプレイスからはまだインストールできません。プラグインリポジトリにはテストされていないCodex用マニフェストがあり、マーケットプレイスのCodexカタログにはDataTugが掲載されていません。"

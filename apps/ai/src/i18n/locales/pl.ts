@@ -353,12 +353,14 @@ export const pl: Dict = {
       "id": "skills-agents",
       "title": "Z którymi agentami",
       "accent": "to działa.",
-      "lede": "Dziś Claude Code. Pozostałe nie są gotowe.",
+      "lede": "Dziś Claude Code i DeepSeek Harness. Pozostałe nie są jeszcze gotowe.",
+      "linkLabel": "Przewodnik konfiguracji",
       "items": {
         "claude": {
           "name": "Claude Code",
           "text": "Zainstaluj za pomocą dwóch poleceń powyżej."
         },
+        "harness": { "name": "DeepSeek Harness", "text": "Zainstaluj wtyczkę DataTug w DeepSeek Harness: kartę DataTug na prawym pasku bocznym i narzędzie `datatug` dla agenta." },
         "codex": {
           "name": "Codex",
           "text": "Na razie nie da się zainstalować z tego marketplace. Repozytorium wtyczki ma manifest Codex, który nie został przetestowany, a katalog Codex w marketplace nie wymienia DataTug."
