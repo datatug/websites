@@ -203,8 +203,8 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
   main:has(.home-hero) .home-wrap { width: min(100% - 2rem,1510px); }
   .home-hero { padding-top: 32px; }
   .hero-title { font-size: clamp(36px,10vw,52px); }
-  .hero-intro { font-size: 15px; }
-  .benefits { grid-template-columns: 1fr 1fr; font-size: 12px; gap: 9px; }
+  .hero-intro { font-size: 15px; margin-bottom: 16px; }
+  .benefits { grid-template-columns: 1fr 1fr; font-size: 12px; gap: 9px; margin-bottom: 16px; }
   .home-button { font-size: 13px; padding: 10px 13px; gap: 9px; }
   .hero-fine { font-size: 10px; }
   .hero-visual { overflow: hidden; }
