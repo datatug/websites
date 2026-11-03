@@ -368,7 +368,6 @@ export const es: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "Tipos de fuentes que la CLI lee actualmente"
       },
       "tugql": {

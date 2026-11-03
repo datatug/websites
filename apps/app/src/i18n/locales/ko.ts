@@ -368,7 +368,6 @@ export const ko: Dict = {
     },
     "proof": {
       "sources": {
-        "value": "8",
         "label": "현재 CLI가 읽을 수 있는 데이터 소스 종류"
       },
       "tugql": {
