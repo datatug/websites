@@ -10,6 +10,8 @@ allowBuilds:
   workerd: true
 
 minimumReleaseAgeExclude:
+  - '@astrojs/starlight@0.42.8'
   - miniflare@5.20261023.1-beta
+  - miniflare@5.20261101.0-beta
   - parse5@8.1.0
-  - wrangler@4.154.0
+  - wrangler@4.156.1

@@ -16,6 +16,14 @@ export function getStaticPaths() {
 interface Props { feature: Feature }
 const { feature } = Astro.props;
 const related = featureBySlug(feature.related)!;
+const reading = [
+  ...(feature.slug === 'cross-source-joins' ? [{ href: LINKS.joinPostgresqlAndMysql, text: 'join PostgreSQL and MySQL' }] : []),
+  SEO_LINKS.ways,
+  SEO_LINKS.compare,
+  SEO_LINKS.learn,
+  SEO_LINKS.pains,
+  SEO_LINKS.graph,
+];
 const description = 'metaDescription' in feature ? feature.metaDescription : feature.summary;
 const lede = 'lede' in feature ? feature.lede : feature.summary;
 ---
@@ -41,6 +49,6 @@ const lede = 'lede' in feature ? feature.lede : feature.summary;
       <aside class="feature-detail__visual"><FeatureMedia feature={feature} /></aside>
     </div>
     <nav class="container feature-detail__next" aria-label="More features"><div><span>Continue exploring</span><a href={featureHref(related.slug)}>{related.title} <span aria-hidden="true">→</span></a></div><a href={LINKS.features}>All features</a></nav>
-    <Related links={[SEO_LINKS.ways, SEO_LINKS.compare, SEO_LINKS.learn, SEO_LINKS.pains, SEO_LINKS.graph]} />
+    <Related links={reading} />
   </article>
 </InnerLayout>

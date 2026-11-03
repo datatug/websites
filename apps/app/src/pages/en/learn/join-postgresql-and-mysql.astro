@@ -1,0 +1,82 @@
+---
+import LearnLayout from '../../../layouts/LearnLayout.astro';
+import Related from '../../../components/inner/Related.astro';
+import { LINKS } from '../../../links';
+
+const description = 'How to join PostgreSQL and MySQL when rows live on two servers. A SQL JOIN stays in one engine. DataTug names both sources in one TugQL query from the CLI.';
+const lede = 'To join PostgreSQL and MySQL is to combine rows from those two engines in one result. PostgreSQL is a relational database engine. MySQL is a different relational database engine. SQL (Structured Query Language) is the language each engine runs. A join combines rows from two tables that share a key. A cross-database join is a join whose tables are not stored by the same engine. A foreign data wrapper (FDW) is an extension that lets one engine read tables on another server. ETL (extract, transform, and load) copies data into one place before you query it. The command-line interface (CLI) is the datatug program in a terminal. TugQL is DataTug\'s query language for sources, joins, filters and columns. JSON (JavaScript Object Notation) is one text format the query command can print.';
+const toc = [
+  { id: 'one-engine', label: 'Why SQL stays on one server' },
+  { id: 'usual', label: 'Wrappers, a copy, or a tool' },
+  { id: 'datatug', label: 'What DataTug runs' },
+  { id: 'example', label: 'Example: customers and orders' },
+  { id: 'recorded', label: 'The recorded query' },
+  { id: 'limits', label: 'Limits' },
+  { id: 'next', label: 'Next' },
+];
+---
+<LearnLayout title="How to join PostgreSQL and MySQL" description={description} lede={lede} toc={toc}>
+<section id="one-engine">
+  <h2>A plain SQL JOIN cannot see two servers</h2>
+  <p>A SQL statement is sent to one engine. That engine plans the join from tables in its own catalog. PostgreSQL and MySQL are separate servers, each with its own catalog, even when they sit on the same machine. Neither server is given the other server's tables by the word JOIN. Two open clients do not merge into one statement either. Putting both host names in one connection address still selects one engine.</p>
+  <p>The same boundary is in the <a href="https://datatug.io/en/docs/reference/cli/">CLI reference</a> for <code>datatug query run</code>. The <code>--db</code> flag is one database address, or <code>env:NAME</code> when that name holds a PostgreSQL, MySQL, Oracle or SQL Server address in an environment variable. The <code>-f</code> flag expects a TugQL document. Raw SQL text fails with <code>invalid TugQL</code>. One <code>--db</code> address cannot join tables across PostgreSQL and MySQL.</p>
+</section>
+<section id="usual">
+  <h2>Foreign data wrappers, a copy, or a tool</h2>
+  <p>People usually bridge the gap in one of three ways.</p>
+  <p><a href="https://www.postgresql.org/docs/current/postgres-fdw.html">postgres_fdw</a> is PostgreSQL's own extension for reading another PostgreSQL server. <a href="https://github.com/EnterpriseDB/mysql_fdw">mysql_fdw</a> is a separate PostgreSQL extension, not a feature of MySQL, that lets PostgreSQL read a MySQL table. You declare a foreign server, a user mapping and foreign tables. The JOIN then runs in PostgreSQL. The MySQL server still does not plan that JOIN. Privileges and network access stay yours to set. This page does not repeat those extension commands.</p>
+  <p>ETL is the copy. Export each side, or load both into one database, then run an ordinary JOIN on the copy. The copy is not the live rows, and someone has to refresh it when either source changes.</p>
+  <p>The third way is a tool that reads each side itself and combines the rows. That is a cross-database join done outside either engine. It is the path the rest of this page describes for DataTug.</p>
+</section>
+<section id="datatug">
+  <h2>Query PostgreSQL and MySQL together from the CLI</h2>
+  <p>To query PostgreSQL and MySQL together, both databases have to be sources in one DataTug project. The <a href="/en/supported-databases/#postgresql">supported databases catalogue</a> lists PostgreSQL and <a href="/en/supported-databases/#mysql">MySQL</a> as command-line sources for read-only SQL and TugQL, with schema scan implemented. The catalogue's column for the browser and hosted app says "Not verified by this catalogue" on each row. A server read on those engines requires unrestricted access, which the CLI calls <code>--no-policies</code>. Do not assume row or column policy enforcement. <code>--no-policies</code> skips DataTug's access policy. It does not take write permission away from the database login. Use a login that can only read.</p>
+  <p><a href="/en/features/cross-source-joins/">Cross-source TugQL joins</a> are available in the CLI. One TugQL query can name more than one source. The browser join is a separate status on that page, and it is in development. A saved query is a file in the project. The CLI reference runs a saved query with <code>--project</code> and <code>--query</code>. Add <code>--env</code> when the project has more than one environment. The reference says the default is the project's only environment.</p>
+  <p>PostgREST and libSQL are different catalogue rows. The PostgREST note says joins are unavailable, and that the source is not the PostgreSQL wire protocol. The libSQL note also says joins are unavailable. Neither row is the PostgreSQL or MySQL server read this page is about.</p>
+</section>
+<section id="example">
+  <h2>Example: customers in PostgreSQL, orders in MySQL</h2>
+  <p>This is an example, not a recorded result. Suppose customers live in PostgreSQL and orders live in MySQL. In the project the PostgreSQL database is named <code>shop</code>, with a <code>customers</code> table and an <code>id</code> column. The MySQL database is named <code>warehouse</code>, with an <code>orders</code> table and a <code>customer_id</code> column. The shared key is that customer identifier. The names are made up. DataTug has not published a row count for this pair.</p>
+  <p>The join below uses the same keys as the recorded query in the next section: <code>database</code>, <code>name</code>, <code>alias</code>, <code>joins</code> and <code>on</code>. <code>database</code> is the name in the project, not the word PostgreSQL or MySQL. This fragment is the join only. It is not a complete saved query, and it is not a command to paste.</p>
+  <pre><code># Example only. Not a recorded PostgreSQL-to-MySQL query.
+from:
+  database: shop
+  name: customers
+  alias: c
+  joins:
+    - from:
+        database: warehouse
+        name: orders
+        alias: o
+      on:
+        - left: &#123;field: id, source: c&#125;
+          op: '=='
+          right: &#123;field: customer_id, source: o&#125;</code></pre>
+  <p>For a real project you save a full TugQL query, then run it. PROJECT and QUERY_ID below stand for that project and the saved query's identifier. <code>--no-policies</code> is there because a PostgreSQL or MySQL server read requires it, as the catalogue states.</p>
+  <pre><code>datatug query run --project PROJECT --query QUERY_ID --no-policies</code></pre>
+  <p>The example assumes <code>customers.id</code> and <code>orders.customer_id</code> are the same kind of key. It does not show the engines converting types for you.</p>
+</section>
+<section id="recorded">
+  <h2>What has actually been run</h2>
+  <p>The public recorded CLI run is a different pair of sources. On 2 October 2026, DataTug CLI 0.51.0 ran one saved TugQL query. The command, recorded with the timing note in the site kit, was:</p>
+  <pre><code>datatug query run --project demo-project-1 --query sales/chinook-sales-per-capita --env local --format json</code></pre>
+  <p>The document is <a href="https://github.com/datatug/datatug-demo-projects/blob/0e5b98f86f37f00a3c3be5bbbb515d15620c63c6/demo-project-1/queries/sales/chinook-sales-per-capita.query.dtql">sales/chinook-sales-per-capita.query.dtql</a> at that commit. It joins Chinook invoices to a country-alias table to a population snapshot. The log printed <code>query download</code> for each source, then <code>query process</code>. That run does not pass <code>--no-policies</code>, and it is not a PostgreSQL or MySQL server read. <a href="https://datatug.ai/">DataTug.ai</a> describes the same run. The <a href="/en/features/cross-source-joins/">feature page</a> also points at the live demo, which joins Chinook customers to population figures. That demo is not a recorded PostgreSQL-to-MySQL result either.</p>
+</section>
+<section id="limits">
+  <h2>What this page does not claim</h2>
+  <p>There is no published PostgreSQL-to-MySQL row count, and no timing. The catalogue does not verify a browser or hosted connection to a customer database. Firestore cannot be one side of this join: the <a href={LINKS.queryFirestoreWithSql}>Firestore how-to</a> says joins are unsupported on that source. A login that can write will still be able to write if something other than this read uses it. <code>--no-policies</code> is the catalogue's requirement for the server read, not a read-only switch on the database.</p>
+</section>
+<section id="next">
+  <h2>Where to go next</h2>
+  <p><a href="/en/learn/sql/joins-vs-subqueries/">SQL JOINs vs subqueries</a> teaches a join inside one SQLite database, with checked results. It does not span two servers. <a href="/en/features/cross-source-joins/">Query multiple databases at once</a> is the feature page, including the browser status. The <a href="/en/supported-databases/">catalogue</a> is the operation-by-operation list. Install the CLI from <a href={LINKS.install}>the installer</a>.</p>
+</section>
+<Related links={[
+  { href: '/en/features/cross-source-joins/', text: 'query multiple databases at once' },
+  { href: '/en/supported-databases/', text: 'supported databases' },
+  { href: '/en/learn/sql/joins-vs-subqueries/', text: 'SQL JOINs vs subqueries' },
+  { href: LINKS.queryFirestoreWithSql, text: 'query Firestore with SQL' },
+]} />
+</LearnLayout>
+<style>
+  pre { overflow-x: auto; max-width: 100%; }
+</style>
