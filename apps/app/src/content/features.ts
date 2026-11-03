@@ -40,7 +40,7 @@ export const features = [
     problem: 'Useful queries end up in chat threads and text files with values pasted in by hand. Changing the customer means editing SQL, and nobody can tell which version produced last week’s answer.',
     steps: [
       { title: 'Start from a saved query', body: 'Open a query from the project library, or write one in SQL or TugQL with named parameters such as a customer ID.' },
-      { title: 'Compose and preview', body: 'Add tables and joins in Compose, check the declared relationships under Sources and Related, and inspect the SQL in Preview before anything runs.' },
+      { title: 'Compose and preview', body: 'Add tables and joins in Compose, check the declared relationships under Sources and Related, and inspect the SQL in Preview before anything runs. SQL a model wrote belongs in that editor too, so you can [verify AI generated SQL](/en/pain-points/text-to-sql-you-cannot-trust/) before it runs.' },
       { title: 'Run with parameters', body: 'Enter the parameter values, run against a source you are allowed to use, and read the results beneath the editor.' },
     ],
     outcome: 'A question becomes a named, reusable query that anyone on the project can rerun with new values.',
