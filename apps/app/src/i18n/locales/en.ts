@@ -59,7 +59,7 @@ export const en = {
       tryDemo: 'Explore the demo project',
       openApp: 'Open DataTug', openWebUi: 'Open DataTug Web UI', subtitle: 'Auto-join in 1 click — by meaning, no ON clause.', vision: 'Build up your meaning graph with AI.',
       // free is a usage tier, not a trial: say who it is free for rather than "free to start"
-      fine: ['No sign-up for the demo', 'Free for personal and public projects', 'No credit card'],
+      fine: ['No sign-up for the demo', 'Free for personal and public projects'],
       installCli: 'or install the CLI',
       scribble: ['Any data.', 'Your journey. ↙'],
       illustrationNote: 'Product illustration',
@@ -98,8 +98,10 @@ export const en = {
     },
 
     sources: {
+      title: 'Connect the data sources you already use',
       worksToday: 'Works today',
-      notYet: 'Not supported yet',
+      comingSoon: 'Coming soon',
+      details: 'See what each source supports',
       http: 'REST APIs',
     },
 
@@ -240,7 +242,7 @@ export const en = {
     },
 
     proof: {
-      sources: { value: '8', label: 'Source types the CLI reads today' },
+      sources: { label: 'Source types the CLI reads today' },
       tugql: { value: '1', label: 'Portable query language, TugQL' },
       licence: { value: 'Free CLI', label: 'For personal and business use, within free limits' },
       quote: 'Bring scattered data together and turn questions into a clearer next step.',
@@ -259,8 +261,8 @@ export const en = {
       },
       storage: {
         kicker: 'Storage · Architecture in progress',
-        title: 'Why DataTug uses OVDB for working context',
-        text: 'How we are keeping sessions, Context Bags, and run inputs together with local SQLite and hosted Firestore profiles.',
+        title: 'OVDB (OpenVaultDB) session storage',
+        text: 'How DataTug is building working context with OVDB (OpenVaultDB): sessions, Context Bags, and run inputs, on local SQLite and hosted Firestore.',
       },
     },
 

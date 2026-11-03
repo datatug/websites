@@ -48,11 +48,8 @@ html[lang='ru'] .benefits li, html[lang='ru'] .lift-card li { display: flex; }
    need about 295px together with the gaps, and a 320px screen has 288px. Two columns below 350px. */
 @media (max-width: 349px) { html[lang='ru'] .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* The hand-written note on the visual query builder: «Собирайте запросы визуально... ↘» is a third longer than the English line and the note is turned by 10°,
-   which dropped its left end onto the label «Столбцы» below the canvas (768px) and onto the boxes (1280px). Set a little smaller, turned less and lifted;
-   below 1180px the canvas is narrower than the line and the join dialog stands at its right, so the note wraps into the free corner under the two tables. */
-html[lang='ru'] .builder-scribble { font-size: 14px; bottom: 18px; left: 10px; transform: rotate(-5deg); transform-origin: left bottom; }
-@media (max-width: 1180px) { html[lang='ru'] .builder-scribble { width: 150px; bottom: 26px; text-align: left; } }
+/* Longer localized callouts wrap within the same table-pair anchor. */
+html[lang='ru'] .builder-scribble { font-size: 14px; }
 
 /* The strip that links the sites: a card's name is a link in a row with its status pill, and the kit lets it break anywhere (`overflow-wrap: anywhere`), so
    «Терминальное приложение» broke inside the word («Терминальн / ое / приложение / е») where the name's column is narrow: below 340px (a 320px screen) and
