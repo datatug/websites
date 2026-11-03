@@ -64,6 +64,7 @@ export const es: KitStrings = {
     'session-handoff': 'Transferencia de sesión entre terminal y web',
     'embed-elements': 'Elementos incrustables <datatug-grid> y <datatug-chart>',
     'skills-plugin': 'Plugin de skills para agentes de programación',
+    'skills-plugin-deepseek-harness': 'Plugin de skills para DeepSeek Harness',
     'mcp-server': 'Servidor MCP',
     'mcp-apps-explorer': 'Explorador MCP Apps (vista previa para desarrolladores)',
     'query-builder-ai': 'Asistente de IA en el constructor de consultas',
