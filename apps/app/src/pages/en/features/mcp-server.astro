@@ -93,6 +93,7 @@ datatug mcp --help</code></pre>
         </table>
       </div>
       <p>The saved-query journey in that documentation uses native SQL with <a href="/en/supported-databases/#sqlite">SQLite</a>. For the public demo project it names <code>customers/customer-purchases-by-genre</code> before <code>datatug_run_query</code>. Parameter values are supplied by declared identifier and bound by the database driver. They are not inserted into SQL text. <code>limit</code> defaults to 100 and cannot exceed 500. It bounds returned rows, not database work.</p>
+      <p>Those tool results are how you <a href="/en/pain-points/text-to-sql-you-cannot-trust/">verify AI generated SQL</a>. The server does not write the statement. <a href="/en/pain-points/text-to-sql-you-cannot-trust/">Text to SQL accuracy</a> is the reading: the saved SQL and the table description have to be on screen before the number is trusted.</p>
       <p><a href="/en/supported-databases/#postgresql">PostgreSQL</a> is a CLI source in the catalogue. This server does not ship a separate Postgres-only tool. An agent reaches a Postgres source only when that source is in the project the daemon is serving. The published walkthrough runs saved SQL on SQLite. TugQL, arbitrary SQL text, writes, generic HTTP (Hypertext Transfer Protocol) forwarding, and interactive query-builder tabs are outside this tool set.</p>
     </div>
   </Section>

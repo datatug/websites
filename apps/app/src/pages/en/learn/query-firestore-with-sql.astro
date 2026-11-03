@@ -35,7 +35,7 @@ datatug query run --db 'firestore://my-google-project/(default)' --from customer
 <section id="rejected">
   <h2>Joins and writes are not this source</h2>
   <p>You cannot join Firestore to <a href="/en/features/cross-source-joins/">PostgreSQL or MySQL</a> through this command. Cross-source TugQL joins are a different, CLI capability, and the Firestore guide says joins are unsupported on this source. Copying into Firestore and DALgo read-write transactions are rejected. Terminal browsing of Firestore that already existed is unchanged. Browser and hosted availability are not verified by the catalogue review.</p>
-  <p>Querying your Firestore database is separate from storage DataTug uses for itself. <a href="/en/under-the-hood/ovdb-session-storage/">Why DataTug uses OVDB for working context</a> describes one such boundary: investigation sessions mounted through <a href="https://openvaultdb.com/">OpenVaultDB (OVDB)</a>. That article is architecture in progress, not this query path. The URL in <code>--db</code> always selects the database you are querying.</p>
+  <p>Querying your Firestore database is separate from storage DataTug uses for itself. <a href="/en/under-the-hood/ovdb-session-storage/">OVDB (OpenVaultDB) session storage</a> describes one such boundary: investigation sessions mounted through <a href="https://openvaultdb.com/">OpenVaultDB (OVDB)</a>. That article is architecture in progress, not this query path. The URL in <code>--db</code> always selects the database you are querying.</p>
 </section>
 <section id="policies">
   <h2><code>--no-policies</code> is an explicit opt-out</h2>
