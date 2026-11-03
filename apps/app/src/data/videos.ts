@@ -18,6 +18,8 @@ export interface Video {
   objectPosition: string;
   /** an extra link under the description */
   more?: { href: string; text: string; external?: boolean };
+  /** YYYY-MM-DD, for the structured data; a film added after its page's first batch gives its own date */
+  uploaded?: string;
 }
 
 /** The "Phantom Orders" overview film's YouTube id (unlisted). */
@@ -68,6 +70,7 @@ export const DATATUG_VIDEOS: Video[] = [
     posterWidth: 1280,
     posterHeight: 720,
     objectPosition: '50% 50%',
+    uploaded: '2026-11-03',
   },
 ];
 
