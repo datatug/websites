@@ -129,7 +129,7 @@ test.describe('Live Production Journey (Task 14)', () => {
   test('Step 7: DataTug.io platform home; install scripts on datatug.app match repository bytes and datatug.io redirects to them', async ({ page, request }) => {
     await page.goto('https://datatug.io/');
     await expect(page.locator('h1')).toContainText(/open data tooling/i);
-    await expect(page.locator('#install-cmd')).toHaveText('curl -fsSL https://datatug.app/install/get-cli | sh');
+    await expect(page.locator('#install-cmd')).toHaveText('curl -fsSL https://datatug.app/get-cli | sh');
 
     // Verify key platform sections
     await expect(page.locator('#interfaces')).toBeVisible();
@@ -139,13 +139,17 @@ test.describe('Live Production Journey (Task 14)', () => {
 
     // The scripts are served by datatug.app (apps/app/public/install is their one source), byte for byte
     for (const name of ['get-cli', 'get-cli.ps1']) {
-      const live = await (await request.get(`https://datatug.app/install/${name}`)).text();
-      expect(live).toBe(readFileSync(join(APP_PUBLIC, `install/${name}`), 'utf8'));
+      const live = await (await request.get(`https://datatug.app/${name}`)).text();
+      expect(live).toBe(readFileSync(join(APP_PUBLIC, name), 'utf8'));
+      // the previous datatug.app/install/ address is a permanent redirect to the root one
+      const previous = await request.get(`https://datatug.app/install/${name}`, { maxRedirects: 0 });
+      expect(previous.status()).toBe(301);
+      expect(new URL(previous.headers()['location'], 'https://datatug.app').href).toBe(`https://datatug.app/${name}`);
       // and the old datatug.io addresses stay a permanent redirect to them, query string kept
       for (const query of ['', '?ref=journey']) {
         const old = await request.get(`https://datatug.io/install/${name}${query}`, { maxRedirects: 0 });
         expect(old.status()).toBe(301);
-        expect(old.headers()['location']).toBe(`https://datatug.app/install/${name}${query}`);
+        expect(old.headers()['location']).toBe(`https://datatug.app/${name}${query}`);
       }
     }
   });

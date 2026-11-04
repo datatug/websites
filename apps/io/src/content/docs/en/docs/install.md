@@ -6,7 +6,7 @@ description: Install the DataTug CLI.
 ## macOS / Linux — curl
 
 ```bash
-(p=$(mktemp) && trap 'rm -f "$p"' EXIT && curl -fsSL https://datatug.app/install/get-cli -o "$p" && sh "$p")
+(p=$(mktemp) && trap 'rm -f "$p"' EXIT && curl -fsSL https://datatug.app/get-cli -o "$p" && sh "$p")
 ```
 
 The script detects your OS and architecture, downloads the matching release from
@@ -30,7 +30,7 @@ twice. Open a new terminal, or run that line in the current one. With
 To audit before running:
 
 ```bash
-curl -fsSL https://datatug.app/install/get-cli -o get-cli.sh
+curl -fsSL https://datatug.app/get-cli -o get-cli.sh
 less get-cli.sh
 sh get-cli.sh
 ```
@@ -38,12 +38,26 @@ sh get-cli.sh
 ## Windows — PowerShell
 
 ```powershell
-$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try { irm https://datatug.app/install/get-cli.ps1 -OutFile $p -EA Stop; & $p } finally { Remove-Item $p -EA SilentlyContinue }
+$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try { irm https://datatug.app/get-cli.ps1 -OutFile $p -EA Stop; & $p } finally { Remove-Item $p -EA SilentlyContinue }
 ```
 
 Installs to `%LOCALAPPDATA%\DataTug\bin`. Current Windows releases support amd64.
 
 Environment overrides: `DATATUG_VERSION`, `DATATUG_INSTALL_DIR`.
+
+## Install if needed, then run
+
+`run-cli` checks that the DataTug CLI is installed and recent enough, installs or
+updates it with the installer above when it is not, and then runs it with your
+arguments (none opens the terminal UI):
+
+```bash
+curl -fsSL https://datatug.app/run-cli | sh -s -- ui --deep-link 'https://datatug.app/project/...'
+```
+
+```powershell
+& ([scriptblock]::Create((irm https://datatug.app/run-cli.ps1))) ui --deep-link 'https://datatug.app/project/...'
+```
 
 ## macOS / Linux — Homebrew
 

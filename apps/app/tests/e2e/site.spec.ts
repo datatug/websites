@@ -119,9 +119,9 @@ test('referrer: a same-origin visit (the app, on datatug.app) carries the landin
   expect(sent['datatug.io']).toBeUndefined();
 });
 
-test('the install scripts are served as plain text, byte for byte, with no redirect, no HTML wrapper and no page headers', async ({ request }) => {
-  for (const name of ['get-cli', 'get-cli.ps1']) {
-    const r = await request.get(`/install/${name}`, { maxRedirects: 0 });
+test('the CLI scripts are served at the root as plain text, byte for byte, with no redirect, no HTML wrapper and no page headers', async ({ request }) => {
+  for (const name of ['get-cli', 'get-cli.ps1', 'run-cli', 'run-cli.ps1']) {
+    const r = await request.get(`/${name}`, { maxRedirects: 0 });
     expect(r.status(), name).toBe(200);
     const h = r.headers();
     expect(h['content-type']).toBe('text/plain; charset=utf-8');
@@ -130,7 +130,21 @@ test('the install scripts are served as plain text, byte for byte, with no redir
     expect(h['cache-control']).toBe('public, max-age=0, must-revalidate');
     expect(h['content-security-policy']).toBeUndefined();
     expect(h['content-disposition']).toBeUndefined();
-    expect(Buffer.from(await r.body()).equals(readFileSync(new URL(`../../public/install/${name}`, import.meta.url)))).toBe(true);
+    expect(Buffer.from(await r.body()).equals(readFileSync(new URL(`../../public/${name}`, import.meta.url)))).toBe(true);
+  }
+});
+
+test('the installers\' previous addresses /install/get-cli and get-cli.ps1 are ONE permanent redirect each to the root address, query string kept', async ({ request }) => {
+  for (const name of ['get-cli', 'get-cli.ps1']) {
+    for (const query of ['', '?ref=e2e']) {
+      const r = await request.get(`/install/${name}${query}`, { maxRedirects: 0 });
+      expect(r.status(), name + query).toBe(301);
+      expect(new URL(r.headers()['location'], 'https://datatug.app').href).toBe(`https://datatug.app/${name}${query}`);
+    }
+    // followed, it is the script itself
+    const followed = await request.get(`/install/${name}`);
+    expect(followed.status()).toBe(200);
+    expect(Buffer.from(await followed.body()).equals(readFileSync(new URL(`../../public/${name}`, import.meta.url)))).toBe(true);
   }
 });
 

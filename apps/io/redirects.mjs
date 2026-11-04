@@ -44,8 +44,9 @@ export const MOVED_REDIRECTS = [
   ['/apps/android', `${APP}/`], ['/apps/android/', `${APP}/`],
 ];
 /**
- * The CLI install scripts moved to datatug.app (founder decision, 2026-10-15; datatug.app/install/get-cli and get-cli.ps1 are their
- * canonical, only advertised addresses, served by apps/app). These two datatug.io addresses are in the CLI's older READMEs, in blog
+ * The CLI install scripts moved to datatug.app (founder decision, 2026-10-15), and there to the root (founder decision, 2026-11-04):
+ * datatug.app/get-cli and get-cli.ps1 are their canonical, only advertised addresses, served by apps/app. These redirects point straight
+ * at the root addresses, one hop (datatug.app/install/get-cli(.ps1) is itself only a redirect now). These two datatug.io addresses are in the CLI's older READMEs, in blog
  * posts and in shell history, so they stay for ever as PERMANENT redirects, and nothing may ever be served from them again.
  *
  * Why 301 and not 308: these are GET requests, where the two mean the same, but Windows PowerShell 5.1's `irm`/`iwr` (.NET Framework)
@@ -54,8 +55,8 @@ export const MOVED_REDIRECTS = [
  * an error to `sh`). The rule keeps a query string (the same behaviour as the redirects above) and gives an empty body, never HTML.
  */
 export const INSTALL_REDIRECTS = [
-  ['/install/get-cli', `${APP}/install/get-cli`],
-  ['/install/get-cli.ps1', `${APP}/install/get-cli.ps1`],
+  ['/install/get-cli', `${APP}/get-cli`],
+  ['/install/get-cli.ps1', `${APP}/get-cli.ps1`],
 ];
 /** Kept for backwards compatibility with tests / callers. Empty now that all moved redirects are permanent. */
 export const TEMPORARY_REDIRECTS = [];

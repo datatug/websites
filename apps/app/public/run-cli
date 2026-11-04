@@ -1,0 +1,122 @@
+#!/bin/sh
+
+# Run the DataTug CLI, installing or updating it first when needed.
+#
+#   curl -fsSL https://datatug.app/run-cli | sh                     # opens the TUI (plain `datatug`)
+#   curl -fsSL https://datatug.app/run-cli | sh -s -- ui --deep-link 'https://datatug.app/project/...'
+#
+# Everything after `sh -s --` is passed to `datatug` exactly as given, and the exit code is the CLI's.
+#
+# The CLI is looked for on PATH, then in the installer's install directory (DATATUG_INSTALL_DIR, or
+# $HOME/.local/bin). When it is missing, or older than DATATUG_MIN_VERSION below, the official installer
+# https://datatug.app/get-cli is downloaded (https only, TLS 1.2 or newer) and run; it verifies the
+# release's SHA-256 checksum. DATATUG_INSTALL_DIR, DATATUG_VERSION and DATATUG_MODIFY_PATH mean the same
+# as for get-cli. A freshly installed CLI is run by its full path, since this shell's PATH is not updated.
+#
+# The whole script is one function that is called on the last line, so a download that is cut short can
+# never run a partial script: shell parses the complete function first.
+set -eu
+
+# The oldest CLI release this script accepts; an older one is updated to the latest release first.
+# A release tag vX.Y.Z (no pre-release); v0.0.0 would accept any installed CLI. v0.141.1 opens
+# every project kind with `datatug ui --deep-link <address>`, DataTug Cloud ones included.
+DATATUG_MIN_VERSION=v0.141.1
+
+INSTALLER_URL=https://datatug.app/get-cli
+
+fail() {
+  printf 'datatug run: %s\n' "$1" >&2
+  exit 1
+}
+
+# fetch <output-file> <url>: https only (also across redirects), TLS 1.2 or newer.
+fetch() {
+  curl --proto '=https' --proto-redir '=https' --tlsv1.2 -fsSL -o "$1" "$2"
+}
+
+# core_version <text>: the X.Y.Z of the first semantic version in <text> (a leading v optional), with
+# "-pre" appended when it is a pre-release; nothing when <text> has none (a dev build, an error).
+core_version() {
+  printf '%s\n' "$1" | sed -n 's/^[^0-9]*v\{0,1\}\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)\(-[0-9A-Za-z.-]*\)\{0,1\}.*$/\1\2/p' | head -n 1 |
+    sed 's/-.*/-pre/'
+}
+
+# at_least <installed> <minimum>: whether <installed> (as core_version prints it) is the release
+# <minimum> (X.Y.Z) or newer. A pre-release is older than the release of the same X.Y.Z.
+at_least() {
+  installed=${1%-pre}
+  if [ "$installed" = "$1" ]; then pre=; else pre=1; fi
+  i_major=${installed%%.*} i_rest=${installed#*.}
+  i_minor=${i_rest%%.*} i_patch=${i_rest#*.}
+  m_major=${2%%.*} m_rest=${2#*.}
+  m_minor=${m_rest%%.*} m_patch=${m_rest#*.}
+  [ "$i_major" -ne "$m_major" ] && { [ "$i_major" -gt "$m_major" ]; return; }
+  [ "$i_minor" -ne "$m_minor" ] && { [ "$i_minor" -gt "$m_minor" ]; return; }
+  [ "$i_patch" -ne "$m_patch" ] && { [ "$i_patch" -gt "$m_patch" ]; return; }
+  [ -z "$pre" ]
+}
+
+main() {
+  min=${DATATUG_MIN_VERSION#v}
+  printf '%s\n' "$min" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' ||
+    fail "DATATUG_MIN_VERSION must be a release tag such as v0.32.0"
+
+  if [ -n "${DATATUG_INSTALL_DIR:-}" ]; then
+    install_dir=$DATATUG_INSTALL_DIR
+  else
+    install_dir="${HOME:-}/.local/bin"
+  fi
+
+  cli=$(command -v datatug 2>/dev/null || true)
+  case "$cli" in
+    /*) ;;
+    *) cli= ;;
+  esac
+  if [ -z "$cli" ] && [ -x "$install_dir/datatug" ]; then
+    cli="$install_dir/datatug"
+  fi
+
+  if [ -z "$cli" ]; then
+    install=1
+    printf 'Installing DataTug CLI\n' >&2
+  elif [ "$min" = 0.0.0 ]; then
+    install=
+  else
+    installed=$(core_version "$("$cli" --version </dev/null 2>/dev/null || true)")
+    if [ -n "$installed" ] && at_least "$installed" "$min"; then
+      install=
+    else
+      install=1
+      printf 'Updating DataTug CLI %s -> latest\n' "v${installed:-unknown}" >&2
+    fi
+  fi
+
+  if [ -n "$install" ]; then
+    command -v curl >/dev/null 2>&1 || fail "curl is required"
+    work_dir=$(mktemp -d "${TMPDIR:-/tmp}/datatug-run.XXXXXX") || fail "could not create a temporary directory"
+    trap 'rm -rf "$work_dir"' EXIT HUP INT TERM
+    fetch "$work_dir/get-cli" "$INSTALLER_URL" || fail "could not download $INSTALLER_URL"
+    # only a complete installer is run: it starts with its shebang and ends with its call
+    [ "$(head -n 1 "$work_dir/get-cli")" = '#!/bin/sh' ] && [ "$(sed '/^[[:space:]]*$/d' "$work_dir/get-cli" | tail -n 1)" = 'main "$@"' ] ||
+      fail "$INSTALLER_URL is not the DataTug installer"
+    # the installer's messages go to stderr: stdout is the CLI's alone
+    sh "$work_dir/get-cli" </dev/null >&2 || fail "the installer failed"
+    rm -rf "$work_dir"
+    trap - EXIT HUP INT TERM
+    # run what was just installed, by its full path: this shell's PATH has not changed
+    if [ -n "${DATATUG_INSTALL_DIR:-}" ]; then
+      cli="$DATATUG_INSTALL_DIR/datatug"
+    else
+      cli="${HOME:-}/.local/bin/datatug"
+    fi
+    [ -x "$cli" ] || fail "the installer did not install $cli"
+  fi
+
+  # with `curl | sh` stdin is this script's pipe: give the CLI (the TUI) the keyboard instead
+  if [ ! -t 0 ] && (: </dev/tty) 2>/dev/null; then
+    exec "$cli" "$@" </dev/tty
+  fi
+  exec "$cli" "$@"
+}
+
+main "$@"

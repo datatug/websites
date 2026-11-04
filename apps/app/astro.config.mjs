@@ -47,7 +47,8 @@ const QUERYDOCK_EMBED_CSP = CSP.replace(
 
 /**
  * The edge rules, written next to the pages (there is no worker script). dist/_redirects: the exact bare addresses that belong to this site
- * (/demo and /features/incident-replay) to their English pages (DEMO_REDIRECT and INCIDENT_REPLAY_REDIRECT below).
+ * (/demo and /features/incident-replay) to their English pages (DEMO_REDIRECT and INCIDENT_REPLAY_REDIRECT below), and the installers'
+ * previous addresses /install/get-cli(.ps1) to the root ones (INSTALL_REDIRECTS).
  * dist/_headers for Workers Assets: security
  * headers on every response, a long immutable cache for the content-hashed files in /static/_astro/, and, until
  * launch, `X-Robots-Tag: noindex`. No HSTS: that is the zone's decision, and a browser cannot be told to forget it.
@@ -61,7 +62,7 @@ const edgeRules = {
   hooks: {
     'astro:build:done': ({ dir }) => {
       for (const l of LOCALES) copyFileSync(new URL(`./${l}/404/index.html`, dir), new URL(`./${l}/404.html`, dir));
-      writeFileSync(new URL('./_redirects', dir), [DEMO_REDIRECT, INCIDENT_REPLAY_REDIRECT, PAIN_POINTS_REDIRECT].map((r) => `${r.from} ${r.to} ${r.status}`).join('\n') + '\n');
+      writeFileSync(new URL('./_redirects', dir), [DEMO_REDIRECT, INCIDENT_REPLAY_REDIRECT, PAIN_POINTS_REDIRECT, ...INSTALL_REDIRECTS].map((r) => `${r.from} ${r.to} ${r.status}`).join('\n') + '\n');
       writeFileSync(
         new URL('./_headers', dir),
         [
@@ -74,17 +75,20 @@ const edgeRules = {
           `  Content-Security-Policy: ${CSP}`,
           ...(INDEXABLE ? [] : ['  X-Robots-Tag: noindex']),
           '',
-          // The install scripts (public/install/): plain text, never rendered or sniffed, never indexed (even in the indexable
-          // launch build), revalidated on every fetch so a fixed script reaches `curl | sh` at once. Not HTML, so the page-only
-          // headers (CSP, framing, permissions) are detached: they mean nothing on a script and the file stays exactly as written.
-          '/install/*',
-          '  Content-Type: text/plain; charset=utf-8',
-          '  Cache-Control: public, max-age=0, must-revalidate',
-          '  X-Robots-Tag: noindex, nofollow',
-          '  ! Content-Security-Policy',
-          '  ! X-Frame-Options',
-          '  ! Permissions-Policy',
-          '',
+          // The CLI scripts at the root (public/get-cli, get-cli.ps1, run-cli, run-cli.ps1, CLI_SCRIPTS below) and the plain-text 404
+          // of /install/: plain text, never rendered or sniffed, never indexed (even in the indexable launch build), revalidated on
+          // every fetch so a fixed script reaches `curl | sh` at once. Not HTML, so the page-only headers (CSP, framing, permissions)
+          // are detached: they mean nothing on a script and the file stays exactly as written.
+          ...['/install/*', ...CLI_SCRIPTS.map((name) => `/${name}`)].flatMap((path) => [
+            path,
+            '  Content-Type: text/plain; charset=utf-8',
+            '  Cache-Control: public, max-age=0, must-revalidate',
+            '  X-Robots-Tag: noindex, nofollow',
+            '  ! Content-Security-Policy',
+            '  ! X-Frame-Options',
+            '  ! Permissions-Policy',
+            '',
+          ]),
           // QUERYDOCK_EMBED_PAGES: the same policy plus a frame-src for QueryDock's account-free embed, on these pages only
           ...QUERYDOCK_EMBED_PAGES.flatMap((page) => [page, '  ! Content-Security-Policy', `  Content-Security-Policy: ${QUERYDOCK_EMBED_CSP}`, '']),
           '/static/_astro/*',
@@ -123,6 +127,20 @@ const INCIDENT_REPLAY_REDIRECT = { from: '/features/incident-replay', to: '/en/f
  * string, no trailing slash, no wildcard. tests/unit/dist.test.mjs pins the file.
  */
 const PAIN_POINTS_REDIRECT = { from: '/pain-points', to: '/en/pain-points/', status: 302 };
+
+/**
+ * The CLI scripts, each at the root of datatug.app (founder decision, 2026-11-04): `curl -fsSL https://datatug.app/get-cli | sh` installs the CLI,
+ * `curl -fsSL https://datatug.app/run-cli | sh -s -- <args>` installs or updates it when needed and runs it. Each is an exact route in wrangler.jsonc
+ * (the app owns every other root path) and a text/plain `_headers` block above.
+ */
+export const CLI_SCRIPTS = ['get-cli', 'get-cli.ps1', 'run-cli', 'run-cli.ps1'];
+
+/**
+ * The installers' previous home, `/install/get-cli` and `/install/get-cli.ps1` (canonical from 2026-10-15 to 2026-11-04, so in the CLI's README,
+ * the docs and users' shell history): permanent redirects to the root addresses, which `curl -L` and `irm` follow. The `/install/*` route stays,
+ * so these and the plain-text 404 of public/install/404.html for every other miss under /install/ keep answering.
+ */
+const INSTALL_REDIRECTS = ['get-cli', 'get-cli.ps1'].map((name) => ({ from: `/install/${name}`, to: `/${name}`, status: 301 }));
 
 const siteSitemap = createSitemapConfig({
   site: SITE,

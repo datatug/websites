@@ -9,7 +9,7 @@
 /** Public sample data the examples start from. */
 export const SAMPLE_DB_URL = 'https://northwind.demodb.dev/data/northwind.sqlite';
 export const DEMO_PROJECT_REPO = 'https://github.com/datatug/datatug-demo-project';
-export const INSTALL = 'curl -fsSL https://datatug.app/install/get-cli | sh';
+export const INSTALL = 'curl -fsSL https://datatug.app/get-cli | sh';
 
 export const SNIPPETS = {
   // ── compare page ──────────────────────────────────────────────────────────────────────────────────────────────
