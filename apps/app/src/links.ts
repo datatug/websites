@@ -77,6 +77,8 @@ export const LINKS = {
   compareDatagrip: '/en/compare/datagrip/',
   compareDbeaver: '/en/compare/dbeaver/',
   mcpServer: '/en/features/mcp-server/',
+  /** SQL CLI tool and terminal database client. A guide, not a shipped-feature registry entry. */
+  sqlCli: '/en/features/cli/',
   queryFirestoreWithSql: '/en/learn/query-firestore-with-sql/',
   joinPostgresqlAndMysql: '/en/learn/join-postgresql-and-mysql/',
   whatIsMcp: '/en/learn/ai/what-is-an-mcp-server/',
@@ -111,7 +113,7 @@ export const UNDER_THE_HOOD_PAGES = ['ovdb-session-storage', 'tools-we-built', '
 export const PAIN_POINT_PAGES = ARTICLES.map((article) => article.slug);
 
 /** Feature-URL guides that are not entries in the shipped-feature registry. */
-export const GUIDE_PAGES = ['mcp-server'] as const;
+export const GUIDE_PAGES = ['mcp-server', 'cli'] as const;
 
 /** Named product comparisons. The hub stays at `/en/compare/`. */
 export const COMPARE_PAGES = ['chat2db', 'datagrip', 'dbeaver'] as const;
@@ -128,6 +130,7 @@ export const SEO_LINKS = {
   explore: { href: LINKS.features, text: 'data exploration tool' },
   join: { href: `${LINKS.features}cross-source-joins/`, text: 'join data across databases' },
   ways: { href: LINKS.waysToUse, text: 'database MCP server and SQL CLI tool' },
+  sqlCli: { href: LINKS.sqlCli, text: 'SQL CLI tool and terminal database client' },
   graph: { href: LINKS.knowledgeGraph, text: 'data knowledge graph' },
   compare: { href: LINKS.compare, text: 'DBeaver and DataGrip alternative' },
   learn: { href: LINKS.learn, text: 'learn SQL' },

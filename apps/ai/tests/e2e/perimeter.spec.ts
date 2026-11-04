@@ -8,7 +8,7 @@ import { failOnConsoleErrors } from './helpers';
  * nothing loaded from YouTube before the click, and the privacy-enhanced player after it. The player's requests are aborted here, so
  * nothing leaves for the network; the test looks at the addresses only.
  */
-const FILM = 'OEqX2CdP6CQ';
+const FILM = 'CIRqYrgwP3s';
 const BEFORE = 'platform';
 const YOUTUBE = /youtube(-nocookie)?\.com|ytimg\.com|googlevideo\.com/;
 

@@ -388,6 +388,7 @@ test('the Russian page carries no English prose (labels, aria text, alt text and
 const LATIN_ON_RU = new Set([
   // Database and file-format names in the CLI support list retain their official spelling.
   'DuckDB', 'Parquet', 'OpenVaultDB', 'MongoDB', 'Redis', 'CouchDB', 'PostgREST', 'libSQL', 'Typesense', 'ClickHouse',
+  'DynamoDB', 'Athena', 'InfluxDB', 'Cosmos', 'DB', 'Convex', 'Cloudflare', 'KV',
   'DataTug', 'datatug', 'DataTug.ai', 'DataTug.app', 'DataTug.io', 'DALgo', 'GitHub', 'YouTube', 'Incidentius', 'Incidentius.com', 'Perimeter', 'Claude', 'Code', 'Chinook', 'Context', 'Bag', 'TugQL', 'CLI', 'MCP', 'API', 'HTTP', 'REST', 'CSV', 'SQL', 'Server', 'SQLite', 'OVDB', 'PostgreSQL', 'MySQL', 'Oracle', 'BigQuery',
   'Snowflake', 'Databricks', 'Airtable', 'Google', 'Sheets', 'Firestore', 'GraphQL', 'Notion', 'inGitDB', 'Go', 'English', 'EN', 'RU', 'Free', 'Pro', 'Business', 'Enterprise',
   // the language switcher's native labels
@@ -869,10 +870,10 @@ test('the sitemap gives the demo page its two versions, not a cluster of fourtee
 
 // ---- 7. the videos page in English and Russian, and the Russian films on the Russian home page (founder 2026-10-29: the Russian films, on YouTube) ----
 
-const EN_FILMS = ['tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'OEqX2CdP6CQ', 'FQKSkWI0qDM'];
+const EN_FILMS = ['tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'CIRqYrgwP3s', 'FQKSkWI0qDM'];
 const RU_FILMS = ['vZ269hlOMBs', 'GwjmcaiwXLY', 'fIPbE_RpZeI', 'qMVx6FR20GA'];
 /** The Perimeter vision film (English only), which every home page shows in its Perimeter section (founder 2026-11-04). */
-const PERIMETER_ID = 'OEqX2CdP6CQ';
+const PERIMETER_ID = 'CIRqYrgwP3s';
 
 test('the Perimeter section: on every home page right after the platform strip, the film by id behind a plain link, in development, the English mark off the English page', opts, () => {
   assert.ok(existsSync(join(dist, 'static', 'illustrations', 'perimeter-vision-poster-1280.webp')), 'the poster is served');
