@@ -278,3 +278,5 @@ line worth pinning to for that. `wrangler deploy --dry-run` was run for both app
 
 **datatug.io.** Its Cloudflare Workers Builds Git integration must be disconnected
 **before the pull request that adds `deploy-io.yml` is merged** (see the repository README).
+
+<!-- CI probe for datatug/websites#205: an apps/ai-only change; closed unmerged. -->
