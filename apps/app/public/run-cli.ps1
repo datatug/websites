@@ -17,9 +17,9 @@
 
 function Invoke-DataTugCli {
     # The oldest CLI release this script accepts; an older one is updated to the latest release first.
-    # A release tag vX.Y.Z (no pre-release); v0.0.0 would accept any installed CLI. v0.140.0 is the first release with
-    # `datatug ui --deep-link <address>`.
-    $DATATUG_MIN_VERSION = "v0.140.0"
+    # A release tag vX.Y.Z (no pre-release); v0.0.0 would accept any installed CLI. v0.141.1 opens every
+    # project kind with `datatug ui --deep-link <address>`, DataTug Cloud ones included.
+    $DATATUG_MIN_VERSION = "v0.141.1"
 
     $ErrorActionPreference = "Stop"
     $ProgressPreference = "SilentlyContinue"

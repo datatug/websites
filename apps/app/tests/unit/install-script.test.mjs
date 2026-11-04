@@ -343,7 +343,7 @@ test('run-cli has valid syntax, is clean under shellcheck, is one function calle
   assert.equal(source.split('\n').filter((l) => l.trim() !== '').at(-1), 'main "$@"');
   assert.match(source, /^set -eu$/m);
   assert.equal(source.match(/^DATATUG_MIN_VERSION=/gm).length, 1, 'one minimum, at the top');
-  assert.ok(source.indexOf('DATATUG_MIN_VERSION=v0.140.0') < source.indexOf('main() {'));
+  assert.ok(source.indexOf('DATATUG_MIN_VERSION=v0.141.1') < source.indexOf('main() {'));
   assert.match(source, /^INSTALLER_URL=https:\/\/datatug\.app\/get-cli$/m);
   assert.doesNotMatch(source, /\beval\b|\bsource\b|^\s*\. /m, 'nothing downloaded is evaluated in this shell');
   // the CLI gets the keyboard when stdin is the script's pipe, and the exit code is the CLI's
@@ -351,19 +351,19 @@ test('run-cli has valid syntax, is clean under shellcheck, is one function calle
 });
 
 test('run-cli runs the CLI on PATH with the arguments exactly as given, and returns its exit code; nothing is downloaded', (t) => {
-  const run = fakeRelease(t, { target: runner, args: ARGS, pathCli: '0.140.0' });
+  const run = fakeRelease(t, { target: runner, args: ARGS, pathCli: '0.141.1' });
   assert.equal(run.result.status, 3, run.result.stderr);
   assert.deepEqual(run.cliRuns, [logged('path', ARGS)]);
   assert.equal(run.result.stdout, 'path datatug ran\n');
   assert.deepEqual(run.curlCalls, []);
   // no arguments: plain `datatug`, which opens the TUI
-  const bare = fakeRelease(t, { target: runner, pathCli: '0.140.0' });
+  const bare = fakeRelease(t, { target: runner, pathCli: '0.141.1' });
   assert.equal(bare.result.status, 3, bare.result.stderr);
   assert.deepEqual(bare.cliRuns, ['path']);
 });
 
 test('run-cli piped to `sh -s --` (the documented `curl | sh` form) passes the arguments through', (t) => {
-  const run = fakeRelease(t, { script: readFileSync(runner, 'utf8'), args: ARGS, pathCli: '0.140.0' });
+  const run = fakeRelease(t, { script: readFileSync(runner, 'utf8'), args: ARGS, pathCli: '0.141.1' });
   assert.equal(run.result.status, 3, run.result.stderr);
   assert.deepEqual(run.cliRuns, [logged('path', ARGS)]);
 });
@@ -448,7 +448,7 @@ test('run-cli is one function called on the last line: a truncated `curl | sh` r
   cuts.add(source.slice(0, source.lastIndexOf('main "$@"') + 6));
   cuts.add(source.slice(0, source.lastIndexOf('}') + 1));
   for (const cut of cuts) {
-    const run = fakeRelease(t, { script: cut, args: ['ui'], pathCli: '0.140.0' });
+    const run = fakeRelease(t, { script: cut, args: ['ui'], pathCli: '0.141.1' });
     assert.deepEqual(run.cliRuns, [], `a ${cut.length}-byte prefix ran the CLI`);
     assert.deepEqual(run.curlCalls, [], `a ${cut.length}-byte prefix downloaded something`);
   }
@@ -460,7 +460,7 @@ test('run-cli.ps1: one function called with the arguments on the last line, the 
   assert.equal(lines.filter((l) => l.trim() !== '').at(-1), 'Invoke-DataTugCli @args');
   assert.deepEqual(lines.filter((l) => /^\S/.test(l) && !l.startsWith('#') && !l.startsWith('}')).map((l) => l.trim()), ['function Invoke-DataTugCli {', 'Invoke-DataTugCli @args'], 'only the function and its call at top level');
   assert.equal(source.match(/\$DATATUG_MIN_VERSION = /g).length, 1);
-  assert.match(source, /^ {4}\$DATATUG_MIN_VERSION = "v0\.140\.0"$/m);
+  assert.match(source, /^ {4}\$DATATUG_MIN_VERSION = "v0\.141\.1"$/m);
   assert.match(source, /\$InstallerUrl = "https:\/\/datatug\.app\/get-cli\.ps1"/);
   assert.match(source, /Invoke-WebRequest -UseBasicParsing -Uri \$InstallerUrl -MaximumRedirection 0/);
   assert.match(source, /\$SavedProtocol -bor \[Net\.SecurityProtocolType\]::Tls12/);
