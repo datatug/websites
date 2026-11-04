@@ -9,6 +9,7 @@
 import Page from '../layouts/Page.astro';
 import PlatformStrip from '@datatug/site-kit/components/PlatformStrip.astro';
 import PricingSummary from '@datatug/site-kit/components/PricingSummary.astro';
+import PerimeterSection from '@datatug/site-kit/components/PerimeterSection.astro';
 import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
 import { dict } from '../i18n';
 import { APP_HOME_HREF, APP_URL, DEMO_LIVE } from '../lib/demo';
@@ -49,6 +50,8 @@ const mode = DEMO_LIVE ? 'live' : 'preview';
   <Hero locale={locale} />
   {/* What DataTug consists of, one line per part (the kit's strip, shared with datatug.io); "Three ways" below is the deeper how-to-use-it-with-AI section. */}
   <PlatformStrip site="ai" locale={locale} demoLive={DEMO_LIVE} appUrl={APP_URL} localeHref={(route) => i18n.localeHref(locale, route)} />
+  {/* DataTug Perimeter, right after the strip (founder 2026-11-04: "a key and killer feature"): the vision film and what it is for; in development. The kit's section, shared with datatug.app and datatug.io. */}
+  <PerimeterSection site="ai" locale={locale} demoLive={DEMO_LIVE} poster="/img/p-perimeter-vision-poster-1280.webp" />
   <PricingSummary pricing={PRICING} locale={locale} installHref="https://datatug.io/install/" appHref={APP_HOME_HREF} />
   <Trace locale={locale} />
   <Result locale={locale} />

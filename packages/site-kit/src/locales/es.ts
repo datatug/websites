@@ -93,6 +93,7 @@ export const es: KitStrings = {
     'audit-trail': 'Registro de auditoría combinado con procedencia',
     'anonymous-web-demo': 'Demostración web anónima',
     'clone-demo': 'Clonar el proyecto de demostración',
+    perimeter: 'DataTug Perimeter',
   },
   platform: {
     id: 'platform',
@@ -183,4 +184,31 @@ export const es: KitStrings = {
     CHL: 'Chile', NLD: 'Países Bajos', DEU: 'Alemania', GBR: 'Reino Unido', USA: 'EE. UU.', AUS: 'Australia',
     POL: 'Polonia', BRA: 'Brasil', ARG: 'Argentina', ESP: 'España', ITA: 'Italia', IND: 'India',
   },
+  "perimeter": {
+    "id": "perimeter",
+    "kicker": "DataTug Perimeter",
+    "title": "¿Quién puede acceder a tus datos",
+    "accent": "y por qué?",
+    "lede": {
+      "app": "El acceso a tus datos está repartido entre permisos de bases de datos, grupos y roles, y nadie ve el panorama completo. Perimeter se está construyendo para reunirlo en un solo lugar, junto a los datos que exploras en DataTug.",
+      "ai": "Antes de que más personas y agentes de IA consulten tus datos, necesitas saber quién puede acceder a ellos. Perimeter se está construyendo para mostrar el panorama completo, de modo que el acceso se decida y se audite, no se adivine.",
+      "io": "Perimeter se está diseñando como una sola vista del acceso a todas tus bases de datos: construida a partir de permisos directos, grupos y roles nativos de la base de datos, con un registro de cada acceso temporal y de cada acción."
+    },
+    "pointsLabel": "Para qué sirve Perimeter",
+    "points": [
+      "Ver quién puede acceder a qué datos y por qué: permisos directos, grupos y roles nativos de la base de datos.",
+      "Conceder acceso temporal, con aprobación.",
+      "Auditar quién hizo qué y cuándo."
+    ],
+    "film": {
+      "title": "Ver el vídeo de la visión de Perimeter",
+      "play": "Reproducir el vídeo de DataTug Perimeter",
+      "player": "Vídeo de DataTug Perimeter",
+      "close": "Cerrar vídeo"
+    },
+    "vision": "El vídeo muestra la visión. Perimeter está en desarrollo y aún no está disponible.",
+    "inEnglish": "El vídeo está en inglés.",
+    "englishOnly": "(en inglés)",
+    "videos": "Todos los vídeos de DataTug"
+  }
 };

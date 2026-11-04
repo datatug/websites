@@ -41,7 +41,8 @@ const CSP = [
   "default-src 'self'",
   // inline: the no-flash theme bootstrap and JSON-LD; feedback is separate from consent-gated GA.
   ["script-src 'self' 'unsafe-inline'", ...ga.script, 'https://improveit.now'].join(' '),
-  "frame-src https://improveit.now",
+  // the Perimeter section's film (the kit's VideoThumb): the privacy-enhanced YouTube player, loaded only after a click
+  "frame-src https://www.youtube-nocookie.com https://improveit.now",
   "style-src 'self' 'unsafe-inline'",
   ["img-src 'self' data:", ...ga.img].join(' '),
   // data: is the AG Grid icon font, which the grid inlines

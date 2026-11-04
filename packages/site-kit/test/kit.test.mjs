@@ -55,6 +55,11 @@ test('kitStrings falls back to English per key', async () => {
   assert.equal(kitStrings('ru').status.available, 'Доступно');
 });
 
+test('kitStrings keeps a translated list a list (not merged key by key into an object)', async () => {
+  const { kitStrings } = await import('../src/strings.ts');
+  assert.ok(Array.isArray(kitStrings('de').perimeter.points) && kitStrings('de').perimeter.points[0].startsWith('Sehen'));
+});
+
 test('ask: hand-off URL has the exact shape, encodes the question and carries the language', async () => {
   const { buildDemoUrl, resolveAppUrl, resolveDemoLive, resolveFlag } = await import('../src/ask.ts');
   assert.equal(

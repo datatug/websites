@@ -2,8 +2,10 @@
  * DataTug's films, in the order the videos page (src/pages/en/videos.astro) shows them. One list feeds the cards and the
  * VideoObject structured data, so a film is added in one place. The page exists in English and Russian (`/en/videos/`, `/ru/videos/`):
  * the Russian films are the first four with Russian narration and on-screen words (YouTube, Unlisted, 2026-10-29), listed below the English ones.
- * The Perimeter vision film (2026-11-03) is English only.
+ * The Perimeter vision film (2026-11-03) is English only; its record is the kit's (`@datatug/site-kit/films`), shared with the other two sites.
  */
+import { PERIMETER_FILM, PERIMETER_POSTER_FILE } from '@datatug/site-kit/films';
+
 export interface Video {
   id: string;
   title: string;
@@ -60,18 +62,8 @@ export const DATATUG_VIDEOS: Video[] = [
     posterHeight: 720,
     objectPosition: '50% 40%',
   },
-  {
-    id: 'OEqX2CdP6CQ',
-    title: 'DataTug Perimeter — who can reach your data',
-    duration: '2:03',
-    seconds: 123,
-    description: 'A vision of DataTug Perimeter, in development: see who can reach which data and why, grant temporary access with approval, and audit who did what, when.',
-    poster: '/static/illustrations/perimeter-vision-poster-1280.webp',
-    posterWidth: 1280,
-    posterHeight: 720,
-    objectPosition: '50% 50%',
-    uploaded: '2026-11-03',
-  },
+  // The Perimeter vision film: shared with datatug.ai and datatug.io (their home pages show it too), so it lives in the kit.
+  { ...PERIMETER_FILM, poster: `/static/illustrations/${PERIMETER_POSTER_FILE}` },
 ];
 
 /** The film from the MeaningGraph.I/O project, shown under its own sub-heading. */
