@@ -29,7 +29,7 @@
     "astro": "^7.3.2"
   },
   "devDependencies": {
-    "@ag-grid-community/locale": "36.2.0",
+    "@ag-grid-community/locale": "36.3.0",
     "@astrojs/check": "^0.9.10",
     "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.63.0",

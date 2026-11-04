@@ -179,14 +179,14 @@ importers:
         version: 0.3.1(astro@7.4.5(@types/node@24.19.0)(esbuild@0.28.2)(yaml@2.9.1))
       ag-grid-community:
         specifier: ^36.2.0
-        version: 36.2.0
+        version: 36.3.0
       astro:
         specifier: ^7.3.2
         version: 7.4.5(@types/node@24.19.0)(esbuild@0.28.2)(yaml@2.9.1)
     devDependencies:
       '@ag-grid-community/locale':
-        specifier: 36.2.0
-        version: 36.2.0
+        specifier: 36.3.0
+        version: 36.3.0
       '@astrojs/check':
         specifier: ^0.9.10
         version: 0.9.12(@emnapi/runtime@1.11.3)(prettier@3.9.9)(typescript@5.9.3)
@@ -294,7 +294,7 @@ importers:
         version: 2.0.9
       ag-grid-community:
         specifier: ^36.2.0
-        version: 36.2.0
+        version: 36.3.0
       astro:
         specifier: ^7.3.2
         version: 7.4.5(@types/node@24.19.0)(esbuild@0.28.2)(yaml@2.9.1)
@@ -304,8 +304,8 @@ importers:
 
 packages:
 
-  '@ag-grid-community/locale@36.2.0':
-    resolution: {integrity: sha512-N1sBNSa6z/TzSsN/YdXmfP4Gsdl+7JAmQosTPOfGA9C5pVeOV0y4lcK6rOLfkzaL4D84AZIDSItWXA4XmuBbdg==}
+  '@ag-grid-community/locale@36.3.0':
+    resolution: {integrity: sha512-R24LTNjcP5Dew0aUBqJScgvUrWnnIZ5QzmpbGHkNHo+6Hj6+Qaf3mUtvlXgR14Kw5AgXzlbFgjG1zchzQnnR2A==}
 
   '@astrojs/astro2tsx@0.1.2':
     resolution: {integrity: sha512-Uj/M9zbrhu5cIZEvWAGTbQJRKSxXWJ/E59BZwt7F+chrKhbfttW+9rkS/l+1QxoJP1KU3UnpM62M7yszfAI0WA==}
@@ -1259,14 +1259,14 @@ packages:
   '@vscode/l10n@0.0.18':
     resolution: {integrity: sha512-KYSIHVmslkaCDyw013pphY+d7x1qV8IZupYfeIfzNA+nsaWHbn5uPuQRvdRFsa9zFzGeudPuoGoZ1Op4jrJXIQ==}
 
-  ag-charts-types@14.2.0:
-    resolution: {integrity: sha512-4pDV6/4zbzPN7t607Gr1o6DO9RhmPafQGr+hIpTJBaerbaMoC+WOO3v/wkxFbvCNrHKOexEKSfNTH7PaAR4UzA==}
+  ag-charts-types@14.3.0:
+    resolution: {integrity: sha512-6VtzUYBKN5mFY24/Eye3RUn1AAq7s+/B4hEu83ZOK/Pjqx26tHq2MoxiXlBE8F7oQO0VpjV5rZZaw6wxSpMNJg==}
 
-  ag-grid-community@36.2.0:
-    resolution: {integrity: sha512-tK0Toj7t0fV/OMLPnDc0xlYKAqDbnCT3iJodYSn2TJ541caU8jPdYwWhMdW+AP2+pUNwFiJVgc04eJNfvBPsWw==}
+  ag-grid-community@36.3.0:
+    resolution: {integrity: sha512-0JRaIwE82TuOcx+upA3OnTyhDAIUDqrMxLoBib6yVON0SyfICdpOnwD4QdiT0A1lgrC8SkzLBFRst73bTREF6Q==}
 
-  ag-stack@36.2.0:
-    resolution: {integrity: sha512-f3XT2htFs9dUPcHni2z9ak69QNta5ODEpooHuuNvbjN98JkokpEqRQ9YLQHQJFdCcgi9Ybs/j3zkkvmNRamIPg==}
+  ag-stack@36.3.0:
+    resolution: {integrity: sha512-KbX/b6cM0GIJ4cz6W3jk8YoDG/XpqOC4WurYl8CDuQtER2d4rihjPI4tOLN4LqS0yfVspZ31ED1273kfG+6m0w==}
 
   ajv-draft-04@1.0.0:
     resolution: {integrity: sha512-mv00Te6nmYbRp5DCwclxtt7yV/joXJPGS7nM+97GdxvuttCOfgI3K4U25zboyeX0O+myI8ERluxQe5wljMmVIw==}
@@ -2569,7 +2569,7 @@ packages:
 
 snapshots:
 
-  '@ag-grid-community/locale@36.2.0': {}
+  '@ag-grid-community/locale@36.3.0': {}
 
   '@astrojs/astro2tsx@0.1.2(@emnapi/runtime@1.11.3)':
     dependencies:
@@ -3461,14 +3461,14 @@ snapshots:
 
   '@vscode/l10n@0.0.18': {}
 
-  ag-charts-types@14.2.0: {}
+  ag-charts-types@14.3.0: {}
 
-  ag-grid-community@36.2.0:
+  ag-grid-community@36.3.0:
     dependencies:
-      ag-charts-types: 14.2.0
-      ag-stack: 36.2.0
+      ag-charts-types: 14.3.0
+      ag-stack: 36.3.0
 
-  ag-stack@36.2.0: {}
+  ag-stack@36.3.0: {}
 
   ajv-draft-04@1.0.0(ajv@8.20.0):
     optionalDependencies:
