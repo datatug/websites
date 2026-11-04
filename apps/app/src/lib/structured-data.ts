@@ -73,11 +73,11 @@ export function breadcrumbStructuredData(items: { name: string; item: string }[]
   };
 }
 
-/** ISO 8601 duration of a length in seconds (61 → PT1M1S). */
+/** ISO 8601 duration of a length in seconds (61 → PT1M1S, 240 → PT4M0S: the seconds are always written). */
 export function isoDuration(seconds: number): string {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
-  return 'PT' + (m ? `${m}M` : '') + (s || !m ? `${s}S` : '');
+  return 'PT' + (m ? `${m}M` : '') + `${s}S`;
 }
 
 /** A YYYY-MM-DD date as the full ISO 8601 datetime Google's video rich results require (midnight UTC); anything else is passed through. */

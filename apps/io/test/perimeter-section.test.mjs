@@ -14,11 +14,14 @@ const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const built = existsSync(join(dist, 'index.html'));
 if (!built && process.env.CI) throw new Error('dist/ is missing: build the site before running the tests');
 const opts = { skip: built ? false : 'dist/ not built (run `pnpm build`)' };
-const FILM = 'CIRqYrgwP3s';
+const FILM = 'N_fNJ_aqU5k';
+const AGENTS = 'zzQGBU-f_54';
 const home = (l) => readFileSync(join(dist, l === 'en' ? '' : l, 'index.html'), 'utf8');
 
-test('the Perimeter section: after the three ways in on every home page, the film behind a plain link, in development, English marked', opts, () => {
-  assert.ok(existsSync(join(dist, 'illustrations', 'perimeter-vision-poster-1280.webp')), 'the poster is served');
+test('the Perimeter section: after the three ways in on every home page, the two films behind plain links, two up, in development, English marked', opts, () => {
+  assert.ok(existsSync(join(dist, 'illustrations', 'perimeter-vision-poster-1280-r5.webp')), 'the poster is served');
+  assert.ok(existsSync(join(dist, 'illustrations', 'perimeter-ai-agents-poster-1280.webp')), 'the AI-agents poster is served');
+  assert.ok(!existsSync(join(dist, 'illustrations', 'perimeter-vision-poster-1280.webp')), 'the old poster is gone');
   for (const l of LOCALES) {
     const html = home(l);
     const ids = [...html.matchAll(/<section[^>]* id="([a-z-]+)"/g)].map((m) => m[1]);
@@ -27,7 +30,9 @@ test('the Perimeter section: after the three ways in on every home page, the fil
     assert.ok(section, `${l}: the section`);
     assert.match(section, /data-perimeter="io"/, l);
     assert.match(section, new RegExp(`<a class="video-thumb[^"]*" href="https://youtu\\.be/${FILM}"[^>]*data-youtube-id="${FILM}"`), `${l}: the film`);
-    assert.match(section, /src="\/illustrations\/perimeter-vision-poster-1280\.webp"/, `${l}: the poster`);
+    assert.match(section, /src="\/illustrations\/perimeter-vision-poster-1280-r5\.webp"/, `${l}: the poster`);
+    assert.match(section, new RegExp(`<a class="video-thumb[^"]*" href="https://youtu\\.be/${AGENTS}"[^>]*data-youtube-id="${AGENTS}"`), `${l}: the AI-agents film`);
+    assert.match(section, /src="\/illustrations\/perimeter-ai-agents-poster-1280\.webp"/, `${l}: the AI-agents poster`);
     assert.match(section, /data-status="in-development"[^>]*data-feature="perimeter"/, `${l}: in development, from the kit's registry`);
     assert.match(section, /href="https:\/\/datatug\.app\/en\/videos\/"/, `${l}: the videos page`);
     assert.doesNotMatch(html, /<iframe[^>]*youtube|<script[^>]*youtube|<img[^>]*(youtube|ytimg)/, `${l}: nothing from YouTube before a click`);

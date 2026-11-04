@@ -272,6 +272,11 @@ export const tr: Deep<KitStrings> = {
       "player": "DataTug Perimeter filmi",
       "close": "Videoyu kapat"
     },
+    "agentsFilm": {
+      "title": "Yapay zekâ ajanları filmini izleyin",
+      "play": "Yapay zekâ ajanları ve veritabanınız hakkındaki DataTug filmini oynat",
+      "player": "Yapay zekâ ajanları hakkında DataTug filmi"
+    },
     "vision": "Film vizyonu gösteriyor. Perimeter geliştirilme aşamasında ve henüz kullanılamıyor.",
     "inEnglish": "Film İngilizcedir.",
     "englishOnly": "(İngilizce)",
