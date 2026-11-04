@@ -338,6 +338,10 @@ test('Perimeter section: in every locale right after the platform strip, the fil
     // nothing from YouTube is loaded by the page itself: no iframe, no script, no image from it (the player is created on click)
     assert.doesNotMatch(html, /<iframe[^>]*youtube|<script[^>]*youtube|<img[^>]*(youtube|ytimg)/, `${l}: nothing from YouTube before a click`);
     // the film is English: every other language says so
+    // no space after full-width punctuation between the title and its highlighted part (zh-cn, zh-tw, ja); a space elsewhere
+    const title = section.match(/<h2 class="dt-perimeter__title"[^>]*>([\s\S]*?)<span class="dt-perimeter__accent"/)[1];
+    if (['zh-cn', 'zh-tw', 'ja'].includes(l)) assert.match(title, /[，、]$/, `${l}: no space after the full-width comma`);
+    else assert.match(title, / $/, `${l}: a space before the highlighted part`);
     if (l === DEFAULT_LOCALE) assert.doesNotMatch(section, /hreflang="en"/, l);
     else assert.match(section, /hreflang="en"/, `${l}: the English mark on the videos link`);
   }
