@@ -23,6 +23,12 @@ const pages = [
     phrases: ['query multiple databases at once', 'join data across databases', 'join postgresql and mysql'],
   },
   {
+    file: 'en/features/cli/index.html',
+    url: 'https://datatug.app/en/features/cli/',
+    h1: 'SQL CLI tool and terminal database client',
+    phrases: ['sql cli tool', 'terminal database client', 'command line database client', 'query database from terminal'],
+  },
+  {
     file: 'en/features/mcp-server/index.html',
     url: 'https://datatug.app/en/features/mcp-server/',
     h1: 'Database MCP server',
