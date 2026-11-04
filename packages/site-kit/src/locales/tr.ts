@@ -249,5 +249,32 @@ export const tr: Deep<KitStrings> = {
     "ESP": "İspanya",
     "ITA": "İtalya",
     "IND": "Hindistan"
+  },
+  "perimeter": {
+    "id": "perimeter",
+    "kicker": "DataTug Perimeter",
+    "title": "Verilerinize kim erişebilir",
+    "accent": "ve neden?",
+    "lede": {
+      "app": "Verilerinize erişim; veritabanı yetkileri, gruplar ve roller arasında dağınık ve kimse resmin tamamını görmüyor. Perimeter, bunu DataTug’da keşfettiğiniz verilerin hemen yanında tek bir yerde toplamak için geliştiriliyor.",
+      "ai": "Verilerinizi daha fazla kişi ve yapay zekâ ajanı sorgulamadan önce, onlara kimin erişebildiğini bilmeniz gerekir. Perimeter, erişimin tahminle değil bilinçli olarak verilip denetlenmesi için resmin tamamını göstermek üzere geliştiriliyor.",
+      "io": "Perimeter, tüm veritabanlarınızdaki erişimin tek bir görünümü olarak tasarlanıyor: doğrudan yetkiler, gruplar ve yerel veritabanı rollerinden oluşturulur; her geçici erişimin ve her işlemin kaydını tutar."
+    },
+    "pointsLabel": "Perimeter ne işe yarar",
+    "points": [
+      "Hangi verilere kimin erişebildiğini ve nedenini görün: doğrudan yetkiler, gruplar ve yerel veritabanı rolleri.",
+      "Onayla geçici erişim verin.",
+      "Kimin neyi ne zaman yaptığını denetleyin."
+    ],
+    "film": {
+      "title": "Perimeter vizyon filmini izleyin",
+      "play": "DataTug Perimeter filmini oynat",
+      "player": "DataTug Perimeter filmi",
+      "close": "Videoyu kapat"
+    },
+    "vision": "Film vizyonu gösteriyor. Perimeter geliştirilme aşamasında ve henüz kullanılamıyor.",
+    "inEnglish": "Film İngilizcedir.",
+    "englishOnly": "(İngilizce)",
+    "videos": "Tüm DataTug filmleri"
   }
 };

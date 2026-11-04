@@ -68,6 +68,29 @@ export interface KitStrings {
     whole: { label: string; link: string };
     parts: Record<PlatformPartId, { name: string; line: string; /** Names of the status chips of a part that has several, in registry order. */ chips?: string[] }>;
   };
+  /** The Perimeter section of every home page (components/PerimeterSection.astro): the vision film and what Perimeter is for. Perimeter is in development; its status is the registry's (`perimeter`), never these words. */
+  perimeter: {
+    id: string;
+    kicker: string;
+    title: string;
+    accent: string;
+    /** The lede in each site's voice: datatug.app (the product), datatug.ai (AI and data), datatug.io (the platform, for developers). */
+    lede: { app: string; ai: string; io: string };
+    /** Accessible name of the list of points. */
+    pointsLabel: string;
+    /** See, grant, audit: three points. */
+    points: string[];
+    /** The thumb's label, the link's tooltip, the player's name and the close button's name. */
+    film: { title: string; play: string; player: string; close: string };
+    /** Under the film: it shows the vision; Perimeter is in development. */
+    vision: string;
+    /** Under the film, on every page but English: the film is in English. */
+    inEnglish: string;
+    /** The mark after the link to the videos page, which is in English (as datatug.app's EnOnly mark). */
+    englishOnly: string;
+    /** The link to datatug.app's videos page. */
+    videos: string;
+  };
   provenance: Record<ProvenanceId, { name: string; blurb: string }>;
   tiers: Record<ProvenanceTier, { name: string; blurb: string }>;
   ecosystem: Record<EcosystemId, { job: string; blurb: string }>;
@@ -193,6 +216,7 @@ export const en: KitStrings = {
     'audit-trail': 'Audit trail merged with provenance',
     'anonymous-web-demo': 'Anonymous web demo',
     'clone-demo': 'Clone the demo project',
+    perimeter: 'DataTug Perimeter',
   },
   platform: {
     id: 'platform',
@@ -208,6 +232,33 @@ export const en: KitStrings = {
       terminal: { name: 'Terminal UI & CLI', line: 'Explore projects, run TugQL, use AI chat, or script repeatable work.', chips: ['Terminal app', 'AI chat', 'Managed AI'] },
       agent: { name: 'Integrated into your AI agent', line: 'Use skills in Claude Code, connect MCP tools, or explore saved SQLite results with the MCP Apps explorer.', chips: ['Skills plugin', 'MCP server', 'MCP Apps explorer'] },
     },
+  },
+  perimeter: {
+    "id": "perimeter",
+    "kicker": "DataTug Perimeter",
+    "title": "Who can reach your data,",
+    "accent": "and why?",
+    "lede": {
+      "app": "Access to your data is spread across database grants, groups and roles, and nobody sees the whole picture. Perimeter is being built to put it in one place, next to the data you explore in DataTug.",
+      "ai": "Before more people and AI agents query your data, you need to know who can reach it. Perimeter is being built to show the whole picture, so access is decided and audited, not guessed.",
+      "io": "Perimeter is being designed as one view of access across your databases: built from direct grants, groups and native database roles, with a record of every temporary grant and every action."
+    },
+    "pointsLabel": "What Perimeter is for",
+    "points": [
+      "See who can reach which data, and why: direct grants, groups and native database roles.",
+      "Grant temporary access, with approval.",
+      "Audit who did what, and when."
+    ],
+    "film": {
+      "title": "Watch the Perimeter vision film",
+      "play": "Play the DataTug Perimeter film",
+      "player": "DataTug Perimeter film",
+      "close": "Close video"
+    },
+    "vision": "The film shows the vision. Perimeter is in development and not available yet.",
+    "inEnglish": "The film is in English.",
+    "englishOnly": "(in English)",
+    "videos": "All DataTug films"
   },
   provenance: {
     schema: { name: 'Known from schema', blurb: 'Declared by the database itself: types, keys, constraints.' },
@@ -373,6 +424,7 @@ export const ru: KitStrings = {
     'audit-trail': 'Журнал аудита, объединённый с происхождением знаний',
     'anonymous-web-demo': 'Анонимное веб-демо',
     'clone-demo': 'Клонирование демо-проекта',
+    perimeter: 'DataTug Perimeter',
   },
   platform: {
     id: 'platform',
@@ -388,6 +440,33 @@ export const ru: KitStrings = {
       terminal: { name: 'Терминальный интерфейс и CLI', line: 'Исследуйте проекты, запускайте TugQL, общайтесь с ИИ или автоматизируйте повторяющиеся задачи.', chips: ['Терминальное приложение', 'ИИ-чат', 'Управляемый ИИ'] },
       agent: { name: 'Интеграция с ИИ-агентом', line: 'Используйте навыки в Claude Code, подключайте MCP-инструменты или изучайте результаты SQLite в обозревателе MCP Apps.', chips: ['Плагин навыков', 'MCP-сервер', 'Обозреватель MCP Apps'] },
     },
+  },
+  perimeter: {
+    "id": "perimeter",
+    "kicker": "DataTug Perimeter",
+    "title": "Кто может добраться до ваших данных",
+    "accent": "и почему?",
+    "lede": {
+      "app": "Доступ к данным разбросан по правам в базах, группам и ролям, и целиком его не видит никто. Perimeter создаётся, чтобы собрать его в одном месте, рядом с данными, которые вы исследуете в DataTug.",
+      "ai": "Прежде чем ваши данные начнут запрашивать больше людей и ИИ-агентов, нужно знать, кто может до них добраться. Perimeter создаётся, чтобы показать всю картину: доступ выдаётся и проверяется осознанно, а не наугад.",
+      "io": "Perimeter проектируется как единый взгляд на доступ ко всем вашим базам: из прямых прав, групп и собственных ролей СУБД, с записью каждого временного доступа и каждого действия."
+    },
+    "pointsLabel": "Для чего нужен Perimeter",
+    "points": [
+      "Видно, кто может добраться до каких данных и почему: прямые права, группы и собственные роли СУБД.",
+      "Временный доступ — с согласованием.",
+      "Аудит: кто что сделал и когда."
+    ],
+    "film": {
+      "title": "Смотреть фильм о Perimeter",
+      "play": "Воспроизвести фильм о DataTug Perimeter",
+      "player": "Фильм о DataTug Perimeter",
+      "close": "Закрыть видео"
+    },
+    "vision": "Фильм показывает замысел. Perimeter в разработке и пока недоступен.",
+    "inEnglish": "Фильм на английском.",
+    "englishOnly": "(англ.)",
+    "videos": "Все фильмы о DataTug"
   },
   provenance: {
     schema: { name: 'Известно из схемы', blurb: 'Заложено в самой базе: типы, ключи, ограничения.' },
@@ -504,7 +583,8 @@ function merge<T extends object>(base: T, over: Deep<T> | undefined): T {
   const out = { ...base } as Record<string, unknown>;
   for (const [k, v] of Object.entries(over)) {
     const b = (base as Record<string, unknown>)[k];
-    out[k] = v && typeof v === 'object' && b && typeof b === 'object' ? merge(b as object, v as object) : (v ?? b);
+    // a list is replaced whole: merging it key by key would turn it into an object (no .map)
+    out[k] = v && typeof v === 'object' && !Array.isArray(v) && b && typeof b === 'object' ? merge(b as object, v as object) : (v ?? b);
   }
   return out as T;
 }

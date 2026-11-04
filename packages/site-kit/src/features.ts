@@ -130,6 +130,10 @@ export const FEATURES = {
   'meaning-masking': f('planned', 'safety'),
   'model-data-controls': f('planned', 'safety'),
   'audit-trail': f('planned', 'safety'),
+  // DataTug Perimeter: who can reach which data and why, temporary access with approval, an audit of who did what. In development
+  // (founder 2026-11-04, with the vision film of 2026-11-03: components/PerimeterSection.astro on every home page). Nothing of it is
+  // released; change this only with a receipt from the product repositories, as for the rest of the registry.
+  'perimeter': f('in-development', 'safety'),
   // demo
   'anonymous-web-demo': f('in-development', 'demo', 'available'),
   'clone-demo': f('planned', 'demo'),

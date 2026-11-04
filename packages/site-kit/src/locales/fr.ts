@@ -249,5 +249,32 @@ export const fr: Deep<KitStrings> = {
     "ESP": "Espagne",
     "ITA": "Italie",
     "IND": "Inde"
+  },
+  "perimeter": {
+    "id": "perimeter",
+    "kicker": "DataTug Perimeter",
+    "title": "Qui peut accéder à vos données,",
+    "accent": "et pourquoi ?",
+    "lede": {
+      "app": "L’accès à vos données est réparti entre droits de base de données, groupes et rôles, et personne n’a la vue d’ensemble. Perimeter est en cours de construction pour le réunir en un seul endroit, à côté des données que vous explorez dans DataTug.",
+      "ai": "Avant que davantage de personnes et d’agents IA n’interrogent vos données, vous devez savoir qui peut y accéder. Perimeter est en cours de construction pour montrer la vue d’ensemble, afin que l’accès soit décidé et audité, pas deviné.",
+      "io": "Perimeter est conçu comme une vue unique des accès à toutes vos bases de données : construite à partir des droits directs, des groupes et des rôles natifs de la base, avec la trace de chaque accès temporaire et de chaque action."
+    },
+    "pointsLabel": "À quoi sert Perimeter",
+    "points": [
+      "Voir qui peut accéder à quelles données, et pourquoi : droits directs, groupes et rôles natifs de la base.",
+      "Accorder un accès temporaire, avec approbation.",
+      "Auditer qui a fait quoi, et quand."
+    ],
+    "film": {
+      "title": "Voir le film de la vision Perimeter",
+      "play": "Lire le film DataTug Perimeter",
+      "player": "Film DataTug Perimeter",
+      "close": "Fermer la vidéo"
+    },
+    "vision": "Le film montre la vision. Perimeter est en cours de développement et n’est pas encore disponible.",
+    "inEnglish": "Le film est en anglais.",
+    "englishOnly": "(en anglais)",
+    "videos": "Tous les films DataTug"
   }
 };

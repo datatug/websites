@@ -388,7 +388,7 @@ test('the Russian page carries no English prose (labels, aria text, alt text and
 const LATIN_ON_RU = new Set([
   // Database and file-format names in the CLI support list retain their official spelling.
   'DuckDB', 'Parquet', 'OpenVaultDB', 'MongoDB', 'Redis', 'CouchDB', 'PostgREST', 'libSQL', 'Typesense', 'ClickHouse',
-  'DataTug', 'datatug', 'DataTug.ai', 'DataTug.app', 'DataTug.io', 'DALgo', 'GitHub', 'YouTube', 'Incidentius', 'Incidentius.com', 'Claude', 'Code', 'Chinook', 'Context', 'Bag', 'TugQL', 'CLI', 'MCP', 'API', 'HTTP', 'REST', 'CSV', 'SQL', 'Server', 'SQLite', 'OVDB', 'PostgreSQL', 'MySQL', 'Oracle', 'BigQuery',
+  'DataTug', 'datatug', 'DataTug.ai', 'DataTug.app', 'DataTug.io', 'DALgo', 'GitHub', 'YouTube', 'Incidentius', 'Incidentius.com', 'Perimeter', 'Claude', 'Code', 'Chinook', 'Context', 'Bag', 'TugQL', 'CLI', 'MCP', 'API', 'HTTP', 'REST', 'CSV', 'SQL', 'Server', 'SQLite', 'OVDB', 'PostgreSQL', 'MySQL', 'Oracle', 'BigQuery',
   'Snowflake', 'Databricks', 'Airtable', 'Google', 'Sheets', 'Firestore', 'GraphQL', 'Notion', 'inGitDB', 'Go', 'English', 'EN', 'RU', 'Free', 'Pro', 'Business', 'Enterprise',
   // the language switcher's native labels
   'Espa', 'ol', 'Deutsch', 'ais', 'Italiano', 'Polski', 'Portugu', 'BR', 'rk',
@@ -871,6 +871,25 @@ test('the sitemap gives the demo page its two versions, not a cluster of fourtee
 
 const EN_FILMS = ['tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'OEqX2CdP6CQ', 'FQKSkWI0qDM'];
 const RU_FILMS = ['vZ269hlOMBs', 'GwjmcaiwXLY', 'fIPbE_RpZeI', 'qMVx6FR20GA'];
+/** The Perimeter vision film (English only), which every home page shows in its Perimeter section (founder 2026-11-04). */
+const PERIMETER_ID = 'OEqX2CdP6CQ';
+
+test('the Perimeter section: on every home page right after the platform strip, the film by id behind a plain link, in development, the English mark off the English page', opts, () => {
+  assert.ok(existsSync(join(dist, 'static', 'illustrations', 'perimeter-vision-poster-1280.webp')), 'the poster is served');
+  for (const [url, html] of Object.entries(homes)) {
+    const ids = [...html.matchAll(/<section[^>]* id="([a-z-]+)"/g)].map((m) => m[1]);
+    assert.equal(ids[ids.indexOf('platform') + 1], 'perimeter', `${url}: right after the platform strip`);
+    const section = html.match(/<section id="perimeter"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(section, `${url}: the section`);
+    assert.match(section, new RegExp(`<a class="video-thumb[^"]*" href="https://youtu\\.be/${PERIMETER_ID}"[^>]*data-youtube-id="${PERIMETER_ID}"`), `${url}: the film`);
+    assert.match(section, /src="\/static\/illustrations\/perimeter-vision-poster-1280\.webp"/, `${url}: the poster`);
+    assert.match(section, /data-status="in-development"[^>]*data-feature="perimeter"/, `${url}: in development, from the kit's registry`);
+    assert.match(section, /class="dt-perimeter__videos" href="\/en\/videos\/"/, `${url}: the English videos page, where the film is listed`);
+    assert.doesNotMatch(html, /<iframe[^>]*youtube|<script[^>]*youtube|<img[^>]*(youtube|ytimg)/, `${url}: nothing from YouTube before a click`);
+    const english = url === '/' || url === '/en/';
+    assert.equal(/class="en-only"/.test(section), !english, `${url}: the EnOnly mark on the videos link`);
+  }
+});
 const videoPages = built ? Object.fromEntries(VIDEO_LOCALES.map((l) => [l, read(`${l}/videos/index.html`)])) : {};
 const ids = (html, list) => list.filter((id) => html.includes(id));
 
@@ -911,7 +930,8 @@ test('the Russian home page shows the Russian films (the hero, the explainer, th
   for (const [url, html] of Object.entries(homes)) {
     const ru = url === '/ru/';
     const shown = [...html.matchAll(/data-youtube-id="([^"]+)"/g)].map((m) => m[1]).sort();
-    const want = (ru ? [RU_FILMS[0], RU_FILMS[2], RU_FILMS.at(-1)] : [EN_FILMS[0], EN_FILMS[2], EN_FILMS.at(-1)]).sort(); // the hero, the explainer and the MeaningGraph film (last)
+    // the hero, the explainer and the MeaningGraph film (last) in the page's language, and the Perimeter film (English only) on every page
+    const want = (ru ? [RU_FILMS[0], RU_FILMS[2], RU_FILMS.at(-1)] : [EN_FILMS[0], EN_FILMS[2], EN_FILMS.at(-1)]).concat(PERIMETER_ID).sort();
     assert.deepEqual(shown, want, `${url}: the films on the home page`);
     assert.match(html, ru ? /class="intro-all" href="\/ru\/videos\/"(?![^>]*hreflang)/ : /class="intro-all" href="\/en\/videos\/"[^>]*>/, `${url}: the hero's link to all films`);
     if (!ru && url !== '/en/' && url !== '/') assert.match(html, /class="intro-all" href="\/en\/videos\/" hreflang="en"/, `${url}: an English page, marked`);
