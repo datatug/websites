@@ -10,6 +10,10 @@ allowBuilds:
   workerd: true
 
 minimumReleaseAgeExclude:
+  - '@ag-grid-community/locale@36.3.0'
+  - ag-charts-types@14.3.0
+  - ag-grid-community@36.3.0
+  - ag-stack@36.3.0
   - '@astrojs/starlight@0.42.8'
   - astro@7.4.5
   - miniflare@5.20261023.1-beta
