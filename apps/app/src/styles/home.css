@@ -5,16 +5,16 @@ main:has(.home-hero) { color: var(--home-navy); background: #fff; overflow: hidd
 main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inline: auto; }
 .home-hero { background: radial-gradient(ellipse at 70% 53%, #fff 23%, #e7f5ff 100%); padding: 52px 0 46px; }
 .hero-grid { display: grid; grid-template-columns: minmax(300px, .36fr) minmax(0, .64fr); gap: 38px; align-items: start; }
-.hero-title { grid-column: 1 / -1; font-size: clamp(42px, 4vw, 61px); line-height: .99; letter-spacing: -.06em; margin: 0 0 27px; color: var(--home-navy); white-space: nowrap; }
-@media (min-width: 881px) { .hero-title { white-space: normal; margin-bottom: 4px; } .hero-title br { display: none; } }
+.hero-title { grid-column: 1 / -1; font-size: clamp(42px, 4vw, 61px); line-height: 1.06; letter-spacing: -.04em; margin: 0 0 27px; color: var(--home-navy); white-space: nowrap; }
+@media (min-width: 881px) { .hero-title { white-space: normal; margin-bottom: 12px; } .hero-title br { display: none; } }
 .hero-title span { color: #145abf; }
 .hero-subtitle { grid-column: 1 / -1; margin: -26px 0 0; font-size: clamp(20px, 1.85vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
 .hero-subtitle a { color: #145abf; text-decoration: none; }
 .hero-subtitle a:hover, .hero-subtitle a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
-.hero-vision { grid-column: 1 / -1; margin: -32px 0 -14px; font-size: clamp(16px, 1.35vw, 20px); font-weight: 600; line-height: 1.25; letter-spacing: -.01em; color: #4a6a92; }
+.hero-vision { grid-column: 1 / -1; margin: -26px 0 -14px; font-size: clamp(16px, 1.35vw, 20px); font-weight: 600; line-height: 1.25; letter-spacing: -.01em; color: #4a6a92; }
 /* The grid gap is 25px here, not 38px: the same margins would pull the vision line up over the subtitle. */
-@media (min-width: 881px) and (max-width: 1180px) { .hero-vision { margin: -19px 0 6px; } }
-@media (max-width: 880px) { .hero-subtitle { margin: -38px 0 0; } .hero-vision { margin: -18px 0 -6px; } }
+@media (min-width: 881px) and (max-width: 1180px) { .hero-vision { margin: -13px 0 6px; } }
+@media (max-width: 880px) { .hero-subtitle { margin: -30px 0 0; } .hero-vision { margin: -12px 0 -6px; } }
 .hero-intro { font-size: clamp(15px, 1.15vw, 19px); line-height: 1.55; max-width: 510px; margin: 0 0 24px; }
 .benefits { list-style: none; padding: 0; margin: 0 0 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; font-size: 15px; }
 .benefits li::before, .lift-card li::before { content: '✓'; color: #008856; font-weight: 900; margin-right: 11px; }
@@ -203,8 +203,8 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
   main:has(.home-hero) .home-wrap { width: min(100% - 2rem,1510px); }
   .home-hero { padding-top: 32px; }
   .hero-title { font-size: clamp(36px,10vw,52px); }
-  .hero-intro { font-size: 15px; }
-  .benefits { grid-template-columns: 1fr 1fr; font-size: 12px; gap: 9px; }
+  .hero-intro { font-size: 15px; margin-bottom: 16px; }
+  .benefits { grid-template-columns: 1fr 1fr; font-size: 12px; gap: 9px; margin-bottom: 16px; }
   .home-button { font-size: 13px; padding: 10px 13px; gap: 9px; }
   .hero-fine { font-size: 10px; }
   .hero-visual { overflow: hidden; }
