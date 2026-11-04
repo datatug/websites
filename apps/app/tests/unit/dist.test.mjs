@@ -909,6 +909,9 @@ test('the videos page: /en/videos/ lists the English films, /ru/videos/ the Russ
     for (const o of videoObjects) {
       assert.match(o.contentUrl, /^https:\/\/youtu\.be\/[\w-]{11}$/, `${l}: ${o.name}`);
       assert.equal(o.inLanguage, l === 'ru' ? 'ru' : undefined, `${l}: ${o.name}`);
+      // Google requires a full ISO 8601 datetime with a time zone (Search Console: "uploadDate is missing a time zone")
+      assert.match(o.uploadDate, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/, `${l}: ${o.name} uploadDate ${o.uploadDate}`);
+      assert.ok(!Number.isNaN(Date.parse(o.uploadDate)), `${l}: ${o.name} uploadDate parses`);
     }
     // the switcher opens the page in the other language, the home page in every other
     assert.match(html, new RegExp(`href="/${l === 'en' ? 'ru' : 'en'}/videos/"`), `${l}: the switcher's other version`);
