@@ -42,17 +42,17 @@ const crumbs = [
   <Section id="install" title="Install the SQL CLI tool" band>
     <div class="seo-prose">
       <p>None of these methods needs Go. On macOS and Linux the install documentation runs the script from a temporary file:</p>
-      <pre><code>(p=$(mktemp) &amp;&amp; trap 'rm -f "$p"' EXIT &amp;&amp; curl -fsSL https://datatug.app/install/get-cli -o "$p" &amp;&amp; sh "$p")</code></pre>
+      <pre><code>(p=$(mktemp) &amp;&amp; trap 'rm -f "$p"' EXIT &amp;&amp; curl -fsSL https://datatug.app/get-cli -o "$p" &amp;&amp; sh "$p")</code></pre>
       <p>The script file itself also shows this one line, and that is the command the platform home prints:</p>
-      <pre><code>curl -fsSL https://datatug.app/install/get-cli | sh</code></pre>
+      <pre><code>curl -fsSL https://datatug.app/get-cli | sh</code></pre>
       <p>The script checks the operating system and architecture, downloads the matching release from <a href="https://github.com/datatug/datatug/releases">GitHub releases</a>, verifies the SHA-256 (Secure Hash Algorithm, 256-bit) checksum, and installs <code>datatug</code> into <code>~/.local/bin</code> unless <code>DATATUG_INSTALL_DIR</code> is set to another absolute path. <code>DATATUG_VERSION</code> can pin a tag such as <code>v0.32.0</code>. When that directory is not on PATH, the list of directories the operating system searches for programs, the installer appends one line to the shell startup file. <code>DATATUG_MODIFY_PATH=0</code> skips that edit and prints the line to add yourself.</p>
       <p>Windows PowerShell, for current amd64 releases, installs to <code>%LOCALAPPDATA%\DataTug\bin</code>. In that command, <code>irm</code> is Invoke-RestMethod and <code>-EA</code> is ErrorAction:</p>
-      <pre><code>$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try &#123; irm https://datatug.app/install/get-cli.ps1 -OutFile $p -EA Stop; &amp; $p &#125; finally &#123; Remove-Item $p -EA SilentlyContinue &#125;</code></pre>
+      <pre><code>$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try &#123; irm https://datatug.app/get-cli.ps1 -OutFile $p -EA Stop; &amp; $p &#125; finally &#123; Remove-Item $p -EA SilentlyContinue &#125;</code></pre>
       <p>Homebrew on macOS or Linux:</p>
       <pre><code>brew install --cask datatug/tap/datatug</code></pre>
       <p>Then check the binary:</p>
       <pre><code>datatug --version</code></pre>
-      <p>The script addresses are <a href="https://datatug.app/install/get-cli">datatug.app/install/get-cli</a> and <a href="https://datatug.app/install/get-cli.ps1">datatug.app/install/get-cli.ps1</a>. <a href="https://github.com/datatug/datatug-cli">DataTug CLI is open source</a> under the <a href={evidenceURL('LICENSE')}>Apache License 2.0</a>.</p>
+      <p>The script addresses are <a href="https://datatug.app/get-cli">datatug.app/get-cli</a> and <a href="https://datatug.app/get-cli.ps1">datatug.app/get-cli.ps1</a>. <a href="https://github.com/datatug/datatug-cli">DataTug CLI is open source</a> under the <a href={evidenceURL('LICENSE')}>Apache License 2.0</a>.</p>
     </div>
   </Section>
 
