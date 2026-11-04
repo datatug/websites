@@ -7,10 +7,15 @@
  *                 running on into three floating views of the one answer;
  *   narrow        "the chain" (the same path as a route line) leading into a
  *                 swipeable carousel of those views, the chart first.
+ * Under the composer, the AI-agents film (founder 2026-11-04: "even in hero section, because datatug.ai is a website about AI
+ * agents"): the kit's VideoThumb, so nothing loads from YouTube before a click; English only, like the Perimeter film below.
  */
 import AskComposer from '@datatug/site-kit/components/AskComposer.astro';
 import Note from '@datatug/site-kit/components/Note.astro';
 import HandText from '@datatug/site-kit/components/HandText.astro';
+import VideoThumb from '@datatug/site-kit/components/VideoThumb.astro';
+import { AGENTS_FILM } from '@datatug/site-kit/films';
+import { kitStrings } from '@datatug/site-kit/strings';
 import { HERO_RUN, RUN_SECONDS } from '@datatug/site-kit/demo';
 import { dict } from '../../i18n';
 import { APP_URL, DEMO_LIVE, PREVIEW_HREF, PROJECT_LIVE } from '../../lib/demo';
@@ -26,6 +31,7 @@ interface Props { locale: string }
 const { locale } = Astro.props;
 const t = dict(locale);
 const h = t.hero;
+const pm = kitStrings(locale).perimeter;
 // The lede carries one `{skills}` placeholder; the dictionary's `skillsLink` is the text of the link that fills it.
 const SKILLS_SLOT = '{skills}';
 const ledeParts = (DEMO_LIVE ? h.lede.live : h.lede.preview).split(SKILLS_SLOT);
@@ -64,6 +70,11 @@ const stats = [
         <li>{h.proof.freeCli} · {h.proof.freeCliScope}</li>
         {facts.version && <li class="dt-mono">{fmt(h.proof.version, { v: facts.version })}</li>}
       </ul>
+      <div class="hero__film" data-hero-film>
+        <VideoThumb id={AGENTS_FILM.id} poster="/img/p-perimeter-ai-agents-poster-1280.webp" posterWidth={AGENTS_FILM.posterWidth} posterHeight={AGENTS_FILM.posterHeight} title={pm.agentsFilm.title} play={pm.agentsFilm.play} player={pm.agentsFilm.player} close={pm.film.close} duration={AGENTS_FILM.duration} objectPosition={AGENTS_FILM.objectPosition} aspect="16 / 9" />
+        {/* the film's own (English) title on the English page; elsewhere, that the film is in English */}
+        <p class="hero__film-note">{locale === 'en' ? AGENTS_FILM.title : pm.inEnglish}</p>
+      </div>
     </div>
   </div>
 
@@ -99,6 +110,10 @@ const stats = [
   .hero__note { display: none; }
   .hero__art-frame { display: none; }
   .hero__proof { position: relative; z-index: 2; list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 1.1rem 0 0; padding: 0; font-size: 0.82rem; color: var(--color-text-muted); }
+  /* the AI-agents film: in the left column, never wider than the composer, so it covers nothing in the painting */
+  .hero__film { position: relative; z-index: 2; display: grid; gap: 0.5rem; max-width: min(100%, 28rem); margin-top: clamp(1.2rem, 2.4vw, 1.8rem); }
+  .hero__film-note { margin: 0; font-size: 0.86rem; line-height: 1.45; color: var(--color-text-muted); }
+  @media (min-width: 900px) { .hero__film { max-width: min(var(--hero-ask-w), 28rem); } }
   /* mobile: the two vessels get their own band between the copy and the composer; nothing covers them */
   .hero__scene {
     height: clamp(138px, 38vw, 250px); margin: 1.1rem calc(-1 * var(--gutter)) 0;

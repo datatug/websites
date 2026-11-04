@@ -2,9 +2,10 @@
  * DataTug's films, in the order the videos page (src/pages/en/videos.astro) shows them. One list feeds the cards and the
  * VideoObject structured data, so a film is added in one place. The page exists in English and Russian (`/en/videos/`, `/ru/videos/`):
  * the Russian films are the first four with Russian narration and on-screen words (YouTube, Unlisted, 2026-10-29), listed below the English ones.
- * The Perimeter vision film (2026-11-04) is English only; its record is the kit's (`@datatug/site-kit/films`), shared with the other two sites.
+ * The two Perimeter films (2026-11-04: the vision film and the AI-agents film) are English only; their records are the kit's
+ * (`@datatug/site-kit/films`), shared with the other two sites.
  */
-import { PERIMETER_FILM, PERIMETER_POSTER_FILE } from '@datatug/site-kit/films';
+import { AGENTS_FILM, AGENTS_POSTER_FILE, PERIMETER_FILM, PERIMETER_POSTER_FILE } from '@datatug/site-kit/films';
 
 export interface Video {
   id: string;
@@ -62,8 +63,10 @@ export const DATATUG_VIDEOS: Video[] = [
     posterHeight: 720,
     objectPosition: '50% 40%',
   },
-  // The Perimeter vision film: shared with datatug.ai and datatug.io (their home pages show it too), so it lives in the kit.
+  // The Perimeter vision film (round 5, the fixed ending): shared with datatug.ai and datatug.io (their home pages show it too), so it lives in the kit.
   { ...PERIMETER_FILM, poster: `/static/illustrations/${PERIMETER_POSTER_FILE}` },
+  // The AI-agents film: shared with datatug.ai (its hero) and datatug.io, so it lives in the kit too.
+  { ...AGENTS_FILM, poster: `/static/illustrations/${AGENTS_POSTER_FILE}` },
 ];
 
 /** The film from the MeaningGraph.I/O project, shown under its own sub-heading. */

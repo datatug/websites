@@ -272,6 +272,11 @@ export const ja: Deep<KitStrings> = {
       "player": "DataTug Perimeter の動画",
       "close": "動画を閉じる"
     },
+    "agentsFilm": {
+      "title": "AI エージェントの動画を見る",
+      "play": "AI エージェントとデータベースについての DataTug の動画を再生",
+      "player": "AI エージェントについての DataTug の動画"
+    },
     "vision": "この動画はビジョンを示すものです。Perimeter は開発中で、まだ利用できません。",
     "inEnglish": "動画は英語です。",
     "englishOnly": "(英語)",
