@@ -4,7 +4,7 @@ import { failOnConsoleErrors, overflowX } from './helpers';
 
 /** The films of each language, by YouTube id: the English ones, and the Russian ones (Unlisted, 2026-10-29). */
 const FILMS = {
-  en: { intro: 'tjOzdzB_PGA', overview: 'mBKmMAXO3z8', explainer: '_mla67RoPWY', perimeter: 'CIRqYrgwP3s', meaningGraph: 'FQKSkWI0qDM' },
+  en: { intro: 'tjOzdzB_PGA', overview: 'mBKmMAXO3z8', explainer: '_mla67RoPWY', perimeter: 'yFHTLnss21w', agents: 'tBG6JXYezoE', meaningGraph: 'FQKSkWI0qDM' },
   ru: { intro: 'vZ269hlOMBs', overview: 'GwjmcaiwXLY', explainer: 'fIPbE_RpZeI', meaningGraph: 'qMVx6FR20GA' },
 } as const;
 
@@ -14,13 +14,13 @@ async function blockYouTube(page: Page) {
 }
 
 test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () => {
-  test('/ru/: the hero, the explore section and the MeaningGraph section play the Russian films; the Perimeter section the English Perimeter film', async ({ page }) => {
+  test('/ru/: the hero, the explore section and the MeaningGraph section play the Russian films; the Perimeter section the two English Perimeter films', async ({ page }) => {
     const check = failOnConsoleErrors(page);
     await blockYouTube(page);
     await page.goto('/ru/');
     const thumbs = page.locator('[data-video-thumb] .video-thumb');
-    await expect(thumbs).toHaveCount(4);
-    await expect(thumbs.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId))).resolves.toEqual([FILMS.ru.intro, FILMS.en.perimeter, FILMS.ru.explainer, FILMS.ru.meaningGraph]);
+    await expect(thumbs).toHaveCount(5);
+    await expect(thumbs.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId))).resolves.toEqual([FILMS.ru.intro, FILMS.en.perimeter, FILMS.en.agents, FILMS.ru.explainer, FILMS.ru.meaningGraph]);
     // the hero's thumb carries the Russian poster and no «(англ.)»; its "all videos" link opens the Russian videos page, with no English mark
     const hero = page.locator('.intro-thumb');
     await expect(hero.locator('img')).toHaveAttribute('src', /intro-video-poster-ru-1280\.webp/);
@@ -38,7 +38,7 @@ test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () 
 
   test('/en/ keeps the English films', async ({ page }) => {
     await page.goto('/en/');
-    await expect(page.locator('[data-video-thumb] .video-thumb').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId))).resolves.toEqual([FILMS.en.intro, FILMS.en.perimeter, FILMS.en.explainer, FILMS.en.meaningGraph]);
+    await expect(page.locator('[data-video-thumb] .video-thumb').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId))).resolves.toEqual([FILMS.en.intro, FILMS.en.perimeter, FILMS.en.agents, FILMS.en.explainer, FILMS.en.meaningGraph]);
     await expect(page.locator('.intro-all')).toHaveAttribute('href', '/en/videos/');
   });
 
@@ -70,11 +70,11 @@ test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () 
     check();
   });
 
-  test('/en/videos/: the English films, with the Perimeter vision film (English only) before the MeaningGraph one', async ({ page }) => {
+  test('/en/videos/: the English films, with the two Perimeter films (English only) before the MeaningGraph one', async ({ page }) => {
     await page.goto('/en/videos/');
     await expect(page.locator('h1')).toHaveText('DataTug videos');
     const ids = await page.locator('.video-card .video-thumb').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId));
-    expect(ids).toEqual([FILMS.en.intro, FILMS.en.overview, FILMS.en.explainer, FILMS.en.perimeter, FILMS.en.meaningGraph]);
+    expect(ids).toEqual([FILMS.en.intro, FILMS.en.overview, FILMS.en.explainer, FILMS.en.perimeter, FILMS.en.agents, FILMS.en.meaningGraph]);
     await expect(page.locator('link[rel="alternate"][hreflang="ru"]')).toHaveAttribute('href', 'https://datatug.app/ru/videos/');
   });
 
@@ -98,7 +98,7 @@ test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () 
 
 test.describe('the Perimeter section on the home page (founder 2026-11-04: "a key and killer feature")', () => {
   for (const url of ['/', '/ru/', '/de/']) {
-    test(`${url}: the Perimeter film right after the platform strip, nothing from YouTube before the click, the player from youtube-nocookie.com after it`, async ({ page }) => {
+    test(`${url}: the two Perimeter films right after the platform strip, nothing from YouTube before the click, the player from youtube-nocookie.com after it`, async ({ page }) => {
       const check = failOnConsoleErrors(page);
       const youtube: string[] = [];
       page.on('request', (request) => { if (/youtube(-nocookie)?\.com|ytimg\.com|googlevideo\.com/.test(request.url())) youtube.push(request.url()); });
@@ -108,19 +108,46 @@ test.describe('the Perimeter section on the home page (founder 2026-11-04: "a ke
       await expect(section).toBeVisible();
       // the dedicated section follows the platform strip
       await expect(page.locator('section#platform + section#perimeter')).toHaveCount(1);
-      const thumb = section.locator('.video-thumb');
+      const thumb = section.locator('[data-film="vision"] .video-thumb');
+      await expect(section.locator('[data-film="agents"] .video-thumb')).toHaveAttribute('data-youtube-id', FILMS.en.agents);
       await expect(thumb).toHaveAttribute('data-youtube-id', FILMS.en.perimeter);
       await expect(thumb).toHaveAttribute('href', `https://youtu.be/${FILMS.en.perimeter}`);
       await expect(section.locator('[data-feature="perimeter"]')).toHaveAttribute('data-status', 'in-development');
       await expect(section.locator('.dt-perimeter__videos')).toHaveAttribute('href', '/en/videos/');
       await thumb.scrollIntoViewIfNeeded();
-      await expect(section.locator('.video-thumb img')).toHaveJSProperty('complete', true);
+      await expect(section.locator('[data-film="vision"] .video-thumb img')).toHaveJSProperty('complete', true);
       expect(youtube, 'nothing from YouTube before the click').toEqual([]);
       await thumb.click();
       await expect(page.locator('dialog[open] iframe')).toHaveAttribute('src', new RegExp(`^https://www\\.youtube-nocookie\\.com/embed/${FILMS.en.perimeter}\\b`));
       await page.keyboard.press('Escape');
       await expect(page.locator('dialog[open]')).toHaveCount(0);
+      // the AI-agents film plays its own film
+      await section.locator('[data-film="agents"] .video-thumb').click();
+      await expect(page.locator('dialog[open] iframe')).toHaveAttribute('src', new RegExp(`^https://www\\.youtube-nocookie\\.com/embed/${FILMS.en.agents}\\b`));
+      await page.keyboard.press('Escape');
+      await expect(page.locator('dialog[open]')).toHaveCount(0);
       check();
+    });
+  }
+
+  // two up: side by side on a wide screen, one above the other on a phone, never wider than the page
+  for (const [name, width, height, sideBySide] of [['desktop', 1440, 900, true], ['phone', 390, 844, false]] as const) {
+    test(`/: the two Perimeter films ${sideBySide ? 'side by side' : 'stacked'} at ${name} width (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      const section = page.locator('section#perimeter');
+      await section.scrollIntoViewIfNeeded();
+      const vision = await section.locator('[data-film="vision"] .video-thumb').boundingBox();
+      const agents = await section.locator('[data-film="agents"] .video-thumb').boundingBox();
+      expect(vision && agents, 'both films').toBeTruthy();
+      if (sideBySide) {
+        expect(Math.abs(vision!.y - agents!.y), 'the same row').toBeLessThan(2);
+        expect(agents!.x, 'the AI-agents film to the right').toBeGreaterThan(vision!.x + vision!.width);
+      } else {
+        expect(agents!.y, 'the AI-agents film below').toBeGreaterThan(vision!.y + vision!.height);
+        expect(agents!.x + agents!.width, 'inside the page').toBeLessThanOrEqual(width);
+      }
+      expect(await overflowX(page), 'horizontal overflow').toBeLessThanOrEqual(0);
     });
   }
 });

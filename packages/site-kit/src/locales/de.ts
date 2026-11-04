@@ -272,6 +272,11 @@ export const de: Deep<KitStrings> = {
       "player": "DataTug-Perimeter-Film",
       "close": "Video schließen"
     },
+    "agentsFilm": {
+      "title": "Den Film über KI-Agenten ansehen",
+      "play": "Den DataTug-Film über KI-Agenten und Ihre Datenbank abspielen",
+      "player": "DataTug-Film über KI-Agenten"
+    },
     "vision": "Der Film zeigt die Vision. Perimeter ist in Entwicklung und noch nicht verfügbar.",
     "inEnglish": "Der Film ist auf Englisch.",
     "englishOnly": "(auf Englisch)",

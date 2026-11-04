@@ -8,7 +8,9 @@ import { failOnConsoleErrors } from './helpers';
  * nothing loaded from YouTube before the click, and the privacy-enhanced player after it. The player's requests are aborted here, so
  * nothing leaves for the network; the test looks at the addresses only.
  */
-const FILM = 'CIRqYrgwP3s';
+const FILM = 'yFHTLnss21w';
+/** The AI-agents film, in the hero (founder 2026-11-04). */
+const AGENTS = 'tBG6JXYezoE';
 const BEFORE = 'platform';
 const YOUTUBE = /youtube(-nocookie)?\.com|ytimg\.com|googlevideo\.com/;
 
@@ -33,7 +35,29 @@ for (const url of ['/', '/ru/', '/ja/']) {
     await expect(page.locator('dialog[open] iframe')).toHaveAttribute('src', new RegExp(`^https://www\\.youtube-nocookie\\.com/embed/${FILM}\\b`));
     await page.keyboard.press('Escape');
     await expect(page.locator('dialog[open]')).toHaveCount(0);
+    // the hero's AI-agents film plays its own film
+    const hero = page.locator('.hero__film .video-thumb');
+    await expect(hero).toHaveAttribute('data-youtube-id', AGENTS);
+    await hero.scrollIntoViewIfNeeded();
+    await hero.click();
+    await expect(page.locator('dialog[open] iframe')).toHaveAttribute('src', new RegExp(`^https://www\\.youtube-nocookie\\.com/embed/${AGENTS}\\b`));
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
     check();
+  });
+}
+
+for (const [name, width, height] of [['desktop', 1440, 900], ['phone', 375, 812]] as const) {
+  test(`the hero's AI-agents film fits at ${name} width (${width}px), inside the hero, with no sideways scroll`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const box = await page.locator('.hero__film .video-thumb').boundingBox();
+    const hero = await page.locator('section.hero').boundingBox();
+    expect(box && hero, 'the film and the hero').toBeTruthy();
+    expect(box!.x, 'the left gutter').toBeGreaterThanOrEqual(15);
+    expect(box!.x + box!.width, 'the right gutter').toBeLessThanOrEqual(width - 15);
+    expect(box!.y + box!.height, 'inside the hero').toBeLessThanOrEqual(hero!.y + hero!.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'no sideways scroll').toBeLessThanOrEqual(0);
   });
 }
 
