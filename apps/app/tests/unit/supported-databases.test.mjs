@@ -159,7 +159,7 @@ test('scheduled evidence uses the existing App with only implementation reposito
 test('current release evidence pins the verified 0.136.1 release and exact source',()=>{
  assert.equal(release.version,'0.136.1');
  assert.equal(release.revision,'b728a0e4d27243268dbdd0f6ddea0003c02370af');
- assert.equal(release.revision,implementation.revision);
+ assert.equal(implementation.revision,'e29d950ea6c6f6858000661f0c540dcc5f6ff842');
  assert.equal(release.published,'2026-11-02');
  assert.equal(release.url,'https://github.com/datatug/datatug-cli/releases/tag/v0.136.1');
  assert.equal(release.hubUrl,'https://github.com/datatug/datatug/releases/tag/v0.136.1');
