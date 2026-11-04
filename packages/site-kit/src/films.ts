@@ -1,5 +1,5 @@
 /**
- * Films that more than one DataTug site shows. Today: the DataTug Perimeter vision film (YouTube, Unlisted, 2026-11-03), English only,
+ * Films that more than one DataTug site shows. Today: the DataTug Perimeter vision film (YouTube, Unlisted, 2026-11-04, round 4), English only,
  * which every home page shows in its Perimeter section (components/PerimeterSection.astro) and datatug.app lists on its videos page
  * (apps/app/src/data/videos.ts takes it from here, so the id, length and words live in one place).
  *
@@ -29,14 +29,14 @@ export interface Film {
 export const PERIMETER_POSTER_FILE = 'perimeter-vision-poster-1280.webp';
 
 export const PERIMETER_FILM: Film = {
-  id: 'OEqX2CdP6CQ',
-  title: 'DataTug Perimeter — who can reach your data',
-  duration: '2:03',
-  seconds: 123,
-  description: 'A vision of DataTug Perimeter, in development: see who can reach which data and why, grant temporary access with approval, and audit who did what, when.',
+  id: 'CIRqYrgwP3s',
+  title: 'DataTug Perimeter — just enough access',
+  duration: '2:16',
+  seconds: 136,
+  description: 'A vision of DataTug Perimeter, in development. Just enough access. Elevation in two clicks. Always audited.',
   posterWidth: 1280,
   posterHeight: 720,
   objectPosition: '50% 50%',
-  uploaded: '2026-11-03',
+  uploaded: '2026-11-04',
   language: 'en',
 };
