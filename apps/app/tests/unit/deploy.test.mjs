@@ -276,7 +276,7 @@ test('Business deploy arm is separate, dormant by default, and identical in veri
 
 test('the existing armed browser matrix also exercises Business, without another CI job', () => {
   assert.match(build, /name: "pro checkout armed"[^\n]*businessArmed: "1"/);
-  assert.ok(build.includes('PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED: ${{ matrix.businessArmed }}'));
+  assert.ok(build.includes('PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED: ${{ matrix.config.businessArmed }}'));
 });
 
 
