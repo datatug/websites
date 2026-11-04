@@ -34,7 +34,9 @@ on:
     paths:
       - apps/io/**
       - packages/site-kit/**
+      - package.json
       - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - .github/workflows/deploy-io.yml
 
 # Nothing by default: each job asks for exactly what it needs.

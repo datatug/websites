@@ -23,6 +23,13 @@ export interface BannerLayoutConfig {
   long: string;
 }
 
+/**
+ * The tag on the Tab walks (every control of every page, at five viewports, both directions) and their positive control: the slowest
+ * tests of every site by far (about 85 to 120 s each). CI runs them as their own sharded group (`--grep @tab-walk`) beside the rest
+ * (`--grep-invert @tab-walk`), so together the groups run every test exactly once; a plain `--shard` would leave them all in one shard.
+ */
+export const TAB_WALK = '@tab-walk';
+
 const GOOGLE = (url: URL) => /(^|\.)(googletagmanager\.com|google-analytics\.com|analytics\.google\.com)$/.test(url.hostname);
 export const VIEWPORTS = [
   [320, 568],
@@ -203,7 +210,7 @@ export function bannerLayoutTests({ test, expect, pages, ru, near, long }: Banne
 
   for (const [w, h] of VIEWPORTS) {
     for (const key of ['Tab', 'Shift+Tab'] as const) {
-      test(`${key} never leaves a focused control under the banner at ${w}x${h}`, async ({ page }) => {
+      test(`${key} never leaves a focused control under the banner at ${w}x${h}`, { tag: TAB_WALK }, async ({ page }) => {
         test.setTimeout(240_000); // every control of every page, each looked at after the page has settled
         await page.setViewportSize({ width: w, height: h });
         for (const path of pages) {
@@ -244,7 +251,7 @@ export function bannerLayoutTests({ test, expect, pages, ru, near, long }: Banne
     });
   }
 
-  test('positive control: without the focus helper the same walk does find controls under the banner', async ({ page }) => {
+  test('positive control: without the focus helper the same walk does find controls under the banner', { tag: TAB_WALK }, async ({ page }) => {
     test.setTimeout(240_000);
     await page.setViewportSize({ width: 320, height: 568 });
     // the helper's only effect is window.scrollBy; the browser's own scroll-into-view leaves the control under the banner
