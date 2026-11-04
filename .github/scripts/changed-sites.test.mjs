@@ -33,7 +33,8 @@ test('shared inputs run everything', () => {
 });
 
 test('documentation runs no browser lane', () => {
-  assert.deepEqual(pick(sitesFor(['docs/learn/x.md', 'spec/features/a/README.md', 'README.md'])), { ai: false, io: false, app: false });
+  assert.deepEqual(pick(sitesFor(['docs/learn/x.md', 'spec/features/a/README.md', 'README.md', '.vscode/settings.json'])), { ai: false, io: false, app: false });
+  assert.equal(sitesFor(['docs/x.md']).reason, 'documentation only');
   // a Markdown file below a site is that site's
   assert.deepEqual(pick(sitesFor(['apps/ai/README.md'])), { ai: true, io: false, app: false });
   // a Markdown file inside packages/ is shared

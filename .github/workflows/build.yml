@@ -36,8 +36,9 @@ jobs:
       - run: ./actionlint -color
 
   # Which sites' browser lanes this change needs (.github/scripts/changed-sites.mjs has the rules and fails safe: a shared input
-  # such as packages/site-kit, the lockfile or a workflow runs them all). A pull request is compared with its base; a push to main
-  # and a manual run always run every lane, so each commit on main gets the whole suite. Only the e2e jobs read this: the cheap
+  # such as packages/site-kit, the lockfile or a workflow runs them all). Only a pull request into main is narrowed, compared with
+  # its base: a stacked pull request retargeted to main later gets no new run, so it is never narrowed. A push to main always runs
+  # every lane, so each commit on main gets the whole suite. The gates test `!= 'false'`: a missing output runs the lanes. Only the e2e jobs read this: the cheap
   # jobs (build, both hand-off jobs, actionlint) always run. Nothing here builds or tests the DataTug web app (datatug/datatug-apps).
   changes:
     name: changed sites
@@ -55,14 +56,15 @@ jobs:
         id: sites
         env:
           EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = pull_request ]; then
+          if [ "$EVENT_NAME" = pull_request ] && [ "$BASE_REF" = main ]; then
             node .github/scripts/changed-sites.mjs "$BASE" "$HEAD" | tee -a "$GITHUB_OUTPUT"
           else
-            printf 'ai=true\nio=true\napp=true\nreason=%s runs every lane\n' "$EVENT_NAME" | tee -a "$GITHUB_OUTPUT"
+            printf 'ai=true\nio=true\napp=true\nreason=%s into %s runs every lane\n' "$EVENT_NAME" "${BASE_REF:-main}" | tee -a "$GITHUB_OUTPUT"
           fi
           grep '^reason=' "$GITHUB_OUTPUT" | tail -1 | sed 's/^reason=/Browser lanes: /' >> "$GITHUB_STEP_SUMMARY"
 
@@ -151,7 +153,7 @@ jobs:
   e2e:
     name: e2e (${{ matrix.config.name }} · ${{ matrix.part.name }})
     needs: changes
-    if: needs.changes.outputs.ai == 'true'
+    if: needs.changes.outputs.ai != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -214,7 +216,7 @@ jobs:
   e2e-io:
     name: e2e datatug.io (${{ matrix.config.name }} · ${{ matrix.part.name }})
     needs: changes
-    if: needs.changes.outputs.io == 'true'
+    if: needs.changes.outputs.io != 'false'
     runs-on: ubuntu-latest
     # Include dependency setup and the full suite; run 39996801992 hit 20m
     # after 113 passing tests. Match the landing suite's bounded allowance.
@@ -267,7 +269,7 @@ jobs:
   e2e-app:
     name: e2e datatug.app landing (${{ matrix.config.name }} · ${{ matrix.part.name }})
     needs: changes
-    if: needs.changes.outputs.app == 'true'
+    if: needs.changes.outputs.app != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -334,7 +336,7 @@ jobs:
   e2e-app-pricing-states:
     name: e2e datatug.app landing (pricing states)
     needs: changes
-    if: needs.changes.outputs.app == 'true'
+    if: needs.changes.outputs.app != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
