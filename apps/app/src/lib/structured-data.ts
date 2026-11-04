@@ -80,6 +80,11 @@ export function isoDuration(seconds: number): string {
   return 'PT' + (m ? `${m}M` : '') + (s || !m ? `${s}S` : '');
 }
 
+/** A YYYY-MM-DD date as the full ISO 8601 datetime Google's video rich results require (midnight UTC); anything else is passed through. */
+function isoDateTime(date: string): string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T00:00:00+00:00` : date;
+}
+
 /** One VideoObject per film on the videos page; uploadDate is the page's date unless the film gives its own. The thumbnail is an absolute address; the player is the privacy-enhanced embed. */
 export function videoStructuredData(videos: { id: string; title: string; description: string; seconds: number; poster: string; uploaded?: string }[], uploadDate: string, inLanguage?: string) {
   return videos.map((video) => ({
@@ -88,7 +93,7 @@ export function videoStructuredData(videos: { id: string; title: string; descrip
     name: video.title,
     description: video.description,
     thumbnailUrl: new URL(video.poster, SITE).href,
-    uploadDate: video.uploaded ?? uploadDate,
+    uploadDate: isoDateTime(video.uploaded ?? uploadDate),
     ...(inLanguage ? { inLanguage } : {}),
     duration: isoDuration(video.seconds),
     embedUrl: `https://www.youtube-nocookie.com/embed/${video.id}`,
