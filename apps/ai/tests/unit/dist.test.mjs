@@ -308,7 +308,8 @@ test('platform strip: present in every locale directly after the hero, three par
     const html = page(l);
     const ids = [...html.matchAll(/<section[^>]* id="([a-z-]+)"/g)].map((m) => m[1]);
     assert.equal(ids[ids.indexOf('ask') + 1], 'platform', `${l}: after the hero`);
-    assert.equal(ids[ids.indexOf('platform') + 1], 'trace', `${l}: before the trace`);
+    assert.equal(ids[ids.indexOf('platform') + 1], 'perimeter', `${l}: before the Perimeter section`);
+    assert.equal(ids[ids.indexOf('perimeter') + 1], 'trace', `${l}: the Perimeter section before the trace`);
     const strip = html.match(/<section id="platform"[\s\S]*?<\/section>/)[0];
     const parts = [...strip.matchAll(/<li class="dt-platform__part[^"]*" data-part="([\w-]+)"[\s\S]*?<\/ul>\s*<\/li>/g)];
     assert.deepEqual(parts.map((p) => p[1]), Object.keys(expected), `${l}: three parts in order`);
@@ -321,6 +322,25 @@ test('platform strip: present in every locale directly after the hero, three par
     assert.deepEqual(links.slice(1), ['https://datatug.io/apps/cli/', l === DEFAULT_LOCALE ? '/skills/' : `/${l}/skills/`], l);
   }
   assert.match(page('ru').match(/<section id="platform"[\s\S]*?<\/section>/)[0], /Одна платформа/);
+});
+
+test('Perimeter section: in every locale right after the platform strip, the film by id behind a plain link (no YouTube iframe or script in the page), in development, the poster served', opts, () => {
+  assert.ok(existsSync(join(dist, 'img', 'p-perimeter-vision-poster-1280.webp')), 'the poster is served');
+  for (const l of LOCALES) {
+    const html = page(l);
+    const section = html.match(/<section id="perimeter"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(section, `${l}: the section`);
+    assert.match(section, /data-perimeter="ai"/, l);
+    assert.match(section, /<a class="video-thumb[^"]*" href="https:\/\/youtu\.be\/OEqX2CdP6CQ"[^>]*data-youtube-id="OEqX2CdP6CQ"/, `${l}: the film`);
+    assert.match(section, /src="\/img\/p-perimeter-vision-poster-1280\.webp"/, `${l}: the poster`);
+    assert.match(section, /data-status="in-development"[^>]*data-feature="perimeter"/, `${l}: in development, from the registry`);
+    assert.match(section, /href="https:\/\/datatug\.app\/en\/videos\/"/, `${l}: the videos page`);
+    // nothing from YouTube is loaded by the page itself: no iframe, no script, no image from it (the player is created on click)
+    assert.doesNotMatch(html, /<iframe[^>]*youtube|<script[^>]*youtube|<img[^>]*(youtube|ytimg)/, `${l}: nothing from YouTube before a click`);
+    // the film is English: every other language says so
+    if (l === DEFAULT_LOCALE) assert.doesNotMatch(section, /hreflang="en"/, l);
+    else assert.match(section, /hreflang="en"/, `${l}: the English mark on the videos link`);
+  }
 });
 
 const skillsPage = (l) => readFileSync(join(dist, l === DEFAULT_LOCALE ? '' : l, 'skills', 'index.html'), 'utf8');

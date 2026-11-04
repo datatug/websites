@@ -1,0 +1,125 @@
+---
+/**
+ * "DataTug Perimeter": the dedicated section every DataTug home page shows high on the page (founder 2026-11-04: "Perimeter is a key and
+ * killer feature of DataTug. It should be on homepages of all DataTug websites (.app, .ai, .io) as a dedicated section", built around the
+ * Perimeter film). The film's poster is the visual; a click plays it in the shared overlay player (VideoThumb.astro), and nothing loads
+ * from YouTube before that click.
+ *
+ * Honest by construction: Perimeter is in development. The status chip is the registry's (`perimeter` in features.ts), the note under
+ * the film says it shows the vision, and the words describe what Perimeter is for, never what ships today. The film is English only:
+ * on every other language the note says so and the link to the videos page (English) carries an English mark: the kit's «(in English)» words,
+ * or the host's own mark in the `videos-mark` slot (datatug.app passes its EnOnly, so the mark is the one its other English-only links carry).
+ *
+ * One component for the three sites, like the platform strip: the words are strings.ts (`perimeter`), with the lede in each site's voice
+ * (`site`); the film is films.ts. The section is a navy band on every site and in both themes, so it sets the few kit tokens its
+ * status chip reads itself (the navy values of tokens.css): datatug.app and datatug.io do not load the kit's stylesheet, and need no mapping.
+ *
+ *   >= 900px   copy on the left, the film on the right
+ *   narrow     heading, film, then the points and links; the host's container gives the side gutter
+ */
+import StatusPill from './StatusPill.astro';
+import VideoThumb from './VideoThumb.astro';
+import { kitStrings } from '../strings';
+import { PERIMETER_FILM } from '../films';
+import { DOORS } from '../ecosystem';
+
+type Site = 'app' | 'ai' | 'io';
+interface Props {
+  site: Site;
+  /** The page's language. */
+  locale: string;
+  /** The build's demo switch, which StatusPill requires (Perimeter's status does not depend on it). */
+  demoLive: boolean;
+  /** The poster's address on the site (each serves its own copy of films.ts's poster): `/static/illustrations/perimeter-vision-poster-1280.webp` (datatug.app),
+   *  `/img/p-perimeter-vision-poster-1280.webp` (datatug.ai, whose artwork files are `p-…`), `/illustrations/perimeter-vision-poster-1280.webp` (datatug.io). */
+  poster: string;
+  /** The videos page: datatug.app's English one by default (the film is listed there only). */
+  videosHref?: string;
+  /** The class that gives the content its width: `home-wrap` on datatug.app, `dt-container` on datatug.ai, `container` on datatug.io. */
+  containerClass?: string;
+  id?: string;
+}
+const { site, locale, demoLive, poster, videosHref = `${DOORS.app}/en/videos/`, containerClass = 'dt-container', id } = Astro.props;
+const p = kitStrings(locale).perimeter;
+const film = PERIMETER_FILM;
+const sectionId = id ?? p.id;
+const english = locale === 'en';
+// Chinese and Japanese put no space after a full stop
+const sentenceGap = /[。！？]$/.test(p.vision) ? '' : ' ';
+---
+
+<section id={sectionId} class="dt-perimeter" aria-labelledby={`${sectionId}-title`} data-perimeter={site}>
+  <div class:list={['dt-perimeter__inner', containerClass]}>
+    <header class="dt-perimeter__head">
+      <p class="dt-perimeter__kicker"><span>{p.kicker}</span><StatusPill feature="perimeter" demoLive={demoLive} locale={locale} /></p>
+      <h2 class="dt-perimeter__title" id={`${sectionId}-title`}>{p.title}{' '}<span class="dt-perimeter__accent">{p.accent}</span></h2>
+      <p class="dt-perimeter__lede">{p.lede[site]}</p>
+    </header>
+    <div class="dt-perimeter__film">
+      <VideoThumb id={film.id} poster={poster} posterWidth={film.posterWidth} posterHeight={film.posterHeight} title={p.film.title} play={p.film.play} player={p.film.player} close={p.film.close} duration={film.duration} objectPosition={film.objectPosition} aspect="16 / 9" />
+      <p class="dt-perimeter__note">{p.vision}{!english && <>{sentenceGap}{p.inEnglish}</>}</p>
+    </div>
+    <div class="dt-perimeter__body">
+      <ul class="dt-perimeter__points" aria-label={p.pointsLabel}>
+        {p.points.map((point, i) => <li data-point={['see', 'grant', 'audit'][i]}>{point}</li>)}
+      </ul>
+      <a class="dt-perimeter__videos" href={videosHref} hreflang={english ? undefined : 'en'}>{p.videos}<slot name="videos-mark">{!english && <>{'\u00a0'}<span class="dt-perimeter__en">{p.englishOnly}</span></>}</slot>{' '}<span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .dt-perimeter {
+    /* the navy band (tokens.css's navy values), and the kit tokens the status chip reads, set here so every host gets the same band */
+    --pm-ink: #eef4ff;
+    --pm-muted: #b0c2e4;
+    --pm-line: #1e3a7a;
+    --pm-accent: #6aa6ff;
+    --pm-accent-strong: #9cc4ff;
+    --pm-display: var(--font-display, var(--font-sans, var(--font-body, system-ui, sans-serif)));
+    --color-surface: #0a1e55;
+    --color-border: #1e3a7a;
+    --color-text: #eef4ff;
+    --color-text-faint: #93a8d2;
+    --dt-prov-observed: #f0c05a;
+    --radius-pill: 999px;
+    --font-sans: var(--font-body, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif);
+    --video-thumb-bg: rgb(255 255 255 / 0.06);
+    --video-thumb-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.7);
+    color-scheme: dark;
+    padding-block: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+    background: radial-gradient(ellipse 70% 80% at 85% 10%, #123a8f 0%, #071a4a 55%, #041238 100%) #041238;
+    color: var(--pm-ink);
+    scroll-margin-top: var(--header-h, 4.5rem);
+  }
+  .dt-perimeter__inner {
+    display: grid; gap: 1.25rem clamp(2rem, 4vw, 4rem);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'film' 'body';
+  }
+  @media (min-width: 900px) {
+    .dt-perimeter__inner { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); grid-template-areas: 'head film' 'body film'; align-items: start; }
+    .dt-perimeter__film { align-self: center; }
+  }
+  .dt-perimeter__head { grid-area: head; display: grid; gap: 0.75rem; min-width: 0; }
+  .dt-perimeter__kicker { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; font: 800 0.78rem/1.3 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--pm-accent-strong); }
+  .dt-perimeter__kicker .dt-status { letter-spacing: normal; text-transform: none; }
+  .dt-perimeter__title { margin: 0; font: 800 clamp(1.75rem, 1.2rem + 2.3vw, 2.9rem)/1.1 var(--pm-display); letter-spacing: -0.035em; color: var(--pm-ink); overflow-wrap: break-word; }
+  /* Japanese breaks a headline between phrases, not inside a word, where the browser can */
+  .dt-perimeter__title:lang(ja) { word-break: auto-phrase; }
+  .dt-perimeter__accent { background: linear-gradient(96deg, #6aa6ff 0%, #4fdcff 55%, #b6f3ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.06em; }
+  .dt-perimeter__lede { margin: 0; max-width: 40rem; font-size: clamp(0.98rem, 0.93rem + 0.2vw, 1.08rem); line-height: 1.6; color: var(--pm-muted); }
+
+  .dt-perimeter__film { grid-area: film; min-width: 0; display: grid; gap: 0.6rem; }
+  .dt-perimeter__note { margin: 0; font-size: 0.86rem; line-height: 1.5; color: var(--pm-muted); }
+
+  .dt-perimeter__body { grid-area: body; display: grid; gap: 1.25rem; justify-items: start; min-width: 0; }
+  .dt-perimeter__points { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+  .dt-perimeter__points li { position: relative; padding-inline-start: 2rem; font-size: 0.98rem; line-height: 1.5; font-weight: 600; color: var(--pm-ink); }
+  /* a hollow, dashed marker: what Perimeter is for, not a shipped capability (the same marker the app's meanings section uses for work ahead) */
+  .dt-perimeter__points li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.2em; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 1.5px dashed var(--pm-accent); box-sizing: border-box; }
+  .dt-perimeter__videos { display: inline-block; font-weight: 700; color: var(--pm-accent-strong); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--pm-accent) 55%, transparent); padding-bottom: 0.1rem; }
+  .dt-perimeter__videos:hover { color: #ffffff; border-bottom-color: currentColor; }
+  .dt-perimeter__videos:focus-visible { outline: 2px solid var(--pm-accent); outline-offset: 3px; border-radius: 2px; }
+  .dt-perimeter__en { font-size: 0.85em; font-weight: 600; color: var(--pm-muted); }
+</style>

@@ -15,8 +15,9 @@ import { PROMO_SLUGS } from '../../content/pain-points';
 import EnOnly from '../EnOnly.astro';
 import IntroVideo from './IntroVideo.astro';
 import { explainerFilm } from '../../data/videos';
-import VideoThumb from './VideoThumb.astro';
+import VideoThumb from '@datatug/site-kit/components/VideoThumb.astro';
 import MeaningGraphSection from './MeaningGraphSection.astro';
+import PerimeterSection from '@datatug/site-kit/components/PerimeterSection.astro';
 import Illo from './Illo.astro';
 import AskDemo from './AskDemo.astro';
 import Incidentius from './Incidentius.astro';
@@ -138,6 +139,9 @@ const b = h.builder;
 
   {/* What DataTug consists of: the kit's strip, shared with datatug.io and datatug.ai. Its look is mapped onto this palette in home-extras.css. On this site the app card opens the app's start page and the others leave for datatug.io and datatug.ai (the kit's platform.ts). */}
   <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ agent: skillsHref(locale) }} />
+
+  {/* DataTug Perimeter, high on the page as a dedicated section (founder 2026-11-04: "a key and killer feature"): the vision film, what it is for, in development. The kit's section, shared with datatug.ai and datatug.io. */}
+  <PerimeterSection site="app" locale={locale} demoLive={DEMO_LIVE} poster="/static/illustrations/perimeter-vision-poster-1280.webp" videosHref={LINKS.videos} containerClass="home-wrap"><EnOnly slot="videos-mark" locale={locale} /></PerimeterSection>
 
   {/* Data sources: what works today and what is coming, as two plain lists from the supported-databases catalogue. */}
   <section class="sources-section" aria-labelledby="sources-title"><div class="home-wrap sources-layout">
