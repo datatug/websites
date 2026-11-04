@@ -303,6 +303,8 @@ for (const lang of LANGS) {
     test('the painted capability icons: six, decorative, loaded', async ({ page }) => {
       await page.goto(home);
       await scrollThrough(page);
+      // The icons load lazily, as a visitor reaches them: bring them into view, as scrolling to them would (a fast scroll-through can jump past them before the browser starts the loads).
+      await page.locator('#capabilities').scrollIntoViewIfNeeded();
       const icons = page.locator('#capabilities .feature-spot');
       await expect(icons).toHaveCount(6);
       await expect(page.locator('#capabilities h3')).toHaveText([...w.capabilities]);
