@@ -14,7 +14,7 @@ const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const built = existsSync(join(dist, 'index.html'));
 if (!built && process.env.CI) throw new Error('dist/ is missing: build the site before running the tests');
 const opts = { skip: built ? false : 'dist/ not built (run `pnpm build`)' };
-const FILM = 'OEqX2CdP6CQ';
+const FILM = 'CIRqYrgwP3s';
 const home = (l) => readFileSync(join(dist, l === 'en' ? '' : l, 'index.html'), 'utf8');
 
 test('the Perimeter section: after the three ways in on every home page, the film behind a plain link, in development, English marked', opts, () => {
