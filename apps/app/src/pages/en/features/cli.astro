@@ -1,0 +1,105 @@
+---
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import PageHeader from '../../../components/inner/PageHeader.astro';
+import Section from '../../../components/inner/Section.astro';
+import Breadcrumbs from '../../../components/seo/Breadcrumbs.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { evidenceURL } from '../../../data/supported-databases.mjs';
+import { LINKS } from '../../../links';
+import { DEMO_LIVE } from '../../../lib/demo';
+import '../../../styles/features.css';
+import '../../../styles/seo-article.css';
+
+const title = 'SQL CLI tool and terminal database client';
+const description = "An SQL CLI tool and a terminal database client. DataTug's command-line program runs saved SQL and TugQL so you can query a database from the terminal.";
+const crumbs = [
+  { name: 'Home', href: '/', item: 'https://datatug.app/' },
+  { name: 'Features', href: LINKS.features, item: 'https://datatug.app/en/features/' },
+  { name: title, href: LINKS.sqlCli, item: 'https://datatug.app/en/features/cli/' },
+];
+---
+<InnerLayout title={title} description={description}>
+  <article class="container seo-prose">
+    <Breadcrumbs crumbs={crumbs} />
+    <PageHeader
+      eyebrow="Terminal"
+      title={title}
+      lede="An SQL CLI tool is a program that sends SQL (Structured Query Language) to a database from a command line. A terminal database client is that program running in a terminal, the text window where you type commands. A command line database client is the same kind of program: you type a command instead of clicking in a desktop window. Query database from terminal means you type that command and read the rows it prints. CLI (command-line interface) is the short name for this way of working. DataTug's CLI is the datatug program."
+    />
+    <p class="feature-availability"><span>Terminal app</span><StatusPill feature="tui-app" demoLive={DEMO_LIVE} locale="en" /></p>
+    <p class="feature-availability"><span>Chat in the terminal</span><StatusPill feature="cli-chat" demoLive={DEMO_LIVE} locale="en" /></p>
+    <p>The install commands and flags below are copied from the <a href={LINKS.install}>install documentation</a>, the installer script on this site, and the <a href="https://datatug.io/en/docs/reference/cli/">CLI reference</a>. This page does not add a path or a flag those sources do not list.</p>
+  </article>
+
+  <Section id="modes" title="One binary, two ways to work">
+    <div class="seo-prose">
+      <p>A text user interface (TUI) is a full-screen program drawn with text. A bare <code>datatug</code> starts that terminal UI (user interface). The flag <code>--tui</code> is accepted and ignored. The TUI is a project picker, a schema tree, a query editor, a results pane, and history. It needs a TTY (teletypewriter), which means an interactive terminal session. The CLI page names these terminals: iTerm2, Alacritty, kitty, Terminal.app, and Windows Terminal.</p>
+      <p>The other mode is one-shot commands. They read flags and, where a command says so, standard input. They write results to standard output and diagnostics to standard error. <code>query run</code> chooses the format with <code>--format</code>: grid by default, or JSON (JavaScript Object Notation), JSONL (JSON Lines, one JSON value per line), CSV (comma-separated values), or YAML (YAML Ain't Markup Language), a text format. <code>compare</code> has <code>--json</code>. These commands are meant for shell pipelines, continuous integration (CI) jobs, Makefiles, and artificial intelligence (AI) agents.</p>
+      <p>Terminal chat is a separate available path. The product names its start as <code>datatug chat</code>. This page does not add flags for that command. The <a href={LINKS.cli}>CLI page</a> is the longer description of the two modes.</p>
+    </div>
+  </Section>
+
+  <Section id="install" title="Install the SQL CLI tool" band>
+    <div class="seo-prose">
+      <p>None of these methods needs Go. On macOS and Linux the install documentation runs the script from a temporary file:</p>
+      <pre><code>(p=$(mktemp) &amp;&amp; trap 'rm -f "$p"' EXIT &amp;&amp; curl -fsSL https://datatug.app/install/get-cli -o "$p" &amp;&amp; sh "$p")</code></pre>
+      <p>The script file itself also shows this one line, and that is the command the platform home prints:</p>
+      <pre><code>curl -fsSL https://datatug.app/install/get-cli | sh</code></pre>
+      <p>The script checks the operating system and architecture, downloads the matching release from <a href="https://github.com/datatug/datatug/releases">GitHub releases</a>, verifies the SHA-256 (Secure Hash Algorithm, 256-bit) checksum, and installs <code>datatug</code> into <code>~/.local/bin</code> unless <code>DATATUG_INSTALL_DIR</code> is set to another absolute path. <code>DATATUG_VERSION</code> can pin a tag such as <code>v0.32.0</code>. When that directory is not on PATH, the list of directories the operating system searches for programs, the installer appends one line to the shell startup file. <code>DATATUG_MODIFY_PATH=0</code> skips that edit and prints the line to add yourself.</p>
+      <p>Windows PowerShell, for current amd64 releases, installs to <code>%LOCALAPPDATA%\DataTug\bin</code>. In that command, <code>irm</code> is Invoke-RestMethod and <code>-EA</code> is ErrorAction:</p>
+      <pre><code>$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try &#123; irm https://datatug.app/install/get-cli.ps1 -OutFile $p -EA Stop; &amp; $p &#125; finally &#123; Remove-Item $p -EA SilentlyContinue &#125;</code></pre>
+      <p>Homebrew on macOS or Linux:</p>
+      <pre><code>brew install --cask datatug/tap/datatug</code></pre>
+      <p>Then check the binary:</p>
+      <pre><code>datatug --version</code></pre>
+      <p>The script addresses are <a href="https://datatug.app/install/get-cli">datatug.app/install/get-cli</a> and <a href="https://datatug.app/install/get-cli.ps1">datatug.app/install/get-cli.ps1</a>. <a href="https://github.com/datatug/datatug-cli">DataTug CLI is open source</a> under the <a href={evidenceURL('LICENSE')}>Apache License 2.0</a>.</p>
+    </div>
+  </Section>
+
+  <Section id="query" title="Query a database from the terminal">
+    <div class="seo-prose">
+      <p>TugQL is DataTug's query language for sources, joins, filters, and columns. It is not a SQL dialect. <code>datatug query run</code> is the command that reads rows. A whole collection uses <code>--from</code>. A TugQL document uses <code>-f</code> or <code>--file</code>. Raw SQL text in that file fails with <code>invalid TugQL</code>. A saved library query uses <code>--project</code> and <code>--query</code> instead of <code>--db</code>.</p>
+      <p>This recorded command reads every row and field of Shippers from a local SQLite file and prints JSON. <code>--no-policies</code> runs without a DataTug access policy:</p>
+      <pre><code>datatug query run --db "sqlite://$PWD/northwind.sqlite" --from Shippers --no-policies --format json</code></pre>
+      <p><code>--db</code> takes <code>sqlite://</code>, <code>ingitdb://</code>, <code>http://</code>, or <code>https://</code>, or <code>env:NAME</code> when that name holds a PostgreSQL, MySQL, Oracle, or SQL Server address in an environment variable. An HTTP (Hypertext Transfer Protocol) or HTTPS (HTTP Secure) address points at a local project directory of saved HTTP queries, not at an arbitrary remote URL (uniform resource locator). One <code>--db</code> address is one source. It does not join PostgreSQL and MySQL by itself.</p>
+      <p>A saved query can be SQL, TugQL, or HTTP, according to the query file. The CLI reference runs one like this:</p>
+      <pre><code>datatug query run --project demo-project-1 --query customers/customer-invoices \
+  --env local --as boss --role admin --var CustomerId=5</code></pre>
+      <p>A saved query whose type is SQL is opaque text. It needs its own <code>opaqueQuery: true</code> grant. The reference names <code>customers/customer-purchases-by-genre</code> as a verified SQL-type run of that kind. Row filters and column allow-lists are not applied to native SQL. See <a href="https://datatug.io/en/docs/concepts/access-policies/#native-sql-the-opaquequery-resource">Native SQL access policies</a>.</p>
+      <p>The <a href="/en/supported-databases/">supported databases catalogue</a> lists SQLite, PostgreSQL, MySQL, Oracle, and SQL Server as command-line sources for read-only SQL and TugQL, with schema scan implemented. A server read on PostgreSQL, MySQL, Oracle, and SQL Server requires unrestricted access, which the CLI calls <code>--no-policies</code>. Do not assume row or column policy enforcement on those engines. <code>--no-policies</code> skips DataTug's access policy. It does not take write permission away from the database login. Use a login that can only read. The catalogue's browser and hosted column says "Not verified by this catalogue" on each row.</p>
+      <p>Not every catalogue row accepts SQL text. <a href={LINKS.queryFirestoreWithSql}>Query Firestore with SQL</a> is a CLI path that rejects SQL. The catalogue is the operation-by-operation list, including sources whose query path is TugQL only.</p>
+    </div>
+  </Section>
+
+  <Section id="commands" title="Commands the binary already has" band>
+    <div class="seo-prose">
+      <p>These are commands the CLI reference and the CLI page document as present. <code>datatug -h</code> and <code>datatug &lt;command&gt; -h</code> are the current list. This table does not include commands the reference marks as not in the release.</p>
+      <div class="seo-table-wrap" tabindex="0" role="region" aria-label="CLI commands">
+        <table class="seo-table">
+          <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>datatug</code></td><td>Starts the terminal UI</td></tr>
+            <tr><td><code>datatug query run</code></td><td>Reads a collection, a TugQL file, or a saved query</td></tr>
+            <tr><td><code>datatug scan</code></td><td>Writes schema metadata into a project directory</td></tr>
+            <tr><td><code>datatug show</code></td><td>Prints schemas, tables, and columns from a scan</td></tr>
+            <tr><td><code>datatug compare</code></td><td>Compares two databases a project declares, schema first, then rows</td></tr>
+            <tr><td><code>datatug db copy</code></td><td>Copies tables between databases</td></tr>
+            <tr><td><code>datatug db export</code></td><td>Writes a database as plain files for Git</td></tr>
+            <tr><td><code>datatug serve</code></td><td>Serves a local HTTP API (application programming interface). The default port is 8989</td></tr>
+            <tr><td><code>datatug mcp</code></td><td>Speaks to a desktop agent over standard input and output, in front of a <code>datatug serve</code> you already started</td></tr>
+            <tr><td><code>datatug --version</code></td><td>Prints the version</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Worked output for compare, copy, and export is on the <a href="https://datatug.io/apps/cli/compare/">compare page</a> and the <a href="https://datatug.io/apps/cli/backup-migrate/">copy and export page</a>. <a href={LINKS.mcpServer}>Database MCP server</a> is the setup for <code>datatug mcp</code>. MCP (Model Context Protocol) is the open standard that server speaks. It is not a SQL prompt.</p>
+      <p><a href="/en/features/cross-source-joins/">Query multiple databases at once</a> is a TugQL join in this CLI, when both sources are in one project. <a href={LINKS.joinPostgresqlAndMysql}>Join PostgreSQL and MySQL</a> is the how-to. That page does not publish a PostgreSQL-to-MySQL row count. The recorded cross-source run it cites is a different pair of sources.</p>
+    </div>
+  </Section>
+
+  <Section id="same-project" title="The same project, other doors">
+    <div class="seo-prose">
+      <p>The <a href={LINKS.pricing}>pricing page</a> says the CLI and terminal app are free to use, for personal and for business use, within the Free plan's limits. The browser workspace is a separate surface. <a href={LINKS.waysToUse}>Ways to use DataTug</a> is the map of the browser, the terminal, and an agent against one project.</p>
+      <p><a href={LINKS.features}>All features</a> · <a href={LINKS.whatIsMcp}>What is an MCP server</a> · <a href="/en/supported-databases/">Supported databases</a> · <a href={LINKS.compare}>Compare</a></p>
+    </div>
+  </Section>
+</InnerLayout>
