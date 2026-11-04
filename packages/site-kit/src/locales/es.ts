@@ -208,7 +208,7 @@ export const es: KitStrings = {
     },
     "agentsFilm": {
       "title": "Ver el vídeo sobre los agentes de IA",
-      "play": "Reproducir el vídeo de DataTug sobre los agentes de IA y su base de datos",
+      "play": "Reproducir el vídeo de DataTug sobre los agentes de IA y tu base de datos",
       "player": "Vídeo de DataTug sobre los agentes de IA"
     },
     "vision": "El vídeo muestra la visión. Perimeter está en desarrollo y aún no está disponible.",
