@@ -39,6 +39,15 @@ adopt the kit without a change of identity.
   (`platformHref`), words in `strings.ts` (`platform`), statuses from the registry. A site passes `site`, `locale`,
   `demoLive` (and `appUrl`, `localeHref`, `containerClass`); a site that does not load the kit's stylesheet maps the kit's
   tokens onto its own on `.dt-platform` (see apps/io/src/styles/home-extras.css).
+- **Perimeter section** `components/PerimeterSection.astro` with `films.ts`: the dedicated "DataTug Perimeter" section all three home
+  pages show high on the page (founder 2026-11-04), built around the Perimeter vision film. Words in `strings.ts` (`perimeter`, all fourteen
+  languages, the lede in each site's voice via `site`); status from the registry (`perimeter`: in development); a navy band that sets the
+  tokens its status chip reads, so a site needs no mapping. A site passes `site`, `locale`, `demoLive`, `poster` (its own copy of the poster)
+  and `containerClass`; datatug.app also passes `videosHref` and its EnOnly mark in the `videos-mark` slot. The film is English only: other
+  languages say so.
+- **Video thumb** `components/VideoThumb.astro`: a poster card that is a plain YouTube link without JavaScript and, with it, opens an
+  overlay player from youtube-nocookie.com on click; nothing loads from YouTube before that. A host with a CSP must allow
+  `frame-src https://www.youtube-nocookie.com` (datatug.app and datatug.ai do).
 - **Messages** `format.ts`: `fmt(template, vars, locale)` fills `{name}` placeholders and
   chooses plural forms with `Intl.PluralRules` (`'{n, plural, one {...} few {...} other {...}}'`).
   Dictionary strings that put a count next to a noun carry their own forms.

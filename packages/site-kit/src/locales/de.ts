@@ -249,5 +249,32 @@ export const de: Deep<KitStrings> = {
     "ESP": "Spanien",
     "ITA": "Italien",
     "IND": "Indien"
+  },
+  "perimeter": {
+    "id": "perimeter",
+    "kicker": "DataTug Perimeter",
+    "title": "Wer kann auf Ihre Daten zugreifen,",
+    "accent": "und warum?",
+    "lede": {
+      "app": "Der Zugriff auf Ihre Daten verteilt sich auf Datenbankrechte, Gruppen und Rollen, und niemand sieht das Gesamtbild. Perimeter wird entwickelt, um ihn an einem Ort zusammenzuführen, direkt neben den Daten, die Sie in DataTug erkunden.",
+      "ai": "Bevor mehr Menschen und KI-Agenten Ihre Daten abfragen, müssen Sie wissen, wer darauf zugreifen kann. Perimeter wird entwickelt, um das Gesamtbild zu zeigen, damit Zugriff entschieden und geprüft wird, nicht geraten.",
+      "io": "Perimeter wird als eine einheitliche Sicht auf den Zugriff über alle Ihre Datenbanken entworfen: aufgebaut aus direkten Rechten, Gruppen und nativen Datenbankrollen, mit einem Protokoll jeder befristeten Freigabe und jeder Aktion."
+    },
+    "pointsLabel": "Wofür Perimeter da ist",
+    "points": [
+      "Sehen, wer auf welche Daten zugreifen kann und warum: direkte Rechte, Gruppen und native Datenbankrollen.",
+      "Befristeten Zugriff gewähren, mit Genehmigung.",
+      "Prüfen, wer was wann getan hat."
+    ],
+    "film": {
+      "title": "Den Perimeter-Visionsfilm ansehen",
+      "play": "Den DataTug-Perimeter-Film abspielen",
+      "player": "DataTug-Perimeter-Film",
+      "close": "Video schließen"
+    },
+    "vision": "Der Film zeigt die Vision. Perimeter ist in Entwicklung und noch nicht verfügbar.",
+    "inEnglish": "Der Film ist auf Englisch.",
+    "englishOnly": "(auf Englisch)",
+    "videos": "Alle DataTug-Filme"
   }
 };

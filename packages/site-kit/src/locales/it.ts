@@ -249,5 +249,32 @@ export const it: Deep<KitStrings> = {
     "ESP": "Spagna",
     "ITA": "Italia",
     "IND": "India"
+  },
+  "perimeter": {
+    "id": "perimeter",
+    "kicker": "DataTug Perimeter",
+    "title": "Chi può accedere ai tuoi dati,",
+    "accent": "e perché?",
+    "lede": {
+      "app": "L'accesso ai tuoi dati è sparso tra permessi del database, gruppi e ruoli, e nessuno ha il quadro completo. Perimeter è in fase di sviluppo per riunirlo in un unico posto, accanto ai dati che esplori in DataTug.",
+      "ai": "Prima che più persone e agenti IA interroghino i tuoi dati, devi sapere chi può accedervi. Perimeter è in fase di sviluppo per mostrare il quadro completo, così l'accesso viene deciso e verificato, non indovinato.",
+      "io": "Perimeter è progettato come un'unica vista degli accessi a tutti i tuoi database: costruita da permessi diretti, gruppi e ruoli nativi del database, con la traccia di ogni accesso temporaneo e di ogni azione."
+    },
+    "pointsLabel": "A cosa serve Perimeter",
+    "points": [
+      "Vedere chi può accedere a quali dati e perché: permessi diretti, gruppi e ruoli nativi del database.",
+      "Concedere accesso temporaneo, con approvazione.",
+      "Verificare chi ha fatto cosa, e quando."
+    ],
+    "film": {
+      "title": "Guarda il video della visione di Perimeter",
+      "play": "Riproduci il video di DataTug Perimeter",
+      "player": "Video di DataTug Perimeter",
+      "close": "Chiudi video"
+    },
+    "vision": "Il video mostra la visione. Perimeter è in sviluppo e non è ancora disponibile.",
+    "inEnglish": "Il video è in inglese.",
+    "englishOnly": "(in inglese)",
+    "videos": "Tutti i video di DataTug"
   }
 };
