@@ -331,7 +331,7 @@ test('Perimeter section: in every locale right after the platform strip, the fil
     const section = html.match(/<section id="perimeter"[\s\S]*?<\/section>/)?.[0];
     assert.ok(section, `${l}: the section`);
     assert.match(section, /data-perimeter="ai"/, l);
-    assert.match(section, /<a class="video-thumb[^"]*" href="https:\/\/youtu\.be\/OEqX2CdP6CQ"[^>]*data-youtube-id="OEqX2CdP6CQ"/, `${l}: the film`);
+    assert.match(section, /<a class="video-thumb[^"]*" href="https:\/\/youtu\.be\/CIRqYrgwP3s"[^>]*data-youtube-id="CIRqYrgwP3s"/, `${l}: the film`);
     assert.match(section, /src="\/img\/p-perimeter-vision-poster-1280\.webp"/, `${l}: the poster`);
     assert.match(section, /data-status="in-development"[^>]*data-feature="perimeter"/, `${l}: in development, from the registry`);
     assert.match(section, /href="https:\/\/datatug\.app\/en\/videos\/"/, `${l}: the videos page`);
