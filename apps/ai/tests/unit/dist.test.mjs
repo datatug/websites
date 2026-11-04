@@ -332,10 +332,10 @@ test('Perimeter section: in every locale right after the platform strip, the fil
     const section = html.match(/<section id="perimeter"[\s\S]*?<\/section>/)?.[0];
     assert.ok(section, `${l}: the section`);
     assert.match(section, /data-perimeter="ai"/, l);
-    assert.match(section, /<a class="video-thumb[^"]*" href="https:\/\/youtu\.be\/yFHTLnss21w"[^>]*data-youtube-id="yFHTLnss21w"/, `${l}: the film`);
+    assert.match(section, /<a class="video-thumb[^"]*" href="https:\/\/youtu\.be\/N_fNJ_aqU5k"[^>]*data-youtube-id="N_fNJ_aqU5k"/, `${l}: the film`);
     assert.match(section, /src="\/img\/p-perimeter-vision-poster-1280-r5\.webp"/, `${l}: the poster`);
     assert.match(section, /data-status="in-development"[^>]*data-feature="perimeter"/, `${l}: in development, from the registry`);
-    assert.doesNotMatch(section, /tBG6JXYezoE/, `${l}: the AI-agents film is the hero's, not this section's`);
+    assert.doesNotMatch(section, /zzQGBU-f_54/, `${l}: the AI-agents film is the hero's, not this section's`);
     assert.match(section, /href="https:\/\/datatug\.app\/en\/videos\/"/, `${l}: the videos page`);
     // nothing from YouTube is loaded by the page itself: no iframe, no script, no image from it (the player is created on click)
     assert.doesNotMatch(html, /<iframe[^>]*youtube|<script[^>]*youtube|<img[^>]*(youtube|ytimg)/, `${l}: nothing from YouTube before a click`);
@@ -357,7 +357,7 @@ test('hero: the AI-agents film in every locale (founder 2026-11-04: "even in her
     assert.ok(hero, `${l}: the hero`);
     const film = hero.match(/<div class="hero__film"[\s\S]*?<\/p>\s*<\/div>/)?.[0];
     assert.ok(film, `${l}: the film in the hero`);
-    assert.match(film, /<a class="video-thumb[^"]*" href="https:\/\/youtu\.be\/tBG6JXYezoE"[^>]*data-youtube-id="tBG6JXYezoE"/, `${l}: the film`);
+    assert.match(film, /<a class="video-thumb[^"]*" href="https:\/\/youtu\.be\/zzQGBU-f_54"[^>]*data-youtube-id="zzQGBU-f_54"/, `${l}: the film`);
     assert.match(film, /src="\/img\/p-perimeter-ai-agents-poster-1280\.webp"/, `${l}: the poster`);
     assert.match(film, />4:00</, `${l}: its length`);
     if (l === DEFAULT_LOCALE) assert.match(film, /Your AI agent has your database password\. Now what\?/, `${l}: the film's title`);

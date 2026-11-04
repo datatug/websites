@@ -870,12 +870,12 @@ test('the sitemap gives the demo page its two versions, not a cluster of fourtee
 
 // ---- 7. the videos page in English and Russian, and the Russian films on the Russian home page (founder 2026-10-29: the Russian films, on YouTube) ----
 
-const EN_FILMS = ['tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'yFHTLnss21w', 'tBG6JXYezoE', 'FQKSkWI0qDM'];
+const EN_FILMS = ['tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'N_fNJ_aqU5k', 'zzQGBU-f_54', 'FQKSkWI0qDM'];
 const RU_FILMS = ['vZ269hlOMBs', 'GwjmcaiwXLY', 'fIPbE_RpZeI', 'qMVx6FR20GA'];
 /** The Perimeter vision film (English only, round 5: the fixed ending), which every home page shows in its Perimeter section (founder 2026-11-04). */
-const PERIMETER_ID = 'yFHTLnss21w';
+const PERIMETER_ID = 'N_fNJ_aqU5k';
 /** The AI-agents film (English only), next to it in the Perimeter section, two up (founder 2026-11-04). */
-const AGENTS_ID = 'tBG6JXYezoE';
+const AGENTS_ID = 'zzQGBU-f_54';
 
 test('the Perimeter section: on every home page right after the platform strip, the two films by id behind plain links, two up, in development, the English mark off the English page', opts, () => {
   assert.ok(existsSync(join(dist, 'static', 'illustrations', 'perimeter-vision-poster-1280-r5.webp')), 'the vision poster is served');

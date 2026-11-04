@@ -31,7 +31,7 @@ export interface Film {
 export const PERIMETER_POSTER_FILE = 'perimeter-vision-poster-1280-r5.webp';
 
 export const PERIMETER_FILM: Film = {
-  id: 'yFHTLnss21w',
+  id: 'N_fNJ_aqU5k',
   title: 'DataTug Perimeter — just enough access',
   duration: '2:16',
   seconds: 136,
@@ -47,7 +47,7 @@ export const PERIMETER_FILM: Film = {
 export const AGENTS_POSTER_FILE = 'perimeter-ai-agents-poster-1280.webp';
 
 export const AGENTS_FILM: Film = {
-  id: 'tBG6JXYezoE',
+  id: 'zzQGBU-f_54',
   title: 'Your AI agent has your database password. Now what?',
   duration: '4:00',
   seconds: 240,

@@ -8,9 +8,9 @@ import { failOnConsoleErrors } from './helpers';
  * nothing loaded from YouTube before the click, and the privacy-enhanced player after it. The player's requests are aborted here, so
  * nothing leaves for the network; the test looks at the addresses only.
  */
-const FILM = 'yFHTLnss21w';
+const FILM = 'N_fNJ_aqU5k';
 /** The AI-agents film, in the hero (founder 2026-11-04). */
-const AGENTS = 'tBG6JXYezoE';
+const AGENTS = 'zzQGBU-f_54';
 const BEFORE = 'platform';
 const YOUTUBE = /youtube(-nocookie)?\.com|ytimg\.com|googlevideo\.com/;
 
