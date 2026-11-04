@@ -6,7 +6,7 @@ description: Установите CLI DataTug.
 ## macOS / Linux — curl
 
 ```bash
-(p=$(mktemp) && trap 'rm -f "$p"' EXIT && curl -fsSL https://datatug.app/install/get-cli -o "$p" && sh "$p")
+(p=$(mktemp) && trap 'rm -f "$p"' EXIT && curl -fsSL https://datatug.app/get-cli -o "$p" && sh "$p")
 ```
 
 Скрипт определяет ОС и архитектуру, загружает подходящий выпуск из
@@ -31,7 +31,7 @@ SHA-256 и устанавливает бинарный файл `datatug` в `~/
 Чтобы проверить скрипт до запуска:
 
 ```bash
-curl -fsSL https://datatug.app/install/get-cli -o get-cli.sh
+curl -fsSL https://datatug.app/get-cli -o get-cli.sh
 less get-cli.sh
 sh get-cli.sh
 ```
@@ -39,13 +39,27 @@ sh get-cli.sh
 ## Windows — PowerShell
 
 ```powershell
-$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try { irm https://datatug.app/install/get-cli.ps1 -OutFile $p -EA Stop; & $p } finally { Remove-Item $p -EA SilentlyContinue }
+$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try { irm https://datatug.app/get-cli.ps1 -OutFile $p -EA Stop; & $p } finally { Remove-Item $p -EA SilentlyContinue }
 ```
 
 Файл устанавливается в `%LOCALAPPDATA%\DataTug\bin`. Текущие выпуски для Windows
 поддерживают amd64.
 
 Переменные окружения для настройки: `DATATUG_VERSION`, `DATATUG_INSTALL_DIR`.
+
+## Установить при необходимости и запустить
+
+`run-cli` проверяет, что CLI DataTug установлен и достаточно свежий, при
+необходимости устанавливает или обновляет его установщиком выше и запускает с
+вашими аргументами (без аргументов открывается терминальный интерфейс):
+
+```bash
+curl -fsSL https://datatug.app/run-cli | sh -s -- ui --deep-link 'https://datatug.app/project/...'
+```
+
+```powershell
+& ([scriptblock]::Create((irm https://datatug.app/run-cli.ps1))) ui --deep-link 'https://datatug.app/project/...'
+```
 
 ## macOS / Linux — Homebrew
 

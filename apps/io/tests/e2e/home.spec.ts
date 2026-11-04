@@ -161,7 +161,7 @@ test('install call to action copies the CLI command and reports clipboard errors
   await page.locator('.platform-copy').click();
   await expect(page.locator('.platform-copy')).toHaveText('Copied');
   await expect(page.locator('.platform-copy-feedback')).toHaveText('Install command copied.');
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('curl -fsSL https://datatug.app/install/get-cli | sh');
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('curl -fsSL https://datatug.app/get-cli | sh');
 });
 
 test('in-page navigation leaves the section heading visible below the sticky header', async ({ page }) => {
@@ -267,6 +267,6 @@ test('production surface: no review pages, a real 404, the sitemap and the insta
   for (const name of ['get-cli', 'get-cli.ps1']) {
     const moved = await request.get(`/install/${name}`, { maxRedirects: 0 });
     expect(moved.status()).toBe(301);
-    expect(moved.headers()['location']).toBe(`https://datatug.app/install/${name}`);
+    expect(moved.headers()['location']).toBe(`https://datatug.app/${name}`);
   }
 });

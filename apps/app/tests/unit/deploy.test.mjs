@@ -38,6 +38,10 @@ const ALWAYS = [
   'datatug.app/favicon.svg',
   'datatug.app/fr',
   'datatug.app/fr/*',
+  // exact: the CLI scripts at the root (founder 2026-11-04); never a wildcard, every other root path is the app's
+  'datatug.app/get-cli',
+  'datatug.app/get-cli.ps1',
+  // the installers' previous home: two 301s to the root (dist/_redirects) and a plain-text 404 for any other miss
   'datatug.app/install/*',
   'datatug.app/it',
   'datatug.app/it/*',
@@ -52,6 +56,8 @@ const ALWAYS = [
   'datatug.app/robots.txt',
   'datatug.app/ru',
   'datatug.app/ru/*',
+  'datatug.app/run-cli',
+  'datatug.app/run-cli.ps1',
   'datatug.app/sitemap*',
   'datatug.app/static/*',
   'datatug.app/tr',

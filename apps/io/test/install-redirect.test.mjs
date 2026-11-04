@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
-// The install scripts live on datatug.app (apps/app/public/install is the one source). datatug.io/install/get-cli and get-cli.ps1 are in
+// The install scripts live on datatug.app (apps/app/public is the one source). datatug.io/install/get-cli and get-cli.ps1 are in
 // the CLI's older READMEs, blog posts and shell history, so they must redirect for ever. This test asks the real Workers Assets router
 // (`wrangler dev` over dist/) rather than trusting the _redirects file: status, Location, query string, body and content type.
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -56,7 +56,7 @@ test('datatug.io/install/get-cli and get-cli.ps1 answer 301 to datatug.app, quer
         const r = await fetch(`${site.base}/install/${name}${query}`, { redirect: 'manual' });
         const label = `${name}${query}`;
         assert.equal(r.status, 301, label);
-        assert.equal(r.headers.get('location'), `https://datatug.app/install/${name}${query}`, label);
+        assert.equal(r.headers.get('location'), `https://datatug.app/${name}${query}`, label);
         assert.doesNotMatch(r.headers.get('content-type') ?? '', /html/i, label);
         assert.equal(await r.text(), '', `${label}: an empty body`);
       }

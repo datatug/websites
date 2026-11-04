@@ -208,8 +208,15 @@ export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding
   check('/robots.txt', 'text/plain with a User-agent line (not the app\'s page)', (r) => (r.status === 200 && /text\/plain/i.test(r.type) && /^User-agent:/m.test(r.body) ? '' : got(r)));
   // the install scripts: plain text that is the script itself (not the app's page, never HTML), and never indexed, even in the indexable build
   const installScript = (start) => (r) => (r.status === 200 && /^text\/plain/i.test(r.type) && start.test(r.body) && !/<html/i.test(r.body) ? (noindex(r) ? '' : 'no X-Robots-Tag: noindex header') : got(r) + ', or not the script');
-  check('/install/get-cli', 'text/plain: the shell script (not the app\'s page), noindex', installScript(/^#!\/bin\/sh/));
-  check('/install/get-cli.ps1', 'text/plain: the PowerShell script (not the app\'s page), noindex', installScript(/^# Install an official DataTug CLI[\s\S]*\nInstall-DataTugCli\s*$/));
+  // the CLI scripts at the root (founder 2026-11-04), each an exact route
+  check('/get-cli', 'text/plain: the install shell script (not the app\'s page), noindex', installScript(/^#!\/bin\/sh[\s\S]*\nmain "\$@"\s*$/));
+  check('/get-cli.ps1', 'text/plain: the install PowerShell script (not the app\'s page), noindex', installScript(/^# Install an official DataTug CLI[\s\S]*\nInstall-DataTugCli\s*$/));
+  check('/run-cli', 'text/plain: the run shell script (not the app\'s page), noindex', installScript(/^#!\/bin\/sh[\s\S]*\nmain "\$@"\s*$/));
+  check('/run-cli.ps1', 'text/plain: the run PowerShell script (not the app\'s page), noindex', installScript(/^# Run the DataTug CLI[\s\S]*\nInvoke-DataTugCli @args\s*$/));
+  // the installers' previous addresses: ONE permanent redirect each to the root address (curl -L and irm follow it)
+  for (const name of ['get-cli', 'get-cli.ps1']) {
+    check(`/install/${name}`, `ONE 301 to /${name}`, (r) => (r.status === 301 ? redirectsToExactly(`/${name}`)(r) : `status ${r.status} (a permanent redirect is a 301)`));
+  }
   check('/install/no-such-script', 'a plain-text 404 (not the app\'s page, not HTML)', (r) => (r.status === 404 && /^text\/plain/i.test(r.type) && !/<html/i.test(r.body) ? '' : got(r) + ', or HTML'));
   check('/favicon.svg', 'an image', (r) => (r.status === 200 && /^image\//i.test(r.type) ? '' : got(r)));
   check('/favicon.ico', 'an image', (r) => (r.status === 200 && /^image\//i.test(r.type) ? '' : got(r)));

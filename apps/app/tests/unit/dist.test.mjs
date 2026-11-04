@@ -78,15 +78,17 @@ function visibleText(html) {
 
 /** The files that sit at the root: nothing else may. Every other non-HTML file is under /static/. */
 const ROOT_FILES = ['_headers', '_redirects', 'robots.txt', 'favicon.ico', 'favicon.svg', 'sitemap-index.xml', 'sitemap-0.xml'];
+/** The CLI scripts, at the root since the founder decision of 2026-11-04: each is an exact route of the Worker (wrangler.jsonc). */
+const CLI_SCRIPTS = ['get-cli', 'get-cli.ps1', 'run-cli', 'run-cli.ps1'];
 
 /**
- * The CLI install scripts, served on datatug.app/install/ (their published addresses are in the CLI's README and in users' shell history;
- * datatug.app is their canonical home, datatug.io only redirects to it), and the plain-text 404 of that path. Nothing else may sit there.
+ * /install/ was the installers' home until 2026-11-04 and now holds only its plain-text 404: /install/get-cli and get-cli.ps1 are redirects
+ * (dist/_redirects) to the root addresses, which stay in the CLI's README and in users' shell history. Nothing else may sit there.
  */
-const INSTALL_FILES = ['install/404.html', 'install/get-cli', 'install/get-cli.ps1'];
+const INSTALL_FILES = ['install/404.html'];
 
-test('every file that is not an HTML page is under /static/, except the few that must sit at the root and the install scripts under /install/', opts, () => {
-  const misplaced = files().filter((f) => !f.endsWith('.html') && !f.startsWith('static/') && !ROOT_FILES.includes(f) && !INSTALL_FILES.includes(f));
+test('every file that is not an HTML page is under /static/, except the few that must sit at the root, the CLI scripts and the 404 of /install/', opts, () => {
+  const misplaced = files().filter((f) => !f.endsWith('.html') && !f.startsWith('static/') && !ROOT_FILES.includes(f) && !CLI_SCRIPTS.includes(f) && !INSTALL_FILES.includes(f));
   assert.deepEqual(misplaced, [], 'a file outside /static/ would be answered by the Worker only if a route named it, and by the app (status 200) if not');
   // the bundled scripts and styles are among them
   assert.ok(files().some((f) => /^static\/_astro\/.+\.css$/.test(f)), 'the bundled styles are under /static/_astro/');
@@ -99,9 +101,9 @@ test('every HTML page is one the Worker has a route for: home, English pages, an
   assert.deepEqual(pages, expected, 'there is no /ru/<page>/: the inner pages are English only (the demo page, /en/demo/ and /ru/demo/, and the videos page, /en/videos/ and /ru/videos/, are the two pages in two languages)');
 });
 
-test('the root holds only the pages, the three static files the Worker routes by name, the edge rules, /static/, /install/ and the locale folders', opts, () => {
+test('the root holds only the pages, the static files and CLI scripts the Worker routes by name, the edge rules, /static/, /install/ and the locale folders', opts, () => {
   const rootEntries = readdirSync(dist).sort();
-  assert.deepEqual(rootEntries, ['404.html', '_headers', '_redirects', ...LOCALES, 'favicon.ico', 'favicon.svg', 'index.html', 'install', 'robots.txt', 'sitemap-0.xml', 'sitemap-index.xml', 'static'].sort());
+  assert.deepEqual(rootEntries, ['404.html', '_headers', '_redirects', ...LOCALES, ...CLI_SCRIPTS, 'favicon.ico', 'favicon.svg', 'index.html', 'install', 'robots.txt', 'sitemap-0.xml', 'sitemap-index.xml', 'static'].sort());
   assert.equal(LOCALES.length, 14);
 });
 
@@ -286,37 +288,42 @@ test('edge headers: security headers, immutable hashed assets, and the policy th
   assert.doesNotMatch(h, /Strict-Transport-Security/, 'HSTS is the zone\'s decision, and a browser cannot be told to forget it');
 });
 
-test('/install/ holds exactly the two install scripts, byte-identical to the source files, and a plain-text 404; never an HTML page', opts, () => {
-  assert.deepEqual(files().filter((f) => f.startsWith('install/')).sort(), INSTALL_FILES);
-  for (const f of INSTALL_FILES) {
+test('the four CLI scripts sit at the root, byte-identical to the source files; /install/ holds only a plain-text 404, never an HTML page', opts, () => {
+  for (const f of CLI_SCRIPTS) {
     const src = fileURLToPath(new URL(`../../public/${f}`, import.meta.url));
     assert.ok(readFileSync(join(dist, f)).equals(readFileSync(src)), `${f} is copied unchanged`);
   }
-  assert.match(read('install/get-cli'), /^#!\/bin\/sh\n/);
-  assert.match(read('install/get-cli.ps1'), /^# Install an official DataTug CLI release/);
+  assert.match(read('get-cli'), /^#!\/bin\/sh\n/);
+  assert.match(read('run-cli'), /^#!\/bin\/sh\n/);
+  assert.match(read('get-cli.ps1'), /^# Install an official DataTug CLI release/);
+  assert.match(read('run-cli.ps1'), /^# Run the DataTug CLI/);
+  assert.deepEqual(files().filter((f) => f.startsWith('install/')).sort(), INSTALL_FILES);
   // the nearest 404.html answers a miss under /install/ (the _headers rule below makes it text/plain): it must not be an HTML document
   const missing = read('install/404.html');
   assert.doesNotMatch(missing, /<\/?(html|head|body|script|a)\b|<!doctype/i);
   assert.match(missing, /^datatug install: not found\./);
-  assert.ok(missing.includes('https://datatug.app/install/get-cli.ps1'), 'it names the real addresses');
+  assert.ok(missing.includes('https://datatug.app/get-cli ') && missing.includes('https://datatug.app/get-cli.ps1 '), 'it names the real addresses');
+  assert.doesNotMatch(missing, /datatug\.app\/install\//);
 });
 
-test('the install scripts are plain text, never sniffed or framed, never indexed (even in an indexable build), and not in the sitemap', opts, () => {
+test('the CLI scripts and /install/ are plain text, never sniffed or framed, never indexed (even in an indexable build), and not in the sitemap', opts, () => {
   const h = read('_headers');
-  const lines = headerBlocks(h).get('/install/*');
-  assert.ok(lines, '_headers has an /install/* block');
-  const block = lines.map((l) => `  ${l}`).join('\n');
-  assert.match(block, /^ {2}Content-Type: text\/plain; charset=utf-8$/m);
-  assert.match(block, /^ {2}Cache-Control: public, max-age=0, must-revalidate$/m);
-  assert.match(block, /^ {2}X-Robots-Tag: noindex, nofollow$/m, 'noindex whatever the build mode is');
-  // the page-only headers are detached; nosniff (from /*) is NOT
-  for (const name of ['Content-Security-Policy', 'X-Frame-Options', 'Permissions-Policy']) assert.match(block, new RegExp(`^ {2}! ${name}$`, 'm'), name);
-  assert.doesNotMatch(block, /X-Content-Type-Options|Content-Disposition/);
+  for (const path of ['/install/*', ...CLI_SCRIPTS.map((f) => `/${f}`)]) {
+    const lines = headerBlocks(h).get(path);
+    assert.ok(lines, `_headers has a ${path} block`);
+    const block = lines.map((l) => `  ${l}`).join('\n');
+    assert.match(block, /^ {2}Content-Type: text\/plain; charset=utf-8$/m, path);
+    assert.match(block, /^ {2}Cache-Control: public, max-age=0, must-revalidate$/m, path);
+    assert.match(block, /^ {2}X-Robots-Tag: noindex, nofollow$/m, `${path}: noindex whatever the build mode is`);
+    // the page-only headers are detached; nosniff (from /*) is NOT
+    for (const name of ['Content-Security-Policy', 'X-Frame-Options', 'Permissions-Policy']) assert.match(block, new RegExp(`^ {2}! ${name}$`, 'm'), `${path}: ${name}`);
+    assert.doesNotMatch(block, /X-Content-Type-Options|Content-Disposition/, path);
+  }
   assert.match(h, /^\/\*\n(?: {2}.+\n)*? {2}X-Content-Type-Options: nosniff$/m);
-  assert.doesNotMatch(read('sitemap-0.xml'), /install/);
+  assert.doesNotMatch(read('sitemap-0.xml'), /install|get-cli|run-cli/);
 });
 
-test('datatug.app is the single source and the only advertised home of the install scripts: every page, doc and snippet names https://datatug.app/install/..., none names datatug.io/install/get-cli, and no other app carries a copy', () => {
+test('datatug.app\'s root is the single source and the only advertised home of the install scripts: every page, doc and snippet names https://datatug.app/get-cli..., none names datatug.io/install/get-cli or datatug.app/install/get-cli, and no other app carries a copy', () => {
   const repo = fileURLToPath(new URL('../../../../', import.meta.url));
   const named = new Set();
   const stale = [];
@@ -327,19 +334,21 @@ test('datatug.app is the single source and the only advertised home of the insta
       if (e.isDirectory()) walk(p);
       else if (/\.(astro|md|mdx|ts|tsx|txt|mjs|json|jsonc|html|xml|yml)$/.test(e.name) && !/(\.test\.mjs|\.spec\.ts)$/.test(e.name)) {
         const text = readFileSync(p, 'utf8');
-        for (const m of text.matchAll(/https:\/\/datatug\.app\/install\/(get-cli(?:\.ps1)?)\b/g)) named.add(m[1]);
-        // datatug.io/install/get-cli(.ps1) is a redirect that must keep working for ever; the only file that may spell it is this app's README, which records the redirect
-        if (/datatug\.io\/install\/get-cli/.test(text) && !/apps\/app\/README\.md$/.test(p.split('\\').join('/'))) stale.push(relative(repo, p));
+        for (const m of text.matchAll(/https:\/\/datatug\.app\/((?:get|run)-cli(?:\.ps1)?)\b/g)) named.add(m[1]);
+        // datatug.io/install/get-cli(.ps1) and datatug.app/install/get-cli(.ps1) are redirects that must keep working for ever; the only files that may spell
+        // them are this app's README and astro.config.mjs and datatug.io's redirects.mjs, which record the redirects
+        if (/datatug\.(?:io|app)\/install\/get-cli/.test(text) && !/apps\/(?:app\/README\.md|app\/astro\.config\.mjs|io\/redirects\.mjs)$/.test(p.split('\\').join('/'))) stale.push(relative(repo, p));
       }
     }
   };
   walk(join(repo, 'apps'));
   walk(join(repo, 'packages'));
   walk(join(repo, 'docs'));
-  assert.deepEqual([...named].sort(), ['get-cli', 'get-cli.ps1'], 'the docs name both scripts at datatug.app');
-  assert.deepEqual(stale, [], 'these still advertise datatug.io/install/get-cli(.ps1)');
+  assert.deepEqual([...named].sort(), ['get-cli', 'get-cli.ps1', 'run-cli', 'run-cli.ps1'], 'the docs name all four scripts at datatug.app');
+  assert.deepEqual(stale, [], 'these still advertise datatug.io/install/get-cli(.ps1) or datatug.app/install/get-cli(.ps1)');
   for (const other of ['ai', 'io']) assert.equal(existsSync(join(repo, `apps/${other}/public/install`)), false, `apps/${other} must not carry a copy of the scripts (apps/app/public/install is the one source)`);
-  assert.ok(existsSync(join(repo, 'apps/app/public/install/get-cli')) && existsSync(join(repo, 'apps/app/public/install/get-cli.ps1')));
+  for (const f of CLI_SCRIPTS) assert.ok(existsSync(join(repo, `apps/app/public/${f}`)), f);
+  assert.ok(!existsSync(join(repo, 'apps/app/public/install/get-cli')) && !existsSync(join(repo, 'apps/app/public/install/get-cli.ps1')), 'no second copy under /install/');
 });
 
 // ---- 4. the words ----
@@ -807,7 +816,10 @@ test('bare /demo and bare /features/incident-replay are ONE temporary redirect e
   // the Incident Replay landing's logical entry, the same narrow policy: exact bare path only, query-free, no trailing slash
   assert.ok(redirects.includes('/features/incident-replay /en/features/incident-replay/ 302'), 'bare /features/incident-replay is one 302 to the canonical landing');
   assert.ok(redirects.includes('/pain-points /en/pain-points/ 302'), 'bare /pain-points is one 302 to the English hub');
-  assert.deepEqual(redirects, ['/demo /en/demo/ 302', '/features/incident-replay /en/features/incident-replay/ 302', '/pain-points /en/pain-points/ 302'], 'no other redirect is generated');
+  // the installers' previous addresses: permanent, to the root, one hop (curl -L and irm follow a 301)
+  assert.ok(redirects.includes('/install/get-cli /get-cli 301'));
+  assert.ok(redirects.includes('/install/get-cli.ps1 /get-cli.ps1 301'));
+  assert.deepEqual(redirects, ['/demo /en/demo/ 302', '/features/incident-replay /en/features/incident-replay/ 302', '/pain-points /en/pain-points/ 302', '/install/get-cli /get-cli 301', '/install/get-cli.ps1 /get-cli.ps1 301'], 'no other redirect is generated');
 });
 
 test('the demo page: in English and Russian, its button opens /demo/start, it links the article and its video, and names its two versions', opts, () => {
