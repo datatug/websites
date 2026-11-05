@@ -878,7 +878,7 @@ const PERIMETER_ID = 'N_fNJ_aqU5k';
 const AGENTS_ID = 'zzQGBU-f_54';
 /** The "every stack" film (English only, 2026-11-04), in the data-sources section of every home page (founder 2026-11-05). */
 const EVERY_STACK_ID = 'v4j5kItqBLQ';
-/** "DataTug in 30 seconds" (2026-11-05): the shorter version, first on the English videos page and a link under the hero's thumb on every language but Russian (founder 2026-11-05: "Do not change hero video on DataTug.app yet. Add new video as a shorter version"). */
+/** "DataTug in 30 seconds" (2026-11-05): the shorter version, first on the English videos page and a link above the hero's thumb on every language but Russian (founder 2026-11-05: "Do not change hero video on DataTug.app yet. Add new video as a shorter version"). */
 const IN_30_ID = 'Dkq1uoMZa5E';
 /** The English 1-minute introduction: the hero's film on every language but Russian (Russian's is its own Russian intro). */
 const INTRO_ID = 'tjOzdzB_PGA';
@@ -978,7 +978,7 @@ test('the Russian home page shows the Russian films (the hero, the explainer, th
     // the hero, the explainer and the MeaningGraph film (last) in the page's language, the short film's link (not on Russian), and the two Perimeter films and the "every stack" film (English only) on every page
     const want = (ru ? [RU_FILMS[0], RU_FILMS[2], RU_FILMS.at(-1)] : [INTRO_ID, IN_30_ID, EXPLAINER_ID, EN_FILMS.at(-1)]).concat(PERIMETER_ID, AGENTS_ID, EVERY_STACK_ID).sort();
     assert.deepEqual(shown, want, `${url}: the films on the home page`);
-    // the hero keeps the 1-minute introduction; "DataTug in 30" is a link under it, marked as English off the English page, and absent on Russian
+    // the hero keeps the 1-minute introduction; "DataTug in 30" is a link above it, marked as English off the English page, and absent on Russian
     const hero = html.match(/<a class="video-thumb[^"]*intro-thumb[^"]*"[^>]*>/)?.[0];
     assert.match(hero ?? '', new RegExp(`data-youtube-id="${ru ? RU_FILMS[0] : INTRO_ID}"`), `${url}: the hero's film`);
     const short = html.match(/<a class="video-link[^"]*intro-short[^"]*"[^>]*>[\s\S]*?<\/a>/)?.[0];

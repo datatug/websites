@@ -196,7 +196,7 @@ export const en = {
       play: 'Play the DataTug intro video',
       player: 'DataTug introduction',
       all: 'All videos',
-      /** the shorter film's link under the hero thumb (English only: the other languages mark it with EnOnly; Russian shows none until its cut) */
+      /** the shorter film's link above the hero thumb (English only: the other languages mark it with EnOnly; Russian shows none until its cut) */
       short: 'Short on time? Watch it in 30 seconds',
     },
     exploreVideo: {

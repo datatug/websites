@@ -6,7 +6,7 @@
  * (`@datatug/site-kit/films`), shared with the other two sites. So is the "every stack" film (2026-11-04, English only), which the home page's
  * data-sources section shows on every language.
  * "DataTug in 30" (2026-11-05, English, Unlisted) is the shorter version of the introduction: first on the English videos page, and a
- * "Short on time?" link under the hero's intro thumb on every language but Russian (founder 2026-11-05: "Do not change hero video on
+ * "Short on time?" link above the hero's intro thumb on every language but Russian (founder 2026-11-05: "Do not change hero video on
  * DataTug.app yet. Add new video as a shorter version"). Russian shows no short link until a Russian cut exists: then add its record as
  * `IN_30_RU` and set `SHORT_FILM_RU` to it.
  */
@@ -183,7 +183,7 @@ function filmOf(locale: string, ids: { en: string; ru: string }): Video {
 }
 /** The hero's film: the 1-minute introduction of a language (every language without its own films gets the English one). */
 export const introFilm = (locale: string): Video => filmOf(locale, INTRO_ID);
-/** The shorter version offered under the hero's thumb: "DataTug in 30" in English; none in Russian until its cut exists. */
+/** The shorter version offered above the hero's thumb: "DataTug in 30" in English; none in Russian until its cut exists. */
 const SHORT_FILM_EN: Video | undefined = IN_30_EN;
 const SHORT_FILM_RU: Video | undefined = undefined;
 export const shortFilm = (locale: string): Video | undefined => (locale === 'ru' ? SHORT_FILM_RU : SHORT_FILM_EN);

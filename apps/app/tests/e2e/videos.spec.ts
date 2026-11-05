@@ -96,7 +96,7 @@ test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () 
   });
 });
 
-test.describe('"DataTug in 30" as the shorter version under the hero (founder 2026-11-05: "Do not change hero video on DataTug.app yet. Add new video as a shorter version")', () => {
+test.describe('"DataTug in 30" as the shorter version above the hero (founder 2026-11-05: "Do not change hero video on DataTug.app yet. Add new video as a shorter version")', () => {
   for (const url of ['/', '/de/']) {
     test(`${url}: the hero keeps the introduction; the "Short on time?" link opens the 30-second film from youtube-nocookie.com`, async ({ page }) => {
       const check = failOnConsoleErrors(page);
