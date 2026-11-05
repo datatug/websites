@@ -253,6 +253,7 @@ export const ko: Deep<KitStrings> = {
   "perimeter": {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "빠르게 발전 중",
     "title": "누가 당신의 데이터에 접근할 수 있을까요,",
     "accent": "그리고 왜일까요?",
     "lede": {

@@ -34,6 +34,7 @@ test('the Perimeter section: after the three ways in on every home page, the two
     assert.match(section, new RegExp(`<a class="video-thumb[^"]*" href="https://youtu\\.be/${AGENTS}"[^>]*data-youtube-id="${AGENTS}"`), `${l}: the AI-agents film`);
     assert.match(section, /src="\/illustrations\/perimeter-ai-agents-poster-1280\.webp"/, `${l}: the AI-agents poster`);
     assert.match(section, /data-status="in-development"[^>]*data-feature="perimeter"/, `${l}: in development, from the kit's registry`);
+    assert.doesNotMatch(section, /In development|В разработке/, `${l}: the chip never says "In development" (founder 2026-11-05)`);
     assert.match(section, /href="https:\/\/datatug\.app\/en\/videos\/"/, `${l}: the videos page`);
     assert.doesNotMatch(html, /<iframe[^>]*youtube|<script[^>]*youtube|<img[^>]*(youtube|ytimg)/, `${l}: nothing from YouTube before a click`);
     assert.equal(/hreflang="en"/.test(section), l !== 'en', `${l}: the English mark on the videos link`);

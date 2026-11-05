@@ -253,6 +253,7 @@ export const zhcn: Deep<KitStrings> = {
   "perimeter": {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "快速演进中",
     "title": "谁能访问你的数据，",
     "accent": "又是为什么？",
     "lede": {

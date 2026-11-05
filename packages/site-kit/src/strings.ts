@@ -68,10 +68,12 @@ export interface KitStrings {
     whole: { label: string; link: string };
     parts: Record<PlatformPartId, { name: string; line: string; /** Names of the status chips of a part that has several, in registry order. */ chips?: string[] }>;
   };
-  /** The Perimeter section of every home page (components/PerimeterSection.astro): the Perimeter film and what Perimeter is for, with a status line; its status chip is the registry's (`perimeter`), never these words. */
+  /** The Perimeter section of every home page (components/PerimeterSection.astro): the Perimeter film and what Perimeter is for, with a status line; its status chip's colour and data-status are the registry's (`perimeter`); its label is `chip`. */
   perimeter: {
     id: string;
     kicker: string;
+    /** The status chip next to the kicker, in Perimeter's own words (founder 2026-11-05: never "In development"); the chip keeps the registry's status for its colour and data-status. */
+    chip: string;
     title: string;
     accent: string;
     /** The lede in each site's voice: datatug.app (the product), datatug.ai (AI and data), datatug.io (the platform, for developers). */
@@ -238,6 +240,7 @@ export const en: KitStrings = {
   perimeter: {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "Evolving fast",
     "title": "Who can reach your data,",
     "accent": "and why?",
     "lede": {
@@ -451,6 +454,7 @@ export const ru: KitStrings = {
   perimeter: {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "Быстро развивается",
     "title": "Кто может добраться до ваших данных",
     "accent": "и почему?",
     "lede": {

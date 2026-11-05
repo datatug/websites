@@ -187,6 +187,7 @@ export const es: KitStrings = {
   "perimeter": {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "Evoluciona rápido",
     "title": "¿Quién puede acceder a tus datos",
     "accent": "y por qué?",
     "lede": {
