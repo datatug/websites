@@ -560,3 +560,29 @@ test('old CLI links: /en/#x and /ru/#x are the landing\'s own addresses and neve
     await expect(page.locator('h1')).toBeVisible();
   }
 });
+
+// Every language's home page, not only English and Russian (founder's coordinator, 2026-11-05): the longer words of the other twelve hit the header
+// (the tagline beside the switcher on a phone; the nav, the switcher and "Open app" just above the 1100px fold) and the footer's columns (a long
+// link with its EnOnly mark). Live /de/ scrolled sideways by 146px at 390px and by 8px at 881px before this check covered it.
+test.describe('every language: no horizontal overflow on the home page', () => {
+  for (const locale of LOCALES) {
+    test(`/${locale === 'en' ? '' : locale + '/'} at the widths where the header or the footer changes`, async ({ browser }) => {
+      // one page per language, resized: lazy images are loaded once by the first scroll, and they never change the page's width
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const page = await ctx.newPage();
+      await page.goto(locale === 'en' ? '/' : `/${locale}/`);
+      await scrollThrough(page);
+      for (const width of [320, 360, 390, 768, 881, 1101, 1180, 1260, 1320, 1321, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await expectNoClipping(page, `/${locale}/ at ${width}px`);
+        // what the header and the footer hold, not their containers (a container is as wide as its parent, whatever sticks out of it)
+        for (const sel of ['.site-header .header-tools', '.site-header .brand', '.site-footer .footer-grid > *']) {
+          for (const box of await page.locator(sel).evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => r.right))) {
+            expect(box, `/${locale}/ at ${width}px: ${sel} right edge`).toBeLessThanOrEqual(width + 1);
+          }
+        }
+      }
+      await ctx.close();
+    });
+  }
+});
