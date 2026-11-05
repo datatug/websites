@@ -5,9 +5,9 @@ import Related from '../../components/inner/Related.astro';
 import { DEMO_LIVE } from '../../lib/demo';
 import { LINKS, SEO_LINKS } from '../../links';
 
-const lede = `A database MCP (Model Context Protocol) server and an SQL (Structured Query Language) CLI (command-line interface) tool. The local MCP server exposes project discovery, schemas and saved SQL queries. Use it as an MCP server for PostgreSQL, and for the other databases a project opens. You can also explore in the browser or work from the terminal. The <a href="${LINKS.sqlCli}">SQL CLI tool</a> is the terminal database client.`;
+const lede = `A database MCP (Model Context Protocol) server and an SQL (Structured Query Language) CLI (command-line interface) tool. <a href="${LINKS.mcpServer}">MCP for database</a> is the guide to that local database MCP server: project discovery, schemas and saved SQL queries, including PostgreSQL when the project includes it. You can also explore in the browser or work from the terminal. The <a href="${LINKS.sqlCli}">SQL CLI tool</a> is the terminal database client.`;
 ---
 <InnerLayout title="Database MCP server and SQL CLI" description="A database MCP (Model Context Protocol) server for PostgreSQL and an SQL CLI (command-line interface). Use the browser, the terminal, or an AI agent.">
  <WaysToUseBody appHref={LINKS.openApp} cliHref={LINKS.cli} aiHref={LINKS.ai} docsHref={LINKS.docs} landingCliHref={LINKS.sqlCli} landingMcpHref={LINKS.mcpServer} illustrations="/static/illustrations" demoLive={DEMO_LIVE} headingLead="Database MCP server" headingEmphasis="and an SQL CLI tool." lede={lede} />
- <Related links={[SEO_LINKS.sqlCli, SEO_LINKS.agent, SEO_LINKS.textSql, SEO_LINKS.join, SEO_LINKS.graph, SEO_LINKS.learn, SEO_LINKS.compare]} />
+ <Related links={[SEO_LINKS.mcp, SEO_LINKS.sqlCli, SEO_LINKS.agent, SEO_LINKS.textSql, SEO_LINKS.join, SEO_LINKS.graph, SEO_LINKS.learn, SEO_LINKS.compare]} />
 </InnerLayout>

@@ -131,6 +131,7 @@ export const SEO_LINKS = {
   join: { href: `${LINKS.features}cross-source-joins/`, text: 'join data across databases' },
   ways: { href: LINKS.waysToUse, text: 'database MCP server and SQL CLI tool' },
   sqlCli: { href: LINKS.sqlCli, text: 'SQL CLI tool and terminal database client' },
+  mcp: { href: LINKS.mcpServer, text: 'MCP for database' },
   graph: { href: LINKS.knowledgeGraph, text: 'data knowledge graph' },
   compare: { href: LINKS.compare, text: 'DBeaver and DataGrip alternative' },
   learn: { href: LINKS.learn, text: 'learn SQL' },

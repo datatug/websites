@@ -42,7 +42,7 @@ const crumbs = [
           <tr>
             <th scope="row">MCP server</th>
             <td>The <a href="https://chat2db.ai/resources/docs/cli/mcp-agent">MCP and agent</a> page says the CLI can enable MCP for the Pro and Local editions. The tools it names include <code>text2sql</code> and <code>execute_sql</code>. It says to restrict the database account and to use a read-only account for production queries.</td>
-            <td>The <a href={LINKS.mcpServer}>database MCP server</a> is a local stdio process in front of <code>datatug serve</code>. Its eight tools discover a project and run saved SQL. They do not include text-to-SQL or arbitrary SQL text. Native SQL is off until you grant it, and row filters do not apply to that grant.</td>
+            <td>DataTug's <a href={LINKS.mcpServer}>MCP for database</a> page describes that database MCP server, a local stdio process in front of <code>datatug serve</code>. Its eight tools discover a project and run saved SQL. They do not include text-to-SQL or arbitrary SQL text. Native SQL is off until you grant it, and row filters do not apply to that grant.</td>
           </tr>
           <tr>
             <th scope="row">CLI and browser</th>

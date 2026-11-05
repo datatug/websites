@@ -116,6 +116,7 @@ export const GROUPS: readonly HubGroup[] = [
       },
     ],
     plannedNote: 'Further lessons on text-to-SQL, semantic models and evaluation are not published yet.',
+    related: { label: 'MCP for database', href: LINKS.mcpServer },
   },
   {
     id: 'incident-stories',
