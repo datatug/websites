@@ -277,7 +277,7 @@ export const uk: Deep<KitStrings> = {
       "play": "Відтворити фільм DataTug про ШІ-агентів і вашу базу даних",
       "player": "Фільм DataTug про ШІ-агентів"
     },
-    "vision": "Фільм показує задум. Perimeter у розробці й поки що недоступний.",
+    "vision": "Фільм показує задум. Perimeter стрімко розвивається.",
     "inEnglish": "Фільм англійською.",
     "englishOnly": "(англійською)",
     "videos": "Усі фільми про DataTug"

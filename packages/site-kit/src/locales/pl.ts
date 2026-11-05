@@ -277,7 +277,7 @@ export const pl: Deep<KitStrings> = {
       "play": "Odtwórz film DataTug o agentach AI i twojej bazie danych",
       "player": "Film DataTug o agentach AI"
     },
-    "vision": "Film pokazuje wizję. Perimeter jest w przygotowaniu i nie jest jeszcze dostępny.",
+    "vision": "Film pokazuje wizję. Perimeter szybko się rozwija.",
     "inEnglish": "Film jest po angielsku.",
     "englishOnly": "(po angielsku)",
     "videos": "Wszystkie filmy o DataTug"

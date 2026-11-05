@@ -277,7 +277,7 @@ export const zhcn: Deep<KitStrings> = {
       "play": "播放关于 AI 智能体与你的数据库的 DataTug 视频",
       "player": "关于 AI 智能体的 DataTug 视频"
     },
-    "vision": "视频展示的是愿景。Perimeter 正在开发中，尚不可用。",
+    "vision": "视频展示的是愿景。Perimeter 正在快速演进。",
     "inEnglish": "视频为英文。",
     "englishOnly": "(英文)",
     "videos": "所有 DataTug 视频"

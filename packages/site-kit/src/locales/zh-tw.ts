@@ -277,7 +277,7 @@ export const zhtw: Deep<KitStrings> = {
       "play": "播放關於 AI 代理與你的資料庫的 DataTug 影片",
       "player": "關於 AI 代理的 DataTug 影片"
     },
-    "vision": "影片展示的是願景。Perimeter 正在開發中，尚無法使用。",
+    "vision": "影片展示的是願景。Perimeter 正在快速演進。",
     "inEnglish": "影片為英文。",
     "englishOnly": "(英文)",
     "videos": "所有 DataTug 影片"

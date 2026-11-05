@@ -84,7 +84,7 @@ export interface KitStrings {
     film: { title: string; play: string; player: string; close: string };
     /** The AI-agents film (films.ts `AGENTS_FILM`): the thumb's label, the link's tooltip and the player's name. datatug.ai's hero shows it; datatug.app and datatug.io show it next to the vision film. */
     agentsFilm: { title: string; play: string; player: string };
-    /** Under the film: it shows the vision; Perimeter is in development. */
+    /** Under the film: it shows the vision; Perimeter is evolving rapidly (founder 2026-11-05: never say "unavailable"). */
     vision: string;
     /** Under the film, on every page but English: the film is in English. */
     inEnglish: string;
@@ -262,7 +262,7 @@ export const en: KitStrings = {
       "play": "Play the DataTug film about AI agents and your database",
       "player": "DataTug film about AI agents"
     },
-    "vision": "The film shows the vision. Perimeter is in development and not available yet.",
+    "vision": "The film shows the vision. Perimeter is evolving rapidly.",
     "inEnglish": "The film is in English.",
     "englishOnly": "(in English)",
     "videos": "All DataTug films"
@@ -475,7 +475,7 @@ export const ru: KitStrings = {
       "play": "Воспроизвести фильм DataTug об ИИ-агентах и вашей базе данных",
       "player": "Фильм DataTug об ИИ-агентах"
     },
-    "vision": "Фильм показывает замысел. Perimeter в разработке и пока недоступен.",
+    "vision": "Фильм показывает замысел. Perimeter стремительно развивается.",
     "inEnglish": "Фильм на английском.",
     "englishOnly": "(англ.)",
     "videos": "Все фильмы о DataTug"

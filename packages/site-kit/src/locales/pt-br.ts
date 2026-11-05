@@ -277,7 +277,7 @@ export const ptbr: Deep<KitStrings> = {
       "play": "Reproduzir o vídeo do DataTug sobre agentes de IA e o seu banco de dados",
       "player": "Vídeo do DataTug sobre agentes de IA"
     },
-    "vision": "O vídeo mostra a visão. O Perimeter está em desenvolvimento e ainda não está disponível.",
+    "vision": "O vídeo mostra a visão. O Perimeter está evoluindo rapidamente.",
     "inEnglish": "O vídeo está em inglês.",
     "englishOnly": "(em inglês)",
     "videos": "Todos os vídeos do DataTug"

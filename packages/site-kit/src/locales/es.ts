@@ -211,7 +211,7 @@ export const es: KitStrings = {
       "play": "Reproducir el vídeo de DataTug sobre los agentes de IA y tu base de datos",
       "player": "Vídeo de DataTug sobre los agentes de IA"
     },
-    "vision": "El vídeo muestra la visión. Perimeter está en desarrollo y aún no está disponible.",
+    "vision": "El vídeo muestra la visión. Perimeter evoluciona rápidamente.",
     "inEnglish": "El vídeo está en inglés.",
     "englishOnly": "(en inglés)",
     "videos": "Todos los vídeos de DataTug"

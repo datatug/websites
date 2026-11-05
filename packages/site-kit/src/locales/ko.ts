@@ -277,7 +277,7 @@ export const ko: Deep<KitStrings> = {
       "play": "AI 에이전트와 데이터베이스에 관한 DataTug 영상 재생",
       "player": "AI 에이전트에 관한 DataTug 영상"
     },
-    "vision": "이 영상은 비전을 보여 줍니다. Perimeter는 개발 중이며 아직 사용할 수 없습니다.",
+    "vision": "이 영상은 비전을 보여 줍니다. Perimeter는 빠르게 발전하고 있습니다.",
     "inEnglish": "영상은 영어로 되어 있습니다.",
     "englishOnly": "(영어)",
     "videos": "DataTug 영상 모두 보기"
