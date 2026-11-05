@@ -33,7 +33,7 @@ export interface Film {
 export const PERIMETER_POSTER_FILE = 'perimeter-vision-poster-1280-r5.webp';
 
 export const PERIMETER_FILM: Film = {
-  id: 'N_fNJ_aqU5k',
+  id: 'D_9IuvXuvSs',
   title: 'DataTug Perimeter — just enough access',
   duration: '2:16',
   seconds: 136,
@@ -41,7 +41,7 @@ export const PERIMETER_FILM: Film = {
   posterWidth: 1280,
   posterHeight: 720,
   objectPosition: '50% 50%',
-  uploaded: '2026-11-04',
+  uploaded: '2026-11-05',
   language: 'en',
 };
 
@@ -55,7 +55,7 @@ export const PERIMETER_SHORT_POSTER_FILE_RU = 'perimeter-short-poster-ru-1280.we
  * (founder 2026-11-05: "Perimeter section + videos").
  */
 export const PERIMETER_SHORT_FILM: Film = {
-  id: 'ZJP1K90OXNU',
+  id: 'xk2UbbesqXU',
   title: 'DataTug Perimeter: just enough access, always audited',
   duration: '0:42',
   seconds: 42,
@@ -69,7 +69,7 @@ export const PERIMETER_SHORT_FILM: Film = {
 };
 
 export const PERIMETER_SHORT_FILM_RU: Film = {
-  id: 'EnOi5RYyDuM',
+  id: 'cD6vlmXxbM0',
   title: 'DataTug Perimeter: только нужный доступ, всегда под аудитом',
   duration: '0:45',
   seconds: 45,
@@ -89,7 +89,7 @@ export const perimeterShortFilm = (locale: string): Film => (locale === 'ru' ? P
 export const AGENTS_POSTER_FILE = 'perimeter-ai-agents-poster-1280.webp';
 
 export const AGENTS_FILM: Film = {
-  id: 'zzQGBU-f_54',
+  id: 'w0Q_wAZ9xMM',
   title: 'Your AI agent has your database password. Now what?',
   duration: '4:00',
   seconds: 240,
@@ -98,7 +98,7 @@ export const AGENTS_FILM: Film = {
   posterWidth: 1280,
   posterHeight: 720,
   objectPosition: '50% 50%',
-  uploaded: '2026-11-04',
+  uploaded: '2026-11-05',
   language: 'en',
 };
 
@@ -110,7 +110,7 @@ export const EVERY_STACK_POSTER_FILE = 'every-stack-poster-1280.webp';
  * datatug.app shows it in its home page's data-sources section and lists it on its videos page.
  */
 export const EVERY_STACK_FILM: Film = {
-  id: 'v4j5kItqBLQ',
+  id: '9FfjzdotP1U',
   title: 'Every stack, one harbour: DataTug works with the databases you already use',
   duration: '1:33',
   seconds: 93,
@@ -119,6 +119,6 @@ export const EVERY_STACK_FILM: Film = {
   posterWidth: 1280,
   posterHeight: 720,
   objectPosition: '50% 50%',
-  uploaded: '2026-11-04',
+  uploaded: '2026-11-05',
   language: 'en',
 };

@@ -872,21 +872,21 @@ test('the sitemap gives the demo page its two versions, not a cluster of fourtee
 
 /** A film's YouTube id, read from src/data/videos.ts (the pricing film's, recorded on upload). */
 const filmId = (name) => readFileSync(join(dist, '..', 'src', 'data', 'videos.ts'), 'utf8').match(new RegExp(`export const ${name}: Video = \\{\\s*id: '([^']+)'`))[1];
-const EN_FILMS = ['Dkq1uoMZa5E', filmId('PRICING_FILM_EN'), 'tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'ZJP1K90OXNU', 'N_fNJ_aqU5k', 'zzQGBU-f_54', 'v4j5kItqBLQ', 'FQKSkWI0qDM'];
-const RU_FILMS = ['vZ269hlOMBs', 'GwjmcaiwXLY', 'fIPbE_RpZeI', filmId('PRICING_FILM_RU'), 'EnOi5RYyDuM', 'qMVx6FR20GA'];
+const EN_FILMS = ['P8c-uw29XyE', filmId('PRICING_FILM_EN'), 'ZtpVrFJlVEM', '0wjvbZiiZNQ', 'ENjhplq2SQ0', 'xk2UbbesqXU', 'D_9IuvXuvSs', 'w0Q_wAZ9xMM', '9FfjzdotP1U', 'FQKSkWI0qDM'];
+const RU_FILMS = ['uT2t8WEoaDQ', 'Jf64V9RbZGw', 'WQSbbGYb2yw', filmId('PRICING_FILM_RU'), 'cD6vlmXxbM0', 'qMVx6FR20GA'];
 /** The Perimeter short film (2026-11-05, 42 s): first in the Perimeter section, its Russian cut on /ru/ (founder 2026-11-05: "Perimeter section + videos"). */
-const SHORT_PERIMETER = { en: 'ZJP1K90OXNU', ru: 'EnOi5RYyDuM' };
+const SHORT_PERIMETER = { en: 'xk2UbbesqXU', ru: 'cD6vlmXxbM0' };
 /** The Perimeter vision film (English only, round 5: the fixed ending), which every home page shows in its Perimeter section (founder 2026-11-04). */
-const PERIMETER_ID = 'N_fNJ_aqU5k';
+const PERIMETER_ID = 'D_9IuvXuvSs';
 /** The AI-agents film (English only), next to it in the Perimeter section (founder 2026-11-04), after the short film and the vision film. */
-const AGENTS_ID = 'zzQGBU-f_54';
+const AGENTS_ID = 'w0Q_wAZ9xMM';
 /** The "every stack" film (English only, 2026-11-04), in the data-sources section of every home page (founder 2026-11-05). */
-const EVERY_STACK_ID = 'v4j5kItqBLQ';
+const EVERY_STACK_ID = '9FfjzdotP1U';
 /** "DataTug in 30 seconds" (2026-11-05): the shorter version, first on the English videos page and a link above the hero's thumb on every language but Russian (founder 2026-11-05: "Do not change hero video on DataTug.app yet. Add new video as a shorter version"). */
-const IN_30_ID = 'Dkq1uoMZa5E';
+const IN_30_ID = 'P8c-uw29XyE';
 /** The English 1-minute introduction: the hero's film on every language but Russian (Russian's is its own Russian intro). */
-const INTRO_ID = 'tjOzdzB_PGA';
-const EXPLAINER_ID = '_mla67RoPWY';
+const INTRO_ID = 'ZtpVrFJlVEM';
+const EXPLAINER_ID = 'ENjhplq2SQ0';
 
 test('the data-sources section: the "every stack" film by id behind a plain link, its committed poster, the lists and the heading kept, the English note off the English page', opts, () => {
   assert.ok(existsSync(join(dist, 'static', 'illustrations', 'every-stack-poster-1280.webp')), 'the poster is served');
@@ -960,9 +960,9 @@ test('the videos page: /en/videos/ lists the English films, /ru/videos/ the Russ
       assert.ok(!Number.isNaN(Date.parse(o.uploadDate)), `${l}: ${o.name} uploadDate parses`);
     }
     if (l === 'en') {
-      // the AI-agents film (2026-11-04): its own upload day and its four minutes, the seconds written out
+      // the AI-agents film (re-uploaded to @DataTugApp 2026-11-05): its own upload day and its four minutes, the seconds written out
       const agents = videoObjects.find((o) => o.contentUrl === `https://youtu.be/${AGENTS_ID}`);
-      assert.equal(agents?.uploadDate, '2026-11-04T00:00:00+00:00', 'the AI-agents film: uploadDate');
+      assert.equal(agents?.uploadDate, '2026-11-05T00:00:00+00:00', 'the AI-agents film: uploadDate');
       assert.equal(agents?.duration, 'PT4M0S', 'the AI-agents film: duration');
       assert.equal(videoObjects.find((o) => o.contentUrl === `https://youtu.be/${PERIMETER_ID}`)?.duration, 'PT2M16S', 'the vision film: duration');
       // "DataTug in 30" (2026-11-05): first on the page and in the structured data, its own upload day and its thirty seconds
