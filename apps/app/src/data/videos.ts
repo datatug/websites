@@ -6,8 +6,8 @@
  * (`@datatug/site-kit/films`), shared with the other two sites. So is the "every stack" film (2026-11-04, English only), which the home page's
  * data-sources section shows on every language.
  * "DataTug in 30" (2026-11-05, English, Unlisted) is the main film: first on the English videos page and the hero's film on every language
- * but Russian. Russian keeps its 1-minute introduction in the hero until a Russian cut exists: then add it as `IN_30_RU` and set
- * `HERO_FILM_RU` to it (one line), as `HERO_FILM_EN` is set below.
+ * but Russian. Russian keeps its 1-minute introduction in the hero until a Russian cut exists: then add its record as `IN_30_RU`
+ * (first in DATATUG_VIDEOS_RU), point `HERO_FILM_RU` at it, and update `home.introVideo` in ru.ts ("Видео о DataTug · 1 мин").
  */
 import { AGENTS_FILM, AGENTS_POSTER_FILE, EVERY_STACK_FILM, EVERY_STACK_POSTER_FILE, PERIMETER_FILM, PERIMETER_POSTER_FILE } from '@datatug/site-kit/films';
 

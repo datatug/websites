@@ -880,7 +880,7 @@ const AGENTS_ID = 'zzQGBU-f_54';
 const EVERY_STACK_ID = 'v4j5kItqBLQ';
 /** "DataTug in 30 seconds" (2026-11-05): the main film, first on the English videos page and the hero's on every language but Russian (founder 2026-11-05). */
 const IN_30_ID = 'Dkq1uoMZa5E';
-/** The 1-minute introduction: still on the videos page, and the Russian hero's (its Russian cut) until a Russian "in 30" exists. */
+/** The English 1-minute introduction: still on the English videos page, no longer on any home page (Russian's hero is its own Russian intro). */
 const INTRO_ID = 'tjOzdzB_PGA';
 const EXPLAINER_ID = '_mla67RoPWY';
 
