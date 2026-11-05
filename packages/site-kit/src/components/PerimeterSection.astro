@@ -5,16 +5,16 @@
  * Perimeter film). The film's poster is the visual; a click plays it in the shared overlay player (VideoThumb.astro), and nothing loads
  * from YouTube before that click.
  *
- * Honest by construction: Perimeter is in development. The status chip is the registry's (`perimeter` in features.ts), the note under
- * the film says it shows the vision, and the words describe what Perimeter is for, never what ships today. The film is English only:
- * on every other language the note says so and the link to the videos page (English) carries an English mark: the kit's «(in English)» words,
+ * Confident and honest: the lede says what Perimeter does, the status line under it says Perimeter is evolving fast and its full capabilities
+ * are coming soon, and the status chip is the registry's (`perimeter` in features.ts). The film is English only: under it the English page
+ * shows the film's title, every other language says the film is in English, and the link to the videos page (English) carries an English mark: the kit's «(in English)» words,
  * or the host's own mark in the `videos-mark` slot (datatug.app passes its EnOnly, so the mark is the one its other English-only links carry).
  *
  * One component for the three sites, like the platform strip: the words are strings.ts (`perimeter`), with the lede in each site's voice
  * (`site`); the film is films.ts. The section is a navy band on every site and in both themes, so it sets the few kit tokens its
  * status chip reads itself (the navy values of tokens.css): datatug.app and datatug.io do not load the kit's stylesheet, and need no mapping.
  *
- * With `agentsPoster` the section shows the AI-agents film next to the vision film, two up (datatug.app, datatug.io):
+ * With `agentsPoster` the section shows the AI-agents film next to the Perimeter film, two up (datatug.app, datatug.io):
  *   >= 900px   the heading on the left, the points and links on the right, the two films under them side by side
  *   >= 640px   the two films side by side
  *   narrow     heading, the films one above the other, then the points and links
@@ -54,7 +54,6 @@ const sectionId = id ?? p.id;
 const english = locale === 'en';
 // Chinese and Japanese put no space after full-width punctuation (a full stop, a comma)
 const gapAfter = (text: string) => (/[，、。！？]$/.test(text) ? '' : ' ');
-const sentenceGap = gapAfter(p.vision);
 const titleGap = gapAfter(p.title);
 ---
 
@@ -64,11 +63,13 @@ const titleGap = gapAfter(p.title);
       <p class="dt-perimeter__kicker"><span>{p.kicker}</span><StatusPill feature="perimeter" demoLive={demoLive} locale={locale} /></p>
       <h2 class="dt-perimeter__title" id={`${sectionId}-title`}>{p.title}{titleGap}<span class="dt-perimeter__accent">{p.accent}</span></h2>
       <p class="dt-perimeter__lede">{p.lede[site]}</p>
+      <p class="dt-perimeter__status">{p.status}</p>
     </header>
     <div class="dt-perimeter__film">
       <div class="dt-perimeter__clip" data-film="vision">
         <VideoThumb id={film.id} poster={poster} posterWidth={film.posterWidth} posterHeight={film.posterHeight} title={p.film.title} play={p.film.play} player={p.film.player} close={p.film.close} duration={film.duration} objectPosition={film.objectPosition} aspect="16 / 9" />
-        <p class="dt-perimeter__note">{p.vision}{!english && <>{sentenceGap}{p.inEnglish}</>}</p>
+        {/* the film's own (English) title on the English page; elsewhere, that the film is in English */}
+        <p class="dt-perimeter__note">{english ? film.title : p.inEnglish}</p>
       </div>
       {agentsPoster && (
         <div class="dt-perimeter__clip" data-film="agents">
@@ -137,6 +138,7 @@ const titleGap = gapAfter(p.title);
     .dt-perimeter--two .dt-perimeter__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'head body' 'film film'; align-items: end; }
     .dt-perimeter--two .dt-perimeter__film { align-self: start; }
   }
+  .dt-perimeter__status { margin: 0.75rem 0 0; max-width: 40rem; font-size: 0.95rem; line-height: 1.5; font-weight: 600; color: var(--pm-accent-strong); }
   .dt-perimeter__note { margin: 0; font-size: 0.86rem; line-height: 1.5; color: var(--pm-muted); }
 
   .dt-perimeter__body { grid-area: body; display: grid; gap: 1.25rem; justify-items: start; min-width: 0; }
