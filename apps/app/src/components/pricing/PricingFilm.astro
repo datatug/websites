@@ -14,7 +14,8 @@ interface Props {
 const { pricing } = Astro.props;
 const { businessUsage, currency } = pricing;
 const business = pricing.plans.find((p) => p.id === 'business');
-const baseCents = business ? listCents(business, 'monthly', pricing) ?? 0 : 0;
+const baseCents = business ? listCents(business, 'monthly', pricing) : null;
+if (baseCents === null) throw new Error('PricingFilm: the pricing data has no monthly Business price');
 const money = (cents: number) => formatMoney(cents, currency);
 const extra = money(businessUsage.additionalMonthly * 100);
 // The film's own worked month: 40 invited, 14 active.

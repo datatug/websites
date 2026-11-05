@@ -29,7 +29,8 @@ test('both cuts of the pricing film carry a real YouTube id and a poster that ex
 
 test('the pricing page shows the film beside the active-user annotation, with amounts from the data', opts, () => {
   const page = readFileSync(join(root, 'dist', 'en', 'pricing', 'index.html'), 'utf8');
-  const band = page.slice(page.indexOf('id="active-users-film"'));
+  const from = page.indexOf('id="active-users-film"');
+  const band = page.slice(from, page.indexOf('</section>', from));
   assert.ok(page.includes('id="active-users-film"'), 'the film band is on the page');
   assert.match(band, /Pay for active users, not seats/);
   assert.match(band, /data-youtube-id=/);
@@ -38,7 +39,7 @@ test('the pricing page shows the film beside the active-user annotation, with am
   const m = (n) => formatMoney(n * 100, PRICING.currency);
   assert.ok(band.includes(`${m(base)} includes ${includedMau} active users`), 'the base and the included users');
   assert.ok(band.includes(`each extra one adds ${m(additionalMonthly)}`), 'the extra rate');
-  assert.ok(band.includes(`so the month costs ${m(base + 4 * additionalMonthly)}`), 'the worked month: 14 active');
+  assert.ok(band.includes(`so the month costs ${m(base + (14 - includedMau) * additionalMonthly)}`), 'the worked month: 14 active');
   // the band sits between the plans and "Limits and licence"
   assert.ok(page.indexOf('data-pricing') < page.indexOf('id="active-users-film"') && page.indexOf('id="active-users-film"') < page.indexOf('Limits and licence'));
 });
