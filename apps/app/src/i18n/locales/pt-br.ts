@@ -300,11 +300,12 @@ export const ptBr: Dict = {
       }
     },
     "introVideo": {
-      "title": "Assista ao DataTug em 30 segundos",
+      "title": "Assista à introdução de 1 minuto",
       "close": "Fechar vídeo",
-      "play": "Reproduzir o vídeo de 30 segundos do DataTug",
-      "player": "DataTug em 30 segundos",
-      "all": "Todos os vídeos"
+      "play": "Reproduzir vídeo introdutório do DataTug",
+      "player": "Introdução ao DataTug",
+      "all": "Todos os vídeos",
+      "short": "Sem tempo? Assista em 30 segundos"
     },
     "exploreVideo": {
       "title": "Assista: onde estamos vendendo abaixo do potencial?",

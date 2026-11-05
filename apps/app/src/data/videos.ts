@@ -5,9 +5,10 @@
  * The two Perimeter films (2026-11-04: the vision film and the AI-agents film) are English only; their records are the kit's
  * (`@datatug/site-kit/films`), shared with the other two sites. So is the "every stack" film (2026-11-04, English only), which the home page's
  * data-sources section shows on every language.
- * "DataTug in 30" (2026-11-05, English, Unlisted) is the main film: first on the English videos page and the hero's film on every language
- * but Russian. Russian keeps its 1-minute introduction in the hero until a Russian cut exists: then add its record as `IN_30_RU`
- * (first in DATATUG_VIDEOS_RU), point `HERO_FILM_RU` at it, and update `home.introVideo` in ru.ts ("Видео о DataTug · 1 мин").
+ * "DataTug in 30" (2026-11-05, English, Unlisted) is the shorter version of the introduction: first on the English videos page, and a
+ * "Short on time?" link above the hero's intro thumb on every language but Russian (founder 2026-11-05: "Do not change hero video on
+ * DataTug.app yet. Add new video as a shorter version"). Russian shows no short link until a Russian cut exists: then add its record as
+ * `IN_30_RU` and set `SHORT_FILM_RU` to it.
  */
 import { AGENTS_FILM, AGENTS_POSTER_FILE, EVERY_STACK_FILM, EVERY_STACK_POSTER_FILE, PERIMETER_FILM, PERIMETER_POSTER_FILE } from '@datatug/site-kit/films';
 
@@ -35,7 +36,7 @@ export const OVERVIEW_ID = 'mBKmMAXO3z8';
 /** The "every stack" film with its poster on this site: one record for the videos page and the home page's data-sources section. */
 const EVERY_STACK_VIDEO: Video = { ...EVERY_STACK_FILM, poster: `/static/illustrations/${EVERY_STACK_POSTER_FILE}` };
 
-/** "DataTug in 30 seconds" (YouTube, Unlisted, 2026-11-05): the main film, the hero's on every language but Russian. */
+/** "DataTug in 30 seconds" (YouTube, Unlisted, 2026-11-05): the shorter version of the introduction. */
 export const IN_30_EN: Video = {
   id: 'Dkq1uoMZa5E',
   title: 'DataTug in 30 seconds',
@@ -45,7 +46,7 @@ export const IN_30_EN: Video = {
   poster: '/static/illustrations/datatug-in-30-poster-1280.webp',
   posterWidth: 1280,
   posterHeight: 720,
-  // the product frame from its top: the DataTug badge whole, then the joined rows and the card (the hero strip is 21:9 on a phone, wider on a desktop)
+  // the product frame from its top: the DataTug badge whole, then the joined rows and the card
   objectPosition: '50% 0%',
   uploaded: '2026-11-05',
 };
@@ -171,18 +172,23 @@ export const MEANINGGRAPH_VIDEO_RU: Video = {
 export function filmsFor(locale: string): { datatug: Video[]; meaningGraph: Video } {
   return locale === 'ru' ? { datatug: DATATUG_VIDEOS_RU, meaningGraph: MEANINGGRAPH_VIDEO_RU } : { datatug: DATATUG_VIDEOS, meaningGraph: MEANINGGRAPH_VIDEO };
 }
-/** The hero's film of each language with its own films: "DataTug in 30" in English; the Russian introduction until a Russian cut exists. */
-const HERO_FILM_EN: Video = IN_30_EN;
-const HERO_FILM_RU: Video = DATATUG_VIDEOS_RU[0];
+const INTRO_ID = { en: 'tjOzdzB_PGA', ru: 'vZ269hlOMBs' } as const;
 const EXPLAINER_ID = { en: '_mla67RoPWY', ru: 'fIPbE_RpZeI' } as const;
-/** The hero's film (every language without its own films gets the English one), the sales explainer (the explore section's) and the MeaningGraph film of a language. */
-export const introFilm = (locale: string): Video => (locale === 'ru' ? HERO_FILM_RU : HERO_FILM_EN);
-export const explainerFilm = (locale: string): Video => {
-  const id = locale === 'ru' ? EXPLAINER_ID.ru : EXPLAINER_ID.en;
+/** A film of a language by its YouTube id (the lists are ordered for the videos page, so the home page picks its films by id). */
+function filmOf(locale: string, ids: { en: string; ru: string }): Video {
+  const id = locale === 'ru' ? ids.ru : ids.en;
   const film = filmsFor(locale).datatug.find((v) => v.id === id);
-  if (!film) throw new Error(`the sales explainer ${id} is not in the films of ${locale}`);
+  if (!film) throw new Error(`film ${id} is not in the films of ${locale}`);
   return film;
-};
+}
+/** The hero's film: the 1-minute introduction of a language (every language without its own films gets the English one). */
+export const introFilm = (locale: string): Video => filmOf(locale, INTRO_ID);
+/** The shorter version offered above the hero's thumb: "DataTug in 30" in English; none in Russian until its cut exists. */
+const SHORT_FILM_EN: Video | undefined = IN_30_EN;
+const SHORT_FILM_RU: Video | undefined = undefined;
+export const shortFilm = (locale: string): Video | undefined => (locale === 'ru' ? SHORT_FILM_RU : SHORT_FILM_EN);
+/** The sales explainer (the explore section's) and the MeaningGraph film of a language. */
+export const explainerFilm = (locale: string): Video => filmOf(locale, EXPLAINER_ID);
 /** The "every stack" film (English only, so the same on every language), shown in the home page's data-sources section. */
 export const sourcesFilm = (): Video => EVERY_STACK_VIDEO;
 export const meaningGraphFilm = (locale: string): Video => filmsFor(locale).meaningGraph;

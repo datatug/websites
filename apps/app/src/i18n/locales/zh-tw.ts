@@ -300,11 +300,12 @@ export const zhTw: Dict = {
       }
     },
     "introVideo": {
-      "title": "30 秒認識 DataTug",
+      "title": "觀賞 1 分鐘快速簡介",
       "close": "關閉影片",
-      "play": "播放 DataTug 30 秒影片",
-      "player": "30 秒認識 DataTug",
-      "all": "所有影片"
+      "play": "播放 DataTug 簡介影片",
+      "player": "DataTug 影片簡介",
+      "all": "所有影片",
+      "short": "時間有限？30 秒看完"
     },
     "exploreVideo": {
       "title": "觀看：我們在哪裡賣得不夠？",

@@ -6,6 +6,8 @@
 // thumb on a page has its own dialog, paired with its link by the wrapper element (`data-video-thumb`), and one script serves them all.
 // Used by datatug.app's home and videos pages (IntroVideo.astro, the explore and MeaningGraph sections) and by PerimeterSection.astro
 // on all three home pages. The card's fill follows the host's theme through `--video-thumb-bg` (white glass by default).
+// `variant="link"` renders the same link, dialog and player as a line of text instead of a card (datatug.app's "Short on time?" link above
+// its hero thumb); the slot follows the text inside the link (for example an EnOnly mark).
 interface Props {
   /** the YouTube video id */
   id: string;
@@ -27,19 +29,25 @@ interface Props {
   /** the thumb's aspect ratio (CSS), the hero's wide strip by default */
   aspect?: string;
   class?: string;
+  /** `thumb` (the card, by default) or `link`: the title as a text link, with no poster */
+  variant?: 'thumb' | 'link';
 }
-const { id, poster, posterWidth, posterHeight, title, play, player, close, duration, objectPosition = '60% 62%', aspect = '21 / 9', class: className } = Astro.props;
+const { id, poster, posterWidth, posterHeight, title, play, player, close, duration, objectPosition = '60% 62%', aspect = '21 / 9', class: className, variant = 'thumb' } = Astro.props;
 ---
 <div class="video-thumb-wrap" data-video-thumb>
-  <a class:list={['video-thumb', className]} href={'https://youtu.be/' + id} title={play} data-youtube-id={id} style={`--video-thumb-aspect:${aspect};--video-thumb-position:${objectPosition}`}>
-    <span class="thumb">
-      <img src={poster} alt="" width={posterWidth} height={posterHeight} loading="lazy" />
-      <span class="play" aria-hidden="true"></span>
-      <span class="label">{title}</span>
-      <span class="duration" aria-hidden="true">{duration}</span>
-      <span class="controls" aria-hidden="true"><i></i></span>
-    </span>
-  </a>
+  {variant === 'link' ? (
+    <a class:list={['video-link', className]} href={'https://youtu.be/' + id} title={play} data-youtube-id={id}><span class="video-link-play" aria-hidden="true"></span>{title}<slot /></a>
+  ) : (
+    <a class:list={['video-thumb', className]} href={'https://youtu.be/' + id} title={play} data-youtube-id={id} style={`--video-thumb-aspect:${aspect};--video-thumb-position:${objectPosition}`}>
+      <span class="thumb">
+        <img src={poster} alt="" width={posterWidth} height={posterHeight} loading="lazy" />
+        <span class="play" aria-hidden="true"></span>
+        <span class="label">{title}</span>
+        <span class="duration" aria-hidden="true">{duration}</span>
+        <span class="controls" aria-hidden="true"><i></i></span>
+      </span>
+    </a>
+  )}
 
   <dialog class="video-dialog" aria-label={player}>
     <button type="button" class="close" aria-label={close}>×</button>
@@ -49,7 +57,7 @@ const { id, poster, posterWidth, posterHeight, title, play, player, close, durat
 
 <script>
   for (const root of document.querySelectorAll<HTMLElement>('[data-video-thumb]')) {
-    const link = root.querySelector<HTMLAnchorElement>('.video-thumb');
+    const link = root.querySelector<HTMLAnchorElement>('.video-thumb, .video-link');
     const dialog = root.querySelector<HTMLDialogElement>('.video-dialog');
     const frame = dialog?.querySelector<HTMLElement>('.frame');
     if (link && dialog && frame && typeof dialog.showModal === 'function') {
@@ -91,6 +99,11 @@ const { id, poster, posterWidth, posterHeight, title, play, player, close, durat
   .label { position: absolute; z-index: 1; left: 12px; right: 64px; bottom: 14px; color: #fff; font-weight: 700; white-space: var(--video-thumb-label-wrap, nowrap); overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgb(0 0 0 / 0.6); }
   /* the narrowest phones: wrap rather than cut the title off (a longer language does not fit one line there). After the .label rule, which it overrides. */
   @media (max-width: 420px) { .label { white-space: normal; font-size: 14px; line-height: 1.2; } }
+  /* the link variant: inline text after a small red play mark, in the host's link colour; it wraps like text, its slot (a mark) with it */
+  .video-link { color: inherit; text-decoration: none; }
+  .video-link:hover, .video-link:focus-visible { text-decoration: underline; }
+  .video-link-play { display: inline-block; position: relative; width: 18px; height: 13px; margin-right: 6px; vertical-align: -2px; border-radius: 4px; background: #ff0033; }
+  .video-link-play::after { content: ''; position: absolute; top: 50%; left: 55%; border-style: solid; border-width: 3.5px 0 3.5px 6px; border-color: transparent transparent transparent #fff; transform: translate(-50%, -50%); }
   .video-dialog { width: min(1100px, 94vw); padding: 0; border: 0; border-radius: 12px; background: #000; overflow: visible; }
   .video-dialog::backdrop { background: rgb(4 18 56 / 0.8); }
   .frame { aspect-ratio: 16 / 9; }

@@ -300,11 +300,12 @@ export const zhCn: Dict = {
       }
     },
     "introVideo": {
-      "title": "30 秒了解 DataTug",
+      "title": "观看 1 分钟快速介绍",
       "close": "关闭视频",
-      "play": "播放 DataTug 30 秒视频",
-      "player": "30 秒了解 DataTug",
-      "all": "全部视频"
+      "play": "播放 DataTug 简介视频",
+      "player": "DataTug 视频介绍",
+      "all": "全部视频",
+      "short": "时间紧？30 秒看完"
     },
     "exploreVideo": {
       "title": "观看：我们在哪里卖得不够？",
