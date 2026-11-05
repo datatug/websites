@@ -19,7 +19,7 @@ const film = introFilm(locale);
 const short = shortFilm(locale);
 const own = locale === 'en' || locale === 'ru';
 ---
-{short && <div class="intro-short-row"><VideoThumb variant="link" class="intro-short" id={short.id} poster={short.poster} posterWidth={short.posterWidth} posterHeight={short.posterHeight} title={v.short} play={v.short} player={short.title} close={v.close} duration={short.duration}>{locale !== 'en' && <EnOnly locale={locale} />}</VideoThumb></div>}
+{short && <div class="intro-short-row"><VideoThumb variant="link" class="intro-short" hreflang={locale === 'en' ? undefined : 'en'} id={short.id} poster={short.poster} posterWidth={short.posterWidth} posterHeight={short.posterHeight} title={v.short} play={v.short} player={short.title} close={v.close} duration={short.duration}>{locale !== 'en' && <EnOnly locale={locale} />}</VideoThumb></div>}
 <VideoThumb class={short ? 'intro-thumb intro-thumb--after-short' : 'intro-thumb'} id={film.id} poster={film.poster} posterWidth={film.posterWidth} posterHeight={film.posterHeight} title={v.title} play={v.play} player={v.player} close={v.close} duration={film.duration} objectPosition={film.objectPosition} />
 <a class="intro-all" href={videosHref(locale)} hreflang={locale === 'en' || own ? undefined : 'en'}>{v.all}{!own && <EnOnly locale={locale} />}</a>
 

@@ -181,6 +181,9 @@ html:not(.js) .dt-js-only { display: none !important; }
 .incident-status h3 { font-size: 15px; margin: 0 0 8px; }
 .incident-status ul { list-style: none; margin: 0; padding: 0; }
 .incident-status li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid #edf2f9; font-size: 13px; }
+/* French only: «En cours de développement» is the one badge too long for the card beside its item (at 881px it stuck out by 22px), so there it may wrap its
+   own words. Scoped to French so the other languages' badges, which fit, keep their one line (an unscoped flex-shrink wrapped English «In development» too). */
+html[lang='fr'] .incident-status li > b { flex-shrink: 1; min-width: min-content; text-align: center; }
 .incident-status b { flex: none; font-size: 11px; font-weight: 700; color: #51678a; background: #eef3fa; border-radius: 999px; padding: 3px 9px; }
 .incident-status b.live { color: #0b6b47; background: #e6f6ee; }
 

@@ -31,12 +31,14 @@ interface Props {
   class?: string;
   /** `thumb` (the card, by default) or `link`: the title as a text link, with no poster */
   variant?: 'thumb' | 'link';
+  /** the film's language when it differs from the page's (for example `en` for an English film on a German page) */
+  hreflang?: string;
 }
-const { id, poster, posterWidth, posterHeight, title, play, player, close, duration, objectPosition = '60% 62%', aspect = '21 / 9', class: className, variant = 'thumb' } = Astro.props;
+const { id, poster, posterWidth, posterHeight, title, play, player, close, duration, objectPosition = '60% 62%', aspect = '21 / 9', class: className, variant = 'thumb', hreflang } = Astro.props;
 ---
 <div class="video-thumb-wrap" data-video-thumb>
   {variant === 'link' ? (
-    <a class:list={['video-link', className]} href={'https://youtu.be/' + id} title={play} data-youtube-id={id}><span class="video-link-play" aria-hidden="true"></span>{title}<slot /></a>
+    <a class:list={['video-link', className]} href={'https://youtu.be/' + id} hreflang={hreflang} title={play} data-youtube-id={id}><span class="video-link-play" aria-hidden="true"></span>{title}<slot /></a>
   ) : (
     <a class:list={['video-thumb', className]} href={'https://youtu.be/' + id} title={play} data-youtube-id={id} style={`--video-thumb-aspect:${aspect};--video-thumb-position:${objectPosition}`}>
       <span class="thumb">

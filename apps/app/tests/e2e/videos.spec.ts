@@ -107,6 +107,9 @@ test.describe('"DataTug in 30" as the shorter version above the hero (founder 20
       await expect(short).toHaveAttribute('data-youtube-id', FILMS.en.in30);
       await expect(short).toHaveAttribute('href', `https://youtu.be/${FILMS.en.in30}`);
       await expect(short.locator('.en-only')).toHaveCount(url === '/' ? 0 : 1);
+      // an English film on another language's page says so (hreflang), as the page's other links to English do
+      if (url === '/') await expect(short).not.toHaveAttribute('hreflang');
+      else await expect(short).toHaveAttribute('hreflang', 'en');
       await short.click();
       await expect(page.locator('dialog[open] iframe')).toHaveAttribute('src', new RegExp(`^https://www\\.youtube-nocookie\\.com/embed/${FILMS.en.in30}\\b`));
       await page.keyboard.press('Escape');
