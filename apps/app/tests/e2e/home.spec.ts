@@ -136,6 +136,22 @@ for (const lang of LANGS) {
       }
     });
 
+    test('hero: nothing in the illustration covers the "All videos" link (2026-11-05: the tow line swallowed its clicks on wide screens)', async ({ page }) => {
+      for (const width of [1000, 1440, 1920, 2560, 3440]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await page.goto(home);
+        const link = page.locator('.intro-all');
+        await link.scrollIntoViewIfNeeded();
+        // probe the settled layout: the tow line grows during the entrance animation
+        await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+        const covered = await link.evaluate((a) => {
+          const b = a.getBoundingClientRect();
+          return [0.1, 0.5, 0.9].map((f) => document.elementFromPoint(b.left + b.width * f, b.top + b.height / 2)).filter((e) => !(e && a.contains(e))).map((e) => e?.getAttribute('class') ?? e?.tagName ?? 'nothing');
+        });
+        expect(covered, `${width}px: the link is the topmost element across its width`).toEqual([]);
+      }
+    });
+
     test('hero: the boat and the water are above the fold on common screens', async ({ browser }) => {
       for (const [width, height] of [[1280, 680], [1440, 790], [1536, 730], [1600, 900], [1720, 1000], [1920, 970]]) {
         const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
