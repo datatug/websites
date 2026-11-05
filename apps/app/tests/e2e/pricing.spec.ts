@@ -328,9 +328,9 @@ test('pricing: users and active-user illustrations explain access, overage and p
   const capacity = page.locator('[data-example="prepaid-capacity"]');
   await expect(access.locator('figcaption')).toContainText(`${included + 3} users have access. In the first paid month, even if all ${included + 3} are active, the extra charge is €0.`);
   await expect(access.locator('figcaption')).toContainText(`After that, if ${included} are active, all are included`);
-  await expect(access.locator('figcaption')).toContainText(`${allActive.overageUsers} extra × €20 = ${formatMoney(allActive.monthlyOverageCents)} monthly overage on top of the Business base.`);
+  await expect(access.locator('figcaption')).toContainText(`${allActive.overageUsers} extra × €25 = ${formatMoney(allActive.monthlyOverageCents)} monthly overage on top of the Business base.`);
   await expect(capacity.locator('figcaption')).toContainText(`After your first paid month, ${included} included + 10 prepaid = ${prepaid.coveredUsers} covered each month.`);
-  await expect(capacity.locator('figcaption')).toContainText(`${prepaid.overageUsers} extra × €20 = ${formatMoney(prepaid.monthlyOverageCents)} monthly overage on top of the Business base.`);
+  await expect(capacity.locator('figcaption')).toContainText(`${prepaid.overageUsers} extra × €25 = ${formatMoney(prepaid.monthlyOverageCents)} monthly overage on top of the Business base.`);
   const activityTrigger = page.locator('article[data-plan="business"] .plan-users .pricing-info-trigger');
   const activityHelp = page.locator('#active-user-help');
   await activityTrigger.click();
