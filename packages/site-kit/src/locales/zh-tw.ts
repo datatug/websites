@@ -273,6 +273,11 @@ export const zhtw: Deep<KitStrings> = {
       "player": "DataTug Perimeter 影片",
       "close": "關閉影片"
     },
+    "shortFilm": {
+      "title": "觀看精簡版",
+      "play": "播放 DataTug Perimeter 短片",
+      "player": "DataTug Perimeter 短片"
+    },
     "agentsFilm": {
       "title": "觀看關於 AI 代理的影片",
       "play": "播放關於 AI 代理與你的資料庫的 DataTug 影片",
