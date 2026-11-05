@@ -335,6 +335,12 @@ test('Perimeter section: in every locale right after the platform strip, the fil
     assert.match(section, /<a class="video-thumb[^"]*" href="https:\/\/youtu\.be\/N_fNJ_aqU5k"[^>]*data-youtube-id="N_fNJ_aqU5k"/, `${l}: the film`);
     assert.match(section, /src="\/img\/p-perimeter-vision-poster-1280-r5\.webp"/, `${l}: the poster`);
     assert.match(section, /data-status="in-development"[^>]*data-feature="perimeter"/, `${l}: in development, from the registry`);
+    // the status list files Perimeter in its own group, in its own words (founder 2026-11-05: never "In development")
+    const own = page(l).match(/data-group="perimeter"[\s\S]*?<\/ul>/)?.[0] ?? '';
+    assert.ok(own.includes('data-feature="perimeter"'), `${l}: Perimeter's own group in the status list`);
+    assert.ok(own.includes(`>${kitStrings(l).perimeter.chip}<`), `${l}: its group's chip in Perimeter's words`);
+    const inDev = page(l).match(/data-group="in-development"[\s\S]*?<\/ul>/)?.[0] ?? '';
+    assert.ok(!inDev.includes('data-feature="perimeter"'), `${l}: not in the in-development group`);
     assert.doesNotMatch(section, /zzQGBU-f_54/, `${l}: the AI-agents film is the hero's, not this section's`);
     assert.match(section, /href="https:\/\/datatug\.app\/en\/videos\/"/, `${l}: the videos page`);
     // nothing from YouTube is loaded by the page itself: no iframe, no script, no image from it (the player is created on click)
