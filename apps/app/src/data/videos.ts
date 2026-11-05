@@ -1,7 +1,7 @@
 /**
  * DataTug's films, in the order the videos page (src/pages/en/videos.astro) shows them. One list feeds the cards and the
  * VideoObject structured data, so a film is added in one place. The page exists in English and Russian (`/en/videos/`, `/ru/videos/`):
- * the Russian page lists the films with Russian narration and on-screen words: the first four (YouTube, Unlisted, 2026-10-29) and the Perimeter short film.
+ * the Russian page lists the films with Russian narration and on-screen words: the first four (YouTube, Unlisted, on the DataTugApp channel since 2026-11-05) and the Perimeter short film.
  * The Perimeter short film (2026-11-05, 42 s) has English and Russian cuts: each videos page lists its own. The two longer Perimeter films (2026-11-04: the vision film and the AI-agents film) are English only; their records are the kit's
  * (`@datatug/site-kit/films`), shared with the other two sites. So is the "every stack" film (2026-11-04, English only), which the home page's
  * data-sources section shows on every language.
@@ -31,14 +31,14 @@ export interface Video {
 }
 
 /** The "Phantom Orders" overview film's YouTube id (unlisted). */
-export const OVERVIEW_ID = 'mBKmMAXO3z8';
+export const OVERVIEW_ID = '0wjvbZiiZNQ';
 
 /** The "every stack" film with its poster on this site: one record for the videos page and the home page's data-sources section. */
 const EVERY_STACK_VIDEO: Video = { ...EVERY_STACK_FILM, poster: `/static/illustrations/${EVERY_STACK_POSTER_FILE}` };
 
 /** "DataTug in 30 seconds" (YouTube, Unlisted, 2026-11-05): the shorter version of the introduction. */
 export const IN_30_EN: Video = {
-  id: 'Dkq1uoMZa5E',
+  id: 'P8c-uw29XyE',
   title: 'DataTug in 30 seconds',
   duration: '0:30',
   seconds: 30,
@@ -54,7 +54,7 @@ export const IN_30_EN: Video = {
 export const DATATUG_VIDEOS: Video[] = [
   IN_30_EN,
   {
-    id: 'tjOzdzB_PGA',
+    id: 'ZtpVrFJlVEM',
     title: 'Introduction (1 minute)',
     duration: '1:01',
     seconds: 61,
@@ -63,6 +63,7 @@ export const DATATUG_VIDEOS: Video[] = [
     posterWidth: 1280,
     posterHeight: 721,
     objectPosition: '60% 62%',
+    uploaded: '2026-11-05',
   },
   {
     id: OVERVIEW_ID,
@@ -74,10 +75,11 @@ export const DATATUG_VIDEOS: Video[] = [
     posterWidth: 1280,
     posterHeight: 720,
     objectPosition: '50% 50%',
+    uploaded: '2026-11-05',
     more: { href: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/walkthrough/phantom-orders', text: 'Solve the case in the public demo' },
   },
   {
-    id: '_mla67RoPWY',
+    id: 'ENjhplq2SQ0',
     title: 'Where are we underselling?',
     duration: '1:30',
     seconds: 90,
@@ -86,6 +88,7 @@ export const DATATUG_VIDEOS: Video[] = [
     posterWidth: 1280,
     posterHeight: 720,
     objectPosition: '50% 40%',
+    uploaded: '2026-11-05',
   },
   // The Perimeter short film (42 s, 2026-11-05): the short way in, just before the vision film it shortens; the home page's Perimeter section shows it first.
   { ...PERIMETER_SHORT_FILM, poster: `/static/illustrations/${PERIMETER_SHORT_POSTER_FILE}` },
@@ -118,11 +121,11 @@ export const VIDEO_LOCALES = ['en', 'ru'] as const;
 export type VideoLocale = (typeof VIDEO_LOCALES)[number];
 
 /** The Russian "Phantom Orders" overview film's YouTube id (unlisted). */
-export const OVERVIEW_ID_RU = 'GwjmcaiwXLY';
+export const OVERVIEW_ID_RU = 'Jf64V9RbZGw';
 
 export const DATATUG_VIDEOS_RU: Video[] = [
   {
-    id: 'vZ269hlOMBs',
+    id: 'uT2t8WEoaDQ',
     title: 'Знакомство с DataTug',
     duration: '1:09',
     seconds: 69,
@@ -131,6 +134,7 @@ export const DATATUG_VIDEOS_RU: Video[] = [
     posterWidth: 1280,
     posterHeight: 720,
     objectPosition: '60% 62%',
+    uploaded: '2026-11-05',
   },
   {
     id: OVERVIEW_ID_RU,
@@ -142,10 +146,11 @@ export const DATATUG_VIDEOS_RU: Video[] = [
     posterWidth: 1280,
     posterHeight: 720,
     objectPosition: '50% 50%',
+    uploaded: '2026-11-05',
     more: { href: 'https://datatug.app/project/github.com/datatug/datatug-demo-project/demo-project-1/-/walkthrough/phantom-orders', text: 'Решить кейс в публичном демо' },
   },
   {
-    id: 'fIPbE_RpZeI',
+    id: 'WQSbbGYb2yw',
     title: 'Где мы продаём меньше, чем могли бы?',
     duration: '1:46',
     seconds: 106,
@@ -154,6 +159,7 @@ export const DATATUG_VIDEOS_RU: Video[] = [
     posterWidth: 1280,
     posterHeight: 720,
     objectPosition: '50% 40%',
+    uploaded: '2026-11-05',
   },
   // The Perimeter short film in Russian (2026-11-05): the one Perimeter film with Russian narration; the home page's Perimeter section shows it first on /ru/.
   { ...PERIMETER_SHORT_FILM_RU, poster: `/static/illustrations/${PERIMETER_SHORT_POSTER_FILE_RU}` },
@@ -176,8 +182,8 @@ export const MEANINGGRAPH_VIDEO_RU: Video = {
 export function filmsFor(locale: string): { datatug: Video[]; meaningGraph: Video } {
   return locale === 'ru' ? { datatug: DATATUG_VIDEOS_RU, meaningGraph: MEANINGGRAPH_VIDEO_RU } : { datatug: DATATUG_VIDEOS, meaningGraph: MEANINGGRAPH_VIDEO };
 }
-const INTRO_ID = { en: 'tjOzdzB_PGA', ru: 'vZ269hlOMBs' } as const;
-const EXPLAINER_ID = { en: '_mla67RoPWY', ru: 'fIPbE_RpZeI' } as const;
+const INTRO_ID = { en: 'ZtpVrFJlVEM', ru: 'uT2t8WEoaDQ' } as const;
+const EXPLAINER_ID = { en: 'ENjhplq2SQ0', ru: 'WQSbbGYb2yw' } as const;
 /** A film of a language by its YouTube id (the lists are ordered for the videos page, so the home page picks its films by id). */
 function filmOf(locale: string, ids: { en: string; ru: string }): Video {
   const id = locale === 'ru' ? ids.ru : ids.en;
