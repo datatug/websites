@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "astro sync && tsc --noEmit",
     "test": "node --test test/*.test.mjs",
     "test:e2e": "playwright test",
     "smoke": "node scripts/post-deploy-smoke.mjs",

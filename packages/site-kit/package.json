@@ -30,7 +30,7 @@
     "./assets/*": "./src/assets/*"
   },
   "scripts": {
-    "check": "astro check",
+    "check": "astro sync && tsc --noEmit",
     "test": "node --test test/*.test.mjs",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='src/analytics/**' --test-coverage-include='src/scripts/analytics-consent.ts' --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/analytics-*.test.mjs",
     "record:cli": "node --experimental-strip-types scripts/record-cli-examples.mjs",
