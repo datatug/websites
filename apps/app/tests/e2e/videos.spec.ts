@@ -4,8 +4,8 @@ import { failOnConsoleErrors, overflowX } from './helpers';
 
 /** The films of each language, by YouTube id: the English ones, and the Russian ones (Unlisted, 2026-10-29). */
 const FILMS = {
-  en: { in30: 'P8c-uw29XyE', intro: 'ZtpVrFJlVEM', overview: '0wjvbZiiZNQ', explainer: 'ENjhplq2SQ0', short: 'xk2UbbesqXU', perimeter: 'D_9IuvXuvSs', agents: 'w0Q_wAZ9xMM', everyStack: '9FfjzdotP1U', meaningGraph: 'FQKSkWI0qDM', pricing: 'dBDtiRy7xWU' },
-  ru: { intro: 'uT2t8WEoaDQ', overview: 'Jf64V9RbZGw', explainer: 'WQSbbGYb2yw', short: 'cD6vlmXxbM0', meaningGraph: 'qMVx6FR20GA', pricing: 'qDCWGd8x07Q' },
+  en: { in30: 'P8c-uw29XyE', intro: '8-KHMVIe1S0', overview: '0wjvbZiiZNQ', explainer: 'ENjhplq2SQ0', short: 'xk2UbbesqXU', perimeter: 'D_9IuvXuvSs', agents: 'w0Q_wAZ9xMM', everyStack: '9FfjzdotP1U', meaningGraph: 'FQKSkWI0qDM', pricing: 'dBDtiRy7xWU' },
+  ru: { intro: 'rMjZr91x6SI', overview: 'Jf64V9RbZGw', explainer: 'WQSbbGYb2yw', short: 'cD6vlmXxbM0', meaningGraph: 'qMVx6FR20GA', pricing: 'qDCWGd8x07Q' },
 } as const;
 
 /** The overlay player loads YouTube; the tests look at its address only, so nothing leaves for the network. */
