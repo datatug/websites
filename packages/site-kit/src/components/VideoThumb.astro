@@ -31,7 +31,7 @@ interface Props {
   class?: string;
   /** `thumb` (the card, by default) or `link`: the title as a text link, with no poster */
   variant?: 'thumb' | 'link';
-  /** the film's language when it differs from the page's (for example `en` for an English film on a German page) */
+  /** `variant="link"` only (the card ignores it): the film's language when it differs from the page's, for example `en` for an English film on a German page */
   hreflang?: string;
 }
 const { id, poster, posterWidth, posterHeight, title, play, player, close, duration, objectPosition = '60% 62%', aspect = '21 / 9', class: className, variant = 'thumb', hreflang } = Astro.props;

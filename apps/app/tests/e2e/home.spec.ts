@@ -567,19 +567,22 @@ test('old CLI links: /en/#x and /ru/#x are the landing\'s own addresses and neve
 test.describe('every language: no horizontal overflow on the home page', () => {
   for (const locale of LOCALES) {
     test(`/${locale === 'en' ? '' : locale + '/'} at the widths where the header or the footer changes`, async ({ browser }) => {
-      test.slow();
+      // one page per language, resized: lazy images are loaded once by the first scroll, and they never change the page's width
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const page = await ctx.newPage();
+      await page.goto(locale === 'en' ? '/' : `/${locale}/`);
+      await scrollThrough(page);
       for (const width of [320, 360, 390, 768, 881, 1101, 1180, 1260, 1320, 1321, 1440]) {
-        const ctx = await browser.newContext({ viewport: { width, height: 900 } });
-        const page = await ctx.newPage();
-        await page.goto(locale === 'en' ? '/' : `/${locale}/`);
-        await scrollThrough(page);
+        await page.setViewportSize({ width, height: 900 });
         await expectNoClipping(page, `/${locale}/ at ${width}px`);
-        for (const sel of ['.site-header .container', '.site-footer .container']) {
-          const box = (await page.locator(sel).first().boundingBox())!;
-          expect(box.x + box.width, `/${locale}/ at ${width}px: ${sel} right edge`).toBeLessThanOrEqual(width + 1);
+        // what the header and the footer hold, not their containers (a container is as wide as its parent, whatever sticks out of it)
+        for (const sel of ['.site-header .header-tools', '.site-header .brand', '.site-footer .footer-grid > *']) {
+          for (const box of await page.locator(sel).evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => r.right))) {
+            expect(box, `/${locale}/ at ${width}px: ${sel} right edge`).toBeLessThanOrEqual(width + 1);
+          }
         }
-        await ctx.close();
       }
+      await ctx.close();
     });
   }
 });
