@@ -1,7 +1,7 @@
 /**
  * DataTug's films, in the order the videos page (src/pages/en/videos.astro) shows them. One list feeds the cards and the
  * VideoObject structured data, so a film is added in one place. The page exists in English and Russian (`/en/videos/`, `/ru/videos/`):
- * the Russian films are the first four with Russian narration and on-screen words (YouTube, Unlisted, 2026-10-29), listed below the English ones.
+ * the Russian page lists the films with Russian narration and on-screen words: the first four (YouTube, Unlisted, 2026-10-29) and the Perimeter short film.
  * The Perimeter short film (2026-11-05, 42 s) has English and Russian cuts: each videos page lists its own. The two longer Perimeter films (2026-11-04: the vision film and the AI-agents film) are English only; their records are the kit's
  * (`@datatug/site-kit/films`), shared with the other two sites. So is the "every stack" film (2026-11-04, English only), which the home page's
  * data-sources section shows on every language.

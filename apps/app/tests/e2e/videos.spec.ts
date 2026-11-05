@@ -186,7 +186,7 @@ test.describe('the Perimeter section on the home page (founder 2026-11-04: "a ke
     });
   }
 
-  // two up: side by side on a wide screen, one above the other on a phone, never wider than the page
+  // three films: in one row on a wide screen, one above the other on a phone, never wider than the page
   for (const [name, width, height, sideBySide] of [['desktop', 1440, 900, true], ['phone', 390, 844, false]] as const) {
     test(`/: the three Perimeter films ${sideBySide ? 'side by side' : 'stacked'} at ${name} width (${width}px)`, async ({ page }) => {
       await page.setViewportSize({ width, height });
