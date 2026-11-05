@@ -300,10 +300,10 @@ export const ko: Dict = {
       }
     },
     "introVideo": {
-      "title": "1분 소개 영상 시청",
+      "title": "30초 만에 보는 DataTug",
       "close": "동영상 닫기",
-      "play": "DataTug 소개 동영상 재생",
-      "player": "DataTug 소개 영상",
+      "play": "DataTug 30초 동영상 재생",
+      "player": "30초 만에 보는 DataTug",
       "all": "모든 동영상"
     },
     "exploreVideo": {

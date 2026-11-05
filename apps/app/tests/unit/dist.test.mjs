@@ -870,7 +870,7 @@ test('the sitemap gives the demo page its two versions, not a cluster of fourtee
 
 // ---- 7. the videos page in English and Russian, and the Russian films on the Russian home page (founder 2026-10-29: the Russian films, on YouTube) ----
 
-const EN_FILMS = ['tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'N_fNJ_aqU5k', 'zzQGBU-f_54', 'v4j5kItqBLQ', 'FQKSkWI0qDM'];
+const EN_FILMS = ['Dkq1uoMZa5E', 'tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'N_fNJ_aqU5k', 'zzQGBU-f_54', 'v4j5kItqBLQ', 'FQKSkWI0qDM'];
 const RU_FILMS = ['vZ269hlOMBs', 'GwjmcaiwXLY', 'fIPbE_RpZeI', 'qMVx6FR20GA'];
 /** The Perimeter vision film (English only, round 5: the fixed ending), which every home page shows in its Perimeter section (founder 2026-11-04). */
 const PERIMETER_ID = 'N_fNJ_aqU5k';
@@ -878,6 +878,11 @@ const PERIMETER_ID = 'N_fNJ_aqU5k';
 const AGENTS_ID = 'zzQGBU-f_54';
 /** The "every stack" film (English only, 2026-11-04), in the data-sources section of every home page (founder 2026-11-05). */
 const EVERY_STACK_ID = 'v4j5kItqBLQ';
+/** "DataTug in 30 seconds" (2026-11-05): the main film, first on the English videos page and the hero's on every language but Russian (founder 2026-11-05). */
+const IN_30_ID = 'Dkq1uoMZa5E';
+/** The English 1-minute introduction: still on the English videos page, no longer on any home page (Russian's hero is its own Russian intro). */
+const INTRO_ID = 'tjOzdzB_PGA';
+const EXPLAINER_ID = '_mla67RoPWY';
 
 test('the data-sources section: the "every stack" film by id behind a plain link, its committed poster, the lists and the heading kept, the English note off the English page', opts, () => {
   assert.ok(existsSync(join(dist, 'static', 'illustrations', 'every-stack-poster-1280.webp')), 'the poster is served');
@@ -925,7 +930,7 @@ test('the videos page: /en/videos/ lists the English films, /ru/videos/ the Russ
     assert.deepEqual(canonical(html), [`https://datatug.app/${l}/videos/`], l);
     assert.deepEqual(cluster(html), ['en https://datatug.app/en/videos/', 'ru https://datatug.app/ru/videos/', 'x-default https://datatug.app/en/videos/'], l);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${l}: one h1`);
-    // its films (seven English, four Russian: the two Perimeter films and the "every stack" film are English only), each as a card with its YouTube address, and one VideoObject each in the structured data
+    // its films (eight English, four Russian: the two Perimeter films and the "every stack" film are English only), each as a card with its YouTube address, and one VideoObject each in the structured data
     assert.deepEqual(ids(html, l === 'ru' ? RU_FILMS : EN_FILMS), l === 'ru' ? RU_FILMS : EN_FILMS, `${l}: its films`);
     assert.deepEqual(ids(html, l === 'ru' ? EN_FILMS : RU_FILMS), [], `${l}: none of the other language's films`);
     const videoObjects = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].flatMap((m) => JSON.parse(m[1])).filter((o) => o['@type'] === 'VideoObject');
@@ -943,6 +948,12 @@ test('the videos page: /en/videos/ lists the English films, /ru/videos/ the Russ
       assert.equal(agents?.uploadDate, '2026-11-04T00:00:00+00:00', 'the AI-agents film: uploadDate');
       assert.equal(agents?.duration, 'PT4M0S', 'the AI-agents film: duration');
       assert.equal(videoObjects.find((o) => o.contentUrl === `https://youtu.be/${PERIMETER_ID}`)?.duration, 'PT2M16S', 'the vision film: duration');
+      // "DataTug in 30" (2026-11-05): first on the page and in the structured data, its own upload day and its thirty seconds
+      assert.equal(videoObjects[0]?.contentUrl, `https://youtu.be/${IN_30_ID}`, 'the main film first');
+      assert.equal(videoObjects[0]?.uploadDate, '2026-11-05T00:00:00+00:00', 'the main film: uploadDate');
+      assert.equal(videoObjects[0]?.duration, 'PT30S', 'the main film: duration');
+      assert.ok(existsSync(join(dist, 'static', 'illustrations', 'datatug-in-30-poster-1280.webp')), 'the main film\'s poster is served');
+      assert.match(html, /<h2[^>]*>Introduction \(1 minute\) <span class="video-length"[^>]*>1:01<\/span><\/h2>/, 'the 1-minute introduction stays, re-titled');
     }
     // the switcher opens the page in the other language, the home page in every other
     assert.match(html, new RegExp(`href="/${l === 'en' ? 'ru' : 'en'}/videos/"`), `${l}: the switcher's other version`);
@@ -965,8 +976,12 @@ test('the Russian home page shows the Russian films (the hero, the explainer, th
     const ru = url === '/ru/';
     const shown = [...html.matchAll(/data-youtube-id="([^"]+)"/g)].map((m) => m[1]).sort();
     // the hero, the explainer and the MeaningGraph film (last) in the page's language, and the two Perimeter films and the "every stack" film (English only) on every page
-    const want = (ru ? [RU_FILMS[0], RU_FILMS[2], RU_FILMS.at(-1)] : [EN_FILMS[0], EN_FILMS[2], EN_FILMS.at(-1)]).concat(PERIMETER_ID, AGENTS_ID, EVERY_STACK_ID).sort();
+    const want = (ru ? [RU_FILMS[0], RU_FILMS[2], RU_FILMS.at(-1)] : [IN_30_ID, EXPLAINER_ID, EN_FILMS.at(-1)]).concat(PERIMETER_ID, AGENTS_ID, EVERY_STACK_ID).sort();
     assert.deepEqual(shown, want, `${url}: the films on the home page`);
+    // the hero plays "DataTug in 30" on every language but Russian, which keeps its 1-minute introduction for now
+    const hero = html.match(/<a class="video-thumb[^"]*intro-thumb[^"]*"[^>]*>/)?.[0];
+    assert.match(hero ?? '', new RegExp(`data-youtube-id="${ru ? RU_FILMS[0] : IN_30_ID}"`), `${url}: the hero's film`);
+    assert.ok(!html.includes(`data-youtube-id="${INTRO_ID}"`), `${url}: the English 1-minute intro is no longer on the home page`);
     assert.match(html, ru ? /class="intro-all" href="\/ru\/videos\/"(?![^>]*hreflang)/ : /class="intro-all" href="\/en\/videos\/"[^>]*>/, `${url}: the hero's link to all films`);
     if (!ru && url !== '/en/' && url !== '/') assert.match(html, /class="intro-all" href="\/en\/videos\/" hreflang="en"/, `${url}: an English page, marked`);
     assert.ok(!html.includes('/static/illustrations/intro-video-poster-ru-1280.webp') || ru, `${url}: the Russian poster is the Russian page's`);

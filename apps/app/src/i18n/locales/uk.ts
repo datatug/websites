@@ -300,10 +300,10 @@ export const uk: Dict = {
       }
     },
     "introVideo": {
-      "title": "Перегляньте 1-хвилинне знайомство",
+      "title": "Перегляньте DataTug за 30 секунд",
       "close": "Закрити відео",
-      "play": "Дивитися відео про DataTug",
-      "player": "Знайомство з DataTug",
+      "play": "Дивитися 30-секундне відео про DataTug",
+      "player": "DataTug за 30 секунд",
       "all": "Усі відео"
     },
     "exploreVideo": {

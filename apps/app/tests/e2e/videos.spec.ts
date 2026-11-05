@@ -4,7 +4,7 @@ import { failOnConsoleErrors, overflowX } from './helpers';
 
 /** The films of each language, by YouTube id: the English ones, and the Russian ones (Unlisted, 2026-10-29). */
 const FILMS = {
-  en: { intro: 'tjOzdzB_PGA', overview: 'mBKmMAXO3z8', explainer: '_mla67RoPWY', perimeter: 'N_fNJ_aqU5k', agents: 'zzQGBU-f_54', everyStack: 'v4j5kItqBLQ', meaningGraph: 'FQKSkWI0qDM' },
+  en: { in30: 'Dkq1uoMZa5E', intro: 'tjOzdzB_PGA', overview: 'mBKmMAXO3z8', explainer: '_mla67RoPWY', perimeter: 'N_fNJ_aqU5k', agents: 'zzQGBU-f_54', everyStack: 'v4j5kItqBLQ', meaningGraph: 'FQKSkWI0qDM' },
   ru: { intro: 'vZ269hlOMBs', overview: 'GwjmcaiwXLY', explainer: 'fIPbE_RpZeI', meaningGraph: 'qMVx6FR20GA' },
 } as const;
 
@@ -36,9 +36,9 @@ test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () 
     check();
   });
 
-  test('/en/ keeps the English films', async ({ page }) => {
+  test('/en/ keeps the English films, with "DataTug in 30" in the hero', async ({ page }) => {
     await page.goto('/en/');
-    await expect(page.locator('[data-video-thumb] .video-thumb').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId))).resolves.toEqual([FILMS.en.intro, FILMS.en.perimeter, FILMS.en.agents, FILMS.en.everyStack, FILMS.en.explainer, FILMS.en.meaningGraph]);
+    await expect(page.locator('[data-video-thumb] .video-thumb').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId))).resolves.toEqual([FILMS.en.in30, FILMS.en.perimeter, FILMS.en.agents, FILMS.en.everyStack, FILMS.en.explainer, FILMS.en.meaningGraph]);
     await expect(page.locator('.intro-all')).toHaveAttribute('href', '/en/videos/');
   });
 
@@ -70,11 +70,11 @@ test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () 
     check();
   });
 
-  test('/en/videos/: the English films, with the two Perimeter films (English only) before the MeaningGraph one', async ({ page }) => {
+  test('/en/videos/: the English films, "DataTug in 30" first and the 1-minute introduction next, with the two Perimeter films (English only) before the MeaningGraph one', async ({ page }) => {
     await page.goto('/en/videos/');
     await expect(page.locator('h1')).toHaveText('DataTug videos');
     const ids = await page.locator('.video-card .video-thumb').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId));
-    expect(ids).toEqual([FILMS.en.intro, FILMS.en.overview, FILMS.en.explainer, FILMS.en.perimeter, FILMS.en.agents, FILMS.en.everyStack, FILMS.en.meaningGraph]);
+    expect(ids).toEqual([FILMS.en.in30, FILMS.en.intro, FILMS.en.overview, FILMS.en.explainer, FILMS.en.perimeter, FILMS.en.agents, FILMS.en.everyStack, FILMS.en.meaningGraph]);
     await expect(page.locator('link[rel="alternate"][hreflang="ru"]')).toHaveAttribute('href', 'https://datatug.app/ru/videos/');
   });
 
@@ -94,6 +94,25 @@ test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () 
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
   });
+});
+
+test.describe('"DataTug in 30" in the hero (founder 2026-11-05: "Make it main video replacing the current one")', () => {
+  for (const url of ['/', '/de/']) {
+    test(`${url}: the hero thumb shows the product poster and opens the 30-second film from youtube-nocookie.com`, async ({ page }) => {
+      const check = failOnConsoleErrors(page);
+      await blockYouTube(page);
+      await page.goto(url);
+      const hero = page.locator('.intro-thumb');
+      await expect(hero).toHaveAttribute('data-youtube-id', FILMS.en.in30);
+      await expect(hero.locator('img')).toHaveAttribute('src', /datatug-in-30-poster-1280\.webp/);
+      await expect(hero.locator('.duration')).toHaveText('0:30');
+      await hero.click();
+      await expect(page.locator('dialog[open] iframe')).toHaveAttribute('src', new RegExp(`^https://www\\.youtube-nocookie\\.com/embed/${FILMS.en.in30}\\b`));
+      await page.keyboard.press('Escape');
+      await expect(page.locator('dialog[open]')).toHaveCount(0);
+      check();
+    });
+  }
 });
 
 test.describe('the Perimeter section on the home page (founder 2026-11-04: "a key and killer feature")', () => {
