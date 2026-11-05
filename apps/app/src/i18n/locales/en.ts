@@ -202,6 +202,11 @@ export const en = {
       play: 'Play the sales-per-capita explainer',
       player: 'Where are we underselling? — DataTug explainer',
     },
+    sourcesVideo: {
+      title: 'Watch: every stack, one harbour',
+      play: 'Play the film: DataTug works with the databases you already use',
+      player: 'Every stack, one harbour — DataTug film',
+    },
     meaningGraph: {
       eyebrow: 'Meanings, with MeaningGraph.I/O',
       title: ['Your data,', 'with its meaning attached.'],

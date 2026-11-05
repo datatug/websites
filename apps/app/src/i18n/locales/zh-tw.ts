@@ -311,6 +311,11 @@ export const zhTw: Dict = {
       "play": "播放人均銷售額說明影片",
       "player": "我們在哪裡賣得不夠？— DataTug 說明影片"
     },
+    "sourcesVideo": {
+      "title": "觀看：任何技術堆疊，同一個港灣",
+      "play": "播放影片：DataTug 支援你已在使用的資料庫",
+      "player": "任何技術堆疊，同一個港灣 — DataTug 影片"
+    },
     "meaningGraph": {
       "eyebrow": "涵義，與 MeaningGraph.I/O 一起",
       "title": [

@@ -4,7 +4,7 @@ import { failOnConsoleErrors, overflowX } from './helpers';
 
 /** The films of each language, by YouTube id: the English ones, and the Russian ones (Unlisted, 2026-10-29). */
 const FILMS = {
-  en: { intro: 'tjOzdzB_PGA', overview: 'mBKmMAXO3z8', explainer: '_mla67RoPWY', perimeter: 'N_fNJ_aqU5k', agents: 'zzQGBU-f_54', meaningGraph: 'FQKSkWI0qDM' },
+  en: { intro: 'tjOzdzB_PGA', overview: 'mBKmMAXO3z8', explainer: '_mla67RoPWY', perimeter: 'N_fNJ_aqU5k', agents: 'zzQGBU-f_54', everyStack: 'v4j5kItqBLQ', meaningGraph: 'FQKSkWI0qDM' },
   ru: { intro: 'vZ269hlOMBs', overview: 'GwjmcaiwXLY', explainer: 'fIPbE_RpZeI', meaningGraph: 'qMVx6FR20GA' },
 } as const;
 
@@ -14,13 +14,13 @@ async function blockYouTube(page: Page) {
 }
 
 test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () => {
-  test('/ru/: the hero, the explore section and the MeaningGraph section play the Russian films; the Perimeter section the two English Perimeter films', async ({ page }) => {
+  test('/ru/: the hero, the explore section and the MeaningGraph section play the Russian films; the Perimeter section the two English Perimeter films; the data-sources section the English "every stack" film', async ({ page }) => {
     const check = failOnConsoleErrors(page);
     await blockYouTube(page);
     await page.goto('/ru/');
     const thumbs = page.locator('[data-video-thumb] .video-thumb');
-    await expect(thumbs).toHaveCount(5);
-    await expect(thumbs.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId))).resolves.toEqual([FILMS.ru.intro, FILMS.en.perimeter, FILMS.en.agents, FILMS.ru.explainer, FILMS.ru.meaningGraph]);
+    await expect(thumbs).toHaveCount(6);
+    await expect(thumbs.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId))).resolves.toEqual([FILMS.ru.intro, FILMS.en.perimeter, FILMS.en.agents, FILMS.en.everyStack, FILMS.ru.explainer, FILMS.ru.meaningGraph]);
     // the hero's thumb carries the Russian poster and no «(англ.)»; its "all videos" link opens the Russian videos page, with no English mark
     const hero = page.locator('.intro-thumb');
     await expect(hero.locator('img')).toHaveAttribute('src', /intro-video-poster-ru-1280\.webp/);
@@ -38,7 +38,7 @@ test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () 
 
   test('/en/ keeps the English films', async ({ page }) => {
     await page.goto('/en/');
-    await expect(page.locator('[data-video-thumb] .video-thumb').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId))).resolves.toEqual([FILMS.en.intro, FILMS.en.perimeter, FILMS.en.agents, FILMS.en.explainer, FILMS.en.meaningGraph]);
+    await expect(page.locator('[data-video-thumb] .video-thumb').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId))).resolves.toEqual([FILMS.en.intro, FILMS.en.perimeter, FILMS.en.agents, FILMS.en.everyStack, FILMS.en.explainer, FILMS.en.meaningGraph]);
     await expect(page.locator('.intro-all')).toHaveAttribute('href', '/en/videos/');
   });
 
@@ -74,7 +74,7 @@ test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () 
     await page.goto('/en/videos/');
     await expect(page.locator('h1')).toHaveText('DataTug videos');
     const ids = await page.locator('.video-card .video-thumb').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId));
-    expect(ids).toEqual([FILMS.en.intro, FILMS.en.overview, FILMS.en.explainer, FILMS.en.perimeter, FILMS.en.agents, FILMS.en.meaningGraph]);
+    expect(ids).toEqual([FILMS.en.intro, FILMS.en.overview, FILMS.en.explainer, FILMS.en.perimeter, FILMS.en.agents, FILMS.en.everyStack, FILMS.en.meaningGraph]);
     await expect(page.locator('link[rel="alternate"][hreflang="ru"]')).toHaveAttribute('href', 'https://datatug.app/ru/videos/');
   });
 

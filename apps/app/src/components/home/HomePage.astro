@@ -4,7 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import { homeStructuredData } from '../../lib/structured-data';
 import PlatformStrip from '@datatug/site-kit/components/PlatformStrip.astro';
 import PricingSummary from '@datatug/site-kit/components/PricingSummary.astro';
-import { countryName } from '@datatug/site-kit/strings';
+import { countryName, kitStrings } from '@datatug/site-kit/strings';
 import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
 import { dict } from '../../i18n';
 import { fmt } from '../../lib/format';
@@ -14,7 +14,7 @@ import Related from '../inner/Related.astro';
 import { PROMO_SLUGS } from '../../content/pain-points';
 import EnOnly from '../EnOnly.astro';
 import IntroVideo from './IntroVideo.astro';
-import { explainerFilm } from '../../data/videos';
+import { explainerFilm, sourcesFilm } from '../../data/videos';
 import VideoThumb from '@datatug/site-kit/components/VideoThumb.astro';
 import MeaningGraphSection from './MeaningGraphSection.astro';
 import PerimeterSection from '@datatug/site-kit/components/PerimeterSection.astro';
@@ -39,6 +39,8 @@ const { locale } = Astro.props;
 const t = dict(locale);
 const h = t.home;
 const explainer = explainerFilm(locale);
+// the "every stack" film in the data-sources section: English only, so every language shows it, and the others say it is in English (the kit's words, as the Perimeter films)
+const stackFilm = sourcesFilm();
 const nf = (digits?: number) => new Intl.NumberFormat(locale, digits === undefined ? {} : { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const n0 = nf();
 const n2 = nf(2);
@@ -143,7 +145,7 @@ const b = h.builder;
   {/* DataTug Perimeter, high on the page as a dedicated section (founder 2026-11-04: "a key and killer feature"): the vision film, what it is for, in development. The kit's section, shared with datatug.ai and datatug.io. */}
   <PerimeterSection site="app" locale={locale} demoLive={DEMO_LIVE} poster="/static/illustrations/perimeter-vision-poster-1280-r5.webp" agentsPoster="/static/illustrations/perimeter-ai-agents-poster-1280.webp" videosHref={LINKS.videos} containerClass="home-wrap"><EnOnly slot="videos-mark" locale={locale} /></PerimeterSection>
 
-  {/* Data sources: what works today and what is coming, as two plain lists from the supported-databases catalogue. */}
+  {/* Data sources: what works today and what is coming, as two plain lists from the supported-databases catalogue, and the "every stack" film (founder 2026-11-05) beside them (under them on narrow screens). */}
   <section class="sources-section" aria-labelledby="sources-title"><div class="home-wrap sources-layout">
     <h2 id="sources-title">{h.sources.title}</h2>
     <Illo name="connect-sources" w={200} h={133} widths={[200, 400]} sizes="(max-width: 600px) 120px, 200px" class="sources-illo is-cut" />
@@ -152,6 +154,7 @@ const b = h.builder;
       <div class="sources-group not-yet"><h3>{h.sources.comingSoon}</h3><p class="sources-list">{notYet.map((item) => sourceName(item.name)).join(', ')}</p></div>
     </div>
     <a class="sources-details" href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{h.sources.details}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a>
+    <div class="sources-film"><VideoThumb class="sources-video" id={stackFilm.id} poster={stackFilm.poster} posterWidth={stackFilm.posterWidth} posterHeight={stackFilm.posterHeight} title={h.sourcesVideo.title} play={h.sourcesVideo.play} player={h.sourcesVideo.player} close={h.introVideo.close} duration={stackFilm.duration} objectPosition={stackFilm.objectPosition} aspect="16 / 9" />{locale !== 'en' && <p class="sources-film-note">{kitStrings(locale).perimeter.inEnglish}</p>}</div>
   </div></section>
 
   <AskDemo locale={locale} />

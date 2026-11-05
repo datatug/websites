@@ -311,6 +311,11 @@ export const fr: Dict = {
       "play": "Lire la vidéo explicative sur les ventes par habitant",
       "player": "Où vendons-nous trop peu ? — vidéo explicative DataTug"
     },
+    "sourcesVideo": {
+      "title": "À voir : chaque stack, un seul port",
+      "play": "Lire le film : DataTug fonctionne avec les bases de données que vous utilisez déjà",
+      "player": "Chaque stack, un seul port — film DataTug"
+    },
     "meaningGraph": {
       "eyebrow": "Le sens, avec MeaningGraph.I/O",
       "title": [

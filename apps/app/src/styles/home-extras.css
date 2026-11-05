@@ -121,10 +121,18 @@
 .sources-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 32px; align-items: center; }
 .sources-layout > h2, .sources-layout > .sources-columns, .sources-layout > .sources-details { grid-column: 2; }
 .sources-illo { grid-column: 1; grid-row: 1 / span 3; width: 200px; }
+/* the "every stack" film: under the lists by default; from 1100px a third column on the right, beside the heading and the lists */
+.sources-film { grid-column: 2; max-width: 480px; margin-top: 22px; }
+.sources-video { --video-thumb-label-wrap: normal; }
+.sources-film-note { margin: 8px 0 0; font-size: 13px; color: #586e90; }
+@media (min-width: 1100px) {
+  .sources-layout { grid-template-columns: 200px minmax(0, 1fr) minmax(300px, 380px); }
+  .sources-film { grid-column: 3; grid-row: 1 / span 3; align-self: center; margin-top: 0; max-width: none; }
+}
 @media (max-width: 600px) {
   .sources-layout { grid-template-columns: 120px minmax(0, 1fr); column-gap: 12px; }
   .sources-illo { grid-row: 1; width: 120px; }
-  .sources-layout > .sources-columns, .sources-layout > .sources-details { grid-column: 1 / -1; }
+  .sources-layout > .sources-columns, .sources-layout > .sources-details, .sources-film { grid-column: 1 / -1; }
 }
 .sources-section h2 { overflow-wrap: anywhere; margin: 0 0 18px; color: var(--home-navy); font-size: clamp(24px, 2.2vw, 36px); line-height: 1.15; letter-spacing: -.045em; }
 .sources-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 40px; }

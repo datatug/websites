@@ -311,6 +311,11 @@ export const zhCn: Dict = {
       "play": "播放人均销售额讲解视频",
       "player": "我们在哪里卖得不够？— DataTug 讲解视频"
     },
+    "sourcesVideo": {
+      "title": "观看：任何技术栈，同一个港湾",
+      "play": "播放视频：DataTug 支持你已在使用的数据库",
+      "player": "任何技术栈，同一个港湾 — DataTug 视频"
+    },
     "meaningGraph": {
       "eyebrow": "含义，与 MeaningGraph.I/O 一起",
       "title": [
