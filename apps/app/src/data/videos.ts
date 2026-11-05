@@ -74,7 +74,7 @@ export const DATATUG_VIDEOS: Video[] = [
   IN_30_EN,
   PRICING_FILM_EN,
   {
-    id: 'ZtpVrFJlVEM',
+    id: '8-KHMVIe1S0',
     title: 'Introduction (1 minute)',
     duration: '1:01',
     seconds: 61,
@@ -159,7 +159,7 @@ export const PRICING_FILM_RU: Video = {
 
 export const DATATUG_VIDEOS_RU: Video[] = [
   {
-    id: 'uT2t8WEoaDQ',
+    id: 'rMjZr91x6SI',
     title: 'Знакомство с DataTug',
     duration: '1:09',
     seconds: 69,
@@ -217,7 +217,7 @@ export const MEANINGGRAPH_VIDEO_RU: Video = {
 export function filmsFor(locale: string): { datatug: Video[]; meaningGraph: Video } {
   return locale === 'ru' ? { datatug: DATATUG_VIDEOS_RU, meaningGraph: MEANINGGRAPH_VIDEO_RU } : { datatug: DATATUG_VIDEOS, meaningGraph: MEANINGGRAPH_VIDEO };
 }
-const INTRO_ID = { en: 'ZtpVrFJlVEM', ru: 'uT2t8WEoaDQ' } as const;
+const INTRO_ID = { en: '8-KHMVIe1S0', ru: 'rMjZr91x6SI' } as const;
 const EXPLAINER_ID = { en: 'ENjhplq2SQ0', ru: 'WQSbbGYb2yw' } as const;
 /** A film of a language by its YouTube id (the lists are ordered for the videos page, so the home page picks its films by id). */
 function filmOf(locale: string, ids: { en: string; ru: string }): Video {

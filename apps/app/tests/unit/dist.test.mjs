@@ -872,8 +872,8 @@ test('the sitemap gives the demo page its two versions, not a cluster of fourtee
 
 /** A film's YouTube id, read from src/data/videos.ts (the pricing film's, recorded on upload). */
 const filmId = (name) => readFileSync(join(dist, '..', 'src', 'data', 'videos.ts'), 'utf8').match(new RegExp(`export const ${name}: Video = \\{\\s*id: '([^']+)'`))[1];
-const EN_FILMS = ['P8c-uw29XyE', filmId('PRICING_FILM_EN'), 'ZtpVrFJlVEM', '0wjvbZiiZNQ', 'ENjhplq2SQ0', 'xk2UbbesqXU', 'D_9IuvXuvSs', 'w0Q_wAZ9xMM', '9FfjzdotP1U', 'FQKSkWI0qDM'];
-const RU_FILMS = ['uT2t8WEoaDQ', 'Jf64V9RbZGw', 'WQSbbGYb2yw', filmId('PRICING_FILM_RU'), 'cD6vlmXxbM0', 'qMVx6FR20GA'];
+const EN_FILMS = ['P8c-uw29XyE', filmId('PRICING_FILM_EN'), '8-KHMVIe1S0', '0wjvbZiiZNQ', 'ENjhplq2SQ0', 'xk2UbbesqXU', 'D_9IuvXuvSs', 'w0Q_wAZ9xMM', '9FfjzdotP1U', 'FQKSkWI0qDM'];
+const RU_FILMS = ['rMjZr91x6SI', 'Jf64V9RbZGw', 'WQSbbGYb2yw', filmId('PRICING_FILM_RU'), 'cD6vlmXxbM0', 'qMVx6FR20GA'];
 /** The Perimeter short film (2026-11-05, 42 s): first in the Perimeter section, its Russian cut on /ru/ (founder 2026-11-05: "Perimeter section + videos"). */
 const SHORT_PERIMETER = { en: 'xk2UbbesqXU', ru: 'cD6vlmXxbM0' };
 /** The Perimeter vision film (English only, round 5: the fixed ending), which every home page shows in its Perimeter section (founder 2026-11-04). */
@@ -885,7 +885,7 @@ const EVERY_STACK_ID = '9FfjzdotP1U';
 /** "DataTug in 30 seconds" (2026-11-05): the shorter version, first on the English videos page and a link above the hero's thumb on every language but Russian (founder 2026-11-05: "Do not change hero video on DataTug.app yet. Add new video as a shorter version"). */
 const IN_30_ID = 'P8c-uw29XyE';
 /** The English 1-minute introduction: the hero's film on every language but Russian (Russian's is its own Russian intro). */
-const INTRO_ID = 'ZtpVrFJlVEM';
+const INTRO_ID = '8-KHMVIe1S0';
 const EXPLAINER_ID = 'ENjhplq2SQ0';
 
 test('the data-sources section: the "every stack" film by id behind a plain link, its committed poster, the lists and the heading kept, the English note off the English page', opts, () => {
