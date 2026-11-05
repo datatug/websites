@@ -870,8 +870,10 @@ test('the sitemap gives the demo page its two versions, not a cluster of fourtee
 
 // ---- 7. the videos page in English and Russian, and the Russian films on the Russian home page (founder 2026-10-29: the Russian films, on YouTube) ----
 
-const EN_FILMS = ['Dkq1uoMZa5E', 'tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'N_fNJ_aqU5k', 'zzQGBU-f_54', 'v4j5kItqBLQ', 'FQKSkWI0qDM'];
-const RU_FILMS = ['vZ269hlOMBs', 'GwjmcaiwXLY', 'fIPbE_RpZeI', 'qMVx6FR20GA'];
+/** A film's YouTube id, read from src/data/videos.ts (the pricing film's, recorded on upload). */
+const filmId = (name) => readFileSync(join(dist, '..', 'src', 'data', 'videos.ts'), 'utf8').match(new RegExp(`export const ${name}: Video = \\{\\s*id: '([^']+)'`))[1];
+const EN_FILMS = ['Dkq1uoMZa5E', filmId('PRICING_FILM_EN'), 'tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'N_fNJ_aqU5k', 'zzQGBU-f_54', 'v4j5kItqBLQ', 'FQKSkWI0qDM'];
+const RU_FILMS = ['vZ269hlOMBs', 'GwjmcaiwXLY', 'fIPbE_RpZeI', filmId('PRICING_FILM_RU'), 'qMVx6FR20GA'];
 /** The Perimeter vision film (English only, round 5: the fixed ending), which every home page shows in its Perimeter section (founder 2026-11-04). */
 const PERIMETER_ID = 'N_fNJ_aqU5k';
 /** The AI-agents film (English only), next to it in the Perimeter section, two up (founder 2026-11-04). */

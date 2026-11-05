@@ -6,6 +6,7 @@
 // Moved here from datatug.io (apps/io/src/components/PricingView.astro) with the page; the words, the states and the Subscribe behaviour are those of the original.
 import '../../styles/pricing.css';
 import Section from '../inner/Section.astro';
+import PricingFilm from './PricingFilm.astro';
 import { businessUsageCents, contactUrl, foundingCents, formatMoney, joinNames, listCents, monthsFree, paidPlans, subscribeUrl, supportUrl } from '@datatug/site-kit/pricing/lib.mjs';
 import { businessCheckoutUrl, deployedBusinessCheckoutUrl, deployedProCheckoutUrl } from '@datatug/site-kit/pricing/checkout-handoff.mjs';
 import { appHomeUrl } from '@datatug/site-kit/ecosystem';
@@ -352,6 +353,8 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
     if (info && !info.contains(event.relatedTarget as Node)) delete info.dataset.dismissed;
   });
 </script>
+
+<PricingFilm pricing={pricing} />
 
 <Section title="Limits and licence">
   <ul class="plain-list">
