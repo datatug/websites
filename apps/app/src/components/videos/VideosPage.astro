@@ -2,7 +2,7 @@
 /**
  * The videos page, `/en/videos/` and `/ru/videos/`: the films about DataTug, one VideoThumb card each (the card opens an overlay
  * player; the plain "Watch on YouTube" link is the same address the thumb links to), then the MeaningGraph.I/O film under its
- * own sub-heading. The Russian page lists the Russian films (the first four, with Russian narration and on-screen words; the two Perimeter films are English only); the
+ * own sub-heading. The Russian page lists the Russian films (with Russian narration and on-screen words: the first four, and the Perimeter short film; the two longer Perimeter films are English only); the
  * two pages name each other (hreflang, x-default: English) and the header's switcher opens one from the other.
  * The films are src/data/videos.ts; the words around them are below.
  */
@@ -24,7 +24,7 @@ const close = dict(locale).home.introVideo.close;
 const copy = ru
   ? {
       title: 'Видео о DataTug',
-      description: 'Короткие фильмы о DataTug на реальных данных: знакомство, расследование, вопрос о продажах и фильм MeaningGraph.I/O. Озвучены и подписаны по-русски.',
+      description: 'Короткие фильмы о DataTug на реальных данных: знакомство, расследование, вопрос о продажах, Perimeter и MeaningGraph.I/O. Озвучены и подписаны по-русски.',
       lede: 'Короткие фильмы о том, что делает DataTug, на реальных данных. Озвучены и подписаны по-русски.',
       play: (t: string) => `Смотреть: ${t}`,
       watch: 'Смотреть на YouTube',
