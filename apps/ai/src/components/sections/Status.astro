@@ -1,9 +1,14 @@
 ---
-/** "Where things stand": the whole feature registry, grouped by status. Every pill on the page reads from the same list. */
+/**
+ * "Where things stand": the whole feature registry, grouped by status. Every pill on the page reads from the same list.
+ * Perimeter has its own group, in its own words (founder 2026-11-05: "do not use “in development”"): the kit's Perimeter chip
+ * ("Evolving fast") and status line, placed before the in-development group. Its data-status-group stays the registry's status,
+ * so the page's pills and this list still agree by construction.
+ */
 import Section from '@datatug/site-kit/components/Section.astro';
 import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
-import { STATUSES, featuresWithStatus } from '@datatug/site-kit/features';
+import { STATUSES, featuresWithStatus, statusOf } from '@datatug/site-kit/features';
 import { kitStrings } from '@datatug/site-kit/strings';
 import { dict } from '../../i18n';
 import { DEMO_LIVE } from '../../lib/demo';
@@ -12,19 +17,29 @@ interface Props { locale: string }
 const { locale } = Astro.props;
 const s = dict(locale).status;
 const k = kitStrings(locale);
+/** Features shown in their own group, in their own words, instead of their status's group. */
+const OWN_GROUP = ['perimeter'] as const;
+const groups = STATUSES.flatMap((st) => {
+  const own = OWN_GROUP.filter((f) => statusOf(f, DEMO_LIVE) === st);
+  const rest = featuresWithStatus(st, DEMO_LIVE).filter((f) => !(OWN_GROUP as readonly string[]).includes(f));
+  return [
+    ...own.map((f) => ({ st, key: f, label: k.perimeter.chip, legend: k.perimeter.status, features: [f] })),
+    { st, key: st, label: undefined, legend: s.legend[st], features: rest },
+  ];
+});
 ---
 
 <Section id={s.id} band>
   <SectionHead id={s.id} title={s.title} accent={s.accent} lede={s.lede} />
   <div class="ledger">
     {
-      STATUSES.map((st) => (
-        <div class="ledger__group" data-status-group={st}>
+      groups.map((g) => (
+        <div class="ledger__group" data-status-group={g.st} data-group={g.key}>
           <div class="ledger__head">
-            <StatusPill status={st} locale={locale} />
-            <p>{s.legend[st]}</p>
+            <StatusPill status={g.st} locale={locale} label={g.label} />
+            <p>{g.legend}</p>
           </div>
-          <ul>{featuresWithStatus(st, DEMO_LIVE).map((f) => <li data-feature={f}>{k.features[f]}</li>)}</ul>
+          <ul>{g.features.map((f) => <li data-feature={f}>{k.features[f]}</li>)}</ul>
         </div>
       ))
     }
