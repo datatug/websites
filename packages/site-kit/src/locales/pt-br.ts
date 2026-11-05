@@ -253,6 +253,7 @@ export const ptbr: Deep<KitStrings> = {
   "perimeter": {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "Evoluindo rápido",
     "title": "Quem pode acessar seus dados",
     "accent": "e por quê?",
     "lede": {

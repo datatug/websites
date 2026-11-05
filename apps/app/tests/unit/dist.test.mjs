@@ -913,6 +913,8 @@ test('the Perimeter section: on every home page right after the platform strip, 
     assert.match(section, new RegExp(`<a class="video-thumb[^"]*" href="https://youtu\\.be/${AGENTS_ID}"[^>]*data-youtube-id="${AGENTS_ID}"`), `${url}: the AI-agents film`);
     assert.match(section, /src="\/static\/illustrations\/perimeter-ai-agents-poster-1280\.webp"/, `${url}: the AI-agents poster`);
     assert.match(section, /data-status="in-development"[^>]*data-feature="perimeter"/, `${url}: in development, from the kit's registry`);
+    assert.doesNotMatch(section, /In development|В разработке/, `${url}: the chip never says "In development" (founder 2026-11-05)`);
+    if (url === '/' || url === '/en/') assert.match(section, /dt-status__text">Evolving fast</, `${url}: the chip in Perimeter's own words`);
     assert.match(section, /class="dt-perimeter__videos" href="\/en\/videos\/"/, `${url}: the English videos page, where the film is listed`);
     assert.doesNotMatch(html, /<iframe[^>]*youtube|<script[^>]*youtube|<img[^>]*(youtube|ytimg)/, `${url}: nothing from YouTube before a click`);
     const english = url === '/' || url === '/en/';

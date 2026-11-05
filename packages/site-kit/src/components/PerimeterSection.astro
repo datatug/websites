@@ -6,7 +6,7 @@
  * from YouTube before that click.
  *
  * Confident and honest: the lede says what Perimeter does, the status line under it says Perimeter is evolving fast and its full capabilities
- * are coming soon, and the status chip is the registry's (`perimeter` in features.ts). The film is English only: under it the English page
+ * are coming soon, and the status chip is the registry's (`perimeter` in features.ts) with Perimeter's own label (`chip`: "Evolving fast", never "In development"). The film is English only: under it the English page
  * shows the film's title, every other language says the film is in English, and the link to the videos page (English) carries an English mark: the kit's «(in English)» words,
  * or the host's own mark in the `videos-mark` slot (datatug.app passes its EnOnly, so the mark is the one its other English-only links carry).
  *
@@ -60,7 +60,7 @@ const titleGap = gapAfter(p.title);
 <section id={sectionId} class:list={['dt-perimeter', agentsPoster && 'dt-perimeter--two']} aria-labelledby={`${sectionId}-title`} data-perimeter={site}>
   <div class:list={['dt-perimeter__inner', containerClass]}>
     <header class="dt-perimeter__head">
-      <p class="dt-perimeter__kicker"><span>{p.kicker}</span><StatusPill feature="perimeter" demoLive={demoLive} locale={locale} /></p>
+      <p class="dt-perimeter__kicker"><span>{p.kicker}</span><StatusPill feature="perimeter" demoLive={demoLive} locale={locale} label={p.chip} /></p>
       <h2 class="dt-perimeter__title" id={`${sectionId}-title`}>{p.title}{titleGap}<span class="dt-perimeter__accent">{p.accent}</span></h2>
       <p class="dt-perimeter__lede">{p.lede[site]}</p>
       <p class="dt-perimeter__status">{p.status}</p>

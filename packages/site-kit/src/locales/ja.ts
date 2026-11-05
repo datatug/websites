@@ -253,6 +253,7 @@ export const ja: Deep<KitStrings> = {
   "perimeter": {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "急速に進化中",
     "title": "あなたのデータに誰がアクセスできるのか、",
     "accent": "そしてなぜか。",
     "lede": {
