@@ -870,8 +870,10 @@ test('the sitemap gives the demo page its two versions, not a cluster of fourtee
 
 // ---- 7. the videos page in English and Russian, and the Russian films on the Russian home page (founder 2026-10-29: the Russian films, on YouTube) ----
 
-const EN_FILMS = ['P8c-uw29XyE', 'ZtpVrFJlVEM', '0wjvbZiiZNQ', 'ENjhplq2SQ0', 'xk2UbbesqXU', 'D_9IuvXuvSs', 'w0Q_wAZ9xMM', '9FfjzdotP1U', 'FQKSkWI0qDM'];
-const RU_FILMS = ['uT2t8WEoaDQ', 'Jf64V9RbZGw', 'WQSbbGYb2yw', 'cD6vlmXxbM0', 'qMVx6FR20GA'];
+/** A film's YouTube id, read from src/data/videos.ts (the pricing film's, recorded on upload). */
+const filmId = (name) => readFileSync(join(dist, '..', 'src', 'data', 'videos.ts'), 'utf8').match(new RegExp(`export const ${name}: Video = \\{\\s*id: '([^']+)'`))[1];
+const EN_FILMS = ['P8c-uw29XyE', filmId('PRICING_FILM_EN'), 'ZtpVrFJlVEM', '0wjvbZiiZNQ', 'ENjhplq2SQ0', 'xk2UbbesqXU', 'D_9IuvXuvSs', 'w0Q_wAZ9xMM', '9FfjzdotP1U', 'FQKSkWI0qDM'];
+const RU_FILMS = ['uT2t8WEoaDQ', 'Jf64V9RbZGw', 'WQSbbGYb2yw', filmId('PRICING_FILM_RU'), 'cD6vlmXxbM0', 'qMVx6FR20GA'];
 /** The Perimeter short film (2026-11-05, 42 s): first in the Perimeter section, its Russian cut on /ru/ (founder 2026-11-05: "Perimeter section + videos"). */
 const SHORT_PERIMETER = { en: 'xk2UbbesqXU', ru: 'cD6vlmXxbM0' };
 /** The Perimeter vision film (English only, round 5: the fixed ending), which every home page shows in its Perimeter section (founder 2026-11-04). */
