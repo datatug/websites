@@ -97,8 +97,11 @@ main() {
     trap 'rm -rf "$work_dir"' EXIT HUP INT TERM
     fetch "$work_dir/get-cli" "$INSTALLER_URL" || fail "could not download $INSTALLER_URL"
     # only a complete installer is run: it starts with its shebang and ends with its call
-    [ "$(head -n 1 "$work_dir/get-cli")" = '#!/bin/sh' ] && [ "$(sed '/^[[:space:]]*$/d' "$work_dir/get-cli" | tail -n 1)" = 'main "$@"' ] ||
+    if [ "$(head -n 1 "$work_dir/get-cli")" = '#!/bin/sh' ] && [ "$(sed '/^[[:space:]]*$/d' "$work_dir/get-cli" | tail -n 1)" = 'main "$@"' ]; then
+      :
+    else
       fail "$INSTALLER_URL is not the DataTug installer"
+    fi
     # the installer's messages go to stderr: stdout is the CLI's alone
     sh "$work_dir/get-cli" </dev/null >&2 || fail "the installer failed"
     rm -rf "$work_dir"
