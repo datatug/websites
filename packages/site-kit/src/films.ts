@@ -1,5 +1,6 @@
 /**
- * Films that more than one DataTug site shows. Today: the two DataTug Perimeter films (YouTube, Unlisted, 2026-11-04), English only.
+ * DataTug's English-only films, in one place for the sites that show them. Today: the two DataTug Perimeter films (YouTube, Unlisted, 2026-11-04),
+ * which more than one site shows, and the "every stack" film (datatug.app only, for now).
  * - The Perimeter vision film (round 5: the fixed ending), which every home page shows in its Perimeter section (components/PerimeterSection.astro).
  * - The AI-agents film, which datatug.ai shows in its hero and datatug.app and datatug.io show next to the vision film in the Perimeter section.
  * datatug.app lists both on its videos page (apps/app/src/data/videos.ts takes them from here, so the id, length and words live in one place).
@@ -53,6 +54,27 @@ export const AGENTS_FILM: Film = {
   seconds: 240,
   description:
     "AI agents are getting production database access through developers' own logins; this film shows what goes wrong, and how DataTug's Meaning Graph and Perimeter make agents safe and smarter: they know what the data means and what is sensitive, and get exactly the access a person approves, audited.",
+  posterWidth: 1280,
+  posterHeight: 720,
+  objectPosition: '50% 50%',
+  uploaded: '2026-11-04',
+  language: 'en',
+};
+
+/** The "every stack" film's poster file name on datatug.app (`/static/illustrations/`). */
+export const EVERY_STACK_POSTER_FILE = 'every-stack-poster-1280.webp';
+
+/**
+ * The "every stack" film (YouTube, Unlisted, 2026-11-04, English only): DataTug connecting to the databases you already use through DALgo adapters.
+ * datatug.app shows it in its home page's data-sources section and lists it on its videos page.
+ */
+export const EVERY_STACK_FILM: Film = {
+  id: 'v4j5kItqBLQ',
+  title: 'Every stack, one harbour: DataTug works with the databases you already use',
+  duration: '1:33',
+  seconds: 93,
+  description:
+    'DataTug connects to the databases you already use (PostgreSQL, Firestore, MongoDB, BigQuery, inGitDB and more) through DALgo adapters, so every stack is explored from one place.',
   posterWidth: 1280,
   posterHeight: 720,
   objectPosition: '50% 50%',

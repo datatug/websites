@@ -311,6 +311,11 @@ export const ptBr: Dict = {
       "play": "Reproduzir o vídeo explicativo de vendas per capita",
       "player": "Onde estamos vendendo abaixo do potencial? — vídeo explicativo do DataTug"
     },
+    "sourcesVideo": {
+      "title": "Assista: cada stack, um só porto",
+      "play": "Assistir ao vídeo: o DataTug funciona com os bancos de dados que você já usa",
+      "player": "Cada stack, um só porto — vídeo do DataTug"
+    },
     "meaningGraph": {
       "eyebrow": "Significados, com o MeaningGraph.I/O",
       "title": [

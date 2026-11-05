@@ -311,6 +311,11 @@ export const ko: Dict = {
       "play": "1인당 매출 설명 영상 재생",
       "player": "우리는 어디서 덜 팔고 있을까? — DataTug 설명 영상"
     },
+    "sourcesVideo": {
+      "title": "영상 보기: 어떤 스택이든, 하나의 항구",
+      "play": "영상 재생: DataTug는 이미 사용 중인 데이터베이스와 함께 작동합니다",
+      "player": "어떤 스택이든, 하나의 항구 — DataTug 영상"
+    },
     "meaningGraph": {
       "eyebrow": "의미를 MeaningGraph.I/O와 함께",
       "title": [

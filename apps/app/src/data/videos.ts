@@ -3,9 +3,10 @@
  * VideoObject structured data, so a film is added in one place. The page exists in English and Russian (`/en/videos/`, `/ru/videos/`):
  * the Russian films are the first four with Russian narration and on-screen words (YouTube, Unlisted, 2026-10-29), listed below the English ones.
  * The two Perimeter films (2026-11-04: the vision film and the AI-agents film) are English only; their records are the kit's
- * (`@datatug/site-kit/films`), shared with the other two sites.
+ * (`@datatug/site-kit/films`), shared with the other two sites. So is the "every stack" film (2026-11-04, English only), which the home page's
+ * data-sources section shows on every language.
  */
-import { AGENTS_FILM, AGENTS_POSTER_FILE, PERIMETER_FILM, PERIMETER_POSTER_FILE } from '@datatug/site-kit/films';
+import { AGENTS_FILM, AGENTS_POSTER_FILE, EVERY_STACK_FILM, EVERY_STACK_POSTER_FILE, PERIMETER_FILM, PERIMETER_POSTER_FILE } from '@datatug/site-kit/films';
 
 export interface Video {
   id: string;
@@ -27,6 +28,9 @@ export interface Video {
 
 /** The "Phantom Orders" overview film's YouTube id (unlisted). */
 export const OVERVIEW_ID = 'mBKmMAXO3z8';
+
+/** The "every stack" film with its poster on this site: one record for the videos page and the home page's data-sources section. */
+const EVERY_STACK_VIDEO: Video = { ...EVERY_STACK_FILM, poster: `/static/illustrations/${EVERY_STACK_POSTER_FILE}` };
 
 export const DATATUG_VIDEOS: Video[] = [
   {
@@ -67,6 +71,8 @@ export const DATATUG_VIDEOS: Video[] = [
   { ...PERIMETER_FILM, poster: `/static/illustrations/${PERIMETER_POSTER_FILE}` },
   // The AI-agents film: shared with datatug.ai (its hero) and datatug.io, so it lives in the kit too.
   { ...AGENTS_FILM, poster: `/static/illustrations/${AGENTS_POSTER_FILE}` },
+  // The "every stack" film: the databases DataTug works with, through DALgo adapters; the home page's data-sources section shows it.
+  EVERY_STACK_VIDEO,
 ];
 
 /** The film from the MeaningGraph.I/O project, shown under its own sub-heading. */
@@ -149,4 +155,6 @@ export function filmsFor(locale: string): { datatug: Video[]; meaningGraph: Vide
 /** The introduction (the hero's film), the sales explainer (the explore section's) and the MeaningGraph film of a language. */
 export const introFilm = (locale: string): Video => filmsFor(locale).datatug[0];
 export const explainerFilm = (locale: string): Video => filmsFor(locale).datatug[2];
+/** The "every stack" film (English only, so the same on every language), shown in the home page's data-sources section. */
+export const sourcesFilm = (): Video => EVERY_STACK_VIDEO;
 export const meaningGraphFilm = (locale: string): Video => filmsFor(locale).meaningGraph;
