@@ -870,12 +870,28 @@ test('the sitemap gives the demo page its two versions, not a cluster of fourtee
 
 // ---- 7. the videos page in English and Russian, and the Russian films on the Russian home page (founder 2026-10-29: the Russian films, on YouTube) ----
 
-const EN_FILMS = ['tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'N_fNJ_aqU5k', 'zzQGBU-f_54', 'FQKSkWI0qDM'];
+const EN_FILMS = ['tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'N_fNJ_aqU5k', 'zzQGBU-f_54', 'v4j5kItqBLQ', 'FQKSkWI0qDM'];
 const RU_FILMS = ['vZ269hlOMBs', 'GwjmcaiwXLY', 'fIPbE_RpZeI', 'qMVx6FR20GA'];
 /** The Perimeter vision film (English only, round 5: the fixed ending), which every home page shows in its Perimeter section (founder 2026-11-04). */
 const PERIMETER_ID = 'N_fNJ_aqU5k';
 /** The AI-agents film (English only), next to it in the Perimeter section, two up (founder 2026-11-04). */
 const AGENTS_ID = 'zzQGBU-f_54';
+/** The "every stack" film (English only, 2026-11-04), in the data-sources section of every home page (founder 2026-11-05). */
+const EVERY_STACK_ID = 'v4j5kItqBLQ';
+
+test('the data-sources section: the "every stack" film by id behind a plain link, its committed poster, the lists and the heading kept, the English note off the English page', opts, () => {
+  assert.ok(existsSync(join(dist, 'static', 'illustrations', 'every-stack-poster-1280.webp')), 'the poster is served');
+  for (const [url, html] of Object.entries(homes)) {
+    const section = html.match(/<section class="sources-section"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(section, `${url}: the section`);
+    assert.match(section, new RegExp(`<a class="video-thumb[^"]*sources-video[^"]*" href="https://youtu\\.be/${EVERY_STACK_ID}"[^>]*data-youtube-id="${EVERY_STACK_ID}"`), `${url}: the film`);
+    assert.match(section, /src="\/static\/illustrations\/every-stack-poster-1280\.webp"/, `${url}: the poster`);
+    assert.equal((section.match(/class="sources-list"/g) ?? []).length, 2, `${url}: the two lists`);
+    const english = url === '/' || url === '/en/';
+    assert.equal(/class="sources-film-note"/.test(section), !english, `${url}: the note that the film is in English`);
+    if (english) assert.match(section, />Connect the data sources you already use</, `${url}: the heading`);
+  }
+});
 
 test('the Perimeter section: on every home page right after the platform strip, the two films by id behind plain links, two up, in development, the English mark off the English page', opts, () => {
   assert.ok(existsSync(join(dist, 'static', 'illustrations', 'perimeter-vision-poster-1280-r5.webp')), 'the vision poster is served');
@@ -909,7 +925,7 @@ test('the videos page: /en/videos/ lists the English films, /ru/videos/ the Russ
     assert.deepEqual(canonical(html), [`https://datatug.app/${l}/videos/`], l);
     assert.deepEqual(cluster(html), ['en https://datatug.app/en/videos/', 'ru https://datatug.app/ru/videos/', 'x-default https://datatug.app/en/videos/'], l);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${l}: one h1`);
-    // its films (six English, four Russian: the two Perimeter films are English only), each as a card with its YouTube address, and one VideoObject each in the structured data
+    // its films (seven English, four Russian: the two Perimeter films and the "every stack" film are English only), each as a card with its YouTube address, and one VideoObject each in the structured data
     assert.deepEqual(ids(html, l === 'ru' ? RU_FILMS : EN_FILMS), l === 'ru' ? RU_FILMS : EN_FILMS, `${l}: its films`);
     assert.deepEqual(ids(html, l === 'ru' ? EN_FILMS : RU_FILMS), [], `${l}: none of the other language's films`);
     const videoObjects = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].flatMap((m) => JSON.parse(m[1])).filter((o) => o['@type'] === 'VideoObject');
@@ -948,8 +964,8 @@ test('the Russian home page shows the Russian films (the hero, the explainer, th
   for (const [url, html] of Object.entries(homes)) {
     const ru = url === '/ru/';
     const shown = [...html.matchAll(/data-youtube-id="([^"]+)"/g)].map((m) => m[1]).sort();
-    // the hero, the explainer and the MeaningGraph film (last) in the page's language, and the two Perimeter films (English only) on every page
-    const want = (ru ? [RU_FILMS[0], RU_FILMS[2], RU_FILMS.at(-1)] : [EN_FILMS[0], EN_FILMS[2], EN_FILMS.at(-1)]).concat(PERIMETER_ID, AGENTS_ID).sort();
+    // the hero, the explainer and the MeaningGraph film (last) in the page's language, and the two Perimeter films and the "every stack" film (English only) on every page
+    const want = (ru ? [RU_FILMS[0], RU_FILMS[2], RU_FILMS.at(-1)] : [EN_FILMS[0], EN_FILMS[2], EN_FILMS.at(-1)]).concat(PERIMETER_ID, AGENTS_ID, EVERY_STACK_ID).sort();
     assert.deepEqual(shown, want, `${url}: the films on the home page`);
     assert.match(html, ru ? /class="intro-all" href="\/ru\/videos\/"(?![^>]*hreflang)/ : /class="intro-all" href="\/en\/videos\/"[^>]*>/, `${url}: the hero's link to all films`);
     if (!ru && url !== '/en/' && url !== '/') assert.match(html, /class="intro-all" href="\/en\/videos\/" hreflang="en"/, `${url}: an English page, marked`);

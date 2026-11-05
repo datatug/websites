@@ -311,6 +311,11 @@ export const pl: Dict = {
       "play": "Odtwórz film o sprzedaży na mieszkańca",
       "player": "Gdzie sprzedajemy za mało? — film objaśniający DataTug"
     },
+    "sourcesVideo": {
+      "title": "Zobacz: każdy stos, jedna przystań",
+      "play": "Odtwórz film: DataTug działa z bazami danych, których już używasz",
+      "player": "Każdy stos, jedna przystań — film DataTug"
+    },
     "meaningGraph": {
       "eyebrow": "Znaczenia, z MeaningGraph.I/O",
       "title": [

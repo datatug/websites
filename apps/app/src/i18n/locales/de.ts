@@ -311,6 +311,11 @@ export const de: Dict = {
       "play": "Das Erklärvideo zum Umsatz pro Kopf abspielen",
       "player": "Wo verkaufen wir zu wenig? – DataTug-Erklärvideo"
     },
+    "sourcesVideo": {
+      "title": "Ansehen: jeder Stack, ein Hafen",
+      "play": "Den Film abspielen: DataTug arbeitet mit den Datenbanken, die Sie schon nutzen",
+      "player": "Jeder Stack, ein Hafen – DataTug-Film"
+    },
     "meaningGraph": {
       "eyebrow": "Bedeutungen, mit MeaningGraph.I/O",
       "title": [

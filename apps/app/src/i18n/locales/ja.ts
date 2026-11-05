@@ -311,6 +311,11 @@ export const ja: Dict = {
       "play": "人口あたり売上の解説動画を再生",
       "player": "売り伸ばせていない市場はどこ？ — DataTug 解説動画"
     },
+    "sourcesVideo": {
+      "title": "動画を見る：どんなスタックも、ひとつの港に",
+      "play": "動画を再生：DataTug はお使いのデータベースでそのまま動きます",
+      "player": "どんなスタックも、ひとつの港に — DataTug の動画"
+    },
     "meaningGraph": {
       "eyebrow": "意味を、MeaningGraph.I/O とともに",
       "title": [
