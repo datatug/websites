@@ -311,6 +311,11 @@ export const it: Dict = {
       "play": "Riproduci il video esplicativo sulle vendite pro capite",
       "player": "Dove vendiamo troppo poco? — video esplicativo di DataTug"
     },
+    "sourcesVideo": {
+      "title": "Guarda: ogni stack, un solo porto",
+      "play": "Riproduci il video: DataTug funziona con i database che usi già",
+      "player": "Ogni stack, un solo porto — video di DataTug"
+    },
     "meaningGraph": {
       "eyebrow": "Significati, con MeaningGraph.I/O",
       "title": [

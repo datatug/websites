@@ -311,6 +311,11 @@ export const tr: Dict = {
       "play": "Kişi başı satış anlatım videosunu oynat",
       "player": "Nerede yetersiz satıyoruz? — DataTug anlatım videosu"
     },
+    "sourcesVideo": {
+      "title": "İzleyin: her yığın, tek liman",
+      "play": "Filmi oynat: DataTug zaten kullandığınız veritabanlarıyla çalışır",
+      "player": "Her yığın, tek liman — DataTug filmi"
+    },
     "meaningGraph": {
       "eyebrow": "Anlamlar, MeaningGraph.I/O ile",
       "title": [
