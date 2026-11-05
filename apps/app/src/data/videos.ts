@@ -29,6 +29,9 @@ export interface Video {
 /** The "Phantom Orders" overview film's YouTube id (unlisted). */
 export const OVERVIEW_ID = 'mBKmMAXO3z8';
 
+/** The "every stack" film with its poster on this site: one record for the videos page and the home page's data-sources section. */
+const EVERY_STACK_VIDEO: Video = { ...EVERY_STACK_FILM, poster: `/static/illustrations/${EVERY_STACK_POSTER_FILE}` };
+
 export const DATATUG_VIDEOS: Video[] = [
   {
     id: 'tjOzdzB_PGA',
@@ -69,7 +72,7 @@ export const DATATUG_VIDEOS: Video[] = [
   // The AI-agents film: shared with datatug.ai (its hero) and datatug.io, so it lives in the kit too.
   { ...AGENTS_FILM, poster: `/static/illustrations/${AGENTS_POSTER_FILE}` },
   // The "every stack" film: the databases DataTug works with, through DALgo adapters; the home page's data-sources section shows it.
-  { ...EVERY_STACK_FILM, poster: `/static/illustrations/${EVERY_STACK_POSTER_FILE}` },
+  EVERY_STACK_VIDEO,
 ];
 
 /** The film from the MeaningGraph.I/O project, shown under its own sub-heading. */
@@ -153,5 +156,5 @@ export function filmsFor(locale: string): { datatug: Video[]; meaningGraph: Vide
 export const introFilm = (locale: string): Video => filmsFor(locale).datatug[0];
 export const explainerFilm = (locale: string): Video => filmsFor(locale).datatug[2];
 /** The "every stack" film (English only, so the same on every language), shown in the home page's data-sources section. */
-export const sourcesFilm = (): Video => ({ ...EVERY_STACK_FILM, poster: `/static/illustrations/${EVERY_STACK_POSTER_FILE}` });
+export const sourcesFilm = (): Video => EVERY_STACK_VIDEO;
 export const meaningGraphFilm = (locale: string): Video => filmsFor(locale).meaningGraph;

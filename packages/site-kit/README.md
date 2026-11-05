@@ -39,6 +39,11 @@ adopt the kit without a change of identity.
   (`platformHref`), words in `strings.ts` (`platform`), statuses from the registry. A site passes `site`, `locale`,
   `demoLive` (and `appUrl`, `localeHref`, `containerClass`); a site that does not load the kit's stylesheet maps the kit's
   tokens onto its own on `.dt-platform` (see apps/io/src/styles/home-extras.css).
+- **Films** `films.ts`: the record (YouTube id, title, length, description, poster size, upload day, language) of every English-only film
+  a site shows from the kit, each with its poster file name (`…_POSTER_FILE`; a new cut gets a new name, so no browser keeps the old poster):
+  the Perimeter vision film (`PERIMETER_FILM`, all three home pages' Perimeter section), the AI-agents film (`AGENTS_FILM`, datatug.ai's hero
+  and the Perimeter section on datatug.app and datatug.io) and the "every stack" film (`EVERY_STACK_FILM`, datatug.app's data-sources section).
+  datatug.app's videos page lists all three (apps/app/src/data/videos.ts).
 - **Perimeter section** `components/PerimeterSection.astro` with `films.ts`: the dedicated "DataTug Perimeter" section all three home
   pages show high on the page (founder 2026-11-04), built around the Perimeter vision film. Words in `strings.ts` (`perimeter`, all fourteen
   languages, the lede in each site's voice via `site`); status from the registry (`perimeter`: in development); a navy band that sets the
