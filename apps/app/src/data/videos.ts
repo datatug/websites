@@ -57,7 +57,7 @@ export const IN_30_EN: Video = {
  * Its source is datatug/backstage marketing/video-series/pricing. Approved by the founder and uploaded (YouTube, Unlisted) on 2026-11-05.
  */
 export const PRICING_FILM_EN: Video = {
-  id: 'ttknVlcgJvQ',
+  id: 'dBDtiRy7xWU',
   title: 'Pay for active users, not seats',
   duration: '0:41',
   seconds: 41,
@@ -142,7 +142,7 @@ export const OVERVIEW_ID_RU = 'GwjmcaiwXLY';
 
 /** The Russian cut of the pricing film (prices written "199 €", as on the Russian site); YouTube, Unlisted, 2026-11-05. */
 export const PRICING_FILM_RU: Video = {
-  id: 'Lwxi2EcBzXI',
+  id: 'qDCWGd8x07Q',
   title: 'Платите за активных, а не за места',
   duration: '0:45',
   seconds: 45,
