@@ -31,8 +31,8 @@ const pages = [
   {
     file: 'en/features/mcp-server/index.html',
     url: 'https://datatug.app/en/features/mcp-server/',
-    h1: 'Database MCP server',
-    phrases: ['database mcp server', 'postgres', 'sqlite', 'give an ai agent read-only database access'],
+    h1: 'MCP for database: a database MCP server',
+    phrases: ['mcp for database', 'database mcp server', 'mcp server postgres', 'model context protocol', 'structured query language', 'command-line interface', 'give an ai agent read-only database access'],
   },
   {
     file: 'en/compare/chat2db/index.html',
@@ -104,4 +104,16 @@ test('each new SEO page has one H1, a short title, a 140-160 character descripti
     assert.match(html, /href="https:\/\/openvaultdb\.com\/"/);
     assert.match(html, /href="\/en\/under-the-hood\/ovdb-session-storage\/"/);
   }
+  const mcp = read('en/features/mcp-server/index.html');
+  const lede = decode(mcp.match(/<p class="lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
+  assert.match(lede, /MCP for database means/);
+  assert.match(lede, /A database MCP server is/);
+  assert.match(lede, /MCP server Postgres means/);
+  assert.match(lede, /Model Context Protocol/);
+  assert.match(lede, /Structured Query Language/);
+  assert.match(lede, /command-line interface/);
+  const ways = read('en/ways-to-use/index.html');
+  assert.match(ways, /<p class="ways-lede">[\s\S]*<a href="\/en\/features\/mcp-server\/">MCP for database<\/a>/);
+  assert.match(ways, /<a href="\/en\/features\/mcp-server\/">Database MCP server<\/a>/);
+  assert.match(ways, /<a href="\/en\/features\/mcp-server\/">MCP server<\/a>/);
 });
