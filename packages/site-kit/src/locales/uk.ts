@@ -273,6 +273,11 @@ export const uk: Deep<KitStrings> = {
       "player": "Фільм про DataTug Perimeter",
       "close": "Закрити відео"
     },
+    "shortFilm": {
+      "title": "Дивитися коротку версію",
+      "play": "Відтворити короткий фільм про DataTug Perimeter",
+      "player": "DataTug Perimeter, короткий фільм"
+    },
     "agentsFilm": {
       "title": "Дивитися фільм про ШІ-агентів",
       "play": "Відтворити фільм DataTug про ШІ-агентів і вашу базу даних",

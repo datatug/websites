@@ -2,7 +2,7 @@
  * DataTug's films, in the order the videos page (src/pages/en/videos.astro) shows them. One list feeds the cards and the
  * VideoObject structured data, so a film is added in one place. The page exists in English and Russian (`/en/videos/`, `/ru/videos/`):
  * the Russian films are the first four with Russian narration and on-screen words (YouTube, Unlisted, 2026-10-29), listed below the English ones.
- * The two Perimeter films (2026-11-04: the vision film and the AI-agents film) are English only; their records are the kit's
+ * The Perimeter short film (2026-11-05, 42 s) has English and Russian cuts: each videos page lists its own. The two longer Perimeter films (2026-11-04: the vision film and the AI-agents film) are English only; their records are the kit's
  * (`@datatug/site-kit/films`), shared with the other two sites. So is the "every stack" film (2026-11-04, English only), which the home page's
  * data-sources section shows on every language.
  * "DataTug in 30" (2026-11-05, English, Unlisted) is the shorter version of the introduction: first on the English videos page, and a
@@ -10,7 +10,7 @@
  * DataTug.app yet. Add new video as a shorter version"). Russian shows no short link until a Russian cut exists: then add its record as
  * `IN_30_RU` and set `SHORT_FILM_RU` to it.
  */
-import { AGENTS_FILM, AGENTS_POSTER_FILE, EVERY_STACK_FILM, EVERY_STACK_POSTER_FILE, PERIMETER_FILM, PERIMETER_POSTER_FILE } from '@datatug/site-kit/films';
+import { AGENTS_FILM, AGENTS_POSTER_FILE, EVERY_STACK_FILM, EVERY_STACK_POSTER_FILE, PERIMETER_FILM, PERIMETER_POSTER_FILE, PERIMETER_SHORT_FILM, PERIMETER_SHORT_FILM_RU, PERIMETER_SHORT_POSTER_FILE, PERIMETER_SHORT_POSTER_FILE_RU } from '@datatug/site-kit/films';
 
 export interface Video {
   id: string;
@@ -87,6 +87,8 @@ export const DATATUG_VIDEOS: Video[] = [
     posterHeight: 720,
     objectPosition: '50% 40%',
   },
+  // The Perimeter short film (42 s, 2026-11-05): the short way in, just before the vision film it shortens; the home page's Perimeter section shows it first.
+  { ...PERIMETER_SHORT_FILM, poster: `/static/illustrations/${PERIMETER_SHORT_POSTER_FILE}` },
   // The Perimeter vision film (round 5, the fixed ending): shared with datatug.ai and datatug.io (their home pages show it too), so it lives in the kit.
   { ...PERIMETER_FILM, poster: `/static/illustrations/${PERIMETER_POSTER_FILE}` },
   // The AI-agents film: shared with datatug.ai (its hero) and datatug.io, so it lives in the kit too.
@@ -153,6 +155,8 @@ export const DATATUG_VIDEOS_RU: Video[] = [
     posterHeight: 720,
     objectPosition: '50% 40%',
   },
+  // The Perimeter short film in Russian (2026-11-05): the one Perimeter film with Russian narration; the home page's Perimeter section shows it first on /ru/.
+  { ...PERIMETER_SHORT_FILM_RU, poster: `/static/illustrations/${PERIMETER_SHORT_POSTER_FILE_RU}` },
 ];
 
 export const MEANINGGRAPH_VIDEO_RU: Video = {

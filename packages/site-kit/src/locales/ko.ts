@@ -273,6 +273,11 @@ export const ko: Deep<KitStrings> = {
       "player": "DataTug Perimeter 영상",
       "close": "동영상 닫기"
     },
+    "shortFilm": {
+      "title": "짧은 버전 보기",
+      "play": "DataTug Perimeter 짧은 영상 재생",
+      "player": "DataTug Perimeter 짧은 영상"
+    },
     "agentsFilm": {
       "title": "AI 에이전트 영상 보기",
       "play": "AI 에이전트와 데이터베이스에 관한 DataTug 영상 재생",
