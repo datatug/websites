@@ -300,10 +300,10 @@ export const ja: Dict = {
       }
     },
     "introVideo": {
-      "title": "1分間の紹介を見る",
+      "title": "30秒でわかる DataTug を見る",
       "close": "動画を閉じる",
-      "play": "DataTug 紹介動画を再生",
-      "player": "DataTug 紹介",
+      "play": "DataTug の30秒動画を再生",
+      "player": "30秒でわかる DataTug",
       "all": "すべての動画"
     },
     "exploreVideo": {

@@ -191,10 +191,10 @@ export const en = {
     },
 
     introVideo: {
-      title: 'Watch the 1-minute intro',
+      title: 'Watch DataTug in 30 seconds',
       close: 'Close video',
-      play: 'Play the DataTug intro video',
-      player: 'DataTug introduction',
+      play: 'Play the 30-second DataTug film',
+      player: 'DataTug in 30 seconds',
       all: 'All videos',
     },
     exploreVideo: {
