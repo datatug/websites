@@ -172,7 +172,7 @@ test('the English pricing words are the kit\'s own (so passing them changes noth
   assert.ok(kit.includes(`businessFormat = '${en.home.pricing.businessFormat}'`), 'the English Business format is the kit\'s default');
 });
 
-test('the Russian pricing speaks of «тарифы» everywhere (title and body), and the Business chip reads «99 €/мес. + использование», without the kit\'s «база»', () => {
+test('the Russian pricing speaks of «тарифы» everywhere (title and body), and the Business chip reads «199 €/мес. + использование», without the kit\'s «база»', () => {
   const { title, body, businessFormat, month, priceFormat } = ru.home.pricing;
   assert.match(title, /Облачные тарифы/);
   assert.match(body, /облачные тарифы/);
@@ -180,6 +180,6 @@ test('the Russian pricing speaks of «тарифы» everywhere (title and body)
   assert.equal(businessFormat, '{price}{month} {usage}');
   assert.doesNotMatch(businessFormat, /\{base\}/);
   // what the kit makes of it (its Russian «+ использование», the page's month and price format)
-  const chip = businessFormat.replace('{price}', priceFormat.replace('{amount}', '99').replace('{currency}', '€')).replace('{month}', month).replace('{usage}', '+ использование');
-  assert.equal(chip, '99 €/мес. + использование');
+  const chip = businessFormat.replace('{price}', priceFormat.replace('{amount}', '199').replace('{currency}', '€')).replace('{month}', month).replace('{usage}', '+ использование');
+  assert.equal(chip, '199 €/мес. + использование');
 });

@@ -108,7 +108,7 @@ export const ru: Dict = {
       body: 'Начните бесплатно с локального CLI. Сравните облачные тарифы для индивидуальной работы и команд. Подключите своего ИИ-провайдера или выберите управляемый ИИ, если он доступен.',
       month: '/мес.',
       priceFormat: '{amount} {currency}',
-      // «99 €/мес. + использование»: the kit's order would read «99 € база /мес. + использование», with «база» (jargon) between the price and the period
+      // «199 €/мес. + использование»: the kit's order would read «199 € база /мес. + использование», with «база» (jargon) between the price and the period
       businessFormat: '{price}{month} {usage}',
     },
 
