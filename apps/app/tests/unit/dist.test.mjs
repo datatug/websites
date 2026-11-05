@@ -870,11 +870,13 @@ test('the sitemap gives the demo page its two versions, not a cluster of fourtee
 
 // ---- 7. the videos page in English and Russian, and the Russian films on the Russian home page (founder 2026-10-29: the Russian films, on YouTube) ----
 
-const EN_FILMS = ['Dkq1uoMZa5E', 'tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'N_fNJ_aqU5k', 'zzQGBU-f_54', 'v4j5kItqBLQ', 'FQKSkWI0qDM'];
-const RU_FILMS = ['vZ269hlOMBs', 'GwjmcaiwXLY', 'fIPbE_RpZeI', 'qMVx6FR20GA'];
+const EN_FILMS = ['Dkq1uoMZa5E', 'tjOzdzB_PGA', 'mBKmMAXO3z8', '_mla67RoPWY', 'ZJP1K90OXNU', 'N_fNJ_aqU5k', 'zzQGBU-f_54', 'v4j5kItqBLQ', 'FQKSkWI0qDM'];
+const RU_FILMS = ['vZ269hlOMBs', 'GwjmcaiwXLY', 'fIPbE_RpZeI', 'EnOi5RYyDuM', 'qMVx6FR20GA'];
+/** The Perimeter short film (2026-11-05, 42 s): first in the Perimeter section, its Russian cut on /ru/ (founder 2026-11-05: "Perimeter section + videos"). */
+const SHORT_PERIMETER = { en: 'ZJP1K90OXNU', ru: 'EnOi5RYyDuM' };
 /** The Perimeter vision film (English only, round 5: the fixed ending), which every home page shows in its Perimeter section (founder 2026-11-04). */
 const PERIMETER_ID = 'N_fNJ_aqU5k';
-/** The AI-agents film (English only), next to it in the Perimeter section, two up (founder 2026-11-04). */
+/** The AI-agents film (English only), next to it in the Perimeter section (founder 2026-11-04), after the short film and the vision film. */
 const AGENTS_ID = 'zzQGBU-f_54';
 /** The "every stack" film (English only, 2026-11-04), in the data-sources section of every home page (founder 2026-11-05). */
 const EVERY_STACK_ID = 'v4j5kItqBLQ';
@@ -898,9 +900,10 @@ test('the data-sources section: the "every stack" film by id behind a plain link
   }
 });
 
-test('the Perimeter section: on every home page right after the platform strip, the two films by id behind plain links, two up, in development, the English mark off the English page', opts, () => {
+test('the Perimeter section: on every home page right after the platform strip, the three films by id behind plain links (the short one first, in the page language), in development, the English mark off the English page', opts, () => {
   assert.ok(existsSync(join(dist, 'static', 'illustrations', 'perimeter-vision-poster-1280-r5.webp')), 'the vision poster is served');
   assert.ok(existsSync(join(dist, 'static', 'illustrations', 'perimeter-ai-agents-poster-1280.webp')), 'the AI-agents poster is served');
+  for (const f of ['perimeter-short-poster-1280.webp', 'perimeter-short-poster-ru-1280.webp']) assert.ok(existsSync(join(dist, 'static', 'illustrations', f)), `${f} is served`);
   assert.ok(!existsSync(join(dist, 'static', 'illustrations', 'perimeter-vision-poster-1280.webp')), 'the old poster is gone');
   for (const [url, html] of Object.entries(homes)) {
     const ids = [...html.matchAll(/<section[^>]* id="([a-z-]+)"/g)].map((m) => m[1]);
@@ -909,7 +912,17 @@ test('the Perimeter section: on every home page right after the platform strip, 
     assert.ok(section, `${url}: the section`);
     assert.match(section, new RegExp(`<a class="video-thumb[^"]*" href="https://youtu\\.be/${PERIMETER_ID}"[^>]*data-youtube-id="${PERIMETER_ID}"`), `${url}: the film`);
     assert.match(section, /src="\/static\/illustrations\/perimeter-vision-poster-1280-r5\.webp"/, `${url}: the poster`);
-    assert.match(section, /class="dt-perimeter dt-perimeter--two"/, `${url}: two up`);
+    assert.match(section, /class="dt-perimeter dt-perimeter--two dt-perimeter--three"/, `${url}: three films`);
+    const shortId = url === '/ru/' ? SHORT_PERIMETER.ru : SHORT_PERIMETER.en;
+    const clips = [...section.matchAll(/data-film="([a-z]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(clips, ['short', 'vision', 'agents'], `${url}: the short film first`);
+    assert.match(section, new RegExp(`<a class="video-thumb[^"]*" href="https://youtu\\.be/${shortId}"[^>]*data-youtube-id="${shortId}"`), `${url}: the short film in the page's language`);
+    // the note under the short film: its own title where the film is in the page's language (English, Russian), else that it is in English
+    const shortNote = section.match(/data-film="short"[\s\S]*?<p class="dt-perimeter__note"[^>]*>([^<]*)<\/p>/)?.[1];
+    const shortWant = url === '/ru/' ? 'DataTug Perimeter: только нужный доступ, всегда под аудитом' : url === '/' || url === '/en/' ? 'DataTug Perimeter: just enough access, always audited' : undefined;
+    if (shortWant) assert.equal(shortNote, shortWant, `${url}: the short film's own title`);
+    else assert.ok(shortNote && !shortNote.includes('DataTug Perimeter:'), `${url}: the note says the film is in English`);
+    assert.match(section, url === '/ru/' ? /src="\/static\/illustrations\/perimeter-short-poster-ru-1280\.webp"/ : /src="\/static\/illustrations\/perimeter-short-poster-1280\.webp"/, `${url}: the short film's poster`);
     assert.match(section, new RegExp(`<a class="video-thumb[^"]*" href="https://youtu\\.be/${AGENTS_ID}"[^>]*data-youtube-id="${AGENTS_ID}"`), `${url}: the AI-agents film`);
     assert.match(section, /src="\/static\/illustrations\/perimeter-ai-agents-poster-1280\.webp"/, `${url}: the AI-agents poster`);
     assert.match(section, /data-status="in-development"[^>]*data-feature="perimeter"/, `${url}: in development, from the kit's registry`);
@@ -932,7 +945,7 @@ test('the videos page: /en/videos/ lists the English films, /ru/videos/ the Russ
     assert.deepEqual(canonical(html), [`https://datatug.app/${l}/videos/`], l);
     assert.deepEqual(cluster(html), ['en https://datatug.app/en/videos/', 'ru https://datatug.app/ru/videos/', 'x-default https://datatug.app/en/videos/'], l);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${l}: one h1`);
-    // its films (eight English, four Russian: the two Perimeter films and the "every stack" film are English only), each as a card with its YouTube address, and one VideoObject each in the structured data
+    // its films (nine English, five Russian: the Perimeter short film has a Russian cut; the two longer Perimeter films and the "every stack" film are English only), each as a card with its YouTube address, and one VideoObject each in the structured data
     assert.deepEqual(ids(html, l === 'ru' ? RU_FILMS : EN_FILMS), l === 'ru' ? RU_FILMS : EN_FILMS, `${l}: its films`);
     assert.deepEqual(ids(html, l === 'ru' ? EN_FILMS : RU_FILMS), [], `${l}: none of the other language's films`);
     const videoObjects = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].flatMap((m) => JSON.parse(m[1])).filter((o) => o['@type'] === 'VideoObject');
@@ -977,8 +990,8 @@ test('the Russian home page shows the Russian films (the hero, the explainer, th
   for (const [url, html] of Object.entries(homes)) {
     const ru = url === '/ru/';
     const shown = [...html.matchAll(/data-youtube-id="([^"]+)"/g)].map((m) => m[1]).sort();
-    // the hero, the explainer and the MeaningGraph film (last) in the page's language, the short film's link (not on Russian), and the two Perimeter films and the "every stack" film (English only) on every page
-    const want = (ru ? [RU_FILMS[0], RU_FILMS[2], RU_FILMS.at(-1)] : [INTRO_ID, IN_30_ID, EXPLAINER_ID, EN_FILMS.at(-1)]).concat(PERIMETER_ID, AGENTS_ID, EVERY_STACK_ID).sort();
+    // the hero, the explainer and the MeaningGraph film (last) in the page's language, the short film's link (not on Russian), the Perimeter short film in the page's language (Russian on /ru/, English elsewhere), and the two longer Perimeter films and the "every stack" film (English only) on every page
+    const want = (ru ? [RU_FILMS[0], RU_FILMS[2], RU_FILMS.at(-1)] : [INTRO_ID, IN_30_ID, EXPLAINER_ID, EN_FILMS.at(-1)]).concat(ru ? SHORT_PERIMETER.ru : SHORT_PERIMETER.en, PERIMETER_ID, AGENTS_ID, EVERY_STACK_ID).sort();
     assert.deepEqual(shown, want, `${url}: the films on the home page`);
     // the hero keeps the 1-minute introduction; "DataTug in 30" is a link above it, marked as English off the English page, and absent on Russian
     const hero = html.match(/<a class="video-thumb[^"]*intro-thumb[^"]*"[^>]*>/)?.[0];

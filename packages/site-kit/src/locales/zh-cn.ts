@@ -273,6 +273,11 @@ export const zhcn: Deep<KitStrings> = {
       "player": "DataTug Perimeter 视频",
       "close": "关闭视频"
     },
+    "shortFilm": {
+      "title": "观看简短版",
+      "play": "播放 DataTug Perimeter 短片",
+      "player": "DataTug Perimeter 短片"
+    },
     "agentsFilm": {
       "title": "观看关于 AI 智能体的视频",
       "play": "播放关于 AI 智能体与你的数据库的 DataTug 视频",

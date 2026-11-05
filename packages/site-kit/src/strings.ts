@@ -85,6 +85,8 @@ export interface KitStrings {
     /** The thumb's label, the link's tooltip, the player's name and the close button's name. */
     film: { title: string; play: string; player: string; close: string };
     /** The AI-agents film (films.ts `AGENTS_FILM`): the thumb's label, the link's tooltip and the player's name. datatug.ai's hero shows it; datatug.app and datatug.io show it next to the Perimeter film. */
+    /** The Perimeter short film (films.ts `perimeterShortFilm`): the thumb's label, the link's tooltip and the player's name, where the section shows it (datatug.app). */
+    shortFilm: { title: string; play: string; player: string };
     agentsFilm: { title: string; play: string; player: string };
     /** Under the lede: where Perimeter stands, in a confident voice: evolving fast, full capabilities coming soon. Never "unavailable" or "a vision". */
     status: string;
@@ -259,6 +261,11 @@ export const en: KitStrings = {
       "play": "Play the DataTug Perimeter film",
       "player": "DataTug Perimeter film",
       "close": "Close video"
+    },
+    "shortFilm": {
+      "title": "Watch the short version",
+      "play": "Play the short DataTug Perimeter film",
+      "player": "DataTug Perimeter, the short film"
     },
     "agentsFilm": {
       "title": "Watch the film about AI agents",
@@ -473,6 +480,11 @@ export const ru: KitStrings = {
       "play": "Воспроизвести фильм о DataTug Perimeter",
       "player": "Фильм о DataTug Perimeter",
       "close": "Закрыть видео"
+    },
+    "shortFilm": {
+      "title": "Смотреть короткую версию",
+      "play": "Воспроизвести короткий фильм о DataTug Perimeter",
+      "player": "DataTug Perimeter, короткий фильм"
     },
     "agentsFilm": {
       "title": "Смотреть фильм об ИИ-агентах",

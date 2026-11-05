@@ -273,6 +273,11 @@ export const ptbr: Deep<KitStrings> = {
       "player": "Vídeo do DataTug Perimeter",
       "close": "Fechar vídeo"
     },
+    "shortFilm": {
+      "title": "Assistir à versão curta",
+      "play": "Reproduzir o vídeo curto do DataTug Perimeter",
+      "player": "DataTug Perimeter, o vídeo curto"
+    },
     "agentsFilm": {
       "title": "Assista ao vídeo sobre agentes de IA",
       "play": "Reproduzir o vídeo do DataTug sobre agentes de IA e o seu banco de dados",

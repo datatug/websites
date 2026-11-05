@@ -14,6 +14,11 @@
  * (`site`); the film is films.ts. The section is a navy band on every site and in both themes, so it sets the few kit tokens its
  * status chip reads itself (the navy values of tokens.css): datatug.app and datatug.io do not load the kit's stylesheet, and need no mapping.
  *
+ * With `shortPoster` the section also shows the Perimeter short film (42 s, films.ts `perimeterShortFilm`) first, as the short way in, and the vision
+ * film next to it is the long version (datatug.app, founder 2026-11-05: "Perimeter section + videos"). The short film has a Russian cut: /ru/ plays it
+ * and names it by its own title; every other language plays the English cut. With `agentsPoster` as well, the three films sit in one row from 900px,
+ * the short film across the top with the other two under it from 640px, and one above the other on a phone.
+ *
  * With `agentsPoster` the section shows the AI-agents film next to the Perimeter film, two up (datatug.app, datatug.io):
  *   >= 900px   the heading on the left, the points and links on the right, the two films under them side by side
  *   >= 640px   the two films side by side
@@ -25,7 +30,7 @@
 import StatusPill from './StatusPill.astro';
 import VideoThumb from './VideoThumb.astro';
 import { kitStrings } from '../strings';
-import { AGENTS_FILM, PERIMETER_FILM } from '../films';
+import { AGENTS_FILM, PERIMETER_FILM, perimeterShortFilm } from '../films';
 import { DOORS } from '../ecosystem';
 
 type Site = 'app' | 'ai' | 'io';
@@ -40,16 +45,19 @@ interface Props {
   poster: string;
   /** The AI-agents film's poster on the site (films.ts `AGENTS_POSTER_FILE`): given, the section shows that film next to the vision film, two up. */
   agentsPoster?: string;
+  /** The Perimeter short film's poster on the site, in the page's language (films.ts `PERIMETER_SHORT_POSTER_FILE`, `…_RU` on /ru/): given, the short film comes first. */
+  shortPoster?: string;
   /** The videos page: datatug.app's English one by default (the film is listed there only). */
   videosHref?: string;
   /** The class that gives the content its width: `home-wrap` on datatug.app, `dt-container` on datatug.ai, `container` on datatug.io. */
   containerClass?: string;
   id?: string;
 }
-const { site, locale, demoLive, poster, agentsPoster, videosHref = `${DOORS.app}/en/videos/`, containerClass = 'dt-container', id } = Astro.props;
+const { site, locale, demoLive, poster, agentsPoster, shortPoster, videosHref = `${DOORS.app}/en/videos/`, containerClass = 'dt-container', id } = Astro.props;
 const p = kitStrings(locale).perimeter;
 const film = PERIMETER_FILM;
 const agents = AGENTS_FILM;
+const short = perimeterShortFilm(locale);
 const sectionId = id ?? p.id;
 const english = locale === 'en';
 // Chinese and Japanese put no space after full-width punctuation (a full stop, a comma)
@@ -57,7 +65,7 @@ const gapAfter = (text: string) => (/[，、。！？]$/.test(text) ? '' : ' ');
 const titleGap = gapAfter(p.title);
 ---
 
-<section id={sectionId} class:list={['dt-perimeter', agentsPoster && 'dt-perimeter--two']} aria-labelledby={`${sectionId}-title`} data-perimeter={site}>
+<section id={sectionId} class:list={['dt-perimeter', agentsPoster && 'dt-perimeter--two', shortPoster && agentsPoster && 'dt-perimeter--three']} aria-labelledby={`${sectionId}-title`} data-perimeter={site}>
   <div class:list={['dt-perimeter__inner', containerClass]}>
     <header class="dt-perimeter__head">
       <p class="dt-perimeter__kicker"><span>{p.kicker}</span><StatusPill feature="perimeter" demoLive={demoLive} locale={locale} label={p.chip} /></p>
@@ -66,6 +74,13 @@ const titleGap = gapAfter(p.title);
       <p class="dt-perimeter__status">{p.status}</p>
     </header>
     <div class="dt-perimeter__film">
+      {shortPoster && (
+        <div class="dt-perimeter__clip" data-film="short">
+          <VideoThumb id={short.id} poster={shortPoster} posterWidth={short.posterWidth} posterHeight={short.posterHeight} title={p.shortFilm.title} play={p.shortFilm.play} player={p.shortFilm.player} close={p.film.close} duration={short.duration} objectPosition={short.objectPosition} aspect="16 / 9" />
+          {/* the film's own title where the film is in the page's language (English, Russian); elsewhere, that the film is in English */}
+          <p class="dt-perimeter__note">{short.language === locale || english ? short.title : p.inEnglish}</p>
+        </div>
+      )}
       <div class="dt-perimeter__clip" data-film="vision">
         <VideoThumb id={film.id} poster={poster} posterWidth={film.posterWidth} posterHeight={film.posterHeight} title={p.film.title} play={p.film.play} player={p.film.player} close={p.film.close} duration={film.duration} objectPosition={film.objectPosition} aspect="16 / 9" />
         {/* the film's own (English) title on the English page; elsewhere, that the film is in English */}
@@ -137,6 +152,12 @@ const titleGap = gapAfter(p.title);
   @media (min-width: 900px) {
     .dt-perimeter--two .dt-perimeter__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'head body' 'film film'; align-items: end; }
     .dt-perimeter--two .dt-perimeter__film { align-self: start; }
+  }
+  /* three films: the short film across the top and the other two under it from 640px, all three in one row from 900px */
+  @media (min-width: 640px) { .dt-perimeter--three .dt-perimeter__film > [data-film='short'] { grid-column: 1 / -1; } }
+  @media (min-width: 900px) {
+    .dt-perimeter--three .dt-perimeter__film { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dt-perimeter--three .dt-perimeter__film > [data-film='short'] { grid-column: auto; }
   }
   .dt-perimeter__status { margin: 0.75rem 0 0; max-width: 40rem; font-size: 0.95rem; line-height: 1.5; font-weight: 600; color: var(--pm-accent-strong); }
   .dt-perimeter__note { margin: 0; font-size: 0.86rem; line-height: 1.5; color: var(--pm-muted); }

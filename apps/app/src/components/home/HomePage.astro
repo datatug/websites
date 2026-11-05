@@ -18,6 +18,7 @@ import { explainerFilm, sourcesFilm } from '../../data/videos';
 import VideoThumb from '@datatug/site-kit/components/VideoThumb.astro';
 import MeaningGraphSection from './MeaningGraphSection.astro';
 import PerimeterSection from '@datatug/site-kit/components/PerimeterSection.astro';
+import { PERIMETER_SHORT_POSTER_FILE, PERIMETER_SHORT_POSTER_FILE_RU } from '@datatug/site-kit/films';
 import Illo from './Illo.astro';
 import AskDemo from './AskDemo.astro';
 import Incidentius from './Incidentius.astro';
@@ -142,8 +143,8 @@ const b = h.builder;
   {/* What DataTug consists of: the kit's strip, shared with datatug.io and datatug.ai. Its look is mapped onto this palette in home-extras.css. On this site the app card opens the app's start page and the others leave for datatug.io and datatug.ai (the kit's platform.ts). */}
   <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ agent: skillsHref(locale) }} />
 
-  {/* DataTug Perimeter, high on the page as a dedicated section (founder 2026-11-04: "a key and killer feature"): the vision film, what it is for, in development. The kit's section, shared with datatug.ai and datatug.io. */}
-  <PerimeterSection site="app" locale={locale} demoLive={DEMO_LIVE} poster="/static/illustrations/perimeter-vision-poster-1280-r5.webp" agentsPoster="/static/illustrations/perimeter-ai-agents-poster-1280.webp" videosHref={LINKS.videos} containerClass="home-wrap"><EnOnly slot="videos-mark" locale={locale} /></PerimeterSection>
+  {/* DataTug Perimeter, high on the page as a dedicated section (founder 2026-11-04: "a key and killer feature"): the short film first (the short way in; Russian on /ru/), the vision film and the AI-agents film, what it is for, in development. The kit's section, shared with datatug.ai and datatug.io. */}
+  <PerimeterSection site="app" locale={locale} demoLive={DEMO_LIVE} poster="/static/illustrations/perimeter-vision-poster-1280-r5.webp" agentsPoster="/static/illustrations/perimeter-ai-agents-poster-1280.webp" shortPoster={`/static/illustrations/${locale === 'ru' ? PERIMETER_SHORT_POSTER_FILE_RU : PERIMETER_SHORT_POSTER_FILE}`} videosHref={LINKS.videos} containerClass="home-wrap"><EnOnly slot="videos-mark" locale={locale} /></PerimeterSection>
 
   {/* Data sources: what works today and what is coming, as two plain lists from the supported-databases catalogue, and the "every stack" film (founder 2026-11-05) beside them (under them on narrow screens). */}
   <section class="sources-section" aria-labelledby="sources-title"><div class="home-wrap sources-layout">
