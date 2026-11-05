@@ -36,9 +36,9 @@ test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () 
     check();
   });
 
-  test('/en/ keeps the English films, with "DataTug in 30" in the hero', async ({ page }) => {
+  test('/en/ keeps the English films, with the introduction in the hero', async ({ page }) => {
     await page.goto('/en/');
-    await expect(page.locator('[data-video-thumb] .video-thumb').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId))).resolves.toEqual([FILMS.en.in30, FILMS.en.perimeter, FILMS.en.agents, FILMS.en.everyStack, FILMS.en.explainer, FILMS.en.meaningGraph]);
+    await expect(page.locator('[data-video-thumb] .video-thumb').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId))).resolves.toEqual([FILMS.en.intro, FILMS.en.perimeter, FILMS.en.agents, FILMS.en.everyStack, FILMS.en.explainer, FILMS.en.meaningGraph]);
     await expect(page.locator('.intro-all')).toHaveAttribute('href', '/en/videos/');
   });
 
@@ -96,21 +96,45 @@ test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () 
   });
 });
 
-test.describe('"DataTug in 30" in the hero (founder 2026-11-05: "Make it main video replacing the current one")', () => {
+test.describe('"DataTug in 30" as the shorter version under the hero (founder 2026-11-05: "Do not change hero video on DataTug.app yet. Add new video as a shorter version")', () => {
   for (const url of ['/', '/de/']) {
-    test(`${url}: the hero thumb shows the product poster and opens the 30-second film from youtube-nocookie.com`, async ({ page }) => {
+    test(`${url}: the hero keeps the introduction; the "Short on time?" link opens the 30-second film from youtube-nocookie.com`, async ({ page }) => {
       const check = failOnConsoleErrors(page);
       await blockYouTube(page);
       await page.goto(url);
-      const hero = page.locator('.intro-thumb');
-      await expect(hero).toHaveAttribute('data-youtube-id', FILMS.en.in30);
-      await expect(hero.locator('img')).toHaveAttribute('src', /datatug-in-30-poster-1280\.webp/);
-      await expect(hero.locator('.duration')).toHaveText('0:30');
-      await hero.click();
+      await expect(page.locator('.intro-thumb')).toHaveAttribute('data-youtube-id', FILMS.en.intro);
+      const short = page.locator('.intro-short');
+      await expect(short).toHaveAttribute('data-youtube-id', FILMS.en.in30);
+      await expect(short).toHaveAttribute('href', `https://youtu.be/${FILMS.en.in30}`);
+      await expect(short.locator('.en-only')).toHaveCount(url === '/' ? 0 : 1);
+      await short.click();
       await expect(page.locator('dialog[open] iframe')).toHaveAttribute('src', new RegExp(`^https://www\\.youtube-nocookie\\.com/embed/${FILMS.en.in30}\\b`));
       await page.keyboard.press('Escape');
       await expect(page.locator('dialog[open]')).toHaveCount(0);
       check();
+    });
+  }
+
+  test('/ru/: no short film until its Russian cut exists', async ({ page }) => {
+    await page.goto('/ru/');
+    await expect(page.locator('.intro-short')).toHaveCount(0);
+    await expect(page.locator('.intro-all')).toBeVisible();
+  });
+
+  for (const [name, width, height] of [['desktop', 1440, 900], ['narrowest two-column', 881, 900], ['phone', 390, 844]] as const) {
+    test(`/ and /de/: the short film's link sits just above the hero thumb, inside its column, at ${name} width (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      for (const url of ['/', '/de/']) {
+        await page.goto(url);
+        const thumb = (await page.locator('.intro-thumb').boundingBox())!;
+        const short = (await page.locator('.intro-short-row').boundingBox())!;
+        expect(short.y + short.height, `${url}: above the thumb`).toBeLessThanOrEqual(thumb.y);
+        expect(thumb.y - (short.y + short.height), `${url}: right above it`).toBeLessThanOrEqual(12);
+        expect(short.x + short.width, `${url}: inside the thumb's column`).toBeLessThanOrEqual(thumb.x + thumb.width + 3);
+        // the English page only: /de/ already scrolls sideways at these widths for reasons outside the hero (its header at 390px, an
+        // EnOnly mark at 881px), as datatug.app did before this link
+        if (url === '/') expect(await overflowX(page), `${url}: horizontal overflow`).toBeLessThanOrEqual(0);
+      }
     });
   }
 });

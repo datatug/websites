@@ -191,11 +191,13 @@ export const en = {
     },
 
     introVideo: {
-      title: 'Watch DataTug in 30 seconds',
+      title: 'Watch the 1-minute intro',
       close: 'Close video',
-      play: 'Play the 30-second DataTug film',
-      player: 'DataTug in 30 seconds',
+      play: 'Play the DataTug intro video',
+      player: 'DataTug introduction',
       all: 'All videos',
+      /** the shorter film's link under the hero thumb (English only: the other languages mark it with EnOnly; Russian shows none until its cut) */
+      short: 'Short on time? Watch it in 30 seconds',
     },
     exploreVideo: {
       title: 'Watch: where are we underselling?',

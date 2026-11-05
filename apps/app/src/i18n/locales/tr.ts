@@ -300,11 +300,12 @@ export const tr: Dict = {
       }
     },
     "introVideo": {
-      "title": "DataTug'ı 30 saniyede izleyin",
+      "title": "1 dakikalık tanıtımı izleyin",
       "close": "Videoyu kapat",
-      "play": "30 saniyelik DataTug videosunu oynat",
-      "player": "30 saniyede DataTug",
-      "all": "Tüm videolar"
+      "play": "DataTug tanıtım videosunu oynat",
+      "player": "DataTug tanıtımı",
+      "all": "Tüm videolar",
+      "short": "Vaktiniz az mı? 30 saniyede izleyin"
     },
     "exploreVideo": {
       "title": "İzleyin: nerede yetersiz satıyoruz?",

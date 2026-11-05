@@ -300,11 +300,12 @@ export const ko: Dict = {
       }
     },
     "introVideo": {
-      "title": "30초 만에 보는 DataTug",
+      "title": "1분 소개 영상 시청",
       "close": "동영상 닫기",
-      "play": "DataTug 30초 동영상 재생",
-      "player": "30초 만에 보는 DataTug",
-      "all": "모든 동영상"
+      "play": "DataTug 소개 동영상 재생",
+      "player": "DataTug 소개 영상",
+      "all": "모든 동영상",
+      "short": "시간이 없다면 30초 버전으로 보세요"
     },
     "exploreVideo": {
       "title": "영상 보기: 우리는 어디서 덜 팔고 있을까?",

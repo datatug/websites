@@ -878,9 +878,9 @@ const PERIMETER_ID = 'N_fNJ_aqU5k';
 const AGENTS_ID = 'zzQGBU-f_54';
 /** The "every stack" film (English only, 2026-11-04), in the data-sources section of every home page (founder 2026-11-05). */
 const EVERY_STACK_ID = 'v4j5kItqBLQ';
-/** "DataTug in 30 seconds" (2026-11-05): the main film, first on the English videos page and the hero's on every language but Russian (founder 2026-11-05). */
+/** "DataTug in 30 seconds" (2026-11-05): the shorter version, first on the English videos page and a link under the hero's thumb on every language but Russian (founder 2026-11-05: "Do not change hero video on DataTug.app yet. Add new video as a shorter version"). */
 const IN_30_ID = 'Dkq1uoMZa5E';
-/** The English 1-minute introduction: still on the English videos page, no longer on any home page (Russian's hero is its own Russian intro). */
+/** The English 1-minute introduction: the hero's film on every language but Russian (Russian's is its own Russian intro). */
 const INTRO_ID = 'tjOzdzB_PGA';
 const EXPLAINER_ID = '_mla67RoPWY';
 
@@ -975,13 +975,19 @@ test('the Russian home page shows the Russian films (the hero, the explainer, th
   for (const [url, html] of Object.entries(homes)) {
     const ru = url === '/ru/';
     const shown = [...html.matchAll(/data-youtube-id="([^"]+)"/g)].map((m) => m[1]).sort();
-    // the hero, the explainer and the MeaningGraph film (last) in the page's language, and the two Perimeter films and the "every stack" film (English only) on every page
-    const want = (ru ? [RU_FILMS[0], RU_FILMS[2], RU_FILMS.at(-1)] : [IN_30_ID, EXPLAINER_ID, EN_FILMS.at(-1)]).concat(PERIMETER_ID, AGENTS_ID, EVERY_STACK_ID).sort();
+    // the hero, the explainer and the MeaningGraph film (last) in the page's language, the short film's link (not on Russian), and the two Perimeter films and the "every stack" film (English only) on every page
+    const want = (ru ? [RU_FILMS[0], RU_FILMS[2], RU_FILMS.at(-1)] : [INTRO_ID, IN_30_ID, EXPLAINER_ID, EN_FILMS.at(-1)]).concat(PERIMETER_ID, AGENTS_ID, EVERY_STACK_ID).sort();
     assert.deepEqual(shown, want, `${url}: the films on the home page`);
-    // the hero plays "DataTug in 30" on every language but Russian, which keeps its 1-minute introduction for now
+    // the hero keeps the 1-minute introduction; "DataTug in 30" is a link under it, marked as English off the English page, and absent on Russian
     const hero = html.match(/<a class="video-thumb[^"]*intro-thumb[^"]*"[^>]*>/)?.[0];
-    assert.match(hero ?? '', new RegExp(`data-youtube-id="${ru ? RU_FILMS[0] : IN_30_ID}"`), `${url}: the hero's film`);
-    assert.ok(!html.includes(`data-youtube-id="${INTRO_ID}"`), `${url}: the English 1-minute intro is no longer on the home page`);
+    assert.match(hero ?? '', new RegExp(`data-youtube-id="${ru ? RU_FILMS[0] : INTRO_ID}"`), `${url}: the hero's film`);
+    const short = html.match(/<a class="video-link[^"]*intro-short[^"]*"[^>]*>[\s\S]*?<\/a>/)?.[0];
+    if (ru) assert.equal(short, undefined, `${url}: no short film on Russian yet`);
+    else {
+      assert.match(short ?? '', new RegExp(`href="https://youtu\\.be/${IN_30_ID}"[^>]*data-youtube-id="${IN_30_ID}"`), `${url}: the short film's link`);
+      assert.equal(/class="en-only"/.test(short), url !== '/' && url !== '/en/', `${url}: the EnOnly mark on the short film's link off the English page`);
+    }
+    if (url === '/' || url === '/en/') assert.match(short, />Short on time\? Watch it in 30 seconds</, `${url}: the short film's words`);
     assert.match(html, ru ? /class="intro-all" href="\/ru\/videos\/"(?![^>]*hreflang)/ : /class="intro-all" href="\/en\/videos\/"[^>]*>/, `${url}: the hero's link to all films`);
     if (!ru && url !== '/en/' && url !== '/') assert.match(html, /class="intro-all" href="\/en\/videos\/" hreflang="en"/, `${url}: an English page, marked`);
     assert.ok(!html.includes('/static/illustrations/intro-video-poster-ru-1280.webp') || ru, `${url}: the Russian poster is the Russian page's`);

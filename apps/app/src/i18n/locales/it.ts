@@ -300,11 +300,12 @@ export const it: Dict = {
       }
     },
     "introVideo": {
-      "title": "Guarda DataTug in 30 secondi",
+      "title": "Guarda l’intro di 1 minuto",
       "close": "Chiudi video",
-      "play": "Riproduci il video di 30 secondi su DataTug",
-      "player": "DataTug in 30 secondi",
-      "all": "Tutti i video"
+      "play": "Riproduci il video introduttivo di DataTug",
+      "player": "Introduzione a DataTug",
+      "all": "Tutti i video",
+      "short": "Poco tempo? Guardalo in 30 secondi"
     },
     "exploreVideo": {
       "title": "Guarda: dove vendiamo troppo poco?",

@@ -189,6 +189,8 @@ export const ru: Dict = {
       play: 'Смотреть видео о DataTug',
       player: 'Знакомство с DataTug',
       all: 'Все видео',
+      // not shown yet: the Russian page gets the short film once its Russian cut exists
+      short: 'Нет времени? Смотрите за 30 секунд',
     },
     exploreVideo: {
       title: 'Смотрите: где мы продаём меньше, чем могли бы?',
