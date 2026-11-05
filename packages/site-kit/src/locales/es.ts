@@ -190,9 +190,9 @@ export const es: KitStrings = {
     "title": "¿Quién puede acceder a tus datos",
     "accent": "y por qué?",
     "lede": {
-      "app": "El acceso a tus datos está repartido entre permisos de bases de datos, grupos y roles, y nadie ve el panorama completo. Perimeter se está construyendo para reunirlo en un solo lugar, junto a los datos que exploras en DataTug.",
-      "ai": "Antes de que más personas y agentes de IA consulten tus datos, necesitas saber quién puede acceder a ellos. Perimeter se está construyendo para mostrar el panorama completo, de modo que el acceso se decida y se audite, no se adivine.",
-      "io": "Perimeter se está diseñando como una sola vista del acceso a todas tus bases de datos: construida a partir de permisos directos, grupos y roles nativos de la base de datos, con un registro de cada acceso temporal y de cada acción."
+      "app": "El acceso a tus datos está repartido entre permisos de bases de datos, grupos y roles, y nadie ve el panorama completo. Perimeter lo reúne en un solo lugar, junto a los datos que exploras en DataTug.",
+      "ai": "Antes de que más personas y agentes de IA consulten tus datos, necesitas saber quién puede acceder a ellos. Perimeter muestra el panorama completo, de modo que el acceso se decida y se audite, no se adivine.",
+      "io": "Perimeter es una sola vista del acceso a todas tus bases de datos: construida a partir de permisos directos, grupos y roles nativos de la base de datos, con un registro de cada acceso temporal y de cada acción."
     },
     "pointsLabel": "Para qué sirve Perimeter",
     "points": [
@@ -201,7 +201,7 @@ export const es: KitStrings = {
       "Auditar quién hizo qué y cuándo."
     ],
     "film": {
-      "title": "Ver el vídeo de la visión de Perimeter",
+      "title": "Ver el vídeo de Perimeter",
       "play": "Reproducir el vídeo de DataTug Perimeter",
       "player": "Vídeo de DataTug Perimeter",
       "close": "Cerrar vídeo"
@@ -211,7 +211,7 @@ export const es: KitStrings = {
       "play": "Reproducir el vídeo de DataTug sobre los agentes de IA y tu base de datos",
       "player": "Vídeo de DataTug sobre los agentes de IA"
     },
-    "vision": "El vídeo muestra la visión. Perimeter evoluciona rápidamente.",
+    "status": "Perimeter evoluciona rápidamente. Sus capacidades completas llegan pronto.",
     "inEnglish": "El vídeo está en inglés.",
     "englishOnly": "(en inglés)",
     "videos": "Todos los vídeos de DataTug"

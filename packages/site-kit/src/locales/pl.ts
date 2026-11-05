@@ -256,9 +256,9 @@ export const pl: Deep<KitStrings> = {
     "title": "Kto ma dostęp do twoich danych",
     "accent": "i dlaczego?",
     "lede": {
-      "app": "Dostęp do twoich danych jest rozproszony między uprawnienia w bazach, grupy i role, i nikt nie widzi całości. Perimeter powstaje, by zebrać go w jednym miejscu, obok danych, które eksplorujesz w DataTug.",
-      "ai": "Zanim więcej osób i agentów AI zacznie odpytywać twoje dane, musisz wiedzieć, kto ma do nich dostęp. Perimeter powstaje, by pokazać pełny obraz: dostęp jest przyznawany i audytowany świadomie, a nie na wyczucie.",
-      "io": "Perimeter jest projektowany jako jeden widok dostępu do wszystkich twoich baz: zbudowany z bezpośrednich uprawnień, grup i natywnych ról bazy danych, z zapisem każdego dostępu tymczasowego i każdej akcji."
+      "app": "Dostęp do twoich danych jest rozproszony między uprawnienia w bazach, grupy i role, i nikt nie widzi całości. Perimeter zbiera go w jednym miejscu, obok danych, które eksplorujesz w DataTug.",
+      "ai": "Zanim więcej osób i agentów AI zacznie odpytywać twoje dane, musisz wiedzieć, kto ma do nich dostęp. Perimeter pokazuje pełny obraz: dostęp jest przyznawany i audytowany świadomie, a nie na wyczucie.",
+      "io": "Perimeter to jeden widok dostępu do wszystkich twoich baz: zbudowany z bezpośrednich uprawnień, grup i natywnych ról bazy danych, z zapisem każdego dostępu tymczasowego i każdej akcji."
     },
     "pointsLabel": "Do czego służy Perimeter",
     "points": [
@@ -267,7 +267,7 @@ export const pl: Deep<KitStrings> = {
       "Sprawdzaj, kto co zrobił i kiedy."
     ],
     "film": {
-      "title": "Obejrzyj film o wizji Perimeter",
+      "title": "Obejrzyj film o Perimeter",
       "play": "Odtwórz film o DataTug Perimeter",
       "player": "Film o DataTug Perimeter",
       "close": "Zamknij wideo"
@@ -277,7 +277,7 @@ export const pl: Deep<KitStrings> = {
       "play": "Odtwórz film DataTug o agentach AI i twojej bazie danych",
       "player": "Film DataTug o agentach AI"
     },
-    "vision": "Film pokazuje wizję. Perimeter szybko się rozwija.",
+    "status": "Perimeter szybko się rozwija. Pełne możliwości już wkrótce.",
     "inEnglish": "Film jest po angielsku.",
     "englishOnly": "(po angielsku)",
     "videos": "Wszystkie filmy o DataTug"

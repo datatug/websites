@@ -35,7 +35,7 @@ export const PERIMETER_FILM: Film = {
   title: 'DataTug Perimeter — just enough access',
   duration: '2:16',
   seconds: 136,
-  description: 'A vision of DataTug Perimeter, in development. Just enough access. Elevation in two clicks. Always audited.',
+  description: 'DataTug Perimeter: just enough access. Elevation in two clicks. Always audited.',
   posterWidth: 1280,
   posterHeight: 720,
   objectPosition: '50% 50%',

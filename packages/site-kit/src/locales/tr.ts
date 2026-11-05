@@ -256,9 +256,9 @@ export const tr: Deep<KitStrings> = {
     "title": "Verilerinize kim erişebilir",
     "accent": "ve neden?",
     "lede": {
-      "app": "Verilerinize erişim; veritabanı yetkileri, gruplar ve roller arasında dağınık ve kimse resmin tamamını görmüyor. Perimeter, bunu DataTug’da keşfettiğiniz verilerin hemen yanında tek bir yerde toplamak için geliştiriliyor.",
-      "ai": "Verilerinizi daha fazla kişi ve yapay zekâ ajanı sorgulamadan önce, onlara kimin erişebildiğini bilmeniz gerekir. Perimeter, erişimin tahminle değil bilinçli olarak verilip denetlenmesi için resmin tamamını göstermek üzere geliştiriliyor.",
-      "io": "Perimeter, tüm veritabanlarınızdaki erişimin tek bir görünümü olarak tasarlanıyor: doğrudan yetkiler, gruplar ve yerel veritabanı rollerinden oluşturulur; her geçici erişimin ve her işlemin kaydını tutar."
+      "app": "Verilerinize erişim; veritabanı yetkileri, gruplar ve roller arasında dağınık ve kimse resmin tamamını görmüyor. Perimeter bunu, DataTug’da keşfettiğiniz verilerin hemen yanında tek bir yerde toplar.",
+      "ai": "Verilerinizi daha fazla kişi ve yapay zekâ ajanı sorgulamadan önce, onlara kimin erişebildiğini bilmeniz gerekir. Perimeter resmin tamamını gösterir; böylece erişim tahminle değil, bilinçli olarak verilir ve denetlenir.",
+      "io": "Perimeter, tüm veritabanlarınızdaki erişimin tek bir görünümüdür: doğrudan yetkiler, gruplar ve yerel veritabanı rollerinden oluşturulur; her geçici erişimin ve her işlemin kaydını tutar."
     },
     "pointsLabel": "Perimeter ne işe yarar",
     "points": [
@@ -267,7 +267,7 @@ export const tr: Deep<KitStrings> = {
       "Kimin neyi ne zaman yaptığını denetleyin."
     ],
     "film": {
-      "title": "Perimeter vizyon filmini izleyin",
+      "title": "Perimeter filmini izleyin",
       "play": "DataTug Perimeter filmini oynat",
       "player": "DataTug Perimeter filmi",
       "close": "Videoyu kapat"
@@ -277,7 +277,7 @@ export const tr: Deep<KitStrings> = {
       "play": "Yapay zekâ ajanları ve veritabanınız hakkındaki DataTug filmini oynat",
       "player": "Yapay zekâ ajanları hakkında DataTug filmi"
     },
-    "vision": "Film vizyonu gösteriyor. Perimeter hızla gelişiyor.",
+    "status": "Perimeter hızla gelişiyor. Tüm özellikler çok yakında.",
     "inEnglish": "Film İngilizcedir.",
     "englishOnly": "(İngilizce)",
     "videos": "Tüm DataTug filmleri"
