@@ -142,6 +142,8 @@ for (const lang of LANGS) {
         await page.goto(home);
         const link = page.locator('.intro-all');
         await link.scrollIntoViewIfNeeded();
+        // probe the settled layout: the tow line grows during the entrance animation
+        await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
         const covered = await link.evaluate((a) => {
           const b = a.getBoundingClientRect();
           return [0.1, 0.5, 0.9].map((f) => document.elementFromPoint(b.left + b.width * f, b.top + b.height / 2)).filter((e) => !(e && a.contains(e))).map((e) => e?.getAttribute('class') ?? e?.tagName ?? 'nothing');
