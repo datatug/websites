@@ -1,0 +1,75 @@
+---
+// The pricing page's film band, right under the plans: the 41-second pricing film (data/videos.ts PRICING_FILM_EN, EUR prices like the
+// page) as the site's click-to-play thumb, beside the annotation of the one advantage it sells: Business bills monthly active users,
+// not seats. Every amount comes from the pricing data (the kit's pricing/data.mjs) and its arithmetic (pricing/lib.mjs), so a price
+// change moves the annotation with it; the film itself is re-cut from datatug/backstage marketing/video-series/pricing.
+// Feature: spec/features/website/pricing ("Pricing film").
+import VideoThumb from '@datatug/site-kit/components/VideoThumb.astro';
+import { businessUsageCents, formatMoney, listCents } from '@datatug/site-kit/pricing/lib.mjs';
+import { PRICING_FILM_EN as film } from '../../data/videos';
+
+interface Props {
+  pricing: import('@datatug/site-kit/pricing/data.mjs').Pricing;
+}
+const { pricing } = Astro.props;
+const { businessUsage, currency } = pricing;
+const business = pricing.plans.find((p) => p.id === 'business');
+const baseCents = business ? listCents(business, 'monthly', pricing) : null;
+if (baseCents === null) throw new Error('PricingFilm: the pricing data has no monthly Business price');
+const money = (cents: number) => formatMoney(cents, currency);
+const extra = money(businessUsage.additionalMonthly * 100);
+// The film's own worked month: 40 invited, 14 active.
+const invited = 40;
+const active = 14;
+const example = businessUsageCents(active, 0, pricing);
+const points = [
+  { title: 'Invite everyone.', text: 'Invitations are unlimited and never billed. Having access costs nothing.' },
+  { title: 'Only activity counts.', text: 'A person is active in a month when they edit or run a data query. Viewing schemas, query lists and dashboard definitions is free.' },
+  { title: 'The bill follows the month.', text: `${money(baseCents)} includes ${businessUsage.includedMau} active users; each extra one adds ${extra} for that month only, and the first paid month has no extra-user charge. A quiet month is back to the base.` },
+];
+---
+<section class="section pricing-film" id="active-users-film" aria-labelledby="pricing-film-title">
+  <div class="container pricing-film-grid">
+    <div class="pricing-film-video">
+      <VideoThumb id={film.id} poster={film.poster} posterWidth={film.posterWidth} posterHeight={film.posterHeight} title={film.title} play={`Play “${film.title}” (${film.duration})`} player={film.title} close="Close video" duration={film.duration} objectPosition={film.objectPosition} aspect="16 / 9" />
+    </div>
+    <div class="pricing-film-note">
+      <div class="eyebrow">Business, priced by use</div>
+      <h2 id="pricing-film-title">Pay for active users, not seats</h2>
+      <p class="pricing-film-lede">Per-seat pricing bills every seat, used or not. Business counts only the people who actually work with data that month.</p>
+      <ol class="pricing-film-points" role="list">
+        {points.map((p) => <li><strong>{p.title}</strong> {p.text}</li>)}
+      </ol>
+      <figure class="pricing-film-example" data-example="film-month">
+        <div class="pricing-film-sum" aria-hidden="true">
+          <span class="pricing-film-base">{money(baseCents)}</span>
+          <span class="pricing-film-op">+</span>
+          <span class="pricing-film-extra">{example.overageUsers} × {extra}</span>
+          <span class="pricing-film-op">=</span>
+          <strong>{money(baseCents + example.monthlyOverageCents)}</strong>
+        </div>
+        <figcaption>{invited} invited, {active} active in a regular month: {businessUsage.includedMau} are included, {example.overageUsers} extra × {extra} = {money(example.monthlyOverageCents)}, so the month costs {money(baseCents + example.monthlyOverageCents)}. The other {invited - active} cost nothing.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pricing-film { padding-top: 0.5rem; }
+  .pricing-film-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
+  .pricing-film-video { min-width: 0; --video-thumb-bg: var(--color-bg-elev); }
+  .pricing-film-note { min-width: 0; }
+  .pricing-film-note h2 { margin: 0.25rem 0 0.6rem; }
+  .pricing-film-lede { margin: 0 0 1rem; color: var(--color-fg-muted); font-size: 1.02rem; line-height: 1.5; }
+  .pricing-film-points { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.7rem; counter-reset: film-point; }
+  .pricing-film-points li { position: relative; padding-left: 2.3rem; line-height: 1.5; color: var(--color-fg-muted); counter-increment: film-point; }
+  .pricing-film-points li::before { content: counter(film-point); position: absolute; left: 0; top: 0.05rem; width: 1.6rem; height: 1.6rem; border-radius: 9999px; display: grid; place-items: center; background: var(--color-accent); color: #fff; font: 700 0.85rem var(--font-body); }
+  .pricing-film-points strong { color: var(--color-fg); }
+  .pricing-film-example { margin: 1.25rem 0 0; padding: 0.9rem 1rem; border: 1px solid var(--color-border); border-left: 4px solid var(--color-accent); border-radius: 0.65rem; background: var(--color-bg-elev); }
+  .pricing-film-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.45rem; font-family: var(--font-display); font-size: 1.25rem; }
+  .pricing-film-sum strong { font-size: 1.6rem; color: var(--color-accent); }
+  .pricing-film-op { color: var(--color-fg-muted); }
+  .pricing-film-extra { color: var(--color-fg); }
+  .pricing-film-example figcaption { margin-top: 0.4rem; color: var(--color-fg-muted); font-size: 0.85rem; line-height: 1.5; }
+  @media (max-width: 899px) { .pricing-film-grid { grid-template-columns: 1fr; } }
+</style>

@@ -4,8 +4,8 @@ import { failOnConsoleErrors, overflowX } from './helpers';
 
 /** The films of each language, by YouTube id: the English ones, and the Russian ones (Unlisted, 2026-10-29). */
 const FILMS = {
-  en: { in30: 'P8c-uw29XyE', intro: 'ZtpVrFJlVEM', overview: '0wjvbZiiZNQ', explainer: 'ENjhplq2SQ0', short: 'xk2UbbesqXU', perimeter: 'D_9IuvXuvSs', agents: 'w0Q_wAZ9xMM', everyStack: '9FfjzdotP1U', meaningGraph: 'FQKSkWI0qDM' },
-  ru: { intro: 'uT2t8WEoaDQ', overview: 'Jf64V9RbZGw', explainer: 'WQSbbGYb2yw', short: 'cD6vlmXxbM0', meaningGraph: 'qMVx6FR20GA' },
+  en: { in30: 'P8c-uw29XyE', intro: 'ZtpVrFJlVEM', overview: '0wjvbZiiZNQ', explainer: 'ENjhplq2SQ0', short: 'xk2UbbesqXU', perimeter: 'D_9IuvXuvSs', agents: 'w0Q_wAZ9xMM', everyStack: '9FfjzdotP1U', meaningGraph: 'FQKSkWI0qDM', pricing: 'dBDtiRy7xWU' },
+  ru: { intro: 'uT2t8WEoaDQ', overview: 'Jf64V9RbZGw', explainer: 'WQSbbGYb2yw', short: 'cD6vlmXxbM0', meaningGraph: 'qMVx6FR20GA', pricing: 'qDCWGd8x07Q' },
 } as const;
 
 /** The overlay player loads YouTube; the tests look at its address only, so nothing leaves for the network. */
@@ -42,16 +42,16 @@ test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () 
     await expect(page.locator('.intro-all')).toHaveAttribute('href', '/en/videos/');
   });
 
-  test('/ru/videos/: five Russian films, each playable, no English prose, and the switcher leads to /en/videos/', async ({ page }) => {
+  test('/ru/videos/: six Russian films, each playable, no English prose, and the switcher leads to /en/videos/', async ({ page }) => {
     const check = failOnConsoleErrors(page);
     await blockYouTube(page);
     await page.goto('/ru/videos/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
     await expect(page.locator('h1')).toHaveText('Видео о DataTug');
     const ids = await page.locator('.video-card .video-thumb').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId));
-    expect(ids).toEqual([FILMS.ru.intro, FILMS.ru.overview, FILMS.ru.explainer, FILMS.ru.short, FILMS.ru.meaningGraph]);
-    await expect(page.locator('.video-card h2, .video-card h3')).toHaveCount(5);
-    await expect(page.locator('.video-links a[href^="https://youtu.be/"]')).toHaveCount(5);
+    expect(ids).toEqual([FILMS.ru.intro, FILMS.ru.overview, FILMS.ru.explainer, FILMS.ru.pricing, FILMS.ru.short, FILMS.ru.meaningGraph]);
+    await expect(page.locator('.video-card h2, .video-card h3')).toHaveCount(6);
+    await expect(page.locator('.video-links a[href^="https://youtu.be/"]')).toHaveCount(6);
     await expect(page.locator('.video-group')).toHaveText('От MeaningGraph.I/O');
     // the overview card's extra link goes to the training case in the public demo
     await expect(page.getByRole('link', { name: /Решить кейс в публичном демо/ })).toHaveAttribute('href', /walkthrough\/phantom-orders$/);
@@ -70,11 +70,11 @@ test.describe('the Russian films on the Russian pages (founder 2026-10-29)', () 
     check();
   });
 
-  test('/en/videos/: the English films, "DataTug in 30" first and the 1-minute introduction next, with the three Perimeter films before the MeaningGraph one', async ({ page }) => {
+  test('/en/videos/: the English films, "DataTug in 30" first, then the pricing film and the 1-minute introduction, with the three Perimeter films before the MeaningGraph one', async ({ page }) => {
     await page.goto('/en/videos/');
     await expect(page.locator('h1')).toHaveText('DataTug videos');
     const ids = await page.locator('.video-card .video-thumb').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.youtubeId));
-    expect(ids).toEqual([FILMS.en.in30, FILMS.en.intro, FILMS.en.overview, FILMS.en.explainer, FILMS.en.short, FILMS.en.perimeter, FILMS.en.agents, FILMS.en.everyStack, FILMS.en.meaningGraph]);
+    expect(ids).toEqual([FILMS.en.in30, FILMS.en.pricing, FILMS.en.intro, FILMS.en.overview, FILMS.en.explainer, FILMS.en.short, FILMS.en.perimeter, FILMS.en.agents, FILMS.en.everyStack, FILMS.en.meaningGraph]);
     await expect(page.locator('link[rel="alternate"][hreflang="ru"]')).toHaveAttribute('href', 'https://datatug.app/ru/videos/');
   });
 
