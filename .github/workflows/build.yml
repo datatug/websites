@@ -364,3 +364,21 @@ jobs:
           name: playwright-app-pricing-states
           path: apps/app/test-results
           retention-days: 7
+
+  # The one check main's ruleset requires (founder 2026-11-05: "Yes, add the rule"): it passes only when every job above
+  # passed or was skipped by the changed-sites filter, so the ruleset never needs editing when a job is added or renamed.
+  ci-gate:
+    name: ci gate
+    if: always()
+    needs: [workflows, changes, build, handoff-unset, handoff-project, e2e, e2e-io, e2e-app, e2e-app-pricing-states]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: every job passed or was skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in success|skipped) ;; *) echo "::error::a required job ended $r"; exit 1 ;; esac
+          done
