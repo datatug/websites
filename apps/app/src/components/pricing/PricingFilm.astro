@@ -25,7 +25,7 @@ const example = businessUsageCents(active, 0, pricing);
 const points = [
   { title: 'Invite everyone.', text: 'Invitations are unlimited and never billed. Having access costs nothing.' },
   { title: 'Only activity counts.', text: 'A person is active in a month when they edit or run a data query. Viewing schemas, query lists and dashboard definitions is free.' },
-  { title: 'The bill follows the month.', text: `${money(baseCents)} includes ${businessUsage.includedMau} active users; each extra one adds ${extra} for that month only. A quiet month is back to the base.` },
+  { title: 'The bill follows the month.', text: `${money(baseCents)} includes ${businessUsage.includedMau} active users; each extra one adds ${extra} for that month only, and the first paid month has no extra-user charge. A quiet month is back to the base.` },
 ];
 ---
 <section class="section pricing-film" id="active-users-film" aria-labelledby="pricing-film-title">
@@ -36,8 +36,8 @@ const points = [
     <div class="pricing-film-note">
       <div class="eyebrow">Business, priced by use</div>
       <h2 id="pricing-film-title">Pay for active users, not seats</h2>
-      <p class="pricing-film-lede">Per-seat pricing bills every seat, used or not. Business bills only the people who actually work with data that month.</p>
-      <ol class="pricing-film-points">
+      <p class="pricing-film-lede">Per-seat pricing bills every seat, used or not. Business counts only the people who actually work with data that month.</p>
+      <ol class="pricing-film-points" role="list">
         {points.map((p) => <li><strong>{p.title}</strong> {p.text}</li>)}
       </ol>
       <figure class="pricing-film-example" data-example="film-month">
