@@ -146,15 +146,25 @@ test('the smoke command uses only flags the smoke test knows; the query-string r
 });
 
 test('every action in the workflows is pinned by commit, and every job has least-privilege permissions', () => {
+  // A repository-local composite action (./.github/actions/<name>) is pinned by this commit; the actions it uses are checked too.
+  const local = new Set();
   for (const [name, text] of [['deploy-app.yml', workflow], ['build.yml', build]]) {
-    for (const m of text.matchAll(/^\s*(?:- )?uses: (\S+)/gm)) assert.match(m[1], /@[0-9a-f]{40}$/, `${name}: ${m[1]}`);
+    for (const m of text.matchAll(/^\s*(?:- )?uses: (\S+)/gm)) {
+      if (m[1].startsWith('./.github/actions/')) local.add(m[1]);
+      else assert.match(m[1], /@[0-9a-f]{40}$/, `${name}: ${m[1]}`);
+    }
+  }
+  for (const path of local) {
+    const text = read(`../../../../${path.slice(2)}/action.yml`);
+    for (const m of text.matchAll(/^\s*(?:- )?uses: (\S+)/gm)) assert.match(m[1], /@[0-9a-f]{40}$/, `${path}: ${m[1]}`);
   }
   assert.match(workflow, /verify:[\s\S]*?permissions:\n      contents: read/);
   assert.match(workflow, /deploy:[\s\S]*?permissions:\n      contents: read/);
 });
 
 test('build.yml checks, builds and tests the landing, records its hand-off markup, and runs its browser tests in each build mode', () => {
-  for (const step of ['pnpm --filter datatug-app-landing check', 'pnpm --filter datatug-app-landing build', 'pnpm --filter datatug-app-landing expect-build', 'pnpm --filter datatug-app-landing test:e2e', 'pnpm --filter datatug-app-landing exec playwright install --with-deps chromium']) assert.ok(build.includes(step), step);
+  for (const step of ['pnpm --filter datatug-app-landing check', 'pnpm --filter datatug-app-landing build', 'pnpm --filter datatug-app-landing expect-build', 'pnpm --filter datatug-app-landing test:e2e', 'uses: ./.github/actions/playwright-chromium\n        with: { package: datatug-app-landing }']) assert.ok(build.includes(step), step);
+  assert.ok(read('../../../../.github/actions/playwright-chromium/action.yml').includes('pnpm --filter "$PACKAGE" exec playwright install --with-deps chromium'));
   assert.match(build, /e2e-app:\n\s+name: e2e datatug\.app landing/);
   for (const name of ['fallback', 'live demo', 'live demo, project chat', 'indexable']) assert.ok(build.includes(`name: "${name}"`), name);
 });

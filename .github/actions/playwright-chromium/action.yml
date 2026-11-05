@@ -1,0 +1,53 @@
+name: Install Playwright Chromium
+description: >-
+  Runs `playwright install --with-deps chromium` for one workspace package, with apt's downloaded packages cached.
+  The runner image lacks nine font packages (21.9 MB) that Playwright installs for Chromium, and the Azure Ubuntu
+  mirror sometimes serves them at about 55 kB/s, which stalled e2e jobs for 3-7 minutes (run 41912631942). apt keeps
+  the .deb files it downloads in a directory this action caches, keyed on the runner image and the Playwright
+  version; on a hit apt finds them there and downloads nothing. A miss, a stale package or a failed restore falls
+  back to the normal download, so the cache can only make the step faster, never change what gets installed.
+
+inputs:
+  package:
+    description: The pnpm workspace package whose Playwright installs the browser (pnpm --filter value).
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve the Playwright version and point apt at the package cache
+      id: setup
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+      run: |
+        set -euo pipefail
+        version="$(pnpm --filter "$PACKAGE" exec playwright --version | awk '{print $2}')"
+        [ -n "$version" ] || { echo "::error::Could not read the Playwright version of $PACKAGE"; exit 1; }
+        dir="$RUNNER_TEMP/playwright-apt"
+        mkdir -p "$dir/partial"
+        # Absolute Dir::Cache::Archives replaces /var/cache/apt/archives; Keep-Downloaded-Packages stops apt deleting
+        # the files after installing them.
+        printf 'Dir::Cache::Archives "%s/";\nBinary::apt::APT::Keep-Downloaded-Packages "true";\nAPT::Keep-Downloaded-Packages "true";\n' "$dir" \
+          | sudo tee /etc/apt/apt.conf.d/99playwright-deb-cache >/dev/null
+        # ImageOS (for example ubuntu24) is set by GitHub-hosted runners; the weekly ImageVersion is left out so a new
+        # image reuses the packages, and apt downloads any that changed.
+        echo "key=playwright-apt-${RUNNER_OS}-${ImageOS:-unknown}-${RUNNER_ARCH}-${version}" >> "$GITHUB_OUTPUT"
+        echo "prefix=playwright-apt-${RUNNER_OS}-${ImageOS:-unknown}-${RUNNER_ARCH}-" >> "$GITHUB_OUTPUT"
+        echo "dir=$dir" >> "$GITHUB_OUTPUT"
+    - name: Restore cached apt packages
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.setup.outputs.dir }}/*.deb
+        key: ${{ steps.setup.outputs.key }}
+        restore-keys: ${{ steps.setup.outputs.prefix }}
+    - name: Install Chromium and its system dependencies
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+        DEB_DIR: ${{ steps.setup.outputs.dir }}
+      run: |
+        set -euo pipefail
+        echo "cached packages: $(find "$DEB_DIR" -maxdepth 1 -name '*.deb' | wc -l)"
+        pnpm --filter "$PACKAGE" exec playwright install --with-deps chromium
+        echo "packages now in the cache directory: $(find "$DEB_DIR" -maxdepth 1 -name '*.deb' | wc -l)"

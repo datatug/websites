@@ -188,7 +188,8 @@ jobs:
         with: { node-version: "26" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter datatug-ai exec playwright install --with-deps chromium
+      - uses: ./.github/actions/playwright-chromium
+        with: { package: datatug-ai }
       # Build this configuration, prove it IS this configuration (read from the output), and run the unit
       # tests that inspect the build: they read the mode from the output, never from the environment.
       - if: matrix.part.unit
@@ -245,7 +246,8 @@ jobs:
         with: { node-version: "26" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter datatug-io exec playwright install --with-deps chromium
+      - uses: ./.github/actions/playwright-chromium
+        with: { package: datatug-io }
       # Playwright builds datatug.io (no preview routes), serves the build with wrangler dev and runs the home page tests:
       # hero, Ask section hand-off, Incidentius, sources strip, overflow at five widths in light and dark, axe.
       - name: Playwright (${{ matrix.part.name }})
@@ -303,7 +305,8 @@ jobs:
         with: { node-version: "26" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter datatug-app-landing exec playwright install --with-deps chromium
+      - uses: ./.github/actions/playwright-chromium
+        with: { package: datatug-app-landing }
       # Build this configuration, prove it IS this configuration (read from the output), and run the unit tests that inspect the
       # build: they read the mode from the output, never from the environment.
       # datatug.io's build too: the tests compare the five inner pages datatug.io still has (words, links, colours of every link and button) with datatug.io's own
@@ -348,7 +351,8 @@ jobs:
         with: { node-version: "26" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter datatug-app-landing exec playwright install --with-deps chromium
+      - uses: ./.github/actions/playwright-chromium
+        with: { package: datatug-app-landing }
       # Playwright builds the landing with the preview routes, serves it with wrangler dev and runs the pricing-states tests
       - name: Playwright
         run: pnpm --filter datatug-app-landing exec playwright test pricing-states
