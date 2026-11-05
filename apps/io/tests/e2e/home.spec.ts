@@ -4,6 +4,9 @@ import { APP_URL, failOnConsoleErrors, overflowX } from './helpers';
 
 // Header navigation: "Sign in" and "Open app" are reachable at every width
 test('header: "Sign in" and "Open app" are reachable at every width, in the bar or in the menu, by keyboard, with no sideways scroll', async ({ browser }) => {
+  // About 1,000 Tab presses across 18 widths: 41.5 s on main (run 41991977927) against the 45 s default, and over it
+  // on a slower runner (run 41992111172). slow() triples the budget; every check stays the same.
+  test.slow();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   // Keep the host feedback launcher present in this header-only keyboard journey.
