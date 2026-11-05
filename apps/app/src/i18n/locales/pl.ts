@@ -312,9 +312,9 @@ export const pl: Dict = {
       "player": "Gdzie sprzedajemy za mało? — film objaśniający DataTug"
     },
     "sourcesVideo": {
-      "title": "Zobacz: każdy stos, jedna przystań",
+      "title": "Zobacz: każdy stos technologiczny, jedna przystań",
       "play": "Odtwórz film: DataTug działa z bazami danych, których już używasz",
-      "player": "Każdy stos, jedna przystań — film DataTug"
+      "player": "Każdy stos technologiczny, jedna przystań — film DataTug"
     },
     "meaningGraph": {
       "eyebrow": "Znaczenia, z MeaningGraph.I/O",
