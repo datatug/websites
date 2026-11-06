@@ -26,7 +26,7 @@ const cols = SOLUTIONS.map((s, c) => `.role-matrix table:has(td[data-col="${c}"]
       <tbody>
         {PERSONAS.map((r) => <tr>
           <th scope="row"><a href={personaHref(r.slug)}>{r.name}</a></th>
-          {SOLUTIONS.map((s, c) => { const m = mark(r, s.slug); return <td data-col={c} class:list={[m && `is-${m}`]}>{m && <a href={personaSolutionHref(r.slug, s.slug)}><span class="role-matrix__dot" aria-hidden="true"></span><span class="sr-only">{m === 'primary' ? 'Primary' : 'Also useful'}: {r.name}, {s.name}</span></a>}</td>; })}
+          {SOLUTIONS.map((s, c) => { const m = mark(r, s.slug); return <td data-col={c} class:list={[m && `is-${m}`]}>{m && <a href={personaSolutionHref(r.slug, s.slug)}><span class="role-matrix__dot" aria-hidden="true"></span><span class="sr-only">{m === 'primary' ? 'Primary' : 'Also useful'}: {r.name}, {s.name}</span></a>}{!m && <span class="sr-only">Not a main fit</span>}</td>; })}
         </tr>)}
       </tbody>
     </table>

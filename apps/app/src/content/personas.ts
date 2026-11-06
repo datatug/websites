@@ -41,8 +41,14 @@ export interface Persona {
   why: Partial<Record<SolutionSlug, string>>;
   /** The page's watercolor (image-prompts.md, "Personas"): what it shows. */
   alt: string;
+  /** Show the shared limitation of today's access policies (PERIMETER_LIMIT, solutions.ts) after the lede. */
+  limit?: boolean;
   /** The page's primary action, when it is not the demo project (AI agent builders: the Perimeter page on datatug.ai). */
   cta?: { href: string; label: string; note: string };
+  /** A quiet line beside the primary action (helpdesk: "Show this page to your engineering lead."). */
+  aside?: string;
+  /** Pages of this site that go deeper (pain-point articles). */
+  reading?: readonly { href: string; text: string }[];
   /** One more useful link (engineering managers: pricing). */
   extra?: { href: string; text: string };
 }
@@ -69,14 +75,14 @@ export const PERSONAS: readonly Persona[] = [
     slug: 'developers',
     name: 'Developers',
     who: 'App and backend developers',
-    title: 'DataTug for developers',
+    title: 'For developers: production bugs across databases',
     description: 'For app and backend developers: follow one record across databases when a production bug needs real data, without handing an AI agent the DB password.',
     quote: 'The bug only happens in production, the data is in three databases, and the quickest way to look is a password I should not be pasting anywhere.',
     lede: 'You own the code, so you get the production bug. DataTug keeps your databases, queries and related records in one project, in the browser or the CLI, so a question about real data does not start with six tabs and a shared login.',
     day: [
       { title: 'One bug, several databases', text: 'The order is in Postgres, the payment in MySQL and the event in a log. Each needs its own client and its own copy of the ID.' },
       { title: 'Joins rebuilt from memory', text: 'Which column on the other side points back to this row? You work it out again every time, and so does the next developer.' },
-      { title: 'An agent that wants the keys', text: 'Your coding agent could find it in a minute if it could read the data, and the shortest path is the connection string in its config.' },
+      { title: 'An agent that wants the keys', text: 'Your coding agent could find it if it could read the data, and the shortest path is the connection string in its config.' },
       { title: 'Queries that vanish', text: 'The query that explained the bug lives in a scratch tab, and the next time it happens you write it again.' },
     ],
     task: {
@@ -101,13 +107,14 @@ export const PERSONAS: readonly Persona[] = [
       'data-exploration': 'Query several databases from one workspace, and save the query that explained the bug.',
     },
     alt: 'Watercolor of a developer at a harbour workshop bench tracing a pipe on a small engine opened up on a cloth, a tugboat on the slipway outside.',
+    limit: true,
   },
   {
     slug: 'ai-agent-builders',
     name: 'AI agent builders',
     who: 'People wiring Claude, Cursor or Codex to company data',
-    title: 'DataTug for AI agent builders',
-    description: 'For people connecting Claude, Cursor or Codex to company data: give an agent the data its task needs, not unlimited power, with DataTug Perimeter.',
+    title: 'For AI agent builders: data access with limits',
+    description: 'For AI agent builders: scope an agent’s reads from Claude, Cursor or Codex with access policies today; DataTug Perimeter, in development, adds one set of rules.',
     quote: 'The agent is useful only if it can read our data. I cannot give it a login that can read everything and change anything.',
     lede: 'An AI agent needs real data to be useful, and a database login gives it far more than the task. DataTug Perimeter is designed to put people and agents behind the same rules: scoped reads, sensitive fields masked, changes approved. It is in development; local access policies work today.',
     day: [
@@ -126,7 +133,7 @@ export const PERSONAS: readonly Persona[] = [
       ],
       after: [
         { text: 'Limit which sources, tables and fields the agent may read, with local access policies today.', needs: { feature: 'access-policies' }, who: 'Policy owner', icon: 'key', tool: 'DataTug' },
-        { text: 'Put the agent behind one Perimeter, never allowed more than the person it acts for.', needs: { feature: 'perimeter' }, who: 'The agent', icon: 'link', tool: 'DataTug' },
+        { text: 'Put the agent behind one Perimeter, never allowed more than the person it acts for (in development).', needs: { feature: 'perimeter' }, who: 'The agent', icon: 'link', tool: 'DataTug' },
         { text: 'Have sensitive fields masked on the server before a value reaches the model (planned).', needs: { feature: 'meaning-masking' }, who: 'The server', icon: 'sql', tool: 'DataTug' },
         { text: 'Turn a change into a request a person approves, one narrow action at a time (planned).', needs: { feature: 'approval-gates' }, who: 'One person approves', icon: 'check', tool: 'DataTug', handoff: true },
       ],
@@ -134,21 +141,23 @@ export const PERSONAS: readonly Persona[] = [
     solutions: { primary: ['safe-data-access', 'data-understanding'], secondary: ['incident-investigation'] },
     why: {
       'safe-data-access': 'Give the agent scoped reads with access policies today; one Perimeter for people and agents is in development.',
-      'data-understanding': 'Tell the agent what columns mean, so it joins on the right ones (MeaningGraph suggestions are planned).',
+      'data-understanding': 'Tell the agent what columns mean, so it can read the same definitions you do (MeaningGraph suggestions are planned).',
     },
     alt: 'Watercolor of a harbour keeper handing an apprentice a key ring with exactly one key, a closed key cabinet behind them and a tugboat moored nearby.',
+    limit: true,
+    reading: [{ href: '/en/pain-points/ungoverned-agent-database-access/', text: 'AI agents with ungoverned database access' }],
     cta: { href: 'https://datatug.ai/perimeter/#perimeter-start', label: 'See DataTug Perimeter', note: 'The Perimeter page on datatug.ai has the copy-and-paste install prompt for your agent.' },
   },
   {
     slug: 'helpdesk',
     name: 'Helpdesk',
     who: 'L1/L2 support, helpdesk and customer success',
-    title: 'DataTug for helpdesk and support',
-    description: 'For helpdesk, support and customer success: answer “where’s my order?” from the data itself, with read access scoped to the ticket, not a wait for an engineer.',
+    title: 'For helpdesk: answer order questions from data',
+    description: 'For helpdesk and support: answer “where’s my order?” from saved lookups an engineer sets up once; read access scoped to the ticket is in development.',
     quote: 'A customer asks where their order is. I can see the ticket, but not the data, so I ask an engineer and we both wait.',
-    lede: 'Most tickets are simple questions about one customer’s records. DataTug is building a way for support to read exactly those records, safely, and to hand an engineer the whole case when it is not simple.',
+    lede: 'Most tickets are simple questions about one customer’s records. DataTug is building a way for support to read exactly those records, safely, and to hand an engineer the whole case when it is not simple. An engineer sets up the lookups once; you use them from the browser.',
     day: [
-      { title: 'Waiting for an engineer', text: 'A two-minute question becomes a two-hour wait because only engineers can query production.' },
+      { title: 'Waiting for an engineer', text: 'A simple question waits in an engineer’s queue because only engineers can query production.' },
       { title: 'Screenshots as evidence', text: 'The engineer’s answer comes back as a screenshot pasted into the ticket, without the query behind it.' },
       { title: 'The same question every week', text: '“Paid but not shipped” comes up again and again, and each time someone starts from scratch.' },
     ],
@@ -161,25 +170,27 @@ export const PERSONAS: readonly Persona[] = [
         { text: 'Do it all again for the next order.', who: 'You, the next order', icon: 'ticket', tool: 'Ticket' },
       ],
       after: [
-        { text: 'Open a saved query with the order number as its parameter and read the answer.', needs: { feature: 'query-workspace' }, who: 'You', icon: 'sql', tool: 'DataTug' },
-        { text: 'Follow the order to its payment and shipment as related records.', needs: { feature: 'related-records' }, who: 'You', icon: 'link', tool: 'DataTug' },
-        { text: 'Read production through scoped access, meant to come from one Perimeter, with contact details masked (planned).', needs: { feature: 'perimeter' }, who: 'You', icon: 'key', tool: 'DataTug' },
-        { text: 'Hand an engineer the case with the evidence already in it, when it needs one.', needs: { feature: 'detective-cases' }, who: 'You, to an engineer', icon: 'case', tool: 'DataTug', handoff: true },
+        { text: 'Type the order number into a lookup an engineer saved for you, and read the answer.', needs: { feature: 'query-workspace' }, who: 'You', icon: 'sql', tool: 'DataTug' },
+        { text: 'See the order’s payment and shipment next to it.', needs: { feature: 'related-records' }, who: 'You', icon: 'link', tool: 'DataTug' },
+        { text: 'See only what the ticket needs, through access that is in development.', needs: { feature: 'perimeter' }, who: 'You', icon: 'key', tool: 'DataTug' },
+        { text: 'Contact details stay hidden from you (planned).', needs: { feature: 'meaning-masking' }, who: 'You', icon: 'key', tool: 'DataTug' },
+        { text: 'Hand an engineer the case with the evidence already in it, when it needs one (cases are in development).', needs: { feature: 'detective-cases' }, who: 'You, to an engineer', icon: 'case', tool: 'DataTug', handoff: true },
       ],
     },
     solutions: { primary: ['safe-data-access', 'incident-investigation'], secondary: ['data-monitoring', 'data-understanding'] },
     why: {
-      'safe-data-access': 'Read the one customer’s records a ticket needs, not the whole database.',
-      'incident-investigation': 'Answer “where’s my order?” without waiting for an engineer.',
+      'safe-data-access': 'Read the one customer’s records a ticket needs, not the whole database (record-scoped access is in development; access policies work today).',
+      'incident-investigation': 'Answer “where’s my order?” from a saved lookup; shared cases and scoped access for support are in development.',
     },
     alt: 'Watercolor of a harbour help desk where a support person listens to a customer at the counter beside an open parcel log, tea and a desk bell.',
+    aside: 'Show this page to your engineering lead.',
   },
   {
     slug: 'sre-on-call',
     name: 'SRE and on-call',
     who: 'SRE, on-call and L3 engineers',
-    title: 'DataTug for SRE and on-call',
-    description: 'For SRE and on-call engineers: follow an incident across databases, APIs and logs, keep the evidence in one case, and turn the cause into a Check.',
+    title: 'For SRE and on-call: incidents across systems',
+    description: 'For SRE and on-call engineers: follow an incident across databases and logs today; one shared case for the evidence and Checks for the cause are in development.',
     quote: 'The incident touches four systems. By the time I have the evidence in one place the shift is over, and the next person starts again.',
     lede: 'An incident rarely stays in one system. DataTug is building investigations that keep the queries, the log lines and the finding together, so the trail survives the handover, and a Check that spots the same cause next time.',
     day: [
@@ -198,14 +209,14 @@ export const PERSONAS: readonly Persona[] = [
       after: [
         { text: 'Start from the order and follow its related records across sources.', needs: { feature: 'related-records' }, who: 'On-call', icon: 'link', tool: 'DataTug' },
         { text: 'Read the logs filtered to the same order and time window.', needs: { feature: 'log-viewer' }, who: 'On-call', icon: 'log', tool: 'DataTug' },
-        { text: 'Keep queries, evidence and notes in one case the next engineer can resume.', needs: { feature: 'detective-cases' }, who: 'Next on-call', icon: 'case', tool: 'DataTug' },
-        { text: 'Turn the query that found the cause into a Check you rerun.', needs: { feature: 'reusable-checks' }, who: 'The team', icon: 'check', tool: 'DataTug' },
+        { text: 'Keep queries, evidence and notes in one case the next engineer can resume (in development).', needs: { feature: 'detective-cases' }, who: 'Next on-call', icon: 'case', tool: 'DataTug' },
+        { text: 'Turn the query that found the cause into a Check you rerun (in development).', needs: { feature: 'reusable-checks' }, who: 'The team', icon: 'check', tool: 'DataTug' },
       ],
     },
     solutions: { primary: ['incident-investigation', 'data-monitoring', 'safe-data-access'], secondary: ['data-understanding'] },
     why: {
-      'incident-investigation': 'Keep queries, log lines and the finding in one case the next shift can resume.',
-      'data-monitoring': 'Turn the cause you found into a Check, so the same problem is spotted next time.',
+      'incident-investigation': 'Keep queries, log lines and the finding in one case the next shift can resume (Detective Cases are in development).',
+      'data-monitoring': 'Turn the cause you found into a Check, so the same problem is spotted next time (Checks are in development).',
       'safe-data-access': 'Get temporary, approved access to production during an incident instead of a shared admin login (approvals are planned; access policies work today).',
     },
     alt: 'Watercolor of a calm night watch on a tugboat’s bridge, a crew member at the wheel with a mug, a logbook under a small lamp and a lighthouse beam outside.',
@@ -214,7 +225,7 @@ export const PERSONAS: readonly Persona[] = [
     slug: 'security-and-compliance',
     name: 'Security and compliance',
     who: 'Security, compliance and auditors',
-    title: 'DataTug for security and compliance',
+    title: 'For security: who can read which data',
     description: 'For security, compliance and audit: who can reach which data, people and AI agents alike. Access policies today; masking and an audit trail are planned.',
     quote: 'I need to know who can reach which data, and prove it. Today the answer is a shared login and a spreadsheet.',
     lede: 'Engineers, support staff, contractors and now AI agents all read production. DataTug Perimeter is designed to apply one set of rules to all of them. Local access policies work today; Perimeter is in development; masking, approvals and the audit trail are planned.',
@@ -225,9 +236,9 @@ export const PERSONAS: readonly Persona[] = [
       { title: 'Proof after the fact', text: 'When a review asks who read what, the evidence is a set of database logs nobody joined.' },
     ],
     task: {
-      title: 'Show who could read customer contact details last quarter',
+      title: 'Limit who can read customer contact details, and be able to show it',
       before: [
-        { text: 'List the database accounts and guess who used each.', who: 'You', icon: 'sheet', tool: 'Spreadsheet', sharesSecret: true },
+        { text: 'Several people and tools share one database login; list the accounts and guess who used each.', who: 'You', icon: 'sheet', tool: 'Spreadsheet', sharesSecret: true },
         { text: 'Ask teams which tools and agents connect, and how.', who: 'Each team', icon: 'chat', tool: 'Chat', handoff: true },
         { text: 'Export database logs and try to join them.', who: 'You', icon: 'log', tool: 'Database logs' },
         { text: 'Write up an answer you are not sure of.', who: 'You', icon: 'sheet', tool: 'Report document' },
@@ -236,6 +247,7 @@ export const PERSONAS: readonly Persona[] = [
         { text: 'Limit sources, tables and fields with access policies today.', needs: { feature: 'access-policies' }, who: 'Policy owner', icon: 'key', tool: 'DataTug' },
         { text: 'Put people and agents behind one Perimeter with the same rules (in development).', needs: { feature: 'perimeter' }, who: 'People and agents', icon: 'link', tool: 'DataTug' },
         { text: 'Mask sensitive fields on the server for everyone who reads them (planned).', needs: { feature: 'meaning-masking' }, who: 'The server', icon: 'sql', tool: 'DataTug' },
+        { text: 'List who can read a table, people and agents (planned).', needs: { feature: 'audit-trail' }, who: 'You', icon: 'sheet', tool: 'DataTug' },
         { text: 'Read one audit trail of reads, requests and approvals (planned).', needs: { feature: 'audit-trail' }, who: 'You', icon: 'log', tool: 'DataTug' },
       ],
     },
@@ -244,12 +256,13 @@ export const PERSONAS: readonly Persona[] = [
       'safe-data-access': 'One set of rules for people and agents: access policies today; masking and an audit trail are planned.',
     },
     alt: 'Watercolor of a harbour master’s desk with two open ledgers, a gate log with tick marks and a plain brass stamp, a gate bar and a tugboat beyond the window.',
+    limit: true,
   },
   {
     slug: 'data-analysts',
     name: 'Data analysts',
     who: 'Data analysts and BI',
-    title: 'DataTug for data analysts',
+    title: 'For analysts: join and understand your data',
     description: 'For data analysts and BI: join data across databases without exporting CSVs, know what a column means before you join on it, and share the answer as a query.',
     quote: 'The answer needs two databases, so it starts with two exports and a spreadsheet. And I am never sure the IDs mean the same thing.',
     lede: 'A good question often crosses sources. DataTug keeps them in one project, lets you join across them, and records what columns mean, so the next analysis does not start from a blank ON clause.',
@@ -268,7 +281,7 @@ export const PERSONAS: readonly Persona[] = [
       ],
       after: [
         { text: 'Query both databases from one workspace and join them.', needs: { feature: 'browser-cross-source' }, who: 'You', icon: 'sql', tool: 'DataTug' },
-        { text: 'Record what a column means, so a join says why it holds.', needs: { feature: 'column-meanings' }, who: 'Whoever knows, once', icon: 'check', tool: 'DataTug' },
+        { text: 'Record what a column means, so the next person knows which ID is which.', needs: { feature: 'column-meanings' }, who: 'Whoever knows, once', icon: 'check', tool: 'DataTug' },
         { text: 'Have MeaningGraph suggest the join between two sources (planned).', needs: { feature: 'meaninggraph-integration' }, who: 'MeaningGraph', icon: 'link', tool: 'DataTug' },
         { text: 'Share the result as a dashboard or a saved query, not a screenshot.', needs: { feature: 'dashboards' }, who: 'Your readers', icon: 'sheet', tool: 'DataTug' },
       ],
@@ -279,20 +292,21 @@ export const PERSONAS: readonly Persona[] = [
       'data-exploration': 'Join across databases without exports, and share the answer as a query, not a screenshot.',
     },
     alt: 'Watercolor of an analyst at a cartographer’s table drawing one route across two charts of the same coast, with blank index cards and a tugboat model on the sill.',
+    reading: [{ href: '/en/pain-points/reconciling-exports-by-hand/', text: 'Reconciling exports by hand' }],
   },
   {
     slug: 'qa-testers',
     name: 'QA and testers',
     who: 'QA and test engineers',
-    title: 'DataTug for QA and test engineers',
-    description: 'For QA and test engineers: check the data a test run left behind, catch the same data bug before it returns, and read staging or production safely.',
+    title: 'For QA: verify the data a test leaves behind',
+    description: 'For QA and test engineers: find test data in the state you need, verify what a run left behind with saved queries, read staging or prod under access policies.',
     quote: 'The UI says the test passed. I still need to see what it wrote to the database, and whether last month’s data bug is back.',
     lede: 'A test that passes on screen can still leave the wrong rows behind. DataTug keeps the queries that check data state in one project, so you can rerun them after every run, and is building Checks that spot a known data bug before it reaches users.',
     day: [
       { title: 'Data state after a run', text: 'Did the test create one order or two, and did the payment row get its status? The answer is in a database, not the UI.' },
       { title: 'Recurring data bugs', text: 'The same broken record shows up again a few releases later, found by a customer instead of a test.' },
       { title: 'Access to staging and production', text: 'Checking real data means asking for a login or borrowing a developer’s, with more access than the check needs.' },
-      { title: 'Checks nobody can rerun', text: 'The verification query lives in one tester’s notes, so the next run is checked by hand again.' },
+      { title: 'Finding the right test data', text: 'The test needs an order that is paid but not shipped. Finding one means a query you write from scratch each time.' },
     ],
     task: {
       title: 'Verify the data a checkout test left behind',
@@ -304,14 +318,14 @@ export const PERSONAS: readonly Persona[] = [
       ],
       after: [
         { text: 'Keep the verification queries in the project and rerun them after each run.', needs: { feature: 'query-workspace' }, who: 'Every run', icon: 'sql', tool: 'DataTug' },
-        { text: 'Turn a known data bug into a Check that says pass or fail.', needs: { feature: 'reusable-checks' }, who: 'Every run', icon: 'check', tool: 'DataTug' },
+        { text: 'Turn a known data bug into a Check that says pass or fail (in development).', needs: { feature: 'reusable-checks' }, who: 'Every run', icon: 'check', tool: 'DataTug' },
         { text: 'Follow a test order to its payment and shipment as related records.', needs: { feature: 'related-records' }, who: 'You', icon: 'link', tool: 'DataTug' },
         { text: 'Read staging or production with scoped access policies today, and through one Perimeter, in development.', needs: { feature: 'access-policies' }, who: 'You', icon: 'key', tool: 'DataTug' },
       ],
     },
     solutions: { primary: ['data-exploration', 'safe-data-access'], secondary: ['incident-investigation', 'data-monitoring'] },
     why: {
-      'data-exploration': 'Keep the queries that check data state after a test run, and rerun them every run.',
+      'data-exploration': 'Keep the queries that verify data state after a test run, and rerun them every run.',
       'safe-data-access': 'Check staging and production data with access scoped to the test, not a borrowed developer login (access policies today).',
     },
     alt: 'Watercolor of an inspector on a slipway tapping a tugboat’s hull with a small hammer, holding a checklist with ticks, chalk circles on the checked spots.',
@@ -320,10 +334,10 @@ export const PERSONAS: readonly Persona[] = [
     slug: 'engineering-managers',
     name: 'Engineering managers',
     who: 'Engineering managers and CTOs',
-    title: 'DataTug for engineering managers',
-    description: 'For engineering managers and CTOs: get seniors out of the support-query queue and reduce standing production access, with one tool for data questions.',
+    title: 'For engineering managers: data work, shared',
+    description: 'For engineering managers and CTOs: take support queries off seniors with saved queries anyone reruns; scoped access for people and agents is in development.',
     quote: 'My most senior engineers spend hours a week running queries for support, and half the team has production access “just in case”.',
-    lede: 'Data questions arrive from support, product and on-call, and they land on the few people with access. DataTug is built to spread that work safely: saved queries others can rerun, investigations that keep their evidence, and access scoped to the task.',
+    lede: 'Data questions arrive from support, product and on-call, and they land on the few people with access. DataTug is building a way to spread that work safely: saved queries others can rerun, investigations that keep their evidence, and access scoped to the task.',
     day: [
       { title: 'Seniors in the support queue', text: 'The people who know the data answer the same kind of question again and again.' },
       { title: 'Access that only grows', text: 'Production access is granted for an incident and rarely taken back, for people and now for agents.' },
@@ -338,7 +352,7 @@ export const PERSONAS: readonly Persona[] = [
         { text: 'Next week, the same question.', who: 'Next week', icon: 'chat', tool: 'Chat' },
       ],
       after: [
-        { text: 'Turn the routine queries into saved queries support can rerun.', needs: { feature: 'query-workspace' }, who: 'Support', icon: 'sql', tool: 'DataTug' },
+        { text: 'Turn the routine queries into saved queries support can rerun, once support has read access (access policies today).', needs: { feature: 'query-workspace' }, who: 'Support', icon: 'sql', tool: 'DataTug' },
         { text: 'Keep investigations in shared cases anyone can pick up.', needs: { feature: 'detective-cases' }, who: 'Anyone on the team', icon: 'case', tool: 'DataTug' },
         { text: 'Scope access with policies today, and through one Perimeter for people and agents, in development.', needs: { feature: 'perimeter' }, who: 'People and agents', icon: 'key', tool: 'DataTug' },
         { text: 'Record column meanings so knowledge stays with the team.', needs: { feature: 'column-meanings' }, who: 'The team', icon: 'check', tool: 'DataTug' },
@@ -346,11 +360,11 @@ export const PERSONAS: readonly Persona[] = [
     },
     solutions: { primary: ['safe-data-access', 'incident-investigation'], secondary: ['data-monitoring'] },
     why: {
-      'safe-data-access': 'Scope access to the task instead of standing production logins, for people and agents.',
+      'safe-data-access': 'Scope access to the task instead of standing production logins, for people and agents (access policies today; one Perimeter is in development).',
       'incident-investigation': 'Move routine data questions off senior engineers into cases anyone can pick up.',
     },
     alt: 'Watercolor of a captain in a navy coat on the end of a stone quay at morning, looking over a small fleet of tugboats working across the harbour.',
-    extra: { href: 'https://datatug.app/en/pricing/', text: 'See plans and pricing' },
+    extra: { href: '/en/pricing/', text: 'See plans and pricing' },
   },
 ];
 

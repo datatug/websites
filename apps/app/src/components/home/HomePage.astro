@@ -160,6 +160,7 @@ const b = h.builder;
   {locale === 'en' && <nav class="home-roles" aria-labelledby="roles-title"><div class="home-wrap">
     <h2 class="home-roles__title" id="roles-title">{HOME_ROLES.title}</h2>
     <ul>{PERSONAS.map((p) => <li><a href={personaHref(p.slug)} data-funnel="roles" data-persona={p.slug}>{p.name}</a></li>)}</ul>
+    <a class="home-roles__all" href={LINKS.personas}>{HOME_ROLES.all} <span aria-hidden="true">→</span></a>
   </div></nav>}
 
   {/* What DataTug consists of: the kit's strip, shared with datatug.io and datatug.ai. Its look is mapped onto this palette in home-extras.css. On this site the app card opens the app's start page and the others leave for datatug.io and datatug.ai (the kit's platform.ts). */}

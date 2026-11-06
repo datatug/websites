@@ -4,7 +4,7 @@ import Related from '../../../components/inner/Related.astro';
 import BeforeAfter from '../../../components/solutions/BeforeAfter.astro';
 import { personaSolutionHref, personasFor } from '../../../content/personas';
 import SolutionFlow from '../../../components/solutions/SolutionFlow.astro';
-import { SOLUTIONS, SOLUTION_CTA, SOLUTIONS_PATH, problemArt, solutionArt, solutionBySlug, solutionHref, type Solution } from '../../../content/solutions';
+import { PERIMETER_LIMIT, SOLUTIONS, SOLUTION_CTA, SOLUTIONS_PATH, problemArt, solutionArt, solutionBySlug, solutionHref, type Solution } from '../../../content/solutions';
 import '../../../styles/features.css';
 import '../../../styles/solutions.css';
 import '../../../styles/before-after.css';
@@ -30,6 +30,7 @@ const who = personasFor(solution.slug);
       <p class="eyebrow">Solution {number} of {SOLUTIONS.length} · {solution.name}</p>
       <h1>{solution.title}</h1>
       <p class="features-lede">{solution.lede}</p>
+      {solution.slug === 'safe-data-access' && <p class="solution-limit">{PERIMETER_LIMIT.text} <a href={PERIMETER_LIMIT.href}>{PERIMETER_LIMIT.link} <span aria-hidden="true">→</span></a></p>}
       <div class="solution-persona"><p><strong>For {/^[A-Z][a-z]/.test(solution.persona.who) ? solution.persona.who[0].toLowerCase() + solution.persona.who.slice(1) : solution.persona.who}</strong> {solution.persona.moment}</p></div>
       <div class="features-hero__actions"><a class="features-button features-button--primary" href={SOLUTION_CTA.href}>{SOLUTION_CTA.label} <span aria-hidden="true">→</span></a><a class="features-button" href={SOLUTIONS_PATH}>All five solutions</a></div>
       {who.length > 0 && <p class="solution-who"><span>Who uses this:</span> {who.map(({ persona: r, primary }) => <a class:list={['role-chip', { 'is-primary': primary }]} href={personaSolutionHref(r.slug, solution.slug)}>{r.name}{!primary && <span class="sr-only"> (also useful)</span>}</a>)}</p>}

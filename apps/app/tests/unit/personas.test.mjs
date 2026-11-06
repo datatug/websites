@@ -26,7 +26,7 @@ test('eight roles, all except DBAs, QA testers included, at the slugs of the bri
   }
   assert.ok(PERSONAS_INDEX.description.length >= 140 && PERSONAS_INDEX.description.length <= 160);
   assert.equal(PERSONAS.find((p) => p.slug === 'ai-agent-builders').cta.href, 'https://datatug.ai/perimeter/#perimeter-start');
-  assert.equal(PERSONAS.find((p) => p.slug === 'engineering-managers').extra.href, 'https://datatug.app/en/pricing/');
+  assert.equal(PERSONAS.find((p) => p.slug === 'engineering-managers').extra.href, '/en/pricing/');
   // the reverse list is derived, primary first, and every solution matters to at least two roles
   for (const s of SOLUTIONS) {
     const who = personasFor(s.slug);
@@ -38,12 +38,13 @@ test('eight roles, all except DBAs, QA testers included, at the slugs of the bri
 });
 
 // The same guard as the solution pages: copy that names an unshipped part says so in the same string.
-test('truthfulness guard: persona copy naming MeaningGraph, Watch, masking, approvals or audit also says planned / in development / meant / designed / building / today', () => {
-  const risky = /MeaningGraph|Watch|mask|approv|audit/i;
+// Widened after the review of 87e86cb: Perimeter, Checks, cases, scoped access and grants are in development or planned too. The guard reads
+// the descriptions, ledes, "why" sentences and the "With DataTug" steps (the "Today" steps describe the visitor's present, not the product).
+test('truthfulness guard: persona copy naming an unshipped part (MeaningGraph, Watch, masking, approvals, audit, Perimeter, Checks, cases, scoped access, grants) also says planned / in development / meant / designed / building / today', () => {
+  const risky = /MeaningGraph|Watch|mask|approv|audit|Perimeter|Check|case\b|scoped|grant/i;
   const hedged = /planned|in development|meant|designed|building|today/i;
   const strings = PERSONAS.flatMap((p) => [
-    [`${p.slug} description`, p.description], [`${p.slug} lede`, p.lede], [`${p.slug} quote`, p.quote],
-    ...p.day.map((d) => [`${p.slug} day: ${d.title}`, d.text]),
+    [`${p.slug} description`, p.description], [`${p.slug} lede`, p.lede],
     ...p.task.after.map((a) => [`${p.slug} after`, a.text]),
     ...Object.entries(p.why).map(([sol, text]) => [`${p.slug} × ${sol}`, text]),
   ]);

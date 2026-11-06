@@ -114,6 +114,16 @@ export const problemArt = (slug: SolutionSlug) => {
   return { src: `${base}-960.webp`, srcset: `${base}-480.webp 480w, ${base}-960.webp 960w, ${base}-1264.webp 1264w`, width: 1264, height: 848 };
 };
 
+/**
+ * The limitation of today's access policies, said wherever access is the point (strategy §10; review of 87e86cb): the safe-data-access
+ * solution page and the developer, AI agent builder and security persona pages.
+ */
+export const PERIMETER_LIMIT = {
+  text: 'Today’s access policies are enforced by your local DataTug CLI: an agent that can read your machine’s DataTug configuration could get past them. Server-enforced access through one Perimeter is in development.',
+  href: 'https://datatug.io/en/docs/concepts/access-policies/',
+  link: 'How access policies work',
+} as const;
+
 export const SOLUTIONS_PATH = '/en/solutions/';
 export const solutionHref = (slug: SolutionSlug) => `${SOLUTIONS_PATH}${slug}/`;
 

@@ -8,7 +8,7 @@ import InnerLayout from '../../../layouts/InnerLayout.astro';
 import BeforeAfter from '../../../components/solutions/BeforeAfter.astro';
 import SolutionCard from '../../../components/solutions/SolutionCard.astro';
 import { PERSONAS, PERSONAS_PATH, personaArt, type Persona } from '../../../content/personas';
-import { SOLUTION_CTA, solutionBySlug, solutionHref } from '../../../content/solutions';
+import { PERIMETER_LIMIT, SOLUTION_CTA, solutionBySlug, solutionHref } from '../../../content/solutions';
 import '../../../styles/features.css';
 import '../../../styles/solutions.css';
 import '../../../styles/before-after.css';
@@ -33,9 +33,11 @@ const secondary = p.solutions.secondary.map((slug) => solutionBySlug(slug)!);
       <div class="solution-hero__copy">
       <p class="eyebrow">For your role · {p.who}</p>
       <h1>{p.title}</h1>
-      <blockquote class="persona-quote"><p>“{p.quote}”</p></blockquote>
+      <p class="persona-quote"><span>Sound familiar?</span> {p.quote}</p>
       <p class="features-lede">{p.lede}</p>
+      {p.limit && <p class="solution-limit">{PERIMETER_LIMIT.text} <a href={PERIMETER_LIMIT.href}>{PERIMETER_LIMIT.link} <span aria-hidden="true">→</span></a></p>}
       <div class="features-hero__actions"><a class="features-button features-button--primary" href={cta.href}>{cta.label} <span aria-hidden="true">→</span></a><a class="features-button" href={PERSONAS_PATH}>All roles</a></div>
+      {p.aside && <p class="persona-aside">{p.aside}</p>}
       </div>
       <figure class="solution-hero__art"><img src={art.src} srcset={art.srcset} sizes="(max-width: 960px) calc(100vw - 3rem), 44vw" width={art.width} height={art.height} alt={p.alt} fetchpriority="high" decoding="async" /></figure>
     </header>
@@ -52,6 +54,7 @@ const secondary = p.solutions.secondary.map((slug) => solutionBySlug(slug)!);
         <h2 id="start">Solutions for you</h2>
         <ul class="home-solutions__list persona-solutions">{primary.map((s) => <SolutionCard solution={s} id={s.slug} pitch={p.why[s.slug]} funnel={`persona-${p.slug}`} sizes="(max-width: 640px) 96px, (max-width: 1100px) 45vw, 26vw" />)}</ul>
         {secondary.length > 0 && <p class="persona-also"><span>Also useful:</span> {secondary.map((s) => <a id={s.slug} class="role-chip" href={solutionHref(s.slug)}>{s.name}</a>)}</p>}
+        {p.reading && <p class="persona-extra">Read more: {p.reading.map((r) => <a href={r.href}>{r.text}</a>)}</p>}
         {p.extra && <p class="persona-extra"><a href={p.extra.href}>{p.extra.text} <span aria-hidden="true">→</span></a></p>}
       </section>
     </div>

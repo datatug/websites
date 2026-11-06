@@ -127,7 +127,9 @@ test('each persona page leads to its solutions with the gate cards, and the inde
 test('security and compliance: masking and the audit trail are marked planned', async ({ page }) => {
   await page.goto(personaHref('security-and-compliance'));
   for (const name of ['Meaning-driven masking on the server', 'Audit trail merged with provenance']) {
-    await expect(page.locator('.solution-needs', { hasText: name }).locator('.dt-status')).toHaveAttribute('data-status', 'planned');
+    const pills = page.locator('.solution-needs', { hasText: name }).locator('.dt-status');
+    expect(await pills.count()).toBeGreaterThan(0);
+    for (const pill of await pills.all()) await expect(pill).toHaveAttribute('data-status', 'planned');
   }
 });
 

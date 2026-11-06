@@ -1,7 +1,13 @@
 /* The persona pages (`/en/for/`): they borrow the solution pages' hero, before/after and close (solutions.css, features.css) and the home page's
    gate cards (home-solutions.css); this adds the quote, "Your day", the "Where to start" grid and the index cards. One light palette. */
-.persona-quote { max-width: 40rem; margin: .4rem 0 1.1rem; padding: .2rem 0 .2rem 1rem; border-left: 3px solid #c9a46a; }
-.persona-quote p { margin: 0; color: var(--color-fg); font-size: clamp(1.02rem, 1.5vw, 1.2rem); font-style: italic; line-height: 1.6; }
+.persona-quote { max-width: 40rem; margin: .4rem 0 1.1rem; padding: .2rem 0 .2rem 1rem; border-left: 3px solid #c9a46a; color: var(--color-fg); font-size: clamp(1.02rem, 1.5vw, 1.2rem); line-height: 1.6; }
+.persona-quote > span, .persona-cards__quote > span { display: block; color: #7a5a24; font-size: .78em; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.persona-aside { margin: .7rem 0 0; color: var(--color-fg-muted); font-size: .9rem; }
+.persona-extra a + a { margin-left: .8rem; }
+/* the limitation of today's access policies (PERIMETER_LIMIT) */
+.solution-limit { max-width: 45rem; margin: 1rem 0 0; padding: .7rem .9rem; border-left: 3px solid #a86a00; border-radius: 0 .4rem .4rem 0; background: #fdf8ec; color: #5a4310; font-size: .92rem; line-height: 1.6; }
+.solution-limit a { font-weight: 700; white-space: nowrap; }
+@media (max-width: 960px) { .solution-hero__copy > .solution-limit { order: 2; } .solution-hero__copy > .persona-aside { order: 6; } }
 /* the body column may not grow past the container (an auto-fit grid inside an auto grid track does at some widths) */
 .persona-page .solution-body { grid-template-columns: minmax(0, 1fr); }
 .persona-day { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem 1.6rem; margin: 0; padding: 0; list-style: none; }
@@ -25,7 +31,7 @@
 .persona-cards__body { display: flex; flex: 1; flex-direction: column; gap: .4rem; padding: 1rem 1.1rem 1.15rem; }
 .persona-cards__who { color: #2767b3; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .persona-cards__name { font-size: 1.15rem; font-weight: 800; }
-.persona-cards__quote { color: #45618c; font-size: .9rem; font-style: italic; line-height: 1.55; }
+.persona-cards__quote { color: #45618c; font-size: .9rem; line-height: 1.55; }
 .persona-cards__go { margin-top: auto; padding-top: .3rem; color: #0759d6; font-size: .92rem; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .persona-cards a { transition: none; } .persona-cards a:hover { transform: none; } }
 /* role and solution chips: a solution page's "Who uses this" (primary roles filled, the others outlined) and a role page's "Also useful" */
@@ -71,3 +77,5 @@
   .role-matrix__list p { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .45rem 0 0; font-size: .85rem; color: var(--color-fg-muted); }
   .role-matrix__list p > span { margin-right: .2rem; font-weight: 700; }
 }
+/* forced colors: keep the marks' fill so primary and also useful stay distinct */
+@media (forced-colors: active) { .role-matrix__dot { forced-color-adjust: none; } }

@@ -649,7 +649,7 @@ test.describe('home page, en: the "What do you need to do?" gate', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/en/');
     expect(await page.locator(`#${HOME_ENTRY.id}`).evaluate((gate) => gate.nextElementSibling?.className)).toBe('home-roles');
-    const links = page.locator('.home-roles a');
+    const links = page.locator('.home-roles li a');
     await expect(links).toHaveCount(PERSONAS.length);
     for (const [i, p] of PERSONAS.entries()) {
       await expect(links.nth(i)).toHaveAttribute('href', personaHref(p.slug));
@@ -658,6 +658,7 @@ test.describe('home page, en: the "What do you need to do?" gate', () => {
     // compact: one row at 1440, and far less tall than the gate
     const tops = await links.evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size);
     expect(tops, 'one row').toBe(1);
+    await expect(page.locator('.home-roles__all')).toHaveAttribute('href', '/en/for/');
     const row = (await page.locator('.home-roles').boundingBox())!;
     const gate = (await page.locator(`#${HOME_ENTRY.id}`).boundingBox())!;
     expect(row.height).toBeLessThan(gate.height / 5);

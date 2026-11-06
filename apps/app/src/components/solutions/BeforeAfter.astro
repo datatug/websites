@@ -17,11 +17,19 @@
  *   is no stack: both cards show in full, side by side on wide screens and stacked on phones, "Today" first.
  */
 import Needs from './Needs.astro';
+import { statusOf } from '@datatug/site-kit/features';
 import { tallies, type AfterStep, type BeforeStep, type MomentIcon } from '../../content/solutions';
+import { DEMO_LIVE } from '../../lib/demo';
 
 interface Props { title: string; id: string; who: string; before: readonly BeforeStep[]; after: readonly AfterStep[]; note?: string }
 const { title, id, who, before, after, note } = Astro.props;
 const t = { before: tallies(before), after: tallies(after) };
+// what works today (review of 87e86cb): only the after-steps whose capability is available or in preview, or that need none. Shown beside the
+// designed tally whenever the two differ, so the designed one is never shown alone.
+const works = (step: AfterStep) => !step.needs || ['available', 'preview'].includes('feature' in step.needs ? statusOf(step.needs.feature, DEMO_LIVE) : step.needs.status);
+const today = tallies(after.filter(works));
+const todayText = after.some(works) ? today.items.map((i) => i.text).join(' · ') : 'none of these steps yet';
+const differs = todayText !== t.after.items.map((i) => i.text).join(' · ');
 const ICON: Record<MomentIcon, string> = {
   ticket: 'M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z M14 7v10',
   chat: 'M4 5h16v10H9l-5 4z M8 9h8 M8 12h5',
@@ -47,7 +55,8 @@ const VIGNETTE = {
       <div class="ba__inner">
       <img class="ba__vignette" src={VIGNETTE[side].src} srcset={VIGNETTE[side].srcset} sizes="120px" width="480" height="480" alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <h3>{side === 'before' ? 'Today' : 'With DataTug'}</h3>
-      <p class="ba__tally">{t[side].items.map((item, i) => <>{i > 0 && <span class="ba__dot" aria-hidden="true"> · </span>}<span data-tally={item.key} data-n={item.n}>{item.text}</span></>)}</p>
+      <p class="ba__tally">{side === 'after' && differs && <span class="ba__tally-label">As designed: </span>}{t[side].items.map((item, i) => <>{i > 0 && <span class="ba__dot" aria-hidden="true"> · </span>}<span data-tally={item.key} data-n={item.n}>{item.text}</span></>)}</p>
+      {side === 'after' && differs && <p class="ba__tally ba__tally--today"><span class="ba__tally-label">Today: </span><span data-tally-today>{todayText}</span></p>}
       <ol class="ba__steps">
         {side === 'before'
           ? before.map((step, i) => <li class:list={[{ 'is-handoff': step.handoff && i > 0 }]}>
@@ -65,7 +74,7 @@ const VIGNETTE = {
       <span class="ba__peek">
         <img class="ba__peek-vignette" src={VIGNETTE[side].src} srcset={VIGNETTE[side].srcset} sizes="90px" width="480" height="480" alt="" aria-hidden="true" loading="lazy" decoding="async" />
         <strong class="ba__peek-title">{side === 'before' ? 'Today' : 'With DataTug'}</strong>
-        <span class="ba__peek-tally">{t[side].items.map((item) => item.text).join(' · ')}</span>
+        <span class="ba__peek-tally">{side === 'after' && differs ? `As designed: ${t.after.items.map((item) => item.text).join(' · ')}. Today: ${todayText}.` : t[side].items.map((item) => item.text).join(' · ')}</span>
         <span class="ba__peek-cue">Click to see<span aria-hidden="true"> →</span></span>
       </span>
     </div>)}
