@@ -986,19 +986,22 @@ export const de: Dict = {
         "kicker": "Unkontrollierter Zugriff",
         "title": "Ein Agent mit Ihrem Datenbankpasswort kann alles tun.",
         "text": "Perimeter wird gebaut, um eine Grenze zwischen Agent und Daten zu ziehen: Zugriff nur auf das, was die Aufgabe braucht, maskierte sensible Felder und Änderungen erst nach Ihrer Freigabe.",
-        "link": "So funktioniert Perimeter"
+        "link": "So funktioniert Perimeter",
+        "artAlt": "Ein gemalter Hafendamm: Der Schlepper fährt durch das eine offene Tor, während die anderen Fahrrinnen mit Bojen abgesperrt sind."
       },
       "meaning": {
         "kicker": "Kein Verständnis",
         "title": "Agenten wissen nicht, was Ihre Daten bedeuten.",
         "text": "MeaningGraph wird gebaut, um festzuhalten, was Tabellen und Spalten bedeuten und wie sie zusammenhängen. Die DataTug Skills bringen Ihrem Agenten schon heute die Befehle bei, die Ihre Daten lesen.",
-        "link": "So funktioniert Bedeutung"
+        "link": "So funktioniert Bedeutung",
+        "artAlt": "Ein Navigator studiert eine Seekarte, deren Inseln durch feine blaue Fäden verbunden sind."
       },
       "investigate": {
         "kicker": "Verlorene Untersuchungen",
         "title": "Agenten tun sich schwer, einem Problem über Systeme hinweg zu folgen.",
         "text": "Detective wird gebaut, um den Fall festzuhalten: die verfolgten Datensätze, die ausgeführten Abfragen und das Gefundene, damit Sie und der Agent mit denselben Belegen arbeiten. Die Skills geben dem Agenten die Befehle.",
-        "link": "So funktionieren Untersuchungen"
+        "link": "So funktionieren Untersuchungen",
+        "artAlt": "In der Abenddämmerung erfasst der Suchscheinwerfer des Schleppers einen einzelnen Containerstapel unter vielen am Kai."
       }
     },
     "meetTitle": "Wo sie zusammentreffen",
@@ -1028,15 +1031,18 @@ export const de: Dict = {
       "items": {
         "access": {
           "title": "Zugriff kontrollieren",
-          "text": "Legen Sie fest, welche Datenbanken, Tabellen, Zeilen und Felder ein Agent lesen darf. Heute: standardmäßig nur lesend, und Zugriffsrichtlinien in lokalen Dateien, die `datatug query run` anwendet, bevor es eine Zeile liest; eine Richtlinie kann alles verbieten, was ihre Regeln nicht erlauben."
+          "text": "Legen Sie fest, welche Datenbanken, Tabellen, Zeilen und Felder ein Agent lesen darf. Heute: standardmäßig nur lesend, und Zugriffsrichtlinien in lokalen Dateien, die `datatug query run` anwendet, bevor es eine Zeile liest; eine Richtlinie kann alles verbieten, was ihre Regeln nicht erlauben.",
+          "artAlt": "Ein gemalter Hafendamm: Der Schlepper fährt durch das eine offene Tor, während die anderen Fahrrinnen mit Bojen abgesperrt sind."
         },
         "mask": {
           "title": "Sensible Felder maskieren",
-          "text": "E-Mail-Adressen, Telefonnummern, Tokens und andere sensible Werte sollen maskiert werden, bevor sie den Agenten erreichen, damit sie weder in seinen Kontext noch zu seinem Modellanbieter gelangen. Heute kann eine lokale Richtlinie Felder mit einer Feld-Allowlist weglassen."
+          "text": "E-Mail-Adressen, Telefonnummern, Tokens und andere sensible Werte sollen maskiert werden, bevor sie den Agenten erreichen, damit sie weder in seinen Kontext noch zu seinem Modellanbieter gelangen. Heute kann eine lokale Richtlinie Felder mit einer Feld-Allowlist weglassen.",
+          "artAlt": "Das Containerschiff DATA wird durch das Hafentor geschleppt, einige seiner Container sind mit Planen abgedeckt."
         },
         "approve": {
           "title": "Änderungen freigeben",
-          "text": "Ein Agent wird eine einzelne, konkrete Änderung mit Begründung und Zeitlimit anfragen. Sie genehmigen sie, und nur diese Operation wird ausgeführt. Agenten können heute nicht über DataTug schreiben."
+          "text": "Ein Agent wird eine einzelne, konkrete Änderung mit Begründung und Zeitlimit anfragen. Sie genehmigen sie, und nur diese Operation wird ausgeführt. Agenten können heute nicht über DataTug schreiben.",
+          "artAlt": "Ein Hafen-Signalturm zeigt ein einzelnes grünes Licht, während der Schlepper die Bojenlinie überquert."
         }
       }
     },
@@ -1047,6 +1053,7 @@ export const de: Dict = {
       "accent": "Wie ein Agent das innerhalb des Perimeters beheben wird.",
       "lede": "Ein Beispiel dafür, wohin Perimeter sich entwickelt, keine Aufzeichnung eines echten Laufs. Maskierung, begrenzte Freigabe und das Audit-Protokoll sind geplant.",
       "stepsLabel": "Das Szenario, Schritt für Schritt",
+      "artAlt": "Nachts liegt der Schlepper neben einem kleinen Hafenbüro mit einem erleuchteten Fenster und einem aufgeschlagenen Logbuch auf der Reling.",
       "steps": {
         "ask": {
           "title": "Sie fragen den Agenten",

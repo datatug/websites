@@ -986,19 +986,22 @@ export const fr: Dict = {
         "kicker": "Accès non maîtrisé",
         "title": "Un agent qui a le mot de passe de votre base peut tout faire.",
         "text": "Perimeter est en cours de construction pour poser une limite entre l'agent et les données : un accès réduit à ce dont la tâche a besoin, des champs sensibles masqués et des modifications seulement après votre approbation.",
-        "link": "Comment fonctionne Perimeter"
+        "link": "Comment fonctionne Perimeter",
+        "artAlt": "Une digue de port peinte : le remorqueur franchit l'unique porte ouverte tandis que les autres chenaux sont fermés par des bouées."
       },
       "meaning": {
         "kicker": "Aucune compréhension",
         "title": "Les agents ne savent pas ce que signifient vos données.",
         "text": "MeaningGraph est en cours de construction pour consigner ce que signifient les tables et les colonnes et comment elles sont liées. Les compétences DataTug apprennent déjà à votre agent les commandes qui lisent vos données.",
-        "link": "Comment fonctionne le sens"
+        "link": "Comment fonctionne le sens",
+        "artAlt": "Un navigateur étudie une carte marine dont les îles sont reliées par de fins fils bleus."
       },
       "investigate": {
         "kicker": "Enquêtes perdues",
         "title": "Les agents peinent à suivre un problème à travers plusieurs systèmes.",
         "text": "Detective est en cours de construction pour garder le dossier : les enregistrements suivis, les requêtes exécutées et ce qui a été trouvé, pour que vous et l'agent travailliez sur les mêmes preuves. Les compétences donnent à l'agent les commandes.",
-        "link": "Comment fonctionnent les enquêtes"
+        "link": "Comment fonctionnent les enquêtes",
+        "artAlt": "Au crépuscule, le projecteur du remorqueur éclaire une pile de conteneurs parmi beaucoup d'autres sur le quai."
       }
     },
     "meetTitle": "Là où elles se rejoignent",
@@ -1028,15 +1031,18 @@ export const fr: Dict = {
       "items": {
         "access": {
           "title": "Contrôler l'accès",
-          "text": "Décidez quelles bases, tables, lignes et champs un agent peut lire. Aujourd'hui : lecture seule par défaut, et des politiques d'accès dans des fichiers locaux que `datatug query run` applique avant de lire une ligne ; une politique peut refuser tout ce que ses règles n'autorisent pas."
+          "text": "Décidez quelles bases, tables, lignes et champs un agent peut lire. Aujourd'hui : lecture seule par défaut, et des politiques d'accès dans des fichiers locaux que `datatug query run` applique avant de lire une ligne ; une politique peut refuser tout ce que ses règles n'autorisent pas.",
+          "artAlt": "Une digue de port peinte : le remorqueur franchit l'unique porte ouverte tandis que les autres chenaux sont fermés par des bouées."
         },
         "mask": {
           "title": "Masquer les champs sensibles",
-          "text": "Les e-mails, numéros de téléphone, jetons et autres valeurs sensibles doivent être masqués avant d'atteindre l'agent, afin de ne jamais entrer dans son contexte ni chez le fournisseur de son modèle. Aujourd'hui, une politique locale peut exclure des champs avec une liste de champs autorisés."
+          "text": "Les e-mails, numéros de téléphone, jetons et autres valeurs sensibles doivent être masqués avant d'atteindre l'agent, afin de ne jamais entrer dans son contexte ni chez le fournisseur de son modèle. Aujourd'hui, une politique locale peut exclure des champs avec une liste de champs autorisés.",
+          "artAlt": "Le porte-conteneurs DATA est remorqué à travers la porte du port, certains de ses conteneurs recouverts de bâches."
         },
         "approve": {
           "title": "Approuver les modifications",
-          "text": "Un agent demandera une modification précise, avec son motif et une durée limitée. Vous l'approuvez, et seule cette opération s'exécute. Aujourd'hui, les agents ne peuvent rien écrire via DataTug."
+          "text": "Un agent demandera une modification précise, avec son motif et une durée limitée. Vous l'approuvez, et seule cette opération s'exécute. Aujourd'hui, les agents ne peuvent rien écrire via DataTug.",
+          "artAlt": "Une tour de signalisation du port affiche un seul feu vert tandis que le remorqueur franchit la ligne de bouées."
         }
       }
     },
@@ -1047,6 +1053,7 @@ export const fr: Dict = {
       "accent": "Comment un agent le réglera dans le périmètre.",
       "lede": "Un exemple de la direction que prend Perimeter, pas l'enregistrement d'une exécution réelle. Le masquage, l'approbation ciblée et la trace d'audit sont prévus.",
       "stepsLabel": "Le scénario, étape par étape",
+      "artAlt": "La nuit, le remorqueur est amarré près d'un petit bureau sur la jetée, avec une fenêtre éclairée et un journal de bord ouvert sur son bastingage.",
       "steps": {
         "ask": {
           "title": "Vous demandez à l'agent",

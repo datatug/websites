@@ -3,9 +3,11 @@
  * The Perimeter page (/perimeter/, /ru/perimeter/ ...; founder strategy 2026-11-06, Workstream B): the flagship offer for AI agents.
  *
  * Order: what Perimeter is for, with the call to action that copies the Perimeter guide's sentence for an agent
- * (/install-perimeter.md); the three pillars (control access, mask sensitive fields, approve changes), each with the
- * registry's status; an illustrative scenario (a customer cannot log in), labelled as such; an honest account of what
- * Perimeter can and cannot promise; the call to action again.
+ * (/install-perimeter.md) and the Perimeter short film (the Russian cut on /ru/); the three pillars (control access, mask
+ * sensitive fields, approve changes), each with its painting and the registry's status; an illustrative scenario (a
+ * customer cannot log in), labelled as such, with its painting and, under the steps, the Perimeter vision film; an honest
+ * account of what Perimeter can and cannot promise; the call to action again (founder 2026-11-06: short film in the hero,
+ * vision film by the scenario; illustrations on every new section). Artwork: image-prompts.md.
  *
  * What works today is datatug/backstage docs/perimeter/capability-status.md (2026-11-03): read-only by default, the
  * exact-table read allowlist and local CLI policy files. Masking before the agent, approved writes and a readable audit
@@ -27,10 +29,11 @@ import { DEMO_LIVE } from '../lib/demo';
 import { PERIMETER_PILLARS, PERIMETER_STORY, SKILLS_ROUTE } from '../data/structure';
 import CopyPrompt from './CopyPrompt.astro';
 import VideoThumb from '@datatug/site-kit/components/VideoThumb.astro';
-import { PERIMETER_FILM } from '@datatug/site-kit/films';
+import { PERIMETER_FILM, PERIMETER_SHORT_POSTER_FILE, PERIMETER_SHORT_POSTER_FILE_RU, perimeterShortFilm } from '@datatug/site-kit/films';
+import CardArt from './CardArt.astro';
 
-/** Still from the Perimeter vision film (see image-prompts.md, "p-perimeter-hero"). */
-const HERO_POSTER = '/img/p-perimeter-hero-1920.webp';
+/** Still from the Perimeter vision film, its poster by the scenario (see image-prompts.md, "p-perimeter-hero"). */
+const VISION_POSTER = '/img/p-perimeter-hero-1920.webp';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -39,6 +42,9 @@ const p = t.perimeterPage;
 const pm = kitStrings(locale).perimeter;
 /** Text between backticks is code. */
 const rich = (text: string) => text.split('`').map((part, i) => ({ code: i % 2 === 1, part }));
+/** The hero film: the Perimeter short film of the page's language, with its poster (datatug.ai's `p-` copy of the datatug.app file). */
+const shortFilm = perimeterShortFilm(locale);
+const shortPoster = `/img/p-${shortFilm.language === 'ru' ? PERIMETER_SHORT_POSTER_FILE_RU : PERIMETER_SHORT_POSTER_FILE}`;
 const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', mcp: 'https://datatug.io/en/docs/integrations/mcp/' };
 ---
 
@@ -54,10 +60,10 @@ const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', 
           <a class="dt-btn" href={i18n.localeHref(locale, SKILLS_ROUTE)} data-skills-link="perimeter">{p.skillsLink}</a>
         </CopyPrompt>
       </div>
-      {/* The hero visual: the Perimeter vision film's closing wide shot (frame at 2:08 of the 2160p render) as the poster; a click plays the film. */}
+      {/* The hero visual: the Perimeter short film (42 s; the Russian cut on /ru/), its hook frame as the poster; a click plays the film. */}
       <figure class="pp-hero__film" data-perimeter-hero-film>
-        <VideoThumb id={PERIMETER_FILM.id} poster={HERO_POSTER} posterWidth={1920} posterHeight={1080} title={pm.film.title} play={pm.film.play} player={pm.film.player} close={pm.film.close} duration={PERIMETER_FILM.duration} objectPosition="50% 50%" aspect="16 / 9" />
-        <figcaption class="pp-hero__note">{locale === PERIMETER_FILM.language ? PERIMETER_FILM.title : pm.inEnglish}</figcaption>
+        <VideoThumb id={shortFilm.id} poster={shortPoster} posterWidth={shortFilm.posterWidth} posterHeight={shortFilm.posterHeight} title={pm.shortFilm.title} play={pm.shortFilm.play} player={pm.shortFilm.player} close={pm.film.close} duration={shortFilm.duration} objectPosition={shortFilm.objectPosition} aspect="16 / 9" />
+        <figcaption class="pp-hero__note">{locale === shortFilm.language ? shortFilm.title : pm.inEnglish}</figcaption>
       </figure>
     </div>
   </section>
@@ -67,6 +73,7 @@ const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', 
     <ol class="pp-pillars">
       {PERIMETER_PILLARS.map((x, i) => (
         <li class="pp-pillar" data-pillar={x.id}>
+          <CardArt name={x.art} alt={p.pillars.items[x.id].artAlt} class="pp-pillar__art" />
           <p class="pp-pillar__head"><span class="pp-num" aria-hidden="true">{i + 1}</span><span class="pp-pillar__title">{p.pillars.items[x.id].title}</span></p>
           <p class="pp-pillar__text">{rich(p.pillars.items[x.id].text).map((r) => (r.code ? <code class="dt-code">{r.part}</code> : r.part))}</p>
           <p class="pp-pillar__status"><StatusPill feature={x.feature} demoLive={DEMO_LIVE} locale={locale} named /></p>
@@ -76,9 +83,12 @@ const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', 
   </Section>
 
   <Section id={p.story.id} band class="pp">
-    <SectionHead id={p.story.id} title={p.story.title} accent={p.story.accent} lede={p.story.lede}>
-      <StatusPill status="concept" locale={locale} label={p.story.label} />
-    </SectionHead>
+    <div class="pp-top">
+      <SectionHead id={p.story.id} title={p.story.title} accent={p.story.accent} lede={p.story.lede}>
+        <StatusPill status="concept" locale={locale} label={p.story.label} />
+      </SectionHead>
+      <CardArt name="p-scenario-login" alt={p.story.artAlt} width={1376} height={768} night class="pp-story__art" sizes="(min-width: 1000px) 520px, 92vw" />
+    </div>
     <ol class="pp-story" aria-label={p.story.stepsLabel} data-illustrative>
       {PERIMETER_STORY.map((x, i) => (
         <li class="pp-step" data-step={x.id}>
@@ -92,6 +102,11 @@ const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', 
         </li>
       ))}
     </ol>
+    {/* The vision film (2:16), where Perimeter is going, under the scenario that illustrates it; its poster is the film's closing wide shot. */}
+    <figure class="pp-story__film" data-perimeter-vision-film>
+      <VideoThumb id={PERIMETER_FILM.id} poster={VISION_POSTER} posterWidth={1920} posterHeight={1080} title={pm.film.title} play={pm.film.play} player={pm.film.player} close={pm.film.close} duration={PERIMETER_FILM.duration} objectPosition="50% 50%" aspect="16 / 9" />
+      <figcaption class="pp-hero__note">{locale === PERIMETER_FILM.language ? PERIMETER_FILM.title : pm.inEnglish}</figcaption>
+    </figure>
   </Section>
 
   <Section id={p.trust.id} class="pp">
@@ -140,6 +155,7 @@ const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', 
 
   .pp-pillars { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 1fr); }
   .pp-pillar { min-width: 0; display: grid; gap: 0.8rem; align-content: start; padding: clamp(1.05rem, 0.8rem + 1.2vw, 1.6rem); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 22px; box-shadow: var(--shadow-sm); }
+  .pp-pillar__art { margin: calc(-0.4 * clamp(1.05rem, 0.8rem + 1.2vw, 1.6rem)) 0 0; }
   .pp-pillar__head { margin: 0; display: flex; align-items: center; gap: 0.7rem; }
   .pp-pillar__title { font: 800 clamp(1.15rem, 1rem + 0.5vw, 1.4rem)/1.2 var(--font-display); letter-spacing: -0.025em; overflow-wrap: anywhere; }
   .pp-pillar__text { margin: 0; color: var(--color-text-muted); font-size: 0.95rem; line-height: 1.55; overflow-wrap: anywhere; }
@@ -154,6 +170,13 @@ const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', 
   .pp-step__shows { margin: 0.1rem 0 0; }
   .pp-step__shows code { display: block; padding: 0.45rem 0.7rem; border-radius: var(--radius-sm); background: var(--dt-code-bg); color: var(--dt-code-fg); font: 500 0.82rem/1.5 var(--font-mono); white-space: normal; overflow-wrap: anywhere; }
   .pp-step__status { margin: 0; font-size: 0.82rem; }
+  /* the scenario's heading with its painting: side by side on wide screens, stacked on narrow ones */
+  .pp-top { display: grid; gap: 1.2rem 3rem; grid-template-columns: minmax(0, 1fr); align-items: center; margin-bottom: clamp(2rem, 1rem + 3vw, 3.5rem); }
+  .pp-top > .dt-head { margin-bottom: 0; }
+  .pp-story__art { justify-self: center; width: min(100%, 30rem); }
+  @media (min-width: 1000px) { .pp-top { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); } .pp-story__art { justify-self: end; max-width: 33rem; width: 100%; } }
+  .pp-story__film { margin: clamp(1.6rem, 3vw, 2.4rem) auto 0; max-width: 46rem; display: grid; gap: 0.55rem; min-width: 0; }
+  .pp-story__film > * { min-width: 0; }
   @media (min-width: 1100px) { .pp-story { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.4rem; } }
 
   .pp-trust { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }

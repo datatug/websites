@@ -785,18 +785,21 @@ export const en = {
         title: 'An agent with your database password can do anything.',
         text: 'Perimeter is being built to put a boundary between the agent and the data: access scoped to what the task needs, sensitive fields masked, and changes only after you approve them.',
         link: 'How Perimeter works',
+        artAlt: 'A painted harbour breakwater: the tug passes through the one open gate while the other channels are roped off with buoys.',
       },
       meaning: {
         kicker: 'No understanding',
         title: 'Agents do not know what your data means.',
         text: 'MeaningGraph is being built to record what tables and columns mean and how they connect. The DataTug skills already teach your agent the commands that read your data.',
         link: 'How meaning works',
+        artAlt: 'A navigator studies a sea chart whose islands are joined by fine blue threads.',
       },
       investigate: {
         kicker: 'Lost investigations',
         title: 'Agents struggle to follow an issue across systems.',
         text: 'Detective is being built to keep the case: the records followed, the queries run and what was found, so you and the agent work from the same evidence. The skills give the agent the commands.',
         link: 'How investigations work',
+        artAlt: 'At dusk the tug\'s searchlight picks out one stack of containers among many on the quay.',
       },
     },
     meetTitle: 'Where they meet',
@@ -826,9 +829,9 @@ export const en = {
       accent: 'between an agent and your data.',
       lede: 'Each says what works today and what is still ahead.',
       items: {
-        access: { title: 'Control access', text: 'Decide which databases, tables, rows and fields an agent may read. Today: read-only by default, and access policies in local files that `datatug query run` applies before it reads a row; a policy can deny everything its rules do not allow.' },
-        mask: { title: 'Mask sensitive fields', text: 'Emails, phone numbers, tokens and other sensitive values are to be masked before they reach the agent, so they never enter its context or its model provider. Today a local policy can leave fields out with a field allow-list.' },
-        approve: { title: 'Approve changes', text: 'An agent will ask for one specific change, with its reason and a time limit. You approve it, and only that operation runs. Agents cannot write through DataTug today.' },
+        access: { title: 'Control access', text: 'Decide which databases, tables, rows and fields an agent may read. Today: read-only by default, and access policies in local files that `datatug query run` applies before it reads a row; a policy can deny everything its rules do not allow.', artAlt: 'A painted harbour breakwater: the tug passes through the one open gate while the other channels are roped off with buoys.' },
+        mask: { title: 'Mask sensitive fields', text: 'Emails, phone numbers, tokens and other sensitive values are to be masked before they reach the agent, so they never enter its context or its model provider. Today a local policy can leave fields out with a field allow-list.', artAlt: 'The DATA container ship is towed through the harbour gate with some of its containers covered by tarpaulins.' },
+        approve: { title: 'Approve changes', text: 'An agent will ask for one specific change, with its reason and a time limit. You approve it, and only that operation runs. Agents cannot write through DataTug today.', artAlt: 'A harbour signal tower shows a single green light as the tug crosses the line of buoys.' },
       },
     },
     story: {
@@ -838,6 +841,7 @@ export const en = {
       accent: 'How an agent will fix it inside the perimeter.',
       lede: 'An example of where Perimeter is going, not a recording of a real run. Masking, scoped approval and the audit record are planned.',
       stepsLabel: 'The scenario, step by step',
+      artAlt: 'At night the tug lies beside a small pier office with one lit window and an open logbook on its rail.',
       steps: {
         ask: { title: 'You ask the agent', text: 'Customer 4182 says they cannot sign in. Find out why.' },
         read: { title: 'It reads within its scope', text: 'It may read the accounts table, and only the row for that customer.' },

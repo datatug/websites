@@ -212,11 +212,13 @@ using what the font produces; the outlines are artwork, not font software. Each 
 is `role="img"` with the phrase as its accessible name. The arrow is a separate,
 decorative element.
 
-**Images.** Every painting except the hero is **decorative**: it illustrates the adjacent
-text and adds no information, so it has `alt=""` and is hidden from assistive technology
-(`SectionArt`, the CSS-background sections, the closing scene). The hero painting is the
-one image with a text alternative (a concise sentence in each language, in the
-dictionary as `hero.artAlt`), because it is the page's key visual. The social card's alt
+**Images.** Every painting except the hero and the card paintings is **decorative**: it
+illustrates the adjacent text and adds no information, so it has `alt=""` and is hidden
+from assistive technology (`SectionArt`, the CSS-background sections, the closing scene).
+The hero painting has a text alternative (a concise sentence in each language, in the
+dictionary as `hero.artAlt`), because it is the page's key visual. So do the card
+paintings (`CardArt`: the `/perimeter/` pillars and scenario, the home page's three
+problems; `artAlt` next to each card's copy), because each pictures its card's idea. The social card's alt
 text is `og.alt`. Below-the-fold CSS backgrounds (about 145 kB) are released by
 `src/scripts/art.ts` a screen or two before they scroll in; without JavaScript they load
 at once. Provenance and licensing of the artwork are in

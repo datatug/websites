@@ -985,19 +985,22 @@ const ptBr: Dict = {
         "kicker": "Acesso sem controle",
         "title": "Um agente com a senha do seu banco de dados pode fazer qualquer coisa.",
         "text": "O Perimeter está sendo criado para colocar uma fronteira entre o agente e os dados: acesso limitado ao que a tarefa precisa, campos sensíveis mascarados e mudanças somente depois que você as aprova.",
-        "link": "Como o Perimeter funciona"
+        "link": "Como o Perimeter funciona",
+        "artAlt": "Um quebra-mar de porto pintado: o rebocador passa pelo único portão aberto enquanto os outros canais estão isolados por boias."
       },
       "meaning": {
         "kicker": "Sem compreensão",
         "title": "Os agentes não sabem o que seus dados significam.",
         "text": "O MeaningGraph está sendo criado para registrar o que tabelas e colunas significam e como se conectam. As habilidades do DataTug já ensinam ao seu agente os comandos que leem seus dados.",
-        "link": "Como o significado funciona"
+        "link": "Como o significado funciona",
+        "artAlt": "Um navegador estuda uma carta náutica cujas ilhas estão ligadas por finos fios azuis."
       },
       "investigate": {
         "kicker": "Investigações perdidas",
         "title": "Agentes têm dificuldade em seguir um problema por vários sistemas.",
         "text": "O Detective está sendo criado para guardar o caso: os registros seguidos, as consultas executadas e o que foi encontrado, para que você e o agente trabalhem com as mesmas evidências. As habilidades dão os comandos ao agente.",
-        "link": "Como as investigações funcionam"
+        "link": "Como as investigações funcionam",
+        "artAlt": "Ao entardecer, o holofote do rebocador destaca uma pilha de contêineres entre muitas no cais."
       }
     },
     "meetTitle": "Onde eles se encontram",
@@ -1026,15 +1029,18 @@ const ptBr: Dict = {
       "items": {
         "access": {
           "title": "Controle o acesso",
-          "text": "Decida quais bancos, tabelas, linhas e campos um agente pode ler. Hoje: somente leitura por padrão e políticas de acesso em arquivos locais que `datatug query run` aplica antes de ler uma linha; uma política pode negar tudo o que suas regras não permitem."
+          "text": "Decida quais bancos, tabelas, linhas e campos um agente pode ler. Hoje: somente leitura por padrão e políticas de acesso em arquivos locais que `datatug query run` aplica antes de ler uma linha; uma política pode negar tudo o que suas regras não permitem.",
+          "artAlt": "Um quebra-mar de porto pintado: o rebocador passa pelo único portão aberto enquanto os outros canais estão isolados por boias."
         },
         "mask": {
           "title": "Mascare campos sensíveis",
-          "text": "E-mails, telefones, tokens e outros valores sensíveis serão mascarados antes de chegar ao agente, para que nunca entrem no contexto dele nem no provedor do seu modelo. Hoje uma política local pode deixar campos de fora com uma lista de campos permitidos."
+          "text": "E-mails, telefones, tokens e outros valores sensíveis serão mascarados antes de chegar ao agente, para que nunca entrem no contexto dele nem no provedor do seu modelo. Hoje uma política local pode deixar campos de fora com uma lista de campos permitidos.",
+          "artAlt": "O navio porta-contêineres DATA é rebocado pelo portão do porto, com alguns de seus contêineres cobertos por lonas."
         },
         "approve": {
           "title": "Aprove mudanças",
-          "text": "Um agente vai pedir uma mudança específica, com o motivo e um limite de tempo. Você aprova, e só essa operação é executada. Hoje os agentes não podem gravar dados pelo DataTug."
+          "text": "Um agente vai pedir uma mudança específica, com o motivo e um limite de tempo. Você aprova, e só essa operação é executada. Hoje os agentes não podem gravar dados pelo DataTug.",
+          "artAlt": "Uma torre de sinalização do porto mostra uma única luz verde enquanto o rebocador cruza a linha de boias."
         }
       }
     },
@@ -1045,6 +1051,7 @@ const ptBr: Dict = {
       "accent": "Como um agente vai resolver isso dentro do perímetro.",
       "lede": "Um exemplo de para onde o Perimeter está indo, não o registro de uma execução real. Mascaramento, aprovação com escopo definido e o registro de auditoria estão planejados.",
       "stepsLabel": "O cenário, passo a passo",
+      "artAlt": "À noite, o rebocador está atracado ao lado de um pequeno escritório no cais, com uma janela iluminada e um diário de bordo aberto na amurada.",
       "steps": {
         "ask": {
           "title": "Você pergunta ao agente",

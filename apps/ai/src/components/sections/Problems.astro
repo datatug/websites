@@ -3,7 +3,8 @@
  * The three AI problems (founder strategy 2026-11-06), right under the hero: uncontrolled agent access (Perimeter),
  * agents that do not understand the data (MeaningGraph + Skills), agents that struggle to investigate (Detective + Skills).
  * Problem first, the part of DataTug that answers it second, with the registry's status of that part (PROBLEMS in
- * data/structure.ts); then, lightly, where the three meet. Each card links on to where the answer is explained.
+ * data/structure.ts); then, lightly, where the three meet. Each card links on to where the answer is explained, and opens
+ * with its painting (CardArt; the Perimeter card shares the Perimeter page's "control access" picture; image-prompts.md).
  *
  *   from 900px   three cards in a row
  *   narrow       one card under another
@@ -16,6 +17,7 @@ import { dict } from '../../i18n';
 import { i18n } from '../../i18n/config';
 import { DEMO_LIVE } from '../../lib/demo';
 import { PROBLEMS } from '../../data/structure';
+import CardArt from '../CardArt.astro';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -33,6 +35,7 @@ const href = (to: string) => (to.startsWith('#') ? to : i18n.localeHref(locale, 
       const item = p.items[x.id];
       return (
         <li class="problem" data-problem={x.id}>
+          <CardArt name={x.art} alt={item.artAlt} class="problem__art" />
           <p class="problem__kicker"><span class="problem__num" aria-hidden="true">{i + 1}</span>{item.kicker}</p>
           <h3 class="problem__title">{item.title}</h3>
           <p class="problem__text">{item.text}</p>
@@ -54,6 +57,7 @@ const href = (to: string) => (to.startsWith('#') ? to : i18n.localeHref(locale, 
   .problems__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
   .problem { min-width: 0; display: grid; gap: 0.7rem; align-content: start; padding: clamp(1.1rem, 0.8rem + 1.2vw, 1.6rem); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 22px; box-shadow: var(--shadow-sm); }
   .problem[data-problem='access'] { border-color: var(--color-accent); }
+  .problem__art { margin: calc(-0.4 * clamp(1.1rem, 0.8rem + 1.2vw, 1.6rem)) 0 0; }
   .problem__kicker { margin: 0; display: flex; align-items: center; gap: 0.6rem; font: 700 0.78rem/1.2 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-faint); }
   .problem__num { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--dt-grad); color: #04102b; font: 800 0.95rem/1 var(--font-display); letter-spacing: 0; }
   .problem__title { margin: 0; font: 800 clamp(1.15rem, 1rem + 0.5vw, 1.4rem)/1.25 var(--font-display); letter-spacing: -0.025em; overflow-wrap: anywhere; }

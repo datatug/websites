@@ -1,0 +1,37 @@
+---
+/**
+ * A painted illustration on top of a card (the Perimeter page's pillars, the home page's three problems) or beside a
+ * section's content (the Perimeter page's trust section). A real <img>, lazy loaded with its size reserved (no layout
+ * shift), AVIF with a WebP fallback at 800 and 1280 px (the
+ * generated sources are about 1264 px wide, so no larger file is made).
+ * Unlike SectionArt these carry a text alternative from the dictionary (founder 2026-11-06: the new Perimeter pictures
+ * each say something about their card); see apps/ai/README.md, "Images".
+ * Light theme: the spot paintings sit on white paper, multiplied into the card so the paper disappears; dark theme (and
+ * any night painting, `night`): shown as a painting with rounded corners. Artwork and prompts: image-prompts.md.
+ */
+interface Props {
+  /** File stem in public/img (800 and 1280 px wide variants must exist). */
+  name: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  /** a night painting (navy, no paper): never multiplied */
+  night?: boolean;
+  class?: string;
+  sizes?: string;
+}
+const { name, alt, width = 1264, height = 848, night = false, class: cls, sizes = '(min-width: 900px) 30vw, 92vw' } = Astro.props;
+const set = (ext: string) => `/img/${name}-800.${ext} 800w, /img/${name}-1280.${ext} 1280w`;
+---
+
+<picture class:list={['c-art', night && 'c-art--night', cls]} data-art={name}>
+  <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+  <source type="image/webp" srcset={set('webp')} sizes={sizes} />
+  <img src={`/img/${name}-800.webp`} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+</picture>
+
+<style is:global>
+  .c-art { display: block; min-width: 0; }
+  .c-art img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+  .c-art--night img, :root[data-theme='dark'] .c-art img { mix-blend-mode: normal; border-radius: 14px; }
+</style>

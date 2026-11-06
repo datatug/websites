@@ -986,19 +986,22 @@ export const tr: Dict = {
         "kicker": "Denetimsiz erişim",
         "title": "Veritabanı parolanıza sahip bir ajan her şeyi yapabilir.",
         "text": "Perimeter, ajan ile veriler arasına bir sınır koymak için geliştiriliyor: erişim görevin gerektirdiğiyle sınırlı, hassas alanlar maskelenmiş, değişiklikler yalnızca siz onayladıktan sonra.",
-        "link": "Perimeter nasıl çalışır"
+        "link": "Perimeter nasıl çalışır",
+        "artAlt": "Boyalı bir liman dalgakıranı: römorkör açık olan tek kapıdan geçerken diğer kanallar şamandıralarla kapatılmış."
       },
       "meaning": {
         "kicker": "Anlayış yok",
         "title": "Ajanlar verilerinizin ne anlama geldiğini bilmez.",
         "text": "MeaningGraph, tabloların ve sütunların ne anlama geldiğini ve nasıl bağlandığını kaydetmek için geliştiriliyor. DataTug becerileri ajanınıza verilerinizi okuyan komutları şimdiden öğretiyor.",
-        "link": "Anlam nasıl çalışır"
+        "link": "Anlam nasıl çalışır",
+        "artAlt": "Bir seyrüseferci, adaları ince mavi iplerle birbirine bağlanan bir deniz haritasını inceliyor."
       },
       "investigate": {
         "kicker": "Kaybolan araştırmalar",
         "title": "Ajanlar bir sorunu sistemler arasında izlemekte zorlanır.",
         "text": "Detective, vakayı tutmak için geliştiriliyor: izlenen kayıtlar, çalıştırılan sorgular ve bulunanlar; böylece siz ve ajan aynı kanıtlarla çalışırsınız. Beceriler ajana komutları verir.",
-        "link": "Araştırmalar nasıl çalışır"
+        "link": "Araştırmalar nasıl çalışır",
+        "artAlt": "Alacakaranlıkta römorkörün projektörü, rıhtımdaki birçok konteyner yığınından yalnızca birini aydınlatıyor."
       }
     },
     "meetTitle": "Buluştukları yer",
@@ -1028,15 +1031,18 @@ export const tr: Dict = {
       "items": {
         "access": {
           "title": "Erişimi denetleyin",
-          "text": "Bir ajanın hangi veritabanlarını, tabloları, satırları ve alanları okuyabileceğine karar verin. Bugün: varsayılan olarak salt okunur ve `datatug query run` komutunun tek bir satırı okumadan önce uyguladığı yerel dosyalardaki erişim politikaları; bir politika, kurallarının izin vermediği her şeyi reddedebilir."
+          "text": "Bir ajanın hangi veritabanlarını, tabloları, satırları ve alanları okuyabileceğine karar verin. Bugün: varsayılan olarak salt okunur ve `datatug query run` komutunun tek bir satırı okumadan önce uyguladığı yerel dosyalardaki erişim politikaları; bir politika, kurallarının izin vermediği her şeyi reddedebilir.",
+          "artAlt": "Boyalı bir liman dalgakıranı: römorkör açık olan tek kapıdan geçerken diğer kanallar şamandıralarla kapatılmış."
         },
         "mask": {
           "title": "Hassas alanları maskeleyin",
-          "text": "E-postalar, telefon numaraları, belirteçler ve diğer hassas değerler ajana ulaşmadan önce maskelenecek; böylece ne bağlamına ne de model sağlayıcısına girecek. Bugün yerel bir politika, alan izin listesiyle alanları dışarıda bırakabilir."
+          "text": "E-postalar, telefon numaraları, belirteçler ve diğer hassas değerler ajana ulaşmadan önce maskelenecek; böylece ne bağlamına ne de model sağlayıcısına girecek. Bugün yerel bir politika, alan izin listesiyle alanları dışarıda bırakabilir.",
+          "artAlt": "DATA konteyner gemisi, bazı konteynerleri branda ile örtülü olarak liman kapısından çekilerek geçiriliyor."
         },
         "approve": {
           "title": "Değişiklikleri onaylayın",
-          "text": "Bir ajan, gerekçesi ve süre sınırıyla tek bir belirli değişiklik isteyecek. Siz onaylarsınız ve yalnızca o işlem çalışır. Bugün ajanlar DataTug üzerinden yazamaz."
+          "text": "Bir ajan, gerekçesi ve süre sınırıyla tek bir belirli değişiklik isteyecek. Siz onaylarsınız ve yalnızca o işlem çalışır. Bugün ajanlar DataTug üzerinden yazamaz.",
+          "artAlt": "Römorkör şamandıra hattını geçerken bir liman sinyal kulesi tek bir yeşil ışık gösteriyor."
         }
       }
     },
@@ -1047,6 +1053,7 @@ export const tr: Dict = {
       "accent": "Bir ajan bunu çevrenin içinde nasıl çözecek.",
       "lede": "Perimeter'ın nereye gittiğine bir örnek; gerçek bir çalıştırmanın kaydı değil. Maskeleme, kapsamlı onay ve denetim kaydı planlanıyor.",
       "stepsLabel": "Senaryo, adım adım",
+      "artAlt": "Gece römorkör, tek penceresi yanan küçük bir iskele ofisinin yanında duruyor; küpeştesinde açık bir seyir defteri var.",
       "steps": {
         "ask": {
           "title": "Ajana sorarsınız",

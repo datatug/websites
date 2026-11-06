@@ -131,23 +131,25 @@ export const JOURNEY = [
 
 /**
  * The three AI problems under the hero (sections/Problems.astro), in order: what answers each (registry features, so the
- * statuses are the registry's) and where its link goes (a route of this site, or an anchor of the home page).
+ * statuses are the registry's), where its link goes (a route of this site, or an anchor of the home page) and its painting
+ * (`art`, a file stem in public/img; image-prompts.md).
  */
 export const PROBLEMS = [
-  { id: 'access', features: ['perimeter'], href: '/perimeter/' },
-  { id: 'meaning', features: ['meaninggraph-integration', 'skills-plugin'], href: '#meaning' },
-  { id: 'investigate', features: ['detective-cases', 'skills-plugin'], href: '#investigate' },
-] as const satisfies readonly { id: string; features: readonly FeatureId[]; href: string }[];
+  { id: 'access', features: ['perimeter'], href: '/perimeter/', art: 'p-pillar-control' },
+  { id: 'meaning', features: ['meaninggraph-integration', 'skills-plugin'], href: '#meaning', art: 'p-problem-meaning' },
+  { id: 'investigate', features: ['detective-cases', 'skills-plugin'], href: '#investigate', art: 'p-problem-investigate' },
+] as const satisfies readonly { id: string; features: readonly FeatureId[]; href: string; art: string }[];
 
 /**
- * The Perimeter page's three pillars, each with the registry feature whose status it carries (backstage capability status, 2026-11-03).
+ * The Perimeter page's three pillars, each with the registry feature whose status it carries (backstage capability status, 2026-11-03)
+ * and its painting (`art`, a file stem in public/img; image-prompts.md).
  * The scenario's read step shows a TugQL `--from` read (row conditions come from the policy): raw SQL is refused when policies are loaded (row 31).
  */
 export const PERIMETER_PILLARS = [
-  { id: 'access', feature: 'access-policies' },
-  { id: 'mask', feature: 'meaning-masking' },
-  { id: 'approve', feature: 'agent-approved-writes' },
-] as const satisfies readonly { id: string; feature: FeatureId }[];
+  { id: 'access', feature: 'access-policies', art: 'p-pillar-control' },
+  { id: 'mask', feature: 'meaning-masking', art: 'p-pillar-mask' },
+  { id: 'approve', feature: 'agent-approved-writes', art: 'p-pillar-approve' },
+] as const satisfies readonly { id: string; feature: FeatureId; art: string }[];
 
 /**
  * The Perimeter page's illustrative scenario (a customer cannot log in), in order. Each step names the registry feature it

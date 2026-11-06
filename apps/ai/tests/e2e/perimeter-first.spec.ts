@@ -220,13 +220,14 @@ test('"Ask in plain words" and its film: one row on desktop, stacked on a phone'
   await phone.close();
 });
 
-test('/perimeter/ hero: the Perimeter film beside the headline on desktop, under the call to action on a phone, no sideways scroll', async ({ browser }) => {
+test('/perimeter/ hero: the Perimeter short film beside the headline on desktop, under the call to action on a phone, no sideways scroll', async ({ browser }) => {
   for (const [width, beside] of [[1440, true], [375, false]] as const) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await ctx.newPage();
     await page.goto('/perimeter/');
     const film = page.locator('[data-perimeter-hero-film]');
-    await expect(film.locator('img')).toHaveAttribute('src', '/img/p-perimeter-hero-1920.webp');
+    await expect(film.locator('img')).toHaveAttribute('src', '/img/p-perimeter-short-poster-1280.webp');
+    await expect(film.locator('a[data-youtube-id]')).toHaveAttribute('data-youtube-id', 'xk2UbbesqXU');
     const title = await page.locator('#perimeter-intro-title').boundingBox();
     const box = await film.boundingBox();
     expect(title && box).toBeTruthy();
@@ -236,3 +237,42 @@ test('/perimeter/ hero: the Perimeter film beside the headline on desktop, under
     await ctx.close();
   }
 });
+
+test('/ru/perimeter/ hero: the Russian cut of the short film, with its Russian poster', async ({ page }) => {
+  await page.goto('/ru/perimeter/');
+  const film = page.locator('[data-perimeter-hero-film]');
+  await expect(film.locator('img')).toHaveAttribute('src', '/img/p-perimeter-short-poster-ru-1280.webp');
+  await expect(film.locator('a[data-youtube-id]')).toHaveAttribute('data-youtube-id', 'cD6vlmXxbM0');
+});
+
+test('/perimeter/: the vision film sits in the scenario section, under its steps', async ({ page }) => {
+  await page.goto('/perimeter/');
+  const film = page.locator('#perimeter-story [data-perimeter-vision-film]');
+  await expect(film).toHaveCount(1);
+  await expect(film.locator('img')).toHaveAttribute('src', '/img/p-perimeter-hero-1920.webp');
+  await expect(film.locator('a[data-youtube-id]')).toHaveAttribute('data-youtube-id', 'D_9IuvXuvSs');
+  const steps = (await page.locator('#perimeter-story .pp-story').boundingBox())!;
+  expect((await film.boundingBox())!.y).toBeGreaterThanOrEqual(steps.y + steps.height);
+});
+
+/** Every painting of the new sections has a text alternative and actually loads (a decoded, non-zero image). */
+async function expectPaintings(page: import('@playwright/test').Page, sel: string, count: number) {
+  const imgs = page.locator(`${sel} picture[data-art] img`);
+  await expect(imgs).toHaveCount(count);
+  for (let i = 0; i < count; i++) {
+    const img = imgs.nth(i);
+    await img.scrollIntoViewIfNeeded();
+    await expect(img).toHaveAttribute('alt', /\S/);
+    await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
+  }
+}
+
+for (const prefix of ['', '/ru']) {
+  test(`${prefix || '/'} and ${prefix}/perimeter/: the pillar, scenario and problem paintings have alt text and load`, async ({ page }) => {
+    await page.goto(`${prefix}/perimeter/`);
+    await expectPaintings(page, '#perimeter-pillars [data-pillar]', 3);
+    await expectPaintings(page, '#perimeter-story', 1);
+    await page.goto(`${prefix}/`);
+    await expectPaintings(page, '#ai-problems [data-problem]', 3);
+  });
+}

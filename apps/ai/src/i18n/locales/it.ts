@@ -986,19 +986,22 @@ export const it: Dict = {
         "kicker": "Accesso non controllato",
         "title": "Un agente con la password del tuo database può fare qualsiasi cosa.",
         "text": "Perimeter è in costruzione per mettere un confine tra l'agente e i dati: accesso circoscritto a ciò che serve al compito, campi sensibili mascherati e modifiche solo dopo la tua approvazione.",
-        "link": "Come funziona Perimeter"
+        "link": "Come funziona Perimeter",
+        "artAlt": "Un frangiflutti portuale dipinto: il rimorchiatore passa dall'unico varco aperto mentre gli altri canali sono sbarrati da boe."
       },
       "meaning": {
         "kicker": "Nessuna comprensione",
         "title": "Gli agenti non sanno cosa significano i tuoi dati.",
         "text": "MeaningGraph è in costruzione per registrare cosa significano tabelle e colonne e come sono collegate. Le skill di DataTug insegnano già oggi al tuo agente i comandi che leggono i tuoi dati.",
-        "link": "Come funziona il significato"
+        "link": "Come funziona il significato",
+        "artAlt": "Un navigatore studia una carta nautica le cui isole sono unite da sottili fili blu."
       },
       "investigate": {
         "kicker": "Indagini perse",
         "title": "Gli agenti faticano a seguire un problema attraverso più sistemi.",
         "text": "Detective è in costruzione per tenere il fascicolo: i record seguiti, le query eseguite e ciò che è stato trovato, così tu e l'agente lavorate sulle stesse evidenze. Le skill danno all'agente i comandi.",
-        "link": "Come funzionano le indagini"
+        "link": "Come funzionano le indagini",
+        "artAlt": "Al crepuscolo il faro del rimorchiatore illumina una pila di container tra le tante sulla banchina."
       }
     },
     "meetTitle": "Dove si incontrano",
@@ -1028,15 +1031,18 @@ export const it: Dict = {
       "items": {
         "access": {
           "title": "Controlla l'accesso",
-          "text": "Decidi quali database, tabelle, righe e campi un agente può leggere. Oggi: sola lettura per impostazione predefinita e policy di accesso in file locali che `datatug query run` applica prima di leggere una riga; una policy può negare tutto ciò che le sue regole non consentono."
+          "text": "Decidi quali database, tabelle, righe e campi un agente può leggere. Oggi: sola lettura per impostazione predefinita e policy di accesso in file locali che `datatug query run` applica prima di leggere una riga; una policy può negare tutto ciò che le sue regole non consentono.",
+          "artAlt": "Un frangiflutti portuale dipinto: il rimorchiatore passa dall'unico varco aperto mentre gli altri canali sono sbarrati da boe."
         },
         "mask": {
           "title": "Maschera i campi sensibili",
-          "text": "Email, numeri di telefono, token e altri valori sensibili saranno mascherati prima di raggiungere l'agente, così non entreranno mai nel suo contesto né arriveranno al fornitore del suo modello. Oggi una policy locale può escludere campi con una allowlist di campi."
+          "text": "Email, numeri di telefono, token e altri valori sensibili saranno mascherati prima di raggiungere l'agente, così non entreranno mai nel suo contesto né arriveranno al fornitore del suo modello. Oggi una policy locale può escludere campi con una allowlist di campi.",
+          "artAlt": "La nave portacontainer DATA viene rimorchiata attraverso il varco del porto, con alcuni container coperti da teloni."
         },
         "approve": {
           "title": "Approva le modifiche",
-          "text": "Un agente chiederà una modifica precisa, con il suo motivo e un limite di tempo. Tu la approvi e viene eseguita solo quell'operazione. Oggi gli agenti non possono scrivere tramite DataTug."
+          "text": "Un agente chiederà una modifica precisa, con il suo motivo e un limite di tempo. Tu la approvi e viene eseguita solo quell'operazione. Oggi gli agenti non possono scrivere tramite DataTug.",
+          "artAlt": "Una torre di segnalazione del porto mostra un'unica luce verde mentre il rimorchiatore attraversa la linea di boe."
         }
       }
     },
@@ -1047,6 +1053,7 @@ export const it: Dict = {
       "accent": "Come un agente lo risolverà dentro il perimetro.",
       "lede": "Un esempio di dove sta andando Perimeter, non la registrazione di un'esecuzione reale. Mascheramento, approvazione circoscritta e registro di audit sono pianificati.",
       "stepsLabel": "Lo scenario, passo per passo",
+      "artAlt": "Di notte il rimorchiatore è ormeggiato accanto a un piccolo ufficio sul molo, con una finestra illuminata e un giornale di bordo aperto sulla ringhiera.",
       "steps": {
         "ask": {
           "title": "Lo chiedi all'agente",

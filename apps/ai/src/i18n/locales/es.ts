@@ -986,19 +986,22 @@ export const es: Dict = {
         "kicker": "Acceso sin control",
         "title": "Un agente con la contraseña de tu base de datos puede hacer cualquier cosa.",
         "text": "Perimeter se está construyendo para poner un límite entre el agente y los datos: acceso acotado a lo que la tarea necesita, campos sensibles enmascarados y cambios solo después de que los apruebes.",
-        "link": "Cómo funciona Perimeter"
+        "link": "Cómo funciona Perimeter",
+        "artAlt": "Un rompeolas de puerto pintado: el remolcador pasa por la única compuerta abierta mientras los demás canales están cerrados con boyas."
       },
       "meaning": {
         "kicker": "Sin comprensión",
         "title": "Los agentes no saben qué significan tus datos.",
         "text": "MeaningGraph se está construyendo para registrar qué significan las tablas y las columnas y cómo se relacionan. Las habilidades de DataTug ya enseñan hoy a tu agente los comandos que leen tus datos.",
-        "link": "Cómo funciona el significado"
+        "link": "Cómo funciona el significado",
+        "artAlt": "Un navegante estudia una carta marina cuyas islas están unidas por finos hilos azules."
       },
       "investigate": {
         "kicker": "Investigaciones perdidas",
         "title": "A los agentes les cuesta seguir un problema a través de varios sistemas.",
         "text": "Detective se está construyendo para guardar el caso: los registros seguidos, las consultas ejecutadas y lo que se encontró, para que tú y el agente trabajen con la misma evidencia. Las habilidades dan al agente los comandos.",
-        "link": "Cómo funcionan las investigaciones"
+        "link": "Cómo funcionan las investigaciones",
+        "artAlt": "Al anochecer, el foco del remolcador ilumina una pila de contenedores entre muchas en el muelle."
       }
     },
     "meetTitle": "Dónde se encuentran",
@@ -1028,15 +1031,18 @@ export const es: Dict = {
       "items": {
         "access": {
           "title": "Controla el acceso",
-          "text": "Decide qué bases de datos, tablas, filas y campos puede leer un agente. Hoy: solo lectura por defecto y políticas de acceso en archivos locales que `datatug query run` aplica antes de leer una fila; una política puede denegar todo lo que sus reglas no permiten."
+          "text": "Decide qué bases de datos, tablas, filas y campos puede leer un agente. Hoy: solo lectura por defecto y políticas de acceso en archivos locales que `datatug query run` aplica antes de leer una fila; una política puede denegar todo lo que sus reglas no permiten.",
+          "artAlt": "Un rompeolas de puerto pintado: el remolcador pasa por la única compuerta abierta mientras los demás canales están cerrados con boyas."
         },
         "mask": {
           "title": "Enmascara los campos sensibles",
-          "text": "Los correos, teléfonos, tokens y otros valores sensibles se enmascararán antes de llegar al agente, para que nunca entren en su contexto ni lleguen al proveedor de su modelo. Hoy una política local puede dejar fuera campos con una lista de campos permitidos."
+          "text": "Los correos, teléfonos, tokens y otros valores sensibles se enmascararán antes de llegar al agente, para que nunca entren en su contexto ni lleguen al proveedor de su modelo. Hoy una política local puede dejar fuera campos con una lista de campos permitidos.",
+          "artAlt": "El buque portacontenedores DATA es remolcado por la puerta del puerto con algunos de sus contenedores cubiertos con lonas."
         },
         "approve": {
           "title": "Aprueba los cambios",
-          "text": "Un agente pedirá un cambio concreto, con su motivo y un límite de tiempo. Tú lo apruebas y solo se ejecuta esa operación. Hoy los agentes no pueden escribir a través de DataTug."
+          "text": "Un agente pedirá un cambio concreto, con su motivo y un límite de tiempo. Tú lo apruebas y solo se ejecuta esa operación. Hoy los agentes no pueden escribir a través de DataTug.",
+          "artAlt": "Una torre de señales del puerto muestra una única luz verde mientras el remolcador cruza la línea de boyas."
         }
       }
     },
@@ -1047,6 +1053,7 @@ export const es: Dict = {
       "accent": "Cómo lo resolverá un agente dentro del perímetro.",
       "lede": "Un ejemplo de hacia dónde va Perimeter, no la grabación de una ejecución real. El enmascarado, la aprobación acotada y el registro de auditoría están planificados.",
       "stepsLabel": "El escenario, paso a paso",
+      "artAlt": "De noche, el remolcador descansa junto a una pequeña oficina del muelle con una ventana iluminada y un cuaderno de bitácora abierto en su borda.",
       "steps": {
         "ask": {
           "title": "Tú se lo pides al agente",

@@ -17,6 +17,8 @@ Every painting in `public/img/` except `p-tug-coast` is an **AI-generated origin
 | input | the text prompts below, **plus one reference image**: the project's own illustration `apps/io/public/tugboat-coast.png`, attached so the new pictures follow its style and the tug's design |
 | output | styled after the project's own illustration; no third-party artwork, photograph, logo, text or real person was supplied or asked for |
 
+The six Perimeter and three-problems card paintings (`p-pillar-*`, `p-scenario-login`, `p-problem-*`, 2026-11-06) were made with a different tool, the Antigravity CLI's Gemini `image-generator` subagent, with the same style references; their record is in "Perimeter and three-problems illustrations" below.
+
 The `p-hero-data-dawn` and `p-hero-data-night` siblings were generated separately on
 2026-10-20 with OpenAI `image_gen`, referencing the original hero painting and
 iterating toward a container ship marked `DATA` with server-container cargo. The exact
@@ -33,15 +35,25 @@ container ship is marked `DATA`, carries server containers with visible rack sid
 is depicted as unmanned. Its AVIF and WebP delivery sizes are generated with
 `scripts/make-images.mjs` and committed in `public/img/`.
 
-`p-perimeter-hero` (the `/perimeter/` page's hero, 2026-11-06) is **not generated here**
-either: it is a still of the project's own film *DataTug Perimeter — just enough access*
+`p-perimeter-hero` (the poster of the Perimeter vision film, which since 2026-11-06 sits
+under the `/perimeter/` page's customer-login scenario; it was the page's hero until the
+short film took that place the same day) is **not generated here** either: it is a still
+of the project's own film *DataTug Perimeter — just enough access*
 (`PERIMETER_FILM` in `packages/site-kit/src/films.ts`), the frame at 2:08 of the 2160p
 render `~/Movies/DataTug/datatug-perimeter-vision-en-2026-11-04b-2160p.mp4`, taken with
 `ffmpeg -ss 128 -frames:v 1` and resized by `make-images.mjs` (only the 1920 WebP is
-committed: it is the poster of the page's film thumb, which plays the film). The film's
+committed: it is the poster of the scenario section's film thumb, which plays the film). The film's
 own provenance is in `datatug/backstage` `marketing/video-series/`. A painted Perimeter
 hero was attempted the same day but the Codex image tool was out of quota; the frame is
 the founder-accepted alternative ("Maybe from video a new one").
+
+`p-perimeter-short-poster-1280` and `p-perimeter-short-poster-ru-1280` (the `/perimeter/`
+hero's poster: the Perimeter short film, the Russian cut on `/ru/`, founder 2026-11-06) are
+**not generated here**: they are byte-for-byte copies of datatug.app's
+`apps/app/public/static/illustrations/perimeter-short-poster-1280.webp` and
+`perimeter-short-poster-ru-1280.webp` (`PERIMETER_SHORT_POSTER_FILE` /
+`PERIMETER_SHORT_POSTER_FILE_RU` in `packages/site-kit/src/films.ts`), each the hook frame
+of that film's cut; the films' provenance is in `datatug/backstage` `marketing/video-series/`.
 
 `p-tug-coast` is **not generated here**: it is the existing datatug.io painting
 (`apps/io/public/tugboat-coast.png`) resized by `make-images.mjs`; its provenance is
@@ -83,7 +95,7 @@ README, "Images".
   negative space for the headline; edges fade to the background colour so the picture
   can dissolve into the page. No text, numbers, logos, UI or markings on hulls and
   containers, except the explicitly approved `DATA` ship name on `p-hero-data-dawn`,
-  `p-hero-data-night` and `p-hero-data-panorama`.
+  `p-hero-data-night`, `p-hero-data-panorama` and `p-pillar-mask`.
 
 ## How to generate
 
@@ -225,6 +237,56 @@ Used for: card 2 "DataTug AI chat" (a call from the tug up through a speaking tr
 Used for: card 3 "An assistant where you build" (a chart table with a route being plotted and a small tug on it: help while you lay out a query). Generated 2026-10-02, first render kept.
 
 > The attached image is the existing DataTug brand illustration: use it as the STYLE reference (loose painterly gouache and watercolour, visible brush strokes, crisp white foam, saturated royal and cobalt blues, white paper showing through, the same small blue-hulled tugboat with white wheelhouse, red funnel detail and small red flag). Create a NEW original spot illustration in exactly that style, landscape 3:2, about 1536x1024. Scene: a navigator's chart table seen from a slight angle: an unrolled sea chart with a plotted route drawn in royal blue ink linking three small anchor marks, brass dividers and a pencil resting on it, a small lamp casting a warm coral-orange glow, and a tiny model of the blue-hulled tugboat with white wheelhouse sitting on the route as if being moved along it; no readable chart labels. Composition: one isolated subject in the middle with generous clean white paper around it; all four edges dissolve into white paper with soft, loose painted edges (a vignette of brush strokes, no hard frame). Palette: royal and cobalt blue, sky blue, teal, white, with one small warm orange or coral accent. No text, lettering, numbers, logos, UI, borders or watermarks; nothing has readable markings.
+
+## Perimeter and three-problems illustrations (verbatim)
+
+Card paintings for the `/perimeter/` page and the home page's three problems (`src/components/CardArt.astro`), added 2026-11-06 (founder: "all new pages [need] some illustrations"). Unlike the spot illustrations these carry alt text from the dictionaries (`artAlt`), see the README, "Images". 800 and 1280 px only: the sources are 1264 px wide (1376 for the scenario).
+
+| | |
+| - | - |
+| tool | Antigravity CLI `agy` 1.5.2, headless (`agy -p ... --mode accept-edits --sandbox --print-timeout 600s`), default model; its `image-generator` subagent (Gemini image generation) reached through `invoke_subagent` |
+| date | 2026-11-06 |
+| input | each prompt below, plus the reference images named with it: `ref-tug.png` = `apps/io/public/tugboat-coast.png`; `ref-hero-data.png` = the `p-hero-data-panorama` source PNG recorded above; `ref-p-pilot.png` and `ref-p-locks.png` = `public/img/p-pilot-1280.webp` and `p-locks-1280.webp` converted to PNG |
+| selection | two candidates per image; the one listed was chosen for style match, legibility at about 400 px and no stray text |
+| sources | `/private/tmp/claude-501/-Users-alex-projects/758b5e8b-4cf5-432b-bda6-b4827cd41e65/scratchpad/picks/ai/<name>.png` (session scratch, not kept; the prompts are the reproducible source) |
+
+The instruction given to `agy` around each prompt: "Use the image-generator subagent (via invoke_subagent) to create exactly ONE image from the image prompt below. Give it these reference images in the current folder as the style references: <refs>. Save the generated image as <name>.png in the current folder. Create no other files, do not edit the image, do not modify the reference images. Image prompt: <prompt>"
+
+### `p-pillar-control`
+
+Used for: `/perimeter/` pillar 1 "Control access", and the home page's first problem card "Uncontrolled access" (one channel open for the tug, the others buoyed off). Chosen candidate: `p-pillar-control-b`. References: ref-tug.png, ref-p-pilot.png, ref-p-locks.png.
+
+> The attached image is the existing DataTug brand illustration: use it as the STYLE reference (loose painterly gouache and watercolour, visible brush strokes, crisp white foam, saturated royal and cobalt blues, white paper showing through, the same small blue-hulled tugboat with white wheelhouse, red funnel detail and small red flag). Create a NEW original spot illustration in exactly that style, landscape 3:2, about 1536x1024. Scene: a stone harbour breakwater seen from slightly above, with three narrow channels through it; only the middle channel has an open lock gate, and the small tugboat is passing through it into the calm inner harbour; the two other channels are closed off by a line of round white and blue buoys strung on a rope across each entrance, and two other small boats wait outside them; a single coral-orange signal lamp on the open gate's pier. Composition: one isolated subject in the middle with generous clean white paper around it; all four edges dissolve into white paper with soft, loose painted edges (a vignette of brush strokes, no hard frame). Palette: royal and cobalt blue, sky blue, teal, white, with one small warm orange or coral accent. No text, lettering, numbers, logos, padlocks, icons, UI, borders or watermarks; nothing has readable markings. Make the brushwork loose and visibly gouache and watercolour, with clearly visible brush strokes, soft simplified shapes and bold painted edges that fade into the paper like a vignette of strokes; avoid crisp photographic detail.
+
+### `p-pillar-mask`
+
+Used for: `/perimeter/` pillar 2 "Mask sensitive fields" (the DATA ship passes the gate with some containers under tarpaulins). The visible `DATA` ship name is the approved one of the hero series. Chosen candidate: `p-pillar-mask-a`. References: ref-tug.png, ref-hero-data.png, ref-p-pilot.png.
+
+> The attached images are the existing DataTug brand illustrations: use them as the STYLE reference (loose painterly gouache and watercolour, visible brush strokes, crisp white foam, saturated royal and cobalt blues, white paper showing through, the same small blue-hulled tugboat with white wheelhouse, red funnel detail and small red flag, and the same large unmanned container ship marked DATA on its hull). Create a NEW original spot illustration in exactly that style, landscape 3:2, about 1536x1024. Scene: the large unmanned DATA container ship slides slowly through an open harbour gate between two stone piers, the small tugboat ahead of it on a taut towline; on the ship's deck many containers are visible in cobalt, teal and white, but several of them are completely covered by fitted sky-blue canvas tarpaulins, roped down at the corners, so what they hold cannot be seen; one coral-orange container is the warm accent. Composition: one isolated subject in the middle with generous clean white paper around it; all four edges dissolve into white paper with soft, loose painted edges (a vignette of brush strokes, no hard frame). Palette: royal and cobalt blue, sky blue, teal, white, with one small warm orange or coral accent. The only lettering allowed is the ship's name DATA on its hull; no other text, numbers, logos, padlocks, icons, UI, borders or watermarks; containers have no markings. Make the brushwork loose and visibly gouache and watercolour, with clearly visible brush strokes, soft simplified shapes and bold painted edges that fade into the paper like a vignette of strokes; avoid crisp photographic detail.
+
+### `p-pillar-approve`
+
+Used for: `/perimeter/` pillar 3 "Approve changes" (one green light; the tug proceeds past the line). Chosen candidate: `p-pillar-approve-a`. References: ref-tug.png, ref-p-pilot.png, ref-p-locks.png.
+
+> The attached image is the existing DataTug brand illustration: use it as the STYLE reference (loose painterly gouache and watercolour, visible brush strokes, crisp white foam, saturated royal and cobalt blues, white paper showing through, the same small blue-hulled tugboat with white wheelhouse, red funnel detail and small red flag). Create a NEW original spot illustration in exactly that style, landscape 3:2, about 1536x1024. Scene: a harbour-master's signal tower at the end of a stone quay: a slim white tower with a lantern gallery at the top showing one single bright green signal light; on the water in front of it, the small tugboat waits exactly at a line of small white buoys strung across the channel, a first small bow wave showing it is about to proceed past the line into open water; a warm coral-orange glow in one tower window is the warm accent. Composition: one isolated subject in the middle with generous clean white paper around it; all four edges dissolve into white paper with soft, loose painted edges (a vignette of brush strokes, no hard frame). Palette: royal and cobalt blue, sky blue, teal, white, the one green signal light, with one small warm orange or coral accent. No text, lettering, numbers, logos, padlocks, icons, UI, borders or watermarks; nothing has readable markings; no people in close-up. Make the brushwork loose and visibly gouache and watercolour, with clearly visible brush strokes, soft simplified shapes and bold painted edges that fade into the paper like a vignette of strokes; avoid crisp photographic detail.
+
+### `p-scenario-login`
+
+Used for: `/perimeter/` scenario "A customer cannot log in", beside its heading (night palette; 1376 × 768). Its brushwork is smoother than the gouache spots; both candidates were. Chosen candidate: `p-scenario-login-a`. References: ref-tug.png, ref-p-pilot.png, ref-p-locks.png.
+
+> The attached image is the existing DataTug brand illustration: use it as the STYLE reference for the tugboat design and brushwork (painterly gouache and watercolour, the same blue-hulled tugboat with white wheelhouse, red funnel detail and small red flag). Create a NEW original illustration in that painterly style at night, wide 16:9, about 1920x1080. Scene: a calm night at a small wooden pier; the small tugboat lies quietly alongside, its wheelhouse windows glowing softly; on the pier stands a small harbour office hut with a single lit window glowing warm amber, through which only a desk lamp and the shape of a desk can be seen (a support desk, no person visible); an open logbook rests on the tug's rail under a small deck lamp, its pages painted as abstract lines; calm dark water with long painted reflections of the window light; a distant lighthouse beam far off at the right. Mood: calm, patient, an investigation in progress. Composition: the pier, hut and tug sit in the centre and right; the left and top are deep navy night sky and water (#0a1a3a to #071230) with soft painted texture; all edges fade to solid deep navy #071230. Palette: deep navy, cobalt, electric blue, white, with the warm amber window and lamp light as the one warm accent. No text, lettering, numbers, logos, padlocks, icons, UI, borders or watermarks; nothing has readable markings; no faces.
+
+### `p-problem-meaning`
+
+Used for: the home page's second problem card "No understanding" (a navigator reading a chart whose islands are joined by threads). The existing `p-harbour-graph` and `p-cargo` were considered and not reused: they are composed with empty negative space on the left for a headline, which reads as a mostly empty picture at card size. Chosen candidate: `p-problem-meaning-a`. References: ref-tug.png, ref-p-pilot.png, ref-p-locks.png.
+
+> The attached image is the existing DataTug brand illustration: use it as the STYLE reference (loose painterly gouache and watercolour, visible brush strokes, crisp white foam, saturated royal and cobalt blues, white paper showing through, the same small blue-hulled tugboat with white wheelhouse, red funnel detail and small red flag). Create a NEW original spot illustration in exactly that style, landscape 3:2, about 1536x1024. Scene: inside the tug's wheelhouse, a navigator seen from behind and to the side (no face visible) leans over a chart table and studies a large sea chart on which small painted islands are joined to one another by fine luminous royal-blue threads ending in small round nodes, forming a sparse graph; brass dividers rest on the chart; a small warm coral-orange lamp glows at the table's edge; through the window behind, a glimpse of blue sea. Composition: one isolated subject in the middle with generous clean white paper around it; all four edges dissolve into white paper with soft, loose painted edges (a vignette of brush strokes, no hard frame). Palette: royal and cobalt blue, sky blue, teal, white, with one small warm orange or coral accent. No text, lettering, numbers, logos, icons, UI, borders or watermarks; the chart has no readable labels. Make the brushwork loose and visibly gouache and watercolour, with clearly visible brush strokes, soft simplified shapes and bold painted edges that fade into the paper like a vignette of strokes; avoid crisp photographic detail.
+
+### `p-problem-investigate`
+
+Used for: the home page's third problem card "Lost investigations" (the tug's searchlight picks out one stack among many at dusk). `p-storm` was not reused for the same reason as above, and it means incident pressure, not a search. Chosen candidate: `p-problem-investigate-a`. References: ref-tug.png, ref-p-pilot.png, ref-p-locks.png.
+
+> The attached image is the existing DataTug brand illustration: use it as the STYLE reference (loose painterly gouache and watercolour, visible brush strokes, crisp white foam, saturated royal and cobalt blues, white paper showing through, the same small blue-hulled tugboat with white wheelhouse, red funnel detail and small red flag). Create a NEW original spot illustration in exactly that style, landscape 3:2, about 1536x1024. Scene: at dusk, the small tugboat moves slowly along a quay lined with many stacked shipping containers in cobalt, teal and white; its searchlight throws a warm amber cone across the stacks and picks out one single container among the many; a deepening blue evening sky with the first stars, gentle dark-blue water with painted reflections of the beam. Composition: one isolated subject in the middle with generous clean white paper around it; all four edges dissolve into white paper with soft, loose painted edges (a vignette of brush strokes, no hard frame). Palette: royal and cobalt blue, dusk blue, teal, white, with the amber searchlight as the one warm accent. No text, lettering, numbers, logos, icons, UI, borders or watermarks; containers have no markings. Make the brushwork loose and visibly gouache and watercolour, with clearly visible brush strokes, soft simplified shapes and bold painted edges that fade into the paper like a vignette of strokes; avoid crisp photographic detail.
 
 ## Not used: photoreal alternative
 

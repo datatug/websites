@@ -985,19 +985,22 @@ export const pl: Dict = {
         "kicker": "Niekontrolowany dostęp",
         "title": "Agent z hasłem do Twojej bazy może zrobić wszystko.",
         "text": "Perimeter powstaje, by postawić granicę między agentem a danymi: dostęp ograniczony do tego, czego potrzebuje zadanie, zamaskowane wrażliwe pola i zmiany dopiero po Twoim zatwierdzeniu.",
-        "link": "Jak działa Perimeter"
+        "link": "Jak działa Perimeter",
+        "artAlt": "Namalowany falochron portowy: holownik przepływa przez jedną otwartą bramę, a pozostałe kanały są zagrodzone bojami."
       },
       "meaning": {
         "kicker": "Brak zrozumienia",
         "title": "Agenci nie wiedzą, co znaczą Twoje dane.",
         "text": "MeaningGraph jest budowany, aby zapisywać, co znaczą tabele i kolumny oraz jak się łączą. Umiejętności DataTug już teraz uczą agenta poleceń, które odczytują Twoje dane.",
-        "link": "Jak działa znaczenie"
+        "link": "Jak działa znaczenie",
+        "artAlt": "Nawigator studiuje mapę morską, na której wyspy łączą cienkie niebieskie nici."
       },
       "investigate": {
         "kicker": "Zgubione badania",
         "title": "Agenci mają trudność ze śledzeniem sprawy przez kilka systemów.",
         "text": "Detective jest budowany, aby prowadzić akta sprawy: prześledzone rekordy, wykonane zapytania i to, co znaleziono, aby Ty i agent pracowali na tych samych dowodach. Umiejętności dają agentowi polecenia.",
-        "link": "Jak działają badania"
+        "link": "Jak działają badania",
+        "artAlt": "O zmierzchu reflektor holownika wyłapuje jeden stos kontenerów spośród wielu na nabrzeżu."
       }
     },
     "meetTitle": "Gdzie się spotykają",
@@ -1026,15 +1029,18 @@ export const pl: Dict = {
       "items": {
         "access": {
           "title": "Kontroluj dostęp",
-          "text": "Decyduj, które bazy, tabele, wiersze i pola agent może czytać. Dziś: domyślnie tylko do odczytu oraz polityki dostępu w plikach lokalnych, które `datatug query run` stosuje, zanim odczyta choćby jeden wiersz; polityka może zabronić wszystkiego, na co jej reguły nie pozwalają."
+          "text": "Decyduj, które bazy, tabele, wiersze i pola agent może czytać. Dziś: domyślnie tylko do odczytu oraz polityki dostępu w plikach lokalnych, które `datatug query run` stosuje, zanim odczyta choćby jeden wiersz; polityka może zabronić wszystkiego, na co jej reguły nie pozwalają.",
+          "artAlt": "Namalowany falochron portowy: holownik przepływa przez jedną otwartą bramę, a pozostałe kanały są zagrodzone bojami."
         },
         "mask": {
           "title": "Maskuj wrażliwe pola",
-          "text": "E-maile, numery telefonów, tokeny i inne wrażliwe wartości mają być maskowane, zanim trafią do agenta, aby nigdy nie znalazły się w jego kontekście ani u dostawcy jego modelu. Dziś lokalna polityka może pomijać pola za pomocą listy dozwolonych pól."
+          "text": "E-maile, numery telefonów, tokeny i inne wrażliwe wartości mają być maskowane, zanim trafią do agenta, aby nigdy nie znalazły się w jego kontekście ani u dostawcy jego modelu. Dziś lokalna polityka może pomijać pola za pomocą listy dozwolonych pól.",
+          "artAlt": "Kontenerowiec DATA jest holowany przez bramę portu, a część jego kontenerów przykryto brezentem."
         },
         "approve": {
           "title": "Zatwierdzaj zmiany",
-          "text": "Agent będzie prosił o jedną konkretną zmianę, z uzasadnieniem i limitem czasu. Ty ją zatwierdzasz i wykonuje się tylko ta operacja. Dziś agenci nie mogą zapisywać danych przez DataTug."
+          "text": "Agent będzie prosił o jedną konkretną zmianę, z uzasadnieniem i limitem czasu. Ty ją zatwierdzasz i wykonuje się tylko ta operacja. Dziś agenci nie mogą zapisywać danych przez DataTug.",
+          "artAlt": "Portowa wieża sygnałowa pokazuje jedno zielone światło, gdy holownik przekracza linię boi."
         }
       }
     },
@@ -1045,6 +1051,7 @@ export const pl: Dict = {
       "accent": "Jak agent to naprawi w granicach perymetru.",
       "lede": "Przykład kierunku, w którym zmierza Perimeter, a nie zapis prawdziwego przebiegu. Maskowanie, ograniczone zatwierdzanie i zapis audytu są planowane.",
       "stepsLabel": "Scenariusz krok po kroku",
+      "artAlt": "W nocy holownik stoi przy małym biurze na molo z jednym oświetlonym oknem i otwartym dziennikiem pokładowym na relingu.",
       "steps": {
         "ask": {
           "title": "Prosisz agenta",
