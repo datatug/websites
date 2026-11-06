@@ -1,12 +1,13 @@
 ---
 import InnerLayout from '../../../layouts/InnerLayout.astro';
 import Related from '../../../components/inner/Related.astro';
-import Needs from '../../../components/solutions/Needs.astro';
+import BeforeAfter from '../../../components/solutions/BeforeAfter.astro';
 import { personaSolutionHref, personasFor } from '../../../content/personas';
 import SolutionFlow from '../../../components/solutions/SolutionFlow.astro';
-import { SOLUTIONS, SOLUTION_CTA, SOLUTIONS_PATH, solutionArt, solutionBySlug, solutionHref, type Solution } from '../../../content/solutions';
+import { SOLUTIONS, SOLUTION_CTA, SOLUTIONS_PATH, problemArt, solutionArt, solutionBySlug, solutionHref, type Solution } from '../../../content/solutions';
 import '../../../styles/features.css';
 import '../../../styles/solutions.css';
+import '../../../styles/before-after.css';
 import '../../../styles/personas.css';
 
 export function getStaticPaths() {
@@ -17,6 +18,7 @@ interface Props { solution: Solution }
 const { solution } = Astro.props;
 const number = SOLUTIONS.indexOf(solution) + 1;
 const art = solutionArt(solution.slug).hero;
+const pain = problemArt(solution.slug);
 const who = personasFor(solution.slug);
 ---
 <InnerLayout title={solution.title} description={solution.description} crumbName={solution.name}>
@@ -36,16 +38,13 @@ const who = personasFor(solution.slug);
     </header>
 
     <div class="container solution-body">
-      <section class="solution-pain" aria-labelledby="pain"><h2 id="pain">The problem</h2>{solution.pain.map((p) => <p>{p}</p>)}</section>
-
-      <section class="solution-compare" aria-labelledby="workflow">
-        <h2 id="workflow">Before and after</h2>
-        <div class="solution-compare__grid">
-          <div class="solution-compare__col solution-compare__before"><h3>Today</h3><ol>{solution.before.map((step) => <li>{step}</li>)}</ol></div>
-          <div class="solution-compare__col solution-compare__after"><h3>With DataTug</h3><ol>{solution.after.map((step) => <li><span>{step.text}</span>{step.needs && <Needs needs={step.needs} />}</li>)}</ol></div>
-        </div>
-        <p class="solution-compare__note">Each step names the part of DataTug it relies on and that part’s status today. “Planned” and “In development” steps describe where the product is going, not what you can use now.</p>
+      {/* the problem, with its own picture of the pain (not the hero's): left of the copy on wide screens, above it on phones */}
+      <section class="solution-pain" aria-labelledby="pain">
+        <figure class="solution-pain__art"><img src={pain.src} srcset={pain.srcset} sizes="(max-width: 860px) calc(100vw - 3rem), 40vw" width={pain.width} height={pain.height} alt={solution.problemAlt} loading="lazy" decoding="async" /></figure>
+        <div class="solution-pain__copy"><h2 id="pain">The problem</h2>{solution.pain.map((p) => <p>{p}</p>)}</div>
       </section>
+
+      <BeforeAfter id={"workflow"} title={"Before and after"} who={solution.persona.who} before={solution.before} after={solution.after} note="Each step names the part of DataTug it relies on and that part’s status today. “Planned” and “In development” steps describe where the product is going, not what you can use now." />
 
       <SolutionFlow flow={solution.flow} />
 

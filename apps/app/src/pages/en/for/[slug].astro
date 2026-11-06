@@ -5,12 +5,13 @@
  * project, or for AI agent builders the Perimeter page on datatug.ai.
  */
 import InnerLayout from '../../../layouts/InnerLayout.astro';
-import Needs from '../../../components/solutions/Needs.astro';
+import BeforeAfter from '../../../components/solutions/BeforeAfter.astro';
 import SolutionCard from '../../../components/solutions/SolutionCard.astro';
 import { PERSONAS, PERSONAS_PATH, personaArt, type Persona } from '../../../content/personas';
 import { SOLUTION_CTA, solutionBySlug, solutionHref } from '../../../content/solutions';
 import '../../../styles/features.css';
 import '../../../styles/solutions.css';
+import '../../../styles/before-after.css';
 import '../../../styles/home-solutions.css';
 import '../../../styles/personas.css';
 
@@ -45,14 +46,7 @@ const secondary = p.solutions.secondary.map((slug) => solutionBySlug(slug)!);
         <ul class="persona-day">{p.day.map((d) => <li><h3>{d.title}</h3><p>{d.text}</p></li>)}</ul>
       </section>
 
-      <section class="solution-compare" aria-labelledby="task">
-        <h2 id="task">One task, before and after: {p.task.title.charAt(0).toLowerCase() + p.task.title.slice(1)}</h2>
-        <div class="solution-compare__grid">
-          <div class="solution-compare__col solution-compare__before"><h3>Today</h3><ol>{p.task.before.map((step) => <li>{step}</li>)}</ol></div>
-          <div class="solution-compare__col solution-compare__after"><h3>With DataTug</h3><ol>{p.task.after.map((step) => <li><span>{step.text}</span>{step.needs && <Needs needs={step.needs} />}</li>)}</ol></div>
-        </div>
-        <p class="solution-compare__note">Each step names the part of DataTug it relies on and that part’s status today. “Planned” and “In development” steps describe where the product is going, not what you can use now.</p>
-      </section>
+      <BeforeAfter id={"task"} title={`One task, before and after: ${p.task.title.charAt(0).toLowerCase() + p.task.title.slice(1)}`} who={p.who} before={p.task.before} after={p.task.after} note="Each step names the part of DataTug it relies on and that part’s status today. “Planned” and “In development” steps describe where the product is going, not what you can use now." />
 
       <section class="home-solutions persona-start" aria-labelledby="start">
         <h2 id="start">Solutions for you</h2>

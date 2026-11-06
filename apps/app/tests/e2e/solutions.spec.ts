@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { GRAPH_EDGES, NARRATIVE, SOLUTIONS, OVERVIEW, OVERVIEW_ART, SOLUTION_CTA, solutionHref } from '../../src/content/solutions';
+import { GRAPH_EDGES, NARRATIVE, SOLUTIONS, OVERVIEW, OVERVIEW_ART, SOLUTION_CTA, solutionHref, tallies } from '../../src/content/solutions';
 import { INDEXABLE, WIDE_FONT, expectNoClipping, failOnConsoleErrors, scrollThrough } from './helpers';
 import { graphConflicts } from './graph-geometry.mjs';
 
@@ -311,9 +311,73 @@ test('"Where it meets the other solutions": each card is one link to its target,
   }
 });
 
+// The before/after (BeforeAfter.astro): tallies counted from the steps' metadata; a Without / With switch on wide screens that swaps the
+// content; both columns with reduced motion, without JS and on phones.
+test('before/after: the tallies match the steps; the switch swaps Without and With, keyboard operable and announced', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const s of SOLUTIONS) {
+    await page.goto(solutionHref(s.slug));
+    for (const [side, steps] of [['before', s.before], ['after', s.after]] as const) {
+      const shown = await page.locator(`.ba [data-side="${side}"] [data-tally]`).allTextContents();
+      expect(shown, `${s.slug} ${side}`).toEqual(tallies(steps).items.map((i) => i.text));
+      await expect(page.locator(`.ba [data-side="${side}"] .ba__steps > li`)).toHaveCount(steps.length);
+    }
+  }
+  await page.goto(solutionHref('incident-investigation'));
+  const without = page.getByRole('button', { name: 'Without DataTug' });
+  const withDt = page.getByRole('button', { name: 'With DataTug' });
+  await expect(without).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.ba__after')).toBeHidden();
+  await withDt.focus();
+  await page.keyboard.press('Enter');
+  await expect(withDt).toHaveAttribute('aria-pressed', 'true');
+  await expect(without).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('[data-ba-status]')).toHaveText('Showing: with DataTug');
+  await expect(page.locator('.ba__after')).toBeVisible();
+  await expect(page.locator('.ba__before')).toBeHidden({ timeout: 2000 });
+  // the tallies end as real text with the side's own values
+  await expect(page.locator('.ba__after [data-tally="handoffs"]')).toHaveText(tallies(SOLUTIONS.find((x) => x.slug === 'incident-investigation')!.after).items[1].text, { timeout: 2000 });
+  await without.click();
+  await expect(page.locator('.ba__before')).toBeVisible();
+});
+
+test('before/after: reduced motion, no JS and phones show both columns and no switch', async ({ browser }) => {
+  for (const opts of [{ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' as const }, { viewport: { width: 1440, height: 900 }, javaScriptEnabled: false }, { viewport: { width: 375, height: 812 } }]) {
+    const ctx = await browser.newContext(opts);
+    const page = await ctx.newPage();
+    await page.goto(solutionHref('safe-data-access'));
+    await expect(page.locator('.ba__toggle')).toBeHidden();
+    await expect(page.locator('.ba__before')).toBeVisible();
+    await expect(page.locator('.ba__after')).toBeVisible();
+    const [b, a] = [await page.locator('.ba__before').boundingBox(), await page.locator('.ba__after').boundingBox()];
+    if (opts.viewport.width > 960) expect(a!.x, 'side by side').toBeGreaterThan(b!.x + b!.width - 1); else expect(a!.y, 'stacked').toBeGreaterThan(b!.y + b!.height - 1);
+    await ctx.close();
+  }
+});
+
+test('"The problem" has its own picture, not the hero\'s: loaded, with alt text, left of the copy at 1440 and above it on a phone', async ({ page }) => {
+  for (const s of SOLUTIONS) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(solutionHref(s.slug));
+    const img = page.locator('.solution-pain__art img');
+    await expect(img).toHaveAttribute('alt', s.problemAlt);
+    const src = await img.getAttribute('src');
+    expect(src).toBe(`/static/illustrations/problem-${s.slug}-960.webp`);
+    expect(src, 'not the hero picture').not.toBe(await page.locator('.solution-hero__art img').getAttribute('src'));
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
+    const pic = (await img.boundingBox())!;
+    const copy = (await page.locator('.solution-pain__copy').boundingBox())!;
+    expect(pic.x + pic.width, 'the picture is left of the copy').toBeLessThanOrEqual(copy.x + 1);
+    await page.setViewportSize({ width: 375, height: 812 });
+    const [pic2, copy2] = [(await img.boundingBox())!, (await page.locator('.solution-pain__copy').boundingBox())!];
+    expect(pic2.y + pic2.height, 'above the copy on a phone').toBeLessThanOrEqual(copy2.y + 1);
+  }
+});
+
 test('a solution page shows each step\'s status and links to its neighbours', async ({ page }) => {
   await page.goto(solutionHref('safe-data-access'));
-  await expect(page.locator('.solution-compare__after .dt-status')).toHaveCount(5);
+  await expect(page.locator('.ba__after .dt-status')).toHaveCount(5);
   // masking, approvals and the audit trail are planned (the registry), and say so
   for (const name of ['Meaning-driven masking on the server', 'Approve an investigation step', 'Audit trail merged with provenance']) {
     await expect(page.locator('.solution-needs', { hasText: name }).locator('.dt-status')).toHaveAttribute('data-status', 'planned');

@@ -32,14 +32,16 @@ for (const p of PAGES) {
       check();
     });
 
-    test('pictures: every image has alt text and loads', async ({ page }) => {
+    test('pictures: every image loads; each one that carries meaning has alt text, decorative ones are hidden', async ({ page }) => {
       await page.goto(p.path);
       await scrollThrough(page);
       const imgs = page.locator('main img');
       expect(await imgs.count()).toBeGreaterThan(0);
       for (const img of await imgs.all()) {
         await img.scrollIntoViewIfNeeded();
-        expect((await img.getAttribute('alt'))?.length ?? 0, await img.getAttribute('src') ?? '').toBeGreaterThan(20);
+        // decorative pictures (the before/after vignettes, the solution cards' pictures where the card names it) are hidden with empty alt; the others describe the scene
+        if (await img.getAttribute('aria-hidden') === 'true') expect(await img.getAttribute('alt'), await img.getAttribute('src') ?? '').toBe('');
+        else expect((await img.getAttribute('alt'))?.length ?? 0, await img.getAttribute('src') ?? '').toBeGreaterThan(20);
         await expect.poll(() => loaded(img)).toBeGreaterThan(0);
       }
     });
@@ -112,7 +114,7 @@ test('each persona page leads to its solutions with the gate cards, and the inde
     await expect(also).toHaveCount(p.solutions.secondary.length);
     for (const [i, s] of p.solutions.secondary.entries()) await expect(also.nth(i)).toHaveAttribute('href', solutionHref(s));
     await expect(page.locator('.persona-day li')).toHaveCount(p.day.length);
-    await expect(page.locator('.solution-compare__after .dt-status')).toHaveCount(p.task.after.length);
+    await expect(page.locator('.ba__after .dt-status')).toHaveCount(p.task.after.length);
   }
   await page.goto('/en/for/');
   const links = page.locator('.persona-cards a');

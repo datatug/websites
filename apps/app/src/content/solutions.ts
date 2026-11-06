@@ -26,6 +26,33 @@ export interface Step {
   needs?: Capability;
 }
 
+/** A before/after step's icon (BeforeAfter.astro draws them). */
+export type MomentIcon = 'ticket' | 'chat' | 'sql' | 'key' | 'sheet' | 'log' | 'check' | 'case' | 'link';
+/**
+ * What a before/after step is, as a moment: who does it, the tool it happens in, whether it hands the work to someone else, and whether a
+ * shared secret (a password, a connection string) changes hands. The tallies above each side are counted from these, never typed (founder
+ * 2026-11-06: "tallies, not time claims"; durations and speed-ups are for Hypothesis B to measure, so no step states one).
+ */
+export interface Moment { who: string; icon: MomentIcon; tool: string; handoff?: boolean; sharesSecret?: boolean }
+export interface BeforeStep extends Moment { text: string }
+export interface AfterStep extends Step, Moment {}
+
+/** The tally strip of one side: distinct tools, hand-offs and shared secrets, as numbers and as the words shown. */
+export function tallies(steps: readonly Moment[]) {
+  const tools = new Set(steps.map((s) => s.tool));
+  const handoffs = steps.filter((s) => s.handoff).length;
+  const secrets = steps.filter((s) => s.sharesSecret).length;
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  return {
+    tools: tools.size, handoffs, secrets,
+    items: [
+      { key: 'tools', n: tools.size, text: tools.size === 1 && tools.has('DataTug') ? '1 workspace' : plural(tools.size, 'tool', 'tools') },
+      { key: 'handoffs', n: handoffs, text: plural(handoffs, 'hand-off', 'hand-offs') },
+      { key: 'secrets', n: secrets, text: secrets === 0 ? 'no shared password' : plural(secrets, 'shared password', 'shared passwords') },
+    ],
+  };
+}
+
 export interface FlowNode {
   /** Short label above the node (who or what acts). */
   actor: string;
@@ -53,6 +80,8 @@ export interface Solution {
   pitch: string;
   /** The solution's watercolor (image-prompts.md, "Solutions"): what it shows, as the image's alt text. Files: `solutionArt(slug)`. */
   alt: string;
+  /** The "The problem" section's own watercolor (`problemArt`): the pain, in a cooler, messier mood than the hero. */
+  problemAlt: string;
   /** The page's h1. Unique; also the document title (InnerLayout adds " — DataTug"). */
   title: string;
   /** Meta description: unique, about 150 characters. */
@@ -60,8 +89,8 @@ export interface Solution {
   lede: string;
   persona: { who: string; moment: string };
   pain: readonly string[];
-  before: readonly string[];
-  after: readonly Step[];
+  before: readonly BeforeStep[];
+  after: readonly AfterStep[];
   flow: { title: string; caption: string; nodes: readonly FlowNode[] };
   /** Optional paragraph after the workflow (Safe Data Access: why one system, and its limits). */
   note?: { title: string; paragraphs: readonly string[] };
@@ -79,6 +108,12 @@ export const solutionArt = (slug: SolutionSlug) => {
   };
 };
 
+/** The "The problem" picture of a solution page, 3:2: 480 and 960 wide for phones, 1264 (the generated size) for wide screens. */
+export const problemArt = (slug: SolutionSlug) => {
+  const base = `/static/illustrations/problem-${slug}`;
+  return { src: `${base}-960.webp`, srcset: `${base}-480.webp 480w, ${base}-960.webp 960w, ${base}-1264.webp 1264w`, width: 1264, height: 848 };
+};
+
 export const SOLUTIONS_PATH = '/en/solutions/';
 export const solutionHref = (slug: SolutionSlug) => `${SOLUTIONS_PATH}${slug}/`;
 
@@ -93,6 +128,7 @@ export const SOLUTIONS: readonly Solution[] = [
     job: 'Let people and AI agents reach production data without handing over the keys',
     pitch: 'A shared read-write login ends up in a SQL client, a chat or an agent’s config.',
     alt: 'Watercolor of a harbour master raising a gate bar to let one tugboat through, beside cargo crates under tied-down tarpaulins and an open ledger on the gatehouse desk.',
+    problemAlt: 'Watercolor of identical brass keys hanging on a long row of hooks along a quay wall, and one more left in the pocket of a coat on a bench.',
     title: 'Production data access for people and AI agents',
     description: 'Read-only access and local access policies today; one Perimeter for people and AI agents in development, with masking, approved changes and audit planned.',
     lede: 'Support engineers, contractors and coding agents all need to look at real data. DataTug Perimeter is designed to give each of them exactly the access the task needs, under one set of rules, instead of a shared password and a promise.',
@@ -105,17 +141,17 @@ export const SOLUTIONS: readonly Solution[] = [
       'Teams then build two systems: database roles and a VPN for people, and a separate gateway or a hand-made read-only replica for agents. The rules drift apart, masking is done twice or not at all, and neither side has one audit trail.',
     ],
     before: [
-      'A shared read-write login is pasted into a SQL client, a chat or an agent’s config.',
-      'Sensitive columns are visible to everyone who can connect, or the data is copied and scrubbed by hand.',
-      'Write access is granted for the whole incident and rarely taken back.',
-      'Afterwards nobody can list what was read, what changed and who agreed to it.',
+      { text: 'A shared read-write login is pasted into a SQL client, a chat or an agent’s config.', who: 'Support engineer and an AI agent', icon: 'key', tool: 'SQL client', sharesSecret: true },
+      { text: 'Sensitive columns are visible to everyone who can connect, or the data is copied and scrubbed by hand.', who: 'Anyone who can connect', icon: 'sheet', tool: 'Spreadsheet' },
+      { text: 'Write access is granted for the whole incident and rarely taken back.', who: 'Platform owner', icon: 'ticket', tool: 'Access ticket', handoff: true },
+      { text: 'Afterwards nobody can list what was read, what changed and who agreed to it.', who: 'Security review, afterwards', icon: 'log', tool: 'Database logs', handoff: true },
     ],
     after: [
-      { text: 'Reads are read-only by default, and access policies limit which sources, tables and fields may be read. Today those policies are local CLI policy files.', needs: { feature: 'access-policies' } },
-      { text: 'People and agents are meant to reach data through one Perimeter: reads scoped to the tables the task needs, and an agent acting for a person never allowed more than that person.', needs: { feature: 'perimeter' } },
-      { text: 'Sensitive fields are to be masked on the server, before a value reaches a screen or a model.', needs: { feature: 'meaning-masking' } },
-      { text: 'A change becomes a request: a person approves one narrowly scoped, time-bound action, and only that action runs.', needs: { feature: 'approval-gates' } },
-      { text: 'Every read, request and approval is to land in one audit trail you can read, for people and agents alike.', needs: { feature: 'audit-trail' } },
+      { text: 'Reads are read-only by default, and access policies limit which sources, tables and fields may be read. Today those policies are local CLI policy files.', needs: { feature: 'access-policies' }, who: 'Policy owner', icon: 'key', tool: 'DataTug' },
+      { text: 'People and agents are meant to reach data through one Perimeter: reads scoped to the tables the task needs, and an agent acting for a person never allowed more than that person.', needs: { feature: 'perimeter' }, who: 'People and agents', icon: 'link', tool: 'DataTug' },
+      { text: 'Sensitive fields are to be masked on the server, before a value reaches a screen or a model.', needs: { feature: 'meaning-masking' }, who: 'The server, before a screen or model', icon: 'sql', tool: 'DataTug' },
+      { text: 'A change becomes a request: a person approves one narrowly scoped, time-bound action, and only that action runs.', needs: { feature: 'approval-gates' }, who: 'One person approves', icon: 'check', tool: 'DataTug', handoff: true },
+      { text: 'Every read, request and approval is to land in one audit trail you can read, for people and agents alike.', needs: { feature: 'audit-trail' }, who: 'Everyone, one trail', icon: 'log', tool: 'DataTug' },
     ],
     flow: {
       title: 'An agent investigates order 11045 inside the Perimeter',
@@ -154,6 +190,7 @@ export const SOLUTIONS: readonly Solution[] = [
     job: 'Find out what happened to a customer’s order, payment or account',
     pitch: 'The answer is spread over several databases, and no one view shows how the order, payment and shipment line up.',
     alt: 'Watercolor of a navigator at a chart table tracing a crate’s route between islands with brass pins and a red thread, to a dashed ring on the chart.',
+    problemAlt: 'Watercolor of a support clerk in a harbour office between five open ledgers from different offices, loose pages on the floor and a bell ringing on the counter.',
     title: 'Investigate customer incidents across databases',
     description: 'Trace one customer’s problem across databases and logs today; one shared case for the evidence and findings is in development, so nobody starts again.',
     lede: 'A customer issue rarely lives in one table. DataTug is building investigations that keep the order, the payment, the carrier’s answer and the log line in one case, so the trail survives the shift change.',
@@ -166,17 +203,17 @@ export const SOLUTIONS: readonly Solution[] = [
       'When the shift ends the next engineer starts again, and when the incident is closed its findings stay in a ticket that nobody will find the next time the same thing happens.',
     ],
     before: [
-      'Copy the order ID from the support tool into one SQL client, then another.',
-      'Rebuild the joins between orders, payments and shipments from memory.',
-      'Paste screenshots and query results into the ticket as evidence.',
-      'Close the ticket; the reasoning behind the fix is lost.',
+      { text: 'Copy the order ID from the support tool into one SQL client, then another.', who: 'L2 support', icon: 'sql', tool: 'SQL client' },
+      { text: 'Rebuild the joins between orders, payments and shipments from memory.', who: 'On-call engineer', icon: 'sql', tool: 'SQL client', handoff: true },
+      { text: 'Paste screenshots and query results into the ticket as evidence.', who: 'Engineer', icon: 'ticket', tool: 'Ticket' },
+      { text: 'Close the ticket; the reasoning behind the fix is lost.', who: 'Next shift', icon: 'chat', tool: 'Chat', handoff: true },
     ],
     after: [
-      { text: 'Start from the order and follow its related records, keeping the identifier and the joins in view.', needs: { feature: 'related-records' } },
-      { text: 'Read the logs where they live, filtered to the same order and time window.', needs: { feature: 'log-viewer' } },
-      { text: 'Keep queries, evidence and notes in one case that anyone on the team can resume.', needs: { feature: 'detective-cases' } },
-      { text: 'Carry the case’s context to the next tool or agent instead of re-explaining it.', needs: { feature: 'context-bag' } },
-      { text: 'Close with an incident history that shows what the team knew at each step.', needs: { feature: 'project-incidents' } },
+      { text: 'Start from the order and follow its related records, keeping the identifier and the joins in view.', needs: { feature: 'related-records' }, who: 'Support engineer', icon: 'link', tool: 'DataTug' },
+      { text: 'Read the logs where they live, filtered to the same order and time window.', needs: { feature: 'log-viewer' }, who: 'On-call engineer', icon: 'log', tool: 'DataTug' },
+      { text: 'Keep queries, evidence and notes in one case that anyone on the team can resume.', needs: { feature: 'detective-cases' }, who: 'Anyone on the team', icon: 'case', tool: 'DataTug' },
+      { text: 'Carry the case’s context to the next tool or agent instead of re-explaining it.', needs: { feature: 'context-bag' }, who: 'The next tool or agent', icon: 'link', tool: 'DataTug' },
+      { text: 'Close with an incident history that shows what the team knew at each step.', needs: { feature: 'project-incidents' }, who: 'The team', icon: 'check', tool: 'DataTug' },
     ],
     flow: {
       title: 'Following order 11045 to the cause',
@@ -208,6 +245,7 @@ export const SOLUTIONS: readonly Solution[] = [
     job: 'Know what a column means before you join on it',
     pitch: 'Two columns share a name but not a meaning, and the one person who knows is busy.',
     alt: 'Watercolor of a cartographer’s hands joining an old sepia map and a modern blue chart of one coast with a thread between the same lighthouse on each.',
+    problemAlt: 'Watercolor of two dockers holding identical tags but pointing at different ships, while the old harbour pilot who knows dozes in a chair.',
     title: 'Understand what your data means',
     description: 'Give columns a business meaning once for the whole project; MeaningGraph, planned, will link the same thing across databases so nobody guesses from names.',
     lede: 'Column names do not say what data means. DataTug records meanings once for the whole project; MeaningGraph, planned, is to link them across sources so people and agents read the same definitions.',
@@ -220,16 +258,16 @@ export const SOLUTIONS: readonly Solution[] = [
       'That knowledge lives in a few heads. Every analyst writes a private glossary, and an AI model asked to join two tables guesses from the names.',
     ],
     before: [
-      'Ask the one person who knows, and wait.',
-      'Read application code to learn what a status value means.',
-      'Keep a private glossary that disagrees with a colleague’s.',
-      'Let an agent guess a join, then check it by hand.',
+      { text: 'Ask the one person who knows, and wait.', who: 'Analyst, waiting for a colleague', icon: 'chat', tool: 'Chat', handoff: true },
+      { text: 'Read application code to learn what a status value means.', who: 'Developer', icon: 'log', tool: 'Code editor' },
+      { text: 'Keep a private glossary that disagrees with a colleague’s.', who: 'Two colleagues', icon: 'sheet', tool: 'Spreadsheet' },
+      { text: 'Let an agent guess a join, then check it by hand.', who: 'AI agent, then a person', icon: 'sql', tool: 'SQL client', handoff: true },
     ],
     after: [
-      { text: 'Browse the schema of every source in the project in one place.', needs: { feature: 'schema-browsing' } },
-      { text: 'Give a column a meaning (Order ID, Email, Amount in cents) once, for the whole project.', needs: { feature: 'column-meanings' } },
-      { text: 'MeaningGraph links the same meaning across sources, so the order is recognised in every database that holds it.', needs: { feature: 'meaninggraph-integration' } },
-      { text: 'Meanings are suggested from how the team queries, and confirmed by a person.', needs: { feature: 'meaning-learning-loop' } },
+      { text: 'Browse the schema of every source in the project in one place.', needs: { feature: 'schema-browsing' }, who: 'Anyone on the project', icon: 'sql', tool: 'DataTug' },
+      { text: 'Give a column a meaning (Order ID, Email, Amount in cents) once, for the whole project.', needs: { feature: 'column-meanings' }, who: 'Whoever knows, once', icon: 'check', tool: 'DataTug' },
+      { text: 'MeaningGraph links the same meaning across sources, so the order is recognised in every database that holds it.', needs: { feature: 'meaninggraph-integration' }, who: 'MeaningGraph', icon: 'link', tool: 'DataTug' },
+      { text: 'Meanings are suggested from how the team queries, and confirmed by a person.', needs: { feature: 'meaning-learning-loop' }, who: 'A person confirms', icon: 'check', tool: 'DataTug' },
     ],
     flow: {
       title: 'One order, three names',
@@ -260,6 +298,7 @@ export const SOLUTIONS: readonly Solution[] = [
     job: 'Ask a question across several databases and share the answer',
     pitch: 'Each database needs its own client, and a useful query ends up pasted in a chat.',
     alt: 'Watercolor of a crew member at a spyglass on a quay while copies of the same chart are passed hand to hand along it on cards.',
+    problemAlt: 'Watercolor of five different telescopes and instruments on a jetty, each pointed at a different island, with notes in bottles drifting away.',
     title: 'Explore data across sources and share the answer',
     description: 'Query several databases from one project, join them with TugQL, and turn a good question into a saved query, card or dashboard the team can rerun.',
     lede: 'One project holds your sources, your queries and your dashboards. A question asked once becomes something the team can rerun, not a screenshot in a chat.',
@@ -272,17 +311,17 @@ export const SOLUTIONS: readonly Solution[] = [
       'Dashboards built that way cannot be traced back to the query behind them, so the team stops trusting them.',
     ],
     before: [
-      'Open a different client for each database.',
-      'Export two CSVs and reconcile them by hand.',
-      'Paste the query into a chat; edit the values for the next customer.',
-      'Rebuild the dashboard when someone asks where a number came from.',
+      { text: 'Open a different client for each database.', who: 'Analyst', icon: 'sql', tool: 'A client per database' },
+      { text: 'Export two CSVs and reconcile them by hand.', who: 'Analyst', icon: 'sheet', tool: 'Spreadsheet' },
+      { text: 'Paste the query into a chat; edit the values for the next customer.', who: 'A colleague', icon: 'chat', tool: 'Chat', handoff: true },
+      { text: 'Rebuild the dashboard when someone asks where a number came from.', who: 'Whoever asks', icon: 'sheet', tool: 'BI tool', handoff: true },
     ],
     after: [
-      { text: 'Keep every source in one project and save queries with named parameters.', needs: { feature: 'query-workspace' } },
-      { text: 'Join across sources with TugQL from the CLI.', needs: { feature: 'tugql-joins' } },
-      { text: 'Join across sources in the browser too.', needs: { feature: 'browser-cross-source' } },
-      { text: 'Open the record behind a value with a card, and pin saved queries to a dashboard.', needs: { feature: 'dashboards' } },
-      { text: 'Dashboards on a shared project rerun their saved queries.', needs: { feature: 'dashboards' } },
+      { text: 'Keep every source in one project and save queries with named parameters.', needs: { feature: 'query-workspace' }, who: 'Analyst', icon: 'sql', tool: 'DataTug' },
+      { text: 'Join across sources with TugQL from the CLI.', needs: { feature: 'tugql-joins' }, who: 'Developer, in the CLI', icon: 'sql', tool: 'DataTug' },
+      { text: 'Join across sources in the browser too.', needs: { feature: 'browser-cross-source' }, who: 'Analyst, in the browser', icon: 'link', tool: 'DataTug' },
+      { text: 'Open the record behind a value with a card, and pin saved queries to a dashboard.', needs: { feature: 'dashboards' }, who: 'Reader', icon: 'sheet', tool: 'DataTug' },
+      { text: 'Dashboards on a shared project rerun their saved queries.', needs: { feature: 'dashboards' }, who: 'The team', icon: 'check', tool: 'DataTug' },
     ],
     flow: {
       title: 'From one question to a shared dashboard',
@@ -313,6 +352,7 @@ export const SOLUTIONS: readonly Solution[] = [
     job: 'Spot data problems before a customer has to tell you',
     pitch: 'You find out the data is wrong when a customer tells you.',
     alt: 'Watercolor of a lighthouse keeper’s logbook on the window sill, with bell buoys marking known rocks in the bay beyond.',
+    problemAlt: 'Watercolor at dusk: the lighthouse lamp is out, a small boat scrapes an unmarked rock where a buoy should be, and a person on the pier points at it.',
     title: 'Catch data problems before customers do',
     description: 'Turn the queries behind past incidents into Checks (in development); scheduled runs with Watch are planned, so a known failure is caught when it recurs.',
     lede: 'Most data problems have happened before. DataTug is building the way to keep the query that found one, run it again, and flag it before the next customer has to ask.',
@@ -325,16 +365,16 @@ export const SOLUTIONS: readonly Solution[] = [
       'A month later the same mismatch is back. The query that found it the first time is in a closed ticket or a script on someone’s laptop, run when somebody remembers.',
     ],
     before: [
-      'Find out from a customer that data is wrong.',
-      'Keep a folder of SQL scripts and run them when someone remembers.',
-      'Rediscover the same mismatch after every recurrence.',
-      'Write the rule down in a wiki nobody reads.',
+      { text: 'Find out from a customer that data is wrong.', who: 'A customer', icon: 'ticket', tool: 'Support ticket', handoff: true },
+      { text: 'Keep a folder of SQL scripts and run them when someone remembers.', who: 'Whoever remembers', icon: 'sql', tool: 'SQL scripts' },
+      { text: 'Rediscover the same mismatch after every recurrence.', who: 'On-call', icon: 'sql', tool: 'SQL client' },
+      { text: 'Write the rule down in a wiki nobody reads.', who: 'The team', icon: 'log', tool: 'Wiki' },
     ],
     after: [
-      { text: 'Turn a query into a Check with an expected outcome: rows, a set, a total.', needs: { feature: 'reusable-checks' } },
-      { text: 'Describe what a valid record is once, with Validators, and test records against it.', needs: { feature: 'reusable-checks' } },
-      { text: 'Watch runs Checks on a schedule or when data changes.', needs: { name: 'Watch', status: 'planned' } },
-      { text: 'A failed Check raises an observation with its evidence, and is meant to open an investigation.', needs: { feature: 'data-observations' } },
+      { text: 'Turn a query into a Check with an expected outcome: rows, a set, a total.', needs: { feature: 'reusable-checks' }, who: 'Engineer', icon: 'check', tool: 'DataTug' },
+      { text: 'Describe what a valid record is once, with Validators, and test records against it.', needs: { feature: 'reusable-checks' }, who: 'Engineer', icon: 'check', tool: 'DataTug' },
+      { text: 'Watch runs Checks on a schedule or when data changes.', needs: { name: 'Watch', status: 'planned' }, who: 'Watch, planned', icon: 'log', tool: 'DataTug' },
+      { text: 'A failed Check raises an observation with its evidence, and is meant to open an investigation.', needs: { feature: 'data-observations' }, who: 'Investigation', icon: 'case', tool: 'DataTug' },
     ],
     flow: {
       title: 'The cause behind order 11045, spotted the next time',

@@ -5,7 +5,7 @@ import test from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SOLUTIONS, SOLUTION_CTA, GRAPH_EDGES, NARRATIVE, OVERVIEW, solutionHref } from '../../src/content/solutions.ts';
+import { SOLUTIONS, SOLUTION_CTA, GRAPH_EDGES, NARRATIVE, OVERVIEW, solutionHref, tallies } from '../../src/content/solutions.ts';
 import { SOLUTION_PAGES, LINKS } from '../../src/links.ts';
 import { FEATURES, statusOf } from '../../../../packages/site-kit/src/features.ts';
 import { LOCALES } from '../../locales.mjs';
@@ -83,9 +83,37 @@ test('the graph and the narrative name only solutions that exist; the narrative 
 // up), so the narrative, the cards, the alt texts and the meta use no alarm words.
 test('calm wording: no "missing", "lost", "never shipped" or "alarm" in the solutions copy; the story opens with a customer asking', () => {
   const alarm = /\bmissing\b|\blost\b|never shipped|alarm|reported missing/i;
-  const copy = [...NARRATIVE.flatMap((n) => [n.title, n.text]), ...SOLUTIONS.flatMap((s) => [s.job, s.pitch, s.alt, s.title, s.description, s.lede, s.persona.moment])];
+  const copy = [...NARRATIVE.flatMap((n) => [n.title, n.text]), ...SOLUTIONS.flatMap((s) => [s.job, s.pitch, s.alt, s.problemAlt, s.title, s.description, s.lede, s.persona.moment])];
   for (const line of copy) assert.doesNotMatch(line, alarm, line);
   assert.equal(NARRATIVE[0].title, 'A customer asks where order 11045 is');
+});
+
+// "Tallies, not time claims" (founder 2026-11-06): every before/after step says who does it and in which tool, the tallies shown are counted
+// from that metadata, and no step (nor its who line) states a duration or a speed-up: measuring those is Hypothesis B's job.
+const DURATION = /\b\d+\s*(?:seconds?|minutes?|mins?|hours?|hrs?|days?|weeks?)\b|\b(?:minutes?|hours?)\b|\bfaster\b|\bquicker\b|speed[- ]?up|in no time|instantly/i;
+test('before/after: every step has who, icon and tool; no duration or speed-up claims in the steps', async () => {
+  const { PERSONAS } = await import('../../src/content/personas.ts');
+  const sets = [...SOLUTIONS.map((s) => [s.slug, s.before, s.after]), ...PERSONAS.map((p) => [`for/${p.slug}`, p.task.before, p.task.after])];
+  for (const [where, before, after] of sets) {
+    for (const step of [...before, ...after]) {
+      assert.ok(step.who && step.icon && step.tool, `${where}: "${step.text}" has who, icon and tool`);
+      assert.doesNotMatch(`${step.text} ${step.who}`, DURATION, `${where}: "${step.text}"`);
+    }
+  }
+  // the guard itself catches what it must
+  for (const bad of ['Answer in 5 minutes', 'two hours faster', 'a speed-up for support']) assert.match(bad, DURATION);
+});
+
+test('built: each before/after shows the tallies counted from its steps', opts, async () => {
+  const { PERSONAS } = await import('../../src/content/personas.ts');
+  const check = (html, before, after, where) => {
+    for (const [side, steps] of [['before', before], ['after', after]]) {
+      const part = html.slice(html.indexOf(`data-side="${side}"`));
+      for (const item of tallies(steps).items) assert.ok(part.includes(`data-tally="${item.key}" data-n="${item.n}">${item.text}</span>`), `${where} ${side}: ${item.text}`);
+    }
+  };
+  for (const s of SOLUTIONS) check(page(s.slug), s.before, s.after, s.slug);
+  for (const p of PERSONAS) check(read(`en/for/${p.slug}/index.html`), p.task.before, p.task.after, p.slug);
 });
 
 test('built: each solution page has one h1, its own title, description and canonical, one primary action (the demo), and its links resolve', opts, () => {

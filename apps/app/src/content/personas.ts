@@ -10,7 +10,7 @@
  *
  * This file does not import links.ts (links.ts imports it for the list of pages); addresses are written as literal paths of this site.
  */
-import type { SolutionSlug, Step } from './solutions';
+import type { AfterStep, BeforeStep, SolutionSlug } from './solutions';
 
 export type PersonaSlug = 'developers' | 'ai-agent-builders' | 'helpdesk' | 'sre-on-call' | 'security-and-compliance' | 'data-analysts' | 'qa-testers' | 'engineering-managers';
 
@@ -30,7 +30,7 @@ export interface Persona {
   /** "Your day": three or four pains. */
   day: readonly { title: string; text: string }[];
   /** One typical task, before and after. */
-  task: { title: string; before: readonly string[]; after: readonly Step[] };
+  task: { title: string; before: readonly BeforeStep[]; after: readonly AfterStep[] };
   /**
    * The one source of truth for which solutions matter to which role (founder 2026-11-06: "connect solutions and professions"): `primary` are
    * the solutions this role starts from (cards on its page), `secondary` are also useful (chips). A solution's roles are derived from this
@@ -81,12 +81,17 @@ export const PERSONAS: readonly Persona[] = [
     ],
     task: {
       title: 'Find why one order shows the wrong total',
-      before: ['Open a SQL client per database and copy the order ID between them.', 'Guess the joins between orders, lines and payments.', 'Paste the connection string into the agent’s config to let it help.', 'Lose the query once the bug is fixed.'],
+      before: [
+        { text: 'Open a SQL client per database and copy the order ID between them.', who: 'You', icon: 'sql', tool: 'SQL client' },
+        { text: 'Guess the joins between orders, lines and payments.', who: 'You', icon: 'sheet', tool: 'SQL client' },
+        { text: 'Paste the connection string into the agent’s config to let it help.', who: 'Your coding agent', icon: 'key', tool: 'Agent config', sharesSecret: true },
+        { text: 'Lose the query once the bug is fixed.', who: 'The next developer', icon: 'chat', tool: 'Scratch tab', handoff: true },
+      ],
       after: [
-        { text: 'Query several databases from one workspace and join across them.', needs: { feature: 'browser-cross-source' } },
-        { text: 'Start from the order and follow its related records.', needs: { feature: 'related-records' } },
-        { text: 'Let the agent read through local access policies today, and through one Perimeter for people and agents, in development.', needs: { feature: 'perimeter' } },
-        { text: 'Save the query in the project so the next person can rerun it.', needs: { feature: 'query-workspace' } },
+        { text: 'Query several databases from one workspace and join across them.', needs: { feature: 'browser-cross-source' }, who: 'You', icon: 'sql', tool: 'DataTug' },
+        { text: 'Start from the order and follow its related records.', needs: { feature: 'related-records' }, who: 'You', icon: 'link', tool: 'DataTug' },
+        { text: 'Let the agent read through local access policies today, and through one Perimeter for people and agents, in development.', needs: { feature: 'perimeter' }, who: 'Your coding agent', icon: 'key', tool: 'DataTug' },
+        { text: 'Save the query in the project so the next person can rerun it.', needs: { feature: 'query-workspace' }, who: 'The next developer', icon: 'check', tool: 'DataTug' },
       ],
     },
     solutions: { primary: ['safe-data-access', 'incident-investigation', 'data-exploration'], secondary: ['data-understanding', 'data-monitoring'] },
@@ -113,12 +118,17 @@ export const PERSONAS: readonly Persona[] = [
     ],
     task: {
       title: 'Let a coding agent investigate one support ticket',
-      before: ['Paste a read-write connection string into the agent’s config.', 'Hope it reads only what the ticket needs.', 'Let it run its own UPDATE when it finds the cause.', 'Reconstruct what happened from the chat log.'],
+      before: [
+        { text: 'Paste a read-write connection string into the agent’s config.', who: 'The agent', icon: 'key', tool: 'Agent config', sharesSecret: true },
+        { text: 'Hope it reads only what the ticket needs.', who: 'The agent', icon: 'sql', tool: 'Database' },
+        { text: 'Let it run its own UPDATE when it finds the cause.', who: 'The agent', icon: 'sql', tool: 'Database' },
+        { text: 'Reconstruct what happened from the chat log.', who: 'You, afterwards', icon: 'chat', tool: 'Chat log' },
+      ],
       after: [
-        { text: 'Limit which sources, tables and fields the agent may read, with local access policies today.', needs: { feature: 'access-policies' } },
-        { text: 'Put the agent behind one Perimeter, never allowed more than the person it acts for.', needs: { feature: 'perimeter' } },
-        { text: 'Have sensitive fields masked on the server before a value reaches the model (planned).', needs: { feature: 'meaning-masking' } },
-        { text: 'Turn a change into a request a person approves, one narrow action at a time (planned).', needs: { feature: 'approval-gates' } },
+        { text: 'Limit which sources, tables and fields the agent may read, with local access policies today.', needs: { feature: 'access-policies' }, who: 'Policy owner', icon: 'key', tool: 'DataTug' },
+        { text: 'Put the agent behind one Perimeter, never allowed more than the person it acts for.', needs: { feature: 'perimeter' }, who: 'The agent', icon: 'link', tool: 'DataTug' },
+        { text: 'Have sensitive fields masked on the server before a value reaches the model (planned).', needs: { feature: 'meaning-masking' }, who: 'The server', icon: 'sql', tool: 'DataTug' },
+        { text: 'Turn a change into a request a person approves, one narrow action at a time (planned).', needs: { feature: 'approval-gates' }, who: 'One person approves', icon: 'check', tool: 'DataTug', handoff: true },
       ],
     },
     solutions: { primary: ['safe-data-access', 'data-understanding'], secondary: ['incident-investigation'] },
@@ -144,12 +154,17 @@ export const PERSONAS: readonly Persona[] = [
     ],
     task: {
       title: 'Answer “where is my order?”',
-      before: ['Copy the order number into a message to an engineer.', 'Wait for them to find time to query production.', 'Paste their screenshot into the reply.', 'Do it all again for the next order.'],
+      before: [
+        { text: 'Copy the order number into a message to an engineer.', who: 'You, to an engineer', icon: 'chat', tool: 'Chat', handoff: true },
+        { text: 'Wait for them to find time to query production.', who: 'Engineer', icon: 'sql', tool: 'SQL client' },
+        { text: 'Paste their screenshot into the reply.', who: 'Engineer, back to you', icon: 'ticket', tool: 'Ticket', handoff: true },
+        { text: 'Do it all again for the next order.', who: 'You, the next order', icon: 'ticket', tool: 'Ticket' },
+      ],
       after: [
-        { text: 'Open a saved query with the order number as its parameter and read the answer.', needs: { feature: 'query-workspace' } },
-        { text: 'Follow the order to its payment and shipment as related records.', needs: { feature: 'related-records' } },
-        { text: 'Read production through scoped access, meant to come from one Perimeter, with contact details masked (planned).', needs: { feature: 'perimeter' } },
-        { text: 'Hand an engineer the case with the evidence already in it, when it needs one.', needs: { feature: 'detective-cases' } },
+        { text: 'Open a saved query with the order number as its parameter and read the answer.', needs: { feature: 'query-workspace' }, who: 'You', icon: 'sql', tool: 'DataTug' },
+        { text: 'Follow the order to its payment and shipment as related records.', needs: { feature: 'related-records' }, who: 'You', icon: 'link', tool: 'DataTug' },
+        { text: 'Read production through scoped access, meant to come from one Perimeter, with contact details masked (planned).', needs: { feature: 'perimeter' }, who: 'You', icon: 'key', tool: 'DataTug' },
+        { text: 'Hand an engineer the case with the evidence already in it, when it needs one.', needs: { feature: 'detective-cases' }, who: 'You, to an engineer', icon: 'case', tool: 'DataTug', handoff: true },
       ],
     },
     solutions: { primary: ['safe-data-access', 'incident-investigation'], secondary: ['data-monitoring', 'data-understanding'] },
@@ -174,12 +189,17 @@ export const PERSONAS: readonly Persona[] = [
     ],
     task: {
       title: 'Trace a payment that was taken but never booked',
-      before: ['Query the orders database, then the payments database.', 'Search the logs for the same order and time window.', 'Summarise the findings in chat for the handover.', 'Write a ticket to add monitoring later.'],
+      before: [
+        { text: 'Query the orders database, then the payments database.', who: 'On-call', icon: 'sql', tool: 'SQL client' },
+        { text: 'Search the logs for the same order and time window.', who: 'On-call', icon: 'log', tool: 'Log search' },
+        { text: 'Summarise the findings in chat for the handover.', who: 'Next on-call', icon: 'chat', tool: 'Chat', handoff: true },
+        { text: 'Write a ticket to add monitoring later.', who: 'Someone, later', icon: 'ticket', tool: 'Ticket', handoff: true },
+      ],
       after: [
-        { text: 'Start from the order and follow its related records across sources.', needs: { feature: 'related-records' } },
-        { text: 'Read the logs filtered to the same order and time window.', needs: { feature: 'log-viewer' } },
-        { text: 'Keep queries, evidence and notes in one case the next engineer can resume.', needs: { feature: 'detective-cases' } },
-        { text: 'Turn the query that found the cause into a Check you rerun.', needs: { feature: 'reusable-checks' } },
+        { text: 'Start from the order and follow its related records across sources.', needs: { feature: 'related-records' }, who: 'On-call', icon: 'link', tool: 'DataTug' },
+        { text: 'Read the logs filtered to the same order and time window.', needs: { feature: 'log-viewer' }, who: 'On-call', icon: 'log', tool: 'DataTug' },
+        { text: 'Keep queries, evidence and notes in one case the next engineer can resume.', needs: { feature: 'detective-cases' }, who: 'Next on-call', icon: 'case', tool: 'DataTug' },
+        { text: 'Turn the query that found the cause into a Check you rerun.', needs: { feature: 'reusable-checks' }, who: 'The team', icon: 'check', tool: 'DataTug' },
       ],
     },
     solutions: { primary: ['incident-investigation', 'data-monitoring', 'safe-data-access'], secondary: ['data-understanding'] },
@@ -206,12 +226,17 @@ export const PERSONAS: readonly Persona[] = [
     ],
     task: {
       title: 'Show who could read customer contact details last quarter',
-      before: ['List the database accounts and guess who used each.', 'Ask teams which tools and agents connect, and how.', 'Export database logs and try to join them.', 'Write up an answer you are not sure of.'],
+      before: [
+        { text: 'List the database accounts and guess who used each.', who: 'You', icon: 'sheet', tool: 'Spreadsheet', sharesSecret: true },
+        { text: 'Ask teams which tools and agents connect, and how.', who: 'Each team', icon: 'chat', tool: 'Chat', handoff: true },
+        { text: 'Export database logs and try to join them.', who: 'You', icon: 'log', tool: 'Database logs' },
+        { text: 'Write up an answer you are not sure of.', who: 'You', icon: 'sheet', tool: 'Report document' },
+      ],
       after: [
-        { text: 'Limit sources, tables and fields with access policies today.', needs: { feature: 'access-policies' } },
-        { text: 'Put people and agents behind one Perimeter with the same rules (in development).', needs: { feature: 'perimeter' } },
-        { text: 'Mask sensitive fields on the server for everyone who reads them (planned).', needs: { feature: 'meaning-masking' } },
-        { text: 'Read one audit trail of reads, requests and approvals (planned).', needs: { feature: 'audit-trail' } },
+        { text: 'Limit sources, tables and fields with access policies today.', needs: { feature: 'access-policies' }, who: 'Policy owner', icon: 'key', tool: 'DataTug' },
+        { text: 'Put people and agents behind one Perimeter with the same rules (in development).', needs: { feature: 'perimeter' }, who: 'People and agents', icon: 'link', tool: 'DataTug' },
+        { text: 'Mask sensitive fields on the server for everyone who reads them (planned).', needs: { feature: 'meaning-masking' }, who: 'The server', icon: 'sql', tool: 'DataTug' },
+        { text: 'Read one audit trail of reads, requests and approvals (planned).', needs: { feature: 'audit-trail' }, who: 'You', icon: 'log', tool: 'DataTug' },
       ],
     },
     solutions: { primary: ['safe-data-access'], secondary: ['incident-investigation', 'data-monitoring'] },
@@ -235,12 +260,17 @@ export const PERSONAS: readonly Persona[] = [
     ],
     task: {
       title: 'Compare sales with support load per customer',
-      before: ['Export customers and orders from one database, tickets from another.', 'Match the IDs in a spreadsheet.', 'Ask around what each ID column means.', 'Send a screenshot of the chart.'],
+      before: [
+        { text: 'Export customers and orders from one database, tickets from another.', who: 'You', icon: 'sheet', tool: 'Database export' },
+        { text: 'Match the IDs in a spreadsheet.', who: 'You', icon: 'sheet', tool: 'Spreadsheet' },
+        { text: 'Ask around what each ID column means.', who: 'Colleagues', icon: 'chat', tool: 'Chat', handoff: true },
+        { text: 'Send a screenshot of the chart.', who: 'The meeting', icon: 'chat', tool: 'Screenshot', handoff: true },
+      ],
       after: [
-        { text: 'Query both databases from one workspace and join them.', needs: { feature: 'browser-cross-source' } },
-        { text: 'Record what a column means, so a join says why it holds.', needs: { feature: 'column-meanings' } },
-        { text: 'Have MeaningGraph suggest the join between two sources (planned).', needs: { feature: 'meaninggraph-integration' } },
-        { text: 'Share the result as a dashboard or a saved query, not a screenshot.', needs: { feature: 'dashboards' } },
+        { text: 'Query both databases from one workspace and join them.', needs: { feature: 'browser-cross-source' }, who: 'You', icon: 'sql', tool: 'DataTug' },
+        { text: 'Record what a column means, so a join says why it holds.', needs: { feature: 'column-meanings' }, who: 'Whoever knows, once', icon: 'check', tool: 'DataTug' },
+        { text: 'Have MeaningGraph suggest the join between two sources (planned).', needs: { feature: 'meaninggraph-integration' }, who: 'MeaningGraph', icon: 'link', tool: 'DataTug' },
+        { text: 'Share the result as a dashboard or a saved query, not a screenshot.', needs: { feature: 'dashboards' }, who: 'Your readers', icon: 'sheet', tool: 'DataTug' },
       ],
     },
     solutions: { primary: ['data-understanding', 'data-exploration'], secondary: ['data-monitoring', 'safe-data-access'] },
@@ -266,12 +296,17 @@ export const PERSONAS: readonly Persona[] = [
     ],
     task: {
       title: 'Verify the data a checkout test left behind',
-      before: ['Run the test, then open a SQL client against staging.', 'Write the same checks by hand: one order, one payment, the right status.', 'Paste the results into the test report.', 'Hope someone remembers the check next release.'],
+      before: [
+        { text: 'Run the test, then open a SQL client against staging.', who: 'You', icon: 'sql', tool: 'SQL client' },
+        { text: 'Write the same checks by hand: one order, one payment, the right status.', who: 'You', icon: 'sql', tool: 'SQL client' },
+        { text: 'Paste the results into the test report.', who: 'You', icon: 'ticket', tool: 'Test report' },
+        { text: 'Hope someone remembers the check next release.', who: 'Next release', icon: 'chat', tool: 'Notes', handoff: true },
+      ],
       after: [
-        { text: 'Keep the verification queries in the project and rerun them after each run.', needs: { feature: 'query-workspace' } },
-        { text: 'Turn a known data bug into a Check that says pass or fail.', needs: { feature: 'reusable-checks' } },
-        { text: 'Follow a test order to its payment and shipment as related records.', needs: { feature: 'related-records' } },
-        { text: 'Read staging or production with scoped access policies today, and through one Perimeter, in development.', needs: { feature: 'access-policies' } },
+        { text: 'Keep the verification queries in the project and rerun them after each run.', needs: { feature: 'query-workspace' }, who: 'Every run', icon: 'sql', tool: 'DataTug' },
+        { text: 'Turn a known data bug into a Check that says pass or fail.', needs: { feature: 'reusable-checks' }, who: 'Every run', icon: 'check', tool: 'DataTug' },
+        { text: 'Follow a test order to its payment and shipment as related records.', needs: { feature: 'related-records' }, who: 'You', icon: 'link', tool: 'DataTug' },
+        { text: 'Read staging or production with scoped access policies today, and through one Perimeter, in development.', needs: { feature: 'access-policies' }, who: 'You', icon: 'key', tool: 'DataTug' },
       ],
     },
     solutions: { primary: ['data-exploration', 'safe-data-access'], secondary: ['incident-investigation', 'data-monitoring'] },
@@ -296,12 +331,17 @@ export const PERSONAS: readonly Persona[] = [
     ],
     task: {
       title: 'Take routine data questions off senior engineers',
-      before: ['Support asks a senior engineer to run a query.', 'The engineer grants themselves production access again.', 'The answer goes back as a screenshot.', 'Next week, the same question.'],
+      before: [
+        { text: 'Support asks a senior engineer to run a query.', who: 'Support, to a senior engineer', icon: 'chat', tool: 'Chat', handoff: true },
+        { text: 'The engineer grants themselves production access again.', who: 'Senior engineer', icon: 'key', tool: 'Production access' },
+        { text: 'The answer goes back as a screenshot.', who: 'Back to support', icon: 'ticket', tool: 'Screenshot', handoff: true },
+        { text: 'Next week, the same question.', who: 'Next week', icon: 'chat', tool: 'Chat' },
+      ],
       after: [
-        { text: 'Turn the routine queries into saved queries support can rerun.', needs: { feature: 'query-workspace' } },
-        { text: 'Keep investigations in shared cases anyone can pick up.', needs: { feature: 'detective-cases' } },
-        { text: 'Scope access with policies today, and through one Perimeter for people and agents, in development.', needs: { feature: 'perimeter' } },
-        { text: 'Record column meanings so knowledge stays with the team.', needs: { feature: 'column-meanings' } },
+        { text: 'Turn the routine queries into saved queries support can rerun.', needs: { feature: 'query-workspace' }, who: 'Support', icon: 'sql', tool: 'DataTug' },
+        { text: 'Keep investigations in shared cases anyone can pick up.', needs: { feature: 'detective-cases' }, who: 'Anyone on the team', icon: 'case', tool: 'DataTug' },
+        { text: 'Scope access with policies today, and through one Perimeter for people and agents, in development.', needs: { feature: 'perimeter' }, who: 'People and agents', icon: 'key', tool: 'DataTug' },
+        { text: 'Record column meanings so knowledge stays with the team.', needs: { feature: 'column-meanings' }, who: 'The team', icon: 'check', tool: 'DataTug' },
       ],
     },
     solutions: { primary: ['safe-data-access', 'incident-investigation'], secondary: ['data-monitoring'] },

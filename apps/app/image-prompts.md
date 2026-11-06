@@ -233,3 +233,67 @@ Asset type: landscape 3:2 editorial illustration for DataTug's page for QA and t
 Scene prompt:
 
 Asset type: landscape 3:2 editorial illustration for DataTug's page for engineering managers and CTOs. Scene: a captain in a navy coat and cap stands on the end of a stone quay at morning, looking over a small fleet of navy-and-white tugboats working calmly across the harbour, one tug towing, one moored, one heading out; the captain holds a folded chart; gulls, a lighthouse in the distance. Overview, calm confidence, care for the whole crew.
+
+## Before/after vignettes
+
+Two small corner vignettes for the shared before/after block (`src/components/solutions/BeforeAfter.astro`) on every solution and persona page: a tangle for "Today", one clean wake for "With DataTug". Generated once on 6 November 2026 with the same tool and references as above, but with a vignette style paragraph (no tugboat in the style, isolated subject on plain paper) in place of the shared one. Two runs each. Chosen: `vignette_tangle_a_1793959213528.jpg` (the cool grey-blue one; the other sat on an ochre wash) and `vignette_wake_a_1793959235853.jpg` (the compact patch, which fits a corner). Each was cropped to its central 800×800 (no painted content removed) and encoded at 240 and 480 px: `ba-tangle-{240,480}.webp`, `ba-wake-{240,480}.webp`. They are decorative (empty alt) and blended into the panel's paper with a radial mask.
+
+Vignette style paragraph:
+
+> Original watercolor and fine ink spot vignette on plain warm white paper, coastal engineering sketchbook style, matching the two reference images in this folder (ref-dev-shipyard-1440.png, ref-ovdb-context-desk-1440.png): indigo line detail, soft sea-blue and warm ochre washes. A small isolated vignette with lots of empty paper around it and soft fading edges, no frame, no background scene, so it can sit in the corner of a web page panel. No text, letters, numbers, words, handwriting, logos, watermarks, no UI. Avoid photorealism, glossy 3D, flat vector clipart.
+
+### ba-tangle
+
+Scene prompt:
+
+Asset type: square 1:1 spot vignette for the "before" side of a before/after comparison. Subject: a loose tangle of several crossed threads in indigo, grey-blue and faded red, looping over and under a few scattered loose paper slips and index cards lying at odd angles, one card half folded; a little messy but gentle and calm, not dramatic, in cool grey-blue tones with only a touch of ochre.
+
+### ba-wake
+
+Scene prompt:
+
+Asset type: square 1:1 spot vignette for the "after" side of a before/after comparison. Subject: one single clean, gently curving wake line on a small patch of calm sea-blue water, drawn as a smooth white-and-sea-blue trail that ends at a tiny navy-and-white tugboat with a small orange funnel; orderly, calm and clear, warm ochre light on the water.
+
+## Problem pictures
+
+Each solution page's "The problem" section has its own watercolor of the pain, in a cooler, messier mood than its hero. Generated on 6 November 2026 with the same tool, wrapper instruction, references and shared style paragraph as the Solutions scenes. Chosen files were encoded unedited at 480, 960 and 1264 px (`problem-<slug>-{480,960,1264}.webp`). Alt text is `problemAlt` in `src/content/solutions.ts`.
+
+| Page | Chosen source | Why |
+| --- | --- | --- |
+| safe-data-access | `problem_safe_data_access_a_1793959361632.jpg` | A of two: the row of keys and the coat pocket both read clearly; B was smaller and paler. |
+| incident-investigation | `problem_incident_investigation_a_1793959370046.jpg` | A of two: calmer; B's ledgers and loose pages carried letter-like scribbles. |
+| data-understanding | `problem_data_understanding_b_1793959382110.jpg` | B of two: A had a painted "AR-T" signature in the corner (rejected). |
+| data-exploration | `problem_data_exploration_b_1793959349382.jpg` | The first file of two (labelled B): five distinct instruments and the bottles; both were clean, this one reads better at card size. |
+| data-monitoring | `problem_data_monitoring_c_1793959713158.jpg` | A third run: both first candidates carried a painted monogram (rejected); the third request added "No signature, initials or artist monogram anywhere, including the corners." It is the only one in the set with a ruled border. |
+
+### problem-safe-data-access
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration showing the PROBLEM on DataTug's solution page: a slightly cooler, greyer and messier mood than the other scenes, but still gentle, not dramatic or dark. Scene: one brass master key has been copied many times: identical brass keys hang on a long row of hooks all along a weathered quay wall, more keys than anyone could account for, and one identical key is forgotten in the pocket of a coat left on a bench. A navy-and-white tugboat is moored in the background. Overcast light, cool grey-blue washes.
+
+### problem-incident-investigation
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration showing the PROBLEM on DataTug's solution page: a slightly cooler, greyer and messier mood than the other scenes, but still gentle, not dramatic or dark. Scene: inside a harbour office, a support clerk stands between five open ledgers of different sizes and colours from five different harbour offices, spread on desks and stools around them; loose pages lie on the floor; a brass bell on the counter is ringing (small motion lines); far off through the window a navy-and-white tugboat. Busy but calm, cool grey-blue light.
+
+### problem-data-understanding
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration showing the PROBLEM on DataTug's solution page: a slightly cooler, greyer and messier mood than the other scenes, but still gentle, not dramatic or dark. Scene: on a quay, two dockers each hold up an identical-looking blank cargo tag but point at two different ships, puzzled, looking at each other; in the corner, an old harbour pilot who would know dozes in a wooden chair with his cap tipped over his eyes. A navy-and-white tugboat among the ships. Cool grey-blue light.
+
+### problem-data-exploration
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration showing the PROBLEM on DataTug's solution page: a slightly cooler, greyer and messier mood than the other scenes, but still gentle, not dramatic or dark. Scene: on a stone jetty, five different telescopes and instruments (a brass telescope, a sextant on a stand, binoculars, a theodolite, a spyglass) each point at a different small island across the water, with nobody combining them; hand-written blank notes rolled up in glass bottles drift away on the water. A navy-and-white tugboat far off. Cool grey-blue light.
+
+### problem-data-monitoring
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration showing the PROBLEM on DataTug's solution page: a slightly cooler, greyer and messier mood than the other scenes, but still gentle, not dramatic or dark. Scene: at dusk, a lighthouse on a headland with its lamp out; in the foreground water, a small navy-and-white boat scrapes against an unmarked rock where a buoy should be (an empty mooring ring on the rock); a person on a wooden pier points at the rock. Dusky blue-grey washes with a little warm sky, still light enough on the paper, not dark.
+
+The third data-monitoring run used the same scene prompt with that one sentence added.
