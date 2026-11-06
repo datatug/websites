@@ -294,6 +294,23 @@ test('the narrative: with reduced motion the swap has no transition; without JS 
   }
 });
 
+test('"Where it meets the other solutions": each card is one link to its target, with the target\'s own picture, loaded', async ({ page }) => {
+  for (const s of SOLUTIONS) {
+    await page.goto(solutionHref(s.slug));
+    const cards = page.locator('.solution-meets__list a');
+    await expect(cards).toHaveCount(s.intersections.length);
+    for (const [i, link] of s.intersections.entries()) {
+      const card = cards.nth(i);
+      await expect(card).toHaveAttribute('href', solutionHref(link.slug));
+      const img = card.locator('img');
+      await expect(img).toHaveAttribute('src', `/static/illustrations/solution-${link.slug}-480.webp`);
+      await expect(img).toHaveAttribute('alt', '');
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth), `${s.slug} → ${link.slug}`).toBeGreaterThan(0);
+    }
+  }
+});
+
 test('a solution page shows each step\'s status and links to its neighbours', async ({ page }) => {
   await page.goto(solutionHref('safe-data-access'));
   await expect(page.locator('.solution-compare__after .dt-status')).toHaveCount(5);

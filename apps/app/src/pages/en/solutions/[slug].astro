@@ -54,7 +54,8 @@ const who = personasFor(solution.slug);
       <section class="solution-meets" aria-labelledby="meets">
         <h2 id="meets">Where it meets the other solutions</h2>
         <ul class="solution-meets__list">
-          {solution.intersections.map((link) => { const other = solutionBySlug(link.slug)!; return <li><a href={solutionHref(link.slug)}>{other.name} <span aria-hidden="true">→</span></a><p>{link.why}</p></li>; })}
+          {/* each card carries the target solution's picture (empty alt: the card names the solution); the whole card is the link */}
+          {solution.intersections.map((link) => { const other = solutionBySlug(link.slug)!; const pic = solutionArt(link.slug).card; return <li><a href={solutionHref(link.slug)} data-target={link.slug}><img src={pic.src} srcset={pic.srcset} sizes="(max-width: 640px) 96px, (max-width: 1100px) 30vw, 22rem" width={pic.width} height={pic.height} alt="" loading="lazy" decoding="async" /><span class="solution-meets__body"><span class="solution-meets__name">{other.name} <span aria-hidden="true">→</span></span><span class="solution-meets__why">{link.why}</span></span></a></li>; })}
         </ul>
       </section>
     </div>
