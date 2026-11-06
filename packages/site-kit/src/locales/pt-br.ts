@@ -18,7 +18,9 @@ export const ptbr: Deep<KitStrings> = {
       "docs": "Docs",
       "pricing": "Preços"
     },
-    "skills": "Skills"
+    "skills": "Skills",
+    "perimeter": "Perimeter",
+    "getStarted": "Começar"
   },
   "github": {
     "star": "Dar estrela no GitHub",
@@ -253,12 +255,13 @@ export const ptbr: Deep<KitStrings> = {
   "perimeter": {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "Evoluindo rápido",
     "title": "Quem pode acessar seus dados",
     "accent": "e por quê?",
     "lede": {
-      "app": "O acesso aos seus dados está espalhado entre permissões de banco de dados, grupos e papéis, e ninguém vê o quadro completo. O Perimeter está sendo construído para reuni-lo em um só lugar, ao lado dos dados que você explora no DataTug.",
-      "ai": "Antes que mais pessoas e agentes de IA consultem seus dados, você precisa saber quem pode acessá-los. O Perimeter está sendo construído para mostrar o quadro completo, para que o acesso seja decidido e auditado, não adivinhado.",
-      "io": "O Perimeter está sendo projetado como uma visão única do acesso a todos os seus bancos de dados: montada a partir de permissões diretas, grupos e papéis nativos do banco, com o registro de cada acesso temporário e de cada ação."
+      "app": "O acesso aos seus dados está espalhado entre permissões de banco de dados, grupos e papéis, e ninguém vê o quadro completo. O Perimeter reúne tudo em um só lugar, ao lado dos dados que você explora no DataTug.",
+      "ai": "Antes que mais pessoas e agentes de IA consultem seus dados, você precisa saber quem pode acessá-los. O Perimeter mostra o quadro completo, para que o acesso seja decidido e auditado, não adivinhado.",
+      "io": "O Perimeter é uma visão única do acesso a todos os seus bancos de dados: montada a partir de permissões diretas, grupos e papéis nativos do banco, com o registro de cada acesso temporário e de cada ação."
     },
     "pointsLabel": "Para que serve o Perimeter",
     "points": [
@@ -267,12 +270,22 @@ export const ptbr: Deep<KitStrings> = {
       "Audite quem fez o quê, e quando."
     ],
     "film": {
-      "title": "Assista ao vídeo da visão do Perimeter",
+      "title": "Assista ao vídeo do Perimeter",
       "play": "Reproduzir o vídeo do DataTug Perimeter",
       "player": "Vídeo do DataTug Perimeter",
       "close": "Fechar vídeo"
     },
-    "vision": "O vídeo mostra a visão. O Perimeter está em desenvolvimento e ainda não está disponível.",
+    "shortFilm": {
+      "title": "Assistir à versão curta",
+      "play": "Reproduzir o vídeo curto do DataTug Perimeter",
+      "player": "DataTug Perimeter, o vídeo curto"
+    },
+    "agentsFilm": {
+      "title": "Assista ao vídeo sobre agentes de IA",
+      "play": "Reproduzir o vídeo do DataTug sobre agentes de IA e o seu banco de dados",
+      "player": "Vídeo do DataTug sobre agentes de IA"
+    },
+    "status": "O Perimeter está evoluindo rápido. Os recursos completos chegam em breve.",
     "inEnglish": "O vídeo está em inglês.",
     "englishOnly": "(em inglês)",
     "videos": "Todos os vídeos do DataTug"

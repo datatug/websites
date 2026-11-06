@@ -18,7 +18,7 @@ test('/en/ai/skills/ and /ru/ai/skills/ keep the install guidance localized and 
   expect(order[0]).toBeLessThan(order[1]);
   expect(order[1]).toBeLessThan(order[2]);
   // the install commands are unchanged, and the install skill's command is the one the plugin has
-  await expect(page.locator('pre.code').first()).toContainText('/plugin install datatug@sneat-co');
+  await expect(page.locator('pre.code').first()).toContainText('/plugin install datatug@datatug');
   await expect(page.locator('main')).toContainText('/datatug:datatug-install');
   await page.locator('.lang-trigger').click();
   await page.locator('.lang-item[hreflang="ru"]').click();

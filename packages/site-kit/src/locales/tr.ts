@@ -18,7 +18,9 @@ export const tr: Deep<KitStrings> = {
       "docs": "Belgeler",
       "pricing": "Fiyatlandırma"
     },
-    "skills": "Beceriler"
+    "skills": "Beceriler",
+    "perimeter": "Perimeter",
+    "getStarted": "Başlayın"
   },
   "github": {
     "star": "GitHub'da Yıldızla",
@@ -253,12 +255,13 @@ export const tr: Deep<KitStrings> = {
   "perimeter": {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "Hızla gelişiyor",
     "title": "Verilerinize kim erişebilir",
     "accent": "ve neden?",
     "lede": {
-      "app": "Verilerinize erişim; veritabanı yetkileri, gruplar ve roller arasında dağınık ve kimse resmin tamamını görmüyor. Perimeter, bunu DataTug’da keşfettiğiniz verilerin hemen yanında tek bir yerde toplamak için geliştiriliyor.",
-      "ai": "Verilerinizi daha fazla kişi ve yapay zekâ ajanı sorgulamadan önce, onlara kimin erişebildiğini bilmeniz gerekir. Perimeter, erişimin tahminle değil bilinçli olarak verilip denetlenmesi için resmin tamamını göstermek üzere geliştiriliyor.",
-      "io": "Perimeter, tüm veritabanlarınızdaki erişimin tek bir görünümü olarak tasarlanıyor: doğrudan yetkiler, gruplar ve yerel veritabanı rollerinden oluşturulur; her geçici erişimin ve her işlemin kaydını tutar."
+      "app": "Verilerinize erişim; veritabanı yetkileri, gruplar ve roller arasında dağınık ve kimse resmin tamamını görmüyor. Perimeter bunu, DataTug’da keşfettiğiniz verilerin hemen yanında tek bir yerde toplar.",
+      "ai": "Verilerinizi daha fazla kişi ve yapay zekâ ajanı sorgulamadan önce, onlara kimin erişebildiğini bilmeniz gerekir. Perimeter resmin tamamını gösterir; böylece erişim tahminle değil, bilinçli olarak verilir ve denetlenir.",
+      "io": "Perimeter, tüm veritabanlarınızdaki erişimin tek bir görünümüdür: doğrudan yetkiler, gruplar ve yerel veritabanı rollerinden oluşturulur; her geçici erişimin ve her işlemin kaydını tutar."
     },
     "pointsLabel": "Perimeter ne işe yarar",
     "points": [
@@ -267,12 +270,22 @@ export const tr: Deep<KitStrings> = {
       "Kimin neyi ne zaman yaptığını denetleyin."
     ],
     "film": {
-      "title": "Perimeter vizyon filmini izleyin",
+      "title": "Perimeter filmini izleyin",
       "play": "DataTug Perimeter filmini oynat",
       "player": "DataTug Perimeter filmi",
       "close": "Videoyu kapat"
     },
-    "vision": "Film vizyonu gösteriyor. Perimeter geliştirilme aşamasında ve henüz kullanılamıyor.",
+    "shortFilm": {
+      "title": "Kısa sürümü izleyin",
+      "play": "Kısa DataTug Perimeter filmini oynatın",
+      "player": "DataTug Perimeter, kısa film"
+    },
+    "agentsFilm": {
+      "title": "Yapay zekâ ajanları filmini izleyin",
+      "play": "Yapay zekâ ajanları ve veritabanınız hakkındaki DataTug filmini oynat",
+      "player": "Yapay zekâ ajanları hakkında DataTug filmi"
+    },
+    "status": "Perimeter hızla gelişiyor. Tüm özellikler çok yakında.",
     "inEnglish": "Film İngilizcedir.",
     "englishOnly": "(İngilizce)",
     "videos": "Tüm DataTug filmleri"

@@ -18,7 +18,9 @@ export const zhcn: Deep<KitStrings> = {
       "docs": "文档",
       "pricing": "价格"
     },
-    "skills": "技能"
+    "skills": "技能",
+    "perimeter": "Perimeter",
+    "getStarted": "开始使用"
   },
   "github": {
     "star": "在 GitHub 上点星",
@@ -253,12 +255,13 @@ export const zhcn: Deep<KitStrings> = {
   "perimeter": {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "快速演进中",
     "title": "谁能访问你的数据，",
     "accent": "又是为什么？",
     "lede": {
-      "app": "数据访问权限分散在数据库授权、组和角色之中，没有人能看到全貌。Perimeter 正在开发中，目标是把这些集中到一处，就在你用 DataTug 探索的数据旁边。",
-      "ai": "在更多人和 AI 智能体查询你的数据之前，你需要知道谁能访问它。Perimeter 正在开发中，用来呈现全貌，让访问权限经过决策和审计，而不是靠猜。",
-      "io": "Perimeter 正在设计为覆盖你所有数据库的统一访问视图：基于直接授权、组和数据库原生角色构建，并记录每一次临时授权和每一个操作。"
+      "app": "数据访问权限分散在数据库授权、组和角色之中，没有人能看到全貌。Perimeter 把这些集中到一处，就在你用 DataTug 探索的数据旁边。",
+      "ai": "在更多人和 AI 智能体查询你的数据之前，你需要知道谁能访问它。Perimeter 呈现全貌，让访问权限经过决策和审计，而不是靠猜。",
+      "io": "Perimeter 是覆盖你所有数据库的统一访问视图：基于直接授权、组和数据库原生角色构建，并记录每一次临时授权和每一个操作。"
     },
     "pointsLabel": "Perimeter 的用途",
     "points": [
@@ -267,12 +270,22 @@ export const zhcn: Deep<KitStrings> = {
       "审计谁在何时做了什么。"
     ],
     "film": {
-      "title": "观看 Perimeter 愿景视频",
+      "title": "观看 Perimeter 视频",
       "play": "播放 DataTug Perimeter 视频",
       "player": "DataTug Perimeter 视频",
       "close": "关闭视频"
     },
-    "vision": "视频展示的是愿景。Perimeter 正在开发中，尚不可用。",
+    "shortFilm": {
+      "title": "观看简短版",
+      "play": "播放 DataTug Perimeter 短片",
+      "player": "DataTug Perimeter 短片"
+    },
+    "agentsFilm": {
+      "title": "观看关于 AI 智能体的视频",
+      "play": "播放关于 AI 智能体与你的数据库的 DataTug 视频",
+      "player": "关于 AI 智能体的 DataTug 视频"
+    },
+    "status": "Perimeter 正在快速演进，完整功能即将推出。",
     "inEnglish": "视频为英文。",
     "englishOnly": "(英文)",
     "videos": "所有 DataTug 视频"

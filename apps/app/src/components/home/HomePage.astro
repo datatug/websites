@@ -4,7 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import { homeStructuredData } from '../../lib/structured-data';
 import PlatformStrip from '@datatug/site-kit/components/PlatformStrip.astro';
 import PricingSummary from '@datatug/site-kit/components/PricingSummary.astro';
-import { countryName } from '@datatug/site-kit/strings';
+import { countryName, kitStrings } from '@datatug/site-kit/strings';
 import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
 import { dict } from '../../i18n';
 import { fmt } from '../../lib/format';
@@ -12,12 +12,16 @@ import { DEMO_LIVE } from '../../lib/demo';
 import { aiSite, featureHref, LINKS, painPointHref, SEO_LINKS, skillsHref, installHref } from '../../links';
 import Related from '../inner/Related.astro';
 import { PROMO_SLUGS } from '../../content/pain-points';
+import { HOME_ENTRY, SOLUTIONS } from '../../content/solutions';
+import SolutionCard from '../solutions/SolutionCard.astro';
+import { HOME_ROLES, PERSONAS, personaHref } from '../../content/personas';
 import EnOnly from '../EnOnly.astro';
 import IntroVideo from './IntroVideo.astro';
-import { explainerFilm } from '../../data/videos';
+import { explainerFilm, sourcesFilm } from '../../data/videos';
 import VideoThumb from '@datatug/site-kit/components/VideoThumb.astro';
 import MeaningGraphSection from './MeaningGraphSection.astro';
 import PerimeterSection from '@datatug/site-kit/components/PerimeterSection.astro';
+import { PERIMETER_SHORT_POSTER_FILE, PERIMETER_SHORT_POSTER_FILE_RU } from '@datatug/site-kit/films';
 import Illo from './Illo.astro';
 import AskDemo from './AskDemo.astro';
 import Incidentius from './Incidentius.astro';
@@ -25,6 +29,7 @@ import EngineeringStories from './EngineeringStories.astro';
 import '../../styles/home.css';
 import '../../styles/home-extras.css';
 import '../../styles/ai-invite.css';
+import '../../styles/home-solutions.css';
 
 /**
  * datatug.io's home page (apps/io/src/components/home/HomePage.astro), same sections in the same order, with its words
@@ -39,6 +44,8 @@ const { locale } = Astro.props;
 const t = dict(locale);
 const h = t.home;
 const explainer = explainerFilm(locale);
+// the "every stack" film in the data-sources section: English only, so every language shows it, and the others say it is in English (the kit's words, as the Perimeter films)
+const stackFilm = sourcesFilm();
 const nf = (digits?: number) => new Intl.NumberFormat(locale, digits === undefined ? {} : { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const n0 = nf();
 const n2 = nf(2);
@@ -110,6 +117,7 @@ const b = h.builder;
       <div class="hero-cta">
       {/* Founder, 2026-10-28: each button carries its own note — the demo button the fine print, the Web UI button the CLI link. */}
       <div class="home-actions"><div class="hero-action"><a class="home-button primary" href={LINKS.demoProjectStart}>{h.hero.tryDemo} <span aria-hidden="true">→</span></a><ul class="hero-fine">{h.hero.fine.map((item) => <li>{item}</li>)}</ul></div><div class="hero-action"><a class="home-button secondary" href={LINKS.getStarted}>{h.hero.openWebUi}</a><a class="hero-cli" href={installHref(locale)}>{h.hero.installCli} <span aria-hidden="true">→</span></a></div></div>
+      {locale === 'en' && <a class="hero-jump" href={`#${HOME_ENTRY.id}`}>{HOME_ENTRY.jump} <span aria-hidden="true">↓</span></a>}
       <IntroVideo locale={locale} />
       </div>
     </div>
@@ -137,13 +145,31 @@ const b = h.builder;
   </section>
 
 
+  {/* "What do you need to do?": the sorting gate (founder 2026-11-06: "should be more prominent. This is the sorting gate we should funnel users through"),
+      directly after the hero, linked from its "Find your starting point" action. Five large cards to the problem-first solution landings (/en/solutions/,
+      strategy brief 2026-11-06, Workstream C), each topped by its watercolor, worded as the visitor's job with one line of pain, the solution's name a
+      small label, so they read as problems to solve, not five product brands. data-funnel / data-solution mark the choice for analytics (no tracking is
+      wired here). English only, like the pain-points promo: the landings are English (the other homes' footers link to them, marked). */}
+  {locale === 'en' && <section class="home-solutions" id={HOME_ENTRY.id} aria-labelledby="solutions-title"><div class="home-wrap">
+    <h2 id="solutions-title">{HOME_ENTRY.title}</h2>
+    <p class="home-solutions__lead">{HOME_ENTRY.lead}</p>
+    <ul class="home-solutions__list">{SOLUTIONS.map((s) => <SolutionCard solution={s} />)}</ul>
+    <a class="home-solutions__all" href={LINKS.solutions}>{HOME_ENTRY.all} <span aria-hidden="true">→</span></a>
+  </div></section>}
+  {/* "For your role": the eight persona pages (/en/for/, content/personas.ts) as small pills under the gate, so the gate stays the most prominent. English only, like the gate. */}
+  {locale === 'en' && <nav class="home-roles" aria-labelledby="roles-title"><div class="home-wrap">
+    <h2 class="home-roles__title" id="roles-title">{HOME_ROLES.title}</h2>
+    <ul>{PERSONAS.map((p) => <li><a href={personaHref(p.slug)} data-funnel="roles" data-persona={p.slug}>{p.name}</a></li>)}</ul>
+    <a class="home-roles__all" href={LINKS.personas}>{HOME_ROLES.all} <span aria-hidden="true">→</span></a>
+  </div></nav>}
+
   {/* What DataTug consists of: the kit's strip, shared with datatug.io and datatug.ai. Its look is mapped onto this palette in home-extras.css. On this site the app card opens the app's start page and the others leave for datatug.io and datatug.ai (the kit's platform.ts). */}
   <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ agent: skillsHref(locale) }} />
 
-  {/* DataTug Perimeter, high on the page as a dedicated section (founder 2026-11-04: "a key and killer feature"): the vision film, what it is for, in development. The kit's section, shared with datatug.ai and datatug.io. */}
-  <PerimeterSection site="app" locale={locale} demoLive={DEMO_LIVE} poster="/static/illustrations/perimeter-vision-poster-1280.webp" videosHref={LINKS.videos} containerClass="home-wrap"><EnOnly slot="videos-mark" locale={locale} /></PerimeterSection>
+  {/* DataTug Perimeter, high on the page as a dedicated section (founder 2026-11-04: "a key and killer feature"): the short film first (the short way in; Russian on /ru/), the vision film and the AI-agents film, what it is for, in development. The kit's section, shared with datatug.ai and datatug.io. */}
+  <PerimeterSection site="app" locale={locale} demoLive={DEMO_LIVE} poster="/static/illustrations/perimeter-vision-poster-1280-r5.webp" agentsPoster="/static/illustrations/perimeter-ai-agents-poster-1280.webp" shortPoster={`/static/illustrations/${locale === 'ru' ? PERIMETER_SHORT_POSTER_FILE_RU : PERIMETER_SHORT_POSTER_FILE}`} videosHref={LINKS.videos} containerClass="home-wrap"><EnOnly slot="videos-mark" locale={locale} /></PerimeterSection>
 
-  {/* Data sources: what works today and what is coming, as two plain lists from the supported-databases catalogue. */}
+  {/* Data sources: what works today and what is coming, as two plain lists from the supported-databases catalogue, and the "every stack" film (founder 2026-11-05) beside them (under them on narrow screens). */}
   <section class="sources-section" aria-labelledby="sources-title"><div class="home-wrap sources-layout">
     <h2 id="sources-title">{h.sources.title}</h2>
     <Illo name="connect-sources" w={200} h={133} widths={[200, 400]} sizes="(max-width: 600px) 120px, 200px" class="sources-illo is-cut" />
@@ -152,6 +178,7 @@ const b = h.builder;
       <div class="sources-group not-yet"><h3>{h.sources.comingSoon}</h3><p class="sources-list">{notYet.map((item) => sourceName(item.name)).join(', ')}</p></div>
     </div>
     <a class="sources-details" href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{h.sources.details}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a>
+    <div class="sources-film"><VideoThumb class="sources-video" id={stackFilm.id} poster={stackFilm.poster} posterWidth={stackFilm.posterWidth} posterHeight={stackFilm.posterHeight} title={h.sourcesVideo.title} play={h.sourcesVideo.play} player={h.sourcesVideo.player} close={h.introVideo.close} duration={stackFilm.duration} objectPosition={stackFilm.objectPosition} aspect="16 / 9" />{locale !== 'en' && <p class="sources-film-note">{kitStrings(locale).perimeter.inEnglish}</p>}</div>
   </div></section>
 
   <AskDemo locale={locale} />
@@ -164,7 +191,7 @@ const b = h.builder;
 
   {/* English only. The reviewed promo is untranslated, and a block of English prose on /es/ (and the other homes) would sit in the wrong language. The strings stay in every dictionary so the shape matches; this gate is what keeps them off the translated pages. */}
   {locale === 'en' && <section class="home-pain" id="pain-points"><div class="home-wrap"><div class="pain-intro"><div><h2>{h.painPoints.title}</h2><p class="pain-lead">{h.painPoints.lead}</p></div><Illo name="logbook" class="pain-illustration" w={240} h={180} /></div><ul class="home-pain-grid">{h.painPoints.cards.map((text, i) => <li><a href={painPointHref(PROMO_SLUGS[i])} hreflang={locale === 'en' ? undefined : 'en'}><span class="pain-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{text}<EnOnly locale={locale} /></span><span class="pain-arrow" aria-hidden="true">→</span></a></li>)}</ul><a class="home-button secondary" href={LINKS.painPoints} hreflang={locale === 'en' ? undefined : 'en'}>{h.painPoints.cta}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a></div></section>}
-  {locale === 'en' && <Related links={[SEO_LINKS.ways, SEO_LINKS.graph, SEO_LINKS.learn, SEO_LINKS.textSql, SEO_LINKS.agent, SEO_LINKS.csv]} />}
+  {locale === 'en' && <Related links={[SEO_LINKS.mcp, SEO_LINKS.ways, SEO_LINKS.graph, SEO_LINKS.learn, SEO_LINKS.textSql, SEO_LINKS.agent, SEO_LINKS.csv]} />}
 
   <section class="builder-section"><div class="home-wrap"><div class="builder-window" role="img" tabindex="0" aria-label={b.label}><div class="builder-col explorer-pane"><strong>▣ &nbsp; {b.explorer.title}</strong><div class="pane-search">⌕ &nbsp; {b.explorer.search}</div><b>⌄ &nbsp; Chinook (SQLite)</b><span>⌄ &nbsp; {b.explorer.tables}</span>{explorerTables.map((name) => <span class={name === 'Customer' ? 'selected' : ''}>▤ &nbsp; {name}</span>)}</div><div class="builder-col builder-pane"><strong>▥ &nbsp; {b.builder.title}</strong><div class="builder-canvas"><div class="builder-join-preview"><div class="builder-tables"><div class="mini-table"><b>▤ &nbsp; Customer</b><small>{fmt(h.explore.rows, { n: 214, shown: n0.format(214) }, locale)}</small></div><span class="join-line">⟷</span><div class="mini-table"><b>▤ &nbsp; Invoice</b><small>{fmt(h.explore.rows, { n: 412, shown: n0.format(412) }, locale)}</small></div></div><span class="scribble builder-scribble" aria-hidden="true"><svg viewBox="0 0 80 70" focusable="false"><path d="M74 65 C48 62, 40 38, 40 3 M34 11 L40 3 L46 11" /></svg><span>{b.builder.scribble.replace(/\s*[↘↶]$/, '')}</span></span></div><div class="join-dialog"><b>{b.builder.joinType}</b><div>{b.builder.innerJoin} &nbsp;⌄</div><b>{b.builder.on}</b><div>Customer.Id = Invoice.CustomerId</div><small>{b.builder.addCondition}</small></div></div><div class="builder-options">{b.builder.options.map((o) => <span>{o.label}<br /><b>{o.value}</b></span>)}</div><div class="builder-buttons"><span>▷ &nbsp; {b.builder.preview}</span><b>{b.builder.runQuery} &nbsp; ↗</b><span>▣ &nbsp; {b.builder.save}</span></div></div><div class="builder-col output-pane"><strong>{b.output.tabs[0]} &nbsp;&nbsp; {b.output.tabs[1]} &nbsp;&nbsp; {b.output.tabs[2]}</strong><table class="results"><thead><tr><th>{b.output.columns[0]}</th><th>{b.output.columns[1]}</th><th>{b.output.columns[2]}</th><th>{b.output.columns[3]}</th></tr></thead><tbody>{customers.map((c, i) => <tr><td>{i + 1}</td><td>{c.name}</td><td>{c.country}</td><td>{n2.format(c.total)}</td></tr>)}</tbody></table><small>{fmt(b.output.foot, { n: 100, s: seconds }, locale)}</small></div><div class="builder-col context-pane"><strong>♧ &nbsp; {b.context.title} &nbsp;＋</strong>{b.context.items.map((item) => <span>▣ &nbsp; {item}</span>)}</div></div><p class="illustration-note">{h.hero.illustrationNote}</p></div></section>
 

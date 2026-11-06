@@ -18,7 +18,9 @@ export const ko: Deep<KitStrings> = {
       "docs": "문서",
       "pricing": "요금"
     },
-    "skills": "스킬"
+    "skills": "스킬",
+    "perimeter": "Perimeter",
+    "getStarted": "시작하기"
   },
   "github": {
     "star": "GitHub 스타",
@@ -253,12 +255,13 @@ export const ko: Deep<KitStrings> = {
   "perimeter": {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "빠르게 발전 중",
     "title": "누가 당신의 데이터에 접근할 수 있을까요,",
     "accent": "그리고 왜일까요?",
     "lede": {
-      "app": "데이터 접근 권한은 데이터베이스 권한, 그룹, 역할에 흩어져 있어 누구도 전체 그림을 보지 못합니다. Perimeter는 DataTug에서 탐색하는 데이터 바로 옆에 이를 한곳으로 모으기 위해 개발 중입니다.",
-      "ai": "더 많은 사람과 AI 에이전트가 데이터를 조회하기 전에, 누가 그 데이터에 접근할 수 있는지 알아야 합니다. Perimeter는 전체 그림을 보여 주어 접근을 추측이 아닌 결정과 감사로 다루도록 개발 중입니다.",
-      "io": "Perimeter는 모든 데이터베이스의 접근을 하나의 화면으로 보여 주도록 설계 중입니다. 직접 권한, 그룹, 데이터베이스 고유 역할로 구성하고, 모든 임시 접근 부여와 모든 작업을 기록합니다."
+      "app": "데이터 접근 권한은 데이터베이스 권한, 그룹, 역할에 흩어져 있어 누구도 전체 그림을 보지 못합니다. Perimeter는 DataTug에서 탐색하는 데이터 바로 옆에 이를 한곳으로 모읍니다.",
+      "ai": "더 많은 사람과 AI 에이전트가 데이터를 조회하기 전에, 누가 그 데이터에 접근할 수 있는지 알아야 합니다. Perimeter는 전체 그림을 보여 주어 접근을 추측이 아닌 결정과 감사로 다루게 합니다.",
+      "io": "Perimeter는 모든 데이터베이스의 접근을 하나의 화면으로 보여 줍니다. 직접 권한, 그룹, 데이터베이스 고유 역할로 구성하고, 모든 임시 접근 부여와 모든 작업을 기록합니다."
     },
     "pointsLabel": "Perimeter의 용도",
     "points": [
@@ -267,12 +270,22 @@ export const ko: Deep<KitStrings> = {
       "누가 언제 무엇을 했는지 감사."
     ],
     "film": {
-      "title": "Perimeter 비전 영상 보기",
+      "title": "Perimeter 영상 보기",
       "play": "DataTug Perimeter 영상 재생",
       "player": "DataTug Perimeter 영상",
       "close": "동영상 닫기"
     },
-    "vision": "이 영상은 비전을 보여 줍니다. Perimeter는 개발 중이며 아직 사용할 수 없습니다.",
+    "shortFilm": {
+      "title": "짧은 버전 보기",
+      "play": "DataTug Perimeter 짧은 영상 재생",
+      "player": "DataTug Perimeter 짧은 영상"
+    },
+    "agentsFilm": {
+      "title": "AI 에이전트 영상 보기",
+      "play": "AI 에이전트와 데이터베이스에 관한 DataTug 영상 재생",
+      "player": "AI 에이전트에 관한 DataTug 영상"
+    },
+    "status": "Perimeter는 빠르게 발전하고 있습니다. 전체 기능이 곧 제공됩니다.",
     "inEnglish": "영상은 영어로 되어 있습니다.",
     "englishOnly": "(영어)",
     "videos": "DataTug 영상 모두 보기"

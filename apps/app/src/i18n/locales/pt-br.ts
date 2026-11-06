@@ -304,12 +304,18 @@ export const ptBr: Dict = {
       "close": "Fechar vídeo",
       "play": "Reproduzir vídeo introdutório do DataTug",
       "player": "Introdução ao DataTug",
-      "all": "Todos os vídeos"
+      "all": "Todos os vídeos",
+      "short": "Sem tempo? Assista em 30 segundos"
     },
     "exploreVideo": {
       "title": "Assista: onde estamos vendendo abaixo do potencial?",
       "play": "Reproduzir o vídeo explicativo de vendas per capita",
       "player": "Onde estamos vendendo abaixo do potencial? — vídeo explicativo do DataTug"
+    },
+    "sourcesVideo": {
+      "title": "Assista: cada stack, um só porto",
+      "play": "Assistir ao vídeo: o DataTug funciona com os bancos de dados que você já usa",
+      "player": "Cada stack, um só porto — vídeo do DataTug"
     },
     "meaningGraph": {
       "eyebrow": "Significados, com o MeaningGraph.I/O",

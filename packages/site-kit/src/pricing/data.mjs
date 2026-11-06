@@ -52,7 +52,7 @@
 const PRO_PROTECTED_PROJECTS = 5;
 const PRO_PROTECTED_USERS = 5;
 const SPACE_ADD_ONS = { ssoMonthly: 99 };
-const BUSINESS_USAGE = { includedMau: 7, additionalMonthly: 20, additionalAnnualPrepaid: 192 };
+const BUSINESS_USAGE = { includedMau: 10, additionalMonthly: 25, additionalAnnualPrepaid: 240 };
 
 /**
  * Proposed AI questions a month for Free and Pro. Business's included AI terms are still to be set.
@@ -151,7 +151,7 @@ export const PRICING = {
     {
       id: 'business',
       name: 'Business',
-      monthly: 99,
+      monthly: 199,
       forWho: 'Invite your team; pay for people who actively use DataTug.',
       projects: 'Unlimited projects.',
       users: `After your first paid month: ${BUSINESS_USAGE.includedMau} monthly active users included · Invite without a seat cap.`,

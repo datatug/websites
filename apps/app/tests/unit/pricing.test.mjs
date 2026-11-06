@@ -28,6 +28,9 @@ const built = existsSync(join(root, 'dist', 'index.html'));
 if (!built && process.env.CI) throw new Error('dist/ is missing: build the site before running the tests');
 const opts = { skip: built ? false : 'dist/ not built (run `pnpm build`)' };
 const page = () => readFileSync(pagePath, 'utf8');
+/** A film's YouTube id, read from src/data/videos.ts (the pricing film's, recorded on upload). */
+const filmId = (name) => readFileSync(join(root, 'src', 'data', 'videos.ts'), 'utf8').match(new RegExp(`export const ${name}: Video = \\{\\s*id: '([^']+)'`))[1];
+
 /** The page's own content, without the layout's header and footer (which link to the other sites and carry the year). */
 const main = (html) => html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? assert.fail('no <main>');
 /** One plan's card (cards do not nest). */
@@ -67,12 +70,12 @@ const proCheckoutLink = (period) => deployedProCheckoutUrl(process.env, period);
 
 test('the plans are Free, Pro, Business and Enterprise, in that order, with base prices in EUR', () => {
   assert.deepEqual(PRICING.plans.map((p) => p.id), IDS);
-  assert.deepEqual(PRICING.plans.map((p) => p.monthly), [0, 19, 99, null]);
+  assert.deepEqual(PRICING.plans.map((p) => p.monthly), [0, 19, 199, null]);
   assert.equal(PRICING.currency, '€');
   // yearly is ten monthly payments, "2 months free": derived, so a price is changed in one place
   assert.equal(PRICING.yearlyMonthsBilled, 10);
   assert.equal(monthsFree(), 2);
-  assert.deepEqual(PRICING.plans.map((p) => listCents(p, 'yearly')), [0, 19000, 99000, null]);
+  assert.deepEqual(PRICING.plans.map((p) => listCents(p, 'yearly')), [0, 19000, 199000, null]);
   for (const p of PRICING.plans) for (const field of ['name', 'forWho', 'ai']) assert.ok(p[field], `${p.id} has ${field}`);
   for (const p of PRICING.plans) {
     for (const field of p.id === 'pro' || p.id === 'business' ? ['projects', 'users'] : ['people']) assert.ok(p[field], `${p.id} has ${field}`);
@@ -85,7 +88,7 @@ test('the Founding Customer price is 30% below the list price, computed from the
   assert.equal(PRICING.founding.percentOff, 30);
   assert.equal(PRICING.founding.places, 30);
   assert.deepEqual(PRICING.founding.planIds, PAID);
-  const expected = { pro: [1330, 13300], business: [6930, 69300] };
+  const expected = { pro: [1330, 13300], business: [13930, 139300] };
   for (const id of PAID) {
     const p = planById(id);
     assert.equal(foundingCents(p, 'monthly', OPEN), expected[id][0], `${id} monthly`);
@@ -110,26 +113,32 @@ test('EUR display uses whole euros without cents, two decimals when needed, and 
   assert.equal(formatMoney(950), '€9.50');
   assert.equal(formatMoney(1330), '€13.30');
   assert.equal(formatMoney(6930), '€69.30');
+  assert.equal(formatMoney(13930), '€139.30');
+  assert.equal(formatMoney(139300), '€1,393');
   assert.equal(formatMoney(199000), '€1,990');
   assert.equal(formatMoney(199500), '€1,995');
   assert.equal(formatMoney(0), '€0');
 });
 
 test('Business overage and annual prepaid capacity use the supplied configuration, never a volume tier', () => {
-  assert.deepEqual(PRICING.businessUsage, { includedMau: 7, additionalMonthly: 20, additionalAnnualPrepaid: 192 });
-  for (const [users, overage, cents] of [[7, 0, 0], [8, 1, 2000], [10, 3, 6000], [20, 13, 26000]]) {
-    assert.deepEqual(businessUsageCents(users), { coveredUsers: 7, overageUsers: overage, monthlyOverageCents: cents, annualPrepaidCents: 0 });
+  assert.deepEqual(PRICING.businessUsage, { includedMau: 10, additionalMonthly: 25, additionalAnnualPrepaid: 240 });
+  for (const [users, overage, cents] of [[10, 0, 0], [11, 1, 2500], [20, 10, 25000]]) {
+    assert.deepEqual(businessUsageCents(users), { coveredUsers: 10, overageUsers: overage, monthlyOverageCents: cents, annualPrepaidCents: 0 });
   }
-  assert.equal(listCents(planById('business'), 'monthly') + businessUsageCents(10).monthlyOverageCents, 15900);
-  assert.equal(foundingCents(planById('business'), 'monthly') + businessUsageCents(10).monthlyOverageCents, 12930, 'launch discounts base only');
-  assert.equal(listCents(planById('business'), 'yearly'), 99000);
-  assert.equal(foundingCents(planById('business'), 'yearly'), 69300);
-  for (const [users, overage] of [[14, 0], [17, 0], [21, 4]]) assert.equal(businessUsageCents(users, 10).overageUsers, overage);
-  assert.equal(businessUsageCents(21, 10).monthlyOverageCents, 8000);
-  assert.equal(businessUsageCents(21, 10).annualPrepaidCents, 192000, 'ten annual commitments are charged separately');
+  assert.equal(listCents(planById('business'), 'monthly') + businessUsageCents(11).monthlyOverageCents, 22400, '11 MAU = €224');
+  assert.equal(listCents(planById('business'), 'monthly') + businessUsageCents(20).monthlyOverageCents, 44900, '20 MAU = €449');
+  assert.equal(listCents(planById('business'), 'monthly'), 19900);
+  assert.equal(foundingCents(planById('business'), 'monthly') + businessUsageCents(20).monthlyOverageCents, 13930 + 25000, 'launch discounts base only');
+  assert.equal(foundingCents(planById('business'), 'monthly'), 13930);
+  assert.equal(listCents(planById('pro'), 'monthly'), 1900, 'Pro stays €19');
+  assert.equal(listCents(planById('business'), 'yearly'), 199000);
+  assert.equal(foundingCents(planById('business'), 'yearly'), 139300);
+  for (const [users, overage] of [[17, 0], [20, 0], [24, 4]]) assert.equal(businessUsageCents(users, 10).overageUsers, overage);
+  assert.equal(businessUsageCents(24, 10).monthlyOverageCents, 10000);
+  assert.equal(businessUsageCents(24, 10).annualPrepaidCents, 240000, 'ten annual commitments are charged separately');
   const other = { ...PRICING, businessUsage: { includedMau: 2, additionalMonthly: 4, additionalAnnualPrepaid: 36 } };
   assert.deepEqual(businessUsageCents(5, 1, other), { coveredUsers: 3, overageUsers: 2, monthlyOverageCents: 800, annualPrepaidCents: 3600 });
-  for (const [users, prepaid, config] of [[-1, 0, PRICING], [8.5, 0, PRICING], [8, -1, PRICING], [8, 0, { ...PRICING, businessUsage: { includedMau: -1, additionalMonthly: 20, additionalAnnualPrepaid: 192 } }], [Number.MAX_SAFE_INTEGER, 0, PRICING], [8, Number.MAX_SAFE_INTEGER, PRICING]]) {
+  for (const [users, prepaid, config] of [[-1, 0, PRICING], [8.5, 0, PRICING], [8, -1, PRICING], [8, 0, { ...PRICING, businessUsage: { includedMau: -1, additionalMonthly: 25, additionalAnnualPrepaid: 240 } }], [Number.MAX_SAFE_INTEGER, 0, PRICING], [8, Number.MAX_SAFE_INTEGER, PRICING]]) {
     assert.throws(() => businessUsageCents(users, prepaid, config), RangeError);
   }
 });
@@ -281,7 +290,7 @@ test('every plan allows owner-only private and public projects; Pro adds five in
   assert.equal(pro.projects, 'Unlimited private and public projects · 5 shared projects.');
   assert.match(pro.users, /Up to 5 authenticated users per shared project, including the owner; editing follows project permissions\./);
   assert.equal(business.projects, 'Unlimited projects.');
-  assert.match(business.users, /After your first paid month: 7 monthly active users included · Invite without a seat cap/);
+  assert.match(business.users, /After your first paid month: 10 monthly active users included · Invite without a seat cap/);
   assert.match(pro.ai, /Planned: 500 AI questions a month for you/);
   assert.match(free.ai, /Planned: 75 AI questions in the calendar month you start, then 35 a month/);
   assert.deepEqual(PRICING.limits, { proProtectedProjects: 5, proProtectedUsers: 5 });
@@ -389,6 +398,8 @@ test('/pricing: the links in the page\'s content are exactly the set the data gi
     ...(PRICING.currency === '€' ? PERIODS.flatMap((period) => [proCheckoutLink(period), businessCheckoutLink(period)]) : []),
     appHomeUrl(builtAppOrigin(join(root, 'dist'))),
     'https://github.com/datatug/ai-plugin',
+    // the pricing film's thumb (components/pricing/PricingFilm.astro): a plain link to the film, the player opens on click
+    `https://youtu.be/${filmId('PRICING_FILM_EN')}`,
     contactUrl(),
     supportUrl(),
   ].filter(Boolean);
@@ -442,13 +453,13 @@ test('/pricing: Projects and Users rows distinguish Pro shared access from Busin
   assert.ok(lastFoundingLine < launchPrices.indexOf(introOffer), 'the first-month offer follows launch-price rows');
   assert.doesNotMatch(card(page(), 'pro'), /business-intro-offer/);
   assert.doesNotMatch(card(page(), 'free'), /business-intro-offer/);
-  assert.match(text(card(page(), 'business')), /After your first paid month: 7 monthly active users included · Invite without a seat cap/);
-  assert.match(text(card(page(), 'business')), /\+€20\/month per additional active user/);
+  assert.match(text(card(page(), 'business')), /After your first paid month: 10 monthly active users included · Invite without a seat cap/);
+  assert.match(text(card(page(), 'business')), /\+€25\/month per additional active user/);
   assert.doesNotMatch(text(card(page(), 'pro')), /First paid month: unlimited active users|After your first paid month/);
-  assert.match(text(card(page(), 'business')), /Save 20% on extra active-user capacity: €16 per user\/month , paid annually in advance/);
+  assert.match(text(card(page(), 'business')), /Save 20% on extra active-user capacity: €20 per user\/month , paid annually in advance/);
   assert.match(text(card(page(), 'business')), /Add-ons SSO: \+€99\/month\. Works for all Sneat products\./);
   assert.match(card(page(), 'business'), /<p>SSO: <strong>\+€99\/month\.<\/strong><\/p>\s*<p>Works for all Sneat products\.<\/p>/);
-  assert.doesNotMatch(text(page()), /€192|€1,920/);
+  assert.doesNotMatch(text(page()), /€192|€1,920|€99\/month\b(?!\.)/);
   assert.doesNotMatch(main(page()), /plan-works|plan-coming|shared-works|Works today|<span class="chip chip-soon">Coming/);
   const t = text(page());
   assert.match(t, /Who counts Users describe access; active users describe monthly Business usage/);
@@ -464,8 +475,8 @@ test('/pricing: Projects and Users rows distinguish Pro shared access from Busin
   const allActive = businessUsageCents(included + 3);
   const prepaid = businessUsageCents(included + 10 + 4, 10);
   assert.match(t, new RegExp(`${included + 3} users have access\\. In the first paid month, even if all ${included + 3} are active, the extra charge is €0\\. After that, if ${included} are active, all are included`));
-  assert.match(t, new RegExp(`After that, if ${included} are active, all are included; if all ${included + 3} are active, ${allActive.overageUsers} extra × €20 = ${formatMoney(allActive.monthlyOverageCents)} monthly overage`));
-  assert.match(t, new RegExp(`After your first paid month, ${included} included \\+ 10 prepaid = ${prepaid.coveredUsers} covered each month\\. At ${included + 14} active users, ${prepaid.overageUsers} extra × €20 = ${formatMoney(prepaid.monthlyOverageCents)} monthly overage`));
+  assert.match(t, new RegExp(`After that, if ${included} are active, all are included; if all ${included + 3} are active, ${allActive.overageUsers} extra × €25 = ${formatMoney(allActive.monthlyOverageCents)} monthly overage`));
+  assert.match(t, new RegExp(`After your first paid month, ${included} included \\+ 10 prepaid = ${prepaid.coveredUsers} covered each month\\. At ${included + 14} active users, ${prepaid.overageUsers} extra × €25 = ${formatMoney(prepaid.monthlyOverageCents)} monthly overage`));
   assert.match(page(), /<figure class="usage-example" data-example="monthly-activity">/);
   assert.match(page(), /<figure class="usage-example" data-example="prepaid-capacity">/);
   assert.doesNotMatch(t, /\bcontributors?\b/i);
@@ -578,7 +589,7 @@ test('/pricing: licence statements remain below the plan cards', opts, () => {
 
 test('/pricing: Business invitations are not seats, while AI has no unlimited promise and old tiers are gone', opts, () => {
   const t = text(page());
-  assert.match(text(card(page(), 'business')), /7 monthly active users included · Invite without a seat cap/);
+  assert.match(text(card(page(), 'business')), /10 monthly active users included · Invite without a seat cap/);
   assert.doesNotMatch(main(page()), /data-plan="team"|data-plan="company"|Up to \d+ contributors/);
   assert.doesNotMatch(text(page().match(/<h2>AI<\/h2>[\s\S]*?<\/section>/)?.[0] ?? assert.fail('no AI section')), /unlimited/i);
   assert.doesNotMatch(t, /No paid tier|rug-pull|free for personal use/i);

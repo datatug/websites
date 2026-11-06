@@ -18,7 +18,7 @@
 .home-v2 .home-hero { position: relative; --wave: max(112px, 7.8vw); padding-bottom: calc(var(--wave) + 40px); }
 .home-v2 .window-wrap { position: relative; --tow-w: 80; --tow-h: 96; --tow-gap: 64; --tow-slack: 30; --tug-w: 210; }
 .home-v2 .tow-tug { position: absolute; right: calc(100% + var(--tow-gap) * 1px); top: calc(100% + 8px); width: calc(var(--tug-w) * 1px); }
-.home-v2 .tow-line { position: absolute; right: calc(100% - 2px); top: calc(100% - 3px); width: calc(var(--tow-w) * 1px); height: calc(var(--tow-h) * 1px); overflow: visible; transform-origin: 100% 0; }
+.home-v2 .tow-line { position: absolute; right: calc(100% - 2px); top: calc(100% - 3px); width: calc(var(--tow-w) * 1px); height: calc(var(--tow-h) * 1px); overflow: visible; transform-origin: 100% 0; pointer-events: none; }
 .home-v2 .tow-line path { fill: none; stroke: #1d3569; stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .home-v2 .tow-cleat { position: absolute; left: -5px; bottom: -5px; width: 10px; height: 10px; border-radius: 50%; background: #1d3569; box-shadow: 0 0 0 3px #fff; }
 .home-v2 .waterline { position: absolute; left: 0; right: 0; bottom: 0; height: var(--wave); overflow: hidden; }
@@ -121,10 +121,18 @@
 .sources-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 32px; align-items: center; }
 .sources-layout > h2, .sources-layout > .sources-columns, .sources-layout > .sources-details { grid-column: 2; }
 .sources-illo { grid-column: 1; grid-row: 1 / span 3; width: 200px; }
+/* the "every stack" film: under the lists by default; from 1100px a third column on the right, beside the heading and the lists */
+.sources-film { grid-column: 2; max-width: 480px; margin-top: 22px; }
+.sources-video { --video-thumb-label-wrap: normal; }
+.sources-film-note { margin: 8px 0 0; font-size: 13px; color: #586e90; }
+@media (min-width: 1100px) {
+  .sources-layout { grid-template-columns: 200px minmax(0, 1fr) minmax(300px, 380px); }
+  .sources-film { grid-column: 3; grid-row: 1 / span 3; align-self: center; margin-top: 0; max-width: none; }
+}
 @media (max-width: 600px) {
   .sources-layout { grid-template-columns: 120px minmax(0, 1fr); column-gap: 12px; }
   .sources-illo { grid-row: 1; width: 120px; }
-  .sources-layout > .sources-columns, .sources-layout > .sources-details { grid-column: 1 / -1; }
+  .sources-layout > .sources-columns, .sources-layout > .sources-details, .sources-film { grid-column: 1 / -1; }
 }
 .sources-section h2 { overflow-wrap: anywhere; margin: 0 0 18px; color: var(--home-navy); font-size: clamp(24px, 2.2vw, 36px); line-height: 1.15; letter-spacing: -.045em; }
 .sources-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 40px; }
@@ -173,6 +181,9 @@ html:not(.js) .dt-js-only { display: none !important; }
 .incident-status h3 { font-size: 15px; margin: 0 0 8px; }
 .incident-status ul { list-style: none; margin: 0; padding: 0; }
 .incident-status li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid #edf2f9; font-size: 13px; }
+/* French only: «En cours de développement» is the one badge too long for the card beside its item (at 881px it stuck out by 22px), so there it may wrap its
+   own words. Scoped to French so the other languages' badges, which fit, keep their one line (an unscoped flex-shrink wrapped English «In development» too). */
+html[lang='fr'] .incident-status li > b { flex-shrink: 1; min-width: min-content; text-align: center; }
 .incident-status b { flex: none; font-size: 11px; font-weight: 700; color: #51678a; background: #eef3fa; border-radius: 999px; padding: 3px 9px; }
 .incident-status b.live { color: #0b6b47; background: #e6f6ee; }
 

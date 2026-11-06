@@ -18,3 +18,6 @@
 .entry-body .entry-doc-link{display:inline-block;margin-top:.55rem;font-size:.82rem}
 @media(max-width:980px){.entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.entry-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* The MCP row is a link on the navy status list. The default link blue fails contrast there; match the docs link. */
+.status-list>div>a{color:#a9dbff;font-weight:750;text-underline-offset:.15em}

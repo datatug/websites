@@ -16,6 +16,8 @@
 import { APP_HOME_URL, APP_SIGN_IN_URL, DOORS, PRICING_PATH } from '@datatug/site-kit/ecosystem';
 import { features, type FeatureSlug } from './content/features.ts';
 import { ARTICLES } from './content/pain-points.ts';
+import { SOLUTIONS } from './content/solutions.ts';
+import { PERSONAS } from './content/personas.ts';
 import { VIDEO_LOCALES } from './data/videos.ts';
 import { DEMO_PAGE_LOCALES } from './i18n/demo-page.ts';
 
@@ -54,6 +56,10 @@ export const LINKS = {
   learn: '/en/learn/',
   painPoints: '/en/pain-points/',
   features: '/en/features/',
+  /** The five problem-first solution landings' overview (src/content/solutions.ts); each solution is at `/en/solutions/<slug>/`. */
+  solutions: '/en/solutions/',
+  /** The eight persona pages' index (src/content/personas.ts); each persona is at `/en/for/<slug>/`. */
+  personas: '/en/for/',
   /** The Incident Replay landing: a feature page shaped like the others, but describing planned work. Bare `/features/incident-replay` redirects here (astro.config.mjs, wrangler.jsonc). */
   incidentReplay: '/en/features/incident-replay/',
   underTheHood: '/en/under-the-hood/',
@@ -81,6 +87,10 @@ export const LINKS = {
   sqlCli: '/en/features/cli/',
   queryFirestoreWithSql: '/en/learn/query-firestore-with-sql/',
   joinPostgresqlAndMysql: '/en/learn/join-postgresql-and-mysql/',
+  /** The supported-databases catalogue, and the dedicated CLI pages for MongoDB and Redis. */
+  supportedDatabases: '/en/supported-databases/',
+  mongodbQueryTool: '/en/supported-databases/mongodb/',
+  redisQueryTool: '/en/supported-databases/redis/',
   whatIsMcp: '/en/learn/ai/what-is-an-mcp-server/',
   terms: '/en/terms/',
   privacy: '/en/privacy/',
@@ -112,11 +122,20 @@ export const UNDER_THE_HOOD_PAGES = ['ovdb-session-storage', 'tools-we-built', '
 /** Pain-point articles, English only, in hub order. Built at `/en/pain-points/<slug>/`. */
 export const PAIN_POINT_PAGES = ARTICLES.map((article) => article.slug);
 
+/** The five solution landings, English only. Built at `/en/solutions/<slug>/`, with their overview at `/en/solutions/`. */
+export const SOLUTION_PAGES = SOLUTIONS.map((solution) => solution.slug);
+
+/** The eight persona pages, English only. Built at `/en/for/<slug>/`, with their index at `/en/for/`. */
+export const PERSONA_PAGES = PERSONAS.map((persona) => persona.slug);
+
 /** Feature-URL guides that are not entries in the shipped-feature registry. */
 export const GUIDE_PAGES = ['mcp-server', 'cli'] as const;
 
 /** Named product comparisons. The hub stays at `/en/compare/`. */
 export const COMPARE_PAGES = ['chat2db', 'datagrip', 'dbeaver'] as const;
+
+/** Dedicated supported-database pages. The catalogue stays at `/en/supported-databases/`. */
+export const DATABASE_PAGES = ['mongodb', 'redis'] as const;
 
 /** Learn articles outside the four Chinook SQL lessons. */
 export const LEARN_ARTICLES = ['query-firestore-with-sql', 'join-postgresql-and-mysql', 'ai/what-is-an-mcp-server'] as const;
@@ -131,8 +150,11 @@ export const SEO_LINKS = {
   join: { href: `${LINKS.features}cross-source-joins/`, text: 'join data across databases' },
   ways: { href: LINKS.waysToUse, text: 'database MCP server and SQL CLI tool' },
   sqlCli: { href: LINKS.sqlCli, text: 'SQL CLI tool and terminal database client' },
+  mcp: { href: LINKS.mcpServer, text: 'MCP for database' },
   graph: { href: LINKS.knowledgeGraph, text: 'data knowledge graph' },
   compare: { href: LINKS.compare, text: 'DBeaver and DataGrip alternative' },
+  mongodb: { href: LINKS.mongodbQueryTool, text: 'MongoDB query tool CLI' },
+  redis: { href: LINKS.redisQueryTool, text: 'Redis query tool' },
   learn: { href: LINKS.learn, text: 'learn SQL' },
   pains: { href: LINKS.painPoints, text: 'pain points of data tools' },
   textSql: { href: `${LINKS.painPoints}text-to-sql-you-cannot-trust/`, text: 'text to SQL accuracy' },

@@ -80,6 +80,8 @@ const headers = {
           '/img/*',
           '  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000',
           '',
+          // The agent install guides (src/install/guides.ts) are raw Markdown for agents to read, never HTML.
+          ...['/install-skills.md', '/install-perimeter.md'].flatMap((p) => [p, '  Content-Type: text/markdown; charset=utf-8', '  Cache-Control: public, max-age=300', '']),
         ].join('\n'),
       );
     },

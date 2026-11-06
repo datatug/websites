@@ -14,6 +14,10 @@ const t = dict(locale).footer;
 const en = locale === 'en' ? undefined : 'en';
 // the videos page exists in English and Russian: no English mark on the Russian link to it
 const videosOwn = locale === 'en' || locale === 'ru';
+// the solution landings (English only, like the other inner pages): the footer's one entry to them on every language's page
+const solutionsLabels: Record<string, string> = { en: 'Solutions', ru: 'Решения', de: 'Lösungen', es: 'Soluciones', fr: 'Solutions', it: 'Soluzioni', ja: 'ソリューション', ko: '솔루션', pl: 'Rozwiązania', 'pt-br': 'Soluções', tr: 'Çözümler', uk: 'Рішення', 'zh-cn': '解决方案', 'zh-tw': '解決方案' };
+// the persona pages (English only, like the solution landings)
+const rolesLabels: Record<string, string> = { en: 'For your role', ru: 'Для вашей роли', de: 'Für Ihre Rolle', es: 'Para tu rol', fr: 'Pour votre rôle', it: 'Per il tuo ruolo', ja: '役割別', ko: '역할별', pl: 'Dla Twojej roli', 'pt-br': 'Para sua função', tr: 'Rolünüze göre', uk: 'Для вашої ролі', 'zh-cn': '按角色', 'zh-tw': '依角色' };
 const learnLabels: Record<string, string> = { en: 'Learn', ru: 'Обучение', de: 'Lernen', es: 'Aprender', fr: 'Apprendre', it: 'Impara', ja: '学ぶ', ko: '학습', pl: 'Nauka', 'pt-br': 'Aprender', tr: 'Öğren', uk: 'Навчання', 'zh-cn': '学习', 'zh-tw': '學習' };
 ---
 <footer class="site-footer">
@@ -22,6 +26,8 @@ const learnLabels: Record<string, string> = { en: 'Learn', ru: 'Обучение
       <div>
         <h2>{t.datatug.title}</h2>
         <ul>
+          <li><a href={LINKS.solutions} hreflang={en}>{solutionsLabels[locale]}<EnOnly locale={locale} /></a></li>
+          <li><a href={LINKS.personas} hreflang={en}>{rolesLabels[locale]}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.features} hreflang={en}>{t.datatug.features}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.waysToUse} hreflang={en}>{t.datatug.waysToUse}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.knowledgeGraph} hreflang={en}>{t.datatug.knowledgeGraph}<EnOnly locale={locale} /></a></li>

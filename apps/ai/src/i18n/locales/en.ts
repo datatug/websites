@@ -12,11 +12,11 @@
  */
 export const en = {
   meta: {
-    title: 'DataTug.ai: Your data has meaning. Let AI understand it.',
+    title: 'DataTug.ai: Give AI agents access to data. Not unlimited power.',
     // The build has two modes (PUBLIC_DEMO_LIVE): what the page may claim depends on whether the live demo exists.
     description: {
-      live: 'DataTug is a workspace where you and AI investigate connected data. Answers across sources, with their evidence, work today. Shared meaning and memory are being built in the open.',
-      preview: 'DataTug is a workspace where you and AI investigate connected data. Answers across sources work today in the CLI. The evidence trail, shared meaning and memory are being built in the open.',
+      live: 'Give AI agents access to your data without unlimited power: DataTug Perimeter is being built for scoped access, masked sensitive fields and approved changes. Answers across sources, with their evidence, work today.',
+      preview: 'Give AI agents access to your data without unlimited power: DataTug Perimeter is being built for scoped access, masked sensitive fields and approved changes. Answers across sources work today in the CLI.',
     },
     siteDescription: {
       live: 'DataTug.ai: investigate connected data with AI, with the evidence behind the answer.',
@@ -29,15 +29,20 @@ export const en = {
   },
 
   og: {
-    lines: ['Your data has meaning.', 'Let AI understand it.'],
+    lines: ['Give AI agents access to data.', 'Not unlimited power.'],
     // One static image serves both build modes, so it claims nothing that depends on the live demo.
-    sub: 'Investigate connected data with AI, in the open. Shared meaning and memory are what we build next.',
-    alt: 'DataTug.ai: a tugboat guiding a container ship, with the headline "Your data has meaning. Let AI understand it."',
+    sub: 'DataTug Perimeter is being built for scoped access, masked sensitive fields and changes you approve.',
+    alt: 'DataTug.ai: a tugboat guiding a container ship, with the headline "Give AI agents access to data. Not unlimited power."',
   },
 
   hero: {
-    title: 'Your data has meaning.',
-    accent: 'Let AI understand it.',
+    title: 'Give AI agents access to data.',
+    accent: 'Not unlimited power.',
+    // The subtitle under the headline: what Perimeter is for. Its status (the registry's) is the chip beside it; masking and approvals are planned.
+    sub: 'DataTug Perimeter is how your agents will get scoped access to your databases, see sensitive fields only in masked form, and change data only after you approve. Start today with the DataTug skills and the access policies in the CLI.',
+    perimeterCta: 'Set perimeter for your agents',
+    // The row under the hero's first screen: the composer ("Ask in plain words") and the AI-agents film.
+    askLabel: 'Ask your data in plain words',
     lede: {
       live: 'DataTug is a workspace where you and AI investigate connected data: in the web app, in the terminal, or inside your own coding agent with the {skills}. Answers across sources, with their evidence, work today. Shared meaning and memory are what we are building next.',
       preview: 'DataTug is a workspace where you and AI investigate connected data: in the web app, in the terminal, or inside your own coding agent with the {skills}. Answers across sources work today in the CLI. The evidence trail, shared meaning and memory are what we are building next.',
@@ -340,7 +345,7 @@ export const en = {
       items: {
         claude: { name: 'Claude Code', text: 'Install it with the two commands above.' },
         harness: { name: 'DeepSeek Harness', text: 'Install the DataTug plugin bundle into DeepSeek Harness: a DataTug tab in the right sidebar and a `datatug` tool for the agent.' },
-        codex: { name: 'Codex', text: 'Not installable from this marketplace yet. The plugin repository has a Codex manifest that has not been tested, and the marketplace\'s Codex catalog does not list DataTug.' },
+        codex: { name: 'Codex', text: 'Listed in the marketplace\'s Codex catalog, but not tested in Codex yet. The plugin repository has a Codex manifest.' },
         cursor: { name: 'Cursor', text: 'Not installable from this marketplace yet. The plugin repository has a manifest Cursor can read, which has not been tested in Cursor.' },
       },
     },
@@ -747,6 +752,124 @@ export const en = {
       'in-development': 'Being built now. Do not plan on it yet.',
       planned: 'Designed and scheduled, not started.',
       exploring: 'An idea we are testing. It may change or be dropped.',
+    },
+  },
+
+  // The copy-to-agent call to action (components/CopyPrompt.astro). `{url}` is the guide's address (src/data/install.ts).
+  install: {
+    copy: 'Copy install instructions',
+    copiedButton: 'Copied',
+    copied: 'Copied. Paste it into your AI agent.',
+    failed: 'Your browser did not allow copying. The sentence below is selected: copy it with Ctrl+C or Cmd+C.',
+    fallback: 'Paste this into your AI agent:',
+    // Read by screen readers after a call to action whose label does not say that it copies (the Perimeter page's).
+    copiesHint: 'Copies instructions for your AI agent.',
+    prompt: {
+      skills: 'Read {url} and follow it to set up DataTug for me. Ask me before you install anything or change any settings.',
+      perimeter: 'Read {url} and follow it to set up DataTug Perimeter for me. Ask me before you install anything or change any settings.',
+    },
+    read: 'Read the guide your agent gets',
+    works: 'Tested with Claude Code; works with any agent that can read a web page. The guide tells your agent to ask before every change and never to ask for database passwords.',
+  },
+
+  // The three AI problems (components/sections/Problems.astro), right under the hero. Each card carries the registry's status of what answers it.
+  problems: {
+    id: 'ai-problems',
+    title: 'Three problems',
+    accent: 'every team with AI agents runs into.',
+    lede: 'DataTug answers each with one part of the same platform. They are stronger together.',
+    label: 'Three problems with AI agents and data',
+    items: {
+      access: {
+        kicker: 'Uncontrolled access',
+        title: 'An agent with your database password can do anything.',
+        text: 'Perimeter is being built to put a boundary between the agent and the data: access scoped to what the task needs, sensitive fields masked, and changes only after you approve them.',
+        link: 'How Perimeter works',
+        artAlt: 'A painted harbour breakwater: the tug passes through the one open gate while the other channels are roped off with buoys.',
+      },
+      meaning: {
+        kicker: 'No understanding',
+        title: 'Agents do not know what your data means.',
+        text: 'MeaningGraph is being built to record what tables and columns mean and how they connect. The DataTug skills already teach your agent the commands that read your data.',
+        link: 'How meaning works',
+        artAlt: 'A navigator studies a sea chart whose islands are joined by fine blue threads.',
+      },
+      investigate: {
+        kicker: 'Lost investigations',
+        title: 'Agents struggle to follow an issue across systems.',
+        text: 'Detective is being built to keep the case: the records followed, the queries run and what was found, so you and the agent work from the same evidence. The skills give the agent the commands.',
+        link: 'How investigations work',
+        artAlt: 'At dusk the tug\'s searchlight picks out one stack of containers among many on the quay.',
+      },
+    },
+    meetTitle: 'Where they meet',
+    meet: [
+      'Perimeter decides what every skill and every investigation step may read.',
+      'MeaningGraph tells Detective how records in different systems relate.',
+      'The skills are how your agent reaches all three.',
+    ],
+  },
+
+  // The Perimeter page (/perimeter/: components/PerimeterPage.astro). What works today is the backstage capability status
+  // (docs/perimeter/capability-status.md, 2026-11-03); everything else is written as the direction and carries the registry's status.
+  perimeterPage: {
+    meta: {
+      title: 'DataTug Perimeter: controlled data access for AI agents | DataTug.ai',
+      description: 'DataTug Perimeter is being built to give AI agents scoped access to your data, mask sensitive fields before they reach the agent, and run changes only after you approve them. What works today, and how to start.',
+    },
+    eyebrow: 'DataTug Perimeter',
+    title: 'Set a perimeter',
+    accent: 'for your AI agents.',
+    lede: 'Let an agent work with your databases without handing it the keys. Perimeter is being built to decide what it may read, hide what it must not see and ask you before anything changes.',
+    cta: 'Set perimeter for your agents',
+    skillsLink: 'Only want the skills? See the skills page',
+    pillars: {
+      id: 'perimeter-pillars',
+      title: 'Three controls',
+      accent: 'between an agent and your data.',
+      lede: 'Each says what works today and what is still ahead.',
+      items: {
+        access: { title: 'Control access', text: 'Decide which databases, tables, rows and fields an agent may read. Today: read-only by default, and access policies in local files that `datatug query run` applies before it reads a row; a policy can deny everything its rules do not allow.', artAlt: 'A painted harbour breakwater: the tug passes through the one open gate while the other channels are roped off with buoys.' },
+        mask: { title: 'Mask sensitive fields', text: 'Emails, phone numbers, tokens and other sensitive values are to be masked before they reach the agent, so they never enter its context or its model provider. Today a local policy can leave fields out with a field allow-list.', artAlt: 'The DATA container ship is towed through the harbour gate with some of its containers covered by tarpaulins.' },
+        approve: { title: 'Approve changes', text: 'An agent will ask for one specific change, with its reason and a time limit. You approve it, and only that operation runs. Agents cannot write through DataTug today.', artAlt: 'A harbour signal tower shows a single green light as the tug crosses the line of buoys.' },
+      },
+    },
+    story: {
+      id: 'perimeter-story',
+      label: 'Illustrative scenario',
+      title: 'A customer cannot log in.',
+      accent: 'How an agent will fix it inside the perimeter.',
+      lede: 'An example of where Perimeter is going, not a recording of a real run. Masking, scoped approval and the audit record are planned.',
+      stepsLabel: 'The scenario, step by step',
+      artAlt: 'At night the tug lies beside a small pier office with one lit window and an open logbook on its rail.',
+      steps: {
+        ask: { title: 'You ask the agent', text: 'Customer 4182 says they cannot sign in. Find out why.' },
+        read: { title: 'It reads within its scope', text: 'It may read the accounts table, and only the row for that customer.' },
+        mask: { title: 'Sensitive values arrive masked', text: 'It sees the account was locked after five failed attempts. The email and phone number reach it masked.' },
+        request: { title: 'It asks for one change', text: 'Unlock account 4182: one row, one field, for 15 minutes, with its reason.' },
+        approve: { title: 'You approve', text: 'You see exactly what will change and why, and approve it.' },
+        run: { title: 'Only that operation runs', text: 'The unlock runs. Anything else the agent tries is refused.' },
+        audit: { title: 'It is on record', text: 'Who asked, who approved, what ran and when, in one audit record.' },
+      },
+    },
+    trust: {
+      id: 'perimeter-trust',
+      title: 'What Perimeter can promise,',
+      accent: 'and what it cannot.',
+      items: {
+        local: { title: 'Local DataTug is not offline AI', text: 'DataTug runs on your machine, next to your data. Your agent\'s model may not: what the agent reads goes to its model provider, unless you run a local model.' },
+        before: { title: 'Masking has to happen before the agent', text: 'Once a value is in an agent\'s context, nothing can take it back. That is why Perimeter is designed to mask on the way to the agent, not after.' },
+        bypass: { title: 'It holds only if the agent cannot go around it', text: 'If the agent also has the database password, a connection string in its environment or another route to the data, Perimeter cannot stop it. Give your agent DataTug, not your credentials.' },
+        today: { title: 'What works today', text: 'Read-only access by default, an exact-table read allowlist and local access policies that the CLI applies itself. Those policies keep an honest agent within bounds; they are not a boundary against an agent that can run other commands.' },
+      },
+      docs: 'Access policies in the docs',
+      mcpDocs: 'Local MCP setup and privacy',
+    },
+    closing: {
+      title: 'Start with one database.',
+      accent: 'Keep the keys.',
+      text: 'Your agent sets up the DataTug CLI and skills, explains what Perimeter can do on your machine today, and asks before every change.',
+      pricing: 'See plans and pricing',
     },
   },
 

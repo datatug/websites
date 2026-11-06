@@ -118,7 +118,7 @@ for (const p of PAGES) {
       for (const href of hrefs) {
         if (href.startsWith('#') || href.startsWith('mailto:')) continue;
         if (href.startsWith('/')) {
-          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s locale home page)').toMatch(new RegExp(`^\\/(?:(?:${LOCALES.filter((l) => l !== 'en').join('|')})\\/|en\\/(?:features(?:\\/[a-z0-9-]+)?|under-the-hood(?:\\/(?:ovdb-session-storage|tools-we-built))?|learn(?:\\/[a-z0-9/-]+)?|pain-points(?:\\/[a-z0-9-]+)?|supported-databases|ways-to-use|knowledge-graph|pricing|compare(?:\\/[a-z0-9-]+)?|terms|privacy|videos)\\/(?:#[\\w-]+)?)?$`));
+          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s locale home page)').toMatch(new RegExp(`^\\/(?:(?:${LOCALES.filter((l) => l !== 'en').join('|')})\\/|en\\/(?:features(?:\\/[a-z0-9-]+)?|under-the-hood(?:\\/(?:ovdb-session-storage|tools-we-built))?|learn(?:\\/[a-z0-9/-]+)?|pain-points(?:\\/[a-z0-9-]+)?|solutions(?:\\/[a-z0-9-]+)?|for(?:\\/[a-z0-9-]+)?|supported-databases(?:\\/(?:mongodb|redis))?|ways-to-use|knowledge-graph|pricing|compare(?:\\/[a-z0-9-]+)?|terms|privacy|videos)\\/(?:#[\\w-]+)?)?$`));
           const r = await request.get(href.replace(/#.*$/, ''));
           expect(r.status(), href).toBe(200);
           expect(await r.text(), href).not.toContain('sneat-datatug-root');
@@ -336,14 +336,18 @@ test('the text links of ways to use keep their colour on hover and focus, and st
 // The words and the stylesheets of the painted pages are datatug.io's own, but the SITE's stylesheet around them is not, and the two are linked in the opposite order here, so a rule of one
 // can win over a rule of the other where datatug.io's order gave the other result. This test does not look for such pairs: it compares what a visitor sees. For each of the five pages, every
 // link, button and status pill in <main> is matched with the same element of datatug.io's build of the page, and its colour, background, border, underline and outline are compared at rest,
-// hovered and focused. It needs datatug.io's build (CI builds it before this job; locally, `pnpm --filter datatug-io build`) and is skipped without it.
+// hovered and focused. It needs datatug.io's build (CI builds it before this job and fails without it; locally, `pnpm --filter datatug-io build`, and it is skipped without it).
 
 const ioDist = fileURLToPath(new URL('../../../io/dist/', import.meta.url));
 const MIME: Record<string, string> = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.avif': 'image/avif', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain', '.woff2': 'font/woff2' };
 let ioServer: Server | undefined;
 let ioBase = '';
 test.beforeAll(async () => {
-  if (!existsSync(join(ioDist, 'index.html'))) return;
+  if (!existsSync(join(ioDist, 'index.html'))) {
+    // CI always builds datatug.io first: a missing build there is a broken job, never a reason to compare nothing
+    if (process.env.CI) throw new Error(`datatug.io's build is missing (${ioDist}): build it before this suite`);
+    return;
+  }
   ioServer = createServer((req, res) => {
     let file = normalize(join(ioDist, decodeURIComponent(new URL(req.url!, 'http://x').pathname)));
     if (!file.startsWith(ioDist)) return void res.writeHead(403).end();

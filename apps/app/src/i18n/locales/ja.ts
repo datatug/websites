@@ -304,12 +304,18 @@ export const ja: Dict = {
       "close": "動画を閉じる",
       "play": "DataTug 紹介動画を再生",
       "player": "DataTug 紹介",
-      "all": "すべての動画"
+      "all": "すべての動画",
+      "short": "時間がない方は30秒版をどうぞ"
     },
     "exploreVideo": {
       "title": "動画を見る：売り伸ばせていない市場はどこ？",
       "play": "人口あたり売上の解説動画を再生",
       "player": "売り伸ばせていない市場はどこ？ — DataTug 解説動画"
+    },
+    "sourcesVideo": {
+      "title": "動画を見る：どんなスタックも、ひとつの港に",
+      "play": "動画を再生：DataTug はお使いのデータベースでそのまま動きます",
+      "player": "どんなスタックも、ひとつの港に — DataTug の動画"
     },
     "meaningGraph": {
       "eyebrow": "意味を、MeaningGraph.I/O とともに",

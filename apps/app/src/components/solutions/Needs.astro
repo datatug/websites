@@ -1,0 +1,18 @@
+---
+/**
+ * The capability a solution step depends on, with its honest status: the registry's name and pill for a registry entry, or a literal name and
+ * status for the two monitoring parts the registry does not list yet (content/solutions.ts).
+ */
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { kitStrings } from '@datatug/site-kit/strings';
+import type { Capability } from '../../content/solutions';
+import { DEMO_LIVE } from '../../lib/demo';
+
+interface Props { needs: Capability }
+const { needs } = Astro.props;
+const name = 'feature' in needs ? kitStrings('en').features[needs.feature] : needs.name;
+---
+<span class="solution-needs">
+  <span class="solution-needs__name">{name}</span>
+  {'feature' in needs ? <StatusPill feature={needs.feature} demoLive={DEMO_LIVE} locale="en" /> : <StatusPill status={needs.status} locale="en" />}
+</span>

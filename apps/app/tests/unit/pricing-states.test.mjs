@@ -17,6 +17,7 @@ import { contactUrl, foundingCents, formatMoney, listCents, planById, subscribeU
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const dist = join(root, 'dist');
+const filmId = (name) => readFileSync(join(root, 'src', 'data', 'videos.ts'), 'utf8').match(new RegExp(`export const ${name}: Video = \\{\\s*id: '([^']+)'`))[1];
 const stateFile = (state) => join(dist, 'directions', 'pricing', state, 'index.html');
 const present = existsSync(stateFile('linked'));
 if (!present && process.env.PREVIEW_ROUTES === '1') throw new Error('the preview build has no /directions/pricing/ pages: build with PREVIEW_ROUTES=1 before running these tests');
@@ -69,10 +70,10 @@ test('staged EUR address links Pro to its account-bound route while Business rem
       }
     }
   }
-  // Only Pro's account-bound addresses, Free and contact links are present.
+  // Only Pro's account-bound addresses, Free and contact links, and the pricing film are present.
   const hrefs = [...main(html).matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => decode(m[1])).sort();
-  const expected = [appHomeUrl(builtAppOrigin(dist)), 'https://github.com/datatug/ai-plugin', contactUrl(pricing), supportUrl(pricing), ...PERIODS.map((period) => subscribeUrl('pro', period, pricing))].sort();
-  assert.equal(expected.length, 6);
+  const expected = [appHomeUrl(builtAppOrigin(dist)), 'https://github.com/datatug/ai-plugin', contactUrl(pricing), supportUrl(pricing), `https://youtu.be/${filmId('PRICING_FILM_EN')}`, ...PERIODS.map((period) => subscribeUrl('pro', period, pricing))].sort();
+  assert.equal(expected.length, 7);
   assert.deepEqual(hrefs, expected);
   assert.doesNotMatch(html, /promo_code|payment[-_ ]?link/i);
   assert.equal(href(card(html, 'enterprise').match(/<a\b[^>]*data-contact[^>]*>/)[0]), contactUrl(pricing));

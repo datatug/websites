@@ -11,6 +11,8 @@ export const es: KitStrings = {
     language: 'Cambiar idioma',
     doors: { io: 'Plataforma', ai: 'IA', app: 'App', docs: 'Documentación', pricing: 'Precios' },
     skills: 'Skills',
+    perimeter: 'Perimeter',
+    getStarted: 'Empezar',
   },
   github: { star: 'Dar estrella en GitHub', stars: 'estrellas', dismiss: 'Descartar' },
   footer: {
@@ -91,6 +93,7 @@ export const es: KitStrings = {
     'meaning-masking': 'Enmascaramiento basado en significado en el servidor',
     'model-data-controls': 'Control sobre lo que llega a un modelo',
     'audit-trail': 'Registro de auditoría combinado con procedencia',
+    'agent-approved-writes': 'Cambios de agentes que tú apruebas',
     'anonymous-web-demo': 'Demostración web anónima',
     'clone-demo': 'Clonar el proyecto de demostración',
     perimeter: 'DataTug Perimeter',
@@ -187,12 +190,13 @@ export const es: KitStrings = {
   "perimeter": {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "Evoluciona rápido",
     "title": "¿Quién puede acceder a tus datos",
     "accent": "y por qué?",
     "lede": {
-      "app": "El acceso a tus datos está repartido entre permisos de bases de datos, grupos y roles, y nadie ve el panorama completo. Perimeter se está construyendo para reunirlo en un solo lugar, junto a los datos que exploras en DataTug.",
-      "ai": "Antes de que más personas y agentes de IA consulten tus datos, necesitas saber quién puede acceder a ellos. Perimeter se está construyendo para mostrar el panorama completo, de modo que el acceso se decida y se audite, no se adivine.",
-      "io": "Perimeter se está diseñando como una sola vista del acceso a todas tus bases de datos: construida a partir de permisos directos, grupos y roles nativos de la base de datos, con un registro de cada acceso temporal y de cada acción."
+      "app": "El acceso a tus datos está repartido entre permisos de bases de datos, grupos y roles, y nadie ve el panorama completo. Perimeter lo reúne en un solo lugar, junto a los datos que exploras en DataTug.",
+      "ai": "Antes de que más personas y agentes de IA consulten tus datos, necesitas saber quién puede acceder a ellos. Perimeter muestra el panorama completo, de modo que el acceso se decida y se audite, no se adivine.",
+      "io": "Perimeter es una sola vista del acceso a todas tus bases de datos: construida a partir de permisos directos, grupos y roles nativos de la base de datos, con un registro de cada acceso temporal y de cada acción."
     },
     "pointsLabel": "Para qué sirve Perimeter",
     "points": [
@@ -201,12 +205,22 @@ export const es: KitStrings = {
       "Auditar quién hizo qué y cuándo."
     ],
     "film": {
-      "title": "Ver el vídeo de la visión de Perimeter",
+      "title": "Ver el vídeo de Perimeter",
       "play": "Reproducir el vídeo de DataTug Perimeter",
       "player": "Vídeo de DataTug Perimeter",
       "close": "Cerrar vídeo"
     },
-    "vision": "El vídeo muestra la visión. Perimeter está en desarrollo y aún no está disponible.",
+    "shortFilm": {
+      "title": "Ver la versión corta",
+      "play": "Reproducir el vídeo corto de DataTug Perimeter",
+      "player": "DataTug Perimeter, el vídeo corto"
+    },
+    "agentsFilm": {
+      "title": "Ver el vídeo sobre los agentes de IA",
+      "play": "Reproducir el vídeo de DataTug sobre los agentes de IA y tu base de datos",
+      "player": "Vídeo de DataTug sobre los agentes de IA"
+    },
+    "status": "Perimeter evoluciona rápidamente. Sus capacidades completas llegan pronto.",
     "inEnglish": "El vídeo está en inglés.",
     "englishOnly": "(en inglés)",
     "videos": "Todos los vídeos de DataTug"

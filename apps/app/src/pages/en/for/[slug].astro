@@ -1,0 +1,75 @@
+---
+/**
+ * A persona page (`/en/for/<slug>/`, content/personas.ts): the role's day in its own words, one typical task before and after (each step with
+ * its capability's real status), and the two or three solutions it starts from, as the home page's gate cards. One primary action: the demo
+ * project, or for AI agent builders the Perimeter page on datatug.ai.
+ */
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import BeforeAfter from '../../../components/solutions/BeforeAfter.astro';
+import SolutionCard from '../../../components/solutions/SolutionCard.astro';
+import { PERSONAS, PERSONAS_PATH, personaArt, type Persona } from '../../../content/personas';
+import { PERIMETER_LIMIT, SOLUTION_CTA, solutionBySlug, solutionHref } from '../../../content/solutions';
+import '../../../styles/features.css';
+import '../../../styles/solutions.css';
+import '../../../styles/before-after.css';
+import '../../../styles/home-solutions.css';
+import '../../../styles/personas.css';
+
+export function getStaticPaths() {
+  return PERSONAS.map((persona) => ({ params: { slug: persona.slug }, props: { persona } }));
+}
+
+interface Props { persona: Persona }
+const { persona: p } = Astro.props;
+const art = personaArt(p.slug).hero;
+const card = personaArt(p.slug).card;
+const cta = p.cta ?? SOLUTION_CTA;
+const primary = p.solutions.primary.map((slug) => solutionBySlug(slug)!);
+const secondary = p.solutions.secondary.map((slug) => solutionBySlug(slug)!);
+---
+<InnerLayout title={p.title} description={p.description} crumbName={p.name}>
+  <article class="solutions-page persona-page">
+    <nav class="container solution-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href={PERSONAS_PATH}>For your role</a><span aria-hidden="true">/</span><span aria-current="page">{p.name}</span></nav>
+    <header class="container solution-hero solution-hero--illustrated">
+      <div class="solution-hero__copy">
+      <p class="eyebrow">For your role · {p.who}</p>
+      <h1>{p.title}</h1>
+      <p class="features-lede">{p.lede}</p>
+      <div class="features-hero__actions"><a class="features-button features-button--primary" href={cta.href}>{cta.label} <span aria-hidden="true">→</span></a><a class="features-button" href={PERSONAS_PATH}>All roles</a></div>
+      {p.aside && <p class="persona-aside">{p.aside}</p>}
+      </div>
+      <figure class="solution-hero__art"><img src={art.src} srcset={art.srcset} sizes="(max-width: 960px) calc(100vw - 3rem), 44vw" width={art.width} height={art.height} alt={p.alt} fetchpriority="high" decoding="async" /></figure>
+    </header>
+
+    <div class="container solution-body">
+      {/* "Your day" as one pull-quote band (design review): the role's picture and its words on one side, the pains as a compact list */}
+      <section class="persona-day-band" aria-labelledby="day">
+        <figure class="persona-day-band__quote">
+          <img src={card.src} srcset={card.srcset} sizes="(max-width: 860px) calc(100vw - 3rem), 30rem" width={card.width} height={card.height} alt="" aria-hidden="true" loading="lazy" decoding="async" style={`object-position:${card.focus}`} />
+          <blockquote><p>{p.quote}</p></blockquote>
+        </figure>
+        <div class="persona-day-band__list">
+          <h2 id="day">Your day</h2>
+          <ul class="persona-day">{p.day.map((d) => <li><b>{d.title}.</b> {d.text}</li>)}</ul>
+        </div>
+      </section>
+
+      <BeforeAfter id={"task"} title={`One task, before and after: ${p.task.title.charAt(0).toLowerCase() + p.task.title.slice(1)}`} who={p.who} before={p.task.before} after={p.task.after} note="Each step names the part of DataTug it relies on and that part’s status today. “Planned” and “In development” steps describe where the product is going, not what you can use now." />
+      {p.limit && <p class="solution-limit">{PERIMETER_LIMIT.text} <a href={PERIMETER_LIMIT.href}>{PERIMETER_LIMIT.link} <span aria-hidden="true">→</span></a></p>}
+
+      <section class="home-solutions persona-start" aria-labelledby="start">
+        <h2 id="start">Solutions for you</h2>
+        <ul class="home-solutions__list persona-solutions">{primary.map((s) => <SolutionCard solution={s} id={s.slug} pitch={p.why[s.slug]} funnel={`persona-${p.slug}`} sizes="(max-width: 640px) 96px, (max-width: 1100px) 45vw, 26vw" />)}</ul>
+        {secondary.length > 0 && <p class="persona-also"><span>Also useful:</span> {secondary.map((s) => <a id={s.slug} class="role-chip" href={solutionHref(s.slug)}>{s.name}</a>)}</p>}
+        {p.reading && <p class="persona-extra">Read more: {p.reading.map((r) => <a href={r.href}>{r.text}</a>)}</p>}
+        {p.extra && <p class="persona-extra"><a href={p.extra.href}>{p.extra.text} <span aria-hidden="true">→</span></a></p>}
+      </section>
+    </div>
+
+    <section class="container solution-close" aria-labelledby="try">
+      <h2 id="try">{p.cta ? 'Give your agent only what it needs' : 'Try it on sample data'}</h2>
+      <p>{cta.note}</p>
+      <a class="features-button features-button--primary" href={cta.href}>{cta.label} <span aria-hidden="true">→</span></a>
+    </section>
+  </article>
+</InnerLayout>

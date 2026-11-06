@@ -1,0 +1,63 @@
+# 0.127.0: datatug --help
+
+  DataTug CLI: scans databases into DataTug projects, serves them to the DataTug app and runs queries against them.
+
+  Telemetry: DataTug sends anonymous usage events and crash reports (the first run
+  in a terminal prints exactly which). Turn it off with DATATUG_TELEMETRY=0 (any
+  value other than 1, true, on, yes turns it off); DO_NOT_TRACK=1 and CI=true turn
+  it off too. Details: https://github.com/datatug/datatug-cli#telemetry
+
+  USAGE
+
+    datatug [command] [--flags]
+
+  COMMANDS
+
+    auth [command]
+    board [command]                         Read the boards of a DataTug project
+    chat [--flags]                          Ask questions about project data using TugQL
+    checks [--flags]                        Open interactive Checks and Validators
+    compare [--flags]                       Compare database schemas and records, or two query result sets
+    completion [command]                    Generate the autocompletion script for the specified shell
+    config                                  Prints config
+    console                                 Starts interactive console
+    daemon [command] [--flags]              Run DataTug Watch Coordinator/Runner roles or manage the local UI helper
+    data-models [command]                   Read pinned logical data models from MeaningGraph
+    dataset                                 Recordset commands: def, data
+    dataset-data                            Outputs dataset data in YAML/JSON or GRID
+    dataset-def                             Outputs dataset definition in YAML
+    datasets                                List and manage datasets for current DataTug project
+    db [command]                            Opens database viewer
+    demo [--flags]                          Installs & serves the demo project
+    detective [--flags]                     Open interactive Detective Cases and Scenarios
+    entity [command]                        Author and read DataTug entities
+    execution [command] [--flags]           Read recorded execution evidence from a DataTug agent
+    gcloud [command]
+    help [command]                          Help about any command
+    incident [command] [--flags]            Work with incidents through a DataTug agent
+    init [project] [projectPath] [--flags]  Creates a new datatug project
+    install [name...] [--flags]             List and install fleet CLIs relevant to datatug
+    mcp [--flags]                           Serve read-only MCP tools over stdin/stdout using a local DataTug agent
+    plan [--flags]                          Show the current DataTug plan and AI usage
+    projects [command] [--flags]            List & manage DataTug projects
+    queries [--flags]                       Lists the saved queries of a project
+    query [command]                         Run queries through your access policies
+    render                                  Renders readme.md files
+    scan [--flags]                          Adds or updates DB metadata
+    self-update [--flags]                   Update the installed datatug binary in place
+    serve [--flags]                         Serves HTTP server to provide API for UI
+    session [command] [--flags]             Use private investigation sessions and context bags locally or in the cloud
+    show [--flags]                          Lists what a project holds: its environments, sources, schemas, tables and columns
+    ui [--flags]                            Starts Command Line UI
+    updateUrlConfig [--flags]               Executes query or a consoleCommand
+    upgrade [name...] [--flags]             Upgrade installed fleet CLIs, including datatug itself
+    validate [--flags]                      Runs validation scripts
+    version [--flags]                       Print version, commit and build date
+
+  FLAGS
+
+    --client                                Caller id, e.g. claude-mod: after the command, make sure the local DataTug API daemon runs ($DATATUG_CLIENT is the fallback). Never changes stdout
+    --config                                Explicit settings file (default: ~/.datatug.yaml); parent directory must exist
+    -h --help                               Help for datatug
+    -t --tui                                Start terminal UI
+    -v --version                            Version for datatug
