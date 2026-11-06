@@ -11,8 +11,11 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - '@astrojs/starlight@0.42.8'
+  - '@playwright/test@1.65.0'
   - astro@7.4.5
   - miniflare@5.20261023.1-beta
   - miniflare@5.20261101.0-beta
   - parse5@8.1.0
+  - playwright@1.65.0
+  - playwright-core@1.65.0
   - wrangler@4.156.1
