@@ -2,29 +2,34 @@
 import InnerLayout from '../../../layouts/InnerLayout.astro';
 import Related from '../../../components/inner/Related.astro';
 import SolutionGraph from '../../../components/solutions/SolutionGraph.astro';
-import { NARRATIVE, OVERVIEW, SOLUTIONS, SOLUTION_CTA, solutionBySlug, solutionHref } from '../../../content/solutions';
+import { NARRATIVE, OVERVIEW, OVERVIEW_ART, SOLUTIONS, SOLUTION_CTA, solutionArt, solutionBySlug, solutionHref } from '../../../content/solutions';
 import { SEO_LINKS } from '../../../links';
 import '../../../styles/features.css';
 import '../../../styles/solutions.css';
 ---
 <InnerLayout title={OVERVIEW.title} description={OVERVIEW.description}>
   <div class="solutions-page solutions-overview">
-    <header class="container solution-hero">
+    {/* the wide watercolor of the five places on one coast: behind the copy on wide screens (its left third is calm paper for the headline), below it on phones */}
+    <header class="container solution-hero solutions-overview__hero">
+      <div class="solutions-overview__copy">
       <p class="eyebrow">Solutions</p>
       <h1>Start from the problem you have.</h1>
       <p class="features-lede">{OVERVIEW.lede}</p>
       <div class="features-hero__actions"><a class="features-button features-button--primary" href={SOLUTION_CTA.href}>{SOLUTION_CTA.label} <span aria-hidden="true">→</span></a><a class="features-button" href="#graph">How they connect</a></div>
+      </div>
+      <figure class="solutions-overview__art"><img src={OVERVIEW_ART.src} srcset={OVERVIEW_ART.srcset} sizes="(max-width: 1099px) calc(100vw - 3rem), min(100vw - 3rem, 1376px)" width={OVERVIEW_ART.width} height={OVERVIEW_ART.height} alt={OVERVIEW_ART.alt} fetchpriority="high" decoding="async" /></figure>
     </header>
 
     <section class="container" aria-labelledby="five">
       <h2 id="five" class="sr-only">Five solutions</h2>
       <ol class="solutions-cards">
-        {SOLUTIONS.map((s, i) => <li class:list={['solutions-card', { 'is-core': s.slug === 'safe-data-access' }]}>
+        {SOLUTIONS.map((s, i) => { const art = solutionArt(s.slug).card; return <li class:list={['solutions-card', { 'is-core': s.slug === 'safe-data-access' }]}>
+          <img class="solutions-card__art" src={art.src} srcset={art.srcset} sizes="(max-width: 600px) calc(100vw - 3rem), (max-width: 1100px) 45vw, 20vw" width={art.width} height={art.height} alt={s.alt} loading="lazy" decoding="async" />
           <span class="solutions-card__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
           <h3><a href={solutionHref(s.slug)}>{s.name}</a></h3>
           <p class="solutions-card__job">{s.job}</p>
           <p class="solutions-card__parts">{s.parts}</p>
-        </li>)}
+        </li>; })}
       </ol>
     </section>
 

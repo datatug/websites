@@ -105,3 +105,60 @@ Use case: illustration-story. Asset type: editorial illustration for a developer
 The generated DALgo scene included lettering. The built-in tool was used to remove that lettering before the final WebP assets were encoded. Exact edit prompt:
 
 Edit this watercolor illustration only to remove every word, letter, number, slogan, and handwriting. Keep the exact composition, all objects, tugboat, hands, brass adapter coupling, storage containers, lighting, colors and watercolor paper texture. Cabinet labels and index tabs should become plain blank paper. Mug and cloth should have plain navy and cream surfaces without words. Notebook should retain technical sketches, blank rules and check marks but no letters. Wall blueprint should retain the boat drawing only. No new text anywhere.
+
+## Solutions
+
+Artwork for `/en/solutions/`, its five solution pages and the home page's "What do you need to do?" cards, generated on 6 November 2026 with the Antigravity CLI (`agy` 1.5.2, its default model, headless `agy -p ... --print-timeout 900s`), delegating to Antigravity's built-in `image-generator` subagent (Gemini image generation). Each run was given the two house references `dev-shipyard-1440.webp` and `ovdb-context-desk-1440.webp` (converted to PNG) as style references. Two candidates were made per scene and the better one chosen for style match, clarity at card size and no stray lettering. The 3:2 scenes came back at 1264×848 and were encoded as WebP at quality 84 at 480 and 960 wide (cards) and 768 and 1264 wide (page heroes; 1264 is the generated size, so no upscaling). Alt text for each scene is in `src/content/solutions.ts`.
+
+Each request was the instruction below, with `<scene>` the scene prompt and `<style>` the shared style paragraph:
+
+> Use the image-generator subagent (via invoke_subagent) to create exactly ONE image from the prompt below. Use the reference images ref-dev-shipyard-1440.png and ref-ovdb-context-desk-1440.png in the current folder as style references. Save the result as <name>.png in the current folder. Create no other files. IMPORTANT: do not end your turn until the subagent has finished and you have confirmed that <name>.png exists in the current folder; wait for it. Prompt: <scene> <style>
+
+Shared style paragraph (`<style>`):
+
+> Original sophisticated watercolor and fine ink on warm white textured paper, coastal engineering sketchbook style, matching the two reference images in this folder (ref-dev-shipyard-1440.png, ref-ovdb-context-desk-1440.png). Navy-and-white tugboat with tiny orange accents, warm ochre wood, sea-blue washes, indigo line detail, soft indigo shadows, generous airy white paper margins with soft irregular painted edges. Light, trustworthy, crafted, natural daylight. The metaphor must remain legible at small card size. No text, letters, numbers, words, handwriting, logos, watermarks, badges, locks, padlocks or security seals, no UI mockups or screens, no network arrows. Avoid photorealism, glossy 3D, flat vector clipart, dark background.
+
+| Scene | Assets in `public/static/illustrations/` | Used on | Chosen source |
+| --- | --- | --- | --- |
+| solutions-harbour | `solutions-harbour-768.webp`, `solutions-harbour-1376.webp` | Overview hero, `/en/solutions/` | Candidate B of two (`solutions_harbour_b_1793955018443.jpg`): airier margins, the wake visibly links all five places. Generated 1376×768 (16:9; the model did not give 21:9) and cropped to 1376×590 (rows 100–690) for the wide hero; nothing painted was removed. |
+| solution-safe-data-access | `solution-safe-data-access-{480,960,768,1264}.webp` | Safe Data Access card and page hero | The first of two runs (`solution_safe_data_access_a_1793954417434.jpg`): several crates under tarpaulins and a clean ledger; the second had letter-like marks on its ledger header. This first run's request carried the scene prompt and the two references but not the shared style paragraph, nor the "wait for it" sentence (the style file was not yet written); the style match comes from the references. |
+| solution-incident-investigation | `solution-incident-investigation-{480,960,768,1264}.webp` | Incident Investigation card and page hero | Candidate B of two (`solution_incident_investigation_b_1793955154805.jpg`): the navigator is actively tracing the thread to a dashed ring. Candidate A painted the word "ISLAND" on the chart (rejected). |
+| solution-data-understanding | `solution-data-understanding-{480,960,768,1264}.webp` | Data Understanding card and page hero | Candidate B of two (`solution_data_understanding_b_1793955203679.jpg`). Candidate A put an "N" on a compass rose (rejected). B has a few tiny glyph-like rivets on the model tug's hull, below a pixel at card size; left as painted. |
+| solution-data-exploration | `solution-data-exploration-{480,960,768,1264}.webp` | Data Exploration & Sharing card and page hero | Candidate B of two (`solution_data_exploration_b_1793955153611.jpg`): cleaner than A's crowded shipyard. A small "W"-like monogram on the tug's bow was removed with ffmpeg `delogo=x=252:y=556:w=56:h=46` before encoding; nothing else was changed. |
+| solution-data-monitoring | `solution-data-monitoring-{480,960,768,1264}.webp` | Data Quality & Monitoring card and page hero | Candidate A of two (`solution_data_monitoring_a_1793955145822.jpg`): bells clearly on the buoys and each buoy beside its rock. |
+
+### solutions-harbour
+
+Scene prompt:
+
+Asset type: very wide panoramic 21:9 landscape hero illustration for DataTug's Solutions overview page. Composition: the LEFT THIRD of the image is calm open sky and blank warm white paper with only faint sea wash, left empty for a headline. Across the centre and right two thirds runs one continuous coastline with five distinct places in a row, each small but clearly recognizable: a harbour-master gatehouse with a timber gate bar, a chart room cottage with one warm lit window, a cartographer's loft with a tall drafting window, a quay with a shared wooden notice board pinned with blank cards, and a white lighthouse on a rocky headland. A small navy-and-white tugboat moves along the coast between them, leaving one continuous curving wake line that connects all five places.
+
+### solution-safe-data-access
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration for DataTug's 'Safe data access' solution page. Scene: a friendly harbour master in a navy coat stands at a timber harbour gate on a quay, raising the gate bar to let exactly one small navy-and-white tugboat through into the inner harbour, while other boats wait calmly outside. Beside the gatehouse, several cargo crates sit under fitted canvas tarpaulins tied down with rope so their contents are hidden (masked fields). On the gatehouse desk lies an open ledger with blank ruled lines and a pencil, recording each passage (audit).
+
+### solution-incident-investigation
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration for DataTug's 'Incident investigation' solution page. Scene: a focused navigator in a navy sweater leans over a timber chart table, tracing the route of one missing cargo crate across a sea chart showing three distinct islands. Brass map pins mark the crate's stops on each island and a single red thread links the pins in order, ending at a small question-like empty spot where the crate went missing. A magnifying glass, a brass divider and a small wooden crate model sit on the table; through the window a navy-and-white tugboat waits at its dock.
+
+### solution-data-understanding
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration for DataTug's 'Data understanding' solution page. Scene: a cartographer at a sunlit timber worktable joins two differently styled maps of the same coast laid side by side: on the left an old sepia hand-drawn chart, on the right a crisp modern sea-blue survey map. The same distinctive landmark, a small lighthouse on a rocky point, appears on both maps in its two different drawing styles, and the cartographer stretches one taut indigo thread between the two lighthouses, pinning it with brass pins. A small navy-and-white tugboat model rests at the table edge; drafting tools, a compass and a pencil nearby.
+
+### solution-data-exploration
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration for DataTug's 'Data exploration' solution page. Scene: on a sunny quay, one crew member in navy work clothes looks out to sea through a brass spyglass, while beside them the same small sea chart has been copied onto several identical blank index cards that are being passed hand to hand along the quay by three other crew members, each card showing the same simple coastline drawing made only of lines and dots. A navy-and-white tugboat is moored alongside the quay; gulls and a lighthouse in the distance.
+
+### solution-data-monitoring
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration for DataTug's 'Data monitoring' solution page. Scene: in the foreground, a lighthouse keeper's open logbook with blank ruled lines, a pencil and a brass hand bell rests on the sill of the lighthouse window. Beyond the window, in a calm sea-blue bay, three red-and-white bell buoys float beside known rocks, each buoy marking one rock clearly, while a small navy-and-white tugboat passes safely along the channel between them. The keeper's hand is making a tick in the log. Watchful, calm, routine care.

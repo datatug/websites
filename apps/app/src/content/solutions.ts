@@ -49,6 +49,10 @@ export interface Solution {
   parts: string;
   /** The job, in the visitor's words: the home page's entry point and the overview's card. */
   job: string;
+  /** One line of the pain, as the visitor lives it today: under the job on the home page's cards. */
+  pitch: string;
+  /** The solution's watercolor (image-prompts.md, "Solutions"): what it shows, as the image's alt text. Files: `solutionArt(slug)`. */
+  alt: string;
   /** The page's h1. Unique; also the document title (InnerLayout adds " — DataTug"). */
   title: string;
   /** Meta description: unique, about 150 characters. */
@@ -66,6 +70,15 @@ export interface Solution {
   reading: readonly { href: string; text: string }[];
 }
 
+/** A solution's watercolor in `public/static/illustrations/`: 480 and 960 wide for cards, 768 and 1264 (the generated size) for its page's hero, 3:2. */
+export const solutionArt = (slug: SolutionSlug) => {
+  const base = `/static/illustrations/solution-${slug}`;
+  return {
+    card: { src: `${base}-480.webp`, srcset: `${base}-480.webp 480w, ${base}-960.webp 960w`, width: 960, height: 640 },
+    hero: { src: `${base}-1264.webp`, srcset: `${base}-768.webp 768w, ${base}-1264.webp 1264w`, width: 1264, height: 848 },
+  };
+};
+
 export const SOLUTIONS_PATH = '/en/solutions/';
 export const solutionHref = (slug: SolutionSlug) => `${SOLUTIONS_PATH}${slug}/`;
 
@@ -78,6 +91,8 @@ export const SOLUTIONS: readonly Solution[] = [
     name: 'Safe Data Access',
     parts: 'Perimeter',
     job: 'Let people and AI agents reach production data without handing over the keys',
+    pitch: 'A shared read-write login ends up in a SQL client, a chat or an agent’s config.',
+    alt: 'Watercolor of a harbour master raising a gate bar to let one tugboat through, beside cargo crates under tied-down tarpaulins and an open ledger on the gatehouse desk.',
     title: 'Production data access for people and AI agents',
     description: 'Read-only access and local access policies today; one Perimeter for people and AI agents in development, with masking, approved changes and audit planned.',
     lede: 'Support engineers, contractors and coding agents all need to look at real data. DataTug Perimeter is designed to give each of them exactly the access the task needs, under one set of rules, instead of a shared password and a promise.',
@@ -137,6 +152,8 @@ export const SOLUTIONS: readonly Solution[] = [
     name: 'Incident Investigation',
     parts: 'Detective · Context Bag',
     job: 'Find out why a customer’s order, payment or account went wrong',
+    pitch: 'The answer is spread over several databases and nobody can say where the order went.',
+    alt: 'Watercolor of a navigator at a chart table tracing a missing crate’s route between islands with brass pins and a red thread, a dashed ring where it was lost.',
     title: 'Investigate customer incidents across databases',
     description: 'Trace one customer’s problem across databases and logs today; one shared case for the evidence and findings is in development, so nobody starts again.',
     lede: 'A customer issue rarely lives in one table. DataTug is building investigations that keep the order, the payment, the carrier’s answer and the log line in one case, so the trail survives the shift change.',
@@ -189,6 +206,8 @@ export const SOLUTIONS: readonly Solution[] = [
     name: 'Data Understanding',
     parts: 'MeaningGraph',
     job: 'Know what a column means before you join on it',
+    pitch: 'Two columns share a name but not a meaning, and the one person who knows is busy.',
+    alt: 'Watercolor of a cartographer’s hands joining an old sepia map and a modern blue chart of one coast with a thread between the same lighthouse on each.',
     title: 'Understand what your data means',
     description: 'Give columns a business meaning once for the whole project; MeaningGraph, planned, will link the same thing across databases so nobody guesses from names.',
     lede: 'Column names do not say what data means. DataTug records meanings once for the whole project; MeaningGraph, planned, is to link them across sources so people and agents read the same definitions.',
@@ -239,6 +258,8 @@ export const SOLUTIONS: readonly Solution[] = [
     name: 'Data Exploration & Sharing',
     parts: 'Queries · Dashboards',
     job: 'Ask a question across several databases and share the answer',
+    pitch: 'Each database needs its own client, and a useful query ends up pasted in a chat.',
+    alt: 'Watercolor of a crew member at a spyglass on a quay while copies of the same chart are passed hand to hand along it on cards.',
     title: 'Explore data across sources and share the answer',
     description: 'Query several databases from one project, join them with TugQL, and turn a good question into a saved query, card or dashboard the team can rerun.',
     lede: 'One project holds your sources, your queries and your dashboards. A question asked once becomes something the team can rerun, not a screenshot in a chat.',
@@ -290,6 +311,8 @@ export const SOLUTIONS: readonly Solution[] = [
     name: 'Data Quality & Monitoring',
     parts: 'Checks · Validators · Watch',
     job: 'Catch broken data before a customer reports it',
+    pitch: 'You find out the data is wrong when a customer tells you.',
+    alt: 'Watercolor of a lighthouse keeper’s logbook on the window sill, with bell buoys marking known rocks in the bay beyond.',
     title: 'Catch data problems before customers do',
     description: 'Turn the queries behind past incidents into Checks (in development); scheduled runs with Watch are planned, so a known failure is caught when it recurs.',
     lede: 'Most data problems have happened before. DataTug is building the way to keep the query that found one, run it again, and raise the alarm before the next customer calls.',
@@ -372,8 +395,22 @@ export const NARRATIVE: readonly { solution: SolutionSlug; title: string; text: 
 ];
 
 /** The home page's entry points (English only, like the pain-points promo). */
+/** The home page's sorting gate (founder 2026-11-06: "the sorting gate we should funnel users through"): directly after the hero, five large cards. */
 export const HOME_ENTRY = {
+  id: 'what-do-you-need',
   title: 'What do you need to do?',
-  lead: 'Start from the problem. Each answer is one page: the pain, the workflow, and where DataTug stands today.',
+  lead: 'Pick the problem in front of you. We’ll show you how DataTug solves it.',
+  start: 'Start here',
   all: 'See how the five connect',
+  /** The hero's secondary action that jumps down to the gate. */
+  jump: 'Find your starting point',
+} as const;
+
+/** The overview's wide hero watercolor (about 21:9, cropped from the generated 16:9), its left third kept calm for the headline. */
+export const OVERVIEW_ART = {
+  src: '/static/illustrations/solutions-harbour-1376.webp',
+  srcset: '/static/illustrations/solutions-harbour-768.webp 768w, /static/illustrations/solutions-harbour-1376.webp 1376w',
+  width: 1376,
+  height: 590,
+  alt: 'Watercolor of one coastline with five places, a harbour gatehouse, a chart room, a cartographer’s loft, a quay with a notice board and a lighthouse, joined by a tugboat’s wake.',
 } as const;
