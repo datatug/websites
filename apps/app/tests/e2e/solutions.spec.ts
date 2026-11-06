@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { GRAPH_EDGES, NARRATIVE, SOLUTIONS, OVERVIEW, OVERVIEW_ART, SOLUTION_CTA, solutionHref } from '../../src/content/solutions';
 import { INDEXABLE, WIDE_FONT, expectNoClipping, failOnConsoleErrors, scrollThrough } from './helpers';
+import { graphConflicts } from './graph-geometry.mjs';
 
 // The five solution landings and their overview (/en/solutions/), English only.
 // Rendered, titled, canonical; nothing scrolls sideways or is cut off at five widths in light and dark (the site has one light palette, so dark
@@ -149,6 +150,21 @@ for (const how of ['hover', 'focus'] as const) {
     }
   });
 }
+
+// "All clean and non conflicting" (founder 2026-11-06, after "reader's access" ran behind the "Data Exploration" label): from the widest layout
+// down to the narrowest one that draws the graph (720px), no wake, arrowhead or edge label touches a node label or a medallion, the centre's
+// included, and no edge label overlaps another or has a wake through it. Wakes are sampled along their paths (getPointAtLength).
+test('the Solution Graph: no wake, arrowhead or edge label touches a node label or medallion, and edge labels stay apart, from 1440 to 720px', async ({ browser }) => {
+  for (const width of [1440, 1280, 1100, 960, 800, 720]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto('/en/solutions/');
+    await page.locator('.sg').scrollIntoViewIfNeeded();
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(graphConflicts), `${width}px`).toEqual([]);
+    await ctx.close();
+  }
+});
 
 test('the Solution Graph: with reduced motion nothing animates and the final state shows at once; without JS too', async ({ browser }) => {
   for (const opts of [{ reducedMotion: 'reduce' as const }, { javaScriptEnabled: false }]) {

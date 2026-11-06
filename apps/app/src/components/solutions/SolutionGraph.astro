@@ -21,11 +21,11 @@ const W = 880;
 const H = 610;
 type P = { x: number; y: number };
 const pos: Record<SolutionSlug, P> = {
-  'data-understanding': { x: 160, y: 120 },
-  'data-exploration': { x: 720, y: 120 },
+  'data-understanding': { x: 195, y: 120 },
+  'data-exploration': { x: 685, y: 120 },
   'safe-data-access': { x: 440, y: 290 },
-  'incident-investigation': { x: 160, y: 445 },
-  'data-monitoring': { x: 720, y: 445 },
+  'incident-investigation': { x: 195, y: 445 },
+  'data-monitoring': { x: 685, y: 445 },
 };
 const R = (slug: SolutionSlug) => (slug === 'safe-data-access' ? 74 : 58);
 /** Where each medallion's crop looks, so the subject sits in the circle. */
@@ -36,33 +36,45 @@ const focus: Record<SolutionSlug, string> = {
   'data-exploration': '38% 42%',
   'data-monitoring': '55% 55%',
 };
-/** Each wake's bend: the quadratic curve's control point. */
-const bend: Record<string, P> = {
-  'data-understanding>data-exploration': { x: 440, y: 40 },
-  'data-understanding>incident-investigation': { x: 50, y: 285 },
-  'data-exploration>data-monitoring': { x: 830, y: 285 },
-  'incident-investigation>data-monitoring': { x: 440, y: 545 },
-  'safe-data-access>incident-investigation': { x: 260, y: 300 },
-  'safe-data-access>data-exploration': { x: 640, y: 290 },
+/**
+ * Each wake's bend: one control point (a quadratic curve) or two (a cubic). The rule (founder 2026-11-06, "all clean and non conflicting"): no
+ * wake, arrowhead or edge label touches a node label or a medallion, and edge labels never overlap; tests/e2e/graph-geometry.mjs measures it.
+ * - The side wakes are cubic brackets: they leave the upper medallion sideways, above its name, and enter the lower one from the side.
+ * - "reader's access" arcs up and reaches Data Exploration from the left, above its name. Its mirror for "safe access" (through the centre)
+ *   was tried and ran into the centre's own name, so "safe access" keeps its bend: it leaves the centre to the left, above the centre's name,
+ *   and reaches Incident Investigation from the upper right.
+ */
+const bend: Record<string, P[]> = {
+  'data-understanding>data-exploration': [{ x: 440, y: 40 }],
+  'data-understanding>incident-investigation': [{ x: 45, y: 100 }, { x: 45, y: 465 }],
+  'data-exploration>data-monitoring': [{ x: 835, y: 100 }, { x: 835, y: 465 }],
+  'incident-investigation>data-monitoring': [{ x: 440, y: 545 }],
+  'safe-data-access>incident-investigation': [{ x: 270, y: 290 }],
+  'safe-data-access>data-exploration': [{ x: 560, y: 150 }],
 };
 /** The two wakes a tug runs once at the end of the sequence. */
 const TUGS = ['safe-data-access>incident-investigation', 'incident-investigation>data-monitoring'];
 const GAP = 8;
 const unit = (a: P, b: P) => { const l = Math.hypot(b.x - a.x, b.y - a.y); return { x: (b.x - a.x) / l, y: (b.y - a.y) / l }; };
 const r1 = (n: number) => Math.round(n * 10) / 10;
+const pt = (p: P) => `${r1(p.x)} ${r1(p.y)}`;
 const edges = GRAPH_EDGES.map((edge, i) => {
   const key = `${edge.from}>${edge.to}`;
   const a = pos[edge.from];
   const b = pos[edge.to];
   const c = bend[key];
-  const ua = unit(a, c);
-  const ub = unit(b, c);
+  const c1 = c[0];
+  const c2 = c[c.length - 1];
+  const ua = unit(a, c1);
+  const ub = unit(b, c2);
   const s = { x: a.x + ua.x * (R(edge.from) + GAP), y: a.y + ua.y * (R(edge.from) + GAP) };
   const e = { x: b.x + ub.x * (R(edge.to) + GAP + 6), y: b.y + ub.y * (R(edge.to) + GAP + 6) };
-  const d = `M${r1(s.x)} ${r1(s.y)} Q${r1(c.x)} ${r1(c.y)} ${r1(e.x)} ${r1(e.y)}`;
-  const mid = { x: 0.25 * s.x + 0.5 * c.x + 0.25 * e.x, y: 0.25 * s.y + 0.5 * c.y + 0.25 * e.y };
-  // the arrowhead points along the curve's end tangent (from the control point to the end)
-  const angle = (Math.atan2(e.y - c.y, e.x - c.x) * 180) / Math.PI;
+  const d = c.length === 1 ? `M${pt(s)} Q${pt(c1)} ${pt(e)}` : `M${pt(s)} C${pt(c1)} ${pt(c2)} ${pt(e)}`;
+  const mid = c.length === 1
+    ? { x: 0.25 * s.x + 0.5 * c1.x + 0.25 * e.x, y: 0.25 * s.y + 0.5 * c1.y + 0.25 * e.y }
+    : { x: (s.x + 3 * c1.x + 3 * c2.x + e.x) / 8, y: (s.y + 3 * c1.y + 3 * c2.y + e.y) / 8 };
+  // the arrowhead points along the curve's end tangent (from the last control point to the end)
+  const angle = (Math.atan2(e.y - c2.y, e.x - c2.x) * 180) / Math.PI;
   return { ...edge, key, i, d, mid, end: e, angle, perimeter: edge.from === 'safe-data-access', tug: TUGS.includes(key) };
 });
 /** The drawing's shorter node names: the full names are in the list below it. */
