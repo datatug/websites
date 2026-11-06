@@ -15,6 +15,7 @@ minimumReleaseAgeExclude:
   - '@astrojs/markdown-satteri@0.4.7'
   - '@astrojs/starlight@0.42.8'
   - '@astrojs/starlight@0.42.9'
+  - '@astrojs/starlight@0.42.10'
   - '@cloudflare/workerd-darwin-64@1.20261103.1'
   - '@cloudflare/workerd-darwin-64@1.20261104.1'
   - '@cloudflare/workerd-darwin-arm64@1.20261103.1'
