@@ -79,10 +79,6 @@
 .solution-graph { margin: 0; padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid var(--color-border); border-radius: 1rem; background: linear-gradient(180deg, #f7fbff, #fff); }
 .solution-graph h2 { margin-top: 0; font-size: clamp(1.4rem, 2.6vw, 1.75rem); }
 .solution-graph__lede { max-width: 44rem; color: var(--color-fg-muted); line-height: 1.7; }
-.solution-graph__svg { display: block; width: 100%; max-width: 880px; height: auto; margin: 1.2rem auto; }
-.solution-graph__name { font: 700 18px var(--font-body); }
-.solution-graph__parts { font: 600 14px var(--font-body); }
-.solution-graph__edge { font: 700 15px var(--font-body); fill: #0b3f8f; paint-order: stroke; stroke: #fbfdff; stroke-width: 6px; stroke-linejoin: round; }
 .solution-graph__edges { display: grid; gap: .45rem; margin: 0; padding-left: 1.2rem; color: var(--color-fg-muted); line-height: 1.55; }
 .solution-graph__edges a { font-weight: 700; }
 .solution-graph__note { margin: 1rem 0 0; color: #526987; font-size: .82rem; line-height: 1.5; }
@@ -101,9 +97,6 @@
 
 @media (max-width: 800px) {
   .solution-compare__grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 719px) {
-  .solution-graph__svg { display: none; }
 }
 @media (max-width: 400px) {
   .solution-flow__steps { grid-template-columns: 1fr; padding-inline: 1rem; }
@@ -143,3 +136,75 @@
 /* the overview's cards: the picture across the top of the card, edge to edge */
 .solutions-card { overflow: hidden; }
 .solutions-card__art { display: block; width: calc(100% + 2.4rem); max-width: none; height: auto; aspect-ratio: 3 / 2; object-fit: cover; margin: -1.2rem -1.2rem .4rem; border-bottom: 1px solid var(--color-border); }
+
+/* The Solution Graph (SolutionGraph.astro): watercolor medallions as links over an aria-hidden drawing of wake lines. The box keeps the drawing's
+   aspect ratio, so the scroll-in sequence never shifts the layout. Below 720px the drawing goes and the same nodes stack as rows. */
+.sg { position: relative; container-type: inline-size; width: 100%; max-width: 880px; margin: 1.4rem auto 1.6rem; aspect-ratio: 880 / 610; }
+.solution-graph__svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.sg-edge { transition: opacity .25s ease; }
+.sg-edge__wash { fill: none; stroke: #cfe3f3; stroke-width: 13; stroke-linecap: round; opacity: .75; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.sg-edge__line { fill: none; stroke: #3f7fae; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-width .2s; }
+.sg-edge.is-perimeter .sg-edge__wash { stroke: #d9e1ef; }
+.sg-edge.is-perimeter .sg-edge__line { stroke: #1d3a66; }
+.sg-edge__arrow { fill: none; stroke: #3f7fae; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sg-edge.is-perimeter .sg-edge__arrow { stroke: #1d3a66; }
+.solution-graph__edge { font: 700 15px var(--font-body); fill: #0b3f8f; paint-order: stroke; stroke: #fbfdff; stroke-width: 7px; stroke-linejoin: round; }
+.sg-tug { opacity: 0; transition: opacity .25s; }
+.sg-tug.is-running { opacity: 1; }
+.sg-nodes { margin: 0; padding: 0; list-style: none; }
+.sg-node { position: absolute; left: var(--x); top: var(--y); width: max(var(--d) + 7rem, 12rem); translate: -50% calc(var(--d) / -2); text-align: center; transition: opacity .25s ease; }
+.sg-node a { display: grid; justify-items: center; gap: .15rem; color: #102047; text-decoration: none; border-radius: 1rem; }
+.sg-node__disc { display: block; width: var(--d); aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: #f6f1e7; border: 4px solid #fff; box-shadow: 0 0 0 2px #3f7fae, 0 10px 26px #1b4d8b33; transition: transform .25s ease, box-shadow .25s ease; }
+.sg-node.is-core .sg-node__disc { box-shadow: 0 0 0 3px #1d3a66, 0 0 0 9px #e9eff8, 0 14px 32px #1b4d8b40; }
+.sg-node__disc img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sg-node__name { margin-top: .45rem; padding: .05rem .45rem; border-radius: .4rem; background: #fbfdffe6; font-size: clamp(.8rem, 1.75cqi, 1rem); font-weight: 800; line-height: 1.25; }
+.sg-node.is-core .sg-node__name { font-size: clamp(.88rem, 2cqi, 1.1rem); }
+.sg-node__parts { padding: 0 .4rem; border-radius: .3rem; background: #fbfdffcc; color: #3c5888; font-size: clamp(.7rem, 1.45cqi, .82rem); font-weight: 600; }
+.sg-node a:hover .sg-node__disc, .sg-node a:focus-visible .sg-node__disc { transform: scale(1.06); }
+.sg-node a:hover .sg-node__name { color: #0759d6; text-decoration: underline; text-underline-offset: 3px; }
+.sg-node a:focus-visible { outline: none; }
+.sg-node a:focus-visible .sg-node__disc { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #0865e9, 0 10px 26px #1b4d8b33; }
+.sg-node a:focus-visible .sg-node__name { outline: 3px solid #0865e9; outline-offset: 2px; }
+.sg-node__links { display: none; }
+
+/* the scroll-in sequence: only while the script has armed it (JS, no reduced-motion preference); the resting state is the plain one above */
+.sg.is-armed .sg-node { opacity: 0; scale: .82; }
+.sg.is-armed .sg-edge__wash, .sg.is-armed .sg-edge__line { stroke-dashoffset: 1; }
+.sg.is-armed .sg-edge__arrow, .sg.is-armed .solution-graph__edge { opacity: 0; }
+.sg.is-playing .sg-node { opacity: 1; scale: 1; transition: opacity .45s ease, scale .5s cubic-bezier(.3, 1.4, .5, 1); transition-delay: calc(var(--i) * 90ms); }
+.sg.is-playing .sg-edge__wash, .sg.is-playing .sg-edge__line { stroke-dashoffset: 0; transition: stroke-dashoffset .55s ease-in-out; transition-delay: calc(550ms + var(--i) * 170ms); }
+.sg.is-playing .sg-edge__arrow, .sg.is-playing .solution-graph__edge { opacity: 1; transition: opacity .3s ease; transition-delay: calc(950ms + var(--i) * 170ms); }
+@media (prefers-reduced-motion: reduce) {
+  .sg-node, .sg-edge, .sg-edge__line, .sg-node__disc, .sg-tug { transition: none !important; }
+  .sg-tug { display: none; }
+}
+
+/* phones: the five medallions stacked as rows on one wake line, each with where it leads */
+@media (max-width: 719px) {
+  .sg { aspect-ratio: auto; container-type: normal; max-width: 30rem; margin-inline: 0; }
+  .solution-graph__svg { display: none; }
+  .sg.is-armed .sg-node { opacity: 1; scale: 1; }
+  .sg-nodes { position: relative; display: grid; gap: 1.1rem; }
+  .sg-nodes::before { content: ""; position: absolute; left: 35px; top: 36px; bottom: 60px; width: 3px; border-radius: 3px; background: linear-gradient(#cfe3f3, #3f7fae 50%, #cfe3f3); }
+  .sg-node { position: relative; left: auto; top: auto; width: auto; min-height: 72px; translate: none; padding-left: calc(72px + .9rem); text-align: left; }
+  .sg-node a { display: block; justify-items: start; }
+  .sg-node__disc { position: absolute; left: 0; top: 0; width: 72px; }
+  .sg-node.is-core .sg-node__disc { box-shadow: 0 0 0 3px #1d3a66, 0 0 0 7px #e9eff8, 0 8px 20px #1b4d8b33; }
+  .sg-node__name, .sg-node.is-core .sg-node__name { display: block; margin-top: .5rem; padding: 0; background: none; font-size: 1rem; }
+  .sg-node__parts { display: block; padding: 0; background: none; font-size: .8rem; }
+  .sg-node__links { display: grid; gap: .2rem; margin-top: .35rem; color: #45618c; font-size: .8rem; line-height: 1.4; }
+  .sg-node__links b { color: #1d3a66; font-weight: 700; }
+}
+
+/* the narrative's pictures: a sticky column on wide screens that crossfades to the step in view; on phones one picture at the first and last steps */
+.solutions-story__art { display: none; }
+.solutions-story__inline { display: block; width: min(100%, 280px); height: auto; margin: 0 0 .7rem; border-radius: .6rem; }
+@media (min-width: 960px) {
+  .solutions-story { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+  .solutions-story__inline { display: none; }
+  .solutions-story__art { display: block; position: sticky; top: 6.5rem; padding-top: 5.5rem; }
+  .solutions-story__frame { position: relative; aspect-ratio: 1264 / 848; overflow: hidden; border-radius: .8rem; background: #f6f1e7; box-shadow: 0 14px 40px #1b4d8b24; }
+  .solutions-story__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; }
+  .solutions-story__frame img.is-active { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .solutions-story__frame img { transition: none; } }

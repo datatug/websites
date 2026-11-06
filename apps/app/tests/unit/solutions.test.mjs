@@ -79,6 +79,15 @@ test('the graph and the narrative name only solutions that exist; the narrative 
   assert.match(NARRATIVE[0].text, /11045/);
 });
 
+// Founder 2026-11-06, "make it less dramatic": the story is an ordinary support request (the order exists; its payment and shipment do not line
+// up), so the narrative, the cards, the alt texts and the meta use no alarm words.
+test('calm wording: no "missing", "lost", "never shipped" or "alarm" in the solutions copy; the story opens with a customer asking', () => {
+  const alarm = /\bmissing\b|\blost\b|never shipped|alarm|reported missing/i;
+  const copy = [...NARRATIVE.flatMap((n) => [n.title, n.text]), ...SOLUTIONS.flatMap((s) => [s.job, s.pitch, s.alt, s.title, s.description, s.lede, s.persona.moment])];
+  for (const line of copy) assert.doesNotMatch(line, alarm, line);
+  assert.equal(NARRATIVE[0].title, 'A customer asks where order 11045 is');
+});
+
 test('built: each solution page has one h1, its own title, description and canonical, one primary action (the demo), and its links resolve', opts, () => {
   for (const s of SOLUTIONS) {
     const html = page(s.slug);
@@ -117,8 +126,11 @@ test('built: the overview has the graph (five nodes, labelled edges, a text alte
   assert.match(html, /<svg class="solution-graph__svg"[^>]*aria-hidden="true"/);
   assert.equal((html.match(/<li>[^]*?<\/li>/g) ?? []).filter((li) => li.includes('leads to')).length, GRAPH_EDGES.length);
   const svg = html.slice(html.indexOf('<svg class="solution-graph__svg"'), html.indexOf('</svg>', html.indexOf('<svg class="solution-graph__svg"')));
-  assert.equal((svg.match(/<rect\b/g) ?? []).length, 5);
-  assert.equal((svg.match(/<line\b/g) ?? []).length, GRAPH_EDGES.length);
+  // the drawing holds the six wakes and nothing focusable; the five nodes are links outside it (SolutionGraph.astro)
+  assert.equal((svg.match(/class="sg-edge\b/g) ?? []).length, GRAPH_EDGES.length);
+  assert.doesNotMatch(svg, /<a\b/);
+  const nodes = html.slice(html.indexOf('<ul class="sg-nodes"'), html.indexOf('</ul>', html.indexOf('<ul class="sg-nodes"')));
+  assert.deepEqual(hrefs(nodes), SOLUTION_PAGES.map(solutionHref));
   for (const e of GRAPH_EDGES) assert.ok(svg.includes(`>${e.short.replace(/’/g, '’')}</text>`), e.short);
   assert.match(html, /Illustrative vision · not a live demo/);
   for (const slug of SOLUTION_PAGES) assert.ok(hrefs(main(html)).includes(solutionHref(slug)), slug);

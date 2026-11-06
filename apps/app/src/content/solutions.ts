@@ -121,7 +121,7 @@ export const SOLUTIONS: readonly Solution[] = [
       title: 'An agent investigates order 11045 inside the Perimeter',
       caption: 'Static illustration of the intended flow, not a capture of the product. Perimeter is in development; masking, approvals and the audit trail shown here are planned.',
       nodes: [
-        { actor: 'Agent asks', text: 'Why has order 11045 not shipped?' },
+        { actor: 'Agent asks', text: 'Why is order 11045 not shipped yet?' },
         { actor: 'Perimeter checks scope', text: 'Orders, Payments: read allowed', tone: 'ok' },
         { actor: 'Result', text: 'ContactEmail •••@•••.ca masked', tone: 'warn' },
         { actor: 'Agent requests a change', text: 'Rebook carrier for order 11045 only', tone: 'warn' },
@@ -151,15 +151,15 @@ export const SOLUTIONS: readonly Solution[] = [
     slug: 'incident-investigation',
     name: 'Incident Investigation',
     parts: 'Detective · Context Bag',
-    job: 'Find out why a customer’s order, payment or account went wrong',
-    pitch: 'The answer is spread over several databases and nobody can say where the order went.',
-    alt: 'Watercolor of a navigator at a chart table tracing a missing crate’s route between islands with brass pins and a red thread, a dashed ring where it was lost.',
+    job: 'Find out what happened to a customer’s order, payment or account',
+    pitch: 'The answer is spread over several databases, and no one view shows how the order, payment and shipment line up.',
+    alt: 'Watercolor of a navigator at a chart table tracing a crate’s route between islands with brass pins and a red thread, to a dashed ring on the chart.',
     title: 'Investigate customer incidents across databases',
     description: 'Trace one customer’s problem across databases and logs today; one shared case for the evidence and findings is in development, so nobody starts again.',
     lede: 'A customer issue rarely lives in one table. DataTug is building investigations that keep the order, the payment, the carrier’s answer and the log line in one case, so the trail survives the shift change.',
     persona: {
       who: 'L2/L3 support and on-call engineers',
-      moment: 'who get “my order never shipped” at 4 pm and must trace it through three databases, an API and a log before the customer calls back.',
+      moment: 'who get “where is my order?” at 4 pm and trace it through three databases, an API and a log before they can reply.',
     },
     pain: [
       'The order is in one database, the payment in another, the carrier booking behind an API and the error in a log nobody has opened. The investigation lives in six tabs and a chat thread, with IDs copied between them by hand.',
@@ -186,14 +186,14 @@ export const SOLUTIONS: readonly Solution[] = [
         { actor: 'Payments', text: 'Captured 18 May', tone: 'ok' },
         { actor: 'Carrier API', text: 'booking: null', tone: 'bad' },
         { actor: 'Logs', text: 'route-17-2 expired 19 May', tone: 'bad' },
-        { actor: 'Finding', text: 'Paid, never booked: the route had expired', tone: 'warn' },
+        { actor: 'Finding', text: 'Paid, not booked: the route had expired', tone: 'warn' },
         { actor: 'Case', text: 'Evidence and finding saved for the team' },
       ],
     },
     intersections: [
       { slug: 'data-understanding', why: 'MeaningGraph is planned to recognise Orders.OrderID and the carrier’s order_id as the same order, so following related records can cross systems. Today you map that meaning by hand with column meanings.' },
       { slug: 'safe-data-access', why: 'The Perimeter is designed to let an investigation read production, masked and audited, without anyone holding a standing admin login.' },
-      { slug: 'data-monitoring', why: 'An investigation’s root cause is meant to become a monitoring rule, so the same failure is caught before the next customer notices.' },
+      { slug: 'data-monitoring', why: 'An investigation’s root cause is meant to become a monitoring rule, so the same problem is spotted before the next customer has to ask.' },
     ],
     reading: [
       { href: '/en/features/investigate-production-issues/', text: 'investigate production issues' },
@@ -310,12 +310,12 @@ export const SOLUTIONS: readonly Solution[] = [
     slug: 'data-monitoring',
     name: 'Data Quality & Monitoring',
     parts: 'Checks · Validators · Watch',
-    job: 'Catch broken data before a customer reports it',
+    job: 'Spot data problems before a customer has to tell you',
     pitch: 'You find out the data is wrong when a customer tells you.',
     alt: 'Watercolor of a lighthouse keeper’s logbook on the window sill, with bell buoys marking known rocks in the bay beyond.',
     title: 'Catch data problems before customers do',
     description: 'Turn the queries behind past incidents into Checks (in development); scheduled runs with Watch are planned, so a known failure is caught when it recurs.',
-    lede: 'Most data problems have happened before. DataTug is building the way to keep the query that found one, run it again, and raise the alarm before the next customer calls.',
+    lede: 'Most data problems have happened before. DataTug is building the way to keep the query that found one, run it again, and flag it before the next customer has to ask.',
     persona: {
       who: 'Data and platform engineers',
       moment: 'who own the correctness of orders, payments and shipments, and keep learning about broken data from the support queue.',
@@ -337,7 +337,7 @@ export const SOLUTIONS: readonly Solution[] = [
       { text: 'A failed Check raises an observation with its evidence, and is meant to open an investigation.', needs: { feature: 'data-observations' } },
     ],
     flow: {
-      title: 'The failure behind order 11045, caught the next time',
+      title: 'The cause behind order 11045, spotted the next time',
       caption: 'Static illustration of the intended flow, not a capture of the product. Checks and Validators are in development; Watch is planned.',
       nodes: [
         { actor: 'Check', text: 'paid-but-not-booked: captured payment, no carrier booking after 24 h' },
@@ -384,17 +384,16 @@ export const GRAPH_EDGES: readonly { from: SolutionSlug; to: SolutionSlug; label
   { from: 'safe-data-access', to: 'data-exploration', label: 'queries shared under the reader’s own access', short: 'reader’s access' },
 ];
 
-/** The end-to-end narrative of the overview: illustrative, not a live demo. */
+/** The end-to-end narrative of the overview: illustrative, not a live demo. Each step's picture is its solution's, except the first (`STORY_ART`). */
 export const NARRATIVE: readonly { solution: SolutionSlug; title: string; text: string }[] = [
-  { solution: 'incident-investigation', title: 'Order 11045 is reported missing', text: 'Bottom-Dollar Markets calls support: order 11045 is due tomorrow and has not shipped. Sarah opens an investigation for it.' },
+  { solution: 'incident-investigation', title: 'A customer asks where order 11045 is', text: 'An ordinary ticket: Bottom-Dollar Markets asks when order 11045 will arrive, as it is due tomorrow and has no tracking number yet. Sarah takes it and opens a case.' },
   { solution: 'safe-data-access', title: 'The Perimeter governs access', text: 'Sarah and the agent helping her read Orders and Payments in production. Contact details come back masked; nothing can be changed without approval. (Masking and approvals are planned.)' },
   { solution: 'data-understanding', title: 'MeaningGraph finds the links', text: 'The order is OrderID in Northwind, order_ref in Payments and order_id at the carrier. MeaningGraph knows they are the same order, so the related records line up. (Cross-source linking by MeaningGraph is planned; today a person maps the meaning.)' },
   { solution: 'data-exploration', title: 'Queries and logs find the discrepancy', text: 'A saved query shows the payment was captured; the carrier API has no booking; the log says route-17-2 expired the day before.' },
   { solution: 'incident-investigation', title: 'The findings are preserved', text: 'Queries, evidence and the conclusion stay in the case. The approved rebooking runs for that one order, and the audit trail, planned, says who agreed.' },
-  { solution: 'data-monitoring', title: 'A Check catches the recurrence', text: 'The query that found the problem becomes a Check, “paid but not booked after 24 hours”. Three weeks later it flags order 11082 before the customer notices.' },
+  { solution: 'data-monitoring', title: 'A Check spots it next time', text: 'The query that explained it becomes a Check, “paid but not booked after 24 hours”. Three weeks later it flags order 11082 before the customer needs to ask.' },
 ];
 
-/** The home page's entry points (English only, like the pain-points promo). */
 /** The home page's sorting gate (founder 2026-11-06: "the sorting gate we should funnel users through"): directly after the hero, five large cards. */
 export const HOME_ENTRY = {
   id: 'what-do-you-need',
@@ -404,6 +403,13 @@ export const HOME_ENTRY = {
   all: 'See how the five connect',
   /** The hero's secondary action that jumps down to the gate. */
   jump: 'Find your starting point',
+} as const;
+
+/** The narrative's first picture (the ordinary support request); the other steps reuse their solution's picture. Same files and sizes as `solutionArt`. */
+export const STORY_ART = {
+  card: { src: '/static/illustrations/solution-story-question-480.webp', srcset: '/static/illustrations/solution-story-question-480.webp 480w, /static/illustrations/solution-story-question-960.webp 960w', width: 960, height: 640 },
+  hero: { src: '/static/illustrations/solution-story-question-1264.webp', srcset: '/static/illustrations/solution-story-question-768.webp 768w, /static/illustrations/solution-story-question-1264.webp 1264w', width: 1264, height: 848 },
+  alt: 'Watercolor of a harbour-office helpdesk by a window: an open parcel log, wrapped parcels, a cup of tea and a desk bell, with a tugboat moored outside.',
 } as const;
 
 /** The overview's wide hero watercolor (about 21:9, cropped from the generated 16:9), its left third kept calm for the headline. */

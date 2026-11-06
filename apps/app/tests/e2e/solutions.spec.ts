@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { SOLUTIONS, OVERVIEW, OVERVIEW_ART, SOLUTION_CTA, solutionHref } from '../../src/content/solutions';
+import { GRAPH_EDGES, NARRATIVE, SOLUTIONS, OVERVIEW, OVERVIEW_ART, SOLUTION_CTA, solutionHref } from '../../src/content/solutions';
 import { INDEXABLE, WIDE_FONT, expectNoClipping, failOnConsoleErrors, scrollThrough } from './helpers';
 
 // The five solution landings and their overview (/en/solutions/), English only.
@@ -87,18 +87,117 @@ for (const p of PAGES) {
   });
 }
 
-test('the overview: the Solution Graph is drawn on wide screens and listed in words on every screen; the narrative is labelled illustrative', async ({ page }) => {
+// The Solution Graph (SolutionGraph.astro): five watercolor medallions that are links, six wake lines, a scroll-in sequence that is skipped under
+// reduced motion and without JS, hover / focus highlighting, and a stacked version on phones.
+const EDGE_KEYS = GRAPH_EDGES.map((e) => `${e.from}>${e.to}`);
+const edgesOf = (slug: string) => EDGE_KEYS.filter((k) => k.split('>').includes(slug));
+const restingState = async (page: import('@playwright/test').Page) => {
+  await expect(page.locator('.sg')).not.toHaveClass(/is-armed/);
+  for (const node of await page.locator('.sg-node').all()) await expect(node).toHaveCSS('opacity', '1');
+  for (const line of await page.locator('.sg-edge__line').all()) expect(await line.evaluate((el) => getComputedStyle(el).strokeDashoffset)).toMatch(/^0(px)?$/);
+};
+
+test('the overview: the Solution Graph draws six wakes between five medallions that link to their pages; on phones it stacks; the edges are also listed in words', async ({ page, request }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/en/solutions/');
   const graph = page.locator('svg.solution-graph__svg');
   await expect(graph).toBeVisible();
-  await expect(graph.locator('rect')).toHaveCount(5);
+  await expect(graph).toHaveAttribute('aria-hidden', 'true');
+  await expect(graph.locator('.sg-edge')).toHaveCount(GRAPH_EDGES.length);
+  await expect(graph.locator('a, [tabindex]')).toHaveCount(0);
+  const nodes = page.locator('.sg-node a');
+  await expect(nodes).toHaveCount(SOLUTIONS.length);
+  for (const [i, s] of SOLUTIONS.entries()) {
+    await expect(nodes.nth(i)).toHaveAttribute('href', solutionHref(s.slug));
+    await expect(nodes.nth(i)).toContainText(s.parts);
+    expect((await request.get(solutionHref(s.slug))).status()).toBe(200);
+  }
+  await page.locator('.sg').scrollIntoViewIfNeeded();
+  for (const img of await page.locator('.sg-node img').all()) await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
+  // Safe Data Access sits in the middle and is the larger medallion
+  const disc = async (slug: string) => (await page.locator(`.sg-node[data-slug="${slug}"] .sg-node__disc`).boundingBox())!;
+  const core = await disc('safe-data-access');
+  expect(core.width).toBeGreaterThan((await disc('data-monitoring')).width * 1.15);
+  const box = (await page.locator('.sg').boundingBox())!;
+  expect(Math.abs(core.x + core.width / 2 - (box.x + box.width / 2))).toBeLessThan(4);
   await expect(page.locator('.solution-graph__edges li')).toHaveCount(6);
   await expect(page.locator('.solutions-story__label')).toHaveText(/Illustrative vision · not a live demo/);
   await expect(page.locator('.solutions-story__steps li')).toHaveCount(6);
   await page.setViewportSize({ width: 390, height: 900 });
   await expect(graph).toBeHidden();
+  // one column of medallions (polled: a scale transition from the wide layout may still be settling)
+  await expect.poll(() => page.locator('.sg-node__disc').evaluateAll((els) => { const c = els.map((e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }); return Math.max(...c) - Math.min(...c); }), 'one column of medallions').toBeLessThanOrEqual(2);
+  for (const node of await page.locator('.sg-node').all()) await expect(node, 'visible on a phone even if the sequence was armed on a wide screen').toHaveCSS('opacity', '1');
+  await expect(page.locator('.sg-node__links').first()).toBeVisible();
   await expect(page.locator('.solution-graph__edges li').first()).toBeVisible();
+});
+
+for (const how of ['hover', 'focus'] as const) {
+  test(`the Solution Graph: ${how} on a node highlights its edges and dims the others`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/en/solutions/');
+    for (const s of SOLUTIONS) {
+      const link = page.locator(`.sg-node[data-slug="${s.slug}"] a`);
+      if (how === 'hover') await link.hover(); else { await page.keyboard.press('Shift'); await link.focus(); }
+      for (const key of EDGE_KEYS) {
+        const edge = page.locator(`.sg-edge[data-edge="${key}"]`);
+        if (edgesOf(s.slug).includes(key)) await expect(edge, `${s.slug}: ${key} highlighted`).toHaveCSS('opacity', '1');
+        else await expect.poll(() => edge.evaluate((el) => Number(getComputedStyle(el).opacity)), `${s.slug}: ${key} dimmed`).toBeLessThan(0.5);
+      }
+      if (how === 'focus') await expect(link.locator('.sg-node__disc')).toHaveCSS('box-shadow', /rgb\(8, 101, 233\)/);
+    }
+  });
+}
+
+test('the Solution Graph: with reduced motion nothing animates and the final state shows at once; without JS too', async ({ browser }) => {
+  for (const opts of [{ reducedMotion: 'reduce' as const }, { javaScriptEnabled: false }]) {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...opts });
+    const page = await ctx.newPage();
+    await page.goto('/en/solutions/');
+    await page.locator('.sg').scrollIntoViewIfNeeded();
+    await restingState(page);
+    await expect(page.locator('.sg-tug.is-running')).toHaveCount(0);
+    if (opts.reducedMotion) expect(await page.locator('.sg').evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+    await ctx.close();
+  }
+});
+
+test('the Solution Graph: with motion it plays once on scroll-in (nodes, wakes, a tug) and ends at rest within about 3.5 s', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/en/solutions/');
+  await expect(page.locator('.sg')).toHaveClass(/is-armed/);
+  await page.locator('.sg').scrollIntoViewIfNeeded();
+  await expect(page.locator('.sg')).toHaveClass(/is-playing/);
+  await expect(page.locator('.sg-tug.is-running')).toHaveCount(1, { timeout: 2500 });
+  await expect(page.locator('.sg')).not.toHaveClass(/is-armed/, { timeout: 4000 });
+  await restingState(page);
+});
+
+test('the narrative: a sticky picture follows the step in view on wide screens; phones show a picture at the first and last steps', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/en/solutions/');
+  await expect(page.locator('.solutions-story__steps h3').first()).toHaveText(NARRATIVE[0].title);
+  const pics = page.locator('.solutions-story__art img');
+  await expect(pics).toHaveCount(NARRATIVE.length);
+  await expect(page.locator('.solutions-story__art')).toHaveAttribute('aria-hidden', 'true');
+  for (const i of [0, 3, 5]) {
+    await page.locator(`[data-step="${i}"]`).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect(pics.nth(i)).toHaveClass(/is-active/);
+    await expect(page.locator('.solutions-story__art img.is-active')).toHaveCount(1);
+    await expect.poll(() => pics.nth(i).evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
+    const frame = (await page.locator('.solutions-story__frame').boundingBox())!;
+    expect(frame.y, 'the picture stays in view').toBeGreaterThanOrEqual(0);
+    expect(frame.y + frame.height).toBeLessThanOrEqual(900);
+  }
+  await expect(page.locator('.solutions-story__inline').first()).toBeHidden();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(page.locator('.solutions-story__art')).toBeHidden();
+  const inline = page.locator('.solutions-story__inline');
+  await expect(inline).toHaveCount(2);
+  await expect(inline.first()).toBeVisible();
+  await expect(page.locator('[data-step="0"] .solutions-story__inline')).toHaveCount(1);
+  await expect(page.locator(`[data-step="${NARRATIVE.length - 1}"] .solutions-story__inline`)).toHaveCount(1);
 });
 
 test('a solution page shows each step\'s status and links to its neighbours', async ({ page }) => {

@@ -2,10 +2,15 @@
 import InnerLayout from '../../../layouts/InnerLayout.astro';
 import Related from '../../../components/inner/Related.astro';
 import SolutionGraph from '../../../components/solutions/SolutionGraph.astro';
-import { NARRATIVE, OVERVIEW, OVERVIEW_ART, SOLUTIONS, SOLUTION_CTA, solutionArt, solutionBySlug, solutionHref } from '../../../content/solutions';
+import { NARRATIVE, OVERVIEW, OVERVIEW_ART, SOLUTIONS, SOLUTION_CTA, STORY_ART, solutionArt, solutionBySlug, solutionHref } from '../../../content/solutions';
 import { SEO_LINKS } from '../../../links';
 import '../../../styles/features.css';
 import '../../../styles/solutions.css';
+
+// each narrative step's picture: the first is the support request's own, the others their solution's (the hero size, for the sticky column)
+const storyArt = NARRATIVE.map((step, i) => (i === 0 ? STORY_ART.hero : solutionArt(step.solution).hero));
+// the phone's inline pictures are small: the card sizes
+const storyCard = NARRATIVE.map((step, i) => (i === 0 ? STORY_ART.card : solutionArt(step.solution).card));
 ---
 <InnerLayout title={OVERVIEW.title} description={OVERVIEW.description}>
   <div class="solutions-page solutions-overview">
@@ -35,14 +40,38 @@ import '../../../styles/solutions.css';
 
     <section class="container solutions-graph-wrap" id="graph"><SolutionGraph /></section>
 
-    <section class="container solutions-story" aria-labelledby="story">
+    {/* the narrative: the steps on the left, on wide screens a sticky picture on the right that follows the step in view (crossfade; the script
+        below, IntersectionObserver). The pictures accompany the words and say nothing the steps do not, so they are hidden from assistive
+        technology. Without JS the first picture stays; with reduced motion they switch without fading. Phones show a picture at the first and
+        last steps only, inline. */}
+    <section class="container solutions-story" aria-labelledby="story" data-story>
+      <div class="solutions-story__text">
       <p class="solutions-story__label">Illustrative vision · not a live demo</p>
       <h2 id="story">One order, end to end</h2>
       <p class="solutions-story__lede">How the five solutions work together on one problem. Northwind order 11045 is sample data, and some steps use capabilities that are in development or planned: the story shows where DataTug is going, and each solution page says what is available today.</p>
       <ol class="solutions-story__steps">
-        {NARRATIVE.map((step) => { const s = solutionBySlug(step.solution)!; return <li><h3>{step.title}</h3><p>{step.text}</p><a href={solutionHref(s.slug)}>{s.name}</a></li>; })}
+        {NARRATIVE.map((step, i) => { const s = solutionBySlug(step.solution)!; const art = storyCard[i]; return <li data-step={i}>
+          {(i === 0 || i === NARRATIVE.length - 1) && <img class="solutions-story__inline" src={art.src} srcset={art.srcset} sizes="(max-width: 600px) 60vw, 280px" width={art.width} height={art.height} alt="" loading="lazy" decoding="async" />}
+          <h3>{step.title}</h3><p>{step.text}</p><a href={solutionHref(s.slug)}>{s.name}</a>
+        </li>; })}
       </ol>
+      </div>
+      <div class="solutions-story__art" aria-hidden="true">
+        <div class="solutions-story__frame">
+          {storyArt.map((art, i) => <img class:list={[{ 'is-active': i === 0 }]} data-step-art={i} src={art.src} srcset={art.srcset} sizes="(max-width: 1280px) 40vw, 520px" width={art.width} height={art.height} alt="" loading="lazy" decoding="async" />)}
+        </div>
+      </div>
     </section>
+    <script is:inline>
+      (() => {
+        const story = document.querySelector('[data-story]');
+        if (!story || !('IntersectionObserver' in window)) return;
+        const pics = [...story.querySelectorAll('[data-step-art]')];
+        const show = (n) => pics.forEach((p) => p.classList.toggle('is-active', p.dataset.stepArt === String(n)));
+        const io = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) show(e.target.dataset.step); }, { rootMargin: '-45% 0px -45% 0px' });
+        story.querySelectorAll('[data-step]').forEach((li) => io.observe(li));
+      })();
+    </script>
 
     <section class="container solution-close" aria-labelledby="try">
       <h2 id="try">Try it on sample data</h2>

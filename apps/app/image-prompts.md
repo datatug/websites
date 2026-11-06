@@ -162,3 +162,11 @@ Asset type: landscape 3:2 editorial illustration for DataTug's 'Data exploration
 Scene prompt:
 
 Asset type: landscape 3:2 editorial illustration for DataTug's 'Data monitoring' solution page. Scene: in the foreground, a lighthouse keeper's open logbook with blank ruled lines, a pencil and a brass hand bell rests on the sill of the lighthouse window. Beyond the window, in a calm sea-blue bay, three red-and-white bell buoys float beside known rocks, each buoy marking one rock clearly, while a small navy-and-white tugboat passes safely along the channel between them. The keeper's hand is making a tick in the log. Watchful, calm, routine care.
+
+### solution-story-question
+
+Assets: `solution-story-question-{480,960,768,1264}.webp`. Used for the first step of the overview's narrative ("A customer asks where order 11045 is"); the other five steps reuse their solution's picture. Generated on 6 November 2026 with the same tool, wrapper instruction, references and style paragraph as the scenes above. Two runs; each run's subagent saved a first and a revised file. Chosen: run A's revised file (`solution_story_question_a_1793956666908.jpg`), with airier paper margins that match the set; run B's was equally clean of text but tighter to the frame. No edits.
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration for DataTug's 'One order, end to end' story, first step: a customer asks where their order is, an ordinary support request. Scene: a calm, tidy harbour-office helpdesk desk by a large window. On the timber desk: an open parcel logbook with blank ruled lines and a pencil, a small wrapped parcel tied with string, a cup of tea with a wisp of steam, a brass desk bell. A support person's hand rests on the logbook, about to look something up; relaxed and friendly, no alarm. Through the window a small navy-and-white tugboat is moored at the quay, a lighthouse far in the distance.
