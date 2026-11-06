@@ -16,6 +16,9 @@ export const GITHUB = {
   starRepo: 'datatug/datatug',
 } as const;
 
+/** An item of a site's own header navigation (SiteHeader `nav`); `cta` draws it as the list's call to action. */
+export type NavItem = { id: string; label: string; href: string; cta?: boolean };
+
 /** The three front doors of one platform. */
 export const DOORS = {
   io: 'https://datatug.io',

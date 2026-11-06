@@ -86,6 +86,10 @@ test('libSQL entry states the released read-only path, native values and its rea
 test('built page exposes table semantics, evidence, limitations and navigation',()=>{
  const html=source('../../dist/en/supported-databases/index.html');
  for(const db of databases) assert.ok(html.includes(db.name),db.name);
+ assert.match(html,/<tr id="mongodb"[^>]*><th scope="row"[^>]*><a href="\/en\/supported-databases\/mongodb\/"[^>]*>MongoDB<\/a>/);
+ assert.match(html,/<tr id="redis"[^>]*><th scope="row"[^>]*><a href="\/en\/supported-databases\/redis\/"[^>]*>Redis<\/a>/);
+ assert.match(html,/<tr id="sqlite"[^>]*><th scope="row"[^>]*>SQLite<small/);
+ assert.match(html,/<tr id="firestore"[^>]*><th scope="row"[^>]*>Firestore<small/);
  for(const text of ['scope="row"','scope="col"','<caption ','not verified by this review','How this stays current',implementation.revision]) assert.ok(html.includes(text),text);
  const home=source('../../dist/index.html');
  assert.ok(home.includes('href="/en/supported-databases/"'));
@@ -159,7 +163,7 @@ test('scheduled evidence uses the existing App with only implementation reposito
 test('current release evidence pins the verified 0.136.1 release and exact source',()=>{
  assert.equal(release.version,'0.136.1');
  assert.equal(release.revision,'b728a0e4d27243268dbdd0f6ddea0003c02370af');
- assert.equal(release.revision,implementation.revision);
+ assert.equal(implementation.revision,'ce0f5233abb4b5c0eb159a47c1babaf90dbb2134');
  assert.equal(release.published,'2026-11-02');
  assert.equal(release.url,'https://github.com/datatug/datatug-cli/releases/tag/v0.136.1');
  assert.equal(release.hubUrl,'https://github.com/datatug/datatug/releases/tag/v0.136.1');

@@ -20,7 +20,9 @@ test('ways to use, the knowledge graph, terms and privacy on datatug.app are ONE
     assert.match(src, new RegExp(`import ${body} from '@datatug/site-kit/components/pages/${body}\\.astro';`), `apps/app/src/pages/en/${page}.astro`);
     // a wrapper: the layout, the body, and the page's title and description; no section of the page's own
     assert.doesNotMatch(src, /<section|<h[1-6][ >]|<p[ >]/, `apps/app/src/pages/en/${page}.astro holds markup of its own`);
-    assert.ok(src.length < 1500, `apps/app/src/pages/en/${page}.astro is ${src.length} bytes: a wrapper, not a copy`);
+    // Ways to use stays a wrapper around the kit body. Its related-reading list is the extra lines.
+    const limit = page === 'ways-to-use' ? 2000 : 1500;
+    assert.ok(src.length < limit, `apps/app/src/pages/en/${page}.astro is ${src.length} bytes: a wrapper, not a copy`);
   }
 });
 
@@ -124,7 +126,7 @@ function sources(dir = root('.'), out = []) {
 test('pricing: exactly one copy of each price and of each address rule in the repository, in the kit; datatug.io has no pricing page, no data and no checkout logic of its own', () => {
   const files = sources();
   const where = (re) => files.filter((f) => re.test(readFileSync(f, 'utf8'))).map((f) => f.slice(root(".").length).replace(/^\//, ""));
-  assert.deepEqual(where(/^\s*monthly: (?:19|99),$/m), ['packages/site-kit/src/pricing/data.mjs'], 'the list prices of Pro and Business');
+  assert.deepEqual(where(/^\s*monthly: (?:19|199),$/m), ['packages/site-kit/src/pricing/data.mjs'], 'the list prices of Pro and Business');
   assert.deepEqual(where(/export const PRICING = \{/), ['packages/site-kit/src/pricing/data.mjs']);
   assert.deepEqual(where(/datatug-pro-monthly/), ['packages/site-kit/src/pricing/checkout-config.mjs'], 'the plan names of the checkout');
   assert.deepEqual(where(/PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED !== '1'/), ['packages/site-kit/src/pricing/checkout-handoff.mjs'], 'the arm: the exact value 1');

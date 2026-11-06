@@ -18,8 +18,8 @@ const local = (path: string) => `/${locale}/${path.replace(/^\/+|\/+$/g, '')}/`;
 const preview = process.env.PREVIEW_ROUTES === '1';
 const isPlatformPreview = Astro.url.pathname.includes('/directions/platform');
 const showcaseLive = import.meta.env.PUBLIC_VISUAL_SHOWCASE_LIVE === '1';
-const installCommand = 'curl -fsSL https://datatug.app/install/get-cli | sh';
-const powershellCommand = 'irm https://datatug.app/install/get-cli.ps1 | iex';
+const installCommand = 'curl -fsSL https://datatug.app/get-cli | sh';
+const powershellCommand = 'irm https://datatug.app/get-cli.ps1 | iex';
 
 const interfaces: { id: string; title: string; eyebrow: string; body: string; image: string; imageAlt: string; features: FeatureId[]; links: { text: string; href: string }[] }[] = [
   {
@@ -101,7 +101,7 @@ const incidentiusStatus = c.incident.status.map((what, i) => ({ what, state: c.i
     </section>
 
     {/* DataTug Perimeter, right after the three ways in (founder 2026-11-04: "a key and killer feature"): the vision film and what it is for; in development. The kit's section, shared with datatug.app and datatug.ai. */}
-    <PerimeterSection site="io" locale={locale} demoLive={DEMO_LIVE} poster="/illustrations/perimeter-vision-poster-1280.webp" containerClass="container" />
+    <PerimeterSection site="io" locale={locale} demoLive={DEMO_LIVE} poster="/illustrations/perimeter-vision-poster-1280-r5.webp" agentsPoster="/illustrations/perimeter-ai-agents-poster-1280.webp" containerClass="container" />
 
     <section class="platform-showcase" aria-labelledby="platform-showcase-title">
       <div class="container platform-showcase__layout">

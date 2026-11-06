@@ -249,6 +249,8 @@ Russian versions of the inner pages and the fuller DataTug.io home come after th
 
 Why: datatug.app already serves the scripts from the one place that is deployed with the product, the CLI's installers belong with the product's own domain rather than a developer-docs domain, and a single source removes three byte-identical copies that had to be kept in step. The old addresses are in the CLI's older READMEs, in the docs, in blog posts and in shell history, so they are not removed: `datatug.io/install/get-cli` and `get-cli.ps1` are permanent (301) redirects to `datatug.app/install/get-cli` and `get-cli.ps1`, kept for ever (`apps/io/redirects.mjs`; 301 rather than 308 because Windows PowerShell 5.1's `irm` does not follow a 308). Every page, document and snippet of this repository, the CLI's README and the `datatug-install` skill advertise the DataTug.app addresses; `apps/app/public/install/` is the one source and no other site carries a copy (a test pins it).
 
+**Superseded in part, founder decision of 2026-11-04:** the scripts moved to the root of DataTug.app. `https://datatug.app/get-cli` and `https://datatug.app/get-cli.ps1` are now the canonical addresses, beside the new `https://datatug.app/run-cli` and `run-cli.ps1` (install or update the CLI when needed, then run it with the given arguments). Each is an exact Worker route (`apps/app/wrangler.jsonc`); `datatug.app/install/get-cli` and `get-cli.ps1` are permanent 301 redirects to the root addresses, and the datatug.io redirects point straight at them (one hop). Details: `apps/app/README.md`, "Addresses".
+
 ## Key Assumptions to Validate
 
 | Tier | Assumption | How to validate |

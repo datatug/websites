@@ -22,6 +22,9 @@ export interface KitStrings {
     doors: { io: string; ai: string; app: string; docs: string; pricing: string };
     /** The skills page's entry in the header (datatug.ai only: a page of that site, not a door to another). */
     skills: string;
+    /** datatug.ai's own navigation (SiteHeader `nav`): the Perimeter page, and the call to action that ends the list. */
+    perimeter: string;
+    getStarted: string;
   };
   github: { star: string; stars: string; dismiss: string };
   footer: {
@@ -68,10 +71,12 @@ export interface KitStrings {
     whole: { label: string; link: string };
     parts: Record<PlatformPartId, { name: string; line: string; /** Names of the status chips of a part that has several, in registry order. */ chips?: string[] }>;
   };
-  /** The Perimeter section of every home page (components/PerimeterSection.astro): the vision film and what Perimeter is for. Perimeter is in development; its status is the registry's (`perimeter`), never these words. */
+  /** The Perimeter section of every home page (components/PerimeterSection.astro): the Perimeter film and what Perimeter is for, with a status line; its status chip's colour and data-status are the registry's (`perimeter`); its label is `chip`. */
   perimeter: {
     id: string;
     kicker: string;
+    /** The status chip next to the kicker, in Perimeter's own words (founder 2026-11-05: never "In development"); the chip keeps the registry's status for its colour and data-status. */
+    chip: string;
     title: string;
     accent: string;
     /** The lede in each site's voice: datatug.app (the product), datatug.ai (AI and data), datatug.io (the platform, for developers). */
@@ -82,8 +87,12 @@ export interface KitStrings {
     points: string[];
     /** The thumb's label, the link's tooltip, the player's name and the close button's name. */
     film: { title: string; play: string; player: string; close: string };
-    /** Under the film: it shows the vision; Perimeter is in development. */
-    vision: string;
+    /** The AI-agents film (films.ts `AGENTS_FILM`): the thumb's label, the link's tooltip and the player's name. datatug.ai's hero shows it; datatug.app and datatug.io show it next to the Perimeter film. */
+    /** The Perimeter short film (films.ts `perimeterShortFilm`): the thumb's label, the link's tooltip and the player's name, where the section shows it (datatug.app). */
+    shortFilm: { title: string; play: string; player: string };
+    agentsFilm: { title: string; play: string; player: string };
+    /** Under the lede: where Perimeter stands, in a confident voice: evolving fast, full capabilities coming soon. Never "unavailable" or "a vision". */
+    status: string;
     /** Under the film, on every page but English: the film is in English. */
     inEnglish: string;
     /** The mark after the link to the videos page, which is in English (as datatug.app's EnOnly mark). */
@@ -134,6 +143,8 @@ export const en: KitStrings = {
     language: 'Change language',
     doors: { io: 'Platform', ai: 'AI', app: 'App', docs: 'Docs', pricing: 'Pricing' },
     skills: 'Skills',
+    perimeter: 'Perimeter',
+    getStarted: 'Get started',
   },
   github: { star: 'Star on GitHub', stars: 'stars', dismiss: 'Dismiss' },
   footer: {
@@ -214,6 +225,7 @@ export const en: KitStrings = {
     'meaning-masking': 'Meaning-driven masking on the server',
     'model-data-controls': 'Control over what reaches a model',
     'audit-trail': 'Audit trail merged with provenance',
+    'agent-approved-writes': 'Agent changes you approve',
     'anonymous-web-demo': 'Anonymous web demo',
     'clone-demo': 'Clone the demo project',
     perimeter: 'DataTug Perimeter',
@@ -236,12 +248,13 @@ export const en: KitStrings = {
   perimeter: {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "Evolving fast",
     "title": "Who can reach your data,",
     "accent": "and why?",
     "lede": {
-      "app": "Access to your data is spread across database grants, groups and roles, and nobody sees the whole picture. Perimeter is being built to put it in one place, next to the data you explore in DataTug.",
-      "ai": "Before more people and AI agents query your data, you need to know who can reach it. Perimeter is being built to show the whole picture, so access is decided and audited, not guessed.",
-      "io": "Perimeter is being designed as one view of access across your databases: built from direct grants, groups and native database roles, with a record of every temporary grant and every action."
+      "app": "Access to your data is spread across database grants, groups and roles, and nobody sees the whole picture. Perimeter puts it in one place, next to the data you explore in DataTug.",
+      "ai": "Before more people and AI agents query your data, you need to know who can reach it. Perimeter shows the whole picture, so access is decided and audited, not guessed.",
+      "io": "Perimeter is one view of access across your databases: built from direct grants, groups and native database roles, with a record of every temporary grant and every action."
     },
     "pointsLabel": "What Perimeter is for",
     "points": [
@@ -250,12 +263,22 @@ export const en: KitStrings = {
       "Audit who did what, and when."
     ],
     "film": {
-      "title": "Watch the Perimeter vision film",
+      "title": "Watch the Perimeter film",
       "play": "Play the DataTug Perimeter film",
       "player": "DataTug Perimeter film",
       "close": "Close video"
     },
-    "vision": "The film shows the vision. Perimeter is in development and not available yet.",
+    "shortFilm": {
+      "title": "Watch the short version",
+      "play": "Play the short DataTug Perimeter film",
+      "player": "DataTug Perimeter, the short film"
+    },
+    "agentsFilm": {
+      "title": "Watch the film about AI agents",
+      "play": "Play the DataTug film about AI agents and your database",
+      "player": "DataTug film about AI agents"
+    },
+    "status": "Perimeter is evolving fast. Full capabilities are coming soon.",
     "inEnglish": "The film is in English.",
     "englishOnly": "(in English)",
     "videos": "All DataTug films"
@@ -342,6 +365,8 @@ export const ru: KitStrings = {
     language: 'Сменить язык',
     doors: { io: 'Платформа', ai: 'ИИ', app: 'Приложение', docs: 'Документация', pricing: 'Цены' },
     skills: 'Навыки',
+    perimeter: 'Perimeter',
+    getStarted: 'Начать',
   },
   github: { star: 'Поставить звезду на GitHub', stars: 'звёзд', dismiss: 'Скрыть' },
   footer: {
@@ -422,6 +447,7 @@ export const ru: KitStrings = {
     'meaning-masking': 'Маскирование на сервере по смыслу данных',
     'model-data-controls': 'Контроль над тем, что уходит в модель',
     'audit-trail': 'Журнал аудита, объединённый с происхождением знаний',
+    'agent-approved-writes': 'Изменения агентов с вашего одобрения',
     'anonymous-web-demo': 'Анонимное веб-демо',
     'clone-demo': 'Клонирование демо-проекта',
     perimeter: 'DataTug Perimeter',
@@ -444,12 +470,13 @@ export const ru: KitStrings = {
   perimeter: {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "Быстро развивается",
     "title": "Кто может добраться до ваших данных",
     "accent": "и почему?",
     "lede": {
-      "app": "Доступ к данным разбросан по правам в базах, группам и ролям, и целиком его не видит никто. Perimeter создаётся, чтобы собрать его в одном месте, рядом с данными, которые вы исследуете в DataTug.",
-      "ai": "Прежде чем ваши данные начнут запрашивать больше людей и ИИ-агентов, нужно знать, кто может до них добраться. Perimeter создаётся, чтобы показать всю картину: доступ выдаётся и проверяется осознанно, а не наугад.",
-      "io": "Perimeter проектируется как единый взгляд на доступ ко всем вашим базам: из прямых прав, групп и собственных ролей СУБД, с записью каждого временного доступа и каждого действия."
+      "app": "Доступ к данным разбросан по правам в базах, группам и ролям, и целиком его не видит никто. Perimeter собирает его в одном месте, рядом с данными, которые вы исследуете в DataTug.",
+      "ai": "Прежде чем ваши данные начнут запрашивать больше людей и ИИ-агентов, нужно знать, кто может до них добраться. Perimeter показывает всю картину: доступ выдаётся и проверяется осознанно, а не наугад.",
+      "io": "Perimeter — единый взгляд на доступ ко всем вашим базам: из прямых прав, групп и собственных ролей СУБД, с записью каждого временного доступа и каждого действия."
     },
     "pointsLabel": "Для чего нужен Perimeter",
     "points": [
@@ -463,7 +490,17 @@ export const ru: KitStrings = {
       "player": "Фильм о DataTug Perimeter",
       "close": "Закрыть видео"
     },
-    "vision": "Фильм показывает замысел. Perimeter в разработке и пока недоступен.",
+    "shortFilm": {
+      "title": "Смотреть короткую версию",
+      "play": "Воспроизвести короткий фильм о DataTug Perimeter",
+      "player": "DataTug Perimeter, короткий фильм"
+    },
+    "agentsFilm": {
+      "title": "Смотреть фильм об ИИ-агентах",
+      "play": "Воспроизвести фильм DataTug об ИИ-агентах и вашей базе данных",
+      "player": "Фильм DataTug об ИИ-агентах"
+    },
+    "status": "Perimeter стремительно развивается. Полные возможности — совсем скоро.",
     "inEnglish": "Фильм на английском.",
     "englishOnly": "(англ.)",
     "videos": "Все фильмы о DataTug"

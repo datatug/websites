@@ -18,7 +18,9 @@ export const de: Deep<KitStrings> = {
       "docs": "Dokumentation",
       "pricing": "Preise"
     },
-    "skills": "Skills"
+    "skills": "Skills",
+    "perimeter": "Perimeter",
+    "getStarted": "Loslegen"
   },
   "github": {
     "star": "Stern auf GitHub vergeben",
@@ -253,12 +255,13 @@ export const de: Deep<KitStrings> = {
   "perimeter": {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "Entwickelt sich rasant",
     "title": "Wer kann auf Ihre Daten zugreifen,",
     "accent": "und warum?",
     "lede": {
-      "app": "Der Zugriff auf Ihre Daten verteilt sich auf Datenbankrechte, Gruppen und Rollen, und niemand sieht das Gesamtbild. Perimeter wird entwickelt, um ihn an einem Ort zusammenzuführen, direkt neben den Daten, die Sie in DataTug erkunden.",
-      "ai": "Bevor mehr Menschen und KI-Agenten Ihre Daten abfragen, müssen Sie wissen, wer darauf zugreifen kann. Perimeter wird entwickelt, um das Gesamtbild zu zeigen, damit Zugriff entschieden und geprüft wird, nicht geraten.",
-      "io": "Perimeter wird als eine einheitliche Sicht auf den Zugriff über alle Ihre Datenbanken entworfen: aufgebaut aus direkten Rechten, Gruppen und nativen Datenbankrollen, mit einem Protokoll jeder befristeten Freigabe und jeder Aktion."
+      "app": "Der Zugriff auf Ihre Daten verteilt sich auf Datenbankrechte, Gruppen und Rollen, und niemand sieht das Gesamtbild. Perimeter führt ihn an einem Ort zusammen, direkt neben den Daten, die Sie in DataTug erkunden.",
+      "ai": "Bevor mehr Menschen und KI-Agenten Ihre Daten abfragen, müssen Sie wissen, wer darauf zugreifen kann. Perimeter zeigt das Gesamtbild, damit Zugriff entschieden und geprüft wird, nicht geraten.",
+      "io": "Perimeter ist eine einheitliche Sicht auf den Zugriff über alle Ihre Datenbanken: aufgebaut aus direkten Rechten, Gruppen und nativen Datenbankrollen, mit einem Protokoll jeder befristeten Freigabe und jeder Aktion."
     },
     "pointsLabel": "Wofür Perimeter da ist",
     "points": [
@@ -267,12 +270,22 @@ export const de: Deep<KitStrings> = {
       "Prüfen, wer was wann getan hat."
     ],
     "film": {
-      "title": "Den Perimeter-Visionsfilm ansehen",
+      "title": "Den Perimeter-Film ansehen",
       "play": "Den DataTug-Perimeter-Film abspielen",
       "player": "DataTug-Perimeter-Film",
       "close": "Video schließen"
     },
-    "vision": "Der Film zeigt die Vision. Perimeter ist in Entwicklung und noch nicht verfügbar.",
+    "shortFilm": {
+      "title": "Die Kurzfassung ansehen",
+      "play": "Den kurzen DataTug-Perimeter-Film abspielen",
+      "player": "DataTug Perimeter, der Kurzfilm"
+    },
+    "agentsFilm": {
+      "title": "Den Film über KI-Agenten ansehen",
+      "play": "Den DataTug-Film über KI-Agenten und Ihre Datenbank abspielen",
+      "player": "DataTug-Film über KI-Agenten"
+    },
+    "status": "Perimeter entwickelt sich rasant. Der volle Funktionsumfang kommt bald.",
     "inEnglish": "Der Film ist auf Englisch.",
     "englishOnly": "(auf Englisch)",
     "videos": "Alle DataTug-Filme"

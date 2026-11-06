@@ -1,6 +1,6 @@
 # Install an official DataTug CLI release without a language toolchain.
 #
-#   irm https://datatug.app/install/get-cli.ps1 | iex
+#   irm https://datatug.app/get-cli.ps1 | iex
 #
 # DATATUG_INSTALL_DIR may override the default per-user destination (an absolute path).
 # DATATUG_VERSION may pin a release tag such as v0.32.0.

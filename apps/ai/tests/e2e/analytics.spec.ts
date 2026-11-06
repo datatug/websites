@@ -130,9 +130,10 @@ test('positive control: the hit test does find menu items under the banner when 
   expect((await menuLinksCovered(page)).length, 'with the banner in the way the detector reports covered items').toBeGreaterThan(0);
 });
 
-test('the bottom call-to-action bar rises above the banner instead of sitting under it', async ({ page }) => {
+test('the bottom call-to-action bar rises above the banner instead of sitting under it (wider than a phone)', async ({ page }) => {
   await interceptGoogle(page);
-  await page.setViewportSize({ width: 375, height: 667 });
+  // at 480px and below the bar steps aside while the banner is open (the next test)
+  await page.setViewportSize({ width: 560, height: 667 });
   await page.goto('/');
   await expect(banner(page)).toBeVisible();
   const bar = page.locator('[data-bar]');
@@ -150,6 +151,23 @@ test('the bottom call-to-action bar rises above the banner instead of sitting un
     return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('a') === el;
   });
   expect(hit, "the bar's call to action can be clicked").toBe(true);
+});
+
+test('on a phone the bottom bar steps aside while the banner is open, and comes back after a choice (design review 2026-11-06)', async ({ page }) => {
+  await interceptGoogle(page);
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/');
+  await expect(banner(page)).toBeVisible();
+  const bar = page.locator('[data-bar]');
+  for (let y = 700; y < 8000 && (await bar.getAttribute('data-visible')) !== 'true'; y += 250) {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await page.waitForTimeout(150);
+  }
+  await expect(bar).toHaveAttribute('data-visible', 'true');
+  await expect(bar).toBeHidden();
+  await banner(page).getByRole('button', { name: 'Reject' }).click();
+  await expect(banner(page)).toBeHidden();
+  await expect(bar).toBeVisible();
 });
 
 for (const path of ['/', '/ru/']) {
@@ -212,7 +230,7 @@ test('a menu left open while the window grows past the menu\'s breakpoint does n
 });
 for (const [w, h] of [
   [1280, 800],
-  [375, 667],
+  [560, 667],
 ] as const) {
   test(`Tabbing into the bottom bar's own controls scrolls nothing and keeps focus on them at ${w}x${h}`, async ({ page }) => {
     await interceptGoogle(page);

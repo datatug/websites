@@ -18,7 +18,9 @@ export const it: Deep<KitStrings> = {
       "docs": "Documentazione",
       "pricing": "Prezzi"
     },
-    "skills": "Skill"
+    "skills": "Skill",
+    "perimeter": "Perimeter",
+    "getStarted": "Inizia"
   },
   "github": {
     "star": "Stella su GitHub",
@@ -253,12 +255,13 @@ export const it: Deep<KitStrings> = {
   "perimeter": {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "In rapida evoluzione",
     "title": "Chi può accedere ai tuoi dati,",
     "accent": "e perché?",
     "lede": {
-      "app": "L'accesso ai tuoi dati è sparso tra permessi del database, gruppi e ruoli, e nessuno ha il quadro completo. Perimeter è in fase di sviluppo per riunirlo in un unico posto, accanto ai dati che esplori in DataTug.",
-      "ai": "Prima che più persone e agenti IA interroghino i tuoi dati, devi sapere chi può accedervi. Perimeter è in fase di sviluppo per mostrare il quadro completo, così l'accesso viene deciso e verificato, non indovinato.",
-      "io": "Perimeter è progettato come un'unica vista degli accessi a tutti i tuoi database: costruita da permessi diretti, gruppi e ruoli nativi del database, con la traccia di ogni accesso temporaneo e di ogni azione."
+      "app": "L'accesso ai tuoi dati è sparso tra permessi del database, gruppi e ruoli, e nessuno ha il quadro completo. Perimeter lo riunisce in un unico posto, accanto ai dati che esplori in DataTug.",
+      "ai": "Prima che più persone e agenti IA interroghino i tuoi dati, devi sapere chi può accedervi. Perimeter mostra il quadro completo, così l'accesso viene deciso e verificato, non indovinato.",
+      "io": "Perimeter è un'unica vista degli accessi a tutti i tuoi database: costruita da permessi diretti, gruppi e ruoli nativi del database, con la traccia di ogni accesso temporaneo e di ogni azione."
     },
     "pointsLabel": "A cosa serve Perimeter",
     "points": [
@@ -267,12 +270,22 @@ export const it: Deep<KitStrings> = {
       "Verificare chi ha fatto cosa, e quando."
     ],
     "film": {
-      "title": "Guarda il video della visione di Perimeter",
+      "title": "Guarda il video di Perimeter",
       "play": "Riproduci il video di DataTug Perimeter",
       "player": "Video di DataTug Perimeter",
       "close": "Chiudi video"
     },
-    "vision": "Il video mostra la visione. Perimeter è in sviluppo e non è ancora disponibile.",
+    "shortFilm": {
+      "title": "Guarda la versione breve",
+      "play": "Riproduci il video breve su DataTug Perimeter",
+      "player": "DataTug Perimeter, il video breve"
+    },
+    "agentsFilm": {
+      "title": "Guarda il video sugli agenti IA",
+      "play": "Riproduci il video di DataTug sugli agenti IA e il tuo database",
+      "player": "Video di DataTug sugli agenti IA"
+    },
+    "status": "Perimeter si evolve rapidamente. Le funzionalità complete arrivano presto.",
     "inEnglish": "Il video è in inglese.",
     "englishOnly": "(in inglese)",
     "videos": "Tutti i video di DataTug"

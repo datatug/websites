@@ -18,7 +18,9 @@ export const zhtw: Deep<KitStrings> = {
       "docs": "文件",
       "pricing": "價格"
     },
-    "skills": "技能"
+    "skills": "技能",
+    "perimeter": "Perimeter",
+    "getStarted": "開始使用"
   },
   "github": {
     "star": "在 GitHub 上加星",
@@ -253,12 +255,13 @@ export const zhtw: Deep<KitStrings> = {
   "perimeter": {
     "id": "perimeter",
     "kicker": "DataTug Perimeter",
+    "chip": "快速演進中",
     "title": "誰能存取你的資料，",
     "accent": "又是為什麼？",
     "lede": {
-      "app": "資料存取權限分散在資料庫授權、群組和角色之中，沒有人能看到全貌。Perimeter 正在開發中，目標是把這些集中到一處，就在你用 DataTug 探索的資料旁邊。",
-      "ai": "在更多人和 AI 代理查詢你的資料之前，你需要知道誰能存取它。Perimeter 正在開發中，用來呈現全貌，讓存取權限經過決策與稽核，而不是靠猜。",
-      "io": "Perimeter 正在設計為涵蓋你所有資料庫的統一存取視圖：以直接授權、群組和資料庫原生角色建構，並記錄每一次臨時授權與每一個操作。"
+      "app": "資料存取權限分散在資料庫授權、群組和角色之中，沒有人能看到全貌。Perimeter 把這些集中到一處，就在你用 DataTug 探索的資料旁邊。",
+      "ai": "在更多人和 AI 代理查詢你的資料之前，你需要知道誰能存取它。Perimeter 呈現全貌，讓存取權限經過決策與稽核，而不是靠猜。",
+      "io": "Perimeter 是涵蓋你所有資料庫的統一存取視圖：以直接授權、群組和資料庫原生角色建構，並記錄每一次臨時授權與每一個操作。"
     },
     "pointsLabel": "Perimeter 的用途",
     "points": [
@@ -267,12 +270,22 @@ export const zhtw: Deep<KitStrings> = {
       "稽核誰在何時做了什麼。"
     ],
     "film": {
-      "title": "觀看 Perimeter 願景影片",
+      "title": "觀看 Perimeter 影片",
       "play": "播放 DataTug Perimeter 影片",
       "player": "DataTug Perimeter 影片",
       "close": "關閉影片"
     },
-    "vision": "影片展示的是願景。Perimeter 正在開發中，尚無法使用。",
+    "shortFilm": {
+      "title": "觀看精簡版",
+      "play": "播放 DataTug Perimeter 短片",
+      "player": "DataTug Perimeter 短片"
+    },
+    "agentsFilm": {
+      "title": "觀看關於 AI 代理的影片",
+      "play": "播放關於 AI 代理與你的資料庫的 DataTug 影片",
+      "player": "關於 AI 代理的 DataTug 影片"
+    },
+    "status": "Perimeter 正在快速演進，完整功能即將推出。",
     "inEnglish": "影片為英文。",
     "englishOnly": "(英文)",
     "videos": "所有 DataTug 影片"

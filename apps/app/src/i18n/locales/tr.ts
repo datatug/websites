@@ -304,12 +304,18 @@ export const tr: Dict = {
       "close": "Videoyu kapat",
       "play": "DataTug tanıtım videosunu oynat",
       "player": "DataTug tanıtımı",
-      "all": "Tüm videolar"
+      "all": "Tüm videolar",
+      "short": "Vaktiniz az mı? 30 saniyede izleyin"
     },
     "exploreVideo": {
       "title": "İzleyin: nerede yetersiz satıyoruz?",
       "play": "Kişi başı satış anlatım videosunu oynat",
       "player": "Nerede yetersiz satıyoruz? — DataTug anlatım videosu"
+    },
+    "sourcesVideo": {
+      "title": "İzleyin: her teknoloji yığını, tek liman",
+      "play": "Filmi oynat: DataTug zaten kullandığınız veritabanlarıyla çalışır",
+      "player": "Her teknoloji yığını, tek liman — DataTug filmi"
     },
     "meaningGraph": {
       "eyebrow": "Anlamlar, MeaningGraph.I/O ile",

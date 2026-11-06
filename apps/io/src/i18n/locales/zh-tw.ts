@@ -45,7 +45,7 @@ export const aiCopy = {
     {
       "title": "整合到你的 AI 代理中",
       "text": "Claude Code 技能支援專案設定、探索、結構描述掃描和驗證。本機 MCP 伺服器公開專案探索、結構描述和已儲存的 SQL 查詢。在 MCP Apps 總管開發人員預覽中，將已儲存的 SQLite 結果作為資料表和記錄進行探索、排序和分頁，並使用參數重新執行查詢。已使用貢獻者參考主機進行測試；請參閱 MCP 指南了解支援範圍。",
-      "first": "/plugin marketplace add sneat-co/ai-marketplace",
+      "first": "/plugin marketplace add datatug/ai-marketplace",
       "label": "從這裡開始"
     }
   ],

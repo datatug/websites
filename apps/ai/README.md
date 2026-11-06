@@ -73,6 +73,10 @@ without moving focus), the question, the button. Without JavaScript the tabs are
 shown (a static page cannot render another question per link), the question stays
 editable and the form submits.
 
+## Navigation
+
+The header is datatug.ai's own (`nav` in `src/layouts/Page.astro`, the kit's `SiteHeader` `nav` prop): **Perimeter · Skills · App · Pricing · Get started**, the brand on the left. Pricing is datatug.app's pricing page (`PRICING_URL`); App is the app's start page; Get started is the home hero's copy-install call to action (`/#get-started`). The docs are in the footer and in contextual links, not in the header.
+
 ## Structure
 
 | path | what |
@@ -84,6 +88,10 @@ editable and the form submits.
 | `src/mock/*` | the data boundary: what is real, what is prototype. See `src/mock/README.md` |
 | `src/components/sections/*` | one component per page section, in the order `HomePage.astro` lists them. `Ways.astro` is "Three ways to use DataTug with AI" (`#three-ways`, after the result, before the meaning section); its three ways, commands and features are `WAYS` in `src/data/structure.ts`, every status on it comes from the registry, and `datatug.io/ai/` links to its anchor |
 | `src/components/SkillsPage.astro` | the skills page, `/skills/` and `/ru/skills/` (`src/pages/skills.astro`, `src/pages/[locale]/skills.astro`): how to install the DataTug plugin into a coding agent, which agents work, and every skill in the plugin with its status. It replaces datatug.io's `/ai/skills/`, which links here and becomes a 301 when this site is indexable (`apps/io/redirects.mjs`). The skills, their statuses and the evidence for each are `SKILLS` and `AGENTS` in `src/data/structure.ts`; the first way on the home page links to it |
+| `src/components/PerimeterPage.astro` | the Perimeter page, `/perimeter/` and `/ru/perimeter/` (every locale): the three pillars (control access, mask sensitive fields, approve changes) with registry statuses, the labelled illustrative scenario (a customer cannot log in), what Perimeter can and cannot promise, and the call to action that copies the sentence for `/install-perimeter.md`. What works today follows datatug/backstage `docs/perimeter/capability-status.md`; the skeleton is `PERIMETER_PILLARS` and `PERIMETER_STORY` in `src/data/structure.ts` |
+| `src/components/CopyPrompt.astro` | copy-to-agent: a button that copies one sentence for an AI agent ("Read https://datatug.ai/install-skills.md and follow it ..."), the sentence shown as text (the no-JavaScript fallback), a polite live region that confirms the copy, and a link to the guide. The home hero (`#get-started`, the header's Get started), the skills page and the Perimeter page use it |
+| `src/install/guides.ts`, `src/pages/install-*.md.ts` | the two agent install guides, `/install-skills.md` and `/install-perimeter.md`, generated at build time from ONE shared foundation (rules, CLI, skills per agent, check), so they cannot drift; statuses come from the registry. Served as `text/markdown; charset=utf-8` (`astro.config.mjs` writes the rule into `_headers`). Every command is cited at the top of `guides.ts` |
+| `src/components/sections/Problems.astro` | the three AI problems right under the hero (`#ai-problems`): uncontrolled access (Perimeter), agents that do not understand the data (MeaningGraph + Skills), agents that struggle to investigate (Detective + Skills), then where they meet. `PROBLEMS` in `src/data/structure.ts` |
 | `src/components/Flow.astro`, `Views.astro` | the hero's chain/graph and its three views of the answer (carousel on phones) |
 | `src/scripts/*` | island runtime (trace, AG Grid and chart, meaning inspector, carousel) |
 | `src/styles/art.css`, `public/img/` | section artwork; how it was made is in `image-prompts.md` |
@@ -204,11 +212,13 @@ using what the font produces; the outlines are artwork, not font software. Each 
 is `role="img"` with the phrase as its accessible name. The arrow is a separate,
 decorative element.
 
-**Images.** Every painting except the hero is **decorative**: it illustrates the adjacent
-text and adds no information, so it has `alt=""` and is hidden from assistive technology
-(`SectionArt`, the CSS-background sections, the closing scene). The hero painting is the
-one image with a text alternative (a concise sentence in each language, in the
-dictionary as `hero.artAlt`), because it is the page's key visual. The social card's alt
+**Images.** Every painting except the hero and the card paintings is **decorative**: it
+illustrates the adjacent text and adds no information, so it has `alt=""` and is hidden
+from assistive technology (`SectionArt`, the CSS-background sections, the closing scene).
+The hero painting has a text alternative (a concise sentence in each language, in the
+dictionary as `hero.artAlt`), because it is the page's key visual. So do the card
+paintings (`CardArt`: the `/perimeter/` pillars and scenario, the home page's three
+problems; `artAlt` next to each card's copy), because each pictures its card's idea. The social card's alt
 text is `og.alt`. Below-the-fold CSS backgrounds (about 145 kB) are released by
 `src/scripts/art.ts` a screen or two before they scroll in; without JavaScript they load
 at once. Provenance and licensing of the artwork are in

@@ -54,8 +54,8 @@ export const PRICING_CHECKS = [
  */
 const installRedirect = (name, query = '') => ({
   path: `/install/${name}${query}`,
-  expect: `a 301 to https://datatug.app/install/${name}${query}, with no body`,
-  test: (r) => (r.status === 301 && r.location === `https://datatug.app/install/${name}${query}` && r.body === '' && !/html/i.test(r.type) ? '' : `status ${r.status}, location ${r.location ?? '(none)'}, type ${r.type}, ${r.body.length} bytes`),
+  expect: `a 301 to https://datatug.app/${name}${query}, with no body`,
+  test: (r) => (r.status === 301 && r.location === `https://datatug.app/${name}${query}` && r.body === '' && !/html/i.test(r.type) ? '' : `status ${r.status}, location ${r.location ?? '(none)'}, type ${r.type}, ${r.body.length} bytes`),
 });
 export const INSTALL_REDIRECT_CHECKS = ['get-cli', 'get-cli.ps1'].flatMap((name) => [installRedirect(name), installRedirect(name, '?ref=smoke')]);
 

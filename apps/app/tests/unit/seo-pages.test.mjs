@@ -31,8 +31,8 @@ const pages = [
   {
     file: 'en/features/mcp-server/index.html',
     url: 'https://datatug.app/en/features/mcp-server/',
-    h1: 'Database MCP server',
-    phrases: ['database mcp server', 'postgres', 'sqlite', 'give an ai agent read-only database access'],
+    h1: 'MCP for database: a database MCP server',
+    phrases: ['mcp for database', 'database mcp server', 'mcp server postgres', 'model context protocol', 'structured query language', 'command-line interface', 'give an ai agent read-only database access'],
   },
   {
     file: 'en/compare/chat2db/index.html',
@@ -57,6 +57,18 @@ const pages = [
     url: 'https://datatug.app/en/learn/query-firestore-with-sql/',
     h1: 'Query Firestore with SQL',
     phrases: ['query firestore with sql', 'firestore query tool'],
+  },
+  {
+    file: 'en/supported-databases/mongodb/index.html',
+    url: 'https://datatug.app/en/supported-databases/mongodb/',
+    h1: 'MongoDB query tool CLI',
+    phrases: ['mongodb query tool cli', 'query mongodb from the cli'],
+  },
+  {
+    file: 'en/supported-databases/redis/index.html',
+    url: 'https://datatug.app/en/supported-databases/redis/',
+    h1: 'Redis query tool',
+    phrases: ['redis query tool', 'query redis from the cli'],
   },
   {
     file: 'en/learn/join-postgresql-and-mysql/index.html',
@@ -104,4 +116,65 @@ test('each new SEO page has one H1, a short title, a 140-160 character descripti
     assert.match(html, /href="https:\/\/openvaultdb\.com\/"/);
     assert.match(html, /href="\/en\/under-the-hood\/ovdb-session-storage\/"/);
   }
+  const mcp = read('en/features/mcp-server/index.html');
+  const lede = decode(mcp.match(/<p class="lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
+  assert.match(lede, /MCP for database means/);
+  assert.match(lede, /A database MCP server is/);
+  assert.match(lede, /MCP server Postgres means/);
+  assert.match(lede, /Model Context Protocol/);
+  assert.match(lede, /Structured Query Language/);
+  assert.match(lede, /command-line interface/);
+  const ways = read('en/ways-to-use/index.html');
+  assert.match(ways, /<p class="ways-lede">[\s\S]*<a href="\/en\/features\/mcp-server\/">MCP for database<\/a>/);
+  assert.match(ways, /<a href="\/en\/supported-databases\/mongodb\/">MongoDB query tool CLI<\/a>/);
+  assert.match(ways, /<a href="\/en\/supported-databases\/redis\/">Redis query tool<\/a>/);
+  assert.match(ways, /<a href="\/en\/features\/mcp-server\/">Database MCP server<\/a>/);
+  assert.match(ways, /<a href="\/en\/features\/mcp-server\/">MCP server<\/a>/);
+});
+
+test('MongoDB and Redis pages define each query term in the lede and do not claim a browser path', opts, () => {
+  const ledeOf = (html) => decode(html.match(/<p class="lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
+  const mongo = read('en/supported-databases/mongodb/index.html');
+  const redis = read('en/supported-databases/redis/index.html');
+  const mongoLede = ledeOf(mongo);
+  assert.match(mongoLede, /MongoDB is a document database/);
+  assert.match(mongoLede, /Structured Query Language/);
+  assert.match(mongoLede, /command-line interface/);
+  assert.match(mongoLede, /TugQL is/);
+  assert.match(mongoLede, /Binary JSON/);
+  assert.match(mongoLede, /JavaScript Object Notation/);
+  assert.match(mongoLede, /user interface/);
+  assert.match(mongoLede, /Redis is an in-memory data store/);
+  assert.match(mongoLede, /query MongoDB from the CLI/);
+  const redisLede = ledeOf(redis);
+  assert.match(redisLede, /Redis is an in-memory data store/);
+  assert.match(redisLede, /Structured Query Language/);
+  assert.match(redisLede, /command-line interface/);
+  assert.match(redisLede, /TugQL is/);
+  assert.match(redisLede, /Access Control List/);
+  assert.match(redisLede, /Transport Layer Security/);
+  assert.match(redisLede, /JavaScript Object Notation/);
+  assert.match(redisLede, /GET reads one key/);
+  assert.match(redisLede, /user interface/);
+  assert.match(redisLede, /MongoDB is a document database/);
+  assert.match(redisLede, /query Redis from the CLI/);
+  for (const html of [mongo, redis]) {
+    assert.match(html, /Browser and hosted availability are unverified/);
+    assert.match(html, /Not verified by this catalogue/);
+    assert.match(html, /DataTug CLI is open source/);
+    assert.match(html, /Apache License 2\.0/);
+    assert.doesNotMatch(html, /browser (?:and hosted )?(?:support|availability) (?:is|are) verified/i);
+    assert.doesNotMatch(html, /Web UI (?:can|supports)/i);
+  }
+  assert.match(mongo, /href="\/en\/supported-databases\/redis\/"/);
+  assert.match(redis, /href="\/en\/supported-databases\/mongodb\/"/);
+  const catalogue = read('en/supported-databases/index.html');
+  assert.match(catalogue, /<tr id="mongodb"[^>]*><th scope="row"[^>]*><a href="\/en\/supported-databases\/mongodb\/"[^>]*>MongoDB<\/a>/);
+  assert.match(catalogue, /<tr id="redis"[^>]*><th scope="row"[^>]*><a href="\/en\/supported-databases\/redis\/"[^>]*>Redis<\/a>/);
+  assert.match(read('en/features/cli/index.html'), /href="\/en\/supported-databases\/mongodb\/"/);
+  assert.match(read('en/features/cli/index.html'), /href="\/en\/supported-databases\/redis\/"/);
+  assert.match(read('en/learn/index.html'), /href="\/en\/supported-databases\/mongodb\/"/);
+  assert.match(read('en/learn/index.html'), /href="\/en\/supported-databases\/redis\/"/);
+  assert.match(read('en/compare/index.html'), /href="\/en\/supported-databases\/mongodb\/"/);
+  assert.match(read('en/compare/index.html'), /href="\/en\/supported-databases\/redis\/"/);
 });

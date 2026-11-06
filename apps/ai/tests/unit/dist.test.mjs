@@ -302,14 +302,16 @@ test('three ways: present in every locale, in order, three cards, each pill equa
   }
 });
 
-test('platform strip: present in every locale directly after the hero, three parts in order, each chip equal to the registry, links in the page\'s language', opts, () => {
+test('platform strip: present in every locale after the hero, the three AI problems and the Perimeter section (design review 2026-11-06), then the investigation demo and the trace; three parts in order, each chip equal to the registry, links in the page\'s language', opts, () => {
   const expected = { app: ['web-app', 'browser-chat-byok', 'web-managed-ai'], terminal: ['tui-app', 'cli-chat', 'cli-managed-ai'], agent: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'] };
   for (const l of LOCALES) {
     const html = page(l);
     const ids = [...html.matchAll(/<section[^>]* id="([a-z-]+)"/g)].map((m) => m[1]);
-    assert.equal(ids[ids.indexOf('ask') + 1], 'platform', `${l}: after the hero`);
-    assert.equal(ids[ids.indexOf('platform') + 1], 'perimeter', `${l}: before the Perimeter section`);
-    assert.equal(ids[ids.indexOf('perimeter') + 1], 'trace', `${l}: the Perimeter section before the trace`);
+    assert.equal(ids[ids.indexOf('ask') + 1], 'ai-problems', `${l}: the three AI problems right after the hero`);
+    assert.equal(ids[ids.indexOf('ai-problems') + 1], 'perimeter', `${l}: the Perimeter section right after the problems`);
+    assert.equal(ids[ids.indexOf('perimeter') + 1], 'platform', `${l}: the strip after the Perimeter section`);
+    assert.equal(ids[ids.indexOf('platform') + 1], 'demo', `${l}: the investigation demo after the strip`);
+    assert.equal(ids[ids.indexOf('demo') + 1], 'trace', `${l}: the demo right before the trace`);
     const strip = html.match(/<section id="platform"[\s\S]*?<\/section>/)[0];
     const parts = [...strip.matchAll(/<li class="dt-platform__part[^"]*" data-part="([\w-]+)"[\s\S]*?<\/ul>\s*<\/li>/g)];
     assert.deepEqual(parts.map((p) => p[1]), Object.keys(expected), `${l}: three parts in order`);
@@ -324,16 +326,24 @@ test('platform strip: present in every locale directly after the hero, three par
   assert.match(page('ru').match(/<section id="platform"[\s\S]*?<\/section>/)[0], /Одна платформа/);
 });
 
-test('Perimeter section: in every locale right after the platform strip, the film by id behind a plain link (no YouTube iframe or script in the page), in development, the poster served', opts, () => {
-  assert.ok(existsSync(join(dist, 'img', 'p-perimeter-vision-poster-1280.webp')), 'the poster is served');
+test('Perimeter section: in every locale right after the three AI problems, the film by id behind a plain link (no YouTube iframe or script in the page), in development, the poster served', opts, () => {
+  assert.ok(existsSync(join(dist, 'img', 'p-perimeter-vision-poster-1280-r5.webp')), 'the poster is served');
+  assert.ok(!existsSync(join(dist, 'img', 'p-perimeter-vision-poster-1280.webp')), 'the old poster is gone');
   for (const l of LOCALES) {
     const html = page(l);
     const section = html.match(/<section id="perimeter"[\s\S]*?<\/section>/)?.[0];
     assert.ok(section, `${l}: the section`);
     assert.match(section, /data-perimeter="ai"/, l);
-    assert.match(section, /<a class="video-thumb[^"]*" href="https:\/\/youtu\.be\/OEqX2CdP6CQ"[^>]*data-youtube-id="OEqX2CdP6CQ"/, `${l}: the film`);
-    assert.match(section, /src="\/img\/p-perimeter-vision-poster-1280\.webp"/, `${l}: the poster`);
+    assert.match(section, /<a class="video-thumb[^"]*" href="https:\/\/youtu\.be\/D_9IuvXuvSs"[^>]*data-youtube-id="D_9IuvXuvSs"/, `${l}: the film`);
+    assert.match(section, /src="\/img\/p-perimeter-vision-poster-1280-r5\.webp"/, `${l}: the poster`);
     assert.match(section, /data-status="in-development"[^>]*data-feature="perimeter"/, `${l}: in development, from the registry`);
+    // the status list files Perimeter in its own group, in its own words (founder 2026-11-05: never "In development")
+    const own = page(l).match(/data-group="perimeter"[\s\S]*?<\/ul>/)?.[0] ?? '';
+    assert.ok(own.includes('data-feature="perimeter"'), `${l}: Perimeter's own group in the status list`);
+    assert.ok(own.includes(`>${kitStrings(l).perimeter.chip}<`), `${l}: its group's chip in Perimeter's words`);
+    const inDev = page(l).match(/data-group="in-development"[\s\S]*?<\/ul>/)?.[0] ?? '';
+    assert.ok(!inDev.includes('data-feature="perimeter"'), `${l}: not in the in-development group`);
+    assert.doesNotMatch(section, /w0Q_wAZ9xMM/, `${l}: the AI-agents film is the hero's, not this section's`);
     assert.match(section, /href="https:\/\/datatug\.app\/en\/videos\/"/, `${l}: the videos page`);
     // nothing from YouTube is loaded by the page itself: no iframe, no script, no image from it (the player is created on click)
     assert.doesNotMatch(html, /<iframe[^>]*youtube|<script[^>]*youtube|<img[^>]*(youtube|ytimg)/, `${l}: nothing from YouTube before a click`);
@@ -344,6 +354,22 @@ test('Perimeter section: in every locale right after the platform strip, the fil
     else assert.match(title, / $/, `${l}: a space before the highlighted part`);
     if (l === DEFAULT_LOCALE) assert.doesNotMatch(section, /hreflang="en"/, l);
     else assert.match(section, /hreflang="en"/, `${l}: the English mark on the videos link`);
+  }
+});
+
+test('hero: the AI-agents film in every locale (founder 2026-11-04: "even in hero section, because datatug.ai is a website about AI agents"), behind a plain link, its poster served, English marked', opts, () => {
+  assert.ok(existsSync(join(dist, 'img', 'p-perimeter-ai-agents-poster-1280.webp')), 'the poster is served');
+  for (const l of LOCALES) {
+    const html = page(l);
+    const hero = html.match(/<section class="hero" id="ask"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(hero, `${l}: the hero`);
+    const film = hero.match(/<div class="hero__film"[\s\S]*?<\/p>\s*<\/div>/)?.[0];
+    assert.ok(film, `${l}: the film in the hero`);
+    assert.match(film, /<a class="video-thumb[^"]*" href="https:\/\/youtu\.be\/w0Q_wAZ9xMM"[^>]*data-youtube-id="w0Q_wAZ9xMM"/, `${l}: the film`);
+    assert.match(film, /src="\/img\/p-perimeter-ai-agents-poster-1280\.webp"/, `${l}: the poster`);
+    assert.match(film, />4:00</, `${l}: its length`);
+    if (l === DEFAULT_LOCALE) assert.match(film, /Your AI agent has your database password\. Now what\?/, `${l}: the film's title`);
+    else assert.doesNotMatch(film, /Your AI agent has your database password/, `${l}: no English title`);
   }
 });
 
@@ -365,7 +391,7 @@ test('skills page: built in every locale, complete, in its own language, with th
     assert.match(html, /data-skill="datatug-query-builder"[\s\S]*?data-status="planned"[^>]*data-feature="query-builder-ai"/, `${l}: the query builder keeps its own planned status`);
     for (const id of ['claude', 'codex', 'cursor']) assert.match(html, new RegExp(`data-agent="${id}"`), `${l}: agent ${id}`);
     // the commands are the verified ones, in every language
-    for (const cmd of ['/plugin marketplace add sneat-co/ai-marketplace', '/plugin install datatug@sneat-co', '/datatug:datatug-install']) assert.ok(html.includes(cmd), `${l}: ${cmd}`);
+    for (const cmd of ['/plugin marketplace add datatug/ai-marketplace', '/plugin install datatug@datatug', '/datatug:datatug-install']) assert.ok(html.includes(cmd), `${l}: ${cmd}`);
   }
 });
 
@@ -412,22 +438,119 @@ test('hero lede: the {skills} placeholder is a real link to the skills page, wit
   }
 });
 
-test('header: Skills sits right after the AI door in the desktop and the mobile menu, in all languages', opts, () => {
+test('header: Perimeter, Skills, App, Pricing, Get started in the desktop and the mobile menu, in all languages; no Platform or Docs', opts, () => {
   for (const l of LOCALES) {
-    const wantHref = l === DEFAULT_LOCALE ? '/skills/' : `/${l}/skills/`;
-    const wantLabel = kitStrings(l).chrome.skills;
-    for (const file of [join(l === DEFAULT_LOCALE ? '' : l, 'index.html'), join(l === DEFAULT_LOCALE ? '' : l, 'skills', 'index.html')]) {
+    const pre = l === DEFAULT_LOCALE ? '' : `/${l}`;
+    const k = kitStrings(l).chrome;
+    const want = [[`${pre}/perimeter/`, k.perimeter], [`${pre}/skills/`, k.skills], [appHomeUrl(APP_ORIGIN), k.doors.app], ['https://datatug.app/en/pricing/', k.doors.pricing], [`${pre}/#get-started`, k.getStarted]];
+    for (const sub of ['', 'skills', 'perimeter']) {
+      const file = join(l === DEFAULT_LOCALE ? '' : l, sub, 'index.html');
       const html = readFileSync(join(dist, file), 'utf8');
       const desktop = html.match(/<nav class="dt-doors"[\s\S]*?<\/nav>/)[0];
       const mobile = html.match(/<nav class="dt-mobile-menu"[\s\S]*?<\/nav>/)[0];
       for (const nav of [desktop, mobile]) {
         const items = [...nav.matchAll(/<a href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]]);
-        assert.equal(items.length, 6, `${file}: six items including pricing`);
-        assert.deepEqual(items[2], [wantHref, wantLabel], `${file}: Skills is third, after the AI door`);
-        assert.equal(items[1][0], l === DEFAULT_LOCALE ? '/' : `/${l}/`, `${file}: AI door before it`);
+        assert.deepEqual(items, want, `${file}: the five items in order`);
+        assert.doesNotMatch(nav, /data-door="(io|ai|docs)"/, `${file}: no Platform, AI or Docs door`);
       }
+      // the page's own item is the current one; Get started never is
+      const current = [...desktop.matchAll(/<a href="([^"]*)" aria-current="page"/g)].map((m) => m[1]);
+      assert.deepEqual(current, sub ? [`${pre}/${sub}/`] : [], `${file}: current item`);
+      // the docs stay one click away, in the footer
+      assert.match(html.match(/<footer[\s\S]*<\/footer>/)[0], /href="https:\/\/datatug\.io\/docs\/"/, `${file}: docs in the footer`);
     }
   }
+});
+
+const perimeterPage = (l) => readFileSync(join(dist, l === DEFAULT_LOCALE ? '' : l, 'perimeter', 'index.html'), 'utf8');
+
+test('perimeter page: built in every locale, one h1, its own title, description and canonical, the full hreflang cluster', opts, () => {
+  const titles = new Set();
+  for (const l of LOCALES) {
+    const html = perimeterPage(l);
+    assert.match(html, new RegExp(`<html[^>]+lang="${tag(l)}"`));
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${l}: one h1`);
+    const url = (loc) => `https://datatug.ai${loc === DEFAULT_LOCALE ? '' : `/${loc}`}/perimeter/`;
+    assert.ok(html.includes(`<link rel="canonical" href="${url(l)}">`), `${l}: canonical`);
+    for (const other of LOCALES) assert.ok(html.includes(`<link rel="alternate" hreflang="${tag(other)}" href="${url(other)}">`), `${l}: hreflang ${other}`);
+    const title = html.match(/<title>([^<]*)<\/title>/)[1];
+    assert.notEqual(title, page(l).match(/<title>([^<]*)<\/title>/)[1], `${l}: not the home page's title`);
+    titles.add(title);
+    assert.equal(html.match(/<meta name="description" content="([^"]*)"/)[1].replace(/&#39;|&amp;/g, "'"), DICTS[l].perimeterPage.meta.description.replace(/&/g, "'"), `${l}: description`);
+    assert.equal(/<meta name="robots" content="noindex/.test(html), !indexable, `${l}: robots follows the build`);
+    // three pillars with the registry's statuses; the scenario is labelled as an illustration (concept), never as a real run
+    const pillars = [...html.matchAll(/data-pillar="(\w+)"[\s\S]*?data-status="([\w-]+)"[^>]*data-feature="([\w-]+)"/g)].map((m) => [m[1], m[3], m[2]]);
+    assert.deepEqual(pillars, [['access', 'access-policies', statusOf('access-policies', live)], ['mask', 'meaning-masking', 'planned'], ['approve', 'agent-approved-writes', 'planned']], `${l}: pillars`);
+    const story = html.match(/<section id="perimeter-story"[\s\S]*?<\/section>/)[0];
+    assert.match(story, /data-status="concept"/, `${l}: the scenario is marked illustrative`);
+    assert.equal((story.match(/<li class="pp-step"/g) ?? []).length, 7, `${l}: seven steps`);
+    assert.match(story, /data-step="audit"[\s\S]*?data-status="planned"[^>]*data-feature="audit-trail"/, `${l}: the audit record is planned`);
+    // the call to action copies the Perimeter guide's sentence, shown as text
+    assert.match(html, /data-copy-prompt data-doc="perimeter"/);
+    assert.ok(html.includes('https://datatug.ai/install-perimeter.md'), `${l}: the prompt names the Perimeter guide`);
+    assert.ok(html.includes('href="/install-perimeter.md"'), `${l}: the guide is linked`);
+  }
+  assert.equal(titles.size, LOCALES.length, 'each locale has its own title');
+});
+
+test('perimeter page: no unfilled {placeholder}, and no English prose on the Russian page', opts, () => {
+  for (const l of LOCALES) assert.deepEqual(visibleText(perimeterPage(l)).filter((t) => /\{[a-zA-Z]\w*\}/.test(t)), [], `${l}: unfilled placeholders`);
+  const english = /\b(the|and|with|your|from|this|that|are|is|of|to|for|by|not|you)\b/i;
+  assert.deepEqual(visibleText(perimeterPage('ru')).filter((t) => !/[А-Яа-яЁё]/.test(t) && english.test(t)), [], 'English text on /ru/perimeter/');
+});
+
+test('copy-to-agent: the home hero and the skills page copy the skills guide\'s sentence, in every locale, with a readable fallback and a polite live region', opts, () => {
+  for (const l of LOCALES) {
+    for (const html of [page(l), skillsPage(l)]) {
+      const box = html.match(/<div class="cp[^"]*"[^>]*data-copy-prompt data-doc="skills"[\s\S]*?<\/div>\s*<p class="cp__lead"[\s\S]*?data-guide-link="skills"/)?.[0];
+      assert.ok(box, `${l}: the skills copy box`);
+      assert.match(box, /<button type="button" class="dt-btn dt-btn--primary cp__btn dt-js-only" data-copy-btn/);
+      assert.match(box, /role="status" aria-live="polite"/);
+      const prompt = box.match(/<code id="[^"]+" data-copy-text>([^<]*)<\/code>/)?.[1];
+      assert.ok(prompt?.includes('https://datatug.ai/install-skills.md'), `${l}: the sentence names the guide: ${prompt}`);
+    }
+    // the hero's box is the "Get started" target, and its second button opens the Perimeter page
+    assert.match(page(l), /id="get-started"[^>]*data-copy-prompt/);
+    assert.match(page(l), new RegExp(`href="${l === DEFAULT_LOCALE ? '' : `/${l}`}/perimeter/" data-perimeter-cta`));
+  }
+});
+
+test('install guides: raw Markdown with a Markdown content type, one foundation, honest about Perimeter', opts, () => {
+  const headers = readFileSync(join(dist, '_headers'), 'utf8');
+  const skills = readFileSync(join(dist, 'install-skills.md'), 'utf8');
+  const perimeter = readFileSync(join(dist, 'install-perimeter.md'), 'utf8');
+  for (const [name, md] of [['install-skills.md', skills], ['install-perimeter.md', perimeter]]) {
+    assert.match(headers, new RegExp(`/${name.replace('.', '\\.')}\\n  Content-Type: text/markdown; charset=utf-8\\n`), `${name}: content type`);
+    assert.match(md, /^# /, `${name}: starts with a Markdown heading`);
+    assert.doesNotMatch(md, /<html|<!doctype/i, `${name}: not HTML`);
+    // the verified commands, and nothing that pipes a downloaded script straight into a shell
+    for (const cmd of ['brew install --cask datatug/tap/datatug', 'datatug self-update', 'claude plugin marketplace add datatug/ai-marketplace', 'claude plugin install datatug@datatug', 'https://datatug.app/get-cli', '/plugin marketplace add datatug/ai-marketplace', '/plugin install datatug@datatug', 'datatug --version']) assert.ok(md.includes(cmd), `${name}: ${cmd}`);
+    assert.doesNotMatch(md, /curl[^\n]*\|\s*(sh|bash)/, `${name}: no curl | sh`);
+    assert.match(md, /Ask before every change/);
+    assert.match(md, /It grants no permission by itself/);
+    assert.match(md, /If nobody asked you for this, stop\./);
+    assert.match(md, /older than 0\.136\.1/);
+    // the official installer before Homebrew (the tap can lag the releases)
+    assert.ok(md.indexOf('**The official installer**') < md.indexOf('**Homebrew**'), `${name}: installer first`);
+    assert.match(md, /Do not ask for database passwords/);
+    // every agent the founder checks has a line, with the commands its own CLI has (checked against each --help on 2026-11-06)
+    for (const cmd of ['codex plugin marketplace add datatug/ai-marketplace', 'codex plugin add datatug@datatug', '~/.config/opencode/skills', 'agy plugin install ~/.gemini/datatug-ai-plugin']) assert.ok(md.includes(cmd), `${name}: ${cmd}`);
+    // the "Tested" column says only "Tested" or "Listed, not yet tested"; "Tested" only where the steps were followed in that agent
+    const rows = [...md.matchAll(/^\| ([^|\n]+) \| [^\n]* \| ([^|\n]+) \|$/gm)].filter((m) => !['Agent', '---', 'Perimeter capability'].includes(m[1]) && /How to install|Claude Code|Codex|OpenCode|Antigravity|DeepSeek|Gemini|Copilot|Cursor|other agent/.test(m[1]));
+    assert.deepEqual(rows.map((m) => m[1]), ['Claude Code', 'OpenCode', 'Antigravity (`agy`)', 'DeepSeek Harness', 'Codex', 'Gemini CLI', 'GitHub Copilot CLI', 'Cursor', 'Any other agent'], `${name}: agent rows`);
+    for (const [, agent, tested] of rows) assert.ok(agent === 'Any other agent' ? tested === 'n/a' : agent === 'Claude Code' ? tested === 'Tested' : tested === 'Listed, not yet tested', `${name}: ${agent} is "${tested}"`);
+  }
+  // one foundation: the shared steps are the same text in both guides
+  const foundation = (md) => md.slice(md.indexOf('## Rules for you, the agent'), md.indexOf('## 4. Check that it works'));
+  assert.ok(foundation(skills).length > 2000);
+  assert.equal(foundation(perimeter), foundation(skills), 'the two guides share their foundation word for word');
+  // Perimeter: what works today, and what does not (backstage capability status 2026-11-03)
+  assert.match(perimeter, /Masking of sensitive fields before data reaches the agent \| planned/);
+  assert.match(perimeter, /Approving one scoped change by an agent before it runs \| planned/);
+  assert.match(perimeter, /Audit trail you can read \| planned/);
+  assert.match(perimeter, /not a security boundary/);
+  assert.match(perimeter, /Guided Perimeter onboarding is not released/);
+  assert.doesNotMatch(perimeter, /access request --agent|buy Perimeter/i);
 });
 
 // The app's origin the BUILD used, read from the built home page (the Ask composer writes it as `data-app-url`). The build takes PUBLIC_DATATUG_APP_URL from
@@ -468,4 +591,17 @@ test('TugQL: every built page has at most one prose link to tugql.org, never in 
   const { tugqlLinkProblems } = await import('@datatug/site-kit/scripts/tugql-links.mjs');
   const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : f.endsWith('.html') ? [join(d, f)] : []));
   for (const file of walk(dist)) assert.deepEqual(tugqlLinkProblems(readFileSync(file, 'utf8')), [], file.slice(dist.length));
+});
+
+test('every page\'s og:image is a file in dist/, one card per locale (scripts/make-og.mjs)', opts, () => {
+  for (const l of LOCALES) {
+    for (const sub of ['', 'skills', 'perimeter']) {
+      const file = join(l === DEFAULT_LOCALE ? '' : l, sub, 'index.html');
+      const src = readFileSync(join(dist, file), 'utf8').match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+      assert.ok(src, `${file}: og:image`);
+      const path = new URL(src, 'https://datatug.ai').pathname;
+      assert.equal(path, `/og/${l}.png`, `${file}: the locale's own card`);
+      assert.ok(existsSync(join(dist, path)), `${file}: ${path} is not in dist/`);
+    }
+  }
 });

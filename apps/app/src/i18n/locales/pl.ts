@@ -304,12 +304,18 @@ export const pl: Dict = {
       "close": "Zamknij wideo",
       "play": "Odtwórz wideo wprowadzające DataTug",
       "player": "Wprowadzenie do DataTug",
-      "all": "Wszystkie filmy"
+      "all": "Wszystkie filmy",
+      "short": "Mało czasu? Obejrzyj w 30 sekund"
     },
     "exploreVideo": {
       "title": "Zobacz: gdzie sprzedajemy za mało?",
       "play": "Odtwórz film o sprzedaży na mieszkańca",
       "player": "Gdzie sprzedajemy za mało? — film objaśniający DataTug"
+    },
+    "sourcesVideo": {
+      "title": "Zobacz: każdy stos technologiczny, jedna przystań",
+      "play": "Odtwórz film: DataTug działa z bazami danych, których już używasz",
+      "player": "Każdy stos technologiczny, jedna przystań — film DataTug"
     },
     "meaningGraph": {
       "eyebrow": "Znaczenia, z MeaningGraph.I/O",

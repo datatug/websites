@@ -243,3 +243,16 @@ main:has(.home-hero) .home-wrap { width: min(100% - 4.5rem, 1510px); margin-inli
 .hero-action .hero-fine { flex-direction: column; align-items: center; text-align: center; }
 .hero-action .hero-fine li { margin: 0; white-space: normal; }
 .hero-action .hero-fine li::before { display: none; }
+
+/* German, Ukrainian and Polish below 480px: the proof strip's licence figure («Kostenlose CLI», «Безкоштовний CLI», «Darmowe CLI», one unbreakable nowrap figure)
+   does not fit a third of a phone, and <main> clipped it. As in Russian (locale-ru.css): the first two figures side by side, the licence on a row of its own,
+   no divider at the screen's edge, a smaller figure. French and German below 480px: the explore section's button («Voir comment ça fonctionne (en anglais) →») may wrap,
+   as a block, so it no longer widens its column past a 320px screen. The other languages fit and keep their layout; the home spec's every-language
+   overflow check catches a new translation that does not. */
+@media (max-width: 479px) {
+  html:is([lang='de'], [lang='uk'], [lang='pl']) .proof-strip .home-wrap { grid-template-columns: 1fr 1fr; }
+  html:is([lang='de'], [lang='uk'], [lang='pl']) .proof-strip .home-wrap > :nth-child(2) { border-right: 0; }
+  html:is([lang='de'], [lang='uk'], [lang='pl']) .proof-strip .home-wrap > :nth-child(3) { grid-column: 1 / -1; border: 0; }
+  html:is([lang='de'], [lang='uk'], [lang='pl']) .home-v2 .proof-strip strong { font-size: 21px; }
+  html:is([lang='fr'], [lang='de']) .explore-copy .home-button { display: block; white-space: normal; text-align: center; }
+}

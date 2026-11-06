@@ -9,11 +9,18 @@ The [DataTug CLI](/en/docs/install) must be installed and on your `PATH` first â
 
 ## Install
 
-Inside Claude Code, add the [Sneat AI marketplace](https://github.com/sneat-co/ai-marketplace) and install the `datatug` plugin:
+Inside Claude Code, add the [DataTug AI marketplace](https://github.com/datatug/ai-marketplace) and install the `datatug` plugin:
 
 ```
-/plugin marketplace add sneat-co/ai-marketplace
-/plugin install datatug@sneat-co
+/plugin marketplace add datatug/ai-marketplace
+/plugin install datatug@datatug
+```
+
+Or, from a shell, the same two steps:
+
+```
+claude plugin marketplace add datatug/ai-marketplace
+claude plugin install datatug@datatug
 ```
 
 Then `/datatug:datatug-install` will guide CLI setup if you haven't installed it yet.

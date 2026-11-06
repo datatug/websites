@@ -199,7 +199,7 @@ test('the bare alias is ONE exact route, with no /features/* wildcard and no /fe
   assert.ok(!patterns.includes('datatug.app/*'));
   for (const p of patterns) assert.doesNotMatch(p, /\?/, `${p}: a Cloudflare route may not contain a query string`);
   // the /demo exception and every other exception are preserved
-  for (const preserved of ['datatug.app/demo', 'datatug.app/en/*', 'datatug.app/ru/*', 'datatug.app/static/*', 'datatug.app/install/*', 'datatug.app/robots.txt', 'datatug.app/favicon.ico', 'datatug.app/favicon.svg', 'datatug.app/sitemap*', 'datatug.app/']) {
+  for (const preserved of ['datatug.app/demo', 'datatug.app/en/*', 'datatug.app/ru/*', 'datatug.app/static/*', 'datatug.app/install/*', 'datatug.app/get-cli', 'datatug.app/get-cli.ps1', 'datatug.app/run-cli', 'datatug.app/run-cli.ps1', 'datatug.app/robots.txt', 'datatug.app/favicon.ico', 'datatug.app/favicon.svg', 'datatug.app/sitemap*', 'datatug.app/']) {
     assert.ok(patterns.includes(preserved), preserved);
   }
 });
@@ -209,7 +209,7 @@ test('the generated redirect is temporary, exact and query-free, and /demo is un
   assert.match(config, /const DEMO_REDIRECT = \{ from: '\/demo', to: '\/en\/demo\/', status: 302 \};/);
   assert.match(config, /const INCIDENT_REPLAY_REDIRECT = \{ from: '\/features\/incident-replay', to: '\/en\/features\/incident-replay\/', status: 302 \};/);
   // one writer, both entries: the built file is pinned by tests/unit/dist.test.mjs
-  assert.match(config, /\[DEMO_REDIRECT, INCIDENT_REPLAY_REDIRECT, PAIN_POINTS_REDIRECT\]\.map/);
+  assert.match(config, /\[DEMO_REDIRECT, INCIDENT_REPLAY_REDIRECT, PAIN_POINTS_REDIRECT, \.\.\.INSTALL_REDIRECTS\]\.map/);
   // no trailing-slash or wildcard variant is created here
   assert.doesNotMatch(config, /from: '\/features\/incident-replay\/'/);
   assert.doesNotMatch(config, /from: '\/features\/\*'/);

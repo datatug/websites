@@ -4,6 +4,9 @@ import { APP_URL, failOnConsoleErrors, overflowX } from './helpers';
 
 // Header navigation: "Sign in" and "Open app" are reachable at every width
 test('header: "Sign in" and "Open app" are reachable at every width, in the bar or in the menu, by keyboard, with no sideways scroll', async ({ browser }) => {
+  // About 1,000 Tab presses across 18 widths: 41.5 s on main (run 41991977927) against the 45 s default, and over it
+  // on a slower runner (run 41992111172). slow() triples the budget; every check stays the same.
+  test.slow();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await ctx.newPage();
   // Keep the host feedback launcher present in this header-only keyboard journey.
@@ -79,6 +82,19 @@ test('platform hero: harbour illustration, clear headline, and direct routes int
   await expect(page.locator('.platform-hero__actions a[href="#interfaces"]')).toContainText('Choose your way in');
   await expect(page.locator('.platform-hero__actions a[href="/en/docs/"]')).toContainText('Read the documentation');
   check();
+});
+
+// Wide screens: the 16:9 hero painting once outgrew a 3175x1323 window and pushed the headline below the fold.
+test('hero: headline and actions stay on the first screen in wide and large windows', async ({ browser }) => {
+  for (const viewport of [{ width: 3175, height: 1323 }, { width: 2560, height: 1080 }, { width: 1920, height: 1080 }]) {
+    const ctx = await browser.newContext({ viewport });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    const actions = await page.locator('.platform-hero__actions').boundingBox();
+    expect(actions, `actions box at ${viewport.width}x${viewport.height}`).not.toBeNull();
+    expect(actions!.y + actions!.height, `actions bottom at ${viewport.width}x${viewport.height}`).toBeLessThanOrEqual(viewport.height);
+    await ctx.close();
+  }
 });
 
 test('interfaces section: three ways, with product chat and agent integrations grouped under the right path', async ({ page }) => {
@@ -161,7 +177,7 @@ test('install call to action copies the CLI command and reports clipboard errors
   await page.locator('.platform-copy').click();
   await expect(page.locator('.platform-copy')).toHaveText('Copied');
   await expect(page.locator('.platform-copy-feedback')).toHaveText('Install command copied.');
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('curl -fsSL https://datatug.app/install/get-cli | sh');
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('curl -fsSL https://datatug.app/get-cli | sh');
 });
 
 test('in-page navigation leaves the section heading visible below the sticky header', async ({ page }) => {
@@ -267,6 +283,6 @@ test('production surface: no review pages, a real 404, the sitemap and the insta
   for (const name of ['get-cli', 'get-cli.ps1']) {
     const moved = await request.get(`/install/${name}`, { maxRedirects: 0 });
     expect(moved.status()).toBe(301);
-    expect(moved.headers()['location']).toBe(`https://datatug.app/install/${name}`);
+    expect(moved.headers()['location']).toBe(`https://datatug.app/${name}`);
   }
 });

@@ -304,12 +304,18 @@ export const fr: Dict = {
       "close": "Fermer la vidéo",
       "play": "Lire la vidéo de présentation de DataTug",
       "player": "Introduction à DataTug",
-      "all": "Toutes les vidéos"
+      "all": "Toutes les vidéos",
+      "short": "Pressé ? Regardez-le en 30 secondes"
     },
     "exploreVideo": {
       "title": "À voir : où vendons-nous trop peu ?",
       "play": "Lire la vidéo explicative sur les ventes par habitant",
       "player": "Où vendons-nous trop peu ? — vidéo explicative DataTug"
+    },
+    "sourcesVideo": {
+      "title": "À voir : chaque stack, un seul port",
+      "play": "Lire le film : DataTug fonctionne avec les bases de données que vous utilisez déjà",
+      "player": "Chaque stack, un seul port — film DataTug"
     },
     "meaningGraph": {
       "eyebrow": "Le sens, avec MeaningGraph.I/O",

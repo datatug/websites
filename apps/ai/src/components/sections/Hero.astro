@@ -1,105 +1,107 @@
 ---
 /**
- * Hero (the founder's pick from the hero prototypes): a bold headline, the
- * high-contrast "Ask DataTug" composer on the left and the tug towing the
- * container ship, uncovered, on the right. Under them a navy band:
- *   wide screens  one real value followed across the three sources, its lines
- *                 running on into three floating views of the one answer;
- *   narrow        "the chain" (the same path as a route line) leading into a
- *                 swipeable carousel of those views, the chart first.
+ * Hero, Perimeter first (founder strategy 2026-11-06): "Give AI agents access to data. Not unlimited power.", what Perimeter
+ * is for with its registry status, and the install funnel: "Copy install instructions" copies one sentence for an AI agent
+ * (CopyPrompt, the skills guide), "Set perimeter for your agents" opens /perimeter/. The tug and the container ship sit
+ * on the right, inside the content container (anchored to its right edge, so they never drift off on ultrawide screens).
+ *
+ * Under that, one row: the investigation lede, the "Ask in plain words" composer and the AI-agents film beside it (from
+ * 1100px; stacked below). The navy investigation band that used to follow is its own section now (Demo.astro), further down
+ * the page (design review 2026-11-06: the three problems and Perimeter come first).
+ * The film is the kit's VideoThumb, so nothing loads from YouTube before a click; English only, like the Perimeter film below.
  */
 import AskComposer from '@datatug/site-kit/components/AskComposer.astro';
-import Note from '@datatug/site-kit/components/Note.astro';
 import HandText from '@datatug/site-kit/components/HandText.astro';
-import { HERO_RUN, RUN_SECONDS } from '@datatug/site-kit/demo';
+import VideoThumb from '@datatug/site-kit/components/VideoThumb.astro';
+import { AGENTS_FILM } from '@datatug/site-kit/films';
+import { kitStrings } from '@datatug/site-kit/strings';
 import { dict } from '../../i18n';
 import { APP_URL, DEMO_LIVE, PREVIEW_HREF, PROJECT_LIVE } from '../../lib/demo';
-import { SOURCES_JOINED } from '../../mock/investigation';
 import { fmt } from '../../lib/format';
 import { i18n } from '../../i18n/config';
 import { SKILLS_ROUTE } from '../../data/structure';
 import { repoFacts } from '../../lib/repo';
-import Flow from '../Flow.astro';
-import Views from '../Views.astro';
+import CopyPrompt from '../CopyPrompt.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { GET_STARTED_ID, PERIMETER_ROUTE } from '../../data/install';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
 const t = dict(locale);
 const h = t.hero;
+const pm = kitStrings(locale).perimeter;
 // The lede carries one `{skills}` placeholder; the dictionary's `skillsLink` is the text of the link that fills it.
 const SKILLS_SLOT = '{skills}';
 const ledeParts = (DEMO_LIVE ? h.lede.live : h.lede.preview).split(SKILLS_SLOT);
 if (ledeParts.length !== 2) throw new Error(`hero.lede (${locale}) must contain ${SKILLS_SLOT} exactly once`);
 const skillsHref = i18n.localeHref(locale, SKILLS_ROUTE);
+const perimeterHref = i18n.localeHref(locale, PERIMETER_ROUTE);
 const facts = await repoFacts();
-const C = HERO_RUN.counts;
-const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-// Each number is followed by its label in the form that agrees with it; the time is the measured one from the recorded run.
-const stats = [
-  { n: nf.format(C.resultRows), l: fmt(h.stats.countries, { n: C.resultRows }, locale) },
-  { n: nf.format(SOURCES_JOINED), l: fmt(h.stats.sources, { n: SOURCES_JOINED }, locale) },
-  { n: nf.format(C.aiTokens), l: fmt(h.stats.tokens, { n: C.aiTokens }, locale) },
-  { n: fmt(h.timeValue, { s: nf.format(RUN_SECONDS) }, locale), l: h.stats.time },
-];
 ---
 
 <section class="hero" id="ask" aria-labelledby="hero-title">
   <div class="hero__top">
     <div class="hero__inner dt-container">
       <h1 class="dt-display hero__title" id="hero-title">{h.title}<br /><span class="dt-grad-text">{h.accent}</span></h1>
-      <p class="dt-lede hero__lede">{ledeParts[0]}<a href={skillsHref} data-skills-link="hero">{h.skillsLink}</a>{ledeParts[1]}</p>
+      <p class="dt-lede hero__sub">{h.sub}</p>
+      <p class="hero__status"><StatusPill feature="perimeter" demoLive={DEMO_LIVE} locale={locale} label={pm.chip} /></p>
       <div class="hero__scene" role="img" aria-label={h.artAlt}>
         {/* Marks where the two vessels are in the painting, so layout tests can prove nothing covers them. */}
         <span class="hero__art-frame" aria-hidden="true"><span class="hero__subject" data-hero-subject></span></span>
       </div>
-      <div class="hero__ask" data-bar-hide>
-        {/* The phrase and its arrow are separate, so the phrase can shift on narrow screens while the arrow keeps its aim. */}
-        <p class="dt-note hero__note">
-          <span class="hero__note-text"><HandText text={h.noteAsk} /></span>
-          <svg class="hero__note-arrow" width="44" height="32" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M40 3C26 5 14 13 7 28M7 28l9-4M7 28L4 18"></path></svg>
-        </p>
-        <AskComposer appUrl={APP_URL} live={DEMO_LIVE} projectLive={PROJECT_LIVE} previewHref={PREVIEW_HREF} locale={locale} answer={false} />
-      </div>
+      <CopyPrompt locale={locale} doc="skills" id={GET_STARTED_ID} class="hero__cta">
+        <a class="dt-btn hero__perimeter" href={perimeterHref} data-perimeter-cta>{h.perimeterCta}</a>
+      </CopyPrompt>
       <ul class="hero__proof">
         <li>{h.proof.freeCli} · {h.proof.freeCliScope}</li>
         {facts.version && <li class="dt-mono">{fmt(h.proof.version, { v: facts.version })}</li>}
       </ul>
     </div>
-  </div>
 
-  <div class="hero__band dt-immersive">
-    <div class="dt-container">
-      <div class="hero__stage">
-        <div class="hero__flow">
-          <Flow locale={locale} />
-          <Note arrow="none" class="hero__flow-note">{t.meaning.note}</Note>
+    {/* "Ask in plain words" and its film, one row on desktop: the composer (with the investigation lede) on the left, the AI-agents film on the right. */}
+    <div class="hero__row dt-container" role="group" aria-label={h.askLabel}>
+      <div class="hero__row-ask">
+        <p class="dt-lede hero__lede">{ledeParts[0]}<a href={skillsHref} data-skills-link="hero">{h.skillsLink}</a>{ledeParts[1]}</p>
+        <div class="hero__ask" data-bar-hide>
+          {/* The phrase and its arrow are separate, so the phrase can shift on narrow screens while the arrow keeps its aim. */}
+          <p class="dt-note hero__note">
+            <span class="hero__note-text"><HandText text={h.noteAsk} /></span>
+            <svg class="hero__note-arrow" width="44" height="32" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M40 3C26 5 14 13 7 28M7 28l9-4M7 28L4 18"></path></svg>
+          </p>
+          <AskComposer appUrl={APP_URL} live={DEMO_LIVE} projectLive={PROJECT_LIVE} previewHref={PREVIEW_HREF} locale={locale} answer={false} />
         </div>
-        <Views locale={locale} />
       </div>
-      <div class="hero__run">
-        <ul class="hero__stats" aria-label={h.statsLabel}>
-          {stats.map((s) => <li><b>{s.n}</b><span>{s.l}</span></li>)}
-        </ul>
-        <p class="hero__caption">{h.statsCaption}</p>
-        <Note arrow="none" class="hero__band-note">{h.views.note}</Note>
+      <div class="hero__film" data-hero-film>
+        <VideoThumb id={AGENTS_FILM.id} poster="/img/p-perimeter-ai-agents-poster-1280.webp" posterWidth={AGENTS_FILM.posterWidth} posterHeight={AGENTS_FILM.posterHeight} title={pm.agentsFilm.title} play={pm.agentsFilm.play} player={pm.agentsFilm.player} close={pm.film.close} duration={AGENTS_FILM.duration} objectPosition={AGENTS_FILM.objectPosition} aspect="16 / 9" />
+        {/* the film's own (English) title on the English page; elsewhere, that the film is in English */}
+        <p class="hero__film-note">{locale === 'en' ? AGENTS_FILM.title : pm.inEnglish}</p>
       </div>
     </div>
   </div>
+
 </section>
 
 <style is:global>
   .hero { position: relative; overflow: clip; }
   .hero__top { position: relative; background: linear-gradient(180deg, rgb(var(--fade-hero)) 70%, var(--color-bg)); }
-  .hero__inner { position: relative; padding-block: clamp(1.8rem, 3.6vw, 3.2rem) clamp(2rem, 3.6vw, 3.2rem); }
-  .hero__title { position: relative; z-index: 2; font-size: clamp(2.2rem, 1rem + 5.1vw, 4.7rem); }
-  .hero__lede { position: relative; z-index: 2; margin: 1.2rem 0 0; max-width: 34rem; font-size: clamp(1.03rem, 0.95rem + 0.35vw, 1.2rem); }
+  .hero__inner { position: relative; padding-block: clamp(1.8rem, 3.6vw, 3.2rem) clamp(1.6rem, 3vw, 2.6rem); }
+  .hero__title { position: relative; z-index: 2; font-size: clamp(2.2rem, 1rem + 4.6vw, 4.4rem); }
+  .hero__sub { position: relative; z-index: 2; margin: 1.2rem 0 0; max-width: 36rem; font-size: clamp(1.05rem, 0.96rem + 0.4vw, 1.25rem); color: var(--color-text); }
+  .hero__status { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; margin: 0.9rem 0 0; max-width: 36rem; font-size: 0.86rem; color: var(--color-text-muted); }
+  .hero__cta { position: relative; z-index: 2; margin-top: clamp(1.3rem, 2.4vw, 2rem); scroll-margin-top: calc(var(--header-h) + 1rem); }
+  /* the ask row: the investigation lede, the composer ("Ask in plain words") and the AI-agents film */
+  .hero__row { position: relative; z-index: 2; display: grid; gap: clamp(1.4rem, 3vw, 2.4rem); padding-block: clamp(1.4rem, 3vw, 2.6rem) clamp(2rem, 3.6vw, 3.2rem); border-top: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent); }
+  .hero__row-ask { min-width: 0; }
+  .hero__lede { position: relative; z-index: 2; margin: 0; max-width: 38rem; font-size: clamp(1rem, 0.94rem + 0.3vw, 1.12rem); }
   /* One line: a link that wraps has a bounding box whose centre is empty space, so a pointer press at its centre misses it. */
   .hero__lede a { text-decoration: underline; font-weight: 600; white-space: nowrap; }
-  .hero__ask { position: relative; z-index: 2; margin-top: clamp(1.4rem, 2.6vw, 2.2rem); }
+  .hero__ask { position: relative; z-index: 2; margin-top: clamp(1.2rem, 2.4vw, 1.8rem); }
   .hero__note { display: none; }
   .hero__art-frame { display: none; }
   .hero__proof { position: relative; z-index: 2; list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 1.1rem 0 0; padding: 0; font-size: 0.82rem; color: var(--color-text-muted); }
-  /* mobile: the two vessels get their own band between the copy and the composer; nothing covers them */
+  .hero__film { position: relative; z-index: 2; display: grid; gap: 0.5rem; align-content: start; min-width: 0; max-width: 40rem; }
+  .hero__film-note { margin: 0; font-size: 0.86rem; line-height: 1.45; color: var(--color-text-muted); }
+  /* mobile: the two vessels get their own band between the copy and the call to action; nothing covers them */
   .hero__scene {
     height: clamp(138px, 38vw, 250px); margin: 1.1rem calc(-1 * var(--gutter)) 0;
     background:
@@ -108,27 +110,27 @@ const stats = [
       linear-gradient(var(--hero-scene-tint, transparent), var(--hero-scene-tint, transparent)),
       var(--art-hero-m) center bottom / 100% auto no-repeat;
   }
-  @media (max-width: 899px) { .hero__ask { margin-top: 0.4rem; } }
   @media (min-width: 560px) and (max-width: 899px) { .hero__scene { height: clamp(220px, 35.7vw, 320px); } }
   @media (min-width: 900px) {
     /*
-     * The painting is sized from the composer, not from the hero's height: its width is chosen so that the
-     * vessels (which begin 42% across it) start to the right of the composer at every width and in every
-     * language. So nothing in the left column can cover the ship or the tug.
+     * The painting lives inside the content container, anchored to its right edge, so on an ultrawide screen it stays
+     * beside the copy instead of drifting to the window's edge. Its width is chosen from the copy column: the vessels
+     * (which begin 42% across it) start to the right of the copy at every width and in every language.
      */
-    .hero { --hero-ask-w: min(44vw, 640px); --hero-gap: 3rem; --hero-art-w: min(calc((100vw - (100vw - var(--container)) / 2 - var(--hero-ask-w) - var(--hero-gap)) / 0.58), 1560px); }
-    .hero__scene { position: absolute; z-index: 0; top: calc(-1 * var(--header-h)); bottom: 0; right: calc((100vw - var(--container)) / -2); width: 100vw; height: auto; margin: 0; background: none; pointer-events: none; }
+    .hero { --hero-ask-w: min(44vw, 640px); --hero-gap: 3rem; --hero-art-w: min(calc((var(--container) - var(--hero-ask-w) - var(--hero-gap)) / 0.58), 1560px); }
+    .hero__inner > :not(.hero__scene) { max-width: var(--hero-ask-w); }
+    .hero__scene { position: absolute; z-index: 0; inset: 0; height: auto; margin: 0; background: none; pointer-events: none; }
     .hero__art-frame {
-      display: block; position: absolute; right: 0; top: 50%; width: var(--hero-art-w); aspect-ratio: 2098 / 749; transform: translateY(-46%); filter: var(--hero-art-dim, none);
+      display: block; position: absolute; right: 0; top: 50%; width: var(--hero-art-w); aspect-ratio: 2098 / 749; transform: translateY(-50%); filter: var(--hero-art-dim, none);
       background: var(--art-hero) center / cover no-repeat;
-      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%), linear-gradient(180deg, transparent 0%, #000 14%, #000 84%, transparent 100%);
-      mask-image: linear-gradient(90deg, transparent 0%, #000 34%), linear-gradient(180deg, transparent 0%, #000 14%, #000 84%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 14%, #000 84%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 34%, #000 94%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 14%, #000 84%, transparent 100%);
       -webkit-mask-composite: source-in; mask-composite: intersect;
     }
-    .hero__subject { position: absolute; left: 42%; top: 20%; width: 56%; height: 64%; }
+    .hero__subject { position: absolute; left: 42%; top: 20%; width: 52%; height: 64%; }
     /* the note sits in the clear space above the composer's top-right corner, its arrow landing just left of the corner */
     .hero__ask { max-width: var(--hero-ask-w); margin-top: 5.8rem; }
-    .hero__lede { max-width: min(34rem, var(--hero-ask-w)); }
+    .hero__lede { max-width: min(38rem, var(--hero-ask-w)); }
     /*
      * "Ask in plain words". The arrow is pinned to the composer: its tip lands on the top edge above the label
      * (the tabs occupy the top right of the box, so the tip stays well clear of them), at every width and in every
@@ -138,24 +140,14 @@ const stats = [
     .hero__note-arrow { position: absolute; left: 5.5rem; bottom: 0.15rem; }
     .hero__note-text { position: absolute; left: calc(5.5rem + 36px); bottom: 2.1rem; transform: translateX(-50%) rotate(-4deg); transform-origin: center bottom; }
   }
+  /* one row from 1100px: composer left, film right, centred on each other */
+  @media (min-width: 1100px) {
+    .hero__row { grid-template-columns: minmax(0, var(--hero-ask-w)) minmax(0, 1fr); column-gap: clamp(2.5rem, 5vw, 5rem); align-items: center; }
+    .hero__film { justify-self: end; width: 100%; }
+  }
   @media (min-width: 1280px) {
-    .hero { --hero-gap: 9.5rem; }
+    .hero { --hero-gap: 6rem; }
   }
   :root[data-theme='dark'] .hero__note { color: var(--color-sea); }
 
-  .hero__band { position: relative; padding-block: clamp(2rem, 4vw, 3.4rem) clamp(2.5rem, 4.5vw, 4rem); color: var(--color-text); overflow: clip; }
-  .hero__stage { display: grid; gap: 1.6rem; grid-template-columns: minmax(0, 1fr); }
-  .hero__flow-note { display: none; color: var(--color-sea); transform: rotate(-3deg); margin-top: 1.2rem; }
-  @media (min-width: 1100px) {
-    .hero__stage { grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr); gap: 0 4.6rem; align-items: center; padding-block: 0.5rem 2rem; }
-    .hero__flow-note { display: block; }
-  }
-  .hero__run { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; margin-top: clamp(1.6rem, 3vw, 2.4rem); padding-top: clamp(1.2rem, 2.4vw, 1.8rem); border-top: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent); }
-  .hero__stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 1rem 2.4rem; }
-  @media (min-width: 640px) { .hero__stats { grid-template-columns: repeat(4, max-content); } }
-  .hero__stats b { display: block; font: 800 clamp(1.9rem, 1.3rem + 1.6vw, 2.7rem)/1 var(--font-display); letter-spacing: -0.05em; }
-  .hero__stats span { font-size: 0.84rem; color: var(--color-text-muted); }
-  .hero__caption { margin: 0; max-width: 20rem; font-size: 0.88rem; color: var(--color-text-muted); }
-  .hero__band-note { display: none; color: var(--color-sea); transform: rotate(-3deg); margin-left: auto; }
-  @media (min-width: 1100px) { .hero__band-note { display: block; } }
 </style>

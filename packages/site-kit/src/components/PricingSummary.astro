@@ -17,7 +17,7 @@ interface Props {
   copy?: Partial<Record<'kicker' | 'title' | 'body' | 'action' | 'trial' | 'local' | 'enterprise' | 'month' | 'business' | 'usage', string>>;
   /** How an amount is written next to its currency sign: `{currency}` and `{amount}` placeholders. Default `{currency}{amount}` (€49); Russian writes `{amount} {currency}` (49 €). */
   priceFormat?: string;
-  /** How the Business plan's price is written, with `{price}`, `{base}`, `{month}` and `{usage}` standing for the amount (in `priceFormat`) and the words of `copy`. Default `{price} {base} {month} {usage}`: "€99 base / month + usage", as before. A language that does not say it in that order passes its own (Russian: `{price}{month} {usage}`). */
+  /** How the Business plan's price is written, with `{price}`, `{base}`, `{month}` and `{usage}` standing for the amount (in `priceFormat`) and the words of `copy`. Default `{price} {base} {month} {usage}`: "€199 base / month + usage", as before. A language that does not say it in that order passes its own (Russian: `{price}{month} {usage}`). */
   businessFormat?: string;
 }
 const { pricing, locale = 'en', installHref = 'https://datatug.io/install/', appHref = APP_HOME_URL, pricingHref = PRICING_URL, pricingHreflang, actionsLabel = 'Pricing actions', copy: copyOverride, priceFormat = '{currency}{amount}', businessFormat = '{price} {base} {month} {usage}' } = Astro.props;

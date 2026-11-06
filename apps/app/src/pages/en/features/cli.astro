@@ -42,17 +42,17 @@ const crumbs = [
   <Section id="install" title="Install the SQL CLI tool" band>
     <div class="seo-prose">
       <p>None of these methods needs Go. On macOS and Linux the install documentation runs the script from a temporary file:</p>
-      <pre><code>(p=$(mktemp) &amp;&amp; trap 'rm -f "$p"' EXIT &amp;&amp; curl -fsSL https://datatug.app/install/get-cli -o "$p" &amp;&amp; sh "$p")</code></pre>
+      <pre><code>(p=$(mktemp) &amp;&amp; trap 'rm -f "$p"' EXIT &amp;&amp; curl -fsSL https://datatug.app/get-cli -o "$p" &amp;&amp; sh "$p")</code></pre>
       <p>The script file itself also shows this one line, and that is the command the platform home prints:</p>
-      <pre><code>curl -fsSL https://datatug.app/install/get-cli | sh</code></pre>
+      <pre><code>curl -fsSL https://datatug.app/get-cli | sh</code></pre>
       <p>The script checks the operating system and architecture, downloads the matching release from <a href="https://github.com/datatug/datatug/releases">GitHub releases</a>, verifies the SHA-256 (Secure Hash Algorithm, 256-bit) checksum, and installs <code>datatug</code> into <code>~/.local/bin</code> unless <code>DATATUG_INSTALL_DIR</code> is set to another absolute path. <code>DATATUG_VERSION</code> can pin a tag such as <code>v0.32.0</code>. When that directory is not on PATH, the list of directories the operating system searches for programs, the installer appends one line to the shell startup file. <code>DATATUG_MODIFY_PATH=0</code> skips that edit and prints the line to add yourself.</p>
       <p>Windows PowerShell, for current amd64 releases, installs to <code>%LOCALAPPDATA%\DataTug\bin</code>. In that command, <code>irm</code> is Invoke-RestMethod and <code>-EA</code> is ErrorAction:</p>
-      <pre><code>$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try &#123; irm https://datatug.app/install/get-cli.ps1 -OutFile $p -EA Stop; &amp; $p &#125; finally &#123; Remove-Item $p -EA SilentlyContinue &#125;</code></pre>
+      <pre><code>$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try &#123; irm https://datatug.app/get-cli.ps1 -OutFile $p -EA Stop; &amp; $p &#125; finally &#123; Remove-Item $p -EA SilentlyContinue &#125;</code></pre>
       <p>Homebrew on macOS or Linux:</p>
       <pre><code>brew install --cask datatug/tap/datatug</code></pre>
       <p>Then check the binary:</p>
       <pre><code>datatug --version</code></pre>
-      <p>The script addresses are <a href="https://datatug.app/install/get-cli">datatug.app/install/get-cli</a> and <a href="https://datatug.app/install/get-cli.ps1">datatug.app/install/get-cli.ps1</a>. <a href="https://github.com/datatug/datatug-cli">DataTug CLI is open source</a> under the <a href={evidenceURL('LICENSE')}>Apache License 2.0</a>.</p>
+      <p>The script addresses are <a href="https://datatug.app/get-cli">datatug.app/get-cli</a> and <a href="https://datatug.app/get-cli.ps1">datatug.app/get-cli.ps1</a>. <a href="https://github.com/datatug/datatug-cli">DataTug CLI is open source</a> under the <a href={evidenceURL('LICENSE')}>Apache License 2.0</a>.</p>
     </div>
   </Section>
 
@@ -68,6 +68,7 @@ const crumbs = [
       <p>A saved query whose type is SQL is opaque text. It needs its own <code>opaqueQuery: true</code> grant. The reference names <code>customers/customer-purchases-by-genre</code> as a verified SQL-type run of that kind. Row filters and column allow-lists are not applied to native SQL. See <a href="https://datatug.io/en/docs/concepts/access-policies/#native-sql-the-opaquequery-resource">Native SQL access policies</a>.</p>
       <p>The <a href="/en/supported-databases/">supported databases catalogue</a> lists SQLite, PostgreSQL, MySQL, Oracle, and SQL Server as command-line sources for read-only SQL and TugQL, with schema scan implemented. A server read on PostgreSQL, MySQL, Oracle, and SQL Server requires unrestricted access, which the CLI calls <code>--no-policies</code>. Do not assume row or column policy enforcement on those engines. <code>--no-policies</code> skips DataTug's access policy. It does not take write permission away from the database login. Use a login that can only read. The catalogue's browser and hosted column says "Not verified by this catalogue" on each row.</p>
       <p>Not every catalogue row accepts SQL text. <a href={LINKS.queryFirestoreWithSql}>Query Firestore with SQL</a> is a CLI path that rejects SQL. The catalogue is the operation-by-operation list, including sources whose query path is TugQL only.</p>
+      <p>MongoDB, a document database, and Redis, an in-memory data store, are CLI sources too, and neither accepts the SQL text this page is about. <a href={LINKS.mongodbQueryTool}>MongoDB query tool CLI</a> runs TugQL through <code>query run</code>. <a href={LINKS.redisQueryTool}>Redis query tool</a> runs native <code>query redis</code> reads. Browser and hosted availability for both are unverified.</p>
     </div>
   </Section>
 
@@ -91,7 +92,7 @@ const crumbs = [
           </tbody>
         </table>
       </div>
-      <p>Worked output for compare, copy, and export is on the <a href="https://datatug.io/apps/cli/compare/">compare page</a> and the <a href="https://datatug.io/apps/cli/backup-migrate/">copy and export page</a>. <a href={LINKS.mcpServer}>Database MCP server</a> is the setup for <code>datatug mcp</code>. MCP (Model Context Protocol) is the open standard that server speaks. It is not a SQL prompt.</p>
+      <p>Worked output for compare, copy, and export is on the <a href="https://datatug.io/apps/cli/compare/">compare page</a> and the <a href="https://datatug.io/apps/cli/backup-migrate/">copy and export page</a>. <a href={LINKS.mcpServer}>MCP for database</a> is the setup for <code>datatug mcp</code>, DataTug's database MCP server. MCP (Model Context Protocol) is the open standard that server speaks. It is not a SQL prompt.</p>
       <p><a href="/en/features/cross-source-joins/">Query multiple databases at once</a> is a TugQL join in this CLI, when both sources are in one project. <a href={LINKS.joinPostgresqlAndMysql}>Join PostgreSQL and MySQL</a> is the how-to. That page does not publish a PostgreSQL-to-MySQL row count. The recorded cross-source run it cites is a different pair of sources.</p>
     </div>
   </Section>

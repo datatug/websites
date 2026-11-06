@@ -45,7 +45,7 @@ export const aiCopy = {
     {
       "title": "Integrated into your AI agent",
       "text": "Claude Code skills support project setup, discovery, schema scans, and validation. The local MCP server exposes project discovery, schemas, and saved SQL queries. Explore saved SQLite results as tables and records, sort and page rows, and rerun queries with parameters in the MCP Apps explorer developer preview. Tested with the contributor reference host; see the MCP guide for supported scope.",
-      "first": "/plugin marketplace add sneat-co/ai-marketplace",
+      "first": "/plugin marketplace add datatug/ai-marketplace",
       "label": "Start with"
     }
   ],

@@ -108,7 +108,7 @@ export const ru: Dict = {
       body: 'Начните бесплатно с локального CLI. Сравните облачные тарифы для индивидуальной работы и команд. Подключите своего ИИ-провайдера или выберите управляемый ИИ, если он доступен.',
       month: '/мес.',
       priceFormat: '{amount} {currency}',
-      // «99 €/мес. + использование»: the kit's order would read «99 € база /мес. + использование», with «база» (jargon) between the price and the period
+      // «199 €/мес. + использование»: the kit's order would read «199 € база /мес. + использование», with «база» (jargon) between the price and the period
       businessFormat: '{price}{month} {usage}',
     },
 
@@ -189,11 +189,18 @@ export const ru: Dict = {
       play: 'Смотреть видео о DataTug',
       player: 'Знакомство с DataTug',
       all: 'Все видео',
+      // not shown yet: the Russian page gets the short film once its Russian cut exists
+      short: 'Нет времени? Смотрите за 30 секунд',
     },
     exploreVideo: {
       title: 'Смотрите: где мы продаём меньше, чем могли бы?',
       play: 'Смотреть видео о продажах на душу населения',
       player: 'Где мы продаём меньше, чем могли бы? — видео-объяснение DataTug',
+    },
+    sourcesVideo: {
+      title: 'Смотрите: любой стек, одна гавань',
+      play: 'Смотреть фильм: DataTug работает с базами данных, которые вы уже используете',
+      player: 'Любой стек, одна гавань — фильм DataTug',
     },
     meaningGraph: {
       eyebrow: 'Смысл — вместе с MeaningGraph.I/O',

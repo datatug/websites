@@ -10,8 +10,12 @@
   // which Cloudflare answers before the Worker that holds the domain; every path not listed here is still the app.
   //   /en/*  /ru/*  /static/*         wildcard routes: any query string
   //   /en  /ru                         exact routes: redirect to /en/ and /ru/ (with a query string they fall to the app)
-  //   /install/*                       the CLI install scripts get-cli and get-cli.ps1 (public/install/), served as text/plain (see _headers)
-  //                                    a miss under /install/ is the plain-text 404 of public/install/404.html (the nearest 404.html wins), not the HTML page
+  //   /get-cli  /get-cli.ps1  /run-cli  /run-cli.ps1
+  //                                    exact routes: the CLI scripts (public/), served as text/plain (see _headers), at the root since the founder
+  //                                    decision of 2026-11-04. Exact, never a wildcard: every other root path is the app's.
+  //   /install/*                       the installers' previous home: /install/get-cli and /install/get-cli.ps1 are permanent 301 redirects to
+  //                                    /get-cli and /get-cli.ps1 (dist/_redirects); any other miss under /install/ is the plain-text 404 of
+  //                                    public/install/404.html (the nearest 404.html wins), not the HTML page
   //   /robots.txt  /favicon.ico  /favicon.svg
   //   /demo                            exact route: bare /demo (no query string) is redirected to the demo page /en/demo/ by dist/_redirects
   //                                    (founder 2026-10-24). /demo?… (the sites' hand-off), /demo/start and /demo/<anything> stay the app's.
@@ -69,6 +73,10 @@
     { "pattern": "datatug.app/uk", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/zh-cn", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/zh-tw", "zone_name": "datatug.app" },
+    { "pattern": "datatug.app/get-cli", "zone_name": "datatug.app" },
+    { "pattern": "datatug.app/get-cli.ps1", "zone_name": "datatug.app" },
+    { "pattern": "datatug.app/run-cli", "zone_name": "datatug.app" },
+    { "pattern": "datatug.app/run-cli.ps1", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/demo", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/features/incident-replay", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/pain-points", "zone_name": "datatug.app" },

@@ -1,0 +1,105 @@
+---
+/**
+ * Copy-to-agent: one button that copies one sentence for an AI agent ("read <guide> and follow it ..."), the sentence
+ * itself shown as text under it (so it can be read, selected and copied by hand, and works without JavaScript), and
+ * a link to the guide. Used by the home hero (skills guide), the Perimeter page (Perimeter guide) and the skills page.
+ *
+ * After a click, a polite live region says it was copied (or, where the clipboard is refused, that the sentence is
+ * selected for copying by hand), and the button reads "Copied" for a few seconds. The page also gets a
+ * `datatug:install-prompt-copied` event (detail: the guide), for analytics to pick up once it may.
+ */
+import { dict } from '../i18n';
+import { fmt } from '../lib/format';
+import { INSTALL_DOCS, installUrl, type InstallDoc } from '../data/install';
+
+interface Props {
+  locale: string;
+  doc: InstallDoc;
+  /** The button's label (defaults to "Copy install instructions"). */
+  label?: string;
+  id?: string;
+  class?: string;
+}
+const { locale, doc, label, id, class: cls } = Astro.props;
+const c = dict(locale).install;
+const url = installUrl(doc);
+const prompt = fmt(c.prompt[doc], { url }, locale);
+const textId = `copy-prompt-${doc}-${id ?? 'x'}`;
+const hintId = `${textId}-hint`;
+/** A label that does not say it copies (the Perimeter page's) gets that said to screen readers. */
+const described = label ? `${hintId} ${textId}` : textId;
+---
+
+<div class:list={['cp', cls]} id={id} data-copy-prompt data-doc={doc} data-copied={c.copied} data-copied-button={c.copiedButton} data-failed={c.failed}>
+  <div class="cp__actions">
+    <button type="button" class="dt-btn dt-btn--primary cp__btn dt-js-only" data-copy-btn aria-describedby={described}>
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="9" height="9" rx="2"></rect><path d="M12 6V4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v6A1.5 1.5 0 0 0 4.5 12H6"></path></svg>
+      {/* The visible label turns into "Copied" for a moment; the accessible name stays the same, so only the live region speaks. */}
+      <span data-copy-label aria-hidden="true">{label ?? c.copy}</span><span class="dt-sr-only">{label ?? c.copy}</span>
+    </button>
+    {label && <span class="dt-sr-only" id={hintId}>{c.copiesHint}</span>}
+    <slot />
+  </div>
+  <p class="cp__lead">{c.fallback}</p>
+  <p class="cp__prompt"><code id={textId} data-copy-text>{prompt}</code></p>
+  <p class="cp__status" role="status" aria-live="polite" data-copy-status></p>
+  <p class="cp__guide"><a href={INSTALL_DOCS[doc]} data-guide-link={doc}>{c.read}</a> <span class="cp__works">{c.works}</span></p>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-copy-prompt]')) {
+    const btn = root.querySelector<HTMLButtonElement>('[data-copy-btn]');
+    const label = root.querySelector<HTMLElement>('[data-copy-label]');
+    const textEl = root.querySelector<HTMLElement>('[data-copy-text]');
+    const status = root.querySelector<HTMLElement>('[data-copy-status]');
+    if (!btn || !label || !textEl || !status) continue;
+    const original = label.textContent ?? '';
+    let timer: number | undefined;
+    const selectText = () => {
+      const range = document.createRange();
+      range.selectNodeContents(textEl);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    };
+    btn.addEventListener('click', async () => {
+      const text = (textEl.textContent ?? '').trim();
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch {
+        selectText();
+      }
+      root.dataset.state = ok ? 'copied' : 'failed';
+      // Clear first, so the same message is announced again on a second click.
+      status.textContent = '';
+      requestAnimationFrame(() => { status.textContent = (ok ? root.dataset.copied : root.dataset.failed) ?? ''; });
+      if (ok) {
+        label.textContent = root.dataset.copiedButton ?? original;
+        root.dispatchEvent(new CustomEvent('datatug:install-prompt-copied', { bubbles: true, detail: { doc: root.dataset.doc } }));
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => { label.textContent = original; delete root.dataset.state; }, 4000);
+    });
+  }
+</script>
+
+<style is:global>
+  .cp { display: grid; gap: 0.7rem; min-width: 0; max-width: 40rem; }
+  .cp__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+  .cp__actions .dt-btn { white-space: normal; text-align: center; }
+  .cp[data-state='copied'] .cp__btn { background: var(--color-accent-strong); }
+  .cp__lead { margin: 0.3rem 0 0; font-size: 0.86rem; color: var(--color-text-muted); }
+  .cp__prompt { margin: 0; }
+  .cp__prompt code {
+    display: block; padding: 0.7rem 0.9rem; border: 1px dashed var(--color-border-strong); border-radius: var(--radius-sm);
+    background: var(--color-surface); color: var(--color-text); font: 500 0.86rem/1.5 var(--font-mono);
+    white-space: normal; overflow-wrap: anywhere; user-select: all;
+  }
+  .cp__status { margin: 0; min-height: 1.3em; font-size: 0.9rem; font-weight: 600; color: var(--color-accent-strong); }
+  .cp__status:empty { min-height: 0; }
+  .cp[data-state='failed'] .cp__status { color: var(--color-text); }
+  .cp__guide { margin: 0; font-size: 0.86rem; color: var(--color-text-muted); }
+  .cp__guide a { font-weight: 600; }
+</style>

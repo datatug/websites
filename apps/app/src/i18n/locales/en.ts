@@ -196,11 +196,18 @@ export const en = {
       play: 'Play the DataTug intro video',
       player: 'DataTug introduction',
       all: 'All videos',
+      /** the shorter film's link above the hero thumb (English only: the other languages mark it with EnOnly; Russian shows none until its cut) */
+      short: 'Short on time? Watch it in 30 seconds',
     },
     exploreVideo: {
       title: 'Watch: where are we underselling?',
       play: 'Play the sales-per-capita explainer',
       player: 'Where are we underselling? — DataTug explainer',
+    },
+    sourcesVideo: {
+      title: 'Watch: every stack, one harbour',
+      play: 'Play the film: DataTug works with the databases you already use',
+      player: 'Every stack, one harbour — DataTug film',
     },
     meaningGraph: {
       eyebrow: 'Meanings, with MeaningGraph.I/O',

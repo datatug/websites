@@ -16,7 +16,7 @@ test.describe('platform home preview (/directions/platform/)', () => {
     // One-line install command
     const installBar = page.locator('.platform-install');
     await expect(installBar).toBeVisible();
-    await expect(installBar.locator('code')).toContainText('curl -fsSL https://datatug.app/install/get-cli | sh');
+    await expect(installBar.locator('code')).toContainText('curl -fsSL https://datatug.app/get-cli | sh');
 
     // Copy button
     const copyButton = installBar.locator('.platform-copy');

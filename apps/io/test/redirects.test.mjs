@@ -50,13 +50,13 @@ test('permanent (301) redirects point moved and retired pages to datatug.app; te
 
 test('the install scripts moved to datatug.app: datatug.io/install/get-cli and get-cli.ps1 are permanent (301) redirects to the canonical addresses', () => {
   assert.deepEqual(INSTALL_REDIRECTS, [
-    ['/install/get-cli', 'https://datatug.app/install/get-cli'],
-    ['/install/get-cli.ps1', 'https://datatug.app/install/get-cli.ps1'],
+    ['/install/get-cli', 'https://datatug.app/get-cli'],
+    ['/install/get-cli.ps1', 'https://datatug.app/get-cli.ps1'],
   ]);
   const rules = redirectRules().trim().split('\n');
-  assert.ok(rules.includes('/install/get-cli https://datatug.app/install/get-cli 301'));
-  assert.ok(rules.includes('/install/get-cli.ps1 https://datatug.app/install/get-cli.ps1 301'));
+  assert.ok(rules.includes('/install/get-cli https://datatug.app/get-cli 301'));
+  assert.ok(rules.includes('/install/get-cli.ps1 https://datatug.app/get-cli.ps1 301'));
   // an absolute target on another host, never a path of this site (that would loop or serve a copy), and never a temporary status
-  for (const [from, to] of INSTALL_REDIRECTS) assert.match(to, /^https:\/\/datatug\.app\/install\/get-cli(\.ps1)?$/, from);
+  for (const [from, to] of INSTALL_REDIRECTS) assert.match(to, /^https:\/\/datatug\.app\/get-cli(\.ps1)?$/, from);
   assert.ok(!rules.some((r) => /^\/install\/get-cli\S* \S+ (?!301$)/.test(r)));
 });

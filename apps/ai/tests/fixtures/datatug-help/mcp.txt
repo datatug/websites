@@ -1,0 +1,16 @@
+# 0.127.0: datatug mcp --help
+
+  Serve MCP over stdin/stdout. Start datatug serve separately with your project and policy session. Discover
+  project/schema/saved SQL queries and execute them through the agent's existing read-only SQL path. No project writes
+  or raw SQL tools are exposed. Connection credentials stay with the agent. See docs/mcp.md.
+
+  USAGE
+
+    datatug mcp [--flags]
+
+  FLAGS
+
+    --agent-url  Local DataTug agent origin (http://localhost, 127.0.0.1 or [::1] with an explicit port) (http://127.0.0.1:8989)
+    --client     Caller id, e.g. claude-mod: after the command, make sure the local DataTug API daemon runs ($DATATUG_CLIENT is the fallback). Never changes stdout
+    --config     Explicit settings file (default: ~/.datatug.yaml); parent directory must exist
+    -h --help    Help for mcp
