@@ -58,12 +58,12 @@ test('2 or 3 intersections each, to other solutions, explained; the brief\'s nam
   has('safe-data-access', 'incident-investigation', /Perimeter/);
 });
 
-test('truthfulness: every capability a step needs is in the kit\'s registry, or is one of the two named planned monitoring parts', () => {
+test('truthfulness: every capability a step needs is in the kit\'s registry, or is Watch (planned, not in the registry yet)', () => {
   for (const s of SOLUTIONS) for (const step of s.after) {
     if (!step.needs) continue;
     if ('feature' in step.needs) assert.ok(step.needs.feature in FEATURES, `${s.slug}: ${step.needs.feature} is not in the registry`);
     else {
-      assert.ok(['Validators', 'Watch'].includes(step.needs.name), `${s.slug}: ${step.needs.name} must come from the registry`);
+      assert.equal(step.needs.name, 'Watch', `${s.slug}: ${step.needs.name} must come from the registry`);
       assert.equal(step.needs.status, 'planned');
     }
   }
@@ -104,6 +104,7 @@ test('built: each solution page has one h1, its own title, description and canon
     }
     // the breadcrumb's structured data names the overview
     assert.match(html, /"name":"Solutions","item":"https:\/\/datatug\.app\/en\/solutions\/"/, s.slug);
+    assert.ok(html.includes(`"name":"${s.name}","item":"https://datatug.app/en/solutions/${s.slug}/"`), `${s.slug}: the breadcrumb's last name is the solution's name`);
   }
 });
 
@@ -112,7 +113,9 @@ test('built: the overview has the graph (five nodes, labelled edges, a text alte
   assert.match(html, new RegExp(`<title>${OVERVIEW.title} — DataTug</title>`));
   assert.match(html, /<link rel="canonical" href="https:\/\/datatug\.app\/en\/solutions\/"/);
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
-  assert.match(html, /<svg class="solution-graph__svg"[^>]*role="img"[^>]*aria-labelledby="graph-svg-title graph-svg-desc"/);
+  // the drawing is aria-hidden: the list of edges after it is the text alternative
+  assert.match(html, /<svg class="solution-graph__svg"[^>]*aria-hidden="true"/);
+  assert.equal((html.match(/<li>[^]*?<\/li>/g) ?? []).filter((li) => li.includes('leads to')).length, GRAPH_EDGES.length);
   const svg = html.slice(html.indexOf('<svg class="solution-graph__svg"'), html.indexOf('</svg>', html.indexOf('<svg class="solution-graph__svg"')));
   assert.equal((svg.match(/<rect\b/g) ?? []).length, 5);
   assert.equal((svg.match(/<line\b/g) ?? []).length, GRAPH_EDGES.length);
@@ -134,4 +137,15 @@ test('built: the English home page has the five entry points, after the hero; th
     assert.doesNotMatch(html, /class="home-solutions"/, l);
     assert.match(html, /<footer class="site-footer">[\s\S]*href="\/en\/solutions\/" hreflang="en"/, `${l}: the footer's link, marked English`);
   }
+});
+
+// The reviewer's guard (review of 2450fe6): a claim about an unshipped part must say so in the same sentence-bearing string.
+test('truthfulness guard: copy naming MeaningGraph, Watch, masking, approvals or audit also says planned / in development / meant / designed / building / today', () => {
+  const risky = /MeaningGraph|Watch|mask|approv|audit/i;
+  const hedged = /planned|in development|meant|designed|building|today/i;
+  const strings = [
+    ...SOLUTIONS.flatMap((s) => [[`${s.slug} description`, s.description], [`${s.slug} lede`, s.lede], ...s.intersections.map((i) => [`${s.slug} → ${i.slug}`, i.why])]),
+    ...NARRATIVE.map((n) => [`narrative: ${n.title}`, n.text]),
+  ];
+  for (const [where, text] of strings) if (risky.test(text)) assert.match(text, hedged, `${where}: "${text}"`);
 });

@@ -14,10 +14,12 @@ interface Props {
   description: string;
   /** `no-referrer` for the pricing page (see Layout.astro); every other inner page has the site's policy. */
   referrer?: 'same-origin' | 'no-referrer';
+  /** The page's name in the breadcrumb's structured data, when it is shorter than its title (the solution pages: the solution's name). */
+  crumbName?: string;
   /** Structured data of the page itself, after the breadcrumb. */
   jsonLd?: object[];
 }
-const { title, description, referrer, jsonLd = [] } = Astro.props;
+const { title, description, referrer, crumbName, jsonLd = [] } = Astro.props;
 // the page's own entry in the navigation: the last folder of its path (`/en/ways-to-use/`)
 const path = Astro.url.pathname;
 const current = path.startsWith('/en/features/') ? 'features' : path.startsWith('/en/solutions/') ? 'solutions' : path.startsWith('/en/under-the-hood/') ? 'under-the-hood' : path.startsWith('/en/compare/') ? 'compare' : path.split('/').filter(Boolean).pop();
@@ -28,7 +30,7 @@ if (path.startsWith('/en/features/') && path !== '/en/features/') crumbs.push({ 
 if (path.startsWith('/en/solutions/') && path !== '/en/solutions/') crumbs.push({ name: 'Solutions', item: 'https://datatug.app/en/solutions/' });
 if (path.startsWith('/en/under-the-hood/') && path !== '/en/under-the-hood/') crumbs.push({ name: 'Under the hood', item: 'https://datatug.app/en/under-the-hood/' });
 if (path.startsWith('/en/compare/') && path !== '/en/compare/') crumbs.push({ name: 'Compare', item: 'https://datatug.app/en/compare/' });
-if (crumbs[crumbs.length - 1].item !== self) crumbs.push({ name: title, item: self });
+if (crumbs[crumbs.length - 1].item !== self) crumbs.push({ name: crumbName ?? title, item: self });
 ---
 <Layout locale={DEFAULT_LOCALE} title={`${title} — DataTug`} description={description} inner current={current} referrer={referrer} jsonLd={[breadcrumbStructuredData(crumbs), ...jsonLd]}>
   <slot />

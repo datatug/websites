@@ -15,7 +15,7 @@ interface Props { solution: Solution }
 const { solution } = Astro.props;
 const number = SOLUTIONS.indexOf(solution) + 1;
 ---
-<InnerLayout title={solution.title} description={solution.description}>
+<InnerLayout title={solution.title} description={solution.description} crumbName={solution.name}>
   <article class="solutions-page solution-detail">
     <nav class="container solution-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href={SOLUTIONS_PATH}>Solutions</a><span aria-hidden="true">/</span><span aria-current="page">{solution.name}</span></nav>
     <header class="container solution-hero">

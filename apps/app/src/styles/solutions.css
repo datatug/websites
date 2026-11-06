@@ -42,6 +42,10 @@
 .solution-flow__n { color: #2767b3; font-size: .68rem; font-weight: 800; letter-spacing: .12em; }
 .solution-flow__actor { color: #3c5888; font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .solution-flow__text { color: #102047; font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
+.solution-flow__tone { justify-self: start; margin-top: .15rem; padding: .05rem .5rem; border: 1px solid currentColor; border-radius: 999px; color: #385579; font-size: .68rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.is-ok .solution-flow__tone { color: #0b6b47; }
+.is-warn .solution-flow__tone { color: #7a4d00; }
+.is-bad .solution-flow__tone { color: #a3221b; }
 .solution-flow figcaption { margin: 0; padding: .7rem 1.3rem .9rem; border-top: 1px solid #e3eefb; color: #526987; font-size: .78rem; line-height: 1.5; }
 
 .solution-note { padding: 1.35rem 1.4rem; border-radius: .75rem; background: #eff6ff; }
@@ -98,7 +102,7 @@
 @media (max-width: 800px) {
   .solution-compare__grid { grid-template-columns: 1fr; }
 }
-@media (max-width: 559px) {
+@media (max-width: 719px) {
   .solution-graph__svg { display: none; }
 }
 @media (max-width: 400px) {

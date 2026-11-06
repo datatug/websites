@@ -2,7 +2,7 @@
 /**
  * The Solution Graph: the five solutions as nodes, Safe Data Access in the middle (one Perimeter governs the access every other solution needs), and
  * the labelled edges of GRAPH_EDGES between them. The drawing is a picture with a text alternative; the same edges follow it as a list of links in
- * words, which is all a phone shows (below 560px the drawing's words would be a few pixels high). Fixed colours: the site has one light palette.
+ * words, which is all a narrow screen shows (below 720px the drawing's words would be a few pixels high). Fixed colours: the site has one light palette.
  */
 import { GRAPH_EDGES, SOLUTIONS, solutionHref, type SolutionSlug } from '../../content/solutions';
 
@@ -41,14 +41,12 @@ const edges = GRAPH_EDGES.map((edge) => {
 /** The drawing's shorter node names (the brief's graph labels): the full names are in the list below it. */
 const graphName = (name: string) => name.replace(' & Sharing', '').replace('Data Quality & Monitoring', 'Data Monitoring');
 const byslug = Object.fromEntries(SOLUTIONS.map((s) => [s.slug, s]));
-const description = GRAPH_EDGES.map((e) => `${byslug[e.from].name} to ${byslug[e.to].name}: ${e.label}.`).join(' ');
 ---
 <figure class="solution-graph" aria-labelledby="graph-title">
   <h2 id="graph-title">The Solution Graph</h2>
   <p class="solution-graph__lede">Each solution stands on its own. Together they hand work to each other: what one finds, the next one uses.</p>
-  <svg class="solution-graph__svg" viewBox={`0 0 ${W} 520`} role="img" aria-labelledby="graph-svg-title graph-svg-desc">
-    <title id="graph-svg-title">How the five DataTug solutions connect</title>
-    <desc id="graph-svg-desc">{`Safe Data Access sits in the middle. ${description}`}</desc>
+  {/* the drawing is decorative for assistive technology: the list of edges under it is the text alternative */}
+  <svg class="solution-graph__svg" viewBox={`0 0 ${W} 520`} aria-hidden="true" focusable="false">
     <defs>
       <marker id="sg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0d63e9" /></marker>
       <marker id="sg-arrow-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#102047" /></marker>

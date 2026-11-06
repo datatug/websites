@@ -5,8 +5,9 @@
  * possible, not five competing brands.
  *
  * Truthfulness: the pages describe the intended end state. Every step that depends on a capability carries that capability's status from the kit's
- * registry (`@datatug/site-kit/features`, read through `StatusPill`), so a planned step is never shown as available. Two building blocks of
- * monitoring, Validators and Watch, are not in the registry yet: they carry a literal "planned" status here. The Northwind order 11045 story is an
+ * registry (`@datatug/site-kit/features`, read through `StatusPill`), so a planned step is never shown as available. One building block of
+ * monitoring, Watch, is not in the registry yet: it carries a literal "planned" status here (Validators are part of Checks, as on the
+ * Reusable Checks feature page). The Northwind order 11045 story is an
  * illustrative vision narrative, and the pages say so.
  *
  * Addresses are written as literal paths of this site (or full addresses) and not read from links.ts, because links.ts imports this file for the
@@ -16,7 +17,7 @@ import type { FeatureId, Status } from '@datatug/site-kit/features';
 
 export type SolutionSlug = 'safe-data-access' | 'incident-investigation' | 'data-understanding' | 'data-exploration' | 'data-monitoring';
 
-/** A capability a step depends on: a registry entry, or (for the two monitoring parts the registry does not list yet) a name and a status. */
+/** A capability a step depends on: a registry entry, or (for Watch, which the registry does not list yet) a name and a status. */
 export type Capability = { feature: FeatureId } | { name: string; status: Status };
 
 export interface Step {
@@ -77,8 +78,8 @@ export const SOLUTIONS: readonly Solution[] = [
     name: 'Safe Data Access',
     parts: 'Perimeter',
     job: 'Let people and AI agents reach production data without handing over the keys',
-    title: 'Safe data access for people and AI agents',
-    description: 'One Perimeter for people and AI agents, in development: scoped reads, masked sensitive fields, changes a person approves, and an audit of who did what.',
+    title: 'Production data access for people and AI agents',
+    description: 'Read-only access and local access policies today; one Perimeter for people and AI agents in development, with masking, approved changes and audit planned.',
     lede: 'Support engineers, contractors and coding agents all need to look at real data. DataTug Perimeter is designed to give each of them exactly the access the task needs, under one set of rules, instead of a shared password and a promise.',
     persona: {
       who: 'Engineering leads and platform owners',
@@ -137,8 +138,8 @@ export const SOLUTIONS: readonly Solution[] = [
     parts: 'Detective · Context Bag',
     job: 'Find out why a customer’s order, payment or account went wrong',
     title: 'Investigate customer incidents across databases',
-    description: 'Trace one customer’s problem across databases, APIs and logs, keep the evidence and findings in one case, and hand it over without starting again.',
-    lede: 'A customer issue rarely lives in one table. DataTug keeps the order, the payment, the carrier’s answer and the log line in one investigation, so the trail survives the shift change.',
+    description: 'Trace one customer’s problem across databases and logs today; one shared case for the evidence and findings is in development, so nobody starts again.',
+    lede: 'A customer issue rarely lives in one table. DataTug is building investigations that keep the order, the payment, the carrier’s answer and the log line in one case, so the trail survives the shift change.',
     persona: {
       who: 'L2/L3 support and on-call engineers',
       moment: 'who get “my order never shipped” at 4 pm and must trace it through three databases, an API and a log before the customer calls back.',
@@ -162,7 +163,7 @@ export const SOLUTIONS: readonly Solution[] = [
     ],
     flow: {
       title: 'Following order 11045 to the cause',
-      caption: 'Static illustration from the demo story of order 11045, not a capture of the product.',
+      caption: 'Static illustration from the sample story of order 11045, not a capture of the product.',
       nodes: [
         { actor: 'Northwind · Orders', text: '11045 · BOTTM · not shipped' },
         { actor: 'Payments', text: 'Captured 18 May', tone: 'ok' },
@@ -173,9 +174,9 @@ export const SOLUTIONS: readonly Solution[] = [
       ],
     },
     intersections: [
-      { slug: 'data-understanding', why: 'MeaningGraph knows that Orders.OrderID and the carrier’s order_id are the same order, so following related records crosses systems.' },
+      { slug: 'data-understanding', why: 'MeaningGraph is planned to recognise Orders.OrderID and the carrier’s order_id as the same order, so following related records can cross systems. Today you map that meaning by hand with column meanings.' },
       { slug: 'safe-data-access', why: 'The Perimeter is designed to let an investigation read production, masked and audited, without anyone holding a standing admin login.' },
-      { slug: 'data-monitoring', why: 'An investigation’s root cause becomes a monitoring rule, so the same failure is caught before the next customer notices.' },
+      { slug: 'data-monitoring', why: 'An investigation’s root cause is meant to become a monitoring rule, so the same failure is caught before the next customer notices.' },
     ],
     reading: [
       { href: '/en/features/investigate-production-issues/', text: 'investigate production issues' },
@@ -187,10 +188,10 @@ export const SOLUTIONS: readonly Solution[] = [
     slug: 'data-understanding',
     name: 'Data Understanding',
     parts: 'MeaningGraph',
-    job: 'Understand what an unfamiliar database actually means',
+    job: 'Know what a column means before you join on it',
     title: 'Understand what your data means',
-    description: 'MeaningGraph gives columns a business meaning and links the same thing across databases, so people and AI agents stop guessing from column names.',
-    lede: 'Column names do not say what data means. DataTug records meanings once, links them across sources with MeaningGraph, and lets people and agents read the same definitions.',
+    description: 'Give columns a business meaning once for the whole project; MeaningGraph, planned, will link the same thing across databases so nobody guesses from names.',
+    lede: 'Column names do not say what data means. DataTug records meanings once for the whole project; MeaningGraph, planned, is to link them across sources so people and agents read the same definitions.',
     persona: {
       who: 'Analysts, new team members and AI agents',
       moment: 'who meet an unfamiliar schema, and the engineers who explain the same tables to each of them.',
@@ -213,7 +214,7 @@ export const SOLUTIONS: readonly Solution[] = [
     ],
     flow: {
       title: 'One order, three names',
-      caption: 'Static illustration from the demo story of order 11045, not a capture of the product.',
+      caption: 'Static illustration of the intended flow, not a capture of the product. Column meanings are available; MeaningGraph linking and join-by-meaning are planned.',
       nodes: [
         { actor: 'Northwind', text: 'Orders.OrderID' },
         { actor: 'Payments', text: 'payments.order_ref' },
@@ -223,8 +224,8 @@ export const SOLUTIONS: readonly Solution[] = [
       ],
     },
     intersections: [
-      { slug: 'data-exploration', why: 'Known meanings turn into suggested joins: pick two tables and DataTug proposes how they connect.' },
-      { slug: 'incident-investigation', why: 'Following related records during an incident crosses databases because the meaning, not the column name, says what connects.' },
+      { slug: 'data-exploration', why: 'Planned: known meanings become suggested joins, so picking two tables brings a proposed connection.' },
+      { slug: 'incident-investigation', why: 'Following related records during an incident is meant to cross databases because the meaning, not the column name, says what connects (MeaningGraph linking is planned).' },
       { slug: 'safe-data-access', why: 'A meaning such as “email address” is what masking is meant to follow, in every table that holds one.' },
     ],
     reading: [
@@ -260,11 +261,11 @@ export const SOLUTIONS: readonly Solution[] = [
       { text: 'Join across sources with TugQL from the CLI.', needs: { feature: 'tugql-joins' } },
       { text: 'Join across sources in the browser too.', needs: { feature: 'browser-cross-source' } },
       { text: 'Open the record behind a value with a card, and pin saved queries to a dashboard.', needs: { feature: 'dashboards' } },
-      { text: 'Share the project: every widget runs a saved query anyone can open and rerun.' },
+      { text: 'Dashboards on a shared project rerun their saved queries.', needs: { feature: 'dashboards' } },
     ],
     flow: {
       title: 'From one question to a shared dashboard',
-      caption: 'Static illustration from the demo story of order 11045, not a capture of the product.',
+      caption: 'Static illustration from the sample story of order 11045, not a capture of the product.',
       nodes: [
         { actor: 'Saved query', text: 'Orders for a customer · CustomerID = BOTTM' },
         { actor: 'Join', text: 'Northwind Orders ⟷ Payments', tone: 'ok' },
@@ -274,8 +275,8 @@ export const SOLUTIONS: readonly Solution[] = [
       ],
     },
     intersections: [
-      { slug: 'data-understanding', why: 'MeaningGraph suggests the join between two sources, so exploring a new pair of databases does not start from a blank ON clause.' },
-      { slug: 'data-monitoring', why: 'A query you run every morning to look for trouble can become a recurring Check that looks for you.' },
+      { slug: 'data-understanding', why: 'MeaningGraph is planned to suggest the join between two sources, so exploring a new pair of databases does not start from a blank ON clause.' },
+      { slug: 'data-monitoring', why: 'A query you run every morning to look for trouble can become a Check you rerun; running it on a schedule with Watch is planned.' },
       { slug: 'safe-data-access', why: 'A shared query is meant to run under the reader’s own access, so sharing it does not share the author’s rights.' },
     ],
     reading: [
@@ -290,7 +291,7 @@ export const SOLUTIONS: readonly Solution[] = [
     parts: 'Checks · Validators · Watch',
     job: 'Catch broken data before a customer reports it',
     title: 'Catch data problems before customers do',
-    description: 'Turn the queries behind past incidents into Checks, validate records with Validators, and let Watch run them, so a known failure is caught when it recurs.',
+    description: 'Turn the queries behind past incidents into Checks (in development); scheduled runs with Watch are planned, so a known failure is caught when it recurs.',
     lede: 'Most data problems have happened before. DataTug is building the way to keep the query that found one, run it again, and raise the alarm before the next customer calls.',
     persona: {
       who: 'Data and platform engineers',
@@ -308,13 +309,13 @@ export const SOLUTIONS: readonly Solution[] = [
     ],
     after: [
       { text: 'Turn a query into a Check with an expected outcome: rows, a set, a total.', needs: { feature: 'reusable-checks' } },
-      { text: 'Describe what a valid record is once, with Validators, and test records against it.', needs: { name: 'Validators', status: 'planned' } },
+      { text: 'Describe what a valid record is once, with Validators, and test records against it.', needs: { feature: 'reusable-checks' } },
       { text: 'Watch runs Checks on a schedule or when data changes.', needs: { name: 'Watch', status: 'planned' } },
-      { text: 'A failed Check raises an observation with its evidence, and can open an investigation.', needs: { feature: 'data-observations' } },
+      { text: 'A failed Check raises an observation with its evidence, and is meant to open an investigation.', needs: { feature: 'data-observations' } },
     ],
     flow: {
       title: 'The failure behind order 11045, caught the next time',
-      caption: 'Static illustration of the intended flow, not a capture of the product. Checks are in development; Validators and Watch are planned.',
+      caption: 'Static illustration of the intended flow, not a capture of the product. Checks and Validators are in development; Watch is planned.',
       nodes: [
         { actor: 'Check', text: 'paid-but-not-booked: captured payment, no carrier booking after 24 h' },
         { actor: 'Watch', text: 'Runs it every hour', tone: 'ok' },
@@ -324,9 +325,9 @@ export const SOLUTIONS: readonly Solution[] = [
       ],
     },
     intersections: [
-      { slug: 'incident-investigation', why: 'An investigation’s finding becomes a monitoring rule, and a failed Check can open a case with its evidence already attached.' },
-      { slug: 'data-exploration', why: 'Any saved query is a candidate Check: what you explored once can be watched from then on.' },
-      { slug: 'data-understanding', why: 'Checks written against meanings, not column names, keep working when a column is renamed.' },
+      { slug: 'incident-investigation', why: 'An investigation’s finding becomes a monitoring rule, and a failed Check is meant to open a case with its evidence already attached.' },
+      { slug: 'data-exploration', why: 'Any saved query is a candidate Check: what you explored once can be rerun as a Check today, and watched on a schedule once Watch, planned, ships.' },
+      { slug: 'data-understanding', why: 'Planned: Checks written against meanings, not column names, keep working when a column is renamed.' },
     ],
     reading: [
       { href: '/en/features/reusable-checks/', text: 'reusable Checks' },
@@ -364,9 +365,9 @@ export const GRAPH_EDGES: readonly { from: SolutionSlug; to: SolutionSlug; label
 export const NARRATIVE: readonly { solution: SolutionSlug; title: string; text: string }[] = [
   { solution: 'incident-investigation', title: 'Order 11045 is reported missing', text: 'Bottom-Dollar Markets calls support: order 11045 is due tomorrow and has not shipped. Sarah opens an investigation for it.' },
   { solution: 'safe-data-access', title: 'The Perimeter governs access', text: 'Sarah and the agent helping her read Orders and Payments in production. Contact details come back masked; nothing can be changed without approval. (Masking and approvals are planned.)' },
-  { solution: 'data-understanding', title: 'MeaningGraph finds the links', text: 'The order is OrderID in Northwind, order_ref in Payments and order_id at the carrier. MeaningGraph knows they are the same order, so the related records line up.' },
+  { solution: 'data-understanding', title: 'MeaningGraph finds the links', text: 'The order is OrderID in Northwind, order_ref in Payments and order_id at the carrier. MeaningGraph knows they are the same order, so the related records line up. (Cross-source linking by MeaningGraph is planned; today a person maps the meaning.)' },
   { solution: 'data-exploration', title: 'Queries and logs find the discrepancy', text: 'A saved query shows the payment was captured; the carrier API has no booking; the log says route-17-2 expired the day before.' },
-  { solution: 'incident-investigation', title: 'The findings are preserved', text: 'Queries, evidence and the conclusion stay in the case. The approved rebooking runs for that one order, and the audit says who agreed.' },
+  { solution: 'incident-investigation', title: 'The findings are preserved', text: 'Queries, evidence and the conclusion stay in the case. The approved rebooking runs for that one order, and the audit trail, planned, says who agreed.' },
   { solution: 'data-monitoring', title: 'A Check catches the recurrence', text: 'The query that found the problem becomes a Check, “paid but not booked after 24 hours”. Three weeks later it flags order 11082 before the customer notices.' },
 ];
 
