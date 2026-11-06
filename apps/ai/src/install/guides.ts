@@ -165,13 +165,26 @@ It lists the DataTug projects registered on this machine. An empty list only mea
 
 const finish = (n: number) => `## ${n}. Report
 
-Tell the person, in a few lines: which agent you are, the CLI version (or that it is not installed), how the skills were installed (or why not), the result of the check, and anything you skipped because they did not approve it.
+Tell the person, in a few lines: which agent you are, the CLI version (or that it is not installed), how the skills were installed (or why not), the result of the check, how far the first run got (if they chose it), and anything you skipped because they did not approve it.
 
 ## More
 
 - Skills, with the status of each: <${SITE_ORIGIN}/skills/>
 - Install docs for people: <https://datatug.io/en/docs/install>
 - Source of the skills: <https://github.com/datatug/ai-plugin>`;
+
+/**
+ * After the check, the person's first protected read: the onboarding skill (datatug/ai-plugin `skills/datatug-onboarding`) runs the
+ * demo or their own database, the project, a short analysis and the Perimeter demo, and stops there. The guide names no command
+ * of its own here, so it never outruns the CLI: the skill checks the CLI version it needs.
+ */
+const continueOnboarding = (n: number) => `## ${n}. Offer the first run
+
+Installing is not the goal; the person's first safe read is. Ask, in one or two lines:
+
+> DataTug is installed. Shall I set up a safe demo (two small local databases, no signup, about two minutes) or connect a database of yours, and show you how you control what I can read?
+
+If they say yes, follow the DataTug onboarding skill: in Claude Code \`/datatug:datatug-onboarding\`; in other agents the skill named \`datatug-onboarding\` in your skill list, or read <https://raw.githubusercontent.com/datatug/ai-plugin/main/skills/datatug-onboarding/SKILL.md> and follow it. It asks before each change, never asks for passwords, and ends after the Perimeter demo. If they say no or later, go to the report.`;
 
 /** `/install-skills.md`: the CLI and the skills. */
 export function installSkillsMd(): string {
@@ -185,7 +198,9 @@ DataTug lets AI agents work with databases through the \`datatug\` CLI. This gui
 
 ${foundation(1)}
 
-${finish(5)}
+${continueOnboarding(5)}
+
+${finish(6)}
 `;
 }
 
