@@ -40,36 +40,95 @@ const storyCard = NARRATIVE.map((step, i) => (i === 0 ? STORY_ART.card : solutio
 
     <section class="container solutions-graph-wrap" id="graph"><SolutionGraph /></section>
 
-    {/* the narrative: the steps on the left, on wide screens a sticky picture on the right that follows the step in view (crossfade; the script
-        below, IntersectionObserver). The pictures accompany the words and say nothing the steps do not, so they are hidden from assistive
-        technology. Without JS the first picture stays; with reduced motion they switch without fading. Phones show a picture at the first and
-        last steps only, inline. */}
+    {/* The narrative. On wide screens the picture is on the left and the steps on the right, their numbers on a timeline rail. One step is active at a time (the one nearest a reading line at 40% of the viewport, or the one clicked or
+        focused): it is raised, its number filled, and the picture panel beside it moves to its top, never above it, joined to its number by a connector,
+        in the same accent border, with a caption naming the step. The next picture slides up and fades in. The pictures accompany the words
+        and say nothing the steps do not, so the panel is hidden from assistive technology. Without JS every step reads the same and the first
+        picture shows; with reduced motion the highlight and the picture change at once. Phones show a picture under the first and last steps'
+        titles, attached to the step. Founder 2026-11-06: "It's not obvious why image changes ... connect item and illustration". */}
     <section class="container solutions-story" aria-labelledby="story" data-story>
-      <div class="solutions-story__text">
+      <div class="solutions-story__head">
       <p class="solutions-story__label">Illustrative vision · not a live demo</p>
       <h2 id="story">One order, end to end</h2>
       <p class="solutions-story__lede">How the five solutions work together on one problem. Northwind order 11045 is sample data, and some steps use capabilities that are in development or planned: the story shows where DataTug is going, and each solution page says what is available today.</p>
-      <ol class="solutions-story__steps">
-        {NARRATIVE.map((step, i) => { const s = solutionBySlug(step.solution)!; const art = storyCard[i]; return <li data-step={i}>
-          {(i === 0 || i === NARRATIVE.length - 1) && <img class="solutions-story__inline" src={art.src} srcset={art.srcset} sizes="(max-width: 600px) 60vw, 280px" width={art.width} height={art.height} alt="" loading="lazy" decoding="async" />}
-          <h3>{step.title}</h3><p>{step.text}</p><a href={solutionHref(s.slug)}>{s.name}</a>
-        </li>; })}
-      </ol>
       </div>
       <div class="solutions-story__art" aria-hidden="true">
-        <div class="solutions-story__frame">
-          {storyArt.map((art, i) => <img class:list={[{ 'is-active': i === 0 }]} data-step-art={i} src={art.src} srcset={art.srcset} sizes="(max-width: 1280px) 40vw, 520px" width={art.width} height={art.height} alt="" loading="lazy" decoding="async" />)}
+        <div class="solutions-story__panel">
+          <span class="solutions-story__pointer"></span>
+          <div class="solutions-story__frame">
+            {storyArt.map((art, i) => <img class:list={[{ 'is-active': i === 0 }]} data-step-art={i} src={art.src} srcset={art.srcset} sizes="(max-width: 1280px) 40vw, 520px" width={art.width} height={art.height} alt="" loading="lazy" decoding="async" />)}
+          </div>
+          <p class="solutions-story__caption">{NARRATIVE.map((step, i) => <span class:list={[{ 'is-active': i === 0 }]} data-step-caption={i}>{i + 1} · {step.title}</span>)}</p>
         </div>
       </div>
+      <ol class="solutions-story__steps">
+        {NARRATIVE.map((step, i) => { const s = solutionBySlug(step.solution)!; const art = storyCard[i]; return <li data-step={i}>
+          <span class="solutions-story__n" aria-hidden="true">{i + 1}</span>
+          <h3>{step.title}</h3>
+          {(i === 0 || i === NARRATIVE.length - 1) && <img class="solutions-story__inline" src={art.src} srcset={art.srcset} sizes="(max-width: 600px) 70vw, 320px" width={art.width} height={art.height} alt="" loading="lazy" decoding="async" />}
+          <p>{step.text}</p><a href={solutionHref(s.slug)}>{s.name}</a>
+        </li>; })}
+      </ol>
     </section>
     <script is:inline>
       (() => {
         const story = document.querySelector('[data-story]');
-        if (!story || !('IntersectionObserver' in window)) return;
+        if (!story) return;
+        const steps = [...story.querySelectorAll('[data-step]')];
         const pics = [...story.querySelectorAll('[data-step-art]')];
-        const show = (n) => pics.forEach((p) => p.classList.toggle('is-active', p.dataset.stepArt === String(n)));
-        const io = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) show(e.target.dataset.step); }, { rootMargin: '-45% 0px -45% 0px' });
-        story.querySelectorAll('[data-step]').forEach((li) => io.observe(li));
+        const caps = [...story.querySelectorAll('[data-step-caption]')];
+        const art = story.querySelector('.solutions-story__art');
+        const panel = story.querySelector('.solutions-story__panel');
+        const wide = matchMedia('(min-width: 960px)');
+        const still = matchMedia('(prefers-reduced-motion: reduce)');
+        let active = -1;
+        let timer = 0;
+        // the panel's top follows the active step's top; the column is made tall enough that the last step's panel fits
+        const place = () => {
+          if (active < 0) return;
+          const top = steps[active].getBoundingClientRect().top - art.getBoundingClientRect().top;
+          panel.style.transform = `translateY(${Math.max(0, Math.round(top))}px)`;
+          const last = steps[steps.length - 1];
+          art.style.minHeight = `${Math.ceil(last.getBoundingClientRect().top - art.getBoundingClientRect().top + panel.offsetHeight)}px`;
+        };
+        const activate = (n) => {
+          if (n === active) return place();
+          const prev = active;
+          active = n;
+          steps.forEach((li, i) => { li.classList.toggle('is-active', i === n); if (i === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+          pics.forEach((img, i) => { img.classList.toggle('is-active', i === n); img.classList.toggle('was-active', i === prev && prev !== n); });
+          caps.forEach((c, i) => c.classList.toggle('is-active', i === n));
+          place();
+        };
+        // the step whose centre is nearest the reading line, 40% down the viewport
+        const nearest = () => {
+          const line = innerHeight * 0.4;
+          let best = 0, gap = Infinity;
+          steps.forEach((li, i) => { const r = li.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - line); if (d < gap) { gap = d; best = i; } });
+          return best;
+        };
+        // debounced: only the step current when scrolling pauses gets its transition, so fast scrolling does not flicker
+        const onScroll = () => { clearTimeout(timer); timer = setTimeout(() => activate(nearest()), still.matches ? 0 : 70); };
+        const toLine = (li) => { const r = li.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight * 0.4, behavior: still.matches ? 'auto' : 'smooth' }); };
+        const start = () => {
+          story.classList.add('is-live');
+          steps.forEach((li) => li.setAttribute('tabindex', '0'));
+          activate(nearest());
+          addEventListener('scroll', onScroll, { passive: true });
+          addEventListener('resize', onScroll);
+        };
+        const stop = () => {
+          story.classList.remove('is-live');
+          removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll);
+          steps.forEach((li) => { li.removeAttribute('tabindex'); li.removeAttribute('aria-current'); li.classList.remove('is-active'); });
+          panel.style.transform = ''; art.style.minHeight = ''; active = -1;
+        };
+        steps.forEach((li, i) => {
+          li.addEventListener('click', (e) => { if (!story.classList.contains('is-live') || e.target.closest('a')) return; clearTimeout(timer); activate(i); toLine(li); });
+          li.addEventListener('focus', () => { if (!story.classList.contains('is-live')) return; clearTimeout(timer); activate(i); toLine(li); });
+        });
+        if (wide.matches) start();
+        wide.addEventListener('change', () => (wide.matches ? start() : stop()));
       })();
     </script>
 

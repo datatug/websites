@@ -190,30 +190,90 @@ test('the Solution Graph: with motion it plays once on scroll-in (nodes, wakes, 
   await restingState(page);
 });
 
-test('the narrative: a sticky picture follows the step in view on wide screens; phones show a picture at the first and last steps', async ({ page }) => {
+// The narrative (founder 2026-11-06: "It's not obvious why image changes ... connect item and illustration"): one active step at a time, nearest
+// a reading line at 40% of the viewport, marked aria-current; the picture panel sits at the active step's top, never above it; clicking or
+// focusing a step activates it; reduced motion swaps without transitions; no JS dims nothing; phones attach a picture to the first and last steps.
+const toReadingLine = (page: import('@playwright/test').Page, i: number) => page.locator(`[data-step="${i}"]`).evaluate((li) => { const r = li.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight * 0.4, behavior: 'instant' }); });
+const panelVsStep = (page: import('@playwright/test').Page, i: number) => page.evaluate((i) => { const p = document.querySelector('.solutions-story__panel')!.getBoundingClientRect(); const s = document.querySelector(`[data-step="${i}"]`)!.getBoundingClientRect(); return Math.round(p.top - s.top); }, i);
+
+test('the narrative: scrolling makes each step current, with its picture beside it and never above it; clicking a step activates it', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/en/solutions/');
   await expect(page.locator('.solutions-story__steps h3').first()).toHaveText(NARRATIVE[0].title);
+  await expect(page.locator('.solutions-story__art')).toHaveAttribute('aria-hidden', 'true');
   const pics = page.locator('.solutions-story__art img');
   await expect(pics).toHaveCount(NARRATIVE.length);
-  await expect(page.locator('.solutions-story__art')).toHaveAttribute('aria-hidden', 'true');
-  for (const i of [0, 3, 5]) {
-    await page.locator(`[data-step="${i}"]`).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  for (const [i, step] of NARRATIVE.entries()) {
+    await toReadingLine(page, i);
+    await expect(page.locator(`[data-step="${i}"]`)).toHaveAttribute('aria-current', 'step');
+    await expect(page.locator('[aria-current="step"]')).toHaveCount(1);
     await expect(pics.nth(i)).toHaveClass(/is-active/);
-    await expect(page.locator('.solutions-story__art img.is-active')).toHaveCount(1);
+    await expect(page.locator('.solutions-story__caption .is-active')).toHaveText(`${i + 1} · ${step.title}`);
+    await expect.poll(() => panelVsStep(page, i), `step ${i + 1}: the picture's top is at the step's top, never above it`).toBeGreaterThanOrEqual(-4);
+    await expect.poll(() => panelVsStep(page, i)).toBeLessThanOrEqual(4);
     await expect.poll(() => pics.nth(i).evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
-    const frame = (await page.locator('.solutions-story__frame').boundingBox())!;
-    expect(frame.y, 'the picture stays in view').toBeGreaterThanOrEqual(0);
-    expect(frame.y + frame.height).toBeLessThanOrEqual(900);
+    // the picture is on the left; the connector runs from the frame's right edge to the active step's number badge
+    const geo = await page.evaluate((i) => {
+      const r = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+      return { frame: r('.solutions-story__frame'), line: r('.solutions-story__pointer'), badge: r(`[data-step="${i}"] .solutions-story__n`), step: r(`[data-step="${i}"]`) };
+    }, i);
+    expect(geo.frame.right, 'the picture is left of the steps').toBeLessThan(geo.step.left);
+    expect(Math.abs(geo.line.left - geo.frame.right), 'the connector starts at the frame').toBeLessThanOrEqual(4);
+    expect(geo.line.right, 'the connector reaches the badge').toBeGreaterThanOrEqual(geo.badge.left - 2);
+    expect(geo.line.right).toBeLessThanOrEqual(geo.badge.right + 2);
+    const mid = geo.line.top + geo.line.height / 2;
+    expect(mid, 'level with the badge').toBeGreaterThan(geo.badge.top);
+    expect(mid).toBeLessThan(geo.badge.bottom);
   }
-  await expect(page.locator('.solutions-story__inline').first()).toBeHidden();
-  await page.setViewportSize({ width: 375, height: 812 });
-  await expect(page.locator('.solutions-story__art')).toBeHidden();
-  const inline = page.locator('.solutions-story__inline');
-  await expect(inline).toHaveCount(2);
-  await expect(inline.first()).toBeVisible();
-  await expect(page.locator('[data-step="0"] .solutions-story__inline')).toHaveCount(1);
-  await expect(page.locator(`[data-step="${NARRATIVE.length - 1}"] .solutions-story__inline`)).toHaveCount(1);
+  // click: step 4 becomes current and comes to the reading line; the steps are focusable
+  await toReadingLine(page, 0);
+  await expect(page.locator('[data-step="0"]')).toHaveAttribute('aria-current', 'step');
+  await page.locator('[data-step="3"] h3').click();
+  await expect(page.locator('[data-step="3"]')).toHaveAttribute('aria-current', 'step');
+  await expect(pics.nth(3)).toHaveClass(/is-active/);
+  await expect(page.locator('[data-step="3"]')).toHaveAttribute('tabindex', '0');
+  await page.locator('[data-step="1"]').focus();
+  await expect(page.locator('[data-step="1"]')).toHaveAttribute('aria-current', 'step');
+});
+
+test('the narrative: with reduced motion the swap has no transition; without JS nothing is dimmed and the first picture shows; phones attach pictures to steps', async ({ browser }) => {
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.goto('/en/solutions/');
+    await toReadingLine(page, 2);
+    await expect(page.locator('[data-step="2"]')).toHaveAttribute('aria-current', 'step');
+    for (const sel of ['.solutions-story__frame img', '.solutions-story__panel', '.solutions-story__steps li']) {
+      expect(await page.locator(sel).first().evaluate((el) => getComputedStyle(el).transitionDuration), sel).toMatch(/^0s(, 0s)*$/);
+    }
+    await ctx.close();
+  }
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto('/en/solutions/');
+    await expect(page.locator('[aria-current="step"]')).toHaveCount(0);
+    await expect(page.locator('.solutions-story__art img.is-active')).toHaveAttribute('data-step-art', '0');
+    const colours = await page.locator('.solutions-story__steps li h3').evaluateAll((els) => [...new Set(els.map((e) => getComputedStyle(e).color))]);
+    expect(colours.length, 'every step reads the same').toBe(1);
+    await ctx.close();
+  }
+  {
+    const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+    const page = await ctx.newPage();
+    await page.goto('/en/solutions/');
+    await expect(page.locator('.solutions-story__art')).toBeHidden();
+    const inline = page.locator('.solutions-story__inline');
+    await expect(inline).toHaveCount(2);
+    for (const i of [0, NARRATIVE.length - 1]) {
+      const img = page.locator(`[data-step="${i}"] .solutions-story__inline`);
+      await expect(img).toBeVisible();
+      // directly under the step's title
+      expect(await img.evaluate((el) => el.previousElementSibling?.tagName)).toBe('H3');
+      await expect(img).toHaveCSS('border-top-style', 'solid');
+    }
+    await ctx.close();
+  }
 });
 
 test('a solution page shows each step\'s status and links to its neighbours', async ({ page }) => {
