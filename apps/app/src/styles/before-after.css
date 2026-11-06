@@ -38,23 +38,42 @@
 .ba__before .ba__steps li.is-handoff .ba__wait { top: -1.25rem; }
 .ba__after .ba__steps::before { content: ""; position: absolute; left: calc(1.1rem - 1.5px); top: 1.1rem; bottom: 1.1rem; width: 3px; border-radius: 3px; background: linear-gradient(#7fb0d6, #3f7fae); }
 .ba__note { margin-top: .9rem; font-size: .85rem; }
-.ba__toggle { display: inline-flex; margin: 0 0 1rem; padding: .25rem; border: 1px solid var(--color-border); border-radius: 999px; background: #f5f8fc; }
-.ba__toggle[hidden] { display: none; }
-.ba__toggle button { padding: .45rem 1rem; border: 0; border-radius: 999px; background: none; color: #3c5888; font: inherit; font-size: .9rem; font-weight: 800; cursor: pointer; }
-.ba__toggle button[aria-pressed="true"] { background: var(--ba-ink); color: #fff; }
-.ba__toggle button:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 
-/* the switch (wide, JS, motion allowed): one side at a time in the same place; going to "With", the extra before-cards fold away first,
-   then the sides crossfade (the vignettes with them); the tallies count in the script. About 900ms in all. */
-.ba.is-toggle .ba__stage { grid-template-columns: minmax(0, 1fr); max-width: 46rem; }
-.ba.is-toggle .ba__side { grid-area: 1 / 1; transition: opacity .45s ease, visibility 0s linear .45s, translate .45s ease; }
-.ba.is-toggle .ba__stage[data-show="before"] .ba__after, .ba.is-toggle .ba__stage[data-show="after"] .ba__before { opacity: 0; visibility: hidden; translate: 0 8px; }
-.ba.is-toggle .ba__stage[data-show="after"] .ba__after { transition-delay: .4s, 0s, .4s; }
-.ba.is-toggle .ba__stage[data-show="before"] .ba__before { transition-delay: .3s, 0s, .3s; }
-.ba.is-toggle .ba__stage[data-show="after"] .ba__before { transition-delay: .4s, .85s, .4s; }
-.ba.is-toggle .ba__before li.is-extra { transition: opacity .35s ease, max-height .4s ease, margin .4s ease; max-height: 14rem; }
-.ba.is-toggle .ba__stage[data-show="after"] .ba__before li.is-extra { opacity: 0; max-height: 0; margin: -.9rem 0 0; overflow: hidden; }
-.ba.is-toggle .ba__stage[data-show="before"] .ba__before li.is-extra { transition-delay: .5s; }
+/* the card stack (JS): both cards in one grid cell, so the stage is as tall as the taller card and nothing shifts during a swap. A card behind
+   keeps its full content's layout (only hidden), so its height never changes; its face is the .ba__peek summary in the slice that shows.
+   Wide screens: each card 60% of the width, the front one on the left, the back one shifted right to the container's edge (66.667% of its
+   own width), so the right 40% of the width is the back card. Phones: full width, the back card 40px lower, a strip below the front one. */
+.ba__peek { display: none; }
+.ba.is-stack .ba__stage { grid-template-columns: minmax(0, 1fr); max-width: none; gap: 0; padding: 0 0 40px; }
+.ba.is-stack .ba__side { grid-area: 1 / 1; transform-origin: 50% 50%; transition: background-color .7s ease-in-out, border-color .7s ease-in-out, box-shadow .7s ease-in-out; }
+.ba.is-stack .ba__stage[data-front="before"] .ba__before, .ba.is-stack .ba__stage[data-front="after"] .ba__after {
+  z-index: 2; transform: translate(0, 0); border: 1.5px solid var(--ba-ochre); background: radial-gradient(circle at 85% 10%, #fffdf8 0, transparent 60%), var(--ba-warm); box-shadow: 0 22px 48px #2a1f0e2e, 0 4px 12px #2a1f0e14;
+}
+.ba.is-stack .ba__stage[data-front="before"] .ba__after, .ba.is-stack .ba__stage[data-front="after"] .ba__before {
+  z-index: 1; transform: translate(0, 40px); border: 1.5px solid #b9c3cf; background: #dde2e8; box-shadow: 0 6px 16px #1b2a4a1a; cursor: pointer;
+}
+.ba.is-stack .ba__stage[data-front="before"] .ba__after .ba__inner, .ba.is-stack .ba__stage[data-front="after"] .ba__before .ba__inner { visibility: hidden; }
+.ba.is-stack .ba__stage[data-front="before"] .ba__after .ba__peek, .ba.is-stack .ba__stage[data-front="after"] .ba__before .ba__peek {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: .6rem; height: 40px; padding: 0 1rem; color: #2c3a52;
+}
+.ba__peek-vignette, .ba__peek-tally { display: none; }
+.ba__peek-title { font-size: .95rem; }
+.ba__peek-cue { margin-left: auto; color: #24324a; font-size: .85rem; font-weight: 800; }
+.ba.is-stack .ba__side[role="button"]:hover { background: #d3d9e1; }
+.ba.is-stack .ba__side[role="button"]:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+@media (min-width: 900px) {
+  .ba.is-stack .ba__stage { grid-template-columns: 60%; padding: 0; }
+  .ba.is-stack .ba__stage[data-front="before"] .ba__after, .ba.is-stack .ba__stage[data-front="after"] .ba__before { transform: translate(66.667%, 0); }
+  /* the back card's face fills the 40% beside the front card: the right two thirds of the card */
+  .ba.is-stack .ba__stage[data-front="before"] .ba__after .ba__peek, .ba.is-stack .ba__stage[data-front="after"] .ba__before .ba__peek {
+    top: 0; left: calc(33.333% + 1.2rem); height: auto; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: .55rem; padding: 1.4rem 1.2rem 1.4rem .2rem;
+  }
+  .ba__peek-vignette { display: block; width: 110px; height: 110px; object-fit: contain; mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); }
+  .ba__peek-title { font-size: 1.15rem; }
+  .ba__peek-tally { display: block; color: #3a4659; font-size: .92rem; font-weight: 800; line-height: 1.5; }
+  .ba__peek-cue { margin: .4rem 0 0; padding: .4rem .9rem; border: 1.5px solid #8b97a8; border-radius: 999px; background: #eef1f5; }
+}
+@media (prefers-reduced-motion: reduce) { .ba.is-stack .ba__side { transition: none !important; } }
 
 @media (max-width: 960px) {
   .ba__stage { grid-template-columns: minmax(0, 1fr); }
@@ -64,4 +83,3 @@
   .ba__vignette { width: 78px; height: 78px; }
   .ba__side h3, .ba__tally { padding-right: 80px; }
 }
-@media (prefers-reduced-motion: reduce) { .ba__side, .ba__before li { transition: none !important; } }

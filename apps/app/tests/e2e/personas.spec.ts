@@ -38,6 +38,8 @@ for (const p of PAGES) {
       const imgs = page.locator('main img');
       expect(await imgs.count()).toBeGreaterThan(0);
       for (const img of await imgs.all()) {
+        // a card's hidden face (the before/after stack shows one face of each card) is not rendered, so it is never fetched
+        if (!(await img.isVisible())) { expect(await img.getAttribute('alt')).toBe(''); continue; }
         await img.scrollIntoViewIfNeeded();
         // decorative pictures (the before/after vignettes, the solution cards' pictures where the card names it) are hidden with empty alt; the others describe the scene
         if (await img.getAttribute('aria-hidden') === 'true') expect(await img.getAttribute('alt'), await img.getAttribute('src') ?? '').toBe('');

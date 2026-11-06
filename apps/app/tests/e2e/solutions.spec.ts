@@ -311,9 +311,12 @@ test('"Where it meets the other solutions": each card is one link to its target,
   }
 });
 
-// The before/after (BeforeAfter.astro): tallies counted from the steps' metadata; a Without / With switch on wide screens that swaps the
-// content; both columns with reduced motion, without JS and on phones.
-test('before/after: the tallies match the steps; the switch swaps Without and With, keyboard operable and announced', async ({ page }) => {
+// The before/after card stack (BeforeAfter.astro; founder 2026-11-06: "overlapping cards ... When you click background card they swap"):
+// tallies counted from the steps' metadata; the back card is the control; reduced motion swaps instantly; without JS both cards show.
+const frontOf = (page: import('@playwright/test').Page) => page.locator('.ba__stage').first().getAttribute('data-front');
+const running = (page: import('@playwright/test').Page) => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
+
+test('before/after: the tallies match the steps; clicking the back card brings it forward and the old front turns grey, with no layout shift', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const s of SOLUTIONS) {
     await page.goto(solutionHref(s.slug));
@@ -324,35 +327,98 @@ test('before/after: the tallies match the steps; the switch swaps Without and Wi
     }
   }
   await page.goto(solutionHref('incident-investigation'));
-  const without = page.getByRole('button', { name: 'Without DataTug' });
-  const withDt = page.getByRole('button', { name: 'With DataTug' });
-  await expect(without).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.ba__after')).toBeHidden();
-  await withDt.focus();
-  await page.keyboard.press('Enter');
-  await expect(withDt).toHaveAttribute('aria-pressed', 'true');
-  await expect(without).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('[data-ba-status]')).toHaveText('Showing: with DataTug');
-  await expect(page.locator('.ba__after')).toBeVisible();
-  await expect(page.locator('.ba__before')).toBeHidden({ timeout: 2000 });
-  // the tallies end as real text with the side's own values
-  await expect(page.locator('.ba__after [data-tally="handoffs"]')).toHaveText(tallies(SOLUTIONS.find((x) => x.slug === 'incident-investigation')!.after).items[1].text, { timeout: 2000 });
-  await without.click();
-  await expect(page.locator('.ba__before')).toBeVisible();
+  await expect(page.locator('.ba')).toHaveClass(/is-stack/);
+  expect(await frontOf(page)).toBe('before');
+  const after = page.locator('.ba__after');
+  const before = page.locator('.ba__before');
+  await expect(after).toHaveAttribute('role', 'button');
+  await expect(page.getByRole('button', { name: /^With DataTug .*Click to see/ })).toHaveCount(1);
+  // 60 / 40 (founder: "card uses like 60% and bg card uses the rest 40% of content width"): the front card is 60% of the width, the visible
+  // part of the back card the other 40%, and that part holds the back card's title
+  const geometry = () => page.evaluate(() => {
+    const st = document.querySelector('.ba__stage')!;
+    const cs = getComputedStyle(st);
+    const r = st.getBoundingClientRect();
+    const left = r.left + parseFloat(cs.paddingLeft), width = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const front = st.querySelector(`[data-side="${(st as HTMLElement).dataset.front}"]`)!.getBoundingClientRect();
+    const backEl = st.querySelector(`[data-side]:not([data-side="${(st as HTMLElement).dataset.front}"])`)!;
+    const back = backEl.getBoundingClientRect();
+    const title = backEl.querySelector('.ba__peek-title')!.getBoundingClientRect();
+    return { front: (front.right - left) / width, frontLeft: front.left - left, visible: (back.right - front.right) / width, backRight: back.right - (left + width), titleInView: title.left >= front.right - 1 && title.width > 0 };
+  });
+  for (const g of [await geometry()]) {
+    expect(Math.abs(g.front - 0.6), 'the front card is 60%').toBeLessThanOrEqual(0.03);
+    expect(Math.abs(g.frontLeft)).toBeLessThanOrEqual(2);
+    expect(Math.abs(g.visible - 0.4), 'the back card shows 40%').toBeLessThanOrEqual(0.03);
+    expect(Math.abs(g.backRight), 'the back card meets the right edge').toBeLessThanOrEqual(2);
+    expect(g.titleInView, 'the back card\'s title is in its visible part').toBe(true);
+  }
+  await expect(after.locator('.ba__inner')).toHaveAttribute('aria-hidden', 'true');
+  const stage = page.locator('.ba__stage');
+  await stage.scrollIntoViewIfNeeded();
+  const h0 = (await stage.boundingBox())!.height;
+  // click the back card where it peeks out: its "Show …" strip (in the middle of the screen, clear of the floating feedback button)
+  await after.locator('.ba__peek').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const peek = (await after.locator('.ba__peek').boundingBox())!;
+  await page.mouse.click(peek.x + peek.width / 2, peek.y + peek.height / 2);
+  expect(await frontOf(page)).toBe('after');
+  for (let i = 0; i < 6; i++) { expect(Math.abs((await stage.boundingBox())!.height - h0), 'the stage keeps its height').toBeLessThan(1); await page.waitForTimeout(100); }
+  await expect.poll(() => running(page)).toBe(0);
+  await page.mouse.move(5, 5);
+  await expect(before).toHaveAttribute('role', 'button');
+  await expect(before).toHaveCSS('background-color', 'rgb(221, 226, 232)');
+  expect(Number(await after.evaluate((el) => getComputedStyle(el).zIndex))).toBeGreaterThan(Number(await before.evaluate((el) => getComputedStyle(el).zIndex)));
+  await expect(page.locator('[data-ba-status]')).toHaveText('Showing: With DataTug');
+  await expect(after.locator('.ba__inner')).not.toHaveAttribute('aria-hidden', 'true');
+  await expect(after).not.toHaveAttribute('role', 'button');
+  // swapped: the same 60 / 40, now with "Today" behind
+  const g2 = await geometry();
+  expect(Math.abs(g2.front - 0.6)).toBeLessThanOrEqual(0.03);
+  expect(Math.abs(g2.visible - 0.4)).toBeLessThanOrEqual(0.03);
+  expect(g2.titleInView).toBe(true);
 });
 
-test('before/after: reduced motion, no JS and phones show both columns and no switch', async ({ browser }) => {
-  for (const opts of [{ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' as const }, { viewport: { width: 1440, height: 900 }, javaScriptEnabled: false }, { viewport: { width: 375, height: 812 } }]) {
-    const ctx = await browser.newContext(opts);
+test('before/after: the back card swaps by keyboard (Enter and Space); with reduced motion instantly, with no animations', async ({ browser }) => {
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion });
     const page = await ctx.newPage();
     await page.goto(solutionHref('safe-data-access'));
-    await expect(page.locator('.ba__toggle')).toBeHidden();
-    await expect(page.locator('.ba__before')).toBeVisible();
-    await expect(page.locator('.ba__after')).toBeVisible();
-    const [b, a] = [await page.locator('.ba__before').boundingBox(), await page.locator('.ba__after').boundingBox()];
-    if (opts.viewport.width > 960) expect(a!.x, 'side by side').toBeGreaterThan(b!.x + b!.width - 1); else expect(a!.y, 'stacked').toBeGreaterThan(b!.y + b!.height - 1);
+    await page.locator('.ba__after').focus();
+    await page.keyboard.press('Enter');
+    expect(await frontOf(page)).toBe('after');
+    if (reducedMotion === 'reduce') expect(await page.evaluate(() => document.getAnimations().length), 'no animations under reduced motion').toBe(0);
+    await expect.poll(() => running(page)).toBe(0);
+    // focus stays on the control, which is now the other card
+    await expect(page.locator('.ba__before')).toBeFocused();
+    await page.keyboard.press(' ');
+    expect(await frontOf(page)).toBe('before');
     await ctx.close();
   }
+});
+
+test('before/after: without JS there is no stack and both cards show in full; on phones the stack fits the width and taps swap', async ({ browser }) => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
+    const ctx = await browser.newContext({ viewport, javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto(solutionHref('safe-data-access'));
+    await expect(page.locator('.ba')).not.toHaveClass(/is-stack/);
+    await expect(page.locator('.ba__side[role="button"]')).toHaveCount(0);
+    const [b, a] = [(await page.locator('.ba__before').boundingBox())!, (await page.locator('.ba__after').boundingBox())!];
+    if (viewport.width > 960) expect(a.x, 'side by side').toBeGreaterThan(b.x + b.width - 1); else expect(a.y, 'stacked, Today first').toBeGreaterThan(b.y + b.height - 1);
+    await ctx.close();
+  }
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const page = await ctx.newPage();
+  await page.goto(solutionHref('safe-data-access'));
+  await expect(page.locator('.ba')).toHaveClass(/is-stack/);
+  const box = (await page.locator('.ba__after').boundingBox())!;
+  await page.locator('.ba__after .ba__peek').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const peek = (await page.locator('.ba__after .ba__peek').boundingBox())!;
+  await page.mouse.click(peek.x + peek.width / 2, peek.y + peek.height / 2);
+  await expect.poll(() => frontOf(page)).toBe('after');
+  expect(box.x + box.width, 'the back card fits the width').toBeLessThanOrEqual(375);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await ctx.close();
 });
 
 test('"The problem" has its own picture, not the hero\'s: loaded, with alt text, left of the copy at 1440 and above it on a phone', async ({ page }) => {

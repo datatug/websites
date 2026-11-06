@@ -7,9 +7,14 @@
  *   real text, never typed by hand, and never a duration or a speed-up;
  * - each step a small card (icon, who · tool, the step), before-steps joined by dashed connectors marked "waiting…" where the work changes
  *   hands, after-steps on one solid wake; after-steps keep their capability's status pill;
- * - on wide screens with JS and without a reduced-motion preference, a Without / With switch (aria-pressed) that folds the extra before-cards
- *   away, counts the tallies to the new values and crossfades the vignettes (about 900ms). With no JS, with reduced motion or on a phone,
- *   both columns show, side by side or stacked, with no animation.
+ * - with JS, the two sides are a stack of overlapping cards on one centre (founder 2026-11-06: "I want overlapping cards. When you click
+ *   background card they swap ... like real cards flying around common center axis. The background card has gray background."): the front
+ *   card raised on warm paper; the back card grey. Wide screens: each card 60% of the width, the front on the left, the back one shifted to
+ *   the right edge so its right 40% shows with its title, tallies, vignette and "Click to see" (founder: "card uses like 60% and bg card
+ *   uses the rest 40%"). Phones: the back card peeks out as a 40px strip below. The back card is the
+ *   control (role="button", Enter or Space); its content is inert and hidden while it is behind. The swap orbits both cards round the shared
+ *   centre with the Web Animations API (about 700ms, z-order switching at the midpoint); with reduced motion it is instant. Without JS there
+ *   is no stack: both cards show in full, side by side on wide screens and stacked on phones, "Today" first.
  */
 import Needs from './Needs.astro';
 import { tallies, type AfterStep, type BeforeStep, type MomentIcon } from '../../content/solutions';
@@ -36,19 +41,16 @@ const VIGNETTE = {
 <section class="ba" aria-labelledby={id} data-ba>
   <h2 id={id}>{title}</h2>
   <p class="ba__who"><span>Who:</span> {who}</p>
-  <div class="ba__toggle" role="group" aria-label="Show the workflow" hidden data-ba-toggle>
-    <button type="button" aria-pressed="true" data-show="before">Without DataTug</button>
-    <button type="button" aria-pressed="false" data-show="after">With DataTug</button>
-  </div>
   <p class="sr-only" aria-live="polite" data-ba-status></p>
-  <div class="ba__stage" data-show="before">
-    {(['before', 'after'] as const).map((side) => <div class:list={['ba__side', `ba__${side}`]} data-side={side}>
+  <div class="ba__stage" data-front="before">
+    {(['before', 'after'] as const).map((side) => <div class:list={['ba__side', `ba__${side}`]} data-side={side} data-label={side === 'before' ? 'Today' : 'With DataTug'}>
+      <div class="ba__inner">
       <img class="ba__vignette" src={VIGNETTE[side].src} srcset={VIGNETTE[side].srcset} sizes="120px" width="480" height="480" alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <h3>{side === 'before' ? 'Today' : 'With DataTug'}</h3>
       <p class="ba__tally">{t[side].items.map((item, i) => <>{i > 0 && <span class="ba__dot" aria-hidden="true"> · </span>}<span data-tally={item.key} data-n={item.n}>{item.text}</span></>)}</p>
       <ol class="ba__steps">
         {side === 'before'
-          ? before.map((step, i) => <li class:list={[{ 'is-handoff': step.handoff && i > 0, 'is-extra': i >= after.length }]}>
+          ? before.map((step, i) => <li class:list={[{ 'is-handoff': step.handoff && i > 0 }]}>
               {step.handoff && i > 0 && <span class="ba__wait" aria-hidden="true">waiting…</span>}
               <span class="ba__icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d={ICON[step.icon]} /></svg></span>
               <span class="ba__card"><span class="ba__meta">{step.who} · {step.tool}</span><span class="ba__text">{step.text}</span>{step.sharesSecret && <span class="ba__flag">a password changes hands</span>}</span>
@@ -58,59 +60,93 @@ const VIGNETTE = {
               <span class="ba__card"><span class="ba__meta">{step.who}</span><span class="ba__text">{step.text}</span>{step.needs && <Needs needs={step.needs} />}</span>
             </li>)}
       </ol>
+      </div>
+      {/* the card's face while it is behind: in the slice that shows (the right 40% on wide screens, a strip below on phones) */}
+      <span class="ba__peek">
+        <img class="ba__peek-vignette" src={VIGNETTE[side].src} srcset={VIGNETTE[side].srcset} sizes="90px" width="480" height="480" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        <strong class="ba__peek-title">{side === 'before' ? 'Today' : 'With DataTug'}</strong>
+        <span class="ba__peek-tally">{t[side].items.map((item) => item.text).join(' · ')}</span>
+        <span class="ba__peek-cue">Click to see<span aria-hidden="true"> →</span></span>
+      </span>
     </div>)}
   </div>
   {note && <p class="ba__note">{note}</p>}
 </section>
 <script is:inline>
   (() => {
-    // the Without / With switch: wide screens, JS, no reduced-motion preference; otherwise both columns stay
+    // the card stack: built only with JS; without it both cards show in full
+    // the two places of the stack and the arcs between them, per layout (they match before-after.css): wide, the front card on the left 60% and
+    // the back one shifted right to the container's edge; phones, the back one 40px below. The arcs pass each other round the common centre.
+    const PLACES = {
+      wide: { front: 'translate(0%, 0px) rotate(0deg) scale(1)', back: 'translate(66.667%, 0px) rotate(0deg) scale(1)', out: 'translate(33%, 34px) rotate(-3deg) scale(0.94)', in: 'translate(33%, -30px) rotate(2.5deg) scale(0.98)' },
+      phone: { front: 'translate(0%, 0px) rotate(0deg) scale(1)', back: 'translate(0%, 40px) rotate(0deg) scale(1)', out: 'translate(-28%, 34px) rotate(-4deg) scale(0.94)', in: 'translate(28%, 6px) rotate(3.5deg) scale(0.98)' },
+    };
     for (const ba of document.querySelectorAll('[data-ba]')) {
       if (ba.dataset.baReady) continue;
       ba.dataset.baReady = '1';
-      const toggle = ba.querySelector('[data-ba-toggle]');
       const stage = ba.querySelector('.ba__stage');
       const status = ba.querySelector('[data-ba-status]');
-      const wide = matchMedia('(min-width: 960px)');
+      const sides = [...stage.querySelectorAll('.ba__side')];
       const still = matchMedia('(prefers-reduced-motion: reduce)');
-      const buttons = [...toggle.querySelectorAll('button')];
-      const tally = (side) => [...ba.querySelectorAll(`[data-side="${side}"] [data-tally]`)];
-      let frame = 0;
-      // the incoming side's numbers count from the outgoing side's values to their own
-      const count = (from, to) => {
-        cancelAnimationFrame(frame);
-        const a = tally(from), b = tally(to);
-        const finals = b.map((el) => el.textContent);
-        const t0 = performance.now();
-        const step = (now) => {
-          const k = Math.min(1, (now - t0) / 600);
-          b.forEach((el, i) => {
-            const start = Number(a[i].dataset.n), end = Number(el.dataset.n);
-            if (!/^\d/.test(finals[i]) || start === end) { el.textContent = finals[i]; return; }
-            el.textContent = finals[i].replace(/^\d+/, String(Math.round(start + (end - start) * k)));
-          });
-          if (k < 1) frame = requestAnimationFrame(step); else b.forEach((el, i) => { el.textContent = finals[i]; });
-        };
-        frame = requestAnimationFrame(step);
+      const wide = matchMedia('(min-width: 900px)');
+      let busy = false;
+      let queued = false;
+      // the roles follow the stack: the back card is the button, its content inert; its name is its visible "Show …" strip (an aria-label
+      // would not match the dimmed text still visible on it: axe label-content-name-mismatch); the front card's content is the live region
+      const roles = () => {
+        for (const side of sides) {
+          const front = side.dataset.side === stage.dataset.front;
+          const inner = side.querySelector('.ba__inner');
+          if (front) {
+            side.removeAttribute('role'); side.removeAttribute('tabindex');
+            inner.removeAttribute('aria-hidden'); inner.inert = false; inner.setAttribute('aria-live', 'polite');
+          } else {
+            side.setAttribute('role', 'button'); side.setAttribute('tabindex', '0');
+            inner.setAttribute('aria-hidden', 'true'); inner.inert = true; inner.removeAttribute('aria-live');
+          }
+        }
       };
-      const show = (side) => {
-        if (stage.dataset.show === side) return;
-        const prev = stage.dataset.show;
-        stage.dataset.show = side;
-        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === side)));
-        status.textContent = side === 'after' ? 'Showing: with DataTug' : 'Showing: without DataTug';
-        count(prev, side);
+      const swap = (fromKeyboard) => {
+        if (busy) { queued = true; return; }
+        const goingBack = sides.find((s) => s.dataset.side === stage.dataset.front);
+        const comingFront = sides.find((s) => s !== goingBack);
+        stage.dataset.front = comingFront.dataset.side;
+        roles();
+        status.textContent = `Showing: ${comingFront.dataset.label}`;
+        if (fromKeyboard) goingBack.focus({ preventScroll: true });
+        if (still.matches) return;
+        busy = true;
+        const P = wide.matches ? PLACES.wide : PLACES.phone;
+        const opts = { duration: 700, easing: 'ease-in-out' };
+        // both cards orbit the shared centre: the front one arcs out left, tilting and dropping; the back one arcs out right, rising; they pass,
+        // the z-order switches at the midpoint, and each settles in the other's place
+        const out = goingBack.animate([
+          { transform: P.front, zIndex: 2 },
+          { transform: P.out, zIndex: 2, offset: 0.49 },
+          { transform: P.out, zIndex: 1, offset: 0.51 },
+          { transform: P.back, zIndex: 1 },
+        ], opts);
+        const into = comingFront.animate([
+          { transform: P.back, zIndex: 1 },
+          { transform: P.in, zIndex: 1, offset: 0.49 },
+          { transform: P.in, zIndex: 2, offset: 0.51 },
+          { transform: P.front, zIndex: 2 },
+        ], opts);
+        Promise.all([out.finished, into.finished]).catch(() => {}).then(() => {
+          busy = false;
+          if (queued) { queued = false; swap(false); }
+        });
       };
-      buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.show)));
-      const apply = () => {
-        const on = wide.matches && !still.matches;
-        ba.classList.toggle('is-toggle', on);
-        toggle.hidden = !on;
-        if (!on) { stage.dataset.show = 'before'; buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === 'before'))); }
-      };
-      apply();
-      wide.addEventListener('change', apply);
-      still.addEventListener('change', apply);
+      for (const side of sides) {
+        side.addEventListener('click', () => { if (side.dataset.side !== stage.dataset.front) swap(false); });
+        side.addEventListener('keydown', (e) => {
+          if (side.dataset.side === stage.dataset.front || (e.key !== 'Enter' && e.key !== ' ')) return;
+          e.preventDefault();
+          swap(true);
+        });
+      }
+      ba.classList.add('is-stack');
+      roles();
     }
   })();
 </script>
