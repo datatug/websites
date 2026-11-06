@@ -128,50 +128,44 @@ for (const theme of ['light', 'dark'] as const) {
   }
 }
 
-/** The header's Skills item: where it sits, what it says, how it links, and what is current. */
+/** The header's Skills item (datatug.ai's own navigation: Perimeter, Skills, App, Pricing, Get started): what it says, how it links, and what is current. */
 const HEADER = [
-  { locale: 'en', home: '/', skills: '/skills/', label: 'Skills', doors: ['Platform', 'AI', 'Skills', 'App', 'Docs', 'Pricing'] },
-  { locale: 'ru', home: '/ru/', skills: '/ru/skills/', label: 'Навыки', doors: ['Платформа', 'ИИ', 'Навыки', 'Приложение', 'Документация', 'Цены'] },
+  { locale: 'en', home: '/', skills: '/skills/', label: 'Skills', doors: ['Perimeter', 'Skills', 'App', 'Pricing', 'Get started'] },
+  { locale: 'ru', home: '/ru/', skills: '/ru/skills/', label: 'Навыки', doors: ['Perimeter', 'Навыки', 'Приложение', 'Цены', 'Начать'] },
 ] as const;
 
 for (const { locale, home, skills, label, doors } of HEADER) {
   for (const from of [home, skills]) {
-    test(`header (${locale}): the Skills item is on ${from}, right after the AI door, linking to ${skills}`, async ({ page }) => {
+    test(`header (${locale}): the Skills item is on ${from}, second after Perimeter, linking to ${skills}`, async ({ page }) => {
       await page.goto(from);
       const nav = page.locator('nav.dt-doors');
       await expect(nav.locator('a')).toHaveText([...doors]);
       const item = nav.locator('a[data-door="skills"]');
       await expect(item).toHaveText(label);
       await expect(item).toHaveAttribute('href', skills);
-      // the doors before and after it still go where they went
-      await expect(nav.locator('a[data-door="ai"]')).toHaveAttribute('href', home);
-      await expect(nav.locator('a[data-door="io"]')).toHaveAttribute('href', 'https://datatug.io');
-      await expect(nav.locator('a[data-door="docs"]')).toHaveAttribute('href', 'https://datatug.io/docs/');
+      await expect(nav.locator('a[data-door="perimeter"]')).toHaveAttribute('href', `${home}perimeter/`);
       await expect(nav.locator('a[data-door="pricing"]')).toHaveAttribute('href', 'https://datatug.app/en/pricing/');
-      // nothing in the header is a fragment link, so no item can be a dead anchor on the skills page
+      // no Platform, AI or Docs door any more; the docs are in the footer
+      await expect(nav.locator('a[data-door="io"], a[data-door="ai"], a[data-door="docs"]')).toHaveCount(0);
+      // nothing in the header is a bare fragment link, so no item can be a dead anchor on the skills page
       const hrefs = await page.locator('.dt-header a').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
       expect(hrefs.filter((h) => h.startsWith('#'))).toEqual([]);
     });
   }
 
-  test(`header (${locale}): on the skills page Skills is the one current page; on the home page the AI door is`, async ({ page }) => {
+  test(`header (${locale}): on the skills page Skills is the one current page; on the home page no item is`, async ({ page }) => {
     await page.goto(skills);
     for (const scope of ['nav.dt-doors', 'nav.dt-mobile-menu']) {
       const nav = page.locator(scope);
       await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
       await expect(nav.locator(`a[href="${skills}"]`)).toHaveAttribute('aria-current', 'page');
-      // the AI door is the section the page is in, not a second current page
-      await expect(nav.locator(`a[href="${home}"]`)).toHaveAttribute('aria-current', 'true');
     }
     await page.goto(home);
     for (const scope of ['nav.dt-doors', 'nav.dt-mobile-menu']) {
       const nav = page.locator(scope);
-      await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
-      await expect(nav.locator(`a[href="${home}"]`)).toHaveAttribute('aria-current', 'page');
-      await expect(nav.locator(`a[href="${skills}"]`)).not.toHaveAttribute('aria-current', /.*/);
+      await expect(nav.locator('[aria-current]')).toHaveCount(0);
     }
   });
-
   test(`header (${locale}): the item works as a link: from the home page to the skills page, and back through the brand`, async ({ page }) => {
     await page.goto(home);
     await page.locator('nav.dt-doors a[data-door="skills"]').click();
@@ -219,13 +213,13 @@ for (const theme of ['light', 'dark'] as const) {
           await page.addInitScript((t) => localStorage.setItem('dt-theme', t), theme);
           await page.goto(from);
           expect(await overflowX(page)).toBeLessThanOrEqual(0);
-          // Six items, including pricing, fit beside the tools from 1250px; the header folds to its menu below that.
+          // Five items (the last a button) fit beside the tools from 1250px; the header folds to its menu below that.
           const wide = width >= 1250;
           await expect(page.locator('nav.dt-doors')).toBeVisible({ visible: wide });
           await expect(page.locator('[data-menu-btn]')).toBeVisible({ visible: !wide });
           if (!wide) await page.locator('[data-menu-btn]').click();
           const links = page.locator(wide ? 'nav.dt-doors a' : 'nav.dt-mobile-menu a');
-          await expect(links).toHaveCount(6);
+          await expect(links).toHaveCount(5);
           const boxes = await links.evaluateAll((as) => as.map((a) => { const r = a.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right }; }));
           for (const b of boxes) {
             expect(b.right, 'link inside the viewport').toBeLessThanOrEqual(width);

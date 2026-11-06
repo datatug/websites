@@ -2,10 +2,10 @@ import type { Dict } from './en.ts';
 
 export const tr: Dict = {
   "meta": {
-    "title": "DataTug.ai: Veriniz anlam taşır. Bırakın AI anlasın.",
+    "title": "DataTug.ai: AI ajanlarına verilere erişim verin. Sınırsız yetki değil.",
     "description": {
-      "live": "DataTug, sizin ve AI'ın bağlantılı verileri araştırdığı bir çalışma alanıdır. Kaynaklar arası yanıtlar, kanıtlarıyla birlikte bugün çalışıyor. Paylaşılan anlam ve bellek açıkça inşa ediliyor.",
-      "preview": "DataTug, sizin ve AI'ın bağlantılı verileri araştırdığı bir çalışma alanıdır. Kaynaklar arası yanıtlar bugün CLI'da çalışıyor. Kanıt izi, paylaşılan anlam ve bellek açıkça inşa ediliyor."
+      "live": "AI ajanlarına verilerinize sınırsız yetki vermeden erişim verin: DataTug Perimeter kapsamlı erişim, maskelenmiş hassas alanlar ve onaylı değişiklikler için geliştiriliyor. Kaynaklar arası yanıtlar, kanıtlarıyla birlikte bugün çalışıyor.",
+      "preview": "AI ajanlarına verilerinize sınırsız yetki vermeden erişim verin: DataTug Perimeter kapsamlı erişim, maskelenmiş hassas alanlar ve onaylı değişiklikler için geliştiriliyor. Kaynaklar arası yanıtlar bugün CLI'da çalışıyor."
     },
     "siteDescription": {
       "live": "DataTug.ai: bağlantılı verileri AI ile araştırın, yanıtın arkasındaki kanıtlarla birlikte.",
@@ -25,8 +25,11 @@ export const tr: Dict = {
     "alt": "DataTug.ai: bir konteyner gemisine kılavuzluk eden bir römorkör, \"Veriniz anlam taşır. Bırakın AI anlasın.\" başlığıyla."
   },
   "hero": {
-    "title": "Veriniz anlam taşır.",
-    "accent": "Bırakın AI anlasın.",
+    "title": "AI ajanlarına verilere erişim verin.",
+    "accent": "Sınırsız yetki değil.",
+    "sub": "DataTug Perimeter, ajanlarınızın veritabanlarınıza kapsamlı erişim kazanacağı, hassas alanları yalnızca maskelenmiş görebileceği ve verileri yalnızca siz onayladıktan sonra değiştirebileceği yoldur. Bugün DataTug becerileri ve CLI'daki erişim politikalarıyla başlayın.",
+    "perimeterCta": "Ajanlarınız için çevre belirleyin",
+    "askLabel": "Verilerinize sade bir dille sorun",
     "lede": {
       "live": "DataTug, sizin ve AI'ın bağlantılı verileri araştırdığı bir çalışma alanıdır: web uygulamasında, terminalde veya {skills} ile kendi kodlama ajanınızın içinde. Kaynaklar arası yanıtlar, kanıtlarıyla birlikte bugün çalışıyor. Paylaşılan anlam ve bellek bundan sonra inşa edeceğimiz şeyler.",
       "preview": "DataTug, sizin ve AI'ın bağlantılı verileri araştırdığı bir çalışma alanıdır: web uygulamasında, terminalde veya {skills} ile kendi kodlama ajanınızın içinde. Kaynaklar arası yanıtlar bugün CLI'da çalışıyor. Kanıt izi, paylaşılan anlam ve bellek bundan sonra inşa edeceğimiz şeyler."
@@ -957,6 +960,156 @@ export const tr: Dict = {
       "exploring": "Test ettiğimiz bir fikir. Değişebilir veya iptal edilebilir."
     }
   },
+  "install": {
+    "copy": "Kurulum talimatlarını kopyala",
+    "copiedButton": "Kopyalandı",
+    "copied": "Kopyalandı. AI ajanınıza yapıştırın.",
+    "failed": "Tarayıcınız kopyalamaya izin vermedi. Aşağıdaki cümle seçili: Ctrl+C veya Cmd+C ile kopyalayın.",
+    "fallback": "Veya bunu kendiniz AI ajanınıza yapıştırın:",
+    "prompt": {
+      "skills": "{url} adresini oku ve DataTug'ı benim için kurmak üzere izle. Herhangi bir şey kurmadan veya ayar değiştirmeden önce bana sor.",
+      "perimeter": "{url} adresini oku ve DataTug Perimeter'ı benim için kurmak üzere izle. Herhangi bir şey kurmadan veya ayar değiştirmeden önce bana sor."
+    },
+    "read": "Ajanınızın aldığı kılavuzu okuyun",
+    "works": "Claude Code, Codex, Cursor, Gemini CLI ve bir web sayfasını okuyabilen her ajan için. Kılavuz, ajanınıza her değişiklikten önce sormasını ve asla veritabanı parolası istememesini söyler."
+  },
+
+  "problems": {
+    "id": "ai-problems",
+    "title": "Üç sorun,",
+    "accent": "AI ajanı kullanan her ekibin karşılaştığı.",
+    "lede": "DataTug her birine aynı platformun bir parçasıyla yanıt verir. Birlikte daha güçlüdürler.",
+    "label": "AI ajanları ve verilerle ilgili üç sorun",
+    "items": {
+      "access": {
+        "kicker": "Denetimsiz erişim",
+        "title": "Veritabanı parolanıza sahip bir ajan her şeyi yapabilir.",
+        "text": "Perimeter, ajan ile veriler arasına bir sınır koymak için geliştiriliyor: erişim görevin gerektirdiğiyle sınırlı, hassas alanlar maskelenmiş, değişiklikler yalnızca siz onayladıktan sonra.",
+        "link": "Perimeter nasıl çalışır"
+      },
+      "meaning": {
+        "kicker": "Anlayış yok",
+        "title": "Ajanlar verilerinizin ne anlama geldiğini bilmez.",
+        "text": "MeaningGraph, tabloların ve sütunların ne anlama geldiğini ve nasıl bağlandığını kaydedecek. DataTug becerileri ajanınıza verilerinizi okuyan komutları şimdiden öğretiyor.",
+        "link": "Anlam nasıl çalışır"
+      },
+      "investigate": {
+        "kicker": "Kaybolan araştırmalar",
+        "title": "Ajanlar bir sorunu sistemler arasında izlemekte zorlanır.",
+        "text": "Detective vakayı tutacak: izlenen kayıtlar, çalıştırılan sorgular ve bulunanlar; böylece siz ve ajan aynı kanıtlarla çalışırsınız. Beceriler ajana komutları verir.",
+        "link": "Araştırmalar nasıl çalışır"
+      }
+    },
+    "meetTitle": "Buluştukları yer",
+    "meet": [
+      "Perimeter, her becerinin ve her araştırma adımının neyi okuyabileceğine karar verir.",
+      "MeaningGraph, Detective'e farklı sistemlerdeki kayıtların nasıl ilişkili olduğunu söyler.",
+      "Beceriler, ajanınızın üçüne de ulaşma yoludur."
+    ]
+  },
+
+  "perimeterPage": {
+    "meta": {
+      "title": "DataTug Perimeter: AI ajanları için denetimli veri erişimi | DataTug.ai",
+      "description": "DataTug Perimeter, AI ajanlarına verilerinize kapsamlı erişim vermek, hassas alanları ajana ulaşmadan maskelemek ve değişiklikleri yalnızca siz onayladıktan sonra çalıştırmak için geliştiriliyor. Bugün neyin çalıştığı ve nasıl başlanacağı."
+    },
+    "eyebrow": "DataTug Perimeter",
+    "title": "Bir çevre belirleyin",
+    "accent": "AI ajanlarınız için.",
+    "lede": "Bir ajanın anahtarları teslim etmeden veritabanlarınızla çalışmasına izin verin. Perimeter, neyi okuyabileceğine karar vermek, görmemesi gerekeni gizlemek ve herhangi bir şey değişmeden önce size sormak için geliştiriliyor.",
+    "cta": "Ajanlarınız için çevre belirleyin",
+    "skillsLink": "Yalnızca becerileri mi istiyorsunuz? Beceriler sayfasına bakın",
+    "pillars": {
+      "id": "perimeter-pillars",
+      "title": "Üç denetim",
+      "accent": "bir ajan ile verileriniz arasında.",
+      "lede": "Her biri bugün neyin çalıştığını ve neyin henüz önde olduğunu söyler.",
+      "items": {
+        "access": {
+          "title": "Erişimi denetleyin",
+          "text": "Bir ajanın hangi veritabanlarını, tabloları, satırları ve alanları okuyabileceğine karar verin. Bugün: varsayılan olarak salt okunur ve `datatug query run` komutunun tek bir satırı okumadan önce uyguladığı yerel dosyalardaki erişim politikaları; bir politika, kurallarının izin vermediği her şeyi reddedebilir."
+        },
+        "mask": {
+          "title": "Hassas alanları maskeleyin",
+          "text": "E-postalar, telefon numaraları, belirteçler ve diğer hassas değerler ajana ulaşmadan önce maskelenecek; böylece ne bağlamına ne de model sağlayıcısına girecek. Bugün yerel bir politika, alan izin listesiyle alanları dışarıda bırakabilir."
+        },
+        "approve": {
+          "title": "Değişiklikleri onaylayın",
+          "text": "Bir ajan, gerekçesi ve süre sınırıyla tek bir belirli değişiklik isteyecek. Siz onaylarsınız ve yalnızca o işlem çalışır. Bugün ajanlar DataTug üzerinden yazamaz."
+        }
+      }
+    },
+    "story": {
+      "id": "perimeter-story",
+      "label": "Örnek senaryo",
+      "title": "Bir müşteri giriş yapamıyor.",
+      "accent": "Bir ajan bunu çevrenin içinde nasıl çözecek.",
+      "lede": "Perimeter'ın nereye gittiğine bir örnek; gerçek bir çalıştırmanın kaydı değil. Maskeleme, kapsamlı onay ve denetim kaydı planlanıyor.",
+      "stepsLabel": "Senaryo, adım adım",
+      "steps": {
+        "ask": {
+          "title": "Ajana sorarsınız",
+          "text": "4182 numaralı müşteri giriş yapamadığını söylüyor. Nedenini bul."
+        },
+        "read": {
+          "title": "Kapsamı içinde okur",
+          "text": "Hesaplar tablosunu okuyabilir, yalnızca o müşterinin satırını."
+        },
+        "mask": {
+          "title": "Hassas değerler maskelenmiş gelir",
+          "text": "Hesabın beş başarısız denemeden sonra kilitlendiğini görür. E-posta ve telefon numarası ona maskelenmiş ulaşır."
+        },
+        "request": {
+          "title": "Tek bir değişiklik ister",
+          "text": "4182 numaralı hesabın kilidini aç: tek satır, tek alan, 15 dakika için, gerekçesiyle."
+        },
+        "approve": {
+          "title": "Siz onaylarsınız",
+          "text": "Tam olarak neyin neden değişeceğini görür ve onaylarsınız."
+        },
+        "run": {
+          "title": "Yalnızca o işlem çalışır",
+          "text": "Kilit açma çalışır. Ajanın denediği diğer her şey reddedilir."
+        },
+        "audit": {
+          "title": "Kayıt altındadır",
+          "text": "Kim istedi, kim onayladı, ne çalıştı ve ne zaman; tek bir denetim kaydında."
+        }
+      }
+    },
+    "trust": {
+      "id": "perimeter-trust",
+      "title": "Perimeter'ın neyi vaat edebileceği,",
+      "accent": "neyi edemeyeceği.",
+      "items": {
+        "local": {
+          "title": "Yerel DataTug çevrimdışı AI değildir",
+          "text": "DataTug makinenizde, verilerinizin yanında çalışır. Ajanınızın modeli çalışmayabilir: yerel bir model çalıştırmıyorsanız, ajanın okuduğu her şey model sağlayıcısına gider."
+        },
+        "before": {
+          "title": "Maskeleme ajandan önce olmalı",
+          "text": "Bir değer ajanın bağlamına girdikten sonra hiçbir şey onu geri alamaz. Bu yüzden Perimeter, ajandan sonra değil, ajana giderken maskelemek üzere tasarlanıyor."
+        },
+        "bypass": {
+          "title": "Yalnızca ajan etrafından dolaşamıyorsa geçerlidir",
+          "text": "Ajanın veritabanı parolası, ortamında bir bağlantı dizesi veya verilere başka bir yolu da varsa Perimeter onu durduramaz. Ajanınıza kimlik bilgilerinizi değil, DataTug'ı verin."
+        },
+        "today": {
+          "title": "Bugün neler çalışıyor",
+          "text": "Varsayılan olarak salt okunur erişim, tam tablo adıyla okuma izin listesi ve CLI'ın kendisinin uyguladığı yerel erişim politikaları. Bu politikalar dürüst bir ajanı sınırlar içinde tutar; başka komutlar çalıştırabilen bir ajana karşı bir sınır değildir."
+        }
+      },
+      "docs": "Belgelerde erişim politikaları",
+      "mcpDocs": "Yerel MCP kurulumu ve gizlilik"
+    },
+    "closing": {
+      "title": "Tek bir veritabanıyla başlayın.",
+      "accent": "Anahtarlar sizde kalsın.",
+      "text": "Ajanınız DataTug CLI'ı ve becerilerini kurar, Perimeter'ın makinenizde bugün neler yapabildiğini açıklar ve her değişiklikten önce sorar.",
+      "pricing": "Planlara ve fiyatlara bakın"
+    }
+  },
+
   "start": {
     "id": "start",
     "title": "Önce görün.",

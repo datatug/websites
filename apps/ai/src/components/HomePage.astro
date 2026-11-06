@@ -1,6 +1,7 @@
 ---
 /**
- * The home page, one component per section. The story: ask, what DataTug consists of (the platform strip), see how the answer
+ * The home page, one component per section. The story: Perimeter first (the hero and its install call to action), the three AI
+ * problems DataTug answers, then ask, what DataTug consists of (the platform strip), see how the answer
  * is assembled, work with the result, and the three ways to use DataTug with AI; then the ideas behind it (meaning,
  * learning, the lightest mechanism, provenance); then the product (how you
  * investigate, where knowledge lives, the interfaces, Bubbles); then the bigger
@@ -15,6 +16,7 @@ import { dict } from '../i18n';
 import { APP_HOME_HREF, APP_URL, DEMO_LIVE } from '../lib/demo';
 import { i18n } from '../i18n/config';
 import Hero from './sections/Hero.astro';
+import Problems from './sections/Problems.astro';
 import Trace from './sections/Trace.astro';
 import Result from './sections/Result.astro';
 import Ways from './sections/Ways.astro';
@@ -48,6 +50,8 @@ const mode = DEMO_LIVE ? 'live' : 'preview';
     <link rel="preload" as="image" href="/img/p-hero-data-panorama-1920.avif" type="image/avif" media="(min-width: 1101px)" fetchpriority="high" />
   </Fragment>
   <Hero locale={locale} />
+  {/* The three AI problems and what answers each (founder strategy 2026-11-06: Perimeter first, then meaning and investigation). */}
+  <Problems locale={locale} />
   {/* What DataTug consists of, one line per part (the kit's strip, shared with datatug.io); "Three ways" below is the deeper how-to-use-it-with-AI section. */}
   <PlatformStrip site="ai" locale={locale} demoLive={DEMO_LIVE} appUrl={APP_URL} localeHref={(route) => i18n.localeHref(locale, route)} />
   {/* DataTug Perimeter, right after the strip (founder 2026-11-04: "a key and killer feature"): the vision film and what it is for; in development. The kit's section, shared with datatug.app and datatug.io. */}

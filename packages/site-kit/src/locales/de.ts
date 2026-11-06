@@ -18,7 +18,9 @@ export const de: Deep<KitStrings> = {
       "docs": "Dokumentation",
       "pricing": "Preise"
     },
-    "skills": "Skills"
+    "skills": "Skills",
+    "perimeter": "Perimeter",
+    "getStarted": "Loslegen"
   },
   "github": {
     "star": "Stern auf GitHub vergeben",

@@ -22,6 +22,9 @@ export interface KitStrings {
     doors: { io: string; ai: string; app: string; docs: string; pricing: string };
     /** The skills page's entry in the header (datatug.ai only: a page of that site, not a door to another). */
     skills: string;
+    /** datatug.ai's own navigation (SiteHeader `nav`): the Perimeter page, and the call to action that ends the list. */
+    perimeter: string;
+    getStarted: string;
   };
   github: { star: string; stars: string; dismiss: string };
   footer: {
@@ -140,6 +143,8 @@ export const en: KitStrings = {
     language: 'Change language',
     doors: { io: 'Platform', ai: 'AI', app: 'App', docs: 'Docs', pricing: 'Pricing' },
     skills: 'Skills',
+    perimeter: 'Perimeter',
+    getStarted: 'Get started',
   },
   github: { star: 'Star on GitHub', stars: 'stars', dismiss: 'Dismiss' },
   footer: {
@@ -359,6 +364,8 @@ export const ru: KitStrings = {
     language: 'Сменить язык',
     doors: { io: 'Платформа', ai: 'ИИ', app: 'Приложение', docs: 'Документация', pricing: 'Цены' },
     skills: 'Навыки',
+    perimeter: 'Perimeter',
+    getStarted: 'Начать',
   },
   github: { star: 'Поставить звезду на GitHub', stars: 'звёзд', dismiss: 'Скрыть' },
   footer: {

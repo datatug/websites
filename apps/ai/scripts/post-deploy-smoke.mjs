@@ -18,8 +18,8 @@ await s.expectStatus('/', 200);
 await s.expectHtmlLang('/', 'en');
 await s.expectHtmlLang('/ru/', 'ru');
 await s.expectHreflangCluster('/', ['en', 'ru']);
-await s.expectContains('/', 'Your data has meaning.');
-await s.expectContains('/ru/', 'У ваших данных есть смысл.');
+await s.expectContains('/', 'Give AI agents access to data.');
+await s.expectContains('/ru/', 'Дайте ИИ-агентам доступ к данным.');
 await s.expectContains('/', live ? (project ? '/project/github.com/datatug/datatug-demo-project/demo-project-1/start-chat#msg=' : '/demo?scenario=countries-music-per-capita&amp;q=') : 'The live demo in DataTug.app is in development');
 // the page names the mode it was built in: the deployed site must be the build that was meant
 for (const p of ['/', '/ru/']) await s.expectContains(p, `<meta name="datatug:demo" content="${live ? 'live' : 'fallback'}">`);
@@ -28,10 +28,21 @@ await s.expectHtmlLang('/ru/skills/', 'ru');
 await s.expectHreflangCluster('/skills/', ['en', 'ru']);
 await s.expectContains('/skills/', '/plugin install datatug@sneat-co');
 await s.expectContains('/ru/skills/', '/plugin install datatug@sneat-co');
+await s.expectHtmlLang('/perimeter/', 'en');
+await s.expectHtmlLang('/ru/perimeter/', 'ru');
+await s.expectContains('/perimeter/', 'https://datatug.ai/install-perimeter.md');
+await s.expectContains('/install-skills.md', '/plugin install datatug@sneat-co');
+await s.expectContains('/install-perimeter.md', 'Guided Perimeter onboarding is not released');
 await s.expectRedirect('/en/', '/');
 await s.expectStatus('/definitely-not-a-page/', 404);
 await checkLocalized404(fetch, base, { indexable });
 for (const p of ['/sitemap-index.xml', '/robots.txt', '/favicon.svg', '/og/en.png', '/og/ru.png']) await s.expectStatus(p, 200);
+
+// The agent guides are raw Markdown, never an HTML page.
+for (const p of ['/install-skills.md', '/install-perimeter.md']) {
+  const type = (await fetch(new URL(p, base))).headers.get('content-type');
+  if (type !== 'text/markdown; charset=utf-8') throw new Error(`${p}: Content-Type ${type}, expected text/markdown; charset=utf-8`);
+}
 
 // Headers are not covered by the shared helper.
 const res = await fetch(new URL('/', base));

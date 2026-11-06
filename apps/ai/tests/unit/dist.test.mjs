@@ -302,12 +302,13 @@ test('three ways: present in every locale, in order, three cards, each pill equa
   }
 });
 
-test('platform strip: present in every locale directly after the hero, three parts in order, each chip equal to the registry, links in the page\'s language', opts, () => {
+test('platform strip: present in every locale directly after the three AI problems (which follow the hero), three parts in order, each chip equal to the registry, links in the page\'s language', opts, () => {
   const expected = { app: ['web-app', 'browser-chat-byok', 'web-managed-ai'], terminal: ['tui-app', 'cli-chat', 'cli-managed-ai'], agent: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'] };
   for (const l of LOCALES) {
     const html = page(l);
     const ids = [...html.matchAll(/<section[^>]* id="([a-z-]+)"/g)].map((m) => m[1]);
-    assert.equal(ids[ids.indexOf('ask') + 1], 'platform', `${l}: after the hero`);
+    assert.equal(ids[ids.indexOf('ask') + 1], 'ai-problems', `${l}: the three AI problems right after the hero`);
+    assert.equal(ids[ids.indexOf('ai-problems') + 1], 'platform', `${l}: the strip after the problems`);
     assert.equal(ids[ids.indexOf('platform') + 1], 'perimeter', `${l}: before the Perimeter section`);
     assert.equal(ids[ids.indexOf('perimeter') + 1], 'trace', `${l}: the Perimeter section before the trace`);
     const strip = html.match(/<section id="platform"[\s\S]*?<\/section>/)[0];
@@ -436,22 +437,108 @@ test('hero lede: the {skills} placeholder is a real link to the skills page, wit
   }
 });
 
-test('header: Skills sits right after the AI door in the desktop and the mobile menu, in all languages', opts, () => {
+test('header: Perimeter, Skills, App, Pricing, Get started in the desktop and the mobile menu, in all languages; no Platform or Docs', opts, () => {
   for (const l of LOCALES) {
-    const wantHref = l === DEFAULT_LOCALE ? '/skills/' : `/${l}/skills/`;
-    const wantLabel = kitStrings(l).chrome.skills;
-    for (const file of [join(l === DEFAULT_LOCALE ? '' : l, 'index.html'), join(l === DEFAULT_LOCALE ? '' : l, 'skills', 'index.html')]) {
+    const pre = l === DEFAULT_LOCALE ? '' : `/${l}`;
+    const k = kitStrings(l).chrome;
+    const want = [[`${pre}/perimeter/`, k.perimeter], [`${pre}/skills/`, k.skills], [appHomeUrl(APP_ORIGIN), k.doors.app], ['https://datatug.app/en/pricing/', k.doors.pricing], [`${pre}/#get-started`, k.getStarted]];
+    for (const sub of ['', 'skills', 'perimeter']) {
+      const file = join(l === DEFAULT_LOCALE ? '' : l, sub, 'index.html');
       const html = readFileSync(join(dist, file), 'utf8');
       const desktop = html.match(/<nav class="dt-doors"[\s\S]*?<\/nav>/)[0];
       const mobile = html.match(/<nav class="dt-mobile-menu"[\s\S]*?<\/nav>/)[0];
       for (const nav of [desktop, mobile]) {
         const items = [...nav.matchAll(/<a href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]]);
-        assert.equal(items.length, 6, `${file}: six items including pricing`);
-        assert.deepEqual(items[2], [wantHref, wantLabel], `${file}: Skills is third, after the AI door`);
-        assert.equal(items[1][0], l === DEFAULT_LOCALE ? '/' : `/${l}/`, `${file}: AI door before it`);
+        assert.deepEqual(items, want, `${file}: the five items in order`);
+        assert.doesNotMatch(nav, /data-door="(io|ai|docs)"/, `${file}: no Platform, AI or Docs door`);
       }
+      // the page's own item is the current one; Get started never is
+      const current = [...desktop.matchAll(/<a href="([^"]*)" aria-current="page"/g)].map((m) => m[1]);
+      assert.deepEqual(current, sub ? [`${pre}/${sub}/`] : [], `${file}: current item`);
+      // the docs stay one click away, in the footer
+      assert.match(html.match(/<footer[\s\S]*<\/footer>/)[0], /href="https:\/\/datatug\.io\/docs\/"/, `${file}: docs in the footer`);
     }
   }
+});
+
+const perimeterPage = (l) => readFileSync(join(dist, l === DEFAULT_LOCALE ? '' : l, 'perimeter', 'index.html'), 'utf8');
+
+test('perimeter page: built in every locale, one h1, its own title, description and canonical, the full hreflang cluster', opts, () => {
+  const titles = new Set();
+  for (const l of LOCALES) {
+    const html = perimeterPage(l);
+    assert.match(html, new RegExp(`<html[^>]+lang="${tag(l)}"`));
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${l}: one h1`);
+    const url = (loc) => `https://datatug.ai${loc === DEFAULT_LOCALE ? '' : `/${loc}`}/perimeter/`;
+    assert.ok(html.includes(`<link rel="canonical" href="${url(l)}">`), `${l}: canonical`);
+    for (const other of LOCALES) assert.ok(html.includes(`<link rel="alternate" hreflang="${tag(other)}" href="${url(other)}">`), `${l}: hreflang ${other}`);
+    const title = html.match(/<title>([^<]*)<\/title>/)[1];
+    assert.notEqual(title, page(l).match(/<title>([^<]*)<\/title>/)[1], `${l}: not the home page's title`);
+    titles.add(title);
+    assert.equal(html.match(/<meta name="description" content="([^"]*)"/)[1].replace(/&#39;|&amp;/g, "'"), DICTS[l].perimeterPage.meta.description.replace(/&/g, "'"), `${l}: description`);
+    assert.equal(/<meta name="robots" content="noindex/.test(html), !indexable, `${l}: robots follows the build`);
+    // three pillars with the registry's statuses; the scenario is labelled as an illustration (concept), never as a real run
+    const pillars = [...html.matchAll(/data-pillar="(\w+)"[\s\S]*?data-status="([\w-]+)"[^>]*data-feature="([\w-]+)"/g)].map((m) => [m[1], m[3], m[2]]);
+    assert.deepEqual(pillars, [['access', 'access-policies', statusOf('access-policies', live)], ['mask', 'meaning-masking', 'planned'], ['approve', 'approval-gates', 'planned']], `${l}: pillars`);
+    const story = html.match(/<section id="perimeter-story"[\s\S]*?<\/section>/)[0];
+    assert.match(story, /data-status="concept"/, `${l}: the scenario is marked illustrative`);
+    assert.equal((story.match(/<li class="pp-step"/g) ?? []).length, 7, `${l}: seven steps`);
+    assert.match(story, /data-step="audit"[\s\S]*?data-status="planned"[^>]*data-feature="audit-trail"/, `${l}: the audit record is planned`);
+    // the call to action copies the Perimeter guide's sentence, shown as text
+    assert.match(html, /data-copy-prompt data-doc="perimeter"/);
+    assert.ok(html.includes('https://datatug.ai/install-perimeter.md'), `${l}: the prompt names the Perimeter guide`);
+    assert.ok(html.includes('href="/install-perimeter.md"'), `${l}: the guide is linked`);
+  }
+  assert.equal(titles.size, LOCALES.length, 'each locale has its own title');
+});
+
+test('perimeter page: no unfilled {placeholder}, and no English prose on the Russian page', opts, () => {
+  for (const l of LOCALES) assert.deepEqual(visibleText(perimeterPage(l)).filter((t) => /\{[a-zA-Z]\w*\}/.test(t)), [], `${l}: unfilled placeholders`);
+  const english = /\b(the|and|with|your|from|this|that|are|is|of|to|for|by|not|you)\b/i;
+  assert.deepEqual(visibleText(perimeterPage('ru')).filter((t) => !/[А-Яа-яЁё]/.test(t) && english.test(t)), [], 'English text on /ru/perimeter/');
+});
+
+test('copy-to-agent: the home hero and the skills page copy the skills guide\'s sentence, in every locale, with a readable fallback and a polite live region', opts, () => {
+  for (const l of LOCALES) {
+    for (const html of [page(l), skillsPage(l)]) {
+      const box = html.match(/<div class="cp[^"]*"[^>]*data-copy-prompt data-doc="skills"[\s\S]*?<\/div>\s*<p class="cp__lead"[\s\S]*?data-guide-link="skills"/)?.[0];
+      assert.ok(box, `${l}: the skills copy box`);
+      assert.match(box, /<button type="button" class="dt-btn dt-btn--primary cp__btn dt-js-only" data-copy-btn/);
+      assert.match(box, /role="status" aria-live="polite"/);
+      const prompt = box.match(/<code id="[^"]+" data-copy-text>([^<]*)<\/code>/)?.[1];
+      assert.ok(prompt?.includes('https://datatug.ai/install-skills.md'), `${l}: the sentence names the guide: ${prompt}`);
+    }
+    // the hero's box is the "Get started" target, and its second button opens the Perimeter page
+    assert.match(page(l), /id="get-started"[^>]*data-copy-prompt/);
+    assert.match(page(l), new RegExp(`href="${l === DEFAULT_LOCALE ? '' : `/${l}`}/perimeter/" data-perimeter-cta`));
+  }
+});
+
+test('install guides: raw Markdown with a Markdown content type, one foundation, honest about Perimeter', opts, () => {
+  const headers = readFileSync(join(dist, '_headers'), 'utf8');
+  const skills = readFileSync(join(dist, 'install-skills.md'), 'utf8');
+  const perimeter = readFileSync(join(dist, 'install-perimeter.md'), 'utf8');
+  for (const [name, md] of [['install-skills.md', skills], ['install-perimeter.md', perimeter]]) {
+    assert.match(headers, new RegExp(`/${name.replace('.', '\\.')}\\n  Content-Type: text/markdown; charset=utf-8\\n`), `${name}: content type`);
+    assert.match(md, /^# /, `${name}: starts with a Markdown heading`);
+    assert.doesNotMatch(md, /<html|<!doctype/i, `${name}: not HTML`);
+    // the verified commands, and nothing that pipes a downloaded script straight into a shell
+    for (const cmd of ['brew install --cask datatug/tap/datatug', 'https://datatug.app/get-cli', '/plugin marketplace add sneat-co/ai-marketplace', '/plugin install datatug@sneat-co', 'datatug --version']) assert.ok(md.includes(cmd), `${name}: ${cmd}`);
+    assert.doesNotMatch(md, /curl[^\n]*\|\s*(sh|bash)/, `${name}: no curl | sh`);
+    assert.match(md, /Ask before every change/);
+    assert.match(md, /Do not ask for database passwords/);
+  }
+  // one foundation: the shared steps are the same text in both guides
+  const foundation = (md) => md.slice(md.indexOf('## Rules for you, the agent'), md.indexOf('## 4. Check that it works'));
+  assert.ok(foundation(skills).length > 2000);
+  assert.equal(foundation(perimeter), foundation(skills), 'the two guides share their foundation word for word');
+  // Perimeter: what works today, and what does not (backstage capability status 2026-11-03)
+  assert.match(perimeter, /Masking of sensitive fields before data reaches the agent \| planned/);
+  assert.match(perimeter, /Approving one scoped change before it runs \| planned/);
+  assert.match(perimeter, /Audit trail you can read \| planned/);
+  assert.match(perimeter, /not a security boundary/);
+  assert.match(perimeter, /Guided Perimeter onboarding is not released/);
+  assert.doesNotMatch(perimeter, /access request --agent|buy Perimeter/i);
 });
 
 // The app's origin the BUILD used, read from the built home page (the Ask composer writes it as `data-app-url`). The build takes PUBLIC_DATATUG_APP_URL from

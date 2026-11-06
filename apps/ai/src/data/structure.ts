@@ -122,3 +122,35 @@ export const JOURNEY = [
   { id: 'inspect', feature: 'investigation-trace' },
   { id: 'keep', feature: 'clone-demo' },
 ] as const satisfies readonly { id: string; feature: FeatureId }[];
+
+/**
+ * The three AI problems under the hero (sections/Problems.astro), in order: what answers each (registry features, so the
+ * statuses are the registry's) and where its link goes (a route of this site, or an anchor of the home page).
+ */
+export const PROBLEMS = [
+  { id: 'access', features: ['perimeter'], href: '/perimeter/' },
+  { id: 'meaning', features: ['meaninggraph-integration', 'skills-plugin'], href: '#meaning' },
+  { id: 'investigate', features: ['detective-cases', 'skills-plugin'], href: '#investigate' },
+] as const satisfies readonly { id: string; features: readonly FeatureId[]; href: string }[];
+
+/** The Perimeter page's three pillars, each with the registry feature whose status it carries (backstage capability status, 2026-11-03). */
+export const PERIMETER_PILLARS = [
+  { id: 'access', feature: 'access-policies' },
+  { id: 'mask', feature: 'meaning-masking' },
+  { id: 'approve', feature: 'approval-gates' },
+] as const satisfies readonly { id: string; feature: FeatureId }[];
+
+/**
+ * The Perimeter page's illustrative scenario (a customer cannot log in), in order. Each step names the registry feature it
+ * depends on where there is one, and `shows` is the language-neutral artefact drawn under it (invented sample values:
+ * this is an illustration, labelled as such on the page, not a recorded run).
+ */
+export const PERIMETER_STORY = [
+  { id: 'ask', feature: null, shows: null },
+  { id: 'read', feature: 'access-policies', shows: 'SELECT * FROM accounts WHERE id = 4182' },
+  { id: 'mask', feature: 'meaning-masking', shows: 'email: j•••@•••.com · phone: +1 ••• ••• ••42 · failed_logins: 5 · locked: true' },
+  { id: 'request', feature: 'approval-gates', shows: 'UPDATE accounts SET locked = false WHERE id = 4182 · 15 min' },
+  { id: 'approve', feature: 'approval-gates', shows: null },
+  { id: 'run', feature: 'approval-gates', shows: 'UPDATE 1 · DELETE accounts → DENIED' },
+  { id: 'audit', feature: 'audit-trail', shows: 'audit: ag-support → request #17 → approved → UPDATE accounts #4182 → 1 row' },
+] as const satisfies readonly { id: string; feature: FeatureId | null; shows: string | null }[];

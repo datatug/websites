@@ -1,0 +1,146 @@
+---
+/**
+ * The Perimeter page (/perimeter/, /ru/perimeter/ ...; founder strategy 2026-11-06, Workstream B): the flagship offer for AI agents.
+ *
+ * Order: what Perimeter is for, with the call to action that copies the Perimeter guide's sentence for an agent
+ * (/install-perimeter.md); the three pillars (control access, mask sensitive fields, approve changes), each with the
+ * registry's status; an illustrative scenario (a customer cannot log in), labelled as such; an honest account of what
+ * Perimeter can and cannot promise; the call to action again.
+ *
+ * What works today is datatug/backstage docs/perimeter/capability-status.md (2026-11-03): read-only by default, the
+ * exact-table read allowlist and local CLI policy files. Masking before the agent, approved writes and a readable audit
+ * are the direction and carry Planned statuses. All copy is in the dictionaries (`perimeterPage`); the skeleton
+ * (pillars, story steps, their features and the illustration's sample values) is data/structure.ts.
+ *
+ *   from 1100px   pillars and trust items in columns, the story as a two-column timeline
+ *   narrow        one column (no sideways scroll)
+ */
+import Page from '../layouts/Page.astro';
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { PRICING_URL } from '@datatug/site-kit/ecosystem';
+import { kitStrings } from '@datatug/site-kit/strings';
+import { dict } from '../i18n';
+import { i18n } from '../i18n/config';
+import { DEMO_LIVE } from '../lib/demo';
+import { PERIMETER_PILLARS, PERIMETER_STORY, SKILLS_ROUTE } from '../data/structure';
+import CopyPrompt from './CopyPrompt.astro';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale);
+const p = t.perimeterPage;
+const pm = kitStrings(locale).perimeter;
+/** Text between backticks is code. */
+const rich = (text: string) => text.split('`').map((part, i) => ({ code: i % 2 === 1, part }));
+const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', mcp: 'https://datatug.io/en/docs/integrations/mcp/' };
+---
+
+<Page locale={locale} title={p.meta.title} description={p.meta.description} siteDescription={p.meta.description}>
+  <section id="perimeter-intro" aria-labelledby="perimeter-intro-title" class="dt-section dt-section--band pp pp-hero">
+    <div class="dt-container">
+      <p class="pp-eyebrow">{p.eyebrow}</p>
+      <h1 class="dt-display pp-title" id="perimeter-intro-title">{p.title} <span class="dt-grad-text">{p.accent}</span></h1>
+      <p class="dt-lede pp-lede">{p.lede}</p>
+      <p class="pp-status"><StatusPill feature="perimeter" demoLive={DEMO_LIVE} locale={locale} label={pm.chip} /> <span>{pm.status}</span></p>
+      <CopyPrompt locale={locale} doc="perimeter" label={p.cta} id="perimeter-install" class="pp-cta">
+        <a class="dt-btn" href={i18n.localeHref(locale, SKILLS_ROUTE)} data-skills-link="perimeter">{p.skillsLink}</a>
+      </CopyPrompt>
+    </div>
+  </section>
+
+  <Section id={p.pillars.id} class="pp">
+    <SectionHead id={p.pillars.id} title={p.pillars.title} accent={p.pillars.accent} lede={p.pillars.lede} />
+    <ol class="pp-pillars">
+      {PERIMETER_PILLARS.map((x, i) => (
+        <li class="pp-pillar" data-pillar={x.id}>
+          <p class="pp-pillar__head"><span class="pp-num" aria-hidden="true">{i + 1}</span><span class="pp-pillar__title">{p.pillars.items[x.id].title}</span></p>
+          <p class="pp-pillar__text">{rich(p.pillars.items[x.id].text).map((r) => (r.code ? <code class="dt-code">{r.part}</code> : r.part))}</p>
+          <p class="pp-pillar__status"><StatusPill feature={x.feature} demoLive={DEMO_LIVE} locale={locale} named /></p>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <Section id={p.story.id} band class="pp">
+    <SectionHead id={p.story.id} title={p.story.title} accent={p.story.accent} lede={p.story.lede}>
+      <StatusPill status="concept" locale={locale} label={p.story.label} />
+    </SectionHead>
+    <ol class="pp-story" aria-label={p.story.stepsLabel} data-illustrative>
+      {PERIMETER_STORY.map((x, i) => (
+        <li class="pp-step" data-step={x.id}>
+          <span class="pp-num" aria-hidden="true">{i + 1}</span>
+          <div class="pp-step__body">
+            <p class="pp-step__title">{p.story.steps[x.id].title}</p>
+            <p class="pp-step__text">{p.story.steps[x.id].text}</p>
+            {x.shows && <p class="pp-step__shows"><code>{x.shows}</code></p>}
+            {x.feature && <p class="pp-step__status"><StatusPill feature={x.feature} demoLive={DEMO_LIVE} locale={locale} named /></p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <Section id={p.trust.id} class="pp">
+    <SectionHead id={p.trust.id} title={p.trust.title} accent={p.trust.accent} />
+    <ul class="pp-trust">
+      {(['local', 'before', 'bypass', 'today'] as const).map((k) => (
+        <li class="pp-trust__item" data-trust={k}>
+          <h3 class="pp-trust__title">{p.trust.items[k].title}</h3>
+          <p class="pp-trust__text">{p.trust.items[k].text}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="pp-links">
+      <a class="dt-btn" href={DOCS.policies} data-docs-link="policies">{p.trust.docs}</a>
+      <a class="dt-btn" href={DOCS.mcp} data-docs-link="mcp">{p.trust.mcpDocs}</a>
+    </p>
+  </Section>
+
+  <Section id="perimeter-start" band class="pp">
+    <h2 class="dt-h2" id="perimeter-start-title">{p.closing.title} <span class="dt-grad-text">{p.closing.accent}</span></h2>
+    <p class="dt-lede pp-closing">{p.closing.text}</p>
+    <CopyPrompt locale={locale} doc="perimeter" label={p.cta} id="perimeter-install-end" class="pp-cta">
+      <a class="dt-btn" href={PRICING_URL} data-pricing-link>{p.closing.pricing}</a>
+    </CopyPrompt>
+  </Section>
+</Page>
+
+<style is:global>
+  .dt-section.pp { padding-block: clamp(2.75rem, 1.6rem + 4.5vw, 5.5rem); }
+  .dt-section.pp-hero { padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem); }
+  .pp-eyebrow { margin: 0 0 0.9rem; font: 700 0.78rem/1.2 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-faint); }
+  .pp-title { margin: 0; max-width: 15em; font-size: clamp(2.1rem, 1rem + 4.2vw, 4.2rem); overflow-wrap: anywhere; }
+  .pp-lede { margin: 1.3rem 0 0; }
+  .pp-status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; margin: 1.1rem 0 0; max-width: 40rem; font-size: 0.9rem; color: var(--color-text-muted); }
+  .pp-cta { margin-top: clamp(1.4rem, 2.6vw, 2.2rem); }
+  .pp-num { display: grid; place-items: center; flex: none; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--dt-grad); color: #04102b; font: 800 1.02rem/1 var(--font-display); }
+
+  .pp-pillars { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 1fr); }
+  .pp-pillar { min-width: 0; display: grid; gap: 0.8rem; align-content: start; padding: clamp(1.05rem, 0.8rem + 1.2vw, 1.6rem); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 22px; box-shadow: var(--shadow-sm); }
+  .pp-pillar__head { margin: 0; display: flex; align-items: center; gap: 0.7rem; }
+  .pp-pillar__title { font: 800 clamp(1.15rem, 1rem + 0.5vw, 1.4rem)/1.2 var(--font-display); letter-spacing: -0.025em; overflow-wrap: anywhere; }
+  .pp-pillar__text { margin: 0; color: var(--color-text-muted); font-size: 0.95rem; line-height: 1.55; overflow-wrap: anywhere; }
+  .pp-pillar__status { margin: 0; font-size: 0.86rem; }
+  @media (min-width: 900px) { .pp-pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .pp-story { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; grid-template-columns: minmax(0, 1fr); counter-reset: none; }
+  .pp-step { min-width: 0; display: flex; gap: 0.9rem; align-items: flex-start; padding: 1rem 1.2rem; background: var(--color-surface); border: 1px dashed var(--color-border-strong); border-radius: 18px; }
+  .pp-step__body { min-width: 0; display: grid; gap: 0.4rem; }
+  .pp-step__title { margin: 0; font: 800 1.08rem/1.25 var(--font-display); letter-spacing: -0.02em; }
+  .pp-step__text { margin: 0; color: var(--color-text-muted); font-size: 0.94rem; line-height: 1.5; }
+  .pp-step__shows { margin: 0.1rem 0 0; }
+  .pp-step__shows code { display: block; padding: 0.45rem 0.7rem; border-radius: var(--radius-sm); background: var(--dt-code-bg); color: var(--dt-code-fg); font: 500 0.82rem/1.5 var(--font-mono); white-space: normal; overflow-wrap: anywhere; }
+  .pp-step__status { margin: 0; font-size: 0.82rem; }
+  @media (min-width: 1100px) { .pp-story { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.4rem; } }
+
+  .pp-trust { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  .pp-trust__item { min-width: 0; padding: 1.15rem 1.3rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 18px; }
+  .pp-trust__title { margin: 0 0 0.5rem; font: 800 1.12rem/1.25 var(--font-display); letter-spacing: -0.02em; }
+  .pp-trust__text { margin: 0; color: var(--color-text-muted); font-size: 0.94rem; line-height: 1.55; }
+  @media (min-width: 800px) { .pp-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .pp-links { margin: 1.6rem 0 0; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .pp-links .dt-btn { white-space: normal; text-align: center; }
+  .pp-closing { margin: 1.1rem 0 0; }
+</style>

@@ -18,7 +18,9 @@ export const ja: Deep<KitStrings> = {
       "docs": "ドキュメント",
       "pricing": "料金"
     },
-    "skills": "スキル"
+    "skills": "スキル",
+    "perimeter": "Perimeter",
+    "getStarted": "はじめる"
   },
   "github": {
     "star": "GitHubでスター",
