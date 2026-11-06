@@ -63,7 +63,11 @@ export const GROUPS: readonly HubGroup[] = [
     availability: 'available',
     href: '/en/learn/sql/',
     related: { label: 'Query Firestore with SQL', href: '/en/learn/query-firestore-with-sql/' },
-    further: [{ label: 'Join PostgreSQL and MySQL', href: LINKS.joinPostgresqlAndMysql }],
+    further: [
+      { label: 'Join PostgreSQL and MySQL', href: LINKS.joinPostgresqlAndMysql },
+      { label: 'MongoDB query tool CLI', href: LINKS.mongodbQueryTool },
+      { label: 'Redis query tool', href: LINKS.redisQueryTool },
+    ],
     lessons: [
       {
         slug: 'group-by-and-having',

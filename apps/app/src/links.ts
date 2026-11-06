@@ -87,6 +87,10 @@ export const LINKS = {
   sqlCli: '/en/features/cli/',
   queryFirestoreWithSql: '/en/learn/query-firestore-with-sql/',
   joinPostgresqlAndMysql: '/en/learn/join-postgresql-and-mysql/',
+  /** The supported-databases catalogue, and the dedicated CLI pages for MongoDB and Redis. */
+  supportedDatabases: '/en/supported-databases/',
+  mongodbQueryTool: '/en/supported-databases/mongodb/',
+  redisQueryTool: '/en/supported-databases/redis/',
   whatIsMcp: '/en/learn/ai/what-is-an-mcp-server/',
   terms: '/en/terms/',
   privacy: '/en/privacy/',
@@ -130,6 +134,9 @@ export const GUIDE_PAGES = ['mcp-server', 'cli'] as const;
 /** Named product comparisons. The hub stays at `/en/compare/`. */
 export const COMPARE_PAGES = ['chat2db', 'datagrip', 'dbeaver'] as const;
 
+/** Dedicated supported-database pages. The catalogue stays at `/en/supported-databases/`. */
+export const DATABASE_PAGES = ['mongodb', 'redis'] as const;
+
 /** Learn articles outside the four Chinook SQL lessons. */
 export const LEARN_ARTICLES = ['query-firestore-with-sql', 'join-postgresql-and-mysql', 'ai/what-is-an-mcp-server'] as const;
 
@@ -146,6 +153,8 @@ export const SEO_LINKS = {
   mcp: { href: LINKS.mcpServer, text: 'MCP for database' },
   graph: { href: LINKS.knowledgeGraph, text: 'data knowledge graph' },
   compare: { href: LINKS.compare, text: 'DBeaver and DataGrip alternative' },
+  mongodb: { href: LINKS.mongodbQueryTool, text: 'MongoDB query tool CLI' },
+  redis: { href: LINKS.redisQueryTool, text: 'Redis query tool' },
   learn: { href: LINKS.learn, text: 'learn SQL' },
   pains: { href: LINKS.painPoints, text: 'pain points of data tools' },
   textSql: { href: `${LINKS.painPoints}text-to-sql-you-cannot-trust/`, text: 'text to SQL accuracy' },

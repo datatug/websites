@@ -86,6 +86,10 @@ test('libSQL entry states the released read-only path, native values and its rea
 test('built page exposes table semantics, evidence, limitations and navigation',()=>{
  const html=source('../../dist/en/supported-databases/index.html');
  for(const db of databases) assert.ok(html.includes(db.name),db.name);
+ assert.match(html,/<tr id="mongodb"[^>]*><th scope="row"[^>]*><a href="\/en\/supported-databases\/mongodb\/"[^>]*>MongoDB<\/a>/);
+ assert.match(html,/<tr id="redis"[^>]*><th scope="row"[^>]*><a href="\/en\/supported-databases\/redis\/"[^>]*>Redis<\/a>/);
+ assert.match(html,/<tr id="sqlite"[^>]*><th scope="row"[^>]*>SQLite<small/);
+ assert.match(html,/<tr id="firestore"[^>]*><th scope="row"[^>]*>Firestore<small/);
  for(const text of ['scope="row"','scope="col"','<caption ','not verified by this review','How this stays current',implementation.revision]) assert.ok(html.includes(text),text);
  const home=source('../../dist/index.html');
  assert.ok(home.includes('href="/en/supported-databases/"'));

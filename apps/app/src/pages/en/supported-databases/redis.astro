@@ -1,0 +1,77 @@
+---
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import PageHeader from '../../../components/inner/PageHeader.astro';
+import Section from '../../../components/inner/Section.astro';
+import Breadcrumbs from '../../../components/seo/Breadcrumbs.astro';
+import Related from '../../../components/inner/Related.astro';
+import { evidenceURL, release } from '../../../data/supported-databases.mjs';
+import { LINKS, SEO_LINKS } from '../../../links';
+import '../../../styles/seo-article.css';
+
+const title = 'Redis query tool';
+const description = 'A Redis query tool. Query Redis from the CLI: GET, MGET, HGET and HMGET return JSON within ten seconds and 1 MiB. Browser and hosted use are unverified.';
+const crumbs = [
+  { name: 'Home', href: '/', item: 'https://datatug.app/' },
+  { name: 'Supported databases', href: LINKS.supportedDatabases, item: 'https://datatug.app/en/supported-databases/' },
+  { name: title, href: LINKS.redisQueryTool, item: 'https://datatug.app/en/supported-databases/redis/' },
+];
+const lede = 'A Redis query tool is a terminal program that reads Redis keys. Redis is an in-memory data store that keeps values under keys. SQL (Structured Query Language) is the language a relational database runs, and this path does not accept it. The command-line interface (CLI) is the datatug program in a terminal. TugQL is DataTug\'s query language for collections and joins, and this path does not run it. An ACL (Access Control List) is the Redis permission list on the identity you connect with. TLS (Transport Layer Security) is the encryption a rediss:// address checks. JSON (JavaScript Object Notation) is the text format the command prints. GET reads one key, MGET reads several keys, HGET reads one field of a hash, and HMGET reads several fields of a hash. A bounded metadata read returns a small fact about a key, not its whole value. A Web UI (user interface) is the browser and the hosted app, and this page does not claim that path. To query Redis from the CLI, DataTug runs native query redis reads. MongoDB is a document database with its own page. Redis direct CLI queries have been available since DataTug CLI 0.125.1.';
+const commandExample = `export REDIS_URL='rediss://reader:password@redis.example.com:6379/0'
+datatug query redis --db env:REDIS_URL -- GET customer:42
+datatug query redis --db env:REDIS_URL -- MGET customer:42 customer:43
+datatug query redis --db env:REDIS_URL -- HMGET customer:42 name email`;
+---
+<InnerLayout title={title} description={description}>
+  <div class="container seo-prose">
+    <Breadcrumbs crumbs={crumbs} />
+  </div>
+  <PageHeader eyebrow="Supported databases" title={title} lede={lede} />
+  <Section id="command" title="The command the guide shows">
+    <div class="seo-prose">
+      <p>The source guide is <a href={evidenceURL('docs/query/redis.md')}>docs/query/redis.md</a> at the CLI revision the <a href="/en/supported-databases/#redis">supported databases</a> catalogue cites. <a href="https://github.com/datatug/datatug-cli">DataTug CLI is open source</a> under the <a href={evidenceURL('LICENSE')}>Apache License 2.0</a>. The commands it shows are:</p>
+      <pre><code>{commandExample}</code></pre>
+      <p>The password in that example is the guide's placeholder. An environment variable holds the address, so the password is not a project file and not a shell argument of the query itself. The path in the address, <code>/0</code> here, selects the numeric Redis database. Use <code>rediss://</code> for verified TLS. The guide says <code>redis://</code> is plaintext and suits a trusted local connection. Use a read-only Redis ACL identity. The guide also says to use a dedicated ACL user limited to the key patterns and reads you intend. The <code>--</code> before the command keeps a key that begins with a dash from being read as a flag.</p>
+    </div>
+  </Section>
+  <Section id="result" title="What the read returns" band>
+    <div class="seo-prose">
+      <p>GET, MGET, HGET and HMGET return JSON. The guide says strings for GET and HGET, ordered arrays for MGET and HMGET, integers for metadata, and null when the value is absent. A wrong type, an ACL denial, or a connection failure exits with a nonzero status. The guide says addresses, passwords and server errors are left out of the diagnostics. Redis values are strings, so the guide says this command suits text data.</p>
+      <p>Bounded metadata reads are the smaller questions. The guide names HEXISTS, EXISTS, TYPE, TTL, PTTL, STRLEN, HLEN, LLEN, SCARD and ZCARD. Those commands answer whether a key or hash field exists, what type a key has, how long it lives, or how many items a string, hash, list, set or sorted set holds. They are not a way to list every key.</p>
+      <div class="seo-table-wrap" tabindex="0" role="region" aria-label="Redis CLI query bounds">
+        <table class="seo-table">
+          <caption>Redis through query redis</caption>
+          <thead><tr><th scope="col">Question</th><th scope="col">What the CLI does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Address</th><td><code>rediss://</code> for verified TLS, or plaintext <code>redis://</code> for a trusted local connection. A read-only ACL identity.</td></tr>
+            <tr><th scope="row">Query</th><td>Native <code>query redis</code> reads, since CLI 0.125.1. SQL and TugQL are unavailable.</td></tr>
+            <tr><th scope="row">Reads</th><td>GET, MGET, HGET, HMGET, and the bounded metadata reads named above. The result is JSON.</td></tr>
+            <tr><th scope="row">Bounds</th><td>A ten-second deadline and a 1 MiB (mebibyte) reply cap.</td></tr>
+            <tr><th scope="row">Browser and hosted app</th><td>Not verified by this catalogue.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Section>
+  <Section id="unavailable" title="What is unavailable">
+    <div class="seo-prose">
+      <p>SQL, TugQL, DataTug application policies, saved project queries, cluster routing, scripts, writes and unbounded reads are unavailable. The guide says writes, Lua, administrative operations, key enumeration, blocking commands and unbounded collection reads are rejected before connecting. Lua is a scripting language Redis can run, and this command does not run it. A read of several keys is not a snapshot across calls. The read-only ACL identity is what limits the read.</p>
+    </div>
+  </Section>
+  <Section id="bounds" title="Deadline and size" band>
+    <div class="seo-prose">
+      <p>Calls have a ten-second deadline and a 1 MiB reply cap. The guide adds two earlier limits: at most 128 key or field arguments, and 64 KiB (kibibytes) of command text. It says each complete Redis reply is capped at 1 MiB before the driver allocates that reply. A larger reply fails and closes that connection. A later query connects again.</p>
+    </div>
+  </Section>
+  <Section id="browser" title="Browser and hosted use">
+    <div class="seo-prose">
+      <p>Browser and hosted availability are unverified. The catalogue's Web UI cell for Redis reads "Not verified by this catalogue". This page does not claim the browser or the hosted app can query Redis. A local CLI check does not establish that path.</p>
+    </div>
+  </Section>
+  <Section id="next" title="MongoDB and the catalogue">
+    <div class="seo-prose">
+      <p><a href={LINKS.mongodbQueryTool}>MongoDB query tool CLI</a> is the document-database path from the same release. It runs TugQL through query run, and it does not read Redis keys. <a href={LINKS.queryFirestoreWithSql}>Query Firestore with SQL</a> is the other document path, and it also rejects SQL. The <a href={LINKS.sqlCli}>SQL CLI tool</a> page is the terminal program. Install it from <a href={LINKS.install}>the installer</a>.</p>
+      <p>The current reviewed catalogue release is <a href={release.url}>DataTug CLI {release.version}</a>. Redis direct CLI queries have been available since <a href="https://github.com/datatug/datatug-cli/releases/tag/v0.125.1">DataTug CLI 0.125.1</a>. The <a href={LINKS.supportedDatabases}>supported databases</a> catalogue is the operation-by-operation list, and the Redis row stays at <a href="/en/supported-databases/#redis">#redis</a>.</p>
+    </div>
+  </Section>
+  <Related links={[SEO_LINKS.mongodb, SEO_LINKS.sqlCli, { href: LINKS.queryFirestoreWithSql, text: 'query Firestore with SQL' }, { href: LINKS.supportedDatabases, text: 'supported databases' }, SEO_LINKS.learn]} />
+</InnerLayout>
