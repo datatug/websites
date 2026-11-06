@@ -133,7 +133,8 @@ test('built: each solution page has one h1, its own title, description and canon
     // (counted in the before/after: the page's signature section carries pills of its own)
     const ba = html.slice(html.indexOf('<section class="ba"'), html.indexOf('</section>', html.indexOf('<section class="ba"')));
     assert.equal((ba.match(/class="solution-needs"/g) ?? []).length, s.after.filter((step) => step.needs).length, s.slug);
-    for (const step of s.after) if (step.needs && 'feature' in step.needs) assert.match(main(html), new RegExp(`data-status="${statusOf(step.needs.feature, false)}" data-feature="${step.needs.feature}"`), `${s.slug}: ${step.needs.feature}`);
+    // the built page shows the fallback or the live-demo status, whichever build this is (no build-mode marker on datatug.app)
+    for (const step of s.after) if (step.needs && 'feature' in step.needs) assert.match(main(html), new RegExp(`data-status="(?:${statusOf(step.needs.feature, false)}|${statusOf(step.needs.feature, true)})" data-feature="${step.needs.feature}"`), `${s.slug}: ${step.needs.feature}`);
     // every link to this site's own pages is a page this site builds
     for (const href of hrefs(html)) {
       if (!href.startsWith('/') || href.startsWith('//')) continue;
