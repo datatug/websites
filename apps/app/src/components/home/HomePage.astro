@@ -12,7 +12,9 @@ import { DEMO_LIVE } from '../../lib/demo';
 import { aiSite, featureHref, LINKS, painPointHref, SEO_LINKS, skillsHref, installHref } from '../../links';
 import Related from '../inner/Related.astro';
 import { PROMO_SLUGS } from '../../content/pain-points';
-import { HOME_ENTRY, SOLUTIONS, solutionArt, solutionHref } from '../../content/solutions';
+import { HOME_ENTRY, SOLUTIONS } from '../../content/solutions';
+import SolutionCard from '../solutions/SolutionCard.astro';
+import { HOME_ROLES, PERSONAS, personaHref } from '../../content/personas';
 import EnOnly from '../EnOnly.astro';
 import IntroVideo from './IntroVideo.astro';
 import { explainerFilm, sourcesFilm } from '../../data/videos';
@@ -151,9 +153,14 @@ const b = h.builder;
   {locale === 'en' && <section class="home-solutions" id={HOME_ENTRY.id} aria-labelledby="solutions-title"><div class="home-wrap">
     <h2 id="solutions-title">{HOME_ENTRY.title}</h2>
     <p class="home-solutions__lead">{HOME_ENTRY.lead}</p>
-    <ul class="home-solutions__list">{SOLUTIONS.map((s) => { const art = solutionArt(s.slug).card; return <li><a href={solutionHref(s.slug)} data-funnel="solutions-gate" data-solution={s.slug}><img class="home-solutions__art" src={art.src} srcset={art.srcset} sizes="(max-width: 600px) 96px, (max-width: 1180px) 30vw, 18vw" width={art.width} height={art.height} alt={s.alt} loading="lazy" decoding="async" /><span class="home-solutions__body"><span class="home-solutions__name">{s.name}</span><span class="home-solutions__job">{s.job}</span><span class="home-solutions__pitch">{s.pitch}</span><span class="home-solutions__start">{HOME_ENTRY.start} <span aria-hidden="true">→</span></span></span></a></li>; })}</ul>
+    <ul class="home-solutions__list">{SOLUTIONS.map((s) => <SolutionCard solution={s} />)}</ul>
     <a class="home-solutions__all" href={LINKS.solutions}>{HOME_ENTRY.all} <span aria-hidden="true">→</span></a>
   </div></section>}
+  {/* "For your role": the eight persona pages (/en/for/, content/personas.ts) as small pills under the gate, so the gate stays the most prominent. English only, like the gate. */}
+  {locale === 'en' && <nav class="home-roles" aria-labelledby="roles-title"><div class="home-wrap">
+    <h2 class="home-roles__title" id="roles-title">{HOME_ROLES.title}</h2>
+    <ul>{PERSONAS.map((p) => <li><a href={personaHref(p.slug)} data-funnel="roles" data-persona={p.slug}>{p.name}</a></li>)}</ul>
+  </div></nav>}
 
   {/* What DataTug consists of: the kit's strip, shared with datatug.io and datatug.ai. Its look is mapped onto this palette in home-extras.css. On this site the app card opens the app's start page and the others leave for datatug.io and datatug.ai (the kit's platform.ts). */}
   <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ agent: skillsHref(locale) }} />

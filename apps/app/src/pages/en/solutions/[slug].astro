@@ -2,10 +2,12 @@
 import InnerLayout from '../../../layouts/InnerLayout.astro';
 import Related from '../../../components/inner/Related.astro';
 import Needs from '../../../components/solutions/Needs.astro';
+import { personaSolutionHref, personasFor } from '../../../content/personas';
 import SolutionFlow from '../../../components/solutions/SolutionFlow.astro';
 import { SOLUTIONS, SOLUTION_CTA, SOLUTIONS_PATH, solutionArt, solutionBySlug, solutionHref, type Solution } from '../../../content/solutions';
 import '../../../styles/features.css';
 import '../../../styles/solutions.css';
+import '../../../styles/personas.css';
 
 export function getStaticPaths() {
   return SOLUTIONS.map((solution) => ({ params: { slug: solution.slug }, props: { solution } }));
@@ -15,6 +17,7 @@ interface Props { solution: Solution }
 const { solution } = Astro.props;
 const number = SOLUTIONS.indexOf(solution) + 1;
 const art = solutionArt(solution.slug).hero;
+const who = personasFor(solution.slug);
 ---
 <InnerLayout title={solution.title} description={solution.description} crumbName={solution.name}>
   <article class="solutions-page solution-detail">
@@ -27,6 +30,7 @@ const art = solutionArt(solution.slug).hero;
       <p class="features-lede">{solution.lede}</p>
       <div class="solution-persona"><p><strong>For {/^[A-Z][a-z]/.test(solution.persona.who) ? solution.persona.who[0].toLowerCase() + solution.persona.who.slice(1) : solution.persona.who}</strong> {solution.persona.moment}</p></div>
       <div class="features-hero__actions"><a class="features-button features-button--primary" href={SOLUTION_CTA.href}>{SOLUTION_CTA.label} <span aria-hidden="true">→</span></a><a class="features-button" href={SOLUTIONS_PATH}>All five solutions</a></div>
+      {who.length > 0 && <p class="solution-who"><span>Who uses this:</span> {who.map(({ persona: r, primary }) => <a class:list={['role-chip', { 'is-primary': primary }]} href={personaSolutionHref(r.slug, solution.slug)}>{r.name}{!primary && <span class="sr-only"> (also useful)</span>}</a>)}</p>}
       </div>
       <figure class="solution-hero__art"><img src={art.src} srcset={art.srcset} sizes="(max-width: 960px) calc(100vw - 3rem), 44vw" width={art.width} height={art.height} alt={solution.alt} fetchpriority="high" decoding="async" /></figure>
     </header>

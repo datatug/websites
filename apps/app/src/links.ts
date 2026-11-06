@@ -17,6 +17,7 @@ import { APP_HOME_URL, APP_SIGN_IN_URL, DOORS, PRICING_PATH } from '@datatug/sit
 import { features, type FeatureSlug } from './content/features.ts';
 import { ARTICLES } from './content/pain-points.ts';
 import { SOLUTIONS } from './content/solutions.ts';
+import { PERSONAS } from './content/personas.ts';
 import { VIDEO_LOCALES } from './data/videos.ts';
 import { DEMO_PAGE_LOCALES } from './i18n/demo-page.ts';
 
@@ -57,6 +58,8 @@ export const LINKS = {
   features: '/en/features/',
   /** The five problem-first solution landings' overview (src/content/solutions.ts); each solution is at `/en/solutions/<slug>/`. */
   solutions: '/en/solutions/',
+  /** The eight persona pages' index (src/content/personas.ts); each persona is at `/en/for/<slug>/`. */
+  personas: '/en/for/',
   /** The Incident Replay landing: a feature page shaped like the others, but describing planned work. Bare `/features/incident-replay` redirects here (astro.config.mjs, wrangler.jsonc). */
   incidentReplay: '/en/features/incident-replay/',
   underTheHood: '/en/under-the-hood/',
@@ -117,6 +120,9 @@ export const PAIN_POINT_PAGES = ARTICLES.map((article) => article.slug);
 
 /** The five solution landings, English only. Built at `/en/solutions/<slug>/`, with their overview at `/en/solutions/`. */
 export const SOLUTION_PAGES = SOLUTIONS.map((solution) => solution.slug);
+
+/** The eight persona pages, English only. Built at `/en/for/<slug>/`, with their index at `/en/for/`. */
+export const PERSONA_PAGES = PERSONAS.map((persona) => persona.slug);
 
 /** Feature-URL guides that are not entries in the shipped-feature registry. */
 export const GUIDE_PAGES = ['mcp-server', 'cli'] as const;

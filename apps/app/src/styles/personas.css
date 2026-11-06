@@ -1,0 +1,73 @@
+/* The persona pages (`/en/for/`): they borrow the solution pages' hero, before/after and close (solutions.css, features.css) and the home page's
+   gate cards (home-solutions.css); this adds the quote, "Your day", the "Where to start" grid and the index cards. One light palette. */
+.persona-quote { max-width: 40rem; margin: .4rem 0 1.1rem; padding: .2rem 0 .2rem 1rem; border-left: 3px solid #c9a46a; }
+.persona-quote p { margin: 0; color: var(--color-fg); font-size: clamp(1.02rem, 1.5vw, 1.2rem); font-style: italic; line-height: 1.6; }
+/* the body column may not grow past the container (an auto-fit grid inside an auto grid track does at some widths) */
+.persona-page .solution-body { grid-template-columns: minmax(0, 1fr); }
+.persona-day { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem 1.6rem; margin: 0; padding: 0; list-style: none; }
+.persona-day li { padding-top: .8rem; border-top: 2px solid #e3eefb; }
+.persona-day h3 { margin: 0 0 .35rem; font-size: 1.02rem; }
+.solution-body .persona-day p { margin: 0; font-size: .95rem; line-height: 1.65; }
+/* "Where to start": the gate cards, two or three across, never the home page's 3 + 2 placement */
+.persona-start { padding: 0; background: none; border: 0; }
+.persona-start h2 { margin: 0 0 1rem; color: var(--color-fg); font-size: clamp(1.4rem, 2.6vw, 1.75rem); letter-spacing: normal; }
+.home-solutions__list.persona-solutions { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); max-width: 64rem; }
+.home-solutions__list.persona-solutions li, .home-solutions__list.persona-solutions li:nth-child(4) { grid-column: auto; }
+.persona-extra { margin: 0; font-weight: 700; }
+@media (max-width: 640px) { .home-solutions__list.persona-solutions { grid-template-columns: 1fr; } }
+/* the index: eight cards, each a link */
+.persona-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 1.1rem; margin: 0 0 clamp(2.5rem, 5vw, 4rem); padding: 0; list-style: none; }
+.persona-cards li { display: flex; }
+.persona-cards a { display: flex; flex-direction: column; width: 100%; overflow: hidden; border: 1px solid #cfe0f7; border-radius: 14px; background: #fff; color: #0b2a5c; text-decoration: none; box-shadow: 0 6px 20px #1b4d8b14; transition: transform .18s ease, box-shadow .18s ease; }
+.persona-cards a:hover { transform: translateY(-3px); box-shadow: 0 14px 32px #1b4d8b26; color: #0b2a5c; }
+.persona-cards a:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+.persona-cards img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-bottom: 1px solid #e3eefb; }
+.persona-cards__body { display: flex; flex: 1; flex-direction: column; gap: .4rem; padding: 1rem 1.1rem 1.15rem; }
+.persona-cards__who { color: #2767b3; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.persona-cards__name { font-size: 1.15rem; font-weight: 800; }
+.persona-cards__quote { color: #45618c; font-size: .9rem; font-style: italic; line-height: 1.55; }
+.persona-cards__go { margin-top: auto; padding-top: .3rem; color: #0759d6; font-size: .92rem; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .persona-cards a { transition: none; } .persona-cards a:hover { transform: none; } }
+/* role and solution chips: a solution page's "Who uses this" (primary roles filled, the others outlined) and a role page's "Also useful" */
+.solution-who, .persona-also { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 1rem 0 0; color: var(--color-fg-muted); font-size: .88rem; }
+.solution-who > span, .persona-also > span { margin-right: .2rem; font-weight: 700; }
+.role-chip { display: inline-block; padding: .22rem .7rem; border: 1px solid #b7cbe6; border-radius: 999px; background: #fff; color: #0d397e; font-size: .84rem; font-weight: 700; text-decoration: none; scroll-margin-top: 6rem; }
+.role-chip:hover { border-color: #5f8fd0; background: #edf5ff; color: #084dbd; }
+.role-chip.is-primary { border-color: var(--color-fg); background: var(--color-fg); color: #fff; }
+.role-chip.is-primary:hover { background: #24396a; color: #fff; }
+.persona-solutions li { scroll-margin-top: 6rem; }
+/* phones: the illustrated hero orders its children (solutions.css); the quote follows the h1, "Who uses this" comes last */
+@media (max-width: 960px) {
+  .solution-hero__copy > .persona-quote { order: 1; }
+  .solution-hero__copy > .solution-who { order: 6; }
+}
+/* the roles × solutions matrix (RoleMatrix.astro): a table on wide screens, a per-role list up to 900px (narrower, the table would not fit) */
+.role-matrix { padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+.role-matrix h2 { font-size: clamp(1.4rem, 2.6vw, 1.75rem); }
+.role-matrix__lede { max-width: 46rem; color: var(--color-fg-muted); line-height: 1.65; }
+.role-matrix table { width: 100%; max-width: 64rem; border-collapse: separate; border-spacing: 0; border: 1px solid var(--color-border); border-radius: .8rem; overflow: hidden; background: #fff; }
+.role-matrix th, .role-matrix td { padding: .55rem .6rem; border-bottom: 1px solid #e8f0fb; text-align: center; font-size: .88rem; }
+.role-matrix tbody tr:last-child > * { border-bottom: 0; }
+.role-matrix thead th { background: #f5f9ff; color: var(--color-fg); font-weight: 800; vertical-align: bottom; }
+.role-matrix thead th a, .role-matrix tbody th a { color: inherit; text-decoration: none; }
+.role-matrix thead th a:hover, .role-matrix tbody th a:hover { color: var(--color-accent); text-decoration: underline; }
+.role-matrix tbody th { text-align: left; font-weight: 700; white-space: nowrap; }
+.role-matrix__corner { text-align: left !important; color: #526987 !important; }
+.role-matrix td a { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: var(--color-fg); font-size: 1.15rem; line-height: 1; text-decoration: none; }
+.role-matrix td.is-secondary a { color: #3c5888; }
+.role-matrix td a:hover { background: #dbe8fa; }
+/* the marks, drawn so primary and also useful are the same size: a filled navy dot and an outlined one */
+.role-matrix__dot { display: inline-block; width: .8rem; height: .8rem; border: 2px solid var(--color-fg); border-radius: 50%; background: var(--color-fg); vertical-align: -.05em; }
+.role-matrix td.is-secondary .role-matrix__dot, .role-matrix__key:not(.is-primary) .role-matrix__dot { background: #fff; border-color: #3c5888; }
+.role-matrix__key { white-space: nowrap; font-weight: 700; color: var(--color-fg); }
+.role-matrix td a:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 1px; }
+.role-matrix tbody tr:has(td:is(:hover, :focus-within)) > * { background: #eef4fc; }
+.role-matrix__list { display: none; }
+@media (max-width: 900px) {
+  .role-matrix__wide { display: none; }
+  .role-matrix__list { display: grid; gap: .9rem; margin: 0; padding: 0; list-style: none; }
+  .role-matrix__list li { padding: .8rem 1rem; border: 1px solid var(--color-border); border-radius: .7rem; background: #fff; }
+  .role-matrix__role { font-weight: 800; text-decoration: none; }
+  .role-matrix__list p { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .45rem 0 0; font-size: .85rem; color: var(--color-fg-muted); }
+  .role-matrix__list p > span { margin-right: .2rem; font-weight: 700; }
+}

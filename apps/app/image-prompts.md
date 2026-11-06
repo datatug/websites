@@ -170,3 +170,66 @@ Assets: `solution-story-question-{480,960,768,1264}.webp`. Used for the first st
 Scene prompt:
 
 Asset type: landscape 3:2 editorial illustration for DataTug's 'One order, end to end' story, first step: a customer asks where their order is, an ordinary support request. Scene: a calm, tidy harbour-office helpdesk desk by a large window. On the timber desk: an open parcel logbook with blank ruled lines and a pencil, a small wrapped parcel tied with string, a cup of tea with a wisp of steam, a brass desk bell. A support person's hand rests on the logbook, about to look something up; relaxed and friendly, no alarm. Through the window a small navy-and-white tugboat is moored at the quay, a lighthouse far in the distance.
+
+## Personas
+
+Artwork for the eight persona pages `/en/for/<slug>/`, their index cards and hero, generated on 6 November 2026 with the same tool, wrapper instruction, references and shared style paragraph as the Solutions scenes above (`agy` 1.5.2, default model, built-in `image-generator` subagent). Two runs per role; some runs' subagents saved a first and a revised file. Chosen files were encoded unedited as WebP at quality 84: `persona-<slug>-{480,960}.webp` for cards and `-{768,1264}.webp` for the hero (1264 is the generated width). Alt text is in `src/content/personas.ts`.
+
+| Role | Chosen source | Why |
+| --- | --- | --- |
+| developers | `persona_developers_a_1793957657365.jpg` | A of two: the engine laid out on the cloth and the traced pipe read clearly; B equally clean, slightly busier. |
+| ai-agent-builders | `persona_ai_agent_builders_b_1793957659173.jpg` | B of two (A came as a first and a revised file, near-identical): a closer, clearer hand-over of exactly one key in front of a closed cabinet. |
+| helpdesk | `persona_helpdesk_b_1793957698694.jpg` | B's revised file. B's first file painted "PARCEL LOGBOOK" on the log (rejected); the subagent's revision removed it. A was clean but more distant. |
+| sre-on-call | `persona_sre_on_call_a_1793957734148.jpg` | A of two: calmer, fewer instrument faces than B. |
+| security-and-compliance | `persona_security_and_compliance_a_1793957687708.jpg` | A of two: two ledgers side by side as prompted; B had one ledger and a small signature-like mark in a corner. |
+| data-analysts | `persona_data_analysts_a_1793957679297.jpg` | A of two: the analyst, both charts and the route; B showed hands only. |
+| qa-testers | `persona_qa_testers_a_1793957735560.jpg` | A of two: the inspector at the hull with hammer, checklist and chalk circles; B's checklist had letter-like marks. |
+| engineering-managers | `persona_engineering_managers_a_1793957703657.jpg` | A of three files: B's first file painted "HARBOR TUG" on a hull (rejected); its revision was clean but A shows the fleet better. |
+
+### persona-developers
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration for DataTug's page for app and backend developers. Scene: a sunlit harbour workshop bench where a developer in a navy work shirt has a small marine engine opened up on the bench, its parts laid out neatly on a cloth, tracing one pipe from the engine to a gauge with a fingertip; an open laptop shows only abstract indigo lines; a small navy-and-white tugboat waits on the slipway outside the open door. Careful, curious, practical.
+
+### persona-ai-agent-builders
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration for DataTug's page for people who connect AI agents to company data. Scene: on a quay beside a gatehouse, an experienced harbour keeper hands a young apprentice a brass key ring that holds exactly one key, while a large key cabinet behind the keeper stays closed; the apprentice is a friendly human in navy work clothes, eager and attentive; a small navy-and-white tugboat is moored nearby. Trust given in a measured, limited way.
+
+### persona-helpdesk
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration for DataTug's page for helpdesk and customer support. Scene: a friendly harbour help desk at a counter window: a support person in a navy cardigan listens to a customer across the counter while a hand turns the pages of an open parcel log with blank ruled lines; a few wrapped parcels on a shelf behind, a cup of tea, a brass desk bell; through the window a navy-and-white tugboat at the quay. Calm, helpful, everyday.
+
+### persona-sre-on-call
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration for DataTug's page for site reliability engineers on call. Scene: a calm night watch on the bridge of a small navy-and-white tugboat: one crew member in a navy sweater stands at the wheel with a mug, looking out at a dark-blue harbour with a lighthouse beam and a few harbour lights, a chart and an open logbook lit by a small warm lamp on the console. Night painted in soft indigo washes, still light and airy on the paper, not dark or dramatic.
+
+### persona-security-and-compliance
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration for DataTug's page for security and compliance people. Scene: a harbour master's desk inside a gatehouse with two open ledgers side by side, one a gate log with blank ruled lines and neat tick marks, a pencil and a brass stamp without any markings resting on it; through the window a timber gate bar across the quay and one small navy-and-white tugboat waiting. Orderly, accountable, quiet.
+
+### persona-data-analysts
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration for DataTug's page for data analysts. Scene: a cartographer's table in a bright loft: an analyst lays two charts of the same coast side by side and draws one neat route across both with a pencil and a ruler, a magnifying glass and a brass compass nearby, a few blank index cards with small simple bar-like sketches (no numbers); a small navy-and-white tugboat model on the window sill and the harbour outside.
+
+### persona-qa-testers
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration for DataTug's page for QA and test engineers. Scene: on a sunny slipway, an inspector in navy overalls taps the hull of a small navy-and-white tugboat with a small hammer, listening carefully, holding a clipboard checklist with blank lines and simple tick marks; a few chalk circles on the hull mark spots already checked; a toolbox and a coil of rope on the timber slipway, harbour behind. Methodical, careful, a little satisfying.
+
+### persona-engineering-managers
+
+Scene prompt:
+
+Asset type: landscape 3:2 editorial illustration for DataTug's page for engineering managers and CTOs. Scene: a captain in a navy coat and cap stands on the end of a stone quay at morning, looking over a small fleet of navy-and-white tugboats working calmly across the harbour, one tug towing, one moored, one heading out; the captain holds a folded chart; gulls, a lighthouse in the distance. Overview, calm confidence, care for the whole crew.

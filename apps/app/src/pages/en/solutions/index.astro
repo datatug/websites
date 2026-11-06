@@ -2,10 +2,12 @@
 import InnerLayout from '../../../layouts/InnerLayout.astro';
 import Related from '../../../components/inner/Related.astro';
 import SolutionGraph from '../../../components/solutions/SolutionGraph.astro';
+import RoleMatrix from '../../../components/solutions/RoleMatrix.astro';
 import { NARRATIVE, OVERVIEW, OVERVIEW_ART, SOLUTIONS, SOLUTION_CTA, STORY_ART, solutionArt, solutionBySlug, solutionHref } from '../../../content/solutions';
 import { SEO_LINKS } from '../../../links';
 import '../../../styles/features.css';
 import '../../../styles/solutions.css';
+import '../../../styles/personas.css';
 
 // each narrative step's picture: the first is the support request's own, the others their solution's (the hero size, for the sticky column)
 const storyArt = NARRATIVE.map((step, i) => (i === 0 ? STORY_ART.hero : solutionArt(step.solution).hero));
@@ -39,6 +41,9 @@ const storyCard = NARRATIVE.map((step, i) => (i === 0 ? STORY_ART.card : solutio
     </section>
 
     <section class="container solutions-graph-wrap" id="graph"><SolutionGraph /></section>
+
+    {/* roles × solutions, after the graph: the graph says how the solutions connect, the matrix who uses which */}
+    <div class="container"><RoleMatrix /></div>
 
     {/* The narrative. On wide screens the picture is on the left and the steps on the right, their numbers on a timeline rail. One step is active at a time (the one nearest a reading line at 40% of the viewport, or the one hovered, focused or
         clicked; only a click scrolls): it is raised, its number filled, and the picture panel beside it moves to its top, never above it, joined to its number by a connector,

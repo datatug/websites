@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { databases } from '../../src/data/supported-databases.mjs';
 import { HOME_ENTRY, SOLUTIONS, solutionHref } from '../../src/content/solutions';
+import { PERSONAS, personaHref } from '../../src/content/personas';
 import { LOCALES } from '../../locales.mjs';
 import { APP_URL, WIDE_FONT, HANDOFF_PARAMS, HANDOFF_PATH, HOME, LANGS, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, START_CHAT_PATH, captureHandoff, expectNoClipping, failOnConsoleErrors, handoffParams, handoffRaw, handoffUrl, overflowX, scrollThrough, type Lang } from './helpers';
 
@@ -644,11 +645,30 @@ test.describe('home page, en: the "What do you need to do?" gate', () => {
     expect(span, 'the five cards fit in about three phone screens').toBeLessThan(812 * 3);
   });
 
+  test('"For your role": eight role links in one compact row right after the gate, each to its persona page', async ({ page, request }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/en/');
+    expect(await page.locator(`#${HOME_ENTRY.id}`).evaluate((gate) => gate.nextElementSibling?.className)).toBe('home-roles');
+    const links = page.locator('.home-roles a');
+    await expect(links).toHaveCount(PERSONAS.length);
+    for (const [i, p] of PERSONAS.entries()) {
+      await expect(links.nth(i)).toHaveAttribute('href', personaHref(p.slug));
+      expect((await request.get(personaHref(p.slug))).status()).toBe(200);
+    }
+    // compact: one row at 1440, and far less tall than the gate
+    const tops = await links.evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+    expect(tops, 'one row').toBe(1);
+    const row = (await page.locator('.home-roles').boundingBox())!;
+    const gate = (await page.locator(`#${HOME_ENTRY.id}`).boundingBox())!;
+    expect(row.height).toBeLessThan(gate.height / 5);
+  });
+
   test('every other language: no gate, no jump link', async ({ page }) => {
     for (const l of LOCALES.filter((l) => l !== 'en')) {
       await page.goto(`/${l}/`);
       await expect(page.locator('.home-solutions'), l).toHaveCount(0);
       await expect(page.locator('.hero-jump'), l).toHaveCount(0);
+      await expect(page.locator('.home-roles'), l).toHaveCount(0);
     }
   });
 });

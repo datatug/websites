@@ -14,7 +14,7 @@ interface Props {
   description: string;
   /** `no-referrer` for the pricing page (see Layout.astro); every other inner page has the site's policy. */
   referrer?: 'same-origin' | 'no-referrer';
-  /** The page's name in the breadcrumb's structured data, when it is shorter than its title (the solution pages: the solution's name). */
+  /** The page's name in the breadcrumb's structured data, when it is shorter than its title (the solution pages: the solution's name; the persona pages: the role's). */
   crumbName?: string;
   /** Structured data of the page itself, after the breadcrumb. */
   jsonLd?: object[];
@@ -22,12 +22,13 @@ interface Props {
 const { title, description, referrer, crumbName, jsonLd = [] } = Astro.props;
 // the page's own entry in the navigation: the last folder of its path (`/en/ways-to-use/`)
 const path = Astro.url.pathname;
-const current = path.startsWith('/en/features/') ? 'features' : path.startsWith('/en/solutions/') ? 'solutions' : path.startsWith('/en/under-the-hood/') ? 'under-the-hood' : path.startsWith('/en/compare/') ? 'compare' : path.split('/').filter(Boolean).pop();
-if (current !== 'features' && current !== 'solutions' && current !== 'under-the-hood' && current !== 'videos' && !INNER_PAGES.includes(current as (typeof INNER_PAGES)[number])) throw new Error(`InnerLayout: ${path} is not one of the inner pages (${INNER_PAGES.join(', ')}, features, solutions, under-the-hood)`);
+const current = path.startsWith('/en/features/') ? 'features' : path.startsWith('/en/solutions/') ? 'solutions' : path.startsWith('/en/for/') ? 'for' : path.startsWith('/en/under-the-hood/') ? 'under-the-hood' : path.startsWith('/en/compare/') ? 'compare' : path.split('/').filter(Boolean).pop();
+if (current !== 'features' && current !== 'solutions' && current !== 'for' && current !== 'under-the-hood' && current !== 'videos' && !INNER_PAGES.includes(current as (typeof INNER_PAGES)[number])) throw new Error(`InnerLayout: ${path} is not one of the inner pages (${INNER_PAGES.join(', ')}, features, solutions, under-the-hood)`);
 const self = new URL(path, Astro.site).href;
 const crumbs = [{ name: 'Home', item: 'https://datatug.app/' }];
 if (path.startsWith('/en/features/') && path !== '/en/features/') crumbs.push({ name: 'Features', item: 'https://datatug.app/en/features/' });
 if (path.startsWith('/en/solutions/') && path !== '/en/solutions/') crumbs.push({ name: 'Solutions', item: 'https://datatug.app/en/solutions/' });
+if (path.startsWith('/en/for/') && path !== '/en/for/') crumbs.push({ name: 'For your role', item: 'https://datatug.app/en/for/' });
 if (path.startsWith('/en/under-the-hood/') && path !== '/en/under-the-hood/') crumbs.push({ name: 'Under the hood', item: 'https://datatug.app/en/under-the-hood/' });
 if (path.startsWith('/en/compare/') && path !== '/en/compare/') crumbs.push({ name: 'Compare', item: 'https://datatug.app/en/compare/' });
 if (crumbs[crumbs.length - 1].item !== self) crumbs.push({ name: crumbName ?? title, item: self });

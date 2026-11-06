@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 import { headerBlocks } from '../../scripts/headers-file.mjs';
 import { LOCALES, DEFAULT_LOCALE } from '../../locales.mjs';
-import { INNER_PAGES, FEATURE_PAGES, CHALLENGE_LANDING_PAGES, GUIDE_PAGES, COMPARE_PAGES, LEARN_ARTICLES, UNDER_THE_HOOD_PAGES, PAIN_POINT_PAGES, SOLUTION_PAGES } from '../../src/links.ts';
+import { INNER_PAGES, FEATURE_PAGES, CHALLENGE_LANDING_PAGES, GUIDE_PAGES, COMPARE_PAGES, LEARN_ARTICLES, UNDER_THE_HOOD_PAGES, PAIN_POINT_PAGES, SOLUTION_PAGES, PERSONA_PAGES } from '../../src/links.ts';
 import { features } from '../../src/content/features.ts';
 import { featureScreenshots } from '../../src/content/feature-screenshots.ts';
 import { LINKS } from '../../src/links.ts';
@@ -97,7 +97,7 @@ test('every file that is not an HTML page is under /static/, except the few that
 
 test('every HTML page is one the Worker has a route for: home, English pages, and 404', opts, () => {
   const pages = files().filter((f) => f.endsWith('.html') && f !== PLAIN_TEXT_404).sort();
-  const expected = ['en/learn/index.html', 'en/learn/sql/index.html', 'en/learn/ai/index.html', 'en/learn/sql/joins-vs-subqueries/index.html', 'en/learn/sql/window-functions/index.html', 'en/learn/sql/where-vs-having/index.html', 'en/learn/sql/group-by-and-having/index.html', ...LEARN_ARTICLES.map((p) => `en/learn/${p}/index.html`), '404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), ...COMPARE_PAGES.map((p) => `en/compare/${p}/index.html`), 'en/under-the-hood/index.html', ...UNDER_THE_HOOD_PAGES.map((p) => `en/under-the-hood/${p}/index.html`), 'en/pain-points/index.html', ...PAIN_POINT_PAGES.map((p) => `en/pain-points/${p}/index.html`), 'en/solutions/index.html', ...SOLUTION_PAGES.map((p) => `en/solutions/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`), ...CHALLENGE_LANDING_PAGES.map((p) => `en/features/${p}/index.html`), ...GUIDE_PAGES.map((p) => `en/features/${p}/index.html`), ...DEMO_PAGE_LOCALES.map((l) => `${l}/demo/index.html`), ...VIDEO_LOCALES.map((l) => `${l}/videos/index.html`)].sort();
+  const expected = ['en/learn/index.html', 'en/learn/sql/index.html', 'en/learn/ai/index.html', 'en/learn/sql/joins-vs-subqueries/index.html', 'en/learn/sql/window-functions/index.html', 'en/learn/sql/where-vs-having/index.html', 'en/learn/sql/group-by-and-having/index.html', ...LEARN_ARTICLES.map((p) => `en/learn/${p}/index.html`), '404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), ...COMPARE_PAGES.map((p) => `en/compare/${p}/index.html`), 'en/under-the-hood/index.html', ...UNDER_THE_HOOD_PAGES.map((p) => `en/under-the-hood/${p}/index.html`), 'en/pain-points/index.html', ...PAIN_POINT_PAGES.map((p) => `en/pain-points/${p}/index.html`), 'en/solutions/index.html', ...SOLUTION_PAGES.map((p) => `en/solutions/${p}/index.html`), 'en/for/index.html', ...PERSONA_PAGES.map((p) => `en/for/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`), ...CHALLENGE_LANDING_PAGES.map((p) => `en/features/${p}/index.html`), ...GUIDE_PAGES.map((p) => `en/features/${p}/index.html`), ...DEMO_PAGE_LOCALES.map((l) => `${l}/demo/index.html`), ...VIDEO_LOCALES.map((l) => `${l}/videos/index.html`)].sort();
   assert.deepEqual(pages, expected, 'there is no /ru/<page>/: the inner pages are English only (the demo page, /en/demo/ and /ru/demo/, and the videos page, /en/videos/ and /ru/videos/, are the two pages in two languages)');
 });
 
@@ -262,6 +262,8 @@ test('the sitemap lists the pages and every address in it is a built page', opts
   for (const slug of PAIN_POINT_PAGES) assert.match(sitemap, new RegExp(`<loc>https://datatug\\.app/en/pain-points/${slug}/</loc>`));
   assert.match(sitemap, /<loc>https:\/\/datatug\.app\/en\/solutions\/<\/loc>/);
   for (const slug of SOLUTION_PAGES) assert.match(sitemap, new RegExp(`<loc>https://datatug\\.app/en/solutions/${slug}/</loc>`));
+  assert.match(sitemap, /<loc>https:\/\/datatug\.app\/en\/for\/<\/loc>/);
+  for (const slug of PERSONA_PAGES) assert.match(sitemap, new RegExp(`<loc>https://datatug\\.app/en/for/${slug}/</loc>`));
   assert.doesNotMatch(sitemap, /directions|\/404/);
   // every address in the sitemap is a built page
   const urls = new Set([...sitemap.matchAll(/(?:<loc>|href=")(https:\/\/datatug\.app[^<"]*)/g)].map((m) => m[1]));
@@ -480,7 +482,7 @@ test('the English page is the datatug.io home page: the headline and the intro t
 const hrefs = (html) => [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => m[1]);
 /** One of this site's own inner pages, with or without a fragment. */
 const featureSlugs = [...FEATURE_PAGES, ...CHALLENGE_LANDING_PAGES, ...GUIDE_PAGES].join('|');
-const OWN_PAGE = new RegExp(`^/en/(?:(?:${INNER_PAGES.join('|')})|compare/(?:${COMPARE_PAGES.join('|')})|learn(?:/(?:sql(?:/(?:joins-vs-subqueries|window-functions|where-vs-having|group-by-and-having))?|ai(?:/what-is-an-mcp-server)?|query-firestore-with-sql|join-postgresql-and-mysql))?|under-the-hood(?:/(?:${UNDER_THE_HOOD_PAGES.join('|')}))?|videos|pain-points(?:/(?:${PAIN_POINT_PAGES.join('|')}))?|solutions(?:/(?:${SOLUTION_PAGES.join('|')}))?|features(?:/(?:${featureSlugs}))?)/(?:#[\\w-]+)?$`);
+const OWN_PAGE = new RegExp(`^/en/(?:(?:${INNER_PAGES.join('|')})|compare/(?:${COMPARE_PAGES.join('|')})|learn(?:/(?:sql(?:/(?:joins-vs-subqueries|window-functions|where-vs-having|group-by-and-having))?|ai(?:/what-is-an-mcp-server)?|query-firestore-with-sql|join-postgresql-and-mysql))?|under-the-hood(?:/(?:${UNDER_THE_HOOD_PAGES.join('|')}))?|videos|pain-points(?:/(?:${PAIN_POINT_PAGES.join('|')}))?|solutions(?:/(?:${SOLUTION_PAGES.join('|')}))?|for(?:/(?:${PERSONA_PAGES.join('|')}))?|features(?:/(?:${featureSlugs}))?)/(?:#[\\w-]+)?$`);
 
 test('app navigation uses the expected destinations', opts, () => {
   for (const url of Object.keys(homes)) {

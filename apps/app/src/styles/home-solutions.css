@@ -44,3 +44,10 @@
   .home-v2 .hero-cta:has(.hero-jump) { position: relative; }
   .home-v2 .hero-cta .hero-jump { position: absolute; left: 0; bottom: 0; margin: 0; max-width: 55%; }
 }
+/* the home page's role row, under the gate: compact pills, so the gate stays the most prominent */
+.home-roles { padding: 14px 0 16px; background: #fbfdff; border-bottom: 1px solid #d5e6fb; }
+.home-roles .home-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.home-roles__title { margin: 0 6px 0 0; color: #3c5888; font-size: 14px; font-weight: 700; }
+.home-roles ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.home-roles a { display: inline-block; padding: 5px 12px; border: 1px solid #cfe0f7; border-radius: 999px; background: #fff; color: #0d397e; font-size: 13.5px; font-weight: 700; text-decoration: none; }
+.home-roles a:hover { border-color: #8fb4e6; background: #edf5ff; color: #084dbd; }
