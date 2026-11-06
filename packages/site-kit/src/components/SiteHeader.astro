@@ -9,13 +9,17 @@
  * page, and the AI door only says it is the section it sits in (`aria-current="true"`,
  * unstyled), so the menu never names two current pages. Six items need more room than four, so apps/ai/src/layouts/Page.astro folds that header into the menu below 1250px
  * (this file's 900px stays for datatug.io).
+ *
+ * A site may instead pass its own navigation (`nav`): datatug.ai does (Perimeter, Skills, App, Pricing, Get started; founder
+ * strategy 2026-11-06). The item whose address is the current page is marked `aria-current="page"`; an item with `cta` is
+ * drawn as the list's call to action. Without `nav` the doors above are unchanged.
  */
 import type { I18n } from '../i18n';
 import LangSwitcher from '@sneat/astro/components/LangSwitcher.astro';
 import LogoMark from './LogoMark.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import GithubStar from './GithubStar.astro';
-import { DOORS, PRICING_URL, appHomeUrl } from '../ecosystem';
+import { DOORS, PRICING_URL, appHomeUrl, type NavItem } from '../ecosystem';
 import { kitStrings } from '../strings';
 
 interface Props {
@@ -25,14 +29,16 @@ interface Props {
   appUrl?: string;
   homeHref?: string;
   stars?: number | null;
+  /** The site's own navigation, replacing the cross-site doors (datatug.ai). */
+  nav?: NavItem[];
 }
-const { site, i18n, locale = 'en', appUrl = DOORS.app, homeHref = '/', stars = null } = Astro.props;
+const { site, i18n, locale = 'en', appUrl = DOORS.app, homeHref = '/', stars = null, nav } = Astro.props;
 const s = kitStrings(locale).chrome;
 const tld = site === 'ai' ? '.ai' : '.io';
 const skillsHref = site === 'ai' && i18n ? i18n.localeHref(locale, '/skills/') : undefined;
 const onSkills = !!skillsHref && Astro.url.pathname.replace(/\/*$/, '/') === skillsHref;
-type Door = { id: string; label: string; href: string };
-const doors: Door[] = [
+type Door = NavItem;
+const defaultDoors: Door[] = [
   { id: 'io', label: s.doors.io, href: site === 'io' ? homeHref : DOORS.io },
   { id: 'ai', label: s.doors.ai, href: site === 'ai' ? homeHref : DOORS.ai },
   ...(skillsHref ? [{ id: 'skills', label: s.skills, href: skillsHref }] : []),
@@ -40,8 +46,13 @@ const doors: Door[] = [
   { id: 'docs', label: s.doors.docs, href: `${DOORS.io}/docs/` },
   { id: 'pricing', label: s.doors.pricing, href: PRICING_URL },
 ];
-/** The Skills item is the current page on the skills page; the site's own door is then only the section it sits in. */
-const current = (id: string) => (id === 'skills' ? (onSkills ? 'page' : undefined) : id === site ? (onSkills ? 'true' : 'page') : undefined);
+const doors: Door[] = nav ?? defaultDoors;
+const here = Astro.url.pathname.replace(/\/*$/, '/');
+/** The Skills item is the current page on the skills page; the site's own door is then only the section it sits in. With `nav`, the item whose address is this page. */
+const current = (d: Door) =>
+  nav
+    ? (!d.cta && d.href === here ? 'page' : undefined)
+    : d.id === 'skills' ? (onSkills ? 'page' : undefined) : d.id === site ? (onSkills ? 'true' : 'page') : undefined;
 const multi = !!i18n && i18n.langs.length > 1;
 ---
 
@@ -55,7 +66,7 @@ const multi = !!i18n && i18n.langs.length > 1;
     <nav class="dt-doors" aria-label={s.primaryNav}>
       {
         doors.map((d) => (
-          <a href={d.href} aria-current={current(d.id)} data-door={d.id}>
+          <a href={d.href} aria-current={current(d)} data-door={d.id} class:list={[d.cta && 'dt-doors__cta']}>
             {d.label}
           </a>
         ))
@@ -74,7 +85,7 @@ const multi = !!i18n && i18n.langs.length > 1;
 
   <nav class="dt-mobile-menu" id="dt-mobile-menu" aria-label={s.primaryNav} data-mobile-menu>
     <div class="dt-container">
-      {doors.map((d) => <a href={d.href} aria-current={current(d.id)}>{d.label}</a>)}
+      {doors.map((d) => <a href={d.href} aria-current={current(d)} data-door={d.id}>{d.label}</a>)}
     </div>
   </nav>
 </header>
@@ -100,6 +111,8 @@ const multi = !!i18n && i18n.langs.length > 1;
   }
   .dt-doors a:hover { color: var(--color-text); background: var(--color-soft); }
   .dt-doors a[aria-current='page'] { color: var(--color-accent-strong); background: var(--color-accent-soft); }
+  .dt-doors a.dt-doors__cta { margin-left: 0.4rem; color: var(--color-accent-text); background: var(--color-accent); }
+  .dt-doors a.dt-doors__cta:hover { color: var(--color-accent-text); background: var(--color-accent-strong); }
   .dt-header__tools { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
   .dt-menu-btn { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); cursor: pointer; }
   .dt-mobile-menu { border-top: 1px solid var(--color-border); background: var(--color-bg); padding-block: 0.5rem 0.9rem; }

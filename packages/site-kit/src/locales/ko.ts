@@ -18,7 +18,9 @@ export const ko: Deep<KitStrings> = {
       "docs": "문서",
       "pricing": "요금"
     },
-    "skills": "스킬"
+    "skills": "스킬",
+    "perimeter": "Perimeter",
+    "getStarted": "시작하기"
   },
   "github": {
     "star": "GitHub 스타",

@@ -51,10 +51,30 @@ export const IN_30_EN: Video = {
   uploaded: '2026-11-05',
 };
 
+/**
+ * "Pay for active users, not seats" (2026-11-05): the pricing film, Free/Pro/Business and the monthly-active-user model. The pricing page
+ * (components/pricing/PricingFilm.astro) shows the English cut, whose prices are in EUR like the page; the videos pages list both cuts.
+ * Its source is datatug/backstage marketing/video-series/pricing. Approved by the founder and uploaded (YouTube, Unlisted) on 2026-11-05.
+ */
+export const PRICING_FILM_EN: Video = {
+  id: 'dBDtiRy7xWU',
+  title: 'Pay for active users, not seats',
+  duration: '0:41',
+  seconds: 41,
+  description: 'Free to explore, Pro to share with clients, Business for the whole team: €199 a month with ten active users included and €25 for each extra one. Invite everyone; only people who edit or run a query that month count.',
+  poster: '/static/illustrations/pricing-film-poster-1280.webp',
+  posterWidth: 1280,
+  posterHeight: 720,
+  objectPosition: '50% 50%',
+  more: { href: '/en/pricing/', text: 'See the plans' },
+  uploaded: '2026-11-05',
+};
+
 export const DATATUG_VIDEOS: Video[] = [
   IN_30_EN,
+  PRICING_FILM_EN,
   {
-    id: 'ZtpVrFJlVEM',
+    id: '8-KHMVIe1S0',
     title: 'Introduction (1 minute)',
     duration: '1:01',
     seconds: 61,
@@ -123,9 +143,23 @@ export type VideoLocale = (typeof VIDEO_LOCALES)[number];
 /** The Russian "Phantom Orders" overview film's YouTube id (unlisted). */
 export const OVERVIEW_ID_RU = 'Jf64V9RbZGw';
 
+/** The Russian cut of the pricing film (prices written "199 €", as on the Russian site); YouTube, Unlisted, 2026-11-05. */
+export const PRICING_FILM_RU: Video = {
+  id: 'qDCWGd8x07Q',
+  title: 'Платите за активных, а не за места',
+  duration: '0:45',
+  seconds: 45,
+  description: 'Free — чтобы разобраться самому, Pro — чтобы делиться проектами с клиентами, Business — для всей команды: 199 € в месяц, десять активных пользователей включены, 25 € за каждого следующего. Приглашайте всех: считаются только те, кто за месяц редактировал или запускал запрос.',
+  poster: '/static/illustrations/pricing-film-poster-ru-1280.webp',
+  posterWidth: 1280,
+  posterHeight: 720,
+  objectPosition: '50% 50%',
+  uploaded: '2026-11-05',
+};
+
 export const DATATUG_VIDEOS_RU: Video[] = [
   {
-    id: 'uT2t8WEoaDQ',
+    id: 'rMjZr91x6SI',
     title: 'Знакомство с DataTug',
     duration: '1:09',
     seconds: 69,
@@ -161,6 +195,7 @@ export const DATATUG_VIDEOS_RU: Video[] = [
     objectPosition: '50% 40%',
     uploaded: '2026-11-05',
   },
+  PRICING_FILM_RU,
   // The Perimeter short film in Russian (2026-11-05): the one Perimeter film with Russian narration; the home page's Perimeter section shows it first on /ru/.
   { ...PERIMETER_SHORT_FILM_RU, poster: `/static/illustrations/${PERIMETER_SHORT_POSTER_FILE_RU}` },
 ];
@@ -182,7 +217,7 @@ export const MEANINGGRAPH_VIDEO_RU: Video = {
 export function filmsFor(locale: string): { datatug: Video[]; meaningGraph: Video } {
   return locale === 'ru' ? { datatug: DATATUG_VIDEOS_RU, meaningGraph: MEANINGGRAPH_VIDEO_RU } : { datatug: DATATUG_VIDEOS, meaningGraph: MEANINGGRAPH_VIDEO };
 }
-const INTRO_ID = { en: 'ZtpVrFJlVEM', ru: 'uT2t8WEoaDQ' } as const;
+const INTRO_ID = { en: '8-KHMVIe1S0', ru: 'rMjZr91x6SI' } as const;
 const EXPLAINER_ID = { en: 'ENjhplq2SQ0', ru: 'WQSbbGYb2yw' } as const;
 /** A film of a language by its YouTube id (the lists are ordered for the videos page, so the home page picks its films by id). */
 function filmOf(locale: string, ids: { en: string; ru: string }): Video {

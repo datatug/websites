@@ -18,7 +18,9 @@ export const ptbr: Deep<KitStrings> = {
       "docs": "Docs",
       "pricing": "Preços"
     },
-    "skills": "Skills"
+    "skills": "Skills",
+    "perimeter": "Perimeter",
+    "getStarted": "Começar"
   },
   "github": {
     "star": "Dar estrela no GitHub",

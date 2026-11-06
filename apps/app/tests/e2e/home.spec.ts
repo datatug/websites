@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { databases } from '../../src/data/supported-databases.mjs';
+import { HOME_ENTRY, SOLUTIONS, solutionHref } from '../../src/content/solutions';
+import { PERSONAS, personaHref } from '../../src/content/personas';
 import { LOCALES } from '../../locales.mjs';
 import { APP_URL, WIDE_FONT, HANDOFF_PARAMS, HANDOFF_PATH, HOME, LANGS, LIVE, PROJECT_LIVE, QUESTION_PARAM, SCENARIOS, START_CHAT_PATH, captureHandoff, expectNoClipping, failOnConsoleErrors, handoffParams, handoffRaw, handoffUrl, overflowX, scrollThrough, type Lang } from './helpers';
 
@@ -133,6 +135,22 @@ for (const lang of LANGS) {
           return document.querySelector('.tow-line')!.getBoundingClientRect().left - document.querySelector('.tow-tug')!.getBoundingClientRect().right;
         });
         expect(Math.abs(gap), `${width}px: the line reaches the tug at the animation's start`).toBeLessThanOrEqual(16);
+      }
+    });
+
+    test('hero: nothing in the illustration covers the "All videos" link (2026-11-05: the tow line swallowed its clicks on wide screens)', async ({ page }) => {
+      for (const width of [1000, 1440, 1920, 2560, 3440]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await page.goto(home);
+        const link = page.locator('.intro-all');
+        await link.scrollIntoViewIfNeeded();
+        // probe the settled layout: the tow line grows during the entrance animation
+        await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
+        const covered = await link.evaluate((a) => {
+          const b = a.getBoundingClientRect();
+          return [0.1, 0.5, 0.9].map((f) => document.elementFromPoint(b.left + b.width * f, b.top + b.height / 2)).filter((e) => !(e && a.contains(e))).map((e) => e?.getAttribute('class') ?? e?.tagName ?? 'nothing');
+        });
+        expect(covered, `${width}px: the link is the topmost element across its width`).toEqual([]);
       }
     });
 
@@ -388,7 +406,7 @@ for (const lang of LANGS) {
           expect(await overflowX(page), 'the page scrolls sideways').toBeLessThanOrEqual(0);
           await expectNoClipping(page, `at ${width}px`);
           // nothing in the sections this page adds sticks out of the viewport either
-          for (const sel of ['.site-header .container', '.home-hero .hero-copy', '.ask-section .home-wrap', '.incident-section .home-wrap', '.sources-section .home-wrap', '#capabilities', '.site-footer .container']) {
+          for (const sel of ['.site-header .container', '.home-hero .hero-copy', ...(lang === 'en' ? ['.home-solutions .home-wrap', '.home-solutions__list li:last-child'] : []), '.ask-section .home-wrap', '.incident-section .home-wrap', '.sources-section .home-wrap', '#capabilities', '.site-footer .container']) {
             const box = (await page.locator(sel).first().boundingBox())!;
             expect(box.x, `${sel} left edge`).toBeGreaterThanOrEqual(-1);
             expect(box.x + box.width, `${sel} right edge`).toBeLessThanOrEqual(width + 1);
@@ -564,6 +582,98 @@ test('old CLI links: /en/#x and /ru/#x are the landing\'s own addresses and neve
 // Every language's home page, not only English and Russian (founder's coordinator, 2026-11-05): the longer words of the other twelve hit the header
 // (the tagline beside the switcher on a phone; the nav, the switcher and "Open app" just above the 1100px fold) and the footer's columns (a long
 // link with its EnOnly mark). Live /de/ scrolled sideways by 146px at 390px and by 8px at 881px before this check covered it.
+// The sorting gate (founder 2026-11-06: "the sorting gate we should funnel users through"): "What do you need to do?" directly after the hero on the
+// English home, five large cards to the solution landings, each with its picture, its job as the headline, one line of pain and "Start here"; the hero's
+// "Find your starting point" jumps to it. Not on the other languages' homes (the landings are English).
+test.describe('home page, en: the "What do you need to do?" gate', () => {
+  for (const path of ['/', '/en/']) {
+    test(`${path}: right after the hero, five cards with a loaded picture and alt text, each a link to its solution page`, async ({ page, request }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(path);
+      const gate = page.locator(`section#${HOME_ENTRY.id}`);
+      await expect(gate).toHaveCount(1);
+      expect(await page.locator('.home-hero').evaluate((hero) => hero.nextElementSibling?.id), 'the section after the hero').toBe(HOME_ENTRY.id);
+      await expect(gate.locator('h2')).toHaveText(HOME_ENTRY.title);
+      const cards = gate.locator('.home-solutions__list a');
+      await expect(cards).toHaveCount(SOLUTIONS.length);
+      await gate.scrollIntoViewIfNeeded();
+      for (const [i, s] of SOLUTIONS.entries()) {
+        const card = cards.nth(i);
+        await expect(card).toHaveAttribute('href', solutionHref(s.slug));
+        await expect(card).toHaveAttribute('data-funnel', 'solutions-gate');
+        await expect(card).toHaveAttribute('data-solution', s.slug);
+        await expect(card.locator('.home-solutions__job')).toHaveText(s.job);
+        await expect(card.locator('.home-solutions__pitch')).toHaveText(s.pitch);
+        await expect(card.locator('.home-solutions__start')).toContainText(HOME_ENTRY.start);
+        const img = card.locator('img');
+        await expect(img).toHaveAttribute('alt', s.alt);
+        expect(s.alt.length).toBeGreaterThan(20);
+        await img.scrollIntoViewIfNeeded();
+        await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth), s.slug).toBeGreaterThan(0);
+        expect((await request.get(solutionHref(s.slug))).status(), s.slug).toBe(200);
+      }
+    });
+  }
+
+  test('the hero\'s "Find your starting point" jumps to the gate; the primary action stays the demo', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/en/');
+    const jump = page.locator('.home-hero a.hero-jump');
+    await expect(jump).toHaveCount(1);
+    await expect(jump).toHaveAttribute('href', `#${HOME_ENTRY.id}`);
+    await expect(jump).toContainText(HOME_ENTRY.jump);
+    await expect(page.locator('.home-hero .home-button.primary')).toHaveText(new RegExp(WORDS.en.tryDemo));
+    await jump.click();
+    await expect(page).toHaveURL(new RegExp(`#${HOME_ENTRY.id}$`));
+    await expect(page.locator(`#${HOME_ENTRY.id} h2`)).toBeInViewport();
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'no smooth scroll under reduced motion').toBe('auto');
+  });
+
+  test('five across at 1440px, 3 + 2 at 1024px, one column on a phone with all five within three screens', async ({ page }) => {
+    const tops = async () => page.locator('.home-solutions__list li').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    await page.goto('/en/');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    expect(new Set(await tops()).size, 'one row').toBe(1);
+    await page.setViewportSize({ width: 1024, height: 900 });
+    const t = await tops();
+    expect(new Set(t).size, 'two rows').toBe(2);
+    expect(t.filter((v) => v === t[0]).length, 'three in the first row').toBe(3);
+    await page.setViewportSize({ width: 375, height: 812 });
+    expect(new Set(await tops()).size, 'one column').toBe(5);
+    const span = await page.locator('.home-solutions__list').evaluate((el) => el.getBoundingClientRect().height);
+    expect(span, 'the five cards fit in about three phone screens').toBeLessThan(812 * 3);
+  });
+
+  test('"For your role": eight role links in one compact row right after the gate, each to its persona page', async ({ page, request }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/en/');
+    expect(await page.locator(`#${HOME_ENTRY.id}`).evaluate((gate) => gate.nextElementSibling?.className)).toBe('home-roles');
+    const links = page.locator('.home-roles li a');
+    await expect(links).toHaveCount(PERSONAS.length);
+    for (const [i, p] of PERSONAS.entries()) {
+      await expect(links.nth(i)).toHaveAttribute('href', personaHref(p.slug));
+      expect((await request.get(personaHref(p.slug))).status()).toBe(200);
+    }
+    // compact: one row at 1440, and far less tall than the gate
+    const tops = await links.evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+    expect(tops, 'one row').toBe(1);
+    await expect(page.locator('.home-roles__all')).toHaveAttribute('href', '/en/for/');
+    const row = (await page.locator('.home-roles').boundingBox())!;
+    const gate = (await page.locator(`#${HOME_ENTRY.id}`).boundingBox())!;
+    expect(row.height).toBeLessThan(gate.height / 5);
+  });
+
+  test('every other language: no gate, no jump link', async ({ page }) => {
+    for (const l of LOCALES.filter((l) => l !== 'en')) {
+      await page.goto(`/${l}/`);
+      await expect(page.locator('.home-solutions'), l).toHaveCount(0);
+      await expect(page.locator('.hero-jump'), l).toHaveCount(0);
+      await expect(page.locator('.home-roles'), l).toHaveCount(0);
+    }
+  });
+});
+
 test.describe('every language: no horizontal overflow on the home page', () => {
   for (const locale of LOCALES) {
     test(`/${locale === 'en' ? '' : locale + '/'} at the widths where the header or the footer changes`, async ({ browser }) => {

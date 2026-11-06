@@ -1,0 +1,156 @@
+---
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import Related from '../../../components/inner/Related.astro';
+import SolutionGraph from '../../../components/solutions/SolutionGraph.astro';
+import RoleMatrix from '../../../components/solutions/RoleMatrix.astro';
+import { NARRATIVE, OVERVIEW, OVERVIEW_ART, SOLUTIONS, SOLUTION_CTA, STORY_ART, solutionArt, solutionBySlug, solutionHref } from '../../../content/solutions';
+import { SEO_LINKS } from '../../../links';
+import '../../../styles/features.css';
+import '../../../styles/solutions.css';
+import '../../../styles/personas.css';
+
+// each narrative step's picture: the first is the support request's own, the others their solution's (the hero size, for the sticky column)
+const storyArt = NARRATIVE.map((step, i) => (i === 0 ? STORY_ART.hero : solutionArt(step.solution).hero));
+// the phone's inline pictures are small: the card sizes
+const storyCard = NARRATIVE.map((step, i) => (i === 0 ? STORY_ART.card : solutionArt(step.solution).card));
+---
+<InnerLayout title={OVERVIEW.title} description={OVERVIEW.description}>
+  <div class="solutions-page solutions-overview">
+    {/* the wide watercolor of the five places on one coast: behind the copy on wide screens (its left third is calm paper for the headline), below it on phones */}
+    <header class="container solution-hero solutions-overview__hero">
+      <div class="solutions-overview__copy">
+      <p class="eyebrow">Solutions</p>
+      <h1>Start from the problem you have.</h1>
+      <p class="features-lede">{OVERVIEW.lede}</p>
+      <div class="features-hero__actions"><a class="features-button features-button--primary" href={SOLUTION_CTA.href}>{SOLUTION_CTA.label} <span aria-hidden="true">→</span></a><a class="features-button" href="#graph">How they connect</a></div>
+      </div>
+      <figure class="solutions-overview__art"><img src={OVERVIEW_ART.src} srcset={OVERVIEW_ART.srcset} sizes="(max-width: 1099px) calc(100vw - 3rem), min(100vw - 3rem, 1376px)" width={OVERVIEW_ART.width} height={OVERVIEW_ART.height} alt={OVERVIEW_ART.alt} fetchpriority="high" decoding="async" /></figure>
+    </header>
+
+    <section class="container" aria-labelledby="five">
+      <h2 id="five" class="sr-only">Five solutions</h2>
+      <ol class="solutions-cards">
+        {SOLUTIONS.map((s) => { const art = solutionArt(s.slug).card; return <li class:list={['solutions-card', { 'is-core': s.slug === 'safe-data-access' }]}>
+          <img class="solutions-card__art" style={`object-position:${art.focus}`} src={art.src} srcset={art.srcset} sizes="(max-width: 600px) calc(100vw - 3rem), (max-width: 1100px) 45vw, 20vw" width={art.width} height={art.height} alt={s.alt} loading="lazy" decoding="async" />
+          <h3><a href={solutionHref(s.slug)}>{s.name}</a></h3>
+          <p class="solutions-card__job">{s.job}</p>
+          <p class="solutions-card__parts">{s.parts}</p>
+        </li>; })}
+      </ol>
+    </section>
+
+    <section class="container solutions-graph-wrap" id="graph"><SolutionGraph /></section>
+
+    {/* roles × solutions, after the graph: the graph says how the solutions connect, the matrix who uses which */}
+    <div class="container"><RoleMatrix /></div>
+
+    {/* The narrative. On wide screens the picture is on the left and the steps on the right, their numbers on a timeline rail. One step is active at a time (the one nearest a reading line at 40% of the viewport, or the one hovered, focused or
+        clicked; only a click scrolls): it is raised, its number filled, and the picture panel beside it moves to its top, never above it, joined to its number by a connector,
+        in the same accent border, with a caption naming the step. The next picture slides up and fades in. The pictures accompany the words
+        and say nothing the steps do not, so the panel is hidden from assistive technology. Without JS every step reads the same and the first
+        picture shows; with reduced motion the highlight and the picture change at once. Phones show a picture under the first and last steps'
+        titles, attached to the step. Founder 2026-11-06: "It's not obvious why image changes ... connect item and illustration". */}
+    <section class="container solutions-story" aria-labelledby="story" data-story>
+      <div class="solutions-story__head">
+      <p class="solutions-story__label">Illustrative vision · not a live demo</p>
+      <h2 id="story">One order, end to end</h2>
+      <p class="solutions-story__lede">How the five solutions work together on one problem. Northwind order 11045 is sample data, and some steps use capabilities that are in development or planned: the story shows where DataTug is going, and each solution page says what is available today.</p>
+      </div>
+      <div class="solutions-story__art" aria-hidden="true">
+        <div class="solutions-story__panel">
+          <span class="solutions-story__pointer"></span>
+          <div class="solutions-story__frame">
+            {storyArt.map((art, i) => <img class:list={[{ 'is-active': i === 0 }]} data-step-art={i} src={art.src} srcset={art.srcset} sizes="(max-width: 1280px) 40vw, 520px" width={art.width} height={art.height} alt="" loading="lazy" decoding="async" />)}
+          </div>
+          <p class="solutions-story__caption">{NARRATIVE.map((step, i) => <span class:list={[{ 'is-active': i === 0 }]} data-step-caption={i}>{i + 1} · {step.title}</span>)}</p>
+        </div>
+      </div>
+      <ol class="solutions-story__steps">
+        {NARRATIVE.map((step, i) => { const s = solutionBySlug(step.solution)!; const art = storyCard[i]; return <li data-step={i}>
+          <span class="solutions-story__n" aria-hidden="true">{i + 1}</span>
+          <h3>{step.title}</h3>
+          {(i === 0 || i === NARRATIVE.length - 1) && <img class="solutions-story__inline" src={art.src} srcset={art.srcset} sizes="(max-width: 600px) 70vw, 320px" width={art.width} height={art.height} alt="" loading="lazy" decoding="async" />}
+          <p>{step.text}</p><a href={solutionHref(s.slug)}>{s.name}</a>
+        </li>; })}
+      </ol>
+    </section>
+    <script is:inline>
+      (() => {
+        const story = document.querySelector('[data-story]');
+        if (!story) return;
+        const steps = [...story.querySelectorAll('[data-step]')];
+        const pics = [...story.querySelectorAll('[data-step-art]')];
+        const caps = [...story.querySelectorAll('[data-step-caption]')];
+        const art = story.querySelector('.solutions-story__art');
+        const panel = story.querySelector('.solutions-story__panel');
+        const wide = matchMedia('(min-width: 960px)');
+        const still = matchMedia('(prefers-reduced-motion: reduce)');
+        const hover = matchMedia('(hover: hover)');
+        let active = -1;
+        let timer = 0;
+        let intent = 0;
+        // the step last nearest the reading line: scrolling changes the active step only when this changes, so a step chosen by hover or focus
+        // stays active until the reading line reaches another step
+        let lastNearest = -1;
+        // the panel's top follows the active step's top; the column is made tall enough that the last step's panel fits
+        const place = () => {
+          if (active < 0) return;
+          const top = steps[active].getBoundingClientRect().top - art.getBoundingClientRect().top;
+          panel.style.transform = `translateY(${Math.max(0, Math.round(top))}px)`;
+          const last = steps[steps.length - 1];
+          art.style.minHeight = `${Math.ceil(last.getBoundingClientRect().top - art.getBoundingClientRect().top + panel.offsetHeight)}px`;
+        };
+        const activate = (n) => {
+          if (n === active) return place();
+          const prev = active;
+          active = n;
+          steps.forEach((li, i) => { li.classList.toggle('is-active', i === n); if (i === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+          pics.forEach((img, i) => { img.classList.toggle('is-active', i === n); img.classList.toggle('was-active', i === prev && prev !== n); });
+          caps.forEach((c, i) => c.classList.toggle('is-active', i === n));
+          place();
+        };
+        // the step whose centre is nearest the reading line, 40% down the viewport
+        const nearest = () => {
+          const line = innerHeight * 0.4;
+          let best = 0, gap = Infinity;
+          steps.forEach((li, i) => { const r = li.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - line); if (d < gap) { gap = d; best = i; } });
+          return best;
+        };
+        // debounced: only the step current when scrolling pauses gets its transition, so fast scrolling does not flicker
+        const fromScroll = () => { const n = nearest(); if (n !== lastNearest) { lastNearest = n; activate(n); } else place(); };
+        const onScroll = () => { clearTimeout(timer); timer = setTimeout(fromScroll, still.matches ? 0 : 70); };
+        const toLine = (li) => { const r = li.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight * 0.4, behavior: still.matches ? 'auto' : 'smooth' }); };
+        const start = () => {
+          story.classList.add('is-live');
+          steps.forEach((li) => li.setAttribute('tabindex', '0'));
+          lastNearest = nearest();
+          activate(lastNearest);
+          addEventListener('scroll', onScroll, { passive: true });
+          addEventListener('resize', onScroll);
+        };
+        const stop = () => {
+          story.classList.remove('is-live');
+          removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll);
+          steps.forEach((li) => { li.removeAttribute('tabindex'); li.removeAttribute('aria-current'); li.classList.remove('is-active'); });
+          panel.style.transform = ''; art.style.minHeight = ''; active = -1;
+        };
+        steps.forEach((li, i) => {
+          li.addEventListener('click', (e) => { if (!story.classList.contains('is-live') || e.target.closest('a')) return; clearTimeout(timer); activate(i); toLine(li); });
+          // hover (pointer devices) and keyboard focus select a step without scrolling; a short intent keeps a sweeping pointer from flickering
+          li.addEventListener('pointerenter', () => { if (!story.classList.contains('is-live') || !hover.matches) return; clearTimeout(intent); intent = setTimeout(() => activate(i), 120); });
+          li.addEventListener('pointerleave', () => clearTimeout(intent));
+          li.addEventListener('focus', () => { if (!story.classList.contains('is-live')) return; clearTimeout(intent); activate(i); });
+        });
+        if (wide.matches) start();
+        wide.addEventListener('change', () => (wide.matches ? start() : stop()));
+      })();
+    </script>
+
+    <section class="container solution-close" aria-labelledby="try">
+      <h2 id="try">Try it on sample data</h2>
+      <p>{SOLUTION_CTA.note}</p>
+      <a class="features-button features-button--primary" href={SOLUTION_CTA.href}>{SOLUTION_CTA.label} <span aria-hidden="true">→</span></a>
+    </section>
+    <Related links={[SEO_LINKS.explore, SEO_LINKS.pains, SEO_LINKS.graph, SEO_LINKS.compare, SEO_LINKS.mcp]} />
+  </div>
+</InnerLayout>

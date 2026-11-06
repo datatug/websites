@@ -45,7 +45,7 @@ export const aiCopy = {
     {
       "title": "Intégré à votre agent IA",
       "text": "Les compétences Claude Code prennent en charge la configuration de projet, la découverte, les analyses de schéma et la validation. Le serveur MCP local expose la découverte de projets, les schémas et les requêtes SQL enregistrées. Explorez les résultats SQLite enregistrés sous forme de tables et d'enregistrements, triez et paginez les lignes, et réexécutez des requêtes avec des paramètres dans l'aperçu développeur de l'explorateur MCP Apps. Testé avec l'hôte de référence des contributeurs ; consultez le guide MCP pour la portée prise en charge.",
-      "first": "/plugin marketplace add sneat-co/ai-marketplace",
+      "first": "/plugin marketplace add datatug/ai-marketplace",
       "label": "Commencer avec"
     }
   ],

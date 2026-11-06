@@ -1,0 +1,285 @@
+/* The solution landings (`/en/solutions/` and its five pages). They borrow the feature pages' hero, lede and buttons (features.css) and add the
+   persona, the before/after comparison, the flow illustration, the Solution Graph and the narrative. One light palette, as the rest of the site:
+   the colours are fixed, so the pages read the same under a dark OS preference. */
+.solutions-page { color: var(--color-fg); }
+.solution-breadcrumb { display: flex; flex-wrap: wrap; gap: .65rem; padding-top: 1.7rem; color: #526987; font-size: .8rem; }
+.solution-breadcrumb a { font-weight: 700; text-decoration: none; }
+.solution-hero { padding-top: clamp(2rem, 5vw, 4rem); padding-bottom: clamp(2rem, 4vw, 3rem); }
+.solution-hero h1 { max-width: 20ch; font-size: clamp(2.1rem, 5vw, 4rem); letter-spacing: -.04em; overflow-wrap: break-word; }
+.solution-persona { max-width: 45rem; margin-top: 1.4rem; padding: .9rem 1.1rem; border-left: 3px solid var(--color-accent); border-radius: 0 .5rem .5rem 0; background: #f2f8ff; }
+.solution-persona p { margin: 0; color: var(--color-fg-muted); line-height: 1.65; }
+.solution-persona strong { color: var(--color-fg); }
+
+.solution-body { display: grid; gap: clamp(2.2rem, 5vw, 3.5rem); padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+.solution-body h2 { font-size: clamp(1.4rem, 2.6vw, 1.75rem); }
+.solution-body p { color: var(--color-fg-muted); line-height: 1.75; max-width: 48rem; }
+
+.solution-compare__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.25rem; }
+.solution-compare__col { padding: 1.2rem 1.3rem; border: 1px solid var(--color-border); border-radius: .8rem; }
+.solution-compare__col h3 { margin: 0 0 .8rem; font-size: 1rem; letter-spacing: .02em; }
+.solution-compare__col ol { display: grid; gap: .8rem; margin: 0; padding-left: 1.3rem; }
+.solution-compare__col li { color: var(--color-fg-muted); line-height: 1.6; }
+.solution-compare__before { background: #fbfcfe; }
+.solution-compare__before h3 { color: #7a3b2e; }
+.solution-compare__after { border-color: #b7d1ff; background: #f5f9ff; }
+.solution-compare__after h3 { color: #0b56c5; }
+.solution-compare__after li > span:first-child { display: block; color: var(--color-fg); }
+.solution-compare__note { margin-top: .9rem; font-size: .85rem; }
+
+.solution-needs { --color-surface: #fff; --color-text: var(--color-fg); --color-text-faint: #51678a; --color-sea: #0a6a8f; --dt-prov-observed: #7a5200; --dt-prov-hypothesis: #774ea5; --color-flag: #774ea5; --radius-pill: 999px; --font-sans: var(--font-body); display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin-top: .35rem; color: #385579; font-size: .74rem; font-weight: 700; }
+.solution-needs .dt-status__chip { font-size: .68rem; }
+
+.solution-flow { margin: 0; overflow: hidden; border: 1px solid #bfd6f5; border-radius: .9rem; background: #fff; box-shadow: 0 12px 36px #1b4d8b1c; }
+.solution-flow__top { display: flex; align-items: center; gap: .3rem; height: 2.4rem; padding: 0 .8rem; color: #526987; background: #eff6ff; border-bottom: 1px solid #d6e6fa; }
+.solution-flow__top > span { width: .42rem; height: .42rem; border-radius: 50%; background: #b0c5e1; }
+.solution-flow__top strong { margin-left: .6rem; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.solution-body .solution-flow__title { margin: 1.2rem 1.3rem .2rem; font-size: 1.15rem; color: #122b52; }
+.solution-flow__steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .75rem; margin: 0; padding: 1rem 1.3rem 1.2rem; list-style: none; counter-reset: none; }
+.solution-flow__node { position: relative; display: grid; align-content: start; gap: .3rem; padding: .75rem .8rem; border: 1px solid #d6e6fa; border-top: 3px solid #8fb4e6; border-radius: .5rem; background: #f7fbff; }
+.solution-flow__node.is-ok { border-top-color: #0b6b47; background: #f1faf5; }
+.solution-flow__node.is-warn { border-top-color: #a86a00; background: #fdf8ec; }
+.solution-flow__node.is-bad { border-top-color: #b3261e; background: #fdf3f2; }
+.solution-flow__n { color: #2767b3; font-size: .68rem; font-weight: 800; letter-spacing: .12em; }
+.solution-flow__actor { color: #3c5888; font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.solution-flow__text { color: #102047; font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
+.solution-flow__tone { justify-self: start; margin-top: .15rem; padding: .05rem .5rem; border: 1px solid currentColor; border-radius: 999px; color: #385579; font-size: .68rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.is-ok .solution-flow__tone { color: #0b6b47; }
+.is-warn .solution-flow__tone { color: #7a4d00; }
+.is-bad .solution-flow__tone { color: #a3221b; }
+.solution-flow figcaption { margin: 0; padding: .7rem 1.3rem .9rem; border-top: 1px solid #e3eefb; color: #526987; font-size: .78rem; line-height: 1.5; }
+
+.solution-note { padding: 1.35rem 1.4rem; border-radius: .75rem; background: #eff6ff; }
+.solution-note h2 { margin-top: 0; }
+.solution-note p:last-child { margin-bottom: 0; }
+
+/* "Where it meets the other solutions": each card a link with the target solution's picture on top, in the narrative's ochre frame; phones:
+   compact rows with a small picture beside the words */
+.solution-meets__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.solution-meets__list li { display: flex; min-width: 0; }
+.solution-meets__list a { display: flex; flex-direction: column; width: 100%; overflow: hidden; border: 1.5px solid #c9a46a; border-radius: .8rem; background: #fff; color: var(--color-fg); text-decoration: none; box-shadow: 0 6px 18px #5a432014; transition: transform .18s ease, box-shadow .18s ease; }
+.solution-meets__list a:hover { transform: translateY(-3px); box-shadow: 0 14px 30px #5a432026; color: var(--color-fg); }
+.solution-meets__list a:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+.solution-meets__list img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-bottom: 1.5px solid #c9a46a; background: #f6f1e7; }
+.solution-meets__body { display: grid; gap: .45rem; padding: .95rem 1.1rem 1.1rem; }
+.solution-meets__name { color: var(--color-accent); font-size: 1.05rem; font-weight: 800; }
+.solution-meets__list a:hover .solution-meets__name { text-decoration: underline; text-underline-offset: 3px; }
+.solution-body .solution-meets__why { color: var(--color-fg-muted); font-size: .92rem; line-height: 1.6; }
+@media (prefers-reduced-motion: reduce) { .solution-meets__list a { transition: none; } .solution-meets__list a:hover { transform: none; } }
+@media (max-width: 640px) {
+  .solution-meets__list a { flex-direction: row; align-items: stretch; }
+  .solution-meets__list img { flex: 0 0 96px; width: 96px; height: 96px; align-self: flex-start; aspect-ratio: 1; margin: .6rem 0 .6rem .6rem; border: 1px solid #c9a46a; border-radius: .5rem; }
+  .solution-meets__body { padding: .7rem .85rem; gap: .3rem; }
+  .solution-meets__name { font-size: .98rem; }
+  .solution-body .solution-meets__why { font-size: .85rem; line-height: 1.5; }
+}
+
+.solution-close { padding-block: clamp(2.5rem, 5vw, 4rem); border-top: 1px solid var(--color-border); text-align: center; }
+.solution-close p { margin: 0 auto 1.4rem; max-width: 36rem; color: var(--color-fg-muted); }
+
+/* the overview */
+.solutions-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin: 0 0 clamp(2.5rem, 5vw, 4rem); padding: 0; list-style: none; }
+.solutions-card { position: relative; display: grid; align-content: start; gap: .45rem; padding: 1.2rem 1.2rem 1.3rem; border: 1px solid var(--color-border); border-radius: .8rem; background: #fff; box-shadow: var(--shadow); }
+.solutions-card.is-core { border-color: #102047; }
+.solutions-card__n { color: #2767b3; font-size: .72rem; font-weight: 800; letter-spacing: .15em; }
+.solutions-card h3 { margin: 0; font-size: 1.12rem; }
+.solutions-card h3 a { color: inherit; text-decoration: none; }
+.solutions-card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.solutions-card h3 a:hover { color: var(--color-accent); }
+.solutions-card h3 a:focus-visible { outline: none; }
+.solutions-card:has(a:focus-visible) { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+.solutions-card__job { margin: 0; color: var(--color-fg-muted); font-size: .92rem; line-height: 1.55; }
+.solutions-card__parts { margin: 0; color: #2767b3; font-size: .78rem; font-weight: 700; }
+
+.solutions-graph-wrap { padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+.solution-graph { margin: 0; padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid var(--color-border); border-radius: 1rem; background: linear-gradient(180deg, #f7fbff, #fff); }
+.solution-graph h2 { margin-top: 0; font-size: clamp(1.4rem, 2.6vw, 1.75rem); }
+.solution-graph__lede { max-width: 44rem; color: var(--color-fg-muted); line-height: 1.7; }
+.solution-graph__edges { display: grid; gap: .45rem; margin: 0; padding-left: 1.2rem; color: var(--color-fg-muted); line-height: 1.55; }
+.solution-graph__edges a { font-weight: 700; }
+.solution-graph__note { margin: 1rem 0 0; color: #526987; font-size: .82rem; line-height: 1.5; }
+
+.solutions-story { padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+.solutions-story__label { display: inline-block; margin: 0 0 .6rem; padding: .25rem .65rem; border: 1px dashed #a86a00; border-radius: 999px; color: #6b4600; background: #fdf8ec; font-size: .74rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.solutions-story h2 { font-size: clamp(1.4rem, 2.6vw, 1.75rem); }
+.solutions-story__lede { max-width: 48rem; color: var(--color-fg-muted); line-height: 1.7; }
+.solutions-story__steps { display: grid; gap: 0; margin: 1.5rem 0 0; padding: 0; list-style: none; counter-reset: story; }
+.solutions-story__steps li { position: relative; padding: 0 0 1.4rem 3rem; counter-increment: story; }
+.solutions-story__n { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: var(--color-fg); background: #fff; box-shadow: inset 0 0 0 1.5px var(--color-fg); font-size: .85rem; font-weight: 800; }
+.solutions-story__steps li:not(:last-child)::after { content: ""; position: absolute; left: calc(1rem - 1px); top: 2.2rem; bottom: .2rem; width: 2px; background: #cfe0f7; }
+.solutions-story__steps h3 { margin: .25rem 0 .35rem; font-size: 1.05rem; }
+.solutions-story__steps p { margin: 0 0 .35rem; max-width: 46rem; color: var(--color-fg-muted); line-height: 1.65; }
+.solutions-story__steps a { font-size: .82rem; font-weight: 700; }
+
+@media (max-width: 800px) {
+  .solution-compare__grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 400px) {
+  .solution-flow__steps { grid-template-columns: 1fr; padding-inline: 1rem; }
+  .solution-body .solution-flow__title { margin-inline: 1rem; }
+  .solution-compare__col { padding: 1rem; }
+}
+
+/* the watercolors (image-prompts.md, "Solutions"). A solution page: the picture beside the copy on wide screens, right after the lede on phones. */
+.solution-hero--illustrated { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; gap: clamp(1.5rem, 3.5vw, 3.5rem); }
+.solution-hero--illustrated h1 { max-width: 22ch; font-size: clamp(2.1rem, 3.5vw, 3.1rem); }
+.solution-hero--illustrated .solution-persona { margin-top: 1rem; }
+.solution-hero__art { margin: 0; }
+.solution-hero__art img, .solutions-overview__art img { display: block; width: 100%; height: auto; border-radius: .6rem; }
+@media (max-width: 960px) {
+  .solution-hero--illustrated { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .solution-hero--illustrated .solution-hero__copy { display: contents; }
+  .solution-hero__copy > .eyebrow { order: 0; }
+  .solution-hero__copy > h1 { order: 1; }
+  .solution-hero__copy > .features-lede { order: 2; }
+  /* phones: the lede and the actions come before the picture, so they sit above the fold */
+  .solution-hero__art { order: 5; margin-top: 1.4rem; }
+  .solution-hero__copy > .solution-persona { order: 4; }
+  .solution-hero__copy > .features-hero__actions { order: 3; }
+}
+/* the overview: the wide picture under the copy, which sits in its calm left third on wide screens */
+.solutions-overview__hero { display: grid; grid-template-columns: minmax(0, 1fr); }
+.solutions-overview__art { margin: 0; }
+@media (min-width: 1100px) {
+  .solutions-overview__hero > * { grid-area: 1 / 1; }
+  /* the painting's drawn part starts about 28% in: shifted 10% right, it starts past the copy's 32% */
+  .solutions-overview__copy { position: relative; z-index: 1; align-self: start; max-width: 32%; padding-top: 1rem; }
+  .solutions-overview__copy h1 { font-size: clamp(2.1rem, 3.4vw, 3.3rem); }
+  .solutions-overview__copy .features-lede { font-size: 1.02rem; }
+  .solutions-overview__art { align-self: end; margin-left: 10%; }
+  .solutions-overview__art img { border-radius: 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%); mask-image: linear-gradient(90deg, transparent 0, #000 16%); }
+}
+@media (max-width: 1099px) { .solutions-overview__art { margin-top: 1.5rem; } }
+/* the overview's cards: the picture across the top of the card, edge to edge */
+.solutions-card { overflow: hidden; }
+.solutions-card__art { display: block; width: calc(100% + 2.4rem); max-width: none; height: auto; aspect-ratio: 3 / 2; object-fit: cover; margin: -1.2rem -1.2rem .4rem; border-bottom: 1px solid var(--color-border); }
+
+/* The Solution Graph (SolutionGraph.astro): watercolor medallions as links over an aria-hidden drawing of wake lines. The box keeps the drawing's
+   aspect ratio, so the scroll-in sequence never shifts the layout. Below 720px the drawing goes and the same nodes stack as rows. */
+.sg { position: relative; container-type: inline-size; width: 100%; max-width: 880px; margin: 1.4rem auto 1.6rem; aspect-ratio: 880 / 610; }
+.solution-graph__svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.sg-edge { transition: opacity .25s ease; }
+.sg-edge__wash { fill: none; stroke: #cfe3f3; stroke-width: 13; stroke-linecap: round; opacity: .75; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.sg-edge__line { fill: none; stroke: #3f7fae; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-width .2s; }
+.sg-edge.is-perimeter .sg-edge__wash { stroke: #d9e1ef; }
+.sg-edge.is-perimeter .sg-edge__line { stroke: #1d3a66; }
+.sg-edge__arrow { fill: none; stroke: #3f7fae; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sg-edge.is-perimeter .sg-edge__arrow { stroke: #1d3a66; }
+.solution-graph__edge { font: 700 15px var(--font-body); fill: #0b3f8f; paint-order: stroke; stroke: #fbfdff; stroke-width: 7px; stroke-linejoin: round; }
+.sg-tug { opacity: 0; transition: opacity .25s; }
+.sg-tug.is-running { opacity: 1; }
+.sg-nodes { margin: 0; padding: 0; list-style: none; }
+.sg-node { position: absolute; left: var(--x); top: var(--y); width: max(var(--d) + 7rem, 12rem); translate: -50% calc(var(--d) / -2); text-align: center; transition: opacity .25s ease; }
+.sg-node a { display: grid; justify-items: center; gap: .15rem; color: #102047; text-decoration: none; border-radius: 1rem; }
+.sg-node__disc { display: grid; place-items: center; width: var(--d); aspect-ratio: 1; border-radius: 50%; background: #fdf8ee; border: 4px solid #fff; box-shadow: 0 0 0 2.5px #c9a46a, 0 8px 20px #5a43201f; color: var(--color-fg); transition: transform .25s ease, box-shadow .25s ease; }
+.sg-node__disc svg { width: 40%; height: 40%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sg-node.is-core .sg-node__disc { box-shadow: 0 0 0 3px #c9a46a, 0 0 0 9px #f5ecd9, 0 12px 28px #5a432026; }
+.sg-node__name { margin-top: .45rem; padding: .05rem .45rem; border-radius: .4rem; background: #fbfdffe6; font-size: clamp(.8rem, 1.75cqi, 1rem); font-weight: 800; line-height: 1.25; }
+.sg-node.is-core .sg-node__name { font-size: clamp(.88rem, 2cqi, 1.1rem); }
+.sg-node__parts { padding: 0 .4rem; border-radius: .3rem; background: #fbfdffcc; color: #3c5888; font-size: clamp(.7rem, 1.45cqi, .82rem); font-weight: 600; }
+.sg-node a:hover .sg-node__disc, .sg-node a:focus-visible .sg-node__disc { transform: scale(1.06); }
+.sg-node a:hover .sg-node__name { color: #0759d6; text-decoration: underline; text-underline-offset: 3px; }
+.sg-node a:focus-visible { outline: none; }
+.sg-node a:focus-visible .sg-node__disc { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #0865e9, 0 10px 26px #1b4d8b33; }
+.sg-node a:focus-visible .sg-node__name { outline: 3px solid #0865e9; outline-offset: 2px; }
+.sg-node__links { display: none; }
+
+/* the scroll-in sequence: only while the script has armed it (JS, no reduced-motion preference); the resting state is the plain one above */
+.sg.is-armed .sg-node { opacity: 0; scale: .82; }
+.sg.is-armed .sg-edge__wash, .sg.is-armed .sg-edge__line { stroke-dashoffset: 1; }
+.sg.is-armed .sg-edge__arrow, .sg.is-armed .solution-graph__edge { opacity: 0; }
+.sg.is-playing .sg-node { opacity: 1; scale: 1; transition: opacity .45s ease, scale .5s cubic-bezier(.3, 1.4, .5, 1); transition-delay: calc(var(--i) * 90ms); }
+.sg.is-playing .sg-edge__wash, .sg.is-playing .sg-edge__line { stroke-dashoffset: 0; transition: stroke-dashoffset .55s ease-in-out; transition-delay: calc(550ms + var(--i) * 170ms); }
+.sg.is-playing .sg-edge__arrow, .sg.is-playing .solution-graph__edge { opacity: 1; transition: opacity .3s ease; transition-delay: calc(950ms + var(--i) * 170ms); }
+@media (prefers-reduced-motion: reduce) {
+  .sg-node, .sg-edge, .sg-edge__line, .sg-node__disc, .sg-tug { transition: none !important; }
+  .sg-tug { display: none; }
+}
+
+/* phones: the five medallions stacked as rows on one wake line, each with where it leads */
+@media (max-width: 719px) {
+  .sg { aspect-ratio: auto; container-type: normal; max-width: 30rem; margin-inline: 0; }
+  .solution-graph__svg { display: none; }
+  .sg.is-armed .sg-node { opacity: 1; scale: 1; }
+  .sg-nodes { position: relative; display: grid; gap: 1.1rem; }
+  .sg-nodes::before { content: ""; position: absolute; left: 35px; top: 36px; bottom: 60px; width: 3px; border-radius: 3px; background: linear-gradient(#cfe3f3, #3f7fae 50%, #cfe3f3); }
+  .sg-node { position: relative; left: auto; top: auto; width: auto; min-height: 72px; translate: none; padding-left: calc(72px + .9rem); text-align: left; }
+  .sg-node a { display: block; justify-items: start; }
+  .sg-node__disc { position: absolute; left: 0; top: 0; width: 72px; }
+  .sg-node.is-core .sg-node__disc { box-shadow: 0 0 0 3px #c9a46a, 0 0 0 7px #f5ecd9, 0 8px 20px #5a432026; }
+  .sg-node__name, .sg-node.is-core .sg-node__name { display: block; margin-top: .5rem; padding: 0; background: none; font-size: 1rem; }
+  .sg-node__parts { display: block; padding: 0; background: none; font-size: .8rem; }
+  .sg-node__links { display: grid; gap: .2rem; margin-top: .35rem; color: #45618c; font-size: .8rem; line-height: 1.4; }
+  .sg-node__links b { color: #1d3a66; font-weight: 700; }
+}
+
+/* the narrative's pictures (index.astro). Phones: a picture under the first and last steps' titles, in the step's accent border. Wide screens:
+   the steps on the left, a picture panel on the right that moves to the active step's top (the script sets its translateY and the column's
+   height), joined to it by a pointer, in the same accent border, with a caption naming the step. Without JS (no .is-live) nothing is dimmed and
+   the panel sits at the first step with its picture. */
+.solutions-story__art { display: none; }
+/* the narrative's decorative accent is the watercolor palette (founder 2026-11-06: "The border is too bright. I don't think it should be blue."):
+   warm ochre for the frames and the active card, the site's navy ink (--color-fg) for the active number and the connector. The active number
+   carries the state on its own (navy on white, far above 3:1); the ochre line is decoration. One light palette, so no dark variant. */
+.solutions-story { --story-ochre: #c9a46a; --story-paper: #fffaf1; --story-ink: var(--color-fg); }
+.solutions-story__inline { display: block; width: min(100%, 320px); height: auto; margin: .1rem 0 .6rem; border: 1.5px solid var(--story-ochre); border-radius: .6rem; }
+@media (min-width: 960px) {
+  /* picture on the left, steps on the right (founder 2026-11-06) */
+  .solutions-story { --story-gap: clamp(2.5rem, 4vw, 4rem); --badge-top: .85rem; --badge: 2rem; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); column-gap: var(--story-gap); align-items: start; }
+  .solutions-story__head { grid-column: 1 / -1; }
+  .solutions-story__inline { display: none; }
+  .solutions-story__art { grid-column: 1; grid-row: 2; display: block; position: relative; align-self: stretch; margin-top: 1.5rem; }
+  .solutions-story__steps { grid-column: 2; grid-row: 2; }
+  .solutions-story__panel { position: relative; transition: transform .35s ease-out; will-change: transform; }
+  .solutions-story.is-live .solutions-story__panel { position: absolute; z-index: 2; top: 0; left: 0; right: 0; }
+  .solutions-story__frame { position: relative; aspect-ratio: 1264 / 848; overflow: hidden; border: 1.5px solid var(--story-ochre); border-radius: .8rem; background: #f6f1e7; box-shadow: 0 14px 36px #5a43201f; }
+  .solutions-story__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: translateY(24px); transition: opacity .35s ease-out, transform .35s ease-out; }
+  .solutions-story__frame img.is-active { opacity: 1; transform: none; }
+  .solutions-story__frame img.was-active { opacity: 0; transform: translateY(-10px); }
+  /* the connector: from the frame's right edge across the gap to the active step's number badge, level with the badge's centre (the panel's top
+     is the step's top); it ends under the badge, which is drawn above it */
+  .solutions-story__pointer { position: absolute; z-index: 0; top: calc(var(--badge-top) + 1.5px + var(--badge) / 2 - 1px); left: 100%; width: calc(var(--story-gap) + 1.5px + .9rem + var(--badge) / 2); height: 2px; border-radius: 2px; background: var(--story-ink); }
+  .solutions-story__pointer::after { content: ""; position: absolute; left: -2px; top: -5px; border: 6px solid transparent; border-right: 8px solid var(--story-ink); border-left: 0; translate: -100% 0; }
+  .solutions-story__caption { margin: .6rem 0 0; color: var(--story-ink); font-size: .92rem; font-weight: 800; }
+  .solutions-story__caption span { display: none; }
+  .solutions-story__caption span.is-active { display: inline; }
+  /* the steps as cards on a timeline rail: the active one raised, its number filled and larger; the others a step back, still readable */
+  .solutions-story__steps { position: relative; gap: .4rem; margin-top: 1.5rem; }
+  .solutions-story__steps li { padding: .85rem 1.1rem .85rem 3.6rem; border: 1.5px solid transparent; border-radius: .7rem; transition: background-color .25s, border-color .25s, box-shadow .25s; }
+  .solutions-story__n { left: .9rem; top: var(--badge-top); z-index: 3; width: var(--badge); height: var(--badge); transition: scale .25s, background-color .25s; }
+  .solutions-story__steps li:not(:last-child)::after { left: calc(.9rem + var(--badge) / 2 - 1px); top: calc(var(--badge-top) + var(--badge) + .2rem); bottom: calc(-1 * (var(--badge-top) + .6rem)); }
+  .solutions-story.is-live .solutions-story__steps li { cursor: pointer; }
+  .solutions-story.is-live .solutions-story__steps li:not(.is-active) h3 { color: #3c5888; }
+  .solutions-story.is-live .solutions-story__steps li:not(.is-active) p { color: #556a8c; }
+  /* step numbers (design review): inactive white with a navy ring and digit; active filled deep ochre with a white digit (5.4:1) */
+  .solutions-story.is-live .solutions-story__steps li:not(.is-active) .solutions-story__n { color: var(--color-fg); background: #fff; box-shadow: inset 0 0 0 1.5px var(--color-fg); }
+  .solutions-story__steps li.is-active { background: var(--story-paper); border-color: var(--story-ochre); box-shadow: 0 10px 26px #5a43201a; }
+  .solutions-story__steps li.is-active .solutions-story__n { background: #8a6315; color: #fff; scale: 1.15; box-shadow: 0 0 0 4px #efe3cc; }
+  .solutions-story__steps li:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .solutions-story__frame img, .solutions-story__panel, .solutions-story__steps li, .solutions-story__n { transition: none !important; } }
+
+/* "The problem": its own picture of the pain, left of the copy on wide screens, above it on phones, in the narrative's ochre frame */
+.solution-pain { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.4rem, 3.5vw, 3rem); align-items: start; }
+.solution-pain__art { margin: .3rem 0 0; }
+.solution-pain__art img { display: block; width: 100%; height: auto; border: 1.5px solid #c9a46a; border-radius: .8rem; background: #f1f2f3; box-shadow: 0 12px 30px #5a43201a; }
+.solution-pain__copy h2 { margin-top: 0; }
+@media (max-width: 860px) {
+  .solution-pain { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
+
+/* the graph's edge list, folded (design review): the text alternative, in the DOM either way */
+.solution-graph__text { margin-top: .4rem; }
+.solution-graph__text summary { cursor: pointer; color: var(--color-accent); font-weight: 700; }
+.solution-graph__text[open] summary { margin-bottom: .6rem; }
+/* the overview's cards on phones: compact rows, a 72px picture on the left, then the name and the job (design review) */
+@media (max-width: 640px) {
+  .solutions-cards { gap: .7rem; }
+  .solutions-card { grid-template-columns: 72px minmax(0, 1fr); column-gap: .85rem; row-gap: .15rem; align-items: start; padding: .7rem .8rem; }
+  .solutions-card__art { grid-row: 1 / span 3; width: 72px; height: 72px; margin: 0; aspect-ratio: 1; border: 0; border-radius: .5rem; object-fit: cover; }
+  .solutions-card__job { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+}
+
+/* the solution hero's audience line, above the h1 (design review) */
+.solution-audience { margin: 0 0 .7rem; color: var(--color-fg); font-size: 1rem; font-weight: 800; }
+.solution-hero--illustrated h1 { margin-top: 0; }
+@media (max-width: 960px) { .solution-hero__copy > .solution-audience { order: 0; } }

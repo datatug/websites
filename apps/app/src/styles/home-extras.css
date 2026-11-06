@@ -18,7 +18,7 @@
 .home-v2 .home-hero { position: relative; --wave: max(112px, 7.8vw); padding-bottom: calc(var(--wave) + 40px); }
 .home-v2 .window-wrap { position: relative; --tow-w: 80; --tow-h: 96; --tow-gap: 64; --tow-slack: 30; --tug-w: 210; }
 .home-v2 .tow-tug { position: absolute; right: calc(100% + var(--tow-gap) * 1px); top: calc(100% + 8px); width: calc(var(--tug-w) * 1px); }
-.home-v2 .tow-line { position: absolute; right: calc(100% - 2px); top: calc(100% - 3px); width: calc(var(--tow-w) * 1px); height: calc(var(--tow-h) * 1px); overflow: visible; transform-origin: 100% 0; }
+.home-v2 .tow-line { position: absolute; right: calc(100% - 2px); top: calc(100% - 3px); width: calc(var(--tow-w) * 1px); height: calc(var(--tow-h) * 1px); overflow: visible; transform-origin: 100% 0; pointer-events: none; }
 .home-v2 .tow-line path { fill: none; stroke: #1d3569; stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .home-v2 .tow-cleat { position: absolute; left: -5px; bottom: -5px; width: 10px; height: 10px; border-radius: 50%; background: #1d3569; box-shadow: 0 0 0 3px #fff; }
 .home-v2 .waterline { position: absolute; left: 0; right: 0; bottom: 0; height: var(--wave); overflow: hidden; }

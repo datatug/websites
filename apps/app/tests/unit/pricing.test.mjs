@@ -28,6 +28,9 @@ const built = existsSync(join(root, 'dist', 'index.html'));
 if (!built && process.env.CI) throw new Error('dist/ is missing: build the site before running the tests');
 const opts = { skip: built ? false : 'dist/ not built (run `pnpm build`)' };
 const page = () => readFileSync(pagePath, 'utf8');
+/** A film's YouTube id, read from src/data/videos.ts (the pricing film's, recorded on upload). */
+const filmId = (name) => readFileSync(join(root, 'src', 'data', 'videos.ts'), 'utf8').match(new RegExp(`export const ${name}: Video = \\{\\s*id: '([^']+)'`))[1];
+
 /** The page's own content, without the layout's header and footer (which link to the other sites and carry the year). */
 const main = (html) => html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? assert.fail('no <main>');
 /** One plan's card (cards do not nest). */
@@ -395,6 +398,8 @@ test('/pricing: the links in the page\'s content are exactly the set the data gi
     ...(PRICING.currency === '€' ? PERIODS.flatMap((period) => [proCheckoutLink(period), businessCheckoutLink(period)]) : []),
     appHomeUrl(builtAppOrigin(join(root, 'dist'))),
     'https://github.com/datatug/ai-plugin',
+    // the pricing film's thumb (components/pricing/PricingFilm.astro): a plain link to the film, the player opens on click
+    `https://youtu.be/${filmId('PRICING_FILM_EN')}`,
     contactUrl(),
     supportUrl(),
   ].filter(Boolean);

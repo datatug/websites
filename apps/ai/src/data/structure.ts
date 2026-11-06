@@ -21,7 +21,7 @@ export const DIFFERS = [
 export const WAYS = [
   { id: 'browser', command: 'DataTug.app', features: ['web-app', 'browser-chat-byok', 'web-managed-ai', 'session-handoff'], art: 'p-way-chat' },
   { id: 'terminal', command: 'datatug chat', features: ['tui-app', 'cli-chat', 'cli-managed-ai'], art: 'p-way-chat' },
-  { id: 'agent', command: '/plugin install datatug@sneat-co', features: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'], art: 'p-way-agent' },
+  { id: 'agent', command: '/plugin install datatug@datatug', features: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'], art: 'p-way-agent' },
 ] as const satisfies readonly { id: string; command: string; features: readonly FeatureId[]; art: string }[];
 
 /** The skills page (`/skills/`, `/ru/skills/`): the first way's "how do I start" page. Routes go through `i18n.localeHref`. */
@@ -44,15 +44,21 @@ export const COMMANDS = [
   { id: 'scanShow', command: 'datatug scan · datatug show', ioPath: '/apps/cli/', skill: 'datatug-scan' },
 ] as const satisfies readonly { id: string; command: string; ioPath: string; skill: string | null }[];
 
-/** Where the plugin lives. Verified 2026-10-03: sneat-co/ai-marketplace@02adac0 lists `datatug` (source datatug/datatug-ai-skills, now datatug/ai-plugin). */
+/**
+ * Where the plugin lives: the canonical pair is datatug/ai-marketplace + datatug@datatug (the ai-plugin README; its Claude and Codex catalogs
+ * both list `datatug` -> datatug/ai-plugin, checked 2026-11-06). `cliMarketplace`/`cliInstall` are the same two steps as shell commands
+ * (`claude plugin marketplace add`, `claude plugin install`), which an agent can run after one approval.
+ */
 export const PLUGIN = {
-  marketplace: '/plugin marketplace add sneat-co/ai-marketplace',
-  install: '/plugin install datatug@sneat-co',
+  marketplace: '/plugin marketplace add datatug/ai-marketplace',
+  install: '/plugin install datatug@datatug',
+  cliMarketplace: 'claude plugin marketplace add datatug/ai-marketplace',
+  cliInstall: 'claude plugin install datatug@datatug',
   /** The plugin's own skill that shows how to install the CLI (namespaced: /<plugin>:<skill>). */
   installSkill: '/datatug:datatug-install',
   cliCheck: 'datatug --help',
   repo: 'https://github.com/datatug/ai-plugin',
-  marketplaceRepo: 'https://github.com/sneat-co/ai-marketplace',
+  marketplaceRepo: 'https://github.com/datatug/ai-marketplace',
 } as const;
 
 /**
@@ -81,7 +87,7 @@ export const SKILLS = [
 /**
  * The agents the plugin can be installed into, in the order the page shows them. Claude Code reads the registry's
  * `skills-plugin`. Codex and Cursor are planned: the plugin repository carries manifests for them, but neither has been
- * tested, and the Codex catalog of sneat-co/ai-marketplace@02adac0 (`.agents/plugins/marketplace.json`) lists only `wb`.
+ * tested; the Codex catalog of datatug/ai-marketplace (`.agents/plugins/marketplace.json`) lists `datatug` (checked 2026-11-06).
  */
 export const AGENTS = [
   { id: 'claude', feature: 'skills-plugin' },
@@ -122,3 +128,40 @@ export const JOURNEY = [
   { id: 'inspect', feature: 'investigation-trace' },
   { id: 'keep', feature: 'clone-demo' },
 ] as const satisfies readonly { id: string; feature: FeatureId }[];
+
+/**
+ * The three AI problems under the hero (sections/Problems.astro), in order: what answers each (registry features, so the
+ * statuses are the registry's), where its link goes (a route of this site, or an anchor of the home page) and its painting
+ * (`art`, a file stem in public/img; image-prompts.md).
+ */
+export const PROBLEMS = [
+  { id: 'access', features: ['perimeter'], href: '/perimeter/', art: 'p-pillar-control' },
+  { id: 'meaning', features: ['meaninggraph-integration', 'skills-plugin'], href: '#meaning', art: 'p-problem-meaning' },
+  { id: 'investigate', features: ['detective-cases', 'skills-plugin'], href: '#investigate', art: 'p-problem-investigate' },
+] as const satisfies readonly { id: string; features: readonly FeatureId[]; href: string; art: string }[];
+
+/**
+ * The Perimeter page's three pillars, each with the registry feature whose status it carries (backstage capability status, 2026-11-03)
+ * and its painting (`art`, a file stem in public/img; image-prompts.md).
+ * The scenario's read step shows a TugQL `--from` read (row conditions come from the policy): raw SQL is refused when policies are loaded (row 31).
+ */
+export const PERIMETER_PILLARS = [
+  { id: 'access', feature: 'access-policies', art: 'p-pillar-control' },
+  { id: 'mask', feature: 'meaning-masking', art: 'p-pillar-mask' },
+  { id: 'approve', feature: 'agent-approved-writes', art: 'p-pillar-approve' },
+] as const satisfies readonly { id: string; feature: FeatureId; art: string }[];
+
+/**
+ * The Perimeter page's illustrative scenario (a customer cannot log in), in order. Each step names the registry feature it
+ * depends on where there is one, and `shows` is the language-neutral artefact drawn under it (invented sample values:
+ * this is an illustration, labelled as such on the page, not a recorded run).
+ */
+export const PERIMETER_STORY = [
+  { id: 'ask', feature: null, shows: null },
+  { id: 'read', feature: 'access-policies', shows: 'datatug query run --db datatug://shop/crm --from accounts --as support-agent --role support' },
+  { id: 'mask', feature: 'meaning-masking', shows: 'email: j•••@•••.com · phone: +1 ••• ••• ••42 · failed_logins: 5 · locked: true' },
+  { id: 'request', feature: 'agent-approved-writes', shows: 'UPDATE accounts SET locked = false WHERE id = 4182 · 15 min' },
+  { id: 'approve', feature: 'agent-approved-writes', shows: null },
+  { id: 'run', feature: 'agent-approved-writes', shows: 'UPDATE 1 · DELETE accounts → DENIED' },
+  { id: 'audit', feature: 'audit-trail', shows: 'audit: ag-support → request #17 → approved → UPDATE accounts #4182 → 1 row' },
+] as const satisfies readonly { id: string; feature: FeatureId | null; shows: string | null }[];

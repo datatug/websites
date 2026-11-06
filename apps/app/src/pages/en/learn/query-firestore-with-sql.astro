@@ -44,5 +44,6 @@ datatug query run --db 'firestore://my-google-project/(default)' --from customer
 <section id="next">
   <h2>If you wanted SQL, start here</h2>
   <p>The <a href="/en/learn/sql/">SQL lessons</a> teach joins and filters against the Chinook SQLite database. They do not run on Firestore. <a href={LINKS.whatIsMcp}>What is an MCP server</a> is a separate question. The MCP server's published walkthrough is saved SQL on SQLite, not this Firestore command. Install the CLI from <a href={LINKS.install}>the installer</a>. The current reviewed catalogue release is <a href={release.url}>DataTug CLI {release.version}</a>; Firestore direct CLI queries have been available since <a href="https://github.com/datatug/datatug-cli/releases/tag/v0.125.1">DataTug CLI 0.125.1</a>.</p>
+  <p>MongoDB, a document database, and Redis, an in-memory data store, shipped direct CLI queries in that same release. <a href={LINKS.mongodbQueryTool}>MongoDB query tool CLI</a> runs TugQL. <a href={LINKS.redisQueryTool}>Redis query tool</a> runs native reads and does not run TugQL. Browser and hosted availability are unverified for both.</p>
 </section>
 </LearnLayout>

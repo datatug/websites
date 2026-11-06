@@ -18,7 +18,9 @@ export const zhtw: Deep<KitStrings> = {
       "docs": "文件",
       "pricing": "價格"
     },
-    "skills": "技能"
+    "skills": "技能",
+    "perimeter": "Perimeter",
+    "getStarted": "開始使用"
   },
   "github": {
     "star": "在 GitHub 上加星",

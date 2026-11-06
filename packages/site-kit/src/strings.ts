@@ -22,6 +22,9 @@ export interface KitStrings {
     doors: { io: string; ai: string; app: string; docs: string; pricing: string };
     /** The skills page's entry in the header (datatug.ai only: a page of that site, not a door to another). */
     skills: string;
+    /** datatug.ai's own navigation (SiteHeader `nav`): the Perimeter page, and the call to action that ends the list. */
+    perimeter: string;
+    getStarted: string;
   };
   github: { star: string; stars: string; dismiss: string };
   footer: {
@@ -140,6 +143,8 @@ export const en: KitStrings = {
     language: 'Change language',
     doors: { io: 'Platform', ai: 'AI', app: 'App', docs: 'Docs', pricing: 'Pricing' },
     skills: 'Skills',
+    perimeter: 'Perimeter',
+    getStarted: 'Get started',
   },
   github: { star: 'Star on GitHub', stars: 'stars', dismiss: 'Dismiss' },
   footer: {
@@ -220,6 +225,7 @@ export const en: KitStrings = {
     'meaning-masking': 'Meaning-driven masking on the server',
     'model-data-controls': 'Control over what reaches a model',
     'audit-trail': 'Audit trail merged with provenance',
+    'agent-approved-writes': 'Agent changes you approve',
     'anonymous-web-demo': 'Anonymous web demo',
     'clone-demo': 'Clone the demo project',
     perimeter: 'DataTug Perimeter',
@@ -359,6 +365,8 @@ export const ru: KitStrings = {
     language: 'Сменить язык',
     doors: { io: 'Платформа', ai: 'ИИ', app: 'Приложение', docs: 'Документация', pricing: 'Цены' },
     skills: 'Навыки',
+    perimeter: 'Perimeter',
+    getStarted: 'Начать',
   },
   github: { star: 'Поставить звезду на GitHub', stars: 'звёзд', dismiss: 'Скрыть' },
   footer: {
@@ -439,6 +447,7 @@ export const ru: KitStrings = {
     'meaning-masking': 'Маскирование на сервере по смыслу данных',
     'model-data-controls': 'Контроль над тем, что уходит в модель',
     'audit-trail': 'Журнал аудита, объединённый с происхождением знаний',
+    'agent-approved-writes': 'Изменения агентов с вашего одобрения',
     'anonymous-web-demo': 'Анонимное веб-демо',
     'clone-demo': 'Клонирование демо-проекта',
     perimeter: 'DataTug Perimeter',
