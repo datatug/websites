@@ -74,5 +74,7 @@ test('install-skills.md offers the first run through the onboarding skill, after
   assert.match(md, /\/datatug:datatug-onboarding/);
   assert.match(md, /raw\.githubusercontent\.com\/datatug\/ai-plugin\/main\/skills\/datatug-onboarding\/SKILL\.md/);
   assert.match(md, /ends after the Perimeter demo/);
-  assert.match(md, /If they say no or later, go to the report/);
+  assert.match(md, /\*\*No or later:\*\* go to the report/);
+  assert.match(md, /a \*\*new task\*\*/);
+  assert.doesNotMatch(md.slice(offer, report), /\bsafe\b/, "no safety claim in the first-run offer");
 });
