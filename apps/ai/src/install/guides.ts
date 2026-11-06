@@ -6,7 +6,7 @@
  * guides cannot give different install steps.
  *
  * Every command here is a real one, copied from its source, never invented:
- *   - `datatug self-update`: `datatug self-update --help` (0.127.0);
+ *   - `datatug self-update --yes`: `datatug self-update --help` (0.144.3; `-y --yes` skips the prompt a non-interactive shell cannot answer);
  *   - the Claude Code shell form: `claude plugin marketplace add` / `claude plugin install` (`claude plugin --help`);
  *   - the CLI installers and Homebrew cask: datatug.io's official agent instructions (apps/io/src/components/pages/AgentInstallPage.astro)
  *     and install docs (apps/io/src/content/docs/en/docs/install.md);
@@ -41,6 +41,11 @@ const UNIX_INSPECT = 'curl -fsSL https://datatug.app/get-cli -o get-cli.sh\ncat 
  * The Homebrew tap can lag the GitHub releases (it was at 0.103.2 on 2026-11-06), so the official installer comes first.
  */
 export const MIN_CLI = '0.136.1';
+/**
+ * The update an agent runs after the person says yes. An agent's shell is not interactive, so plain `datatug self-update` refuses
+ * ("--yes is required for non-interactive use", 0.144.3); the person's yes in the chat is the confirmation `--yes` stands for.
+ */
+const SELF_UPDATE_HINT = "after the person says yes, run `datatug self-update --yes`: an agent's shell is not interactive, and without that flag it refuses to replace the binary";
 const WINDOWS_INSTALL = `$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try { irm https://datatug.app/get-cli.ps1 -OutFile $p -EA Stop; & $p } finally { Remove-Item $p -EA SilentlyContinue }`;
 
 /** The words of the guide's "Tested" column. */
@@ -74,7 +79,7 @@ function foundation(first: number): string {
 
 ${fence('datatug --version', 'bash')}
 
-If it prints a version of ${MIN_CLI} or newer, note it and go to step ${n(2)}. If the command is not found, go to step ${n(1)}. If it prints a version older than ${MIN_CLI}, offer the update: \`datatug self-update\`, or the official installer in step ${n(1)}. A Homebrew install older than this means the tap is behind: use the official installer.
+If it prints a version of ${MIN_CLI} or newer, note it and go to step ${n(2)}. If the command is not found, go to step ${n(1)}. If it prints a version older than ${MIN_CLI}, offer the update (${SELF_UPDATE_HINT}), or the official installer in step ${n(1)}. A Homebrew install older than this means the tap is behind: use the official installer.
 
 ## ${n(1)}. Install the DataTug CLI
 
@@ -109,7 +114,7 @@ Then check it, in a new shell if \`PATH\` changed:
 
 ${fence('datatug --version\ndatatug --help', 'bash')}
 
-If \`datatug --version\` prints a version older than ${MIN_CLI}, offer the update: \`datatug self-update\`, or the official installer. A Homebrew install older than this means the tap is behind: use the official installer.
+If \`datatug --version\` prints a version older than ${MIN_CLI}, offer the update (${SELF_UPDATE_HINT}), or the official installer. A Homebrew install older than this means the tap is behind: use the official installer.
 
 The official, always-current version of these instructions is <https://datatug.io/en/agent-instructions/install/>.
 

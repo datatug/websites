@@ -1,4 +1,4 @@
-# 0.127.0: datatug self-update --help
+# 0.144.3: datatug self-update --help
 
   Update the installed datatug binary in place
 

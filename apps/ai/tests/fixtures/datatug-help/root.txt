@@ -1,4 +1,4 @@
-# 0.127.0: datatug --help
+# 0.144.3: datatug --help
 
   DataTug CLI: scans databases into DataTug projects, serves them to the DataTug app and runs queries against them.
 
@@ -13,6 +13,8 @@
 
   COMMANDS
 
+    access [command]                        Request data access for yourself or your agent, and see your agents
+    agent [command]                         Work as your registered agent
     auth [command]
     board [command]                         Read the boards of a DataTug project
     chat [--flags]                          Ask questions about project data using TugQL
@@ -38,6 +40,7 @@
     init [project] [projectPath] [--flags]  Creates a new datatug project
     install [name...] [--flags]             List and install fleet CLIs relevant to datatug
     mcp [--flags]                           Serve read-only MCP tools over stdin/stdout using a local DataTug agent
+    meaning [command] [--flags]             Describe what a source's tables and columns mean, read tables with sensitive columns masked, and manage sensitivity labels
     plan [--flags]                          Show the current DataTug plan and AI usage
     projects [command] [--flags]            List & manage DataTug projects
     queries [--flags]                       Lists the saved queries of a project
@@ -53,6 +56,7 @@
     upgrade [name...] [--flags]             Upgrade installed fleet CLIs, including datatug itself
     validate [--flags]                      Runs validation scripts
     version [--flags]                       Print version, commit and build date
+    whoami [--flags]                        Show the signed-in DataTug account
 
   FLAGS
 

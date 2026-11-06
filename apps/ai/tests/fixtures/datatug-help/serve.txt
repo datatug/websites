@@ -1,4 +1,4 @@
-# 0.127.0: datatug serve --help
+# 0.144.3: datatug serve --help
 
   Serves HTTP server to provide API for UI. Default port is 8989.
 
@@ -30,8 +30,12 @@
     --http-offline            Make every HTTP-typed saved query's live fetch fail as SOURCE_UNAVAILABLE without touching the network, so an explicit mode:snapshot request is the only way to get rows (offline demos); off by default
     --idle-timeout            Exit gracefully after this long with no HTTP request (0 serves until stopped); datatug daemon uses 2h (0s)
     --open-browser            Open the web UI in a browser (off by default; the URL is always printed)
+    --policies-dir            Additional mandatory policy directory for the configured source profile
+    --policy                  Additional mandatory policy file for the configured source profile
     --port                    Port to bind the agent HTTP server to (default: 8989, or the server.port setting)
     --project                 Path to a single DataTug project directory to serve
+    --projects-root           Directory containing local projects; enables root-bound project creation with --allow-writes
     --role                    Principal role, repeatable
+    --security-profile        Require the project exact-table-readonly-v1 security profile
     --snapshot-byte-cap       Maximum canonical bytes retained per execution snapshot (default 2 MiB)
     --snapshot-retention      Execution snapshot retention before bytes are expired (default 30 days) (0s)
