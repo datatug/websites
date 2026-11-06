@@ -30,9 +30,8 @@ const storyCard = NARRATIVE.map((step, i) => (i === 0 ? STORY_ART.card : solutio
     <section class="container" aria-labelledby="five">
       <h2 id="five" class="sr-only">Five solutions</h2>
       <ol class="solutions-cards">
-        {SOLUTIONS.map((s, i) => { const art = solutionArt(s.slug).card; return <li class:list={['solutions-card', { 'is-core': s.slug === 'safe-data-access' }]}>
-          <img class="solutions-card__art" src={art.src} srcset={art.srcset} sizes="(max-width: 600px) calc(100vw - 3rem), (max-width: 1100px) 45vw, 20vw" width={art.width} height={art.height} alt={s.alt} loading="lazy" decoding="async" />
-          <span class="solutions-card__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        {SOLUTIONS.map((s) => { const art = solutionArt(s.slug).card; return <li class:list={['solutions-card', { 'is-core': s.slug === 'safe-data-access' }]}>
+          <img class="solutions-card__art" style={`object-position:${art.focus}`} src={art.src} srcset={art.srcset} sizes="(max-width: 600px) calc(100vw - 3rem), (max-width: 1100px) 45vw, 20vw" width={art.width} height={art.height} alt={s.alt} loading="lazy" decoding="async" />
           <h3><a href={solutionHref(s.slug)}>{s.name}</a></h3>
           <p class="solutions-card__job">{s.job}</p>
           <p class="solutions-card__parts">{s.parts}</p>

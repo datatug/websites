@@ -1,8 +1,12 @@
 ---
 import { FEEDBACK } from '../feedback/sites.mjs';
 
-interface Props { locale: string }
-const { locale } = Astro.props;
+/**
+ * `compact` (opt-in, datatug.app): at 480px and narrower the launcher collapses to a 44px icon button in the corner, and it steps aside while
+ * the consent banner or a sticky bar is on screen. Without it the launcher is exactly as before (datatug.io).
+ */
+interface Props { locale: string; compact?: boolean }
+const { locale, compact = false } = Astro.props;
 const labels: Record<string, string> = {
   en: 'Suggest an improvement', es: 'Sugerir una mejora', de: 'Verbesserung vorschlagen',
   fr: 'Proposer une amélioration', it: 'Suggerisci un miglioramento', pl: 'Zaproponuj ulepszenie',
@@ -16,9 +20,9 @@ const label = labels[locale] ?? labels.en;
 ---
 {FEEDBACK.app && <>
   <div class="feedback-page-end" data-feedback-page-end aria-hidden="true" hidden></div>
-  <button type="button" class="feedback-launcher" data-feedback-launcher aria-haspopup="dialog" hidden>
+  <button type="button" class="feedback-launcher" data-feedback-launcher data-compact={compact ? '' : undefined} aria-haspopup="dialog" hidden>
     <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="18" fill="currentColor"/><path d="M18 46 46 18M20 18h26v26" fill="none" stroke="#202c2a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    {label}
+    <span class="feedback-launcher__label">{label}</span>
   </button>
   <script is:inline defer id="datatug-feedback-widget" src="https://improveit.now/widget.js"
     data-space={FEEDBACK.space} data-app={FEEDBACK.app} data-screen={FEEDBACK.screen}
@@ -106,5 +110,12 @@ const label = labels[locale] ?? labels.en;
   }
   :global(html:has(.dt-consent:not([hidden])):has(.dt-bar[data-visible='true']:not([data-dismissed='true']))) .feedback-launcher {
     bottom: calc(var(--dt-consent-h, 11rem) + 16px + 16px + var(--dt-feedback-bar-h, 64px) + 12px);
+  }
+  /* compact (opt-in): a 44px icon button on phones, out of the way while the consent banner or a sticky bar is up */
+  @media (max-width: 480px) {
+    .feedback-launcher[data-compact] { right: 12px; bottom: 12px; width: 44px; min-height: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; }
+    .feedback-launcher[data-compact] .feedback-launcher__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    :global(html:has(.dt-consent:not([hidden]))) .feedback-launcher[data-compact],
+    :global(html:has(.dt-bar[data-visible='true']:not([data-dismissed='true']))) .feedback-launcher[data-compact] { visibility: hidden; }
   }
 </style>

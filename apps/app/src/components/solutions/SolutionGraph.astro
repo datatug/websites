@@ -6,16 +6,17 @@
  * Founder 2026-11-06: "Improve 'The Solution Graph' - maybe add illustrations or animations/transitions. Should be eye catching."
  *
  * Structure, so one DOM serves every screen and every reader:
- * - the nodes are real links (HTML, keyboard reachable, visible focus), absolutely placed over the drawing on wide screens;
+ * - the nodes are real links (HTML, keyboard reachable, visible focus), absolutely placed over the drawing on wide screens: plain discs
+ *   with an ochre ring and a glyph, the name beneath;
  * - the drawing (edges, their short labels, arrowheads, two tugs) is an aria-hidden SVG with nothing focusable in it;
- * - the labelled edge list in words below stays the text alternative;
+ * - the labelled edge list in words below stays the text alternative, folded into a <details> (it is in the DOM either way);
  * - below 720px the drawing goes and the same nodes stack as rows, each listing (visually only) where it leads.
  * Hovering or focusing a node highlights its edges and neighbours and dims the rest: pure CSS (:has), generated below, so it works without JS.
  * The scroll-in sequence (nodes, then each wake draws itself, then a tug runs two paths, about 2.8 s) is armed by the small script at the end only
  * when JS runs and the visitor has not asked for reduced motion; otherwise everything is in its final state from the start. The box's size is
  * reserved (aspect-ratio), so nothing shifts.
  */
-import { GRAPH_EDGES, SOLUTIONS, solutionArt, solutionHref, type SolutionSlug } from '../../content/solutions';
+import { GRAPH_EDGES, SOLUTIONS, solutionHref, type SolutionSlug } from '../../content/solutions';
 
 const W = 880;
 const H = 610;
@@ -28,13 +29,13 @@ const pos: Record<SolutionSlug, P> = {
   'data-monitoring': { x: 685, y: 445 },
 };
 const R = (slug: SolutionSlug) => (slug === 'safe-data-access' ? 74 : 58);
-/** Where each medallion's crop looks, so the subject sits in the circle. */
-const focus: Record<SolutionSlug, string> = {
-  'safe-data-access': '66% 45%',
-  'incident-investigation': '62% 60%',
-  'data-understanding': '55% 45%',
-  'data-exploration': '38% 42%',
-  'data-monitoring': '55% 55%',
+/** Each disc's glyph (design review 2026-11-06: plain labelled discs, no pictures, so the hub does not repeat the cards' art). */
+const GLYPH: Record<SolutionSlug, string> = {
+  'safe-data-access': 'M8 15a4 4 0 1 1 3.6-5.6H21v3h-2v2.5h-3v-2.5h-4.4A4 4 0 0 1 8 15z M7 11h.01',
+  'incident-investigation': 'M3 7h6l2 2h10v10H3z',
+  'data-understanding': 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  'data-exploration': 'M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3z M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6 M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3',
+  'data-monitoring': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8 12l3 3 5-6',
 };
 /**
  * Each wake's bend: one control point (a quadratic curve) or two (a cubic). The rule (founder 2026-11-06, "all clean and non conflicting"): no
@@ -112,12 +113,11 @@ const highlight = SOLUTIONS.map(({ slug }) => {
     <ul class="sg-nodes">
       {SOLUTIONS.map((s, i) => {
         const p = pos[s.slug];
-        const art = solutionArt(s.slug).card;
         const out = edges.filter((e) => e.from === s.slug);
         const into = edges.filter((e) => e.to === s.slug);
         return <li class:list={['sg-node', { 'is-core': s.slug === 'safe-data-access' }]} data-slug={s.slug} style={`--x:${pct(p.x, W)};--y:${pct(p.y, H)};--d:${r1((R(s.slug) * 2 / W) * 1000) / 10}cqi;--i:${i}`}>
           <a href={solutionHref(s.slug)}>
-            <span class="sg-node__disc"><img src={art.src} srcset={art.srcset} sizes="160px" width={art.width} height={art.height} alt="" loading="lazy" decoding="async" style={`object-position:${focus[s.slug]}`} /></span>
+            <span class="sg-node__disc" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d={GLYPH[s.slug]} /></svg></span>
             <span class="sg-node__name">{graphName(s.name)}</span>
             <span class="sg-node__parts">{s.parts}</span>
           </a>
@@ -131,9 +131,12 @@ const highlight = SOLUTIONS.map(({ slug }) => {
     </ul>
   </div>
   <figcaption>
-    <ul class="solution-graph__edges">
-      {GRAPH_EDGES.map((e) => <li><a href={solutionHref(e.from)}>{byslug[e.from].name}</a> <span aria-hidden="true">→</span><span class="sr-only">leads to</span> <a href={solutionHref(e.to)}>{byslug[e.to].name}</a>: {e.label}</li>)}
-    </ul>
+    <details class="solution-graph__text">
+      <summary>Read the connections as text</summary>
+      <ul class="solution-graph__edges">
+        {GRAPH_EDGES.map((e) => <li><a href={solutionHref(e.from)}>{byslug[e.from].name}</a> <span aria-hidden="true">→</span><span class="sr-only">leads to</span> <a href={solutionHref(e.to)}>{byslug[e.to].name}</a>: {e.label}</li>)}
+      </ul>
+    </details>
     <p class="solution-graph__note">The graph shows the intended connections. Not every one is implemented today; each solution page marks which parts are available, in development or planned.</p>
   </figcaption>
 </figure>

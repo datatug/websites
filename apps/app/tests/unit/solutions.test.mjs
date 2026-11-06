@@ -130,7 +130,9 @@ test('built: each solution page has one h1, its own title, description and canon
     // the intersections are links to the other solutions
     for (const i of s.intersections) assert.ok(hrefs(main(html)).includes(solutionHref(i.slug)), `${s.slug} → ${i.slug}`);
     // a status pill for each step that needs a capability
-    assert.equal((main(html).match(/class="solution-needs"/g) ?? []).length, s.after.filter((step) => step.needs).length, s.slug);
+    // (counted in the before/after: the page's signature section carries pills of its own)
+    const ba = html.slice(html.indexOf('<section class="ba"'), html.indexOf('</section>', html.indexOf('<section class="ba"')));
+    assert.equal((ba.match(/class="solution-needs"/g) ?? []).length, s.after.filter((step) => step.needs).length, s.slug);
     for (const step of s.after) if (step.needs && 'feature' in step.needs) assert.match(main(html), new RegExp(`data-status="${statusOf(step.needs.feature, false)}" data-feature="${step.needs.feature}"`), `${s.slug}: ${step.needs.feature}`);
     // every link to this site's own pages is a page this site builds
     for (const href of hrefs(html)) {

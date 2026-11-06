@@ -22,6 +22,7 @@ export function getStaticPaths() {
 interface Props { persona: Persona }
 const { persona: p } = Astro.props;
 const art = personaArt(p.slug).hero;
+const card = personaArt(p.slug).card;
 const cta = p.cta ?? SOLUTION_CTA;
 const primary = p.solutions.primary.map((slug) => solutionBySlug(slug)!);
 const secondary = p.solutions.secondary.map((slug) => solutionBySlug(slug)!);
@@ -33,9 +34,7 @@ const secondary = p.solutions.secondary.map((slug) => solutionBySlug(slug)!);
       <div class="solution-hero__copy">
       <p class="eyebrow">For your role · {p.who}</p>
       <h1>{p.title}</h1>
-      <p class="persona-quote"><span>Sound familiar?</span> {p.quote}</p>
       <p class="features-lede">{p.lede}</p>
-      {p.limit && <p class="solution-limit">{PERIMETER_LIMIT.text} <a href={PERIMETER_LIMIT.href}>{PERIMETER_LIMIT.link} <span aria-hidden="true">→</span></a></p>}
       <div class="features-hero__actions"><a class="features-button features-button--primary" href={cta.href}>{cta.label} <span aria-hidden="true">→</span></a><a class="features-button" href={PERSONAS_PATH}>All roles</a></div>
       {p.aside && <p class="persona-aside">{p.aside}</p>}
       </div>
@@ -43,12 +42,20 @@ const secondary = p.solutions.secondary.map((slug) => solutionBySlug(slug)!);
     </header>
 
     <div class="container solution-body">
-      <section aria-labelledby="day">
-        <h2 id="day">Your day</h2>
-        <ul class="persona-day">{p.day.map((d) => <li><h3>{d.title}</h3><p>{d.text}</p></li>)}</ul>
+      {/* "Your day" as one pull-quote band (design review): the role's picture and its words on one side, the pains as a compact list */}
+      <section class="persona-day-band" aria-labelledby="day">
+        <figure class="persona-day-band__quote">
+          <img src={card.src} srcset={card.srcset} sizes="(max-width: 860px) calc(100vw - 3rem), 30rem" width={card.width} height={card.height} alt="" aria-hidden="true" loading="lazy" decoding="async" style={`object-position:${card.focus}`} />
+          <blockquote><p>{p.quote}</p></blockquote>
+        </figure>
+        <div class="persona-day-band__list">
+          <h2 id="day">Your day</h2>
+          <ul class="persona-day">{p.day.map((d) => <li><b>{d.title}.</b> {d.text}</li>)}</ul>
+        </div>
       </section>
 
       <BeforeAfter id={"task"} title={`One task, before and after: ${p.task.title.charAt(0).toLowerCase() + p.task.title.slice(1)}`} who={p.who} before={p.task.before} after={p.task.after} note="Each step names the part of DataTug it relies on and that part’s status today. “Planned” and “In development” steps describe where the product is going, not what you can use now." />
+      {p.limit && <p class="solution-limit">{PERIMETER_LIMIT.text} <a href={PERIMETER_LIMIT.href}>{PERIMETER_LIMIT.link} <span aria-hidden="true">→</span></a></p>}
 
       <section class="home-solutions persona-start" aria-labelledby="start">
         <h2 id="start">Solutions for you</h2>

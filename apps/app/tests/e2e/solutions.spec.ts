@@ -114,7 +114,8 @@ test('the overview: the Solution Graph draws six wakes between five medallions t
     expect((await request.get(solutionHref(s.slug))).status()).toBe(200);
   }
   await page.locator('.sg').scrollIntoViewIfNeeded();
-  for (const img of await page.locator('.sg-node img').all()) await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('.sg-node img'), 'plain discs, no pictures').toHaveCount(0);
+  await expect(page.locator('.sg-node__disc svg')).toHaveCount(SOLUTIONS.length);
   // Safe Data Access sits in the middle and is the larger medallion
   const disc = async (slug: string) => (await page.locator(`.sg-node[data-slug="${slug}"] .sg-node__disc`).boundingBox())!;
   const core = await disc('safe-data-access');
@@ -130,6 +131,10 @@ test('the overview: the Solution Graph draws six wakes between five medallions t
   await expect.poll(() => page.locator('.sg-node__disc').evaluateAll((els) => { const c = els.map((e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }); return Math.max(...c) - Math.min(...c); }), 'one column of medallions').toBeLessThanOrEqual(2);
   for (const node of await page.locator('.sg-node').all()) await expect(node, 'visible on a phone even if the sequence was armed on a wide screen').toHaveCSS('opacity', '1');
   await expect(page.locator('.sg-node__links').first()).toBeVisible();
+  // the text alternative is folded into a <details>, in the DOM either way
+  await expect(page.locator('details.solution-graph__text summary')).toHaveText('Read the connections as text');
+  await expect(page.locator('details.solution-graph__text .solution-graph__edges li')).toHaveCount(GRAPH_EDGES.length);
+  await page.locator('details.solution-graph__text summary').click();
   await expect(page.locator('.solution-graph__edges li').first()).toBeVisible();
 });
 
@@ -356,17 +361,22 @@ test('before/after: the tallies match the steps; clicking the back card brings i
   await expect(after.locator('.ba__inner')).toHaveAttribute('aria-hidden', 'true');
   const stage = page.locator('.ba__stage');
   await stage.scrollIntoViewIfNeeded();
-  const h0 = (await stage.boundingBox())!.height;
+  // the stage is as tall as the front card: no dead space (design review)
+  const fit = async () => Math.abs((await stage.boundingBox())!.height - (await page.locator(`.ba__${await frontOf(page)}`).boundingBox())!.height);
+  expect(await fit(), 'the stage is the front card\'s height').toBeLessThanOrEqual(2);
   // click the back card where it peeks out: its "Show …" strip (in the middle of the screen, clear of the floating feedback button)
   await after.locator('.ba__peek').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   const peek = (await after.locator('.ba__peek').boundingBox())!;
   await page.mouse.click(peek.x + peek.width / 2, peek.y + peek.height / 2);
   expect(await frontOf(page)).toBe('after');
-  for (let i = 0; i < 6; i++) { expect(Math.abs((await stage.boundingBox())!.height - h0), 'the stage keeps its height').toBeLessThan(1); await page.waitForTimeout(100); }
   await expect.poll(() => running(page)).toBe(0);
+  expect(await fit(), 'after the swap, the stage is the new front card\'s height').toBeLessThanOrEqual(2);
   await page.mouse.move(5, 5);
   await expect(before).toHaveAttribute('role', 'button');
-  await expect(before).toHaveCSS('background-color', 'rgb(221, 226, 232)');
+  await expect(before).toHaveCSS('background-color', 'rgb(238, 241, 245)');
+  // the back card's visible 40% carries its title, its tally and its first steps
+  await expect(before.locator('.ba__peek-steps span')).toHaveCount(3);
+  await expect(before.locator('.ba__peek-steps span').first()).toBeVisible();
   expect(Number(await after.evaluate((el) => getComputedStyle(el).zIndex))).toBeGreaterThan(Number(await before.evaluate((el) => getComputedStyle(el).zIndex)));
   await expect(page.locator('[data-ba-status]')).toHaveText('Showing: With DataTug');
   await expect(after.locator('.ba__inner')).not.toHaveAttribute('aria-hidden', 'true');
@@ -396,29 +406,19 @@ test('before/after: the back card swaps by keyboard (Enter and Space); with redu
   }
 });
 
-test('before/after: without JS there is no stack and both cards show in full; on phones the stack fits the width and taps swap', async ({ browser }) => {
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
-    const ctx = await browser.newContext({ viewport, javaScriptEnabled: false });
+test('before/after: without JS, and on any screen narrower than 900px, there is no stack: both cards show in full, Today first', async ({ browser }) => {
+  for (const [viewport, javaScriptEnabled] of [[{ width: 1440, height: 900 }, false], [{ width: 375, height: 812 }, false], [{ width: 375, height: 812 }, true], [{ width: 768, height: 900 }, true]] as const) {
+    const ctx = await browser.newContext({ viewport, javaScriptEnabled });
     const page = await ctx.newPage();
     await page.goto(solutionHref('safe-data-access'));
     await expect(page.locator('.ba')).not.toHaveClass(/is-stack/);
     await expect(page.locator('.ba__side[role="button"]')).toHaveCount(0);
+    await expect(page.locator('.ba__peek').first()).toBeHidden();
     const [b, a] = [(await page.locator('.ba__before').boundingBox())!, (await page.locator('.ba__after').boundingBox())!];
     if (viewport.width > 960) expect(a.x, 'side by side').toBeGreaterThan(b.x + b.width - 1); else expect(a.y, 'stacked, Today first').toBeGreaterThan(b.y + b.height - 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     await ctx.close();
   }
-  const ctx = await browser.newContext({ viewport: { width: 375, height: 812 } });
-  const page = await ctx.newPage();
-  await page.goto(solutionHref('safe-data-access'));
-  await expect(page.locator('.ba')).toHaveClass(/is-stack/);
-  const box = (await page.locator('.ba__after').boundingBox())!;
-  await page.locator('.ba__after .ba__peek').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  const peek = (await page.locator('.ba__after .ba__peek').boundingBox())!;
-  await page.mouse.click(peek.x + peek.width / 2, peek.y + peek.height / 2);
-  await expect.poll(() => frontOf(page)).toBe('after');
-  expect(box.x + box.width, 'the back card fits the width').toBeLessThanOrEqual(375);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  await ctx.close();
 });
 
 test('"The problem" has its own picture, not the hero\'s: loaded, with alt text, left of the copy at 1440 and above it on a phone', async ({ page }) => {
@@ -473,7 +473,7 @@ test('pictures: the overview has its hero and a picture on each of the five card
 });
 
 for (const s of SOLUTIONS) {
-  test(`pictures: ${solutionHref(s.slug)} has its hero picture with alt text, loaded, beside the h1 on wide screens and after the lede on phones`, async ({ page }) => {
+  test(`pictures: ${solutionHref(s.slug)} has its hero picture with alt text, loaded, beside the h1 on wide screens and after the actions on phones; one signature section`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(solutionHref(s.slug));
     const img = page.locator('.solution-hero__art img');
@@ -485,11 +485,16 @@ for (const s of SOLUTIONS) {
     const pic = (await img.boundingBox())!;
     expect(pic.x, 'beside the h1').toBeGreaterThan(h1.x + h1.width - 1);
     await page.setViewportSize({ width: 375, height: 812 });
-    const lede = (await page.locator('.solution-hero .features-lede').boundingBox())!;
+    const actions = (await page.locator('.solution-hero .features-hero__actions').boundingBox())!;
     const pic2 = (await img.boundingBox())!;
-    expect(pic2.y, 'after the lede').toBeGreaterThan(lede.y + lede.height - 1);
-    expect(pic2.y, 'before the persona').toBeLessThan((await page.locator('.solution-persona').boundingBox())!.y);
-    // the flow diagram stays
-    await expect(page.locator('.solution-flow')).toHaveCount(1);
+    // design review: on a phone the lede and the actions come first, above the fold, then the picture
+    expect(pic2.y, 'after the lede and the actions').toBeGreaterThan(actions.y + actions.height - 1);
+    expect(actions.y + actions.height, 'the actions are above the fold').toBeLessThanOrEqual(812);
+    // one bold audience line above the h1, no "Solution n of 5" eyebrow
+    await expect(page.locator('.solution-hero .solution-audience')).toHaveText(/^For /);
+    await expect(page.locator('.solution-hero .eyebrow')).toHaveCount(0);
+    // the page's one signature section, in place of the small flow
+    await expect(page.locator('.sig')).toHaveCount(1);
+    await expect(page.locator('.sig')).toContainText(/illustrat/i);
   });
 }

@@ -100,10 +100,12 @@ export interface Solution {
 }
 
 /** A solution's watercolor in `public/static/illustrations/`: 480 and 960 wide for cards, 768 and 1264 (the generated size) for its page's hero, 3:2. */
+/** Where each picture's subject sits, for square and narrow crops (`object-position`): no slivers on phones. */
+const SOLUTION_FOCUS: Record<SolutionSlug, string> = { 'safe-data-access': '66% 45%', 'incident-investigation': '62% 60%', 'data-understanding': '55% 45%', 'data-exploration': '38% 42%', 'data-monitoring': '55% 55%' };
 export const solutionArt = (slug: SolutionSlug) => {
   const base = `/static/illustrations/solution-${slug}`;
   return {
-    card: { src: `${base}-480.webp`, srcset: `${base}-480.webp 480w, ${base}-960.webp 960w`, width: 960, height: 640 },
+    card: { src: `${base}-480.webp`, srcset: `${base}-480.webp 480w, ${base}-960.webp 960w`, width: 960, height: 640, focus: SOLUTION_FOCUS[slug] },
     hero: { src: `${base}-1264.webp`, srcset: `${base}-768.webp 768w, ${base}-1264.webp 1264w`, width: 1264, height: 848 },
   };
 };

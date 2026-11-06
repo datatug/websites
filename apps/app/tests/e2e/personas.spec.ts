@@ -133,18 +133,23 @@ test('security and compliance: masking and the audit trail are marked planned', 
   }
 });
 
-test('solution pages: the "Who uses this" chips match the mapping, primary first and filled, each to the role\'s page at this solution', async ({ page, request }) => {
+test('solution pages: the role chips match the mapping, as "Starts here" and "Also useful" rows of at most four plus "+N roles", each to the role\'s page at this solution', async ({ page, request }) => {
   for (const s of SOLUTIONS) {
     await page.goto(solutionHref(s.slug));
-    const chips = page.locator('.solution-who a');
     const who = personasFor(s.slug);
-    await expect(chips).toHaveCount(who.length);
-    for (const [i, { persona, primary }] of who.entries()) {
-      await expect(chips.nth(i)).toHaveAttribute('href', `${personaHref(persona.slug)}#${s.slug}`);
-      if (primary) await expect(chips.nth(i)).toHaveClass(/is-primary/); else await expect(chips.nth(i)).not.toHaveClass(/is-primary/);
+    for (const [label, list] of [['Starts here:', who.filter((w) => w.primary)], ['Also useful:', who.filter((w) => !w.primary)]] as const) {
+      const row = page.locator('.solution-who', { hasText: label });
+      if (list.length === 0) { await expect(row).toHaveCount(0); continue; }
+      const chips = row.locator('a.role-chip:not(.role-chip--more)');
+      await expect(chips).toHaveCount(Math.min(4, list.length));
+      for (const [i, { persona, primary }] of list.slice(0, 4).entries()) {
+        await expect(chips.nth(i)).toHaveAttribute('href', `${personaHref(persona.slug)}#${s.slug}`);
+        if (primary) await expect(chips.nth(i)).toHaveClass(/is-primary/); else await expect(chips.nth(i)).not.toHaveClass(/is-primary/);
+      }
+      if (list.length > 4) await expect(row.locator('.role-chip--more')).toHaveText(`+${list.length - 4} roles`);
+      const href = await chips.first().getAttribute('href');
+      expect((await request.get(href!.replace(/#.*$/, ''))).status()).toBe(200);
     }
-    const href = await chips.first().getAttribute('href');
-    expect((await request.get(href!.replace(/#.*$/, ''))).status()).toBe(200);
   }
 });
 

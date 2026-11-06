@@ -11,7 +11,7 @@
  *   background card they swap ... like real cards flying around common center axis. The background card has gray background."): the front
  *   card raised on warm paper; the back card grey. Wide screens: each card 60% of the width, the front on the left, the back one shifted to
  *   the right edge so its right 40% shows with its title, tallies, vignette and "Click to see" (founder: "card uses like 60% and bg card
- *   uses the rest 40%"). Phones: the back card peeks out as a 40px strip below. The back card is the
+ *   uses the rest 40%"). The stage is as tall as the front card. Narrower than 900px there is no stack: both cards in full, Today first. The back card is the
  *   control (role="button", Enter or Space); its content is inert and hidden while it is behind. The swap orbits both cards round the shared
  *   centre with the Web Animations API (about 700ms, z-order switching at the midpoint); with reduced motion it is instant. Without JS there
  *   is no stack: both cards show in full, side by side on wide screens and stacked on phones, "Today" first.
@@ -24,12 +24,11 @@ import { DEMO_LIVE } from '../../lib/demo';
 interface Props { title: string; id: string; who: string; before: readonly BeforeStep[]; after: readonly AfterStep[]; note?: string }
 const { title, id, who, before, after, note } = Astro.props;
 const t = { before: tallies(before), after: tallies(after) };
-// what works today (review of 87e86cb): only the after-steps whose capability is available or in preview, or that need none. Shown beside the
-// designed tally whenever the two differ, so the designed one is never shown alone.
+// One tally line, for the designed flow (design review, 2026-11-06: no "as designed" and "today" numbers side by side); the steps that are not
+// available yet carry their status pills, and a small line says so whenever any are planned or in development.
 const works = (step: AfterStep) => !step.needs || ['available', 'preview'].includes('feature' in step.needs ? statusOf(step.needs.feature, DEMO_LIVE) : step.needs.status);
-const today = tallies(after.filter(works));
-const todayText = after.some(works) ? today.items.map((i) => i.text).join(' · ') : 'none of these steps yet';
-const differs = todayText !== t.after.items.map((i) => i.text).join(' · ');
+const notYet = !after.every(works);
+const lead = (side: 'before' | 'after') => (side === 'before' ? before : after).slice(0, 3).map((step) => step.text);
 const ICON: Record<MomentIcon, string> = {
   ticket: 'M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z M14 7v10',
   chat: 'M4 5h16v10H9l-5 4z M8 9h8 M8 12h5',
@@ -55,8 +54,8 @@ const VIGNETTE = {
       <div class="ba__inner">
       <img class="ba__vignette" src={VIGNETTE[side].src} srcset={VIGNETTE[side].srcset} sizes="120px" width="480" height="480" alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <h3>{side === 'before' ? 'Today' : 'With DataTug'}</h3>
-      <p class="ba__tally">{side === 'after' && differs && <span class="ba__tally-label">As designed: </span>}{t[side].items.map((item, i) => <>{i > 0 && <span class="ba__dot" aria-hidden="true"> · </span>}<span data-tally={item.key} data-n={item.n}>{item.text}</span></>)}</p>
-      {side === 'after' && differs && <p class="ba__tally ba__tally--today"><span class="ba__tally-label">Today: </span><span data-tally-today>{todayText}</span></p>}
+      <p class="ba__tally">{t[side].items.map((item, i) => <>{i > 0 && <span class="ba__dot" aria-hidden="true"> · </span>}<span data-tally={item.key} data-n={item.n}>{item.text}</span></>)}</p>
+      {side === 'after' && notYet && <p class="ba__notyet">Some steps are planned or in development.</p>}
       <ol class="ba__steps">
         {side === 'before'
           ? before.map((step, i) => <li class:list={[{ 'is-handoff': step.handoff && i > 0 }]}>
@@ -74,7 +73,8 @@ const VIGNETTE = {
       <span class="ba__peek">
         <img class="ba__peek-vignette" src={VIGNETTE[side].src} srcset={VIGNETTE[side].srcset} sizes="90px" width="480" height="480" alt="" aria-hidden="true" loading="lazy" decoding="async" />
         <strong class="ba__peek-title">{side === 'before' ? 'Today' : 'With DataTug'}</strong>
-        <span class="ba__peek-tally">{side === 'after' && differs ? `As designed: ${t.after.items.map((item) => item.text).join(' · ')}. Today: ${todayText}.` : t[side].items.map((item) => item.text).join(' · ')}</span>
+        <span class="ba__peek-tally">{t[side].items.map((item) => item.text).join(' · ')}</span>
+        <span class="ba__peek-steps">{lead(side).map((text) => <span>{text}</span>)}</span>
         <span class="ba__peek-cue">Click to see<span aria-hidden="true"> →</span></span>
       </span>
     </div>)}
@@ -84,11 +84,10 @@ const VIGNETTE = {
 <script is:inline>
   (() => {
     // the card stack: built only with JS; without it both cards show in full
-    // the two places of the stack and the arcs between them, per layout (they match before-after.css): wide, the front card on the left 60% and
-    // the back one shifted right to the container's edge; phones, the back one 40px below. The arcs pass each other round the common centre.
+    // the two places of the stack and the arcs between them (they match before-after.css): the front card on the left 60%, the back one shifted
+    // right to the container's edge. The arcs pass each other round the common centre.
     const PLACES = {
       wide: { front: 'translate(0%, 0px) rotate(0deg) scale(1)', back: 'translate(66.667%, 0px) rotate(0deg) scale(1)', out: 'translate(33%, 34px) rotate(-3deg) scale(0.94)', in: 'translate(33%, -30px) rotate(2.5deg) scale(0.98)' },
-      phone: { front: 'translate(0%, 0px) rotate(0deg) scale(1)', back: 'translate(0%, 40px) rotate(0deg) scale(1)', out: 'translate(-28%, 34px) rotate(-4deg) scale(0.94)', in: 'translate(28%, 6px) rotate(3.5deg) scale(0.98)' },
     };
     for (const ba of document.querySelectorAll('[data-ba]')) {
       if (ba.dataset.baReady) continue;
@@ -116,7 +115,9 @@ const VIGNETTE = {
         }
       };
       const swap = (fromKeyboard) => {
+        if (!ba.classList.contains('is-stack')) return;
         if (busy) { queued = true; return; }
+        const h0 = stage.getBoundingClientRect().height;
         const goingBack = sides.find((s) => s.dataset.side === stage.dataset.front);
         const comingFront = sides.find((s) => s !== goingBack);
         stage.dataset.front = comingFront.dataset.side;
@@ -125,8 +126,10 @@ const VIGNETTE = {
         if (fromKeyboard) goingBack.focus({ preventScroll: true });
         if (still.matches) return;
         busy = true;
-        const P = wide.matches ? PLACES.wide : PLACES.phone;
+        const P = PLACES.wide;
         const opts = { duration: 700, easing: 'ease-in-out' };
+        // the stage is as tall as the front card: grow or shrink to the new one smoothly
+        stage.animate([{ height: `${h0}px` }, { height: `${stage.getBoundingClientRect().height}px` }], opts);
         // both cards orbit the shared centre: the front one arcs out left, tilting and dropping; the back one arcs out right, rising; they pass,
         // the z-order switches at the midpoint, and each settles in the other's place
         const out = goingBack.animate([
@@ -154,8 +157,19 @@ const VIGNETTE = {
           swap(true);
         });
       }
-      ba.classList.add('is-stack');
-      roles();
+      // the stack is for wide screens only (design review): narrower, both cards show in full, Today first
+      const apply = () => {
+        if (wide.matches) { ba.classList.add('is-stack'); roles(); return; }
+        ba.classList.remove('is-stack');
+        stage.dataset.front = 'before';
+        for (const side of sides) {
+          side.removeAttribute('role'); side.removeAttribute('tabindex');
+          const inner = side.querySelector('.ba__inner');
+          inner.removeAttribute('aria-hidden'); inner.inert = false; inner.removeAttribute('aria-live');
+        }
+      };
+      apply();
+      wide.addEventListener('change', apply);
     }
   })();
 </script>

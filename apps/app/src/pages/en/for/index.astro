@@ -20,8 +20,8 @@ import '../../../styles/personas.css';
       <h2 id="roles" class="sr-only">Eight roles</h2>
       <ul class="persona-cards">
         {PERSONAS.map((p, i) => { const art = personaArt(p.slug).card; return <li><a href={personaHref(p.slug)}>
-          <img src={art.src} srcset={art.srcset} sizes="(max-width: 640px) calc(100vw - 3rem), (max-width: 1100px) 45vw, 22vw" width={art.width} height={art.height} alt="" aria-hidden="true" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />
-          <span class="persona-cards__body"><span class="persona-cards__who">{p.who}</span><span class="persona-cards__name">{p.name}</span><span class="persona-cards__quote"><span>Sound familiar?</span> {p.quote}</span><span class="persona-cards__go">See how DataTug helps <span aria-hidden="true">→</span></span></span>
+          <img src={art.src} srcset={art.srcset} sizes="(max-width: 640px) calc(100vw - 3rem), (max-width: 1100px) 45vw, 22vw" width={art.width} height={art.height} style={`object-position:${art.focus}`} alt="" aria-hidden="true" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />
+          <span class="persona-cards__body"><span class="persona-cards__who">{p.who}</span><span class="persona-cards__name">{p.name}</span><span class="persona-cards__quote">{p.quote}</span><span class="persona-cards__go">See how DataTug helps <span aria-hidden="true">→</span></span></span>
         </a></li>; })}
       </ul>
       <RoleMatrix />

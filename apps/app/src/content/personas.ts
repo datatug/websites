@@ -56,10 +56,12 @@ export interface Persona {
 export const PERSONAS_PATH = '/en/for/';
 export const personaHref = (slug: PersonaSlug) => `${PERSONAS_PATH}${slug}/`;
 /** A persona's watercolor in `public/static/illustrations/`: 480 and 960 wide for cards, 768 and 1264 (the generated size) for the hero, 3:2. */
+/** Where each picture's subject sits, for square and narrow crops (`object-position`). */
+const PERSONA_FOCUS: Record<PersonaSlug, string> = { developers: '40% 55%', 'ai-agent-builders': '62% 45%', helpdesk: '45% 45%', 'sre-on-call': '65% 45%', 'security-and-compliance': '35% 60%', 'data-analysts': '55% 55%', 'qa-testers': '40% 50%', 'engineering-managers': '25% 45%' };
 export const personaArt = (slug: PersonaSlug) => {
   const base = `/static/illustrations/persona-${slug}`;
   return {
-    card: { src: `${base}-480.webp`, srcset: `${base}-480.webp 480w, ${base}-960.webp 960w`, width: 960, height: 640 },
+    card: { src: `${base}-480.webp`, srcset: `${base}-480.webp 480w, ${base}-960.webp 960w`, width: 960, height: 640, focus: PERSONA_FOCUS[slug] },
     hero: { src: `${base}-1264.webp`, srcset: `${base}-768.webp 768w, ${base}-1264.webp 1264w`, width: 1264, height: 848 },
   };
 };
@@ -380,4 +382,4 @@ export const personasFor = (solution: SolutionSlug): { persona: Persona; primary
 export const personaSolutionHref = (slug: PersonaSlug, solution: SolutionSlug) => `${personaHref(slug)}#${solution}`;
 
 /** The home page's role row, under the sorting gate. */
-export const HOME_ROLES = { title: 'For your role', all: 'All roles' } as const;
+export const HOME_ROLES = { title: 'Or start from your role', all: 'All roles' } as const;

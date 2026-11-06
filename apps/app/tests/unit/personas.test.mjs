@@ -78,6 +78,11 @@ test('built: the English home has the role row right after the gate; other langu
   for (const f of ['en/index.html', 'ru/index.html', 'en/solutions/index.html']) assert.match(read(f), /<footer class="site-footer">[\s\S]*href="\/en\/for\/"/, f);
   for (const s of SOLUTIONS) {
     const html = read(`en/solutions/${s.slug}/index.html`);
-    for (const { persona: p } of personasFor(s.slug)) assert.ok(html.includes(`href="${personaHref(p.slug)}#${s.slug}"`), `${s.slug} → ${p.slug}`);
+    // the chips are capped at four per row, then "+N roles"
+    const who = personasFor(s.slug);
+    for (const list of [who.filter((w) => w.primary), who.filter((w) => !w.primary)]) {
+      for (const { persona: p } of list.slice(0, 4)) assert.ok(html.includes(`href="${personaHref(p.slug)}#${s.slug}"`), `${s.slug} → ${p.slug}`);
+      if (list.length > 4) assert.ok(html.includes(`>+${list.length - 4} roles</a>`), `${s.slug}: +${list.length - 4} roles`);
+    }
   }
 });
