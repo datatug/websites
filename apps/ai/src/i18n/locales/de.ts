@@ -18,11 +18,11 @@ export const de: Dict = {
   },
   "og": {
     "lines": [
-      "Ihre Daten haben Bedeutung.",
-      "Lassen Sie KI sie verstehen."
+      "Geben Sie KI-Agenten Zugriff auf Daten.",
+      "Nicht unbegrenzte Macht."
     ],
-    "sub": "Untersuchen Sie verbundene Daten mit KI, offen. Geteilte Bedeutung und Gedächtnis sind das, was wir als Nächstes bauen.",
-    "alt": "DataTug.ai: ein Schlepper, der ein Containerschiff führt, mit der Schlagzeile „Ihre Daten haben Bedeutung. Lassen Sie KI sie verstehen.“"
+    "sub": "DataTug Perimeter entsteht für begrenzten Zugriff, maskierte sensible Felder und Änderungen, die Sie freigeben.",
+    "alt": "DataTug.ai: ein Schlepper, der ein Containerschiff führt, mit der Schlagzeile „Geben Sie KI-Agenten Zugriff auf Daten. Nicht unbegrenzte Macht.“"
   },
   "hero": {
     "title": "Geben Sie KI-Agenten Zugriff auf Daten.",

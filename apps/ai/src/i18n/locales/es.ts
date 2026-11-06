@@ -18,11 +18,11 @@ export const es: Dict = {
   },
   "og": {
     "lines": [
-      "Tus datos tienen significado.",
-      "Deja que la IA los entienda."
+      "Da a los agentes de IA acceso a los datos.",
+      "No poder ilimitado."
     ],
-    "sub": "Investiga datos conectados con IA, de forma abierta. El significado y la memoria compartidos son lo que construimos a continuación.",
-    "alt": "DataTug.ai: un remolcador guiando un buque portacontenedores, con el titular \"Tus datos tienen significado. Deja que la IA los entienda.\""
+    "sub": "DataTug Perimeter se está desarrollando para ofrecer acceso acotado, campos sensibles enmascarados y cambios que tú apruebas.",
+    "alt": "DataTug.ai: un remolcador guiando un buque portacontenedores, con el titular \"Da a los agentes de IA acceso a los datos. No poder ilimitado.\""
   },
   "hero": {
     "title": "Da a los agentes de IA acceso a los datos.",

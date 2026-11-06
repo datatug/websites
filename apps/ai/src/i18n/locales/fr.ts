@@ -18,11 +18,11 @@ export const fr: Dict = {
   },
   "og": {
     "lines": [
-      "Vos données ont un sens.",
-      "Laissez l'IA les comprendre."
+      "Donnez aux agents IA l'accès aux données.",
+      "Pas les pleins pouvoirs."
     ],
-    "sub": "Enquêtez sur des données connectées avec l'IA, ouvertement. Un sens partagé et une mémoire sont ce que nous construisons ensuite.",
-    "alt": "DataTug.ai : un remorqueur guidant un navire porte-conteneurs, avec le titre « Vos données ont un sens. Laissez l'IA les comprendre. »"
+    "sub": "DataTug Perimeter est en cours de développement pour un accès limité, des champs sensibles masqués et des modifications que vous approuvez.",
+    "alt": "DataTug.ai : un remorqueur guidant un navire porte-conteneurs, avec le titre « Donnez aux agents IA l'accès aux données. Pas les pleins pouvoirs. »"
   },
   "hero": {
     "title": "Donnez aux agents IA l'accès aux données.",

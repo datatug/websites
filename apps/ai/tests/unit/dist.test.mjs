@@ -585,3 +585,16 @@ test('TugQL: every built page has at most one prose link to tugql.org, never in 
   const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : f.endsWith('.html') ? [join(d, f)] : []));
   for (const file of walk(dist)) assert.deepEqual(tugqlLinkProblems(readFileSync(file, 'utf8')), [], file.slice(dist.length));
 });
+
+test('every page\'s og:image is a file in dist/, one card per locale (scripts/make-og.mjs)', opts, () => {
+  for (const l of LOCALES) {
+    for (const sub of ['', 'skills', 'perimeter']) {
+      const file = join(l === DEFAULT_LOCALE ? '' : l, sub, 'index.html');
+      const src = readFileSync(join(dist, file), 'utf8').match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+      assert.ok(src, `${file}: og:image`);
+      const path = new URL(src, 'https://datatug.ai').pathname;
+      assert.equal(path, `/og/${l}.png`, `${file}: the locale's own card`);
+      assert.ok(existsSync(join(dist, path)), `${file}: ${path} is not in dist/`);
+    }
+  }
+});

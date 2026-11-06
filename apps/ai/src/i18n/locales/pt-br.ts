@@ -18,11 +18,11 @@ const ptBr: Dict = {
   },
   "og": {
     "lines": [
-      "Seus dados têm significado.",
-      "Deixe a IA entendê-los."
+      "Dê aos agentes de IA acesso aos dados.",
+      "Não poder ilimitado."
     ],
-    "sub": "Investigue dados conectados com IA, abertamente. Significado e memória compartilhados são o que construímos a seguir.",
-    "alt": "DataTug.ai: um rebocador guiando um navio porta-contêineres, com a manchete \"Seus dados têm significado. Deixe a IA entendê-los.\""
+    "sub": "O DataTug Perimeter está sendo construído para acesso restrito, campos sensíveis mascarados e alterações que você aprova.",
+    "alt": "DataTug.ai: um rebocador guiando um navio porta-contêineres, com a manchete \"Dê aos agentes de IA acesso aos dados. Não poder ilimitado.\""
   },
   "hero": {
     "title": "Dê aos agentes de IA acesso aos dados.",

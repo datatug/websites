@@ -18,11 +18,11 @@ export const tr: Dict = {
   },
   "og": {
     "lines": [
-      "Veriniz anlam taşır.",
-      "Bırakın AI anlasın."
+      "AI ajanlarına verilere erişim verin.",
+      "Sınırsız yetki değil."
     ],
-    "sub": "Bağlantılı verileri AI ile araştırın, açıkça. Paylaşılan anlam ve bellek bundan sonra inşa edeceğimiz şeyler.",
-    "alt": "DataTug.ai: bir konteyner gemisine kılavuzluk eden bir römorkör, \"Veriniz anlam taşır. Bırakın AI anlasın.\" başlığıyla."
+    "sub": "DataTug Perimeter; kapsamı sınırlı erişim, maskelenmiş hassas alanlar ve onayladığınız değişiklikler için geliştirilmektedir.",
+    "alt": "DataTug.ai: bir konteyner gemisine kılavuzluk eden bir römorkör, \"AI ajanlarına verilere erişim verin. Sınırsız yetki değil.\" başlığıyla."
   },
   "hero": {
     "title": "AI ajanlarına verilere erişim verin.",

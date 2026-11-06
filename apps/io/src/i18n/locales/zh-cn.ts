@@ -45,7 +45,7 @@ export const aiCopy = {
     {
       "title": "集成到你的 AI 智能体中",
       "text": "Claude Code 技能支持项目设置、发现、schema 扫描与验证。本地 MCP 服务器暴露项目发现、schema 和已保存的 SQL 查询。在 MCP Apps 浏览器开发者预览中，可将已保存的 SQLite 结果作为表格和记录进行探索，对行进行排序和分页，并使用参数重新运行查询。已使用贡献者参考主机进行测试；支持范围请参阅 MCP 指南。",
-      "first": "/plugin marketplace add sneat-co/ai-marketplace",
+      "first": "/plugin marketplace add datatug/ai-marketplace",
       "label": "从这里开始"
     }
   ],
