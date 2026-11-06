@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { INNER_PAGES, FEATURE_PAGES, GUIDE_PAGES, COMPARE_PAGES, LEARN_ARTICLES, LINKS, aiSite, demoPageHref, featureHref } from '../../src/links.ts';
+import { INNER_PAGES, FEATURE_PAGES, GUIDE_PAGES, COMPARE_PAGES, DATABASE_PAGES, LEARN_ARTICLES, LINKS, aiSite, demoPageHref, featureHref } from '../../src/links.ts';
 import { features } from '../../src/content/features.ts';
 import { APP_HOME_URL, APP_SIGN_IN_URL, PRICING_PATH, PRICING_URL } from '@datatug/site-kit/ecosystem';
 
@@ -36,6 +36,7 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
   assert.deepEqual([...new Set(pageNames)].sort(), [...INNER_PAGES, 'features', 'under-the-hood', 'learn', 'pain-points'].sort());
   assert.ok(existsSync(new URL('../../src/pages/[locale]/videos.astro', import.meta.url)), 'the videos page: /en/videos/ and /ru/videos/');
   assert.equal(pageNames.filter((name) => name === 'compare').length, 2, 'compare.astro and compare/ both exist');
+  assert.equal(pageNames.filter((name) => name === 'supported-databases').length, 2, 'supported-databases.astro and supported-databases/ both exist');
   assert.equal(LINKS.features, '/en/features/');
   assert.ok(existsSync(new URL('../../src/pages/en/features/index.astro', import.meta.url)));
   assert.ok(existsSync(new URL('../../src/pages/en/features/[slug].astro', import.meta.url)));
@@ -43,6 +44,7 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
   assert.equal(FEATURE_PAGES.at(-1), 'preserve-data-knowledge');
   assert.deepEqual(GUIDE_PAGES, ['mcp-server', 'cli']);
   assert.deepEqual(COMPARE_PAGES, ['chat2db', 'datagrip', 'dbeaver']);
+  assert.deepEqual(DATABASE_PAGES, ['mongodb', 'redis']);
   assert.deepEqual(LEARN_ARTICLES, ['query-firestore-with-sql', 'join-postgresql-and-mysql', 'ai/what-is-an-mcp-server']);
   assert.equal(LINKS.mcpServer, '/en/features/mcp-server/');
   assert.equal(LINKS.sqlCli, '/en/features/cli/');
@@ -51,12 +53,17 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
   assert.equal(LINKS.compareDbeaver, '/en/compare/dbeaver/');
   assert.equal(LINKS.queryFirestoreWithSql, '/en/learn/query-firestore-with-sql/');
   assert.equal(LINKS.joinPostgresqlAndMysql, '/en/learn/join-postgresql-and-mysql/');
+  assert.equal(LINKS.supportedDatabases, '/en/supported-databases/');
+  assert.equal(LINKS.mongodbQueryTool, '/en/supported-databases/mongodb/');
+  assert.equal(LINKS.redisQueryTool, '/en/supported-databases/redis/');
+  assert.ok(existsSync(new URL('../../src/pages/en/supported-databases/mongodb.astro', import.meta.url)));
+  assert.ok(existsSync(new URL('../../src/pages/en/supported-databases/redis.astro', import.meta.url)));
   assert.equal(LINKS.whatIsMcp, '/en/learn/ai/what-is-an-mcp-server/');
   for (const slug of FEATURE_PAGES) assert.equal(featureHref(slug), `/en/features/${slug}/`);
 });
 
 test('no destination is a path except this site\'s own pages: on datatug.app a path the landing does not own is answered by the app, so it would never show as broken', () => {
-  const ownPages = /^\/(?:en\/(?:features(?:\/[a-z0-9-]+)?|under-the-hood(?:\/(?:ovdb-session-storage|tools-we-built|how-the-demo-works))?|ways-to-use|knowledge-graph|pricing|compare(?:\/[a-z0-9-]+)?|terms|privacy|demo|videos|learn(?:\/[a-z0-9/-]+)?|pain-points(?:\/[a-z0-9-]+)?)\/(?:#[\w-]+)?)?$/;
+  const ownPages = /^\/(?:en\/(?:features(?:\/[a-z0-9-]+)?|under-the-hood(?:\/(?:ovdb-session-storage|tools-we-built|how-the-demo-works))?|ways-to-use|knowledge-graph|pricing|compare(?:\/[a-z0-9-]+)?|supported-databases(?:\/(?:mongodb|redis))?|terms|privacy|demo|videos|learn(?:\/[a-z0-9/-]+)?|pain-points(?:\/[a-z0-9-]+)?)\/(?:#[\w-]+)?)?$/;
   for (const [key, value] of Object.entries(LINKS)) assert.match(value, value.startsWith('/') ? ownPages : /^https:\/\//, key);
   assert.equal(aiSite('en'), 'https://datatug.ai/');
   assert.equal(aiSite('ru'), 'https://datatug.ai/ru/');
