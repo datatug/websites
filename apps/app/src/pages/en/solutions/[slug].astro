@@ -1,0 +1,60 @@
+---
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import Related from '../../../components/inner/Related.astro';
+import Needs from '../../../components/solutions/Needs.astro';
+import SolutionFlow from '../../../components/solutions/SolutionFlow.astro';
+import { SOLUTIONS, SOLUTION_CTA, SOLUTIONS_PATH, solutionBySlug, solutionHref, type Solution } from '../../../content/solutions';
+import '../../../styles/features.css';
+import '../../../styles/solutions.css';
+
+export function getStaticPaths() {
+  return SOLUTIONS.map((solution) => ({ params: { slug: solution.slug }, props: { solution } }));
+}
+
+interface Props { solution: Solution }
+const { solution } = Astro.props;
+const number = SOLUTIONS.indexOf(solution) + 1;
+---
+<InnerLayout title={solution.title} description={solution.description}>
+  <article class="solutions-page solution-detail">
+    <nav class="container solution-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href={SOLUTIONS_PATH}>Solutions</a><span aria-hidden="true">/</span><span aria-current="page">{solution.name}</span></nav>
+    <header class="container solution-hero">
+      <p class="eyebrow">Solution {number} of {SOLUTIONS.length} · {solution.name}</p>
+      <h1>{solution.title}</h1>
+      <p class="features-lede">{solution.lede}</p>
+      <div class="solution-persona"><p><strong>For {/^[A-Z][a-z]/.test(solution.persona.who) ? solution.persona.who[0].toLowerCase() + solution.persona.who.slice(1) : solution.persona.who}</strong> {solution.persona.moment}</p></div>
+      <div class="features-hero__actions"><a class="features-button features-button--primary" href={SOLUTION_CTA.href}>{SOLUTION_CTA.label} <span aria-hidden="true">→</span></a><a class="features-button" href={SOLUTIONS_PATH}>All five solutions</a></div>
+    </header>
+
+    <div class="container solution-body">
+      <section class="solution-pain" aria-labelledby="pain"><h2 id="pain">The problem</h2>{solution.pain.map((p) => <p>{p}</p>)}</section>
+
+      <section class="solution-compare" aria-labelledby="workflow">
+        <h2 id="workflow">Before and after</h2>
+        <div class="solution-compare__grid">
+          <div class="solution-compare__col solution-compare__before"><h3>Today</h3><ol>{solution.before.map((step) => <li>{step}</li>)}</ol></div>
+          <div class="solution-compare__col solution-compare__after"><h3>With DataTug</h3><ol>{solution.after.map((step) => <li><span>{step.text}</span>{step.needs && <Needs needs={step.needs} />}</li>)}</ol></div>
+        </div>
+        <p class="solution-compare__note">Each step names the part of DataTug it relies on and that part’s status today. “Planned” and “In development” steps describe where the product is going, not what you can use now.</p>
+      </section>
+
+      <SolutionFlow flow={solution.flow} />
+
+      {solution.note && <section class="solution-note" aria-labelledby="note"><h2 id="note">{solution.note.title}</h2>{solution.note.paragraphs.map((p) => <p>{p}</p>)}</section>}
+
+      <section class="solution-meets" aria-labelledby="meets">
+        <h2 id="meets">Where it meets the other solutions</h2>
+        <ul class="solution-meets__list">
+          {solution.intersections.map((link) => { const other = solutionBySlug(link.slug)!; return <li><a href={solutionHref(link.slug)}>{other.name} <span aria-hidden="true">→</span></a><p>{link.why}</p></li>; })}
+        </ul>
+      </section>
+    </div>
+
+    <section class="container solution-close" aria-labelledby="try">
+      <h2 id="try">Try it on sample data</h2>
+      <p>{SOLUTION_CTA.note}</p>
+      <a class="features-button features-button--primary" href={SOLUTION_CTA.href}>{SOLUTION_CTA.label} <span aria-hidden="true">→</span></a>
+    </section>
+    <Related links={solution.reading} />
+  </article>
+</InnerLayout>

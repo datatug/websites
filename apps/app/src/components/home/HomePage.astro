@@ -12,6 +12,7 @@ import { DEMO_LIVE } from '../../lib/demo';
 import { aiSite, featureHref, LINKS, painPointHref, SEO_LINKS, skillsHref, installHref } from '../../links';
 import Related from '../inner/Related.astro';
 import { PROMO_SLUGS } from '../../content/pain-points';
+import { HOME_ENTRY, SOLUTIONS, solutionHref } from '../../content/solutions';
 import EnOnly from '../EnOnly.astro';
 import IntroVideo from './IntroVideo.astro';
 import { explainerFilm, sourcesFilm } from '../../data/videos';
@@ -26,6 +27,7 @@ import EngineeringStories from './EngineeringStories.astro';
 import '../../styles/home.css';
 import '../../styles/home-extras.css';
 import '../../styles/ai-invite.css';
+import '../../styles/home-solutions.css';
 
 /**
  * datatug.io's home page (apps/io/src/components/home/HomePage.astro), same sections in the same order, with its words
@@ -139,6 +141,16 @@ const b = h.builder;
     <Illo name="lighthouse" class="waterline-lighthouse" w={96} h={96} widths={[96, 120, 192, 240]} sizes="96px" eager />
   </section>
 
+
+  {/* "What do you need to do?": five entry points to the problem-first solution landings (/en/solutions/, strategy brief 2026-11-06, Workstream C), each
+      worded as the visitor's job with the solution's name small beneath it, so they read as problems to solve, not five product brands. English only, like the
+      pain-points promo: the landings are English, and English prose would sit in the wrong language on the other homes (their footer links to them, marked). */}
+  {locale === 'en' && <section class="home-solutions" aria-labelledby="solutions-title"><div class="home-wrap">
+    <h2 id="solutions-title">{HOME_ENTRY.title}</h2>
+    <p class="home-solutions__lead">{HOME_ENTRY.lead}</p>
+    <ul class="home-solutions__list">{SOLUTIONS.map((s) => <li><a href={solutionHref(s.slug)}><span class="home-solutions__job">{s.job}</span><span class="home-solutions__name">{s.name}</span><span class="home-solutions__arrow" aria-hidden="true">→</span></a></li>)}</ul>
+    <a class="home-solutions__all" href={LINKS.solutions}>{HOME_ENTRY.all} <span aria-hidden="true">→</span></a>
+  </div></section>}
 
   {/* What DataTug consists of: the kit's strip, shared with datatug.io and datatug.ai. Its look is mapped onto this palette in home-extras.css. On this site the app card opens the app's start page and the others leave for datatug.io and datatug.ai (the kit's platform.ts). */}
   <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ agent: skillsHref(locale) }} />
