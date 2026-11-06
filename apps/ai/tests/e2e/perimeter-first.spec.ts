@@ -219,3 +219,20 @@ test('"Ask in plain words" and its film: one row on desktop, stacked on a phone'
   expect(film.y, 'film below the composer').toBeGreaterThanOrEqual(ask.y + ask.height);
   await phone.close();
 });
+
+test('/perimeter/ hero: the Perimeter film beside the headline on desktop, under the call to action on a phone, no sideways scroll', async ({ browser }) => {
+  for (const [width, beside] of [[1440, true], [375, false]] as const) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto('/perimeter/');
+    const film = page.locator('[data-perimeter-hero-film]');
+    await expect(film.locator('img')).toHaveAttribute('src', '/img/p-perimeter-hero-1920.webp');
+    const title = await page.locator('#perimeter-intro-title').boundingBox();
+    const box = await film.boundingBox();
+    expect(title && box).toBeTruthy();
+    if (beside) expect(box!.x).toBeGreaterThan(title!.x + title!.width / 2);
+    else expect(box!.y).toBeGreaterThan(title!.y + title!.height);
+    expect(await overflowX(page)).toBe(0);
+    await ctx.close();
+  }
+});

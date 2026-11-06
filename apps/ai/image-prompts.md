@@ -33,6 +33,16 @@ container ship is marked `DATA`, carries server containers with visible rack sid
 is depicted as unmanned. Its AVIF and WebP delivery sizes are generated with
 `scripts/make-images.mjs` and committed in `public/img/`.
 
+`p-perimeter-hero` (the `/perimeter/` page's hero, 2026-11-06) is **not generated here**
+either: it is a still of the project's own film *DataTug Perimeter — just enough access*
+(`PERIMETER_FILM` in `packages/site-kit/src/films.ts`), the frame at 2:08 of the 2160p
+render `~/Movies/DataTug/datatug-perimeter-vision-en-2026-11-04b-2160p.mp4`, taken with
+`ffmpeg -ss 128 -frames:v 1` and resized by `make-images.mjs` (only the 1920 WebP is
+committed: it is the poster of the page's film thumb, which plays the film). The film's
+own provenance is in `datatug/backstage` `marketing/video-series/`. A painted Perimeter
+hero was attempted the same day but the Codex image tool was out of quota; the frame is
+the founder-accepted alternative ("Maybe from video a new one").
+
 `p-tug-coast` is **not generated here**: it is the existing datatug.io painting
 (`apps/io/public/tugboat-coast.png`) resized by `make-images.mjs`; its provenance is
 whatever the datatug.io repository records for that file.

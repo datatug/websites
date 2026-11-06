@@ -26,6 +26,11 @@ import { i18n } from '../i18n/config';
 import { DEMO_LIVE } from '../lib/demo';
 import { PERIMETER_PILLARS, PERIMETER_STORY, SKILLS_ROUTE } from '../data/structure';
 import CopyPrompt from './CopyPrompt.astro';
+import VideoThumb from '@datatug/site-kit/components/VideoThumb.astro';
+import { PERIMETER_FILM } from '@datatug/site-kit/films';
+
+/** Still from the Perimeter vision film (see image-prompts.md, "p-perimeter-hero"). */
+const HERO_POSTER = '/img/p-perimeter-hero-1920.webp';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -39,14 +44,21 @@ const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', 
 
 <Page locale={locale} title={p.meta.title} description={p.meta.description} siteDescription={p.meta.description}>
   <section id="perimeter-intro" aria-labelledby="perimeter-intro-title" class="dt-section dt-section--band pp pp-hero">
-    <div class="dt-container">
-      <p class="pp-eyebrow">{p.eyebrow}</p>
-      <h1 class="dt-display pp-title" id="perimeter-intro-title">{p.title} <span class="dt-grad-text">{p.accent}</span></h1>
-      <p class="dt-lede pp-lede">{p.lede}</p>
-      <p class="pp-status"><StatusPill feature="perimeter" demoLive={DEMO_LIVE} locale={locale} label={pm.chip} /></p>
-      <CopyPrompt locale={locale} doc="perimeter" label={p.cta} id="perimeter-install" class="pp-cta">
-        <a class="dt-btn" href={i18n.localeHref(locale, SKILLS_ROUTE)} data-skills-link="perimeter">{p.skillsLink}</a>
-      </CopyPrompt>
+    <div class="dt-container pp-hero__grid">
+      <div class="pp-hero__text">
+        <p class="pp-eyebrow">{p.eyebrow}</p>
+        <h1 class="dt-display pp-title" id="perimeter-intro-title">{p.title} <span class="dt-grad-text">{p.accent}</span></h1>
+        <p class="dt-lede pp-lede">{p.lede}</p>
+        <p class="pp-status"><StatusPill feature="perimeter" demoLive={DEMO_LIVE} locale={locale} label={pm.chip} /></p>
+        <CopyPrompt locale={locale} doc="perimeter" label={p.cta} id="perimeter-install" class="pp-cta">
+          <a class="dt-btn" href={i18n.localeHref(locale, SKILLS_ROUTE)} data-skills-link="perimeter">{p.skillsLink}</a>
+        </CopyPrompt>
+      </div>
+      {/* The hero visual: the Perimeter vision film's closing wide shot (frame at 2:08 of the 2160p render) as the poster; a click plays the film. */}
+      <figure class="pp-hero__film" data-perimeter-hero-film>
+        <VideoThumb id={PERIMETER_FILM.id} poster={HERO_POSTER} posterWidth={1920} posterHeight={1080} title={pm.film.title} play={pm.film.play} player={pm.film.player} close={pm.film.close} duration={PERIMETER_FILM.duration} objectPosition="50% 50%" aspect="16 / 9" />
+        <figcaption class="pp-hero__note">{locale === PERIMETER_FILM.language ? PERIMETER_FILM.title : pm.inEnglish}</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -115,6 +127,15 @@ const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', 
   .pp-lede { margin: 1.3rem 0 0; }
   .pp-status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; margin: 1.1rem 0 0; max-width: 40rem; font-size: 0.9rem; color: var(--color-text-muted); }
   .pp-cta { margin-top: clamp(1.4rem, 2.6vw, 2.2rem); }
+  .pp-hero__grid { display: grid; gap: clamp(1.6rem, 3vw, 2.6rem); grid-template-columns: minmax(0, 1fr); align-items: center; }
+  .pp-hero__text { min-width: 0; }
+  .pp-hero__film { min-width: 0; margin: 0; display: grid; gap: 0.55rem; }
+  .pp-hero__film > * { min-width: 0; }
+  .pp-hero__note { margin: 0; font-size: 0.86rem; color: var(--color-text-muted); }
+  @media (min-width: 1100px) {
+    .pp-hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+    .pp-title { font-size: clamp(2.1rem, 0.6rem + 3vw, 3.6rem); }
+  }
   .pp-num { display: grid; place-items: center; flex: none; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--dt-grad); color: #04102b; font: 800 1.02rem/1 var(--font-display); }
 
   .pp-pillars { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 1fr); }
