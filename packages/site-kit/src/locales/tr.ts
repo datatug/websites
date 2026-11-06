@@ -18,7 +18,9 @@ export const tr: Deep<KitStrings> = {
       "docs": "Belgeler",
       "pricing": "Fiyatlandırma"
     },
-    "skills": "Beceriler"
+    "skills": "Beceriler",
+    "perimeter": "Perimeter",
+    "getStarted": "Başlayın"
   },
   "github": {
     "star": "GitHub'da Yıldızla",

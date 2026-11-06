@@ -10,6 +10,9 @@ import { i18n } from '../i18n/config';
 import { dict } from '../i18n';
 import { APP_URL, DEMO_LIVE, DEMO_MODE, INDEXABLE, PREVIEW_HREF, PROJECT_LIVE } from '../lib/demo';
 import { repoFacts } from '../lib/repo';
+import { PRICING_URL, appHomeUrl, type NavItem } from '@datatug/site-kit/ecosystem';
+import { SKILLS_ROUTE } from '../data/structure';
+import { GET_STARTED_ID, PERIMETER_ROUTE } from '../data/install';
 
 interface Props {
   locale: string;
@@ -33,6 +36,15 @@ const meta: SiteMeta = {
   gaMeasurementId: null,
   favicon: '/favicon.svg',
 };
+const chrome = kitStrings(locale).chrome;
+/** datatug.ai's own navigation (founder strategy 2026-11-06): Perimeter first, docs only in the footer and in context. */
+const nav: NavItem[] = [
+  { id: 'perimeter', label: chrome.perimeter, href: i18n.localeHref(locale, PERIMETER_ROUTE) },
+  { id: 'skills', label: chrome.skills, href: i18n.localeHref(locale, SKILLS_ROUTE) },
+  { id: 'app', label: chrome.doors.app, href: appHomeUrl(APP_URL) },
+  { id: 'pricing', label: chrome.doors.pricing, href: PRICING_URL },
+  { id: 'get-started', label: chrome.getStarted, href: `${i18n.localeHref(locale, '/')}#${GET_STARTED_ID}`, cta: true },
+];
 const cta = handoffTarget({ live: DEMO_LIVE, projectLive: PROJECT_LIVE, appUrl: APP_URL, scenario: DEFAULT_SCENARIO, question: ask.scenarios[DEFAULT_SCENARIO].q, locale, previewHref: PREVIEW_HREF });
 const jsonld = [
   {
@@ -63,6 +75,7 @@ const jsonld = [
   localeIndependent={localeIndependent}
   ogImage={`/og/${locale}.png`}
   jsonld={jsonld}
+  nav={nav}
   bar={bar && cta.href ? { href: cta.href, label: mode.cta, hint: mode.bar } : undefined}
 >
   <Fragment slot="head">
@@ -82,7 +95,7 @@ const jsonld = [
 
 <style is:global>
   /*
-   * datatug.ai's header has six items (the kit's five doors plus Skills), which do not fit beside the tools in
+   * datatug.ai's header has five items (Perimeter, Skills, App, Pricing and the Get started button), which do not fit beside the tools in
    * Russian between 900px and about 1250px (the language switcher and theme toggle pushed out of the page, 74px of
    * sideways scroll at 900px). So here the header folds into its menu below 1250px, the same width at which the
    * page's own layouts change, instead of the kit's 900px. The kit's rules (SiteHeader.astro) stay as they are, so
@@ -95,5 +108,14 @@ const jsonld = [
     /* without JavaScript there is no button: the menu stays open, as it does below 900px */
     html:not(.js) .dt-header:has(.dt-doors [data-door='skills']) .dt-mobile-menu { display: block !important; }
     html:not(.js) .dt-header:has(.dt-doors [data-door='skills']) .dt-menu-btn { display: none !important; }
+  }
+  /*
+   * Phones (design review 2026-11-06): the home page's persistent bar ("See how DataTug answers"), the analytics consent
+   * banner and the feedback pill stacked up at the bottom of the screen. While the consent banner is open, the bar steps
+   * aside, and so does the feedback pill; both come back once a choice is made.
+   */
+  @media (max-width: 480px) {
+    html:has(.dt-consent:not([hidden])) .dt-bar { display: none; }
+    html:has(.dt-consent:not([hidden])) .feedback-launcher { visibility: hidden; }
   }
 </style>

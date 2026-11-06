@@ -182,7 +182,7 @@ test('three ways: browser, terminal and agent match the platform model; planned 
   // The terminal entry opens AI chat; the browser and agent paths remain explicit.
   assert.equal(WAYS[0].command, 'DataTug.app');
   assert.equal(WAYS[1].command, 'datatug chat');
-  assert.equal(WAYS[2].command, '/plugin install datatug@sneat-co');
+  assert.equal(WAYS[2].command, '/plugin install datatug@datatug');
   assert.match(en.ways.browser.text, /chat over your data/);
   assert.match(en.ways.terminal.text, /chat with AI/);
 });
@@ -245,10 +245,10 @@ test('skills page: statuses are honest, and commands live in the skeleton, never
   // Claude Code reads the registry; Codex and Cursor are not installable from the marketplace this page names
   assert.equal(AGENTS[0].feature, 'skills-plugin');
   for (const a of AGENTS.slice(1)) assert.notEqual(a.status, 'available', a.id);
-  assert.match(en.skills.agents.items.codex.text, /Not installable from this marketplace yet/);
-  // the plugin facts the page prints (sneat-co/ai-marketplace marketplace.json, datatug/ai-plugin skills/)
-  assert.equal(PLUGIN.marketplace, '/plugin marketplace add sneat-co/ai-marketplace');
-  assert.equal(PLUGIN.install, '/plugin install datatug@sneat-co');
+  assert.match(en.skills.agents.items.codex.text, /not tested in Codex yet/);
+  // the plugin facts the page prints (datatug/ai-marketplace marketplace.json, datatug/ai-plugin skills/)
+  assert.equal(PLUGIN.marketplace, '/plugin marketplace add datatug/ai-marketplace');
+  assert.equal(PLUGIN.install, '/plugin install datatug@datatug');
   assert.equal(PLUGIN.installSkill, '/datatug:datatug-install');
   assert.deepEqual(SKILLS.map((x) => x.skill), ['datatug-install', 'datatug-init', 'datatug-projects', 'datatug-scan', 'datatug-validate', 'datatug-serve', 'datatug-datasets', 'datatug-queries', 'datatug-query-builder']);
   assert.equal(SKILLS_ROUTE, '/skills/');

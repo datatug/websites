@@ -1,0 +1,43 @@
+---
+/**
+ * Roles × solutions (founder 2026-11-06: "connect solutions and professions"), drawn from the one mapping in content/personas.ts: ● the
+ * solutions a role starts from, ○ the ones also useful. Every mark links to the role's page at that solution (`/en/for/<role>/#<solution>`);
+ * row and column headers link to their pages. A real table with a caption and scoped headers; each mark has a text alternative. Hovering or
+ * focusing a cell highlights its row and column (CSS :has, generated below, no JS). Phones get a per-role list instead of a table that would
+ * scroll sideways; only one of the two is displayed at a time.
+ */
+import { PERSONAS, personaHref, personaSolutionHref } from '../../content/personas';
+import { SOLUTIONS, solutionHref } from '../../content/solutions';
+
+interface Props { headingLevel?: 'h2' | 'h3'; id?: string }
+const { headingLevel: H = 'h2', id = 'roles-and-solutions' } = Astro.props;
+const short = (name: string) => name.replace(' & Sharing', '').replace('Data Quality & Monitoring', 'Data Monitoring');
+const mark = (role: (typeof PERSONAS)[number], slug: (typeof SOLUTIONS)[number]['slug']) => (role.solutions.primary.includes(slug) ? 'primary' : role.solutions.secondary.includes(slug) ? 'secondary' : '');
+// the column highlight: the cells and the header of the hovered or focused cell's column
+const cols = SOLUTIONS.map((s, c) => `.role-matrix table:has(td[data-col="${c}"]:is(:hover,:focus-within)) [data-col="${c}"]{background:#eef4fc}`).join('');
+---
+<section class="role-matrix" aria-labelledby={id}>
+  <H id={id}>Roles and solutions</H>
+  <p class="role-matrix__lede">Which solutions each role starts from, and which are also useful. Each mark opens that role’s page at the solution.</p>
+  <p class="role-matrix__keys"><span class="role-matrix__key is-primary"><span class="role-matrix__dot" aria-hidden="true"></span> Starts with</span><span class="role-matrix__key"><span class="role-matrix__dot" aria-hidden="true"></span> Also useful</span></p>
+  <div class="role-matrix__wide">
+    <table>
+      <caption class="sr-only">Roles and the solutions they use: primary or also useful</caption>
+      <thead><tr><th scope="col" class="role-matrix__corner">Role</th>{SOLUTIONS.map((s, c) => <th scope="col" data-col={c}><a href={solutionHref(s.slug)}>{short(s.name)}</a></th>)}</tr></thead>
+      <tbody>
+        {PERSONAS.map((r) => <tr>
+          <th scope="row"><a href={personaHref(r.slug)}>{r.name}</a></th>
+          {SOLUTIONS.map((s, c) => { const m = mark(r, s.slug); return <td data-col={c} class:list={[m && `is-${m}`]}>{m && <a href={personaSolutionHref(r.slug, s.slug)}><span class="role-matrix__dot" aria-hidden="true"></span><span class="sr-only">{m === 'primary' ? 'Primary' : 'Also useful'}: {r.name}, {s.name}</span></a>}{!m && <span class="sr-only">Not a main fit</span>}</td>; })}
+        </tr>)}
+      </tbody>
+    </table>
+  </div>
+  <ul class="role-matrix__list">
+    {PERSONAS.map((r) => <li>
+      <a class="role-matrix__role" href={personaHref(r.slug)}>{r.name}</a>
+      <p><span>Starts with</span> {r.solutions.primary.map((slug) => <a class="role-chip is-primary" href={personaSolutionHref(r.slug, slug)}>{short(SOLUTIONS.find((s) => s.slug === slug)!.name)}</a>)}</p>
+      {r.solutions.secondary.length > 0 && <p><span>Also useful</span> {r.solutions.secondary.map((slug) => <a class="role-chip" href={personaSolutionHref(r.slug, slug)}>{short(SOLUTIONS.find((s) => s.slug === slug)!.name)}</a>)}</p>}
+    </li>)}
+  </ul>
+</section>
+<style is:inline set:html={cols}></style>

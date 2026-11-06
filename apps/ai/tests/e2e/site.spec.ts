@@ -26,12 +26,12 @@ test('language: switch to Russian and back; each page declares its language and 
   const check = failOnConsoleErrors(page);
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('h1')).toHaveText(/Your data has meaning\./);
+  await expect(page.locator('h1')).toHaveText(/Give AI agents access to data\./);
   await page.locator('.lang-trigger').first().click();
   await page.locator('.lang-menu a[hreflang="ru"]').first().click();
   await expect(page).toHaveURL(/\/ru\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-  await expect(page.locator('h1')).toHaveText(/У ваших данных есть смысл\./);
+  await expect(page.locator('h1')).toHaveText(/Дайте ИИ-агентам доступ к данным\./);
   for (const l of ['en', 'ru', 'x-default']) await expect(page.locator(`link[rel="alternate"][hreflang="${l}"]`)).toHaveCount(1);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://datatug.ai/ru/');
   await page.locator('.lang-trigger').first().click();

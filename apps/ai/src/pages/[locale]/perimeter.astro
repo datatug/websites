@@ -1,0 +1,12 @@
+---
+import PerimeterPage from '../../components/PerimeterPage.astro';
+import { i18n, DEFAULT_LOCALE } from '../../i18n/config';
+
+export function getStaticPaths() {
+  // The default locale owns the unprefixed route (/perimeter/), every other locale is prefixed (/ru/perimeter/).
+  return i18n.localeParams().filter((p) => p.params.locale !== DEFAULT_LOCALE);
+}
+const { locale } = Astro.params;
+---
+
+<PerimeterPage locale={locale as string} />

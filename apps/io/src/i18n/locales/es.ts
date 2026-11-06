@@ -45,7 +45,7 @@ export const aiCopy = {
     {
       "title": "Integrado en tu agente de IA",
       "text": "Las habilidades de Claude Code admiten la configuración de proyectos, el descubrimiento, los escaneos de esquema y la validación. El servidor MCP local expone el descubrimiento de proyectos, los esquemas y las consultas SQL guardadas. Explora los resultados guardados de SQLite como tablas y registros, ordena y pagina filas, y vuelve a ejecutar consultas con parámetros en la vista previa para desarrolladores del explorador de MCP Apps. Probado con el host de referencia para colaboradores; consulta la guía de MCP para conocer el alcance admitido.",
-      "first": "/plugin marketplace add sneat-co/ai-marketplace",
+      "first": "/plugin marketplace add datatug/ai-marketplace",
       "label": "Comienza con"
     }
   ],

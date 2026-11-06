@@ -18,7 +18,9 @@ export const uk: Deep<KitStrings> = {
       "docs": "Документація",
       "pricing": "Тарифи"
     },
-    "skills": "Скіли"
+    "skills": "Скіли",
+    "perimeter": "Perimeter",
+    "getStarted": "Почати"
   },
   "github": {
     "star": "Поставити зірку на GitHub",

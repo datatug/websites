@@ -1,0 +1,162 @@
+---
+/**
+ * The Solution Graph: the five solutions as watercolor medallions (each crops its solution's picture), Safe Data Access in the middle and larger (one
+ * Perimeter governs the access every other solution needs), and the six GRAPH_EDGES drawn as soft wake lines between them.
+ *
+ * Founder 2026-11-06: "Improve 'The Solution Graph' - maybe add illustrations or animations/transitions. Should be eye catching."
+ *
+ * Structure, so one DOM serves every screen and every reader:
+ * - the nodes are real links (HTML, keyboard reachable, visible focus), absolutely placed over the drawing on wide screens: plain discs
+ *   with an ochre ring and a glyph, the name beneath;
+ * - the drawing (edges, their short labels, arrowheads, two tugs) is an aria-hidden SVG with nothing focusable in it;
+ * - the labelled edge list in words below stays the text alternative, folded into a <details> (it is in the DOM either way);
+ * - below 720px the drawing goes and the same nodes stack as rows, each listing (visually only) where it leads.
+ * Hovering or focusing a node highlights its edges and neighbours and dims the rest: pure CSS (:has), generated below, so it works without JS.
+ * The scroll-in sequence (nodes, then each wake draws itself, then a tug runs two paths, about 2.8 s) is armed by the small script at the end only
+ * when JS runs and the visitor has not asked for reduced motion; otherwise everything is in its final state from the start. The box's size is
+ * reserved (aspect-ratio), so nothing shifts.
+ */
+import { GRAPH_EDGES, SOLUTIONS, solutionHref, type SolutionSlug } from '../../content/solutions';
+
+const W = 880;
+const H = 610;
+type P = { x: number; y: number };
+const pos: Record<SolutionSlug, P> = {
+  'data-understanding': { x: 195, y: 120 },
+  'data-exploration': { x: 685, y: 120 },
+  'safe-data-access': { x: 440, y: 290 },
+  'incident-investigation': { x: 195, y: 445 },
+  'data-monitoring': { x: 685, y: 445 },
+};
+const R = (slug: SolutionSlug) => (slug === 'safe-data-access' ? 74 : 58);
+/** Each disc's glyph (design review 2026-11-06: plain labelled discs, no pictures, so the hub does not repeat the cards' art). */
+const GLYPH: Record<SolutionSlug, string> = {
+  'safe-data-access': 'M8 15a4 4 0 1 1 3.6-5.6H21v3h-2v2.5h-3v-2.5h-4.4A4 4 0 0 1 8 15z M7 11h.01',
+  'incident-investigation': 'M3 7h6l2 2h10v10H3z',
+  'data-understanding': 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  'data-exploration': 'M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3z M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6 M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3',
+  'data-monitoring': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8 12l3 3 5-6',
+};
+/**
+ * Each wake's bend: one control point (a quadratic curve) or two (a cubic). The rule (founder 2026-11-06, "all clean and non conflicting"): no
+ * wake, arrowhead or edge label touches a node label or a medallion, and edge labels never overlap; tests/e2e/graph-geometry.mjs measures it.
+ * - The side wakes are cubic brackets: they leave the upper medallion sideways, above its name, and enter the lower one from the side.
+ * - "reader's access" arcs up and reaches Data Exploration from the left, above its name. Its mirror for "safe access" (through the centre)
+ *   was tried and ran into the centre's own name, so "safe access" keeps its bend: it leaves the centre to the left, above the centre's name,
+ *   and reaches Incident Investigation from the upper right.
+ */
+const bend: Record<string, P[]> = {
+  'data-understanding>data-exploration': [{ x: 440, y: 40 }],
+  'data-understanding>incident-investigation': [{ x: 45, y: 100 }, { x: 45, y: 465 }],
+  'data-exploration>data-monitoring': [{ x: 835, y: 100 }, { x: 835, y: 465 }],
+  'incident-investigation>data-monitoring': [{ x: 440, y: 545 }],
+  'safe-data-access>incident-investigation': [{ x: 270, y: 290 }],
+  'safe-data-access>data-exploration': [{ x: 560, y: 150 }],
+};
+/** The two wakes a tug runs once at the end of the sequence. */
+const TUGS = ['safe-data-access>incident-investigation', 'incident-investigation>data-monitoring'];
+const GAP = 8;
+const unit = (a: P, b: P) => { const l = Math.hypot(b.x - a.x, b.y - a.y); return { x: (b.x - a.x) / l, y: (b.y - a.y) / l }; };
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const pt = (p: P) => `${r1(p.x)} ${r1(p.y)}`;
+const edges = GRAPH_EDGES.map((edge, i) => {
+  const key = `${edge.from}>${edge.to}`;
+  const a = pos[edge.from];
+  const b = pos[edge.to];
+  const c = bend[key];
+  const c1 = c[0];
+  const c2 = c[c.length - 1];
+  const ua = unit(a, c1);
+  const ub = unit(b, c2);
+  const s = { x: a.x + ua.x * (R(edge.from) + GAP), y: a.y + ua.y * (R(edge.from) + GAP) };
+  const e = { x: b.x + ub.x * (R(edge.to) + GAP + 6), y: b.y + ub.y * (R(edge.to) + GAP + 6) };
+  const d = c.length === 1 ? `M${pt(s)} Q${pt(c1)} ${pt(e)}` : `M${pt(s)} C${pt(c1)} ${pt(c2)} ${pt(e)}`;
+  const mid = c.length === 1
+    ? { x: 0.25 * s.x + 0.5 * c1.x + 0.25 * e.x, y: 0.25 * s.y + 0.5 * c1.y + 0.25 * e.y }
+    : { x: (s.x + 3 * c1.x + 3 * c2.x + e.x) / 8, y: (s.y + 3 * c1.y + 3 * c2.y + e.y) / 8 };
+  // the arrowhead points along the curve's end tangent (from the last control point to the end)
+  const angle = (Math.atan2(e.y - c2.y, e.x - c2.x) * 180) / Math.PI;
+  return { ...edge, key, i, d, mid, end: e, angle, perimeter: edge.from === 'safe-data-access', tug: TUGS.includes(key) };
+});
+/** The drawing's shorter node names: the full names are in the list below it. */
+const graphName = (name: string) => name.replace(' & Sharing', '').replace('Data Quality & Monitoring', 'Data Monitoring');
+const byslug = Object.fromEntries(SOLUTIONS.map((s) => [s.slug, s]));
+const pct = (n: number, of: number) => `${r1((n / of) * 1000) / 10}%`;
+// hover / focus: highlight the node's edges and neighbours, dim the rest (works without JS)
+const highlight = SOLUTIONS.map(({ slug }) => {
+  const mine = edges.filter((e) => e.from === slug || e.to === slug);
+  const near = [slug, ...mine.map((e) => (e.from === slug ? e.to : e.from))];
+  const on = `.sg:has(.sg-node[data-slug="${slug}"]:is(:hover,:focus-within))`;
+  return `${on} .sg-edge:not(${mine.map((e) => `[data-edge="${e.key}"]`).join(',')}){opacity:.14}`
+    + `${on} .sg-edge:is(${mine.map((e) => `[data-edge="${e.key}"]`).join(',')}){opacity:1}`
+    + `${on} .sg-edge:is(${mine.map((e) => `[data-edge="${e.key}"]`).join(',')}) .sg-edge__line{stroke-width:3.6}`
+    + `${on} .sg-node:not(${near.map((n) => `[data-slug="${n}"]`).join(',')}){opacity:.42}`;
+}).join('');
+---
+<figure class="solution-graph" aria-labelledby="graph-title">
+  <h2 id="graph-title">The Solution Graph</h2>
+  <p class="solution-graph__lede">Each solution stands on its own. Together they hand work to each other: what one finds, the next one uses.</p>
+  <div class="sg" data-sg>
+    {/* the drawing is decorative for assistive technology: the nodes are the links, the list of edges under it is the text alternative */}
+    <svg class="solution-graph__svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+      <defs>
+        <g id="sg-tug-glyph"><path d="M-13 1 L11 1 L15 -3 L15 3 Q12 7 -9 7 Q-13 6 -13 1 z" fill="#1d3a66" /><rect x="-7" y="-6" width="11" height="7" rx="1.5" fill="#fff" stroke="#1d3a66" stroke-width="1.2" /><rect x="-3" y="-11" width="3.5" height="5" fill="#e0703a" /></g>
+      </defs>
+      {edges.map((e) => <g class:list={['sg-edge', { 'is-perimeter': e.perimeter }]} data-edge={e.key} style={`--i:${e.i}`}>
+        <path class="sg-edge__wash" d={e.d} pathLength="1" />
+        <path class="sg-edge__line" id={`sg-path-${e.i}`} d={e.d} pathLength="1" />
+        <path class="sg-edge__arrow" d="M-9 -5 L1 0 L-9 5" transform={`translate(${r1(e.end.x)} ${r1(e.end.y)}) rotate(${r1(e.angle)})`} />
+        <text class="solution-graph__edge" x={r1(e.mid.x)} y={r1(e.mid.y + 5)} text-anchor="middle">{e.short}</text>
+      </g>)}
+      {edges.filter((e) => e.tug).map((e, n) => <g class="sg-tug" data-tug={n}><use href="#sg-tug-glyph" /><animateMotion dur="1.1s" begin="indefinite" fill="freeze" rotate="auto" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .35 1"><mpath href={`#sg-path-${e.i}`} /></animateMotion></g>)}
+    </svg>
+    <ul class="sg-nodes">
+      {SOLUTIONS.map((s, i) => {
+        const p = pos[s.slug];
+        const out = edges.filter((e) => e.from === s.slug);
+        const into = edges.filter((e) => e.to === s.slug);
+        return <li class:list={['sg-node', { 'is-core': s.slug === 'safe-data-access' }]} data-slug={s.slug} style={`--x:${pct(p.x, W)};--y:${pct(p.y, H)};--d:${r1((R(s.slug) * 2 / W) * 1000) / 10}cqi;--i:${i}`}>
+          <a href={solutionHref(s.slug)}>
+            <span class="sg-node__disc" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d={GLYPH[s.slug]} /></svg></span>
+            <span class="sg-node__name">{graphName(s.name)}</span>
+            <span class="sg-node__parts">{s.parts}</span>
+          </a>
+          {/* phones only: where this solution leads (visual; the list under the graph says the same in words) */}
+          <span class="sg-node__links" aria-hidden="true">
+            {out.map((e) => <span><b>→ {graphName(byslug[e.to].name)}</b> {e.short}</span>)}
+            {out.length === 0 && into.map((e) => <span><b>← {graphName(byslug[e.from].name)}</b> {e.short}</span>)}
+          </span>
+        </li>;
+      })}
+    </ul>
+  </div>
+  <figcaption>
+    <details class="solution-graph__text">
+      <summary>Read the connections as text</summary>
+      <ul class="solution-graph__edges">
+        {GRAPH_EDGES.map((e) => <li><a href={solutionHref(e.from)}>{byslug[e.from].name}</a> <span aria-hidden="true">→</span><span class="sr-only">leads to</span> <a href={solutionHref(e.to)}>{byslug[e.to].name}</a>: {e.label}</li>)}
+      </ul>
+    </details>
+    <p class="solution-graph__note">The graph shows the intended connections. Not every one is implemented today; each solution page marks which parts are available, in development or planned.</p>
+  </figcaption>
+</figure>
+<style is:inline set:html={`@media (min-width: 720px) {${highlight}}`}></style>
+<script is:inline>
+  // The scroll-in sequence. Armed only with JS and without a reduced-motion preference; ends by removing its classes, so the resting state is the
+  // same as with no JS. Nodes fade and scale in, each wake draws itself, then a tug runs two wakes once.
+  (() => {
+    const sg = document.querySelector('[data-sg]');
+    if (!sg || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(max-width: 719px)').matches) return;
+    sg.classList.add('is-armed');
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      requestAnimationFrame(() => sg.classList.add('is-playing'));
+      const tugs = [...sg.querySelectorAll('.sg-tug')];
+      tugs.forEach((tug, n) => setTimeout(() => { tug.classList.add('is-running'); tug.querySelector('animateMotion')?.beginElement(); }, 1650 + n * 450));
+      setTimeout(() => tugs.forEach((tug) => tug.classList.remove('is-running')), 1650 + (tugs.length - 1) * 450 + 1150);
+      setTimeout(() => sg.classList.remove('is-armed', 'is-playing'), 3300);
+    }, { threshold: 0.35 });
+    io.observe(sg);
+  })();
+</script>

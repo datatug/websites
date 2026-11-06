@@ -12,6 +12,9 @@ import { DEMO_LIVE } from '../../lib/demo';
 import { aiSite, featureHref, LINKS, painPointHref, SEO_LINKS, skillsHref, installHref } from '../../links';
 import Related from '../inner/Related.astro';
 import { PROMO_SLUGS } from '../../content/pain-points';
+import { HOME_ENTRY, SOLUTIONS } from '../../content/solutions';
+import SolutionCard from '../solutions/SolutionCard.astro';
+import { HOME_ROLES, PERSONAS, personaHref } from '../../content/personas';
 import EnOnly from '../EnOnly.astro';
 import IntroVideo from './IntroVideo.astro';
 import { explainerFilm, sourcesFilm } from '../../data/videos';
@@ -26,6 +29,7 @@ import EngineeringStories from './EngineeringStories.astro';
 import '../../styles/home.css';
 import '../../styles/home-extras.css';
 import '../../styles/ai-invite.css';
+import '../../styles/home-solutions.css';
 
 /**
  * datatug.io's home page (apps/io/src/components/home/HomePage.astro), same sections in the same order, with its words
@@ -113,6 +117,7 @@ const b = h.builder;
       <div class="hero-cta">
       {/* Founder, 2026-10-28: each button carries its own note — the demo button the fine print, the Web UI button the CLI link. */}
       <div class="home-actions"><div class="hero-action"><a class="home-button primary" href={LINKS.demoProjectStart}>{h.hero.tryDemo} <span aria-hidden="true">→</span></a><ul class="hero-fine">{h.hero.fine.map((item) => <li>{item}</li>)}</ul></div><div class="hero-action"><a class="home-button secondary" href={LINKS.getStarted}>{h.hero.openWebUi}</a><a class="hero-cli" href={installHref(locale)}>{h.hero.installCli} <span aria-hidden="true">→</span></a></div></div>
+      {locale === 'en' && <a class="hero-jump" href={`#${HOME_ENTRY.id}`}>{HOME_ENTRY.jump} <span aria-hidden="true">↓</span></a>}
       <IntroVideo locale={locale} />
       </div>
     </div>
@@ -139,6 +144,24 @@ const b = h.builder;
     <Illo name="lighthouse" class="waterline-lighthouse" w={96} h={96} widths={[96, 120, 192, 240]} sizes="96px" eager />
   </section>
 
+
+  {/* "What do you need to do?": the sorting gate (founder 2026-11-06: "should be more prominent. This is the sorting gate we should funnel users through"),
+      directly after the hero, linked from its "Find your starting point" action. Five large cards to the problem-first solution landings (/en/solutions/,
+      strategy brief 2026-11-06, Workstream C), each topped by its watercolor, worded as the visitor's job with one line of pain, the solution's name a
+      small label, so they read as problems to solve, not five product brands. data-funnel / data-solution mark the choice for analytics (no tracking is
+      wired here). English only, like the pain-points promo: the landings are English (the other homes' footers link to them, marked). */}
+  {locale === 'en' && <section class="home-solutions" id={HOME_ENTRY.id} aria-labelledby="solutions-title"><div class="home-wrap">
+    <h2 id="solutions-title">{HOME_ENTRY.title}</h2>
+    <p class="home-solutions__lead">{HOME_ENTRY.lead}</p>
+    <ul class="home-solutions__list">{SOLUTIONS.map((s) => <SolutionCard solution={s} />)}</ul>
+    <a class="home-solutions__all" href={LINKS.solutions}>{HOME_ENTRY.all} <span aria-hidden="true">→</span></a>
+  </div></section>}
+  {/* "For your role": the eight persona pages (/en/for/, content/personas.ts) as small pills under the gate, so the gate stays the most prominent. English only, like the gate. */}
+  {locale === 'en' && <nav class="home-roles" aria-labelledby="roles-title"><div class="home-wrap">
+    <h2 class="home-roles__title" id="roles-title">{HOME_ROLES.title}</h2>
+    <ul>{PERSONAS.map((p) => <li><a href={personaHref(p.slug)} data-funnel="roles" data-persona={p.slug}>{p.name}</a></li>)}</ul>
+    <a class="home-roles__all" href={LINKS.personas}>{HOME_ROLES.all} <span aria-hidden="true">→</span></a>
+  </div></nav>}
 
   {/* What DataTug consists of: the kit's strip, shared with datatug.io and datatug.ai. Its look is mapped onto this palette in home-extras.css. On this site the app card opens the app's start page and the others leave for datatug.io and datatug.ai (the kit's platform.ts). */}
   <PlatformStrip site="app" locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" hrefs={{ agent: skillsHref(locale) }} />
