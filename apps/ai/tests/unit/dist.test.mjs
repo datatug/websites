@@ -302,15 +302,16 @@ test('three ways: present in every locale, in order, three cards, each pill equa
   }
 });
 
-test('platform strip: present in every locale directly after the three AI problems (which follow the hero), three parts in order, each chip equal to the registry, links in the page\'s language', opts, () => {
+test('platform strip: present in every locale after the hero, the three AI problems and the Perimeter section (design review 2026-11-06), then the investigation demo and the trace; three parts in order, each chip equal to the registry, links in the page\'s language', opts, () => {
   const expected = { app: ['web-app', 'browser-chat-byok', 'web-managed-ai'], terminal: ['tui-app', 'cli-chat', 'cli-managed-ai'], agent: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'] };
   for (const l of LOCALES) {
     const html = page(l);
     const ids = [...html.matchAll(/<section[^>]* id="([a-z-]+)"/g)].map((m) => m[1]);
     assert.equal(ids[ids.indexOf('ask') + 1], 'ai-problems', `${l}: the three AI problems right after the hero`);
-    assert.equal(ids[ids.indexOf('ai-problems') + 1], 'platform', `${l}: the strip after the problems`);
-    assert.equal(ids[ids.indexOf('platform') + 1], 'perimeter', `${l}: before the Perimeter section`);
-    assert.equal(ids[ids.indexOf('perimeter') + 1], 'trace', `${l}: the Perimeter section before the trace`);
+    assert.equal(ids[ids.indexOf('ai-problems') + 1], 'perimeter', `${l}: the Perimeter section right after the problems`);
+    assert.equal(ids[ids.indexOf('perimeter') + 1], 'platform', `${l}: the strip after the Perimeter section`);
+    assert.equal(ids[ids.indexOf('platform') + 1], 'demo', `${l}: the investigation demo after the strip`);
+    assert.equal(ids[ids.indexOf('demo') + 1], 'trace', `${l}: the demo right before the trace`);
     const strip = html.match(/<section id="platform"[\s\S]*?<\/section>/)[0];
     const parts = [...strip.matchAll(/<li class="dt-platform__part[^"]*" data-part="([\w-]+)"[\s\S]*?<\/ul>\s*<\/li>/g)];
     assert.deepEqual(parts.map((p) => p[1]), Object.keys(expected), `${l}: three parts in order`);
@@ -325,7 +326,7 @@ test('platform strip: present in every locale directly after the three AI proble
   assert.match(page('ru').match(/<section id="platform"[\s\S]*?<\/section>/)[0], /Одна платформа/);
 });
 
-test('Perimeter section: in every locale right after the platform strip, the film by id behind a plain link (no YouTube iframe or script in the page), in development, the poster served', opts, () => {
+test('Perimeter section: in every locale right after the three AI problems, the film by id behind a plain link (no YouTube iframe or script in the page), in development, the poster served', opts, () => {
   assert.ok(existsSync(join(dist, 'img', 'p-perimeter-vision-poster-1280-r5.webp')), 'the poster is served');
   assert.ok(!existsSync(join(dist, 'img', 'p-perimeter-vision-poster-1280.webp')), 'the old poster is gone');
   for (const l of LOCALES) {

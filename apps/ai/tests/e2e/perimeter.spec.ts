@@ -4,14 +4,14 @@ import { failOnConsoleErrors } from './helpers';
 
 /**
  * The Perimeter section (the kit's PerimeterSection; founder 2026-11-04: "Perimeter is a key and killer feature of DataTug. It should be
- * on homepages of all DataTug websites (.app, .ai, .io) as a dedicated section"): the vision film right after the section before it,
+ * on homepages of all DataTug websites (.app, .ai, .io) as a dedicated section"): the vision film right after the three problems (design review 2026-11-06),
  * nothing loaded from YouTube before the click, and the privacy-enhanced player after it. The player's requests are aborted here, so
  * nothing leaves for the network; the test looks at the addresses only.
  */
 const FILM = 'D_9IuvXuvSs';
 /** The AI-agents film, in the hero (founder 2026-11-04). */
 const AGENTS = 'w0Q_wAZ9xMM';
-const BEFORE = 'platform';
+const BEFORE = 'ai-problems';
 const YOUTUBE = /youtube(-nocookie)?\.com|ytimg\.com|googlevideo\.com/;
 
 for (const url of ['/', '/ru/', '/ja/']) {

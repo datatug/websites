@@ -147,6 +147,9 @@ test('the home hero and the three problems have no accessibility violations', as
 test('the three AI problems follow the hero: Perimeter, meaning, investigation, each with its status and a link on', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('section#ask + section#ai-problems')).toHaveCount(1);
+  // then the Perimeter band, and the investigation demo only further down (design review 2026-11-06)
+  await expect(page.locator('section#ai-problems + section#perimeter')).toHaveCount(1);
+  await expect(page.locator('section#ask section#demo, section#ask .hero__band')).toHaveCount(0);
   const cards = page.locator('#ai-problems [data-problem]');
   expect(await cards.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.problem))).toEqual(['access', 'meaning', 'investigate']);
   await expect(cards.nth(0).locator('[data-feature="perimeter"]')).toBeVisible();

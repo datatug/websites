@@ -29,7 +29,7 @@ const href = (to: string) => (to.startsWith('#') ? to : i18n.localeHref(locale, 
 ---
 
 <Section id={p.id} class="problems">
-  <SectionHead id={p.id} title={p.title} accent={p.accent} lede={p.lede} />
+  <SectionHead id={p.id} title={`${p.title} ${p.accent}`} lede={p.lede} />
   <ol class="problems__list" aria-label={p.label}>
     {PROBLEMS.map((x, i) => {
       const item = p.items[x.id];

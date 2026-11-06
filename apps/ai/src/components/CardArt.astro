@@ -6,8 +6,10 @@
  * generated sources are about 1264 px wide, so no larger file is made).
  * Unlike SectionArt these carry a text alternative from the dictionary (founder 2026-11-06: the new Perimeter pictures
  * each say something about their card); see apps/ai/README.md, "Images".
- * Light theme: the spot paintings sit on white paper, multiplied into the card so the paper disappears; dark theme (and
- * any night painting, `night`): shown as a painting with rounded corners. Artwork and prompts: image-prompts.md.
+ * Light theme: the spot paintings sit on white paper, multiplied into the card so the paper disappears. Dark theme: each is
+ * mounted on an inset paper panel (12px of warm, slightly ochre paper; the painting is multiplied into it, so its own paper
+ * takes the panel's tint and there is no white box). A night painting (`night`) is navy, not paper: rounded corners only.
+ * Artwork and prompts: image-prompts.md.
  */
 interface Props {
   /** File stem in public/img (800 and 1280 px wide variants must exist). */
@@ -33,5 +35,7 @@ const set = (ext: string) => `/img/${name}-800.${ext} 800w, /img/${name}-1280.${
 <style is:global>
   .c-art { display: block; min-width: 0; }
   .c-art img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
-  .c-art--night img, :root[data-theme='dark'] .c-art img { mix-blend-mode: normal; border-radius: 14px; }
+  .c-art--night img { mix-blend-mode: normal; border-radius: 14px; }
+  :root[data-theme='dark'] .c-art:not(.c-art--night) { padding: 12px; border-radius: 16px; background: #f3ead8; box-shadow: inset 0 0 0 1px rgba(120, 92, 40, 0.18), 0 10px 24px -14px rgba(0, 0, 0, 0.7); }
+  :root[data-theme='dark'] .c-art:not(.c-art--night) img { border-radius: 8px; }
 </style>

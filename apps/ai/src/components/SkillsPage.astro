@@ -8,7 +8,7 @@
  * status. All copy is in the dictionaries (`skills`); the commands and the skill list are language-neutral and live in
  * data/structure.ts with the evidence for each status. In a dictionary string, text between backticks is shown as code.
  *
- *   from 1100px   steps and skills in three columns, agents in three columns
+ *   from 1100px   the hero's painting (p-way-agent) beside its copy; steps and skills in three columns, agents in three columns
  *   700-1099px    skills in two columns
  *   narrow        one column; commands wrap inside their box (no sideways scroll)
  */
@@ -23,6 +23,7 @@ import { i18n } from '../i18n/config';
 import { AGENTS, COMMANDS_ROUTE, PLUGIN, SKILLS } from '../data/structure';
 import { DEMO_LIVE } from '../lib/demo';
 import CopyPrompt from './CopyPrompt.astro';
+import SectionArt from './SectionArt.astro';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -41,7 +42,8 @@ const STEPS = [
 
 <Page locale={locale} title={s.meta.title} description={s.meta.description} siteDescription={s.meta.description}>
   <section id={s.id} aria-labelledby={`${s.id}-title`} class="dt-section dt-section--band sk sk-hero">
-    <div class="dt-container">
+    <div class="dt-container sk-hero__grid">
+      <div class="sk-hero__text">
       <p class="sk-back"><a href={home} data-skills-back>← {s.back}</a></p>
       <p class="sk-eyebrow">{s.eyebrow}</p>
       <h1 class="dt-h2 sk-title" id={`${s.id}-title`}>{s.title} <span class="dt-grad-text">{s.accent}</span></h1>
@@ -49,11 +51,14 @@ const STEPS = [
       <p class="sk-hero__status"><StatusPill feature="skills-plugin" demoLive={DEMO_LIVE} named locale={locale} /></p>
       {/* Copy-to-agent: one sentence that sends any agent to /install-skills.md (the same guide as the home page's call to action). */}
       <CopyPrompt locale={locale} doc="skills" id="skills-copy" class="sk-copy" />
+      </div>
+      {/* The tug lent to another crew, tied alongside with a boarding plank: DataTug inside your own agent (the home page's "Inside your own agent" card; image-prompts.md, p-way-agent). Decorative. */}
+      <SectionArt name="p-way-agent" class="sk-hero__art" sizes="(min-width: 1100px) 520px, 92vw" />
     </div>
   </section>
 
   <Section id={s.cli.id} class="sk">
-    <SectionHead id={s.cli.id} title={s.cli.title} accent={s.cli.accent} lede={s.cli.lede} />
+    <SectionHead id={s.cli.id} title={`${s.cli.title} ${s.cli.accent}`} lede={s.cli.lede} />
     <div class="sk-cli">
       <a class="dt-btn dt-btn--primary" href={`${DOORS.io}/install/`}>{s.cli.link}</a>
       <div class="sk-cli__check">
@@ -64,7 +69,7 @@ const STEPS = [
   </Section>
 
   <Section id={s.install.id} band class="sk">
-    <SectionHead id={s.install.id} title={s.install.title} accent={s.install.accent} lede={s.install.lede} />
+    <SectionHead id={s.install.id} title={`${s.install.title} ${s.install.accent}`} lede={s.install.lede} />
     <ol class="sk-steps">
       {STEPS.map((step, i) => {
         const x = s.install.steps[step.id];
@@ -82,7 +87,7 @@ const STEPS = [
   </Section>
 
   <Section id={s.agents.id} class="sk">
-    <SectionHead id={s.agents.id} title={s.agents.title} accent={s.agents.accent} lede={s.agents.lede} />
+    <SectionHead id={s.agents.id} title={`${s.agents.title} ${s.agents.accent}`} lede={s.agents.lede} />
     <ul class="sk-agents">
       {AGENTS.map((a) => (
         <li class="sk-agent" data-agent={a.id}>
@@ -98,7 +103,7 @@ const STEPS = [
   </Section>
 
   <Section id={s.list.id} band class="sk">
-    <SectionHead id={s.list.id} title={s.list.title} accent={s.list.accent} lede={s.list.lede} />
+    <SectionHead id={s.list.id} title={`${s.list.title} ${s.list.accent}`} lede={s.list.lede} />
     <ul class="sk-list" aria-label={s.list.label}>
       {SKILLS.map((sk) => {
         const x = s.list.items[sk.id];
@@ -127,8 +132,6 @@ const STEPS = [
     <p class="sk-source">
       <a class="dt-btn" href={PLUGIN.repo} rel="noopener">{s.source.plugin}</a>
       <a class="dt-btn" href={PLUGIN.marketplaceRepo} rel="noopener">{s.source.marketplace}</a>
-    </p>
-    <p class="sk-source">
       <a class="dt-btn" href={i18n.localeHref(locale, COMMANDS_ROUTE)} data-commands-link>{s.commandsLink}</a>
     </p>
   </Section>
@@ -145,6 +148,11 @@ const STEPS = [
   .sk-hero .dt-lede { margin: 1.3rem 0 0; }
   .sk-hero__status { margin: 1.6rem 0 0; }
   .sk-copy { margin-top: 1.6rem; }
+  /* the hero: copy on the left, the painting on the right from 1100px; on narrower screens the painting follows the copy */
+  .sk-hero__grid { display: grid; gap: 1.6rem 3rem; grid-template-columns: minmax(0, 1fr); align-items: center; }
+  .sk-hero__text { min-width: 0; }
+  .sk-hero__art { justify-self: center; }
+  @media (min-width: 1100px) { .sk-hero__grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); } .sk-hero__art { justify-self: end; } }
 
   /* commands: a light code surface in both themes' tokens; they wrap, they never scroll sideways */
   .sk-code { margin: 0; padding: 0.7rem 0.95rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--dt-code-bg); color: var(--dt-code-fg); font: 500 0.86rem/1.55 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }

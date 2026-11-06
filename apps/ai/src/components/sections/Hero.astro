@@ -6,29 +6,21 @@
  * on the right, inside the content container (anchored to its right edge, so they never drift off on ultrawide screens).
  *
  * Under that, one row: the investigation lede, the "Ask in plain words" composer and the AI-agents film beside it (from
- * 1100px; stacked below). Then the navy band:
- *   wide screens  one real value followed across the three sources, its lines
- *                 running on into three floating views of the one answer;
- *   narrow        "the chain" (the same path as a route line) leading into a
- *                 swipeable carousel of those views, the chart first.
+ * 1100px; stacked below). The navy investigation band that used to follow is its own section now (Demo.astro), further down
+ * the page (design review 2026-11-06: the three problems and Perimeter come first).
  * The film is the kit's VideoThumb, so nothing loads from YouTube before a click; English only, like the Perimeter film below.
  */
 import AskComposer from '@datatug/site-kit/components/AskComposer.astro';
-import Note from '@datatug/site-kit/components/Note.astro';
 import HandText from '@datatug/site-kit/components/HandText.astro';
 import VideoThumb from '@datatug/site-kit/components/VideoThumb.astro';
 import { AGENTS_FILM } from '@datatug/site-kit/films';
 import { kitStrings } from '@datatug/site-kit/strings';
-import { HERO_RUN, RUN_SECONDS } from '@datatug/site-kit/demo';
 import { dict } from '../../i18n';
 import { APP_URL, DEMO_LIVE, PREVIEW_HREF, PROJECT_LIVE } from '../../lib/demo';
-import { SOURCES_JOINED } from '../../mock/investigation';
 import { fmt } from '../../lib/format';
 import { i18n } from '../../i18n/config';
 import { SKILLS_ROUTE } from '../../data/structure';
 import { repoFacts } from '../../lib/repo';
-import Flow from '../Flow.astro';
-import Views from '../Views.astro';
 import CopyPrompt from '../CopyPrompt.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import { GET_STARTED_ID, PERIMETER_ROUTE } from '../../data/install';
@@ -45,15 +37,6 @@ if (ledeParts.length !== 2) throw new Error(`hero.lede (${locale}) must contain 
 const skillsHref = i18n.localeHref(locale, SKILLS_ROUTE);
 const perimeterHref = i18n.localeHref(locale, PERIMETER_ROUTE);
 const facts = await repoFacts();
-const C = HERO_RUN.counts;
-const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-// Each number is followed by its label in the form that agrees with it; the time is the measured one from the recorded run.
-const stats = [
-  { n: nf.format(C.resultRows), l: fmt(h.stats.countries, { n: C.resultRows }, locale) },
-  { n: nf.format(SOURCES_JOINED), l: fmt(h.stats.sources, { n: SOURCES_JOINED }, locale) },
-  { n: nf.format(C.aiTokens), l: fmt(h.stats.tokens, { n: C.aiTokens }, locale) },
-  { n: fmt(h.timeValue, { s: nf.format(RUN_SECONDS) }, locale), l: h.stats.time },
-];
 ---
 
 <section class="hero" id="ask" aria-labelledby="hero-title">
@@ -96,24 +79,6 @@ const stats = [
     </div>
   </div>
 
-  <div class="hero__band dt-immersive">
-    <div class="dt-container">
-      <div class="hero__stage">
-        <div class="hero__flow">
-          <Flow locale={locale} />
-          <Note arrow="none" class="hero__flow-note">{t.meaning.note}</Note>
-        </div>
-        <Views locale={locale} />
-      </div>
-      <div class="hero__run">
-        <ul class="hero__stats" aria-label={h.statsLabel}>
-          {stats.map((s) => <li><b>{s.n}</b><span>{s.l}</span></li>)}
-        </ul>
-        <p class="hero__caption">{h.statsCaption}</p>
-        <Note arrow="none" class="hero__band-note">{h.views.note}</Note>
-      </div>
-    </div>
-  </div>
 </section>
 
 <style is:global>
@@ -185,19 +150,4 @@ const stats = [
   }
   :root[data-theme='dark'] .hero__note { color: var(--color-sea); }
 
-  .hero__band { position: relative; padding-block: clamp(2rem, 4vw, 3.4rem) clamp(2.5rem, 4.5vw, 4rem); color: var(--color-text); overflow: clip; }
-  .hero__stage { display: grid; gap: 1.6rem; grid-template-columns: minmax(0, 1fr); }
-  .hero__flow-note { display: none; color: var(--color-sea); transform: rotate(-3deg); margin-top: 1.2rem; }
-  @media (min-width: 1100px) {
-    .hero__stage { grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr); gap: 0 4.6rem; align-items: center; padding-block: 0.5rem 2rem; }
-    .hero__flow-note { display: block; }
-  }
-  .hero__run { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; margin-top: clamp(1.6rem, 3vw, 2.4rem); padding-top: clamp(1.2rem, 2.4vw, 1.8rem); border-top: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent); }
-  .hero__stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 1rem 2.4rem; }
-  @media (min-width: 640px) { .hero__stats { grid-template-columns: repeat(4, max-content); } }
-  .hero__stats b { display: block; font: 800 clamp(1.9rem, 1.3rem + 1.6vw, 2.7rem)/1 var(--font-display); letter-spacing: -0.05em; }
-  .hero__stats span { font-size: 0.84rem; color: var(--color-text-muted); }
-  .hero__caption { margin: 0; max-width: 20rem; font-size: 0.88rem; color: var(--color-text-muted); }
-  .hero__band-note { display: none; color: var(--color-sea); transform: rotate(-3deg); margin-left: auto; }
-  @media (min-width: 1100px) { .hero__band-note { display: block; } }
 </style>

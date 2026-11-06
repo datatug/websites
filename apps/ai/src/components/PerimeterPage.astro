@@ -14,7 +14,7 @@
  * are the direction and carry Planned statuses. All copy is in the dictionaries (`perimeterPage`); the skeleton
  * (pillars, story steps, their features and the illustration's sample values) is data/structure.ts.
  *
- *   from 1100px   pillars and trust items in columns, the story as a two-column timeline
+ *   from 1100px   pillars and trust items in columns, the story as a one-column timeline beside its sticky painting
  *   narrow        one column (no sideways scroll)
  */
 import Page from '../layouts/Page.astro';
@@ -69,7 +69,7 @@ const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', 
   </section>
 
   <Section id={p.pillars.id} class="pp">
-    <SectionHead id={p.pillars.id} title={p.pillars.title} accent={p.pillars.accent} lede={p.pillars.lede} />
+    <SectionHead id={p.pillars.id} title={`${p.pillars.title} ${p.pillars.accent}`} lede={p.pillars.lede} />
     <ol class="pp-pillars">
       {PERIMETER_PILLARS.map((x, i) => (
         <li class="pp-pillar" data-pillar={x.id}>
@@ -83,13 +83,13 @@ const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', 
   </Section>
 
   <Section id={p.story.id} band class="pp">
-    <div class="pp-top">
-      <SectionHead id={p.story.id} title={p.story.title} accent={p.story.accent} lede={p.story.lede}>
-        <StatusPill status="concept" locale={locale} label={p.story.label} />
-      </SectionHead>
-      <CardArt name="p-scenario-login" alt={p.story.artAlt} width={1376} height={768} night class="pp-story__art" sizes="(min-width: 1000px) 520px, 92vw" />
-    </div>
-    <ol class="pp-story" aria-label={p.story.stepsLabel} data-illustrative>
+    <SectionHead id={p.story.id} title={`${p.story.title} ${p.story.accent}`} lede={p.story.lede}>
+      <StatusPill status="concept" locale={locale} label={p.story.label} />
+    </SectionHead>
+    {/* the painting beside a one-column timeline: sticky on the left on wide screens, above the steps on phones */}
+    <div class="pp-story-wrap">
+      <div class="pp-story__aside"><CardArt name="p-scenario-login" alt={p.story.artAlt} width={1376} height={768} night class="pp-story__art" sizes="(min-width: 1100px) 460px, 92vw" /></div>
+      <ol class="pp-story" aria-label={p.story.stepsLabel} data-illustrative>
       {PERIMETER_STORY.map((x, i) => (
         <li class="pp-step" data-step={x.id}>
           <span class="pp-num" aria-hidden="true">{i + 1}</span>
@@ -101,7 +101,8 @@ const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', 
           </div>
         </li>
       ))}
-    </ol>
+      </ol>
+    </div>
     {/* The vision film (2:16), where Perimeter is going, under the scenario that illustrates it; its poster is the film's closing wide shot. */}
     <figure class="pp-story__film" data-perimeter-vision-film>
       <VideoThumb id={PERIMETER_FILM.id} poster={VISION_POSTER} posterWidth={1920} posterHeight={1080} title={pm.film.title} play={pm.film.play} player={pm.film.player} close={pm.film.close} duration={PERIMETER_FILM.duration} objectPosition="50% 50%" aspect="16 / 9" />
@@ -110,7 +111,7 @@ const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', 
   </Section>
 
   <Section id={p.trust.id} class="pp">
-    <SectionHead id={p.trust.id} title={p.trust.title} accent={p.trust.accent} />
+    <SectionHead id={p.trust.id} title={`${p.trust.title} ${p.trust.accent}`} />
     <ul class="pp-trust">
       {(['local', 'before', 'bypass', 'today'] as const).map((k) => (
         <li class="pp-trust__item" data-trust={k}>
@@ -126,7 +127,7 @@ const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', 
   </Section>
 
   <Section id="perimeter-start" band class="pp">
-    <h2 class="dt-h2" id="perimeter-start-title">{p.closing.title} <span class="dt-grad-text">{p.closing.accent}</span></h2>
+    <h2 class="dt-h2" id="perimeter-start-title">{p.closing.title} {p.closing.accent}</h2>
     <p class="dt-lede pp-closing">{p.closing.text}</p>
     <CopyPrompt locale={locale} doc="perimeter" label={p.cta} id="perimeter-install-end" class="pp-cta">
       <a class="dt-btn" href={PRICING_URL} data-pricing-link>{p.closing.pricing}</a>
@@ -162,22 +163,27 @@ const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', 
   .pp-pillar__status { margin: 0; font-size: 0.86rem; }
   @media (min-width: 900px) { .pp-pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-  .pp-story { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; grid-template-columns: minmax(0, 1fr); counter-reset: none; }
-  .pp-step { min-width: 0; display: flex; gap: 0.9rem; align-items: flex-start; padding: 1rem 1.2rem; background: var(--color-surface); border: 1px dashed var(--color-border-strong); border-radius: 18px; }
+  /* the scenario: one column of steps as a timeline (a line runs through the numbers), the painting sticky beside it from 1100px */
+  .pp-story-wrap { display: grid; gap: clamp(1.4rem, 3vw, 2rem); grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .pp-story__aside { min-width: 0; }
+  .pp-story__art { width: min(100%, 34rem); }
+  @media (min-width: 1100px) {
+    .pp-story-wrap { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 3rem; }
+    .pp-story__aside { position: sticky; top: calc(var(--header-h, 4rem) + 1.5rem); }
+    .pp-story__art { width: 100%; }
+  }
+  .pp-story { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; grid-template-columns: minmax(0, 1fr); }
+  .pp-story::before { content: ''; position: absolute; left: calc(1.2rem + 1.05rem - 1px); top: 1.5rem; bottom: 1.5rem; width: 2px; background: color-mix(in srgb, var(--color-accent) 35%, transparent); }
+  .pp-step { position: relative; min-width: 0; display: flex; gap: 0.9rem; align-items: flex-start; padding: 1rem 1.2rem; background: var(--color-surface); border: 1px dashed var(--color-border-strong); border-radius: 18px; }
+  .pp-step .pp-num { position: relative; z-index: 1; }
   .pp-step__body { min-width: 0; display: grid; gap: 0.4rem; }
   .pp-step__title { margin: 0; font: 800 1.08rem/1.25 var(--font-display); letter-spacing: -0.02em; }
   .pp-step__text { margin: 0; color: var(--color-text-muted); font-size: 0.94rem; line-height: 1.5; }
   .pp-step__shows { margin: 0.1rem 0 0; }
   .pp-step__shows code { display: block; padding: 0.45rem 0.7rem; border-radius: var(--radius-sm); background: var(--dt-code-bg); color: var(--dt-code-fg); font: 500 0.82rem/1.5 var(--font-mono); white-space: normal; overflow-wrap: anywhere; }
   .pp-step__status { margin: 0; font-size: 0.82rem; }
-  /* the scenario's heading with its painting: side by side on wide screens, stacked on narrow ones */
-  .pp-top { display: grid; gap: 1.2rem 3rem; grid-template-columns: minmax(0, 1fr); align-items: center; margin-bottom: clamp(2rem, 1rem + 3vw, 3.5rem); }
-  .pp-top > .dt-head { margin-bottom: 0; }
-  .pp-story__art { justify-self: center; width: min(100%, 30rem); }
-  @media (min-width: 1000px) { .pp-top { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); } .pp-story__art { justify-self: end; max-width: 33rem; width: 100%; } }
   .pp-story__film { margin: clamp(1.6rem, 3vw, 2.4rem) auto 0; max-width: 46rem; display: grid; gap: 0.55rem; min-width: 0; }
   .pp-story__film > * { min-width: 0; }
-  @media (min-width: 1100px) { .pp-story { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.4rem; } }
 
   .pp-trust { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
   .pp-trust__item { min-width: 0; padding: 1.15rem 1.3rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 18px; }
