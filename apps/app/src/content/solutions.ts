@@ -129,7 +129,7 @@ export const SOLUTIONS: readonly Solution[] = [
     reading: [
       { href: '/en/pain-points/ungoverned-agent-database-access/', text: 'safe AI agent database access' },
       { href: '/en/features/mcp-server/', text: 'MCP for database' },
-      { href: 'https://datatug.ai/', text: 'DataTug for AI agents' },
+      { href: 'https://datatug.ai/perimeter/', text: 'Perimeter for AI agents: set it up with your agent' },
     ],
   },
   {
