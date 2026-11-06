@@ -109,4 +109,13 @@ const jsonld = [
     html:not(.js) .dt-header:has(.dt-doors [data-door='skills']) .dt-mobile-menu { display: block !important; }
     html:not(.js) .dt-header:has(.dt-doors [data-door='skills']) .dt-menu-btn { display: none !important; }
   }
+  /*
+   * Phones (design review 2026-11-06): the home page's persistent bar ("See how DataTug answers"), the analytics consent
+   * banner and the feedback pill stacked up at the bottom of the screen. While the consent banner is open, the bar steps
+   * aside, and so does the feedback pill; both come back once a choice is made.
+   */
+  @media (max-width: 480px) {
+    html:has(.dt-consent:not([hidden])) .dt-bar { display: none; }
+    html:has(.dt-consent:not([hidden])) .feedback-launcher { visibility: hidden; }
+  }
 </style>

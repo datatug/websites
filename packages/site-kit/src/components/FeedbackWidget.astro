@@ -83,6 +83,8 @@ const label = labels[locale] ?? labels.en;
   }
   .feedback-launcher[hidden] { display: none; }
   .feedback-launcher svg { width: 28px; height: 28px; flex: none; color: var(--feedback-mark, #d4ef83); }
+  /* the label's wrapper (for the compact state) passes the pointer to the button, so the button stays the hit target */
+  .feedback-launcher__label { pointer-events: none; }
   :global(html[data-theme='dark']) .feedback-launcher {
     --feedback-background: #344538;
     --feedback-foreground: #e2edcf;
