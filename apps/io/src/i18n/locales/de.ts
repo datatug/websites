@@ -45,7 +45,7 @@ export const aiCopy = {
     {
       "title": "Integriert in Ihren KI-Agenten",
       "text": "Claude Code Skills unterstützen Projekt-Setup, Discovery, Schema-Scans und Validierung. Der lokale MCP-Server bietet Projekt-Discovery, Schemas und gespeicherte SQL-Abfragen. Erkunden Sie gespeicherte SQLite-Ergebnisse als Tabellen und Datensätze, sortieren und blättern Sie durch Zeilen und führen Sie Abfragen mit Parametern im MCP Apps Explorer Developer Preview erneut aus. Getestet mit dem Contributor-Referenzhost; siehe den MCP-Leitfaden für den unterstützten Umfang.",
-      "first": "/plugin marketplace add sneat-co/ai-marketplace",
+      "first": "/plugin marketplace add datatug/ai-marketplace",
       "label": "Starten mit"
     }
   ],

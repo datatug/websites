@@ -1,0 +1,59 @@
+# 0.127.0: datatug query run --help
+
+  Runs one TugQL query against a database URL through the DALgo access policies
+  found in ~/.datatug/policies/ (override with --policies-dir or $DATATUG_POLICIES_DIR),
+  exactly as a secured application would for the principal named by --as/--role/--group.
+  Result rows go to stdout in the chosen format; the limitations the policies
+  applied (row conditions, field allow-lists, the deciding rule) go to stderr.
+
+  For saved federated TugQL, --format jsonl and csv stream one flat equality
+  join without top-level ordering or aggregation. The joined dimension must
+  declare a stable scan order and limit of at most 10000 rows; it is indexed
+  in memory while fact rows and HTTP lookups stream in bounded batches.
+  CSV additionally requires explicit result columns. Other federated query
+  shapes can use json, yaml or grid, which collect the result before output.
+
+  Examples:
+    datatug query run --db ingitdb://./crm --from customers --as alice
+    datatug query run --db sqlite:///tmp/crm.db -f report.tugql.yaml --as alice --role support --format csv
+    datatug query run --db ingitdb://./crm --from products --var minPrice=10 --format json
+    datatug query run --db env:SHOP_PG_URL -f report.tugql.yaml --as alice   # SHOP_PG_URL holds the whole connection
+  URL
+    datatug query run --db env:DATATUG_POSTGREST_ITEMS --from items --limit 10 --no-policies   # a PostgREST relation;
+  credentials stay in DATATUG_POSTGREST_*
+    datatug query run --db env:DATATUG_LIBSQL_DB --from items --limit 10 --no-policies   # a libSQL table; the token
+  stays in DATATUG_LIBSQL_BEARER
+    datatug query run --db datatug://shop/crm --from customers --no-policies   # crm is a source of the registered
+  project shop
+    datatug query run --project ./demo-project-1 --query customers/customer-invoices --as alice --var CustomerId=5
+    datatug query run --project demo-project-1 --query reference/country-facts --env local --var name=Brazil
+
+  USAGE
+
+    datatug query run [--flags]
+
+  FLAGS
+
+    --as            Principal user ID; also sets $currentUser
+    --client        Caller id, e.g. claude-mod: after the command, make sure the local DataTug API daemon runs ($DATATUG_CLIENT is the fallback). Never changes stdout
+    --config        Explicit settings file (default: ~/.datatug.yaml); parent directory must exist
+    --db            Database URL (duckdb://, sqlite://, ingitdb://, postgres://, mysql://, oracle://, sqlserver://, http://, https://, openvaultdb://, bigquery://, mongodb://, mongodb+srv://, firestore://, couchdb://, couchdb+https://, couchdb+http://, postgrest://, postgrest+https://, postgrest+http://, libsql://, libsql+https://, libsql+http://, or env:NAME naming an environment variable that holds one), or datatug://<project>/<db>[?env=<ENV>] for a database that is a source of a registered project (datatug:///<db> for the current project)
+    --env           Environment ID the saved query runs against (default: the project's only environment)
+    -f --file       Tugql query document (YAML or JSON); '-' reads stdin
+    --format        Output format: grid, json, jsonl, yaml, csv (grid)
+    --from          Select every row and field of this root collection (alternative to -f)
+    --group         Principal group (repeatable)
+    -h --help       Help for run
+    --limit         Read at most this many rows (only with --from; a -f query states its own limit); a CouchDB, PostgREST or libSQL --from read defaults to 100 when no --limit is given
+    --no-policies   Run without any access policy
+    --offset        Skip this many rows first (only with --from); rows are ordered by primary key, or by rowid in SQLite, so pages are stable
+    --policies-dir  Policies directory (default $DATATUG_POLICIES_DIR or ~/.datatug/policies)
+    --policy        Additional policy document, applied after the directory (repeatable)
+    --project       Project directory or registered project ID (alternative to --db; runs a saved --query by ID)
+    --query         Saved query ID to run, e.g. customers/customer-invoices (requires --project)
+    -q --quiet      Do not report applied policy limitations on stderr
+    --result-id     Write the result to private files under ~/.datatug/query-results/<id>/ instead of printing rows; stdout gets one path-free JSON line
+    --result-rows   Rows kept with --result-id (1 to 10000) (2000)
+    --role          Principal role (repeatable)
+    --sql           Sql query to run against --db (alternative to -f): on PostgreSQL, MySQL, Oracle and SQL Server one SELECT or WITH query, read-only; '-' reads stdin
+    --var           Policy or query variable name=value (repeatable); values are YAML scalars or [lists]

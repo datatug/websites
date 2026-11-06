@@ -1,0 +1,91 @@
+---
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import PageHeader from '../../../components/inner/PageHeader.astro';
+import Section from '../../../components/inner/Section.astro';
+import Breadcrumbs from '../../../components/seo/Breadcrumbs.astro';
+import Related from '../../../components/inner/Related.astro';
+import { evidenceURL, release } from '../../../data/supported-databases.mjs';
+import { LINKS, SEO_LINKS } from '../../../links';
+import '../../../styles/seo-article.css';
+
+const title = 'MongoDB query tool CLI';
+const description = 'A MongoDB query tool CLI. Query MongoDB from the CLI with TugQL: one collection, scalar filters, 16 MiB BSON budget. Browser and hosted use are unverified.';
+const crumbs = [
+  { name: 'Home', href: '/', item: 'https://datatug.app/' },
+  { name: 'Supported databases', href: LINKS.supportedDatabases, item: 'https://datatug.app/en/supported-databases/' },
+  { name: title, href: LINKS.mongodbQueryTool, item: 'https://datatug.app/en/supported-databases/mongodb/' },
+];
+const lede = 'A MongoDB query tool CLI is a terminal program that reads a MongoDB database. MongoDB is a document database. SQL (Structured Query Language) is the language a relational database runs, and this path rejects it. The command-line interface (CLI) is the datatug program in a terminal. TugQL is DataTug\'s query language for one collection, filters and columns. BSON (Binary JSON) is MongoDB\'s binary document format, and JSON (JavaScript Object Notation) is a text format the command can print. A read-role identity is a database login allowed to read. Query run is the datatug command that reads rows. A Web UI (user interface) is the browser and the hosted app, and this page does not claim that path. To query MongoDB from the CLI, DataTug runs TugQL through query run. Redis is an in-memory data store with its own page. MongoDB direct CLI queries have been available since DataTug CLI 0.125.1.';
+const addressExample = `export SHOP_MONGO_URL='mongodb://reader:password@localhost:27017/shop?authSource=shop'
+datatug query run --db env:SHOP_MONGO_URL --from products --no-policies --format json`;
+const fileExample = `from: {name: products}
+columns:
+  - field: name
+  - field: price
+where:
+  op: '>='
+  left: {field: price}
+  right: {param: minPrice}
+orderBy:
+  - field: price
+    desc: true
+limit: 20`;
+const fileCommand = `datatug query run --db env:SHOP_MONGO_URL -f products.tugql.yaml --var minPrice=10 --no-policies --format json`;
+---
+<InnerLayout title={title} description={description}>
+  <div class="container seo-prose">
+    <Breadcrumbs crumbs={crumbs} />
+  </div>
+  <PageHeader eyebrow="Supported databases" title={title} lede={lede} />
+  <Section id="command" title="The command the guide shows">
+    <div class="seo-prose">
+      <p>The source guide is <a href={evidenceURL('docs/databases/mongodb.md')}>docs/databases/mongodb.md</a> at the CLI revision the <a href="/en/supported-databases/#mongodb">supported databases</a> catalogue cites. <a href="https://github.com/datatug/datatug-cli">DataTug CLI is open source</a> under the <a href={evidenceURL('LICENSE')}>Apache License 2.0</a>. The command it shows is:</p>
+      <pre><code>{addressExample}</code></pre>
+      <p>The password in that example is the guide's placeholder. The address lives in an environment variable, a name the operating system holds outside the project files, and <code>--db env:SHOP_MONGO_URL</code> reads it. The address must select the database. <code>mongodb://</code> and <code>mongodb+srv://</code> both work. Use a database read-role identity. <code>--from products</code> names one root collection. <code>--format json</code> prints JSON.</p>
+      <p>The guide says <code>--no-policies</code> explicitly selects unrestricted reads for this local command. It is not a switch that removes write permission from the database login. Use a read-role identity when you only want to query.</p>
+    </div>
+  </Section>
+  <Section id="shape" title="What the query can say" band>
+    <div class="seo-prose">
+      <p>The catalogue and the guide agree on the shape. One root collection. Scalar filters: the guide names top-level scalar equality and range comparisons, and AND and OR. Projection, which chooses fields. Ordering. Limits up to 1000. The guide says an omitted limit returns at most 1000 documents. Offsets up to 100000. A 16 MiB (mebibyte) BSON budget. MongoDB's own null, missing-field and comparison rules apply. An expression the path does not support fails explicitly.</p>
+      <p>A TugQL file can filter, project and order that collection. The guide shows this file, then the command under it. <code>minPrice</code> is a named value passed with <code>--var</code>, not text pasted into the filter.</p>
+      <pre><code>{fileExample}</code></pre>
+      <pre><code>{fileCommand}</code></pre>
+      <div class="seo-table-wrap" tabindex="0" role="region" aria-label="MongoDB CLI query bounds">
+        <table class="seo-table">
+          <caption>MongoDB through query run</caption>
+          <thead><tr><th scope="col">Question</th><th scope="col">What the CLI does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Address</th><td><code>mongodb://</code> or <code>mongodb+srv://</code>, and the address selects the database. The login is a read-role identity.</td></tr>
+            <tr><th scope="row">Query</th><td>TugQL via <code>query run</code>, since CLI 0.125.1. SQL text is rejected. The guide says <code>--sql</code> is for SQL sources.</td></tr>
+            <tr><th scope="row">Shape</th><td>One root collection, scalar filters, projection and ordering.</td></tr>
+            <tr><th scope="row">Bounds</th><td>Limits up to 1000, offsets up to 100000, and a 16 MiB BSON budget.</td></tr>
+            <tr><th scope="row">Browser and hosted app</th><td>Not verified by this catalogue.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Section>
+  <Section id="unavailable" title="What is unavailable">
+    <div class="seo-prose">
+      <p>Nested paths, joins, aggregation, cursors, scripts and writes are unavailable. The guide names raw Mongo commands and JavaScript among what it refuses, and it says copying into MongoDB is refused. You cannot join MongoDB to PostgreSQL or MySQL through this command. The how-to for those two engines is <a href={LINKS.joinPostgresqlAndMysql}>join PostgreSQL and MySQL</a>, and it does not include MongoDB.</p>
+    </div>
+  </Section>
+  <Section id="policies" title="Policies" band>
+    <div class="seo-prose">
+      <p>Configured DataTug policies use the shared structured-query executor. That is the catalogue's statement, and the guide says the same thing in the other direction: <code>--no-policies</code> is the explicit opt-out for a trusted local command. The guide says never to grant unrestricted source access to an untrusted principal. This page does not add a flag the guide does not show.</p>
+    </div>
+  </Section>
+  <Section id="browser" title="Browser and hosted use">
+    <div class="seo-prose">
+      <p>Browser and hosted availability are unverified. The catalogue's Web UI cell for MongoDB reads "Not verified by this catalogue". This page does not claim the browser or the hosted app can query MongoDB. A local CLI check does not establish that path.</p>
+    </div>
+  </Section>
+  <Section id="next" title="Redis, Firestore, and the catalogue">
+    <div class="seo-prose">
+      <p><a href={LINKS.redisQueryTool}>Redis query tool</a> is the other direct CLI path from the same release. It reads keys with native commands and does not run TugQL. <a href={LINKS.queryFirestoreWithSql}>Query Firestore with SQL</a> is the document-database page that also rejects SQL. The <a href={LINKS.sqlCli}>SQL CLI tool</a> page is the terminal program these commands belong to. Install it from <a href={LINKS.install}>the installer</a>.</p>
+      <p>The current reviewed catalogue release is <a href={release.url}>DataTug CLI {release.version}</a>. MongoDB direct CLI queries have been available since <a href="https://github.com/datatug/datatug-cli/releases/tag/v0.125.1">DataTug CLI 0.125.1</a>. The <a href={LINKS.supportedDatabases}>supported databases</a> catalogue is the operation-by-operation list, and the MongoDB row stays at <a href="/en/supported-databases/#mongodb">#mongodb</a>.</p>
+    </div>
+  </Section>
+  <Related links={[SEO_LINKS.redis, SEO_LINKS.sqlCli, { href: LINKS.queryFirestoreWithSql, text: 'query Firestore with SQL' }, { href: LINKS.supportedDatabases, text: 'supported databases' }, SEO_LINKS.learn]} />
+</InnerLayout>

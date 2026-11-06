@@ -1,0 +1,19 @@
+# 0.127.0: datatug self-update --help
+
+  Update the installed datatug binary in place
+
+  USAGE
+
+    datatug self-update [--flags]
+
+  FLAGS
+
+    --allow-downgrade  Permit installing a --version older than the running build
+    --check            Report whether a newer release is available without applying it
+    --client           Caller id, e.g. claude-mod: after the command, make sure the local DataTug API daemon runs ($DATATUG_CLIENT is the fallback). Never changes stdout
+    --config           Explicit settings file (default: ~/.datatug.yaml); parent directory must exist
+    --dry-run          Report what would happen without downloading or writing anything
+    --format           Output format: text|json (text)
+    -h --help          Help for self-update
+    --version          Install a specific release tag (leading "v" optional) instead of the latest
+    -y --yes           Skip the interactive confirmation prompt

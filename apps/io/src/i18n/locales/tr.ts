@@ -45,7 +45,7 @@ export const aiCopy = {
     {
       "title": "Yapay zeka ajanınıza entegre",
       "text": "Claude Code becerileri proje kurulumunu, keşfi, şema taramalarını ve doğrulamayı destekler. Yerel MCP sunucusu proje keşfini, şemaları ve kaydedilmiş SQL sorgularını sunar. Kaydedilmiş SQLite sonuçlarını tablo ve kayıt olarak keşfedin, satırları sıralayın ve sayfalayın ve MCP Apps explorer geliştirici önizlemesinde sorguları parametrelerle yeniden çalıştırın. Katkıda bulunan referans ana bilgisayarıyla test edildi; desteklenen kapsam için MCP kılavuzuna bakın.",
-      "first": "/plugin marketplace add sneat-co/ai-marketplace",
+      "first": "/plugin marketplace add datatug/ai-marketplace",
       "label": "Şununla başla"
     }
   ],

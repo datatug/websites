@@ -1,0 +1,78 @@
+/* The before/after workflow (BeforeAfter.astro): "Today" on cool grey paper, "With DataTug" on warm paper in the narrative's ochre and navy.
+   One light palette, so it reads the same under a dark OS preference. Without .is-toggle (no JS, reduced motion, phones) both columns show. */
+.ba { --ba-ochre: #c9a46a; --ba-ink: var(--color-fg); --ba-cool: #eef1f5; --ba-warm: #fdf8ee; }
+.ba h2 { margin: 0 0 .35rem; }
+.ba__who { margin: 0 0 1rem; color: var(--color-fg-muted); font-size: .95rem; }
+.ba__who span { font-weight: 800; color: var(--ba-ink); }
+.ba__stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.25rem; }
+.ba__side { position: relative; min-width: 0; padding: 1.2rem 1.25rem 1.3rem; border-radius: .9rem; overflow: hidden; }
+/* the two surfaces (design review): cream for Today, white with a navy top rule for With DataTug */
+.ba__before { border: 1.5px solid #e6d9bd; background: #fbf6ea; }
+.ba__after { border: 1.5px solid #d6dde8; border-top: 4px solid var(--ba-ink); background: #fff; }
+.ba__notyet { margin: -.6rem 0 1rem; color: #5a6678; font-size: .82rem; }
+.ba__vignette { position: absolute; top: .5rem; right: .5rem; width: 110px; height: 110px; object-fit: contain; mix-blend-mode: multiply; opacity: .9; pointer-events: none; -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); }
+.ba__side h3 { position: relative; margin: 0 0 .5rem; padding-right: 110px; font-size: 1.05rem; letter-spacing: .02em; }
+.ba__before h3 { color: #4a5566; }
+.ba__after h3 { color: var(--ba-ink); }
+.ba__tally { position: relative; margin: 0 0 1.1rem; padding-right: 110px; font-size: .9rem; font-weight: 800; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.ba__before .ba__tally { color: #5a6678; }
+.ba__after .ba__tally { color: var(--ba-ink); }
+.ba__dot { color: #98a3b3; font-weight: 400; }
+.ba__steps { position: relative; display: grid; gap: .9rem; margin: 0; padding: 0; list-style: none; }
+.ba__steps li { position: relative; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: .7rem; align-items: start; }
+.ba__icon { position: relative; z-index: 1; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: #fff; }
+.ba__icon svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ba__before .ba__icon { color: #5a6678; box-shadow: inset 0 0 0 1.5px #b9c3cf; }
+.ba__after .ba__icon { color: #fff; background: var(--ba-ink); }
+.ba__card { display: grid; gap: .25rem; padding: .6rem .8rem .7rem; border-radius: .6rem; background: #ffffffd9; box-shadow: 0 2px 8px #1b2a4a0d; }
+.ba__before .ba__card { border: 1px solid #dde3ea; }
+.ba__after .ba__card { border: 1px solid #ecdcbf; }
+.ba__meta { color: #5a6678; font-size: .78rem; font-weight: 800; }
+.ba__after .ba__meta { color: #7a5a24; }
+.ba__text { color: var(--color-fg); font-size: .92rem; line-height: 1.55; }
+.ba__flag { justify-self: start; padding: .05rem .5rem; border: 1px solid #c58b80; border-radius: 999px; color: #8a3b2e; font-size: .7rem; font-weight: 800; }
+.ba__card .solution-needs { margin-top: .15rem; }
+/* connectors: dashed between before-steps, with "waiting…" where the work changes hands; one solid wake through the after-steps' icons */
+.ba__before .ba__steps li + li::before { content: ""; position: absolute; left: calc(1.1rem - 1px); top: -.9rem; height: .9rem; border-left: 2px dashed #a8b3c2; }
+.ba__wait { position: absolute; left: 1.75rem; top: -.95rem; color: #4f5a6b; font-size: .7rem; font-style: italic; font-weight: 700; line-height: .9rem; }
+.ba__before .ba__steps li.is-handoff { margin-top: .5rem; }
+.ba__before .ba__steps li.is-handoff::before { top: -1.4rem; height: 1.4rem; }
+.ba__before .ba__steps li.is-handoff .ba__wait { top: -1.25rem; }
+.ba__after .ba__steps::before { content: ""; position: absolute; left: calc(1.1rem - 1.5px); top: 1.1rem; bottom: 1.1rem; width: 3px; border-radius: 3px; background: linear-gradient(#7fb0d6, #3f7fae); }
+.ba__note { margin-top: .9rem; font-size: .85rem; }
+
+/* the card stack (JS, 900px and wider): the front card is in the flow, so the stage is as tall as it (the script animates the change on a
+   swap); the back card is placed behind it, as tall as the stage, its content clipped. Each card is 60% wide: the front one on the left, the
+   back one shifted right to the container's edge (66.667% of its own width), so its right 40% shows its face (.ba__peek): title, tally and
+   its first steps, readable on a light grey. Narrower than 900px there is no stack. */
+.ba__peek { display: none; }
+@media (min-width: 900px) {
+  .ba.is-stack .ba__stage { position: relative; display: block; max-width: none; padding: 0; overflow: visible; }
+  .ba.is-stack .ba__side { width: 60%; transform-origin: 50% 50%; transition: background-color .7s ease-in-out, border-color .7s ease-in-out, box-shadow .7s ease-in-out; }
+  .ba.is-stack .ba__stage[data-front="before"] .ba__before, .ba.is-stack .ba__stage[data-front="after"] .ba__after { position: relative; z-index: 2; transform: translate(0, 0); box-shadow: 0 20px 44px #1b2a4a24, 0 3px 10px #1b2a4a12; }
+  .ba.is-stack .ba__stage[data-front="before"] .ba__after, .ba.is-stack .ba__stage[data-front="after"] .ba__before {
+    position: absolute; top: 0; bottom: 0; left: 0; z-index: 1; overflow: hidden; transform: translate(66.667%, 0); border: 1.5px solid #c9d1dc; background: #eef1f5; box-shadow: 0 6px 16px #1b2a4a14; cursor: pointer;
+  }
+  .ba.is-stack .ba__stage[data-front="before"] .ba__after .ba__inner, .ba.is-stack .ba__stage[data-front="after"] .ba__before .ba__inner { visibility: hidden; }
+  .ba.is-stack .ba__stage[data-front="before"] .ba__after .ba__peek, .ba.is-stack .ba__stage[data-front="after"] .ba__before .ba__peek {
+    position: absolute; top: 0; bottom: 0; right: 0; left: calc(33.333% + 1.2rem); display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; padding: 1.3rem 1.2rem 1.3rem .2rem; color: #1f2b40;
+  }
+  .ba__peek-vignette { width: 84px; height: 84px; object-fit: contain; mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); }
+  .ba__peek-title { font-size: 1.15rem; }
+  .ba__peek-tally { color: #2c3a52; font-size: .9rem; font-weight: 800; line-height: 1.45; }
+  .ba__peek-steps { display: grid; gap: .4rem; margin: .2rem 0 0; padding: 0; }
+  .ba__peek-steps span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding-left: .7rem; border-left: 2px solid #b8c2d0; color: #2c3a52; font-size: .86rem; line-height: 1.4; }
+  .ba__peek-cue { margin-top: .3rem; padding: .4rem .9rem; border: 1.5px solid #6f7c90; border-radius: 999px; background: #fff; color: #1f2b40; font-size: .85rem; font-weight: 800; }
+  .ba.is-stack .ba__side[role="button"]:hover { background: #e6eaf0; }
+  .ba.is-stack .ba__side[role="button"]:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+}
+@media (prefers-reduced-motion: reduce) { .ba.is-stack .ba__side { transition: none !important; } }
+
+@media (max-width: 960px) {
+  .ba__stage { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .ba__side { padding: 1rem .9rem 1.1rem; }
+  .ba__vignette { width: 78px; height: 78px; }
+  .ba__side h3, .ba__tally { padding-right: 80px; }
+}

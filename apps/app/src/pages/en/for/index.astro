@@ -1,0 +1,35 @@
+---
+/** The persona pages' index (`/en/for/`, content/personas.ts): eight roles, each a card with its picture and its pain in its own words. */
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import RoleMatrix from '../../../components/solutions/RoleMatrix.astro';
+import { PERSONAS, PERSONAS_INDEX, personaArt, personaHref } from '../../../content/personas';
+import { SOLUTION_CTA } from '../../../content/solutions';
+import '../../../styles/features.css';
+import '../../../styles/solutions.css';
+import '../../../styles/personas.css';
+---
+<InnerLayout title={PERSONAS_INDEX.title} description={PERSONAS_INDEX.description}>
+  <div class="solutions-page persona-index">
+    <header class="container solution-hero">
+      <p class="eyebrow">For your role</p>
+      <h1>{PERSONAS_INDEX.title}</h1>
+      <p class="features-lede">{PERSONAS_INDEX.lede}</p>
+      <div class="features-hero__actions"><a class="features-button features-button--primary" href={SOLUTION_CTA.href}>{SOLUTION_CTA.label} <span aria-hidden="true">→</span></a><a class="features-button" href="/en/solutions/">All five solutions</a></div>
+    </header>
+    <section class="container" aria-labelledby="roles">
+      <h2 id="roles" class="sr-only">Eight roles</h2>
+      <ul class="persona-cards">
+        {PERSONAS.map((p, i) => { const art = personaArt(p.slug).card; return <li><a href={personaHref(p.slug)}>
+          <img src={art.src} srcset={art.srcset} sizes="(max-width: 640px) calc(100vw - 3rem), (max-width: 1100px) 45vw, 22vw" width={art.width} height={art.height} style={`object-position:${art.focus}`} alt="" aria-hidden="true" loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />
+          <span class="persona-cards__body"><span class="persona-cards__who">{p.who}</span><span class="persona-cards__name">{p.name}</span><span class="persona-cards__quote">{p.quote}</span><span class="persona-cards__go">See how DataTug helps <span aria-hidden="true">→</span></span></span>
+        </a></li>; })}
+      </ul>
+      <RoleMatrix />
+    </section>
+    <section class="container solution-close" aria-labelledby="try">
+      <h2 id="try">Try it on sample data</h2>
+      <p>{SOLUTION_CTA.note}</p>
+      <a class="features-button features-button--primary" href={SOLUTION_CTA.href}>{SOLUTION_CTA.label} <span aria-hidden="true">→</span></a>
+    </section>
+  </div>
+</InnerLayout>

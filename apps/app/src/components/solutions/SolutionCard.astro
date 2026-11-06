@@ -1,0 +1,14 @@
+---
+/**
+ * One card of the home page's "What do you need to do?" gate, also used on the persona pages (styles: home-solutions.css, inside a
+ * `.home-solutions__list`): the solution's picture, its name as a small label, the job as the headline, one line of pain and "Start here".
+ * The whole card is the link; data-funnel / data-solution mark the choice for analytics (no tracking is wired here).
+ */
+import { HOME_ENTRY, solutionArt, solutionHref, type Solution } from '../../content/solutions';
+
+/** `pitch` replaces the solution's own line of pain (a persona page: the sentence for that role); `id` anchors the card (`/en/for/<role>/#<solution>`). */
+interface Props { solution: Solution; funnel?: string; sizes?: string; pitch?: string; id?: string }
+const { solution: s, funnel = 'solutions-gate', sizes = '(max-width: 600px) 96px, (max-width: 1180px) 30vw, 18vw', pitch = s.pitch, id } = Astro.props;
+const art = solutionArt(s.slug).card;
+---
+<li id={id}><a href={solutionHref(s.slug)} data-funnel={funnel} data-solution={s.slug}><img class="home-solutions__art" style={`object-position:${art.focus}`} src={art.src} srcset={art.srcset} sizes={sizes} width={art.width} height={art.height} alt={s.alt} loading="lazy" decoding="async" /><span class="home-solutions__body"><span class="home-solutions__name">{s.name}</span><span class="home-solutions__job">{s.job}</span><span class="home-solutions__pitch">{pitch}</span><span class="home-solutions__start">{HOME_ENTRY.start} <span aria-hidden="true">→</span></span></span></a></li>

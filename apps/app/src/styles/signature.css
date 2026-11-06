@@ -1,0 +1,72 @@
+/* Each solution page's signature section (SolutionSignature.astro): larger than the rest of the page, one per page. One light palette. */
+.sig { --sig-ink: var(--color-fg); --sig-ochre: #c9a46a; }
+.sig h2 { margin: .2rem 0 1rem; font-size: clamp(1.5rem, 3vw, 2.1rem); letter-spacing: -.02em; }
+.sig__label { display: inline-block; margin: 0; padding: .2rem .65rem; border: 1px dashed #a86a00; border-radius: 999px; color: #6b4600; background: #fdf8ec; font-size: .78rem; font-weight: 800; }
+.sig__caption { margin: .9rem 0 0; color: #526987; font-size: .82rem; line-height: 1.5; }
+.sig-table__how { display: grid; gap: .5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.sig-table__how li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; color: var(--color-fg); font-size: .95rem; }
+.sig-table__how .solution-needs { margin: 0; }
+
+/* safe-data-access: the strip, full-bleed on a cool band */
+.sig--band { padding: clamp(2rem, 4vw, 3.2rem) 0; background: linear-gradient(180deg, #eef4fc, #f7fafe); border-block: 1px solid #d8e7fa; }
+.sig--band .solution-flow { box-shadow: 0 18px 44px #1b4d8b26; }
+.sig--band .solution-flow__title { margin: 1.3rem 1.4rem .3rem; font-size: clamp(1.3rem, 2.4vw, 1.7rem); color: #122b52; }
+.sig--band .solution-flow__steps { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; padding: 1.2rem 1.4rem 1.4rem; }
+.sig--band .solution-flow__text { font-size: 1rem; }
+
+/* incident-investigation: a vertical timeline */
+.sig-timeline { position: relative; display: grid; gap: 1rem; margin: 0; padding: 0 0 0 0; list-style: none; max-width: 46rem; }
+.sig-timeline::before { content: ""; position: absolute; left: 1.2rem; top: 1.2rem; bottom: 1.2rem; width: 3px; border-radius: 3px; background: #d6e2f2; }
+.sig-timeline li { position: relative; display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; column-gap: 1rem; align-items: center; padding: .8rem 1rem .8rem 0; }
+.sig-timeline__n { z-index: 1; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px var(--sig-ink); color: var(--sig-ink); font-weight: 800; }
+.sig-timeline__actor { grid-column: 2; color: #3c5888; font-size: .8rem; font-weight: 800; }
+.sig-timeline__text { grid-column: 2; color: var(--sig-ink); font-size: 1.12rem; font-weight: 700; }
+.sig-timeline__tone { grid-column: 3; grid-row: 1 / span 2; padding: .1rem .6rem; border: 1px solid currentColor; border-radius: 999px; color: #385579; font-size: .74rem; font-weight: 800; }
+.sig-timeline li.is-ok .sig-timeline__tone { color: #0b6b47; }
+.sig-timeline li.is-warn .sig-timeline__tone { color: #7a4d00; }
+.sig-timeline li.is-bad .sig-timeline__tone { color: #a3221b; }
+.sig-timeline li.is-bad .sig-timeline__n { background: #fdf3f2; }
+.sig-timeline li.is-warn .sig-timeline__n { background: #fdf8ec; }
+
+/* data-understanding: the column table */
+.sig-table__wrap { max-width: 46rem; overflow: hidden; border: 1.5px solid var(--sig-ochre); border-radius: .8rem; background: #fff; }
+.sig-table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.sig-table { table-layout: fixed; }
+.sig-table th, .sig-table td { padding: .8rem 1rem; overflow-wrap: anywhere; border-bottom: 1px solid #efe5d0; text-align: left; }
+.sig-table tbody tr:last-child > * { border-bottom: 0; }
+.sig-table thead th { background: #fdf8ee; color: #6b5a3a; font-size: .85rem; }
+.sig-table tbody th { color: #3c5888; font-weight: 700; }
+.sig-table code { overflow-wrap: anywhere; padding: .1rem .4rem; border-radius: .3rem; background: #f1f5fb; color: #102047; font-size: .95rem; }
+.sig-table td:last-child { font-weight: 800; color: var(--sig-ink); }
+
+/* data-exploration: two sources, one query, one result */
+.sig-query { display: grid; gap: .9rem; max-width: 52rem; padding: 1.2rem; border: 1px solid #bfd6f5; border-radius: .9rem; background: #fff; box-shadow: 0 16px 40px #1b4d8b1c; }
+.sig-query__sources { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.sig-query__sources > span:not([aria-hidden]) { padding: .35rem .75rem; border: 1px solid #d6e2f2; border-radius: .5rem; background: #f7fbff; color: #102047; font-size: .9rem; }
+.sig-query__code { margin: 0; padding: .9rem 1rem; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: .6rem; background: #102047; color: #e6eefc; font-size: .9rem; line-height: 1.6; }
+.sig-query__result { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.sig-query__result th, .sig-query__result td { padding: .5rem .7rem; border-bottom: 1px solid #e3eefb; text-align: left; }
+.sig-query__result th { color: #3c5888; font-size: .82rem; }
+.sig-query__result td.is-warn { color: #7a4d00; font-weight: 800; }
+
+/* data-monitoring: the alert card */
+.sig-alert { max-width: 38rem; padding: 1.2rem 1.3rem; border: 1px solid #e8c6c1; border-left: 5px solid #b3261e; border-radius: .8rem; background: #fff; box-shadow: 0 18px 40px #5a20201a; }
+.sig-alert__head { display: flex; align-items: center; gap: .5rem; margin: 0 0 .4rem; color: #8a1f18; font-weight: 700; }
+.sig-alert__dot { width: .65rem; height: .65rem; border-radius: 50%; background: #b3261e; }
+.sig-alert__what { margin: 0 0 .8rem; color: var(--sig-ink); font-size: 1.12rem; font-weight: 700; line-height: 1.45; }
+.sig-alert__evidence { display: grid; gap: .3rem; margin: 0 0 .9rem; }
+.sig-alert__evidence div { display: flex; gap: .6rem; font-size: .92rem; }
+.sig-alert__evidence dt { min-width: 6.5rem; color: #526987; font-weight: 700; }
+.sig-alert__evidence dd { margin: 0; color: var(--sig-ink); }
+.sig-alert__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
+.sig-alert__actions span { padding: .35rem .8rem; border: 1px solid #b7cbe6; border-radius: .5rem; color: #0d397e; font-size: .85rem; font-weight: 700; }
+@media (max-width: 480px) {
+  .sig-timeline li { grid-template-columns: 2.4rem minmax(0, 1fr); }
+  .sig-timeline__tone { grid-column: 2; grid-row: auto; justify-self: start; margin-top: .2rem; }
+  .sig-alert__evidence div { flex-direction: column; gap: 0; }
+}
+@media (max-width: 480px) { .sig-table th, .sig-table td { padding: .6rem .55rem; font-size: .9rem; } }
+.sig-query__result { table-layout: fixed; }
+.sig-query__result th, .sig-query__result td { overflow-wrap: anywhere; }
+.sig-query__sources > span { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .sig-query { padding: .8rem; } .sig-query__code { font-size: .8rem; } .sig-query__result th, .sig-query__result td { padding: .45rem .4rem; } }
