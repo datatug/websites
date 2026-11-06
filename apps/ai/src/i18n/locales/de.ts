@@ -2,10 +2,10 @@ import type { Dict } from './en.ts';
 
 export const de: Dict = {
   "meta": {
-    "title": "DataTug.ai: Ihre Daten haben Bedeutung. Lassen Sie KI sie verstehen.",
+    "title": "DataTug.ai: Geben Sie KI-Agenten Zugriff auf Daten. Nicht unbegrenzte Macht.",
     "description": {
-      "live": "DataTug ist ein Workspace, in dem Sie und KI verbundene Daten untersuchen. Antworten über Quellen hinweg, mit ihren Belegen, funktionieren schon heute. Geteilte Bedeutung und Gedächtnis werden offen entwickelt.",
-      "preview": "DataTug ist ein Workspace, in dem Sie und KI verbundene Daten untersuchen. Antworten über Quellen hinweg funktionieren heute in der CLI. Der Belegpfad, geteilte Bedeutung und Gedächtnis werden offen entwickelt."
+      "live": "Geben Sie KI-Agenten Zugriff auf Ihre Daten, ohne ihnen unbegrenzte Macht zu geben: DataTug Perimeter wird für begrenzten Zugriff, maskierte sensible Felder und freigegebene Änderungen gebaut. Antworten über Quellen hinweg, mit ihren Belegen, funktionieren schon heute.",
+      "preview": "Geben Sie KI-Agenten Zugriff auf Ihre Daten, ohne ihnen unbegrenzte Macht zu geben: DataTug Perimeter wird für begrenzten Zugriff, maskierte sensible Felder und freigegebene Änderungen gebaut. Antworten über Quellen hinweg funktionieren heute in der CLI."
     },
     "siteDescription": {
       "live": "DataTug.ai: verbundene Daten mit KI untersuchen, mit den Belegen hinter der Antwort.",
@@ -18,15 +18,18 @@ export const de: Dict = {
   },
   "og": {
     "lines": [
-      "Ihre Daten haben Bedeutung.",
-      "Lassen Sie KI sie verstehen."
+      "Geben Sie KI-Agenten Zugriff auf Daten.",
+      "Nicht unbegrenzte Macht."
     ],
-    "sub": "Untersuchen Sie verbundene Daten mit KI, offen. Geteilte Bedeutung und Gedächtnis sind das, was wir als Nächstes bauen.",
-    "alt": "DataTug.ai: ein Schlepper, der ein Containerschiff führt, mit der Schlagzeile „Ihre Daten haben Bedeutung. Lassen Sie KI sie verstehen.“"
+    "sub": "DataTug Perimeter entsteht für begrenzten Zugriff, maskierte sensible Felder und Änderungen, die Sie freigeben.",
+    "alt": "DataTug.ai: ein Schlepper, der ein Containerschiff führt, mit der Schlagzeile „Geben Sie KI-Agenten Zugriff auf Daten. Nicht unbegrenzte Macht.“"
   },
   "hero": {
-    "title": "Ihre Daten haben Bedeutung.",
-    "accent": "Lassen Sie KI sie verstehen.",
+    "title": "Geben Sie KI-Agenten Zugriff auf Daten.",
+    "accent": "Nicht unbegrenzte Macht.",
+    "sub": "Mit DataTug Perimeter sollen Ihre Agenten begrenzten Zugriff auf Ihre Datenbanken erhalten, sensible Felder nur maskiert sehen und Daten erst ändern, nachdem Sie zugestimmt haben. Starten Sie schon heute mit den DataTug Skills und den Zugriffsrichtlinien in der CLI.",
+    "perimeterCta": "Perimeter für Ihre Agenten festlegen",
+    "askLabel": "Fragen Sie Ihre Daten in einfachen Worten",
     "lede": {
       "live": "DataTug ist ein Workspace, in dem Sie und KI verbundene Daten untersuchen: in der Web-App, im Terminal oder in Ihrem eigenen Coding-Agent mit den {skills}. Antworten über Quellen hinweg, mit ihren Belegen, funktionieren schon heute. Geteilte Bedeutung und Gedächtnis sind das, was wir als Nächstes bauen.",
       "preview": "DataTug ist ein Workspace, in dem Sie und KI verbundene Daten untersuchen: in der Web-App, im Terminal oder in Ihrem eigenen Coding-Agent mit den {skills}. Antworten über Quellen hinweg funktionieren heute in der CLI. Der Belegpfad, geteilte Bedeutung und Gedächtnis sind das, was wir als Nächstes bauen."
@@ -363,7 +366,7 @@ export const de: Dict = {
         "harness": { "name": "DeepSeek Harness", "text": "Installiere das DataTug-Plugin in DeepSeek Harness: ein DataTug-Tab in der rechten Seitenleiste und ein `datatug`-Werkzeug für den Agenten." },
         "codex": {
           "name": "Codex",
-          "text": "Noch nicht aus diesem Marketplace installierbar. Das Plugin-Repository hat ein Codex-Manifest, das nicht getestet wurde, und der Codex-Katalog des Marketplaces listet DataTug nicht auf."
+          "text": "Im Codex-Katalog des Marketplaces gelistet, aber noch nicht in Codex getestet. Das Plugin-Repository hat ein Codex-Manifest."
         },
         "cursor": {
           "name": "Cursor",
@@ -957,6 +960,164 @@ export const de: Dict = {
       "exploring": "Eine Idee, die wir testen. Sie kann sich ändern oder verworfen werden."
     }
   },
+  "install": {
+    "copy": "Installationsanleitung kopieren",
+    "copiedButton": "Kopiert",
+    "copied": "Kopiert. Fügen Sie ihn in Ihren KI-Agenten ein.",
+    "failed": "Ihr Browser hat das Kopieren nicht erlaubt. Der Satz unten ist markiert: Kopieren Sie ihn mit Strg+C oder Cmd+C.",
+    "fallback": "Fügen Sie dies in Ihren KI-Agenten ein:",
+    "copiesHint": "Kopiert Anweisungen für Ihren KI-Agenten.",
+    "prompt": {
+      "skills": "Lies {url} und folge der Anleitung, um DataTug für mich einzurichten. Frag mich, bevor du etwas installierst oder Einstellungen änderst.",
+      "perimeter": "Lies {url} und folge der Anleitung, um DataTug Perimeter für mich einzurichten. Frag mich, bevor du etwas installierst oder Einstellungen änderst."
+    },
+    "read": "Die Anleitung lesen, die Ihr Agent bekommt",
+    "works": "Getestet mit Claude Code; funktioniert mit jedem Agenten, der eine Webseite lesen kann. Die Anleitung weist Ihren Agenten an, vor jeder Änderung nachzufragen und nie nach Datenbankpasswörtern zu fragen."
+  },
+
+  "problems": {
+    "id": "ai-problems",
+    "title": "Drei Probleme,",
+    "accent": "auf die jedes Team mit KI-Agenten stößt.",
+    "lede": "DataTug beantwortet jedes mit einem Teil derselben Plattform. Gemeinsam sind sie stärker.",
+    "label": "Drei Probleme mit KI-Agenten und Daten",
+    "items": {
+      "access": {
+        "kicker": "Unkontrollierter Zugriff",
+        "title": "Ein Agent mit Ihrem Datenbankpasswort kann alles tun.",
+        "text": "Perimeter wird gebaut, um eine Grenze zwischen Agent und Daten zu ziehen: Zugriff nur auf das, was die Aufgabe braucht, maskierte sensible Felder und Änderungen erst nach Ihrer Freigabe.",
+        "link": "So funktioniert Perimeter",
+        "artAlt": "Ein gemalter Hafendamm: Der Schlepper fährt durch das eine offene Tor, während die anderen Fahrrinnen mit Bojen abgesperrt sind."
+      },
+      "meaning": {
+        "kicker": "Kein Verständnis",
+        "title": "Agenten wissen nicht, was Ihre Daten bedeuten.",
+        "text": "MeaningGraph wird gebaut, um festzuhalten, was Tabellen und Spalten bedeuten und wie sie zusammenhängen. Die DataTug Skills bringen Ihrem Agenten schon heute die Befehle bei, die Ihre Daten lesen.",
+        "link": "So funktioniert Bedeutung",
+        "artAlt": "Ein Navigator studiert eine Seekarte, deren Inseln durch feine blaue Fäden verbunden sind."
+      },
+      "investigate": {
+        "kicker": "Verlorene Untersuchungen",
+        "title": "Agenten tun sich schwer, einem Problem über Systeme hinweg zu folgen.",
+        "text": "Detective wird gebaut, um den Fall festzuhalten: die verfolgten Datensätze, die ausgeführten Abfragen und das Gefundene, damit Sie und der Agent mit denselben Belegen arbeiten. Die Skills geben dem Agenten die Befehle.",
+        "link": "So funktionieren Untersuchungen",
+        "artAlt": "In der Abenddämmerung erfasst der Suchscheinwerfer des Schleppers einen einzelnen Containerstapel unter vielen am Kai."
+      }
+    },
+    "meetTitle": "Wo sie zusammentreffen",
+    "meet": [
+      "Perimeter bestimmt, was jeder Skill und jeder Untersuchungsschritt lesen darf.",
+      "MeaningGraph sagt Detective, wie Datensätze in verschiedenen Systemen zusammenhängen.",
+      "Über die Skills erreicht Ihr Agent alle drei."
+    ]
+  },
+
+  "perimeterPage": {
+    "meta": {
+      "title": "DataTug Perimeter: kontrollierter Datenzugriff für KI-Agenten | DataTug.ai",
+      "description": "DataTug Perimeter wird gebaut, um KI-Agenten begrenzten Zugriff auf Ihre Daten zu geben, sensible Felder zu maskieren, bevor sie den Agenten erreichen, und Änderungen erst nach Ihrer Freigabe auszuführen. Was heute funktioniert und wie Sie starten."
+    },
+    "eyebrow": "DataTug Perimeter",
+    "title": "Legen Sie einen Perimeter fest",
+    "accent": "für Ihre KI-Agenten.",
+    "lede": "Lassen Sie einen Agenten mit Ihren Datenbanken arbeiten, ohne ihm die Schlüssel zu geben. Perimeter wird gebaut, um zu entscheiden, was er lesen darf, zu verbergen, was er nicht sehen darf, und Sie zu fragen, bevor sich etwas ändert.",
+    "cta": "Perimeter für Ihre Agenten festlegen",
+    "skillsLink": "Nur die Skills? Zur Skills-Seite",
+    "pillars": {
+      "id": "perimeter-pillars",
+      "title": "Drei Kontrollen",
+      "accent": "zwischen einem Agenten und Ihren Daten.",
+      "lede": "Jede sagt, was heute funktioniert und was noch aussteht.",
+      "items": {
+        "access": {
+          "title": "Zugriff kontrollieren",
+          "text": "Legen Sie fest, welche Datenbanken, Tabellen, Zeilen und Felder ein Agent lesen darf. Heute: standardmäßig nur lesend, und Zugriffsrichtlinien in lokalen Dateien, die `datatug query run` anwendet, bevor es eine Zeile liest; eine Richtlinie kann alles verbieten, was ihre Regeln nicht erlauben.",
+          "artAlt": "Ein gemalter Hafendamm: Der Schlepper fährt durch das eine offene Tor, während die anderen Fahrrinnen mit Bojen abgesperrt sind."
+        },
+        "mask": {
+          "title": "Sensible Felder maskieren",
+          "text": "E-Mail-Adressen, Telefonnummern, Tokens und andere sensible Werte sollen maskiert werden, bevor sie den Agenten erreichen, damit sie weder in seinen Kontext noch zu seinem Modellanbieter gelangen. Heute kann eine lokale Richtlinie Felder mit einer Feld-Allowlist weglassen.",
+          "artAlt": "Das Containerschiff DATA wird durch das Hafentor geschleppt, einige seiner Container sind mit Planen abgedeckt."
+        },
+        "approve": {
+          "title": "Änderungen freigeben",
+          "text": "Ein Agent wird eine einzelne, konkrete Änderung mit Begründung und Zeitlimit anfragen. Sie genehmigen sie, und nur diese Operation wird ausgeführt. Agenten können heute nicht über DataTug schreiben.",
+          "artAlt": "Ein Hafen-Signalturm zeigt ein einzelnes grünes Licht, während der Schlepper die Bojenlinie überquert."
+        }
+      }
+    },
+    "story": {
+      "id": "perimeter-story",
+      "label": "Beispielszenario",
+      "title": "Ein Kunde kann sich nicht anmelden.",
+      "accent": "Wie ein Agent das innerhalb des Perimeters beheben wird.",
+      "lede": "Ein Beispiel dafür, wohin Perimeter sich entwickelt, keine Aufzeichnung eines echten Laufs. Maskierung, begrenzte Freigabe und das Audit-Protokoll sind geplant.",
+      "stepsLabel": "Das Szenario, Schritt für Schritt",
+      "artAlt": "Nachts liegt der Schlepper neben einem kleinen Hafenbüro mit einem erleuchteten Fenster und einem aufgeschlagenen Logbuch auf der Reling.",
+      "steps": {
+        "ask": {
+          "title": "Sie fragen den Agenten",
+          "text": "Kunde 4182 sagt, er kann sich nicht anmelden. Finde heraus, warum."
+        },
+        "read": {
+          "title": "Er liest innerhalb seines Bereichs",
+          "text": "Er darf die Tabelle der Konten lesen, und nur die Zeile dieses Kunden."
+        },
+        "mask": {
+          "title": "Sensible Werte kommen maskiert an",
+          "text": "Er sieht, dass das Konto nach fünf fehlgeschlagenen Versuchen gesperrt wurde. E-Mail-Adresse und Telefonnummer erreichen ihn maskiert."
+        },
+        "request": {
+          "title": "Er bittet um eine Änderung",
+          "text": "Konto 4182 entsperren: eine Zeile, ein Feld, für 15 Minuten, mit Begründung."
+        },
+        "approve": {
+          "title": "Sie genehmigen",
+          "text": "Sie sehen genau, was sich ändern wird und warum, und geben es frei."
+        },
+        "run": {
+          "title": "Nur diese Operation wird ausgeführt",
+          "text": "Die Entsperrung wird ausgeführt. Alles andere, was der Agent versucht, wird abgelehnt."
+        },
+        "audit": {
+          "title": "Es ist protokolliert",
+          "text": "Wer gefragt hat, wer genehmigt hat, was ausgeführt wurde und wann, in einem einzigen Audit-Eintrag."
+        }
+      }
+    },
+    "trust": {
+      "id": "perimeter-trust",
+      "title": "Was Perimeter versprechen kann,",
+      "accent": "und was nicht.",
+      "items": {
+        "local": {
+          "title": "Lokales DataTug ist keine Offline-KI",
+          "text": "DataTug läuft auf Ihrem Rechner, neben Ihren Daten. Das Modell Ihres Agenten nicht unbedingt: Was der Agent liest, geht an seinen Modellanbieter, es sei denn, Sie betreiben ein lokales Modell."
+        },
+        "before": {
+          "title": "Maskierung muss vor dem Agenten passieren",
+          "text": "Sobald ein Wert im Kontext eines Agenten steht, kann ihn nichts mehr zurückholen. Deshalb ist Perimeter darauf ausgelegt, auf dem Weg zum Agenten zu maskieren, nicht danach."
+        },
+        "bypass": {
+          "title": "Es hält nur, wenn der Agent es nicht umgehen kann",
+          "text": "Wenn der Agent zusätzlich das Datenbankpasswort, einen Verbindungsstring in seiner Umgebung oder einen anderen Weg zu den Daten hat, kann Perimeter ihn nicht aufhalten. Geben Sie Ihrem Agenten DataTug, nicht Ihre Zugangsdaten."
+        },
+        "today": {
+          "title": "Was heute funktioniert",
+          "text": "Standardmäßig nur lesender Zugriff, eine Allowlist für exakte Tabellen und lokale Zugriffsrichtlinien, die die CLI selbst anwendet. Diese Richtlinien halten einen ehrlichen Agenten in seinen Grenzen; sie sind keine Grenze gegen einen Agenten, der andere Befehle ausführen kann."
+        }
+      },
+      "docs": "Zugriffsrichtlinien in der Dokumentation",
+      "mcpDocs": "Lokales MCP: Einrichtung und Datenschutz"
+    },
+    "closing": {
+      "title": "Beginnen Sie mit einer Datenbank.",
+      "accent": "Behalten Sie die Schlüssel.",
+      "text": "Ihr Agent richtet die DataTug CLI und die Skills ein, erklärt, was Perimeter heute auf Ihrem Rechner kann, und fragt vor jeder Änderung nach.",
+      "pricing": "Tarife und Preise ansehen"
+    }
+  },
+
   "start": {
     "id": "start",
     "title": "Erst ansehen.",

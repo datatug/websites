@@ -1,0 +1,37 @@
+# 0.127.0: datatug serve --help
+
+  Serves HTTP server to provide API for UI. Default port is 8989.
+
+  Personal queries: GET /datatug/queries/all_queries?root=personal lists the serving
+  principal's own queries, stored OUTSIDE the shared project directory (so nothing
+  personal is ever committed into the project's repo) under $DATATUG_PERSONAL_DIR/<project-id>
+  if that environment variable is set, else ~/.datatug/projects/<project-id>. This
+  directory is never created by a read; a principal with no personal queries yet just
+  gets an empty list. Provisional layout (2026-09-11 founder ruling) — may change.
+
+  USAGE
+
+    datatug serve [--flags]
+
+  FLAGS
+
+    --allow-live-connections  Allow the routes that connect to a db server recorded in the served project (GET /datatug/dbserver-databases lists the databases of a SQL Server server) to open that connection, under the identity of the person who runs this server; refused with 403 by default
+    --allow-opaque-sql        Allow native SQL execution with opaque-privileged provenance (no row/column enforcement); refused by default (REQ:opaque-sql-limitation)
+    --allow-writes            Enable project-mutation routes (create/save/delete project, query, board, entity, recordset rows); refused by default (api-contract.md: writes need an explicit capability)
+    --as                      Principal user ID to serve as; required when the project has a policies/ set (or $HOME/.datatug/policies)
+    --client                  Caller id, e.g. claude-mod: after the command, make sure the local DataTug API daemon runs ($DATATUG_CLIENT is the fallback). Never changes stdout
+    --config                  Explicit settings file (default: ~/.datatug.yaml); parent directory must exist
+    --detective-ai-profile    Named AI profile for Detective proposals; credentials remain in its configured environment variable
+    --evidence-dir            Server-Private execution snapshot directory (default $DATATUG_EVIDENCE_DIR or ~/.datatug/evidence)
+    --exec-timeout            Per-Request execution timeout for exec/run_query (default 10s, api-contract.md's configured upper bound is 30s; values above it are clamped down) (0s)
+    --group                   Principal group, repeatable
+    -h --help                 Help for serve
+    --host                    Host to bind the agent HTTP server to (default: localhost, or the server.host setting)
+    --http-offline            Make every HTTP-typed saved query's live fetch fail as SOURCE_UNAVAILABLE without touching the network, so an explicit mode:snapshot request is the only way to get rows (offline demos); off by default
+    --idle-timeout            Exit gracefully after this long with no HTTP request (0 serves until stopped); datatug daemon uses 2h (0s)
+    --open-browser            Open the web UI in a browser (off by default; the URL is always printed)
+    --port                    Port to bind the agent HTTP server to (default: 8989, or the server.port setting)
+    --project                 Path to a single DataTug project directory to serve
+    --role                    Principal role, repeatable
+    --snapshot-byte-cap       Maximum canonical bytes retained per execution snapshot (default 2 MiB)
+    --snapshot-retention      Execution snapshot retention before bytes are expired (default 30 days) (0s)

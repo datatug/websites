@@ -134,6 +134,10 @@ export const FEATURES = {
   // (founder 2026-11-04, with the vision film of 2026-11-03: components/PerimeterSection.astro on every home page). Nothing of it is
   // released; change this only with a receipt from the product repositories, as for the rest of the registry.
   'perimeter': f('in-development', 'safety'),
+  // Perimeter's writes: an agent asks for one specific change, the person approves it, and only that operation runs. Proposed
+  // (backstage docs/perimeter/capability-status.md rows 34, 84, 86, 2026-11-03): agents cannot write through DataTug today.
+  // Not `approval-gates`, which is approving an investigation step.
+  'agent-approved-writes': f('planned', 'safety'),
   // demo
   'anonymous-web-demo': f('in-development', 'demo', 'available'),
   'clone-demo': f('planned', 'demo'),

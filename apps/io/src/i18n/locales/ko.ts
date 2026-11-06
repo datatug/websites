@@ -45,7 +45,7 @@ export const aiCopy = {
     {
       "title": "AI 에이전트에 통합",
       "text": "Claude Code 스킬은 프로젝트 설정, 검색, 스키마 스캔, 유효성 검사를 지원합니다. 로컬 MCP 서버는 프로젝트 검색, 스키마, 저장된 SQL 쿼리를 노출합니다. MCP Apps 탐색기 개발자 프리뷰에서 저장된 SQLite 결과를 테이블과 레코드로 탐색하고, 행을 정렬 및 페이지 전환하고, 매개변수와 함께 쿼리를 다시 실행하세요. 기여자 참조 호스트로 테스트되었습니다. 지원 범위는 MCP 가이드를 참조하세요.",
-      "first": "/plugin marketplace add sneat-co/ai-marketplace",
+      "first": "/plugin marketplace add datatug/ai-marketplace",
       "label": "시작하기"
     }
   ],

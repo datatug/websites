@@ -49,6 +49,7 @@ const year = new Date().getFullYear();
         <h3>{f.resources}</h3>
         <ul>
           <li><a href={`${DOORS.io}/docs/`}>{f.docs}</a></li>
+          {site === 'ai' && i18n && <li><a href={i18n.localeHref(locale, '/perimeter/')} data-footer="perimeter">{k.chrome.perimeter}</a></li>}
           {site === 'ai' && i18n && <li><a href={i18n.localeHref(locale, '/skills/')}>{f.skills}</a></li>}
           <li><a href={`${DOORS.io}/install/`}>{f.install}</a></li>
           <li><a href={GITHUB.org} rel="noopener">{f.github}</a></li>

@@ -18,7 +18,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import StickyBar from '../components/StickyBar.astro';
 import FeedbackWidget from '../components/FeedbackWidget.astro';
 import { kitStrings } from '../strings';
-import { DOORS } from '../ecosystem';
+import { DOORS, type NavItem } from '../ecosystem';
 
 /** <meta name="theme-color"> per theme; the theme script keeps it in step with the toggle. */
 export const THEME_COLORS = { light: '#ffffff', dark: '#041238' };
@@ -44,8 +44,10 @@ interface Props {
   feedback?: boolean;
   /** Persistent bottom bar; omit for pages that should not carry one. */
   bar?: { href: string; label: string; hint?: string };
+  /** The site's own header navigation (SiteHeader `nav`); omit for the cross-site doors. */
+  nav?: NavItem[];
 }
-const { site, i18n, meta, locale, title, description, siteDescription, appUrl = DOORS.app, stars = null, noindex = false, localeIndependent = false, ogImage, jsonld = [], analyticsId = null, feedback = false, bar } = Astro.props;
+const { site, i18n, meta, locale, title, description, siteDescription, appUrl = DOORS.app, stars = null, noindex = false, localeIndependent = false, ogImage, jsonld = [], analyticsId = null, feedback = false, bar, nav } = Astro.props;
 // Imported only for a site that has a measurement ID: the banner carries its script, and a site with no stream ships none of it.
 const AnalyticsBanner = analyticsId ? (await import('../components/AnalyticsBanner.astro')).default : null;
 const lang = i18n.langByCode(locale);
@@ -75,7 +77,7 @@ const displayFonts = cyrillic ? [displayLatin, displayCyrillic] : [displayLatin]
         {locale !== 'en' && <Fragment slot="privacy-mark">{'\u00a0'}(на английском)</Fragment>}
       </AnalyticsBanner>
     )}
-    <SiteHeader site={site} i18n={i18n} locale={locale} appUrl={appUrl} homeHref={homeHref} stars={stars} />
+    <SiteHeader site={site} i18n={i18n} locale={locale} appUrl={appUrl} homeHref={homeHref} stars={stars} nav={nav} />
     <main id="main"><slot /></main>
     <SiteFooter site={site} locale={locale} appUrl={appUrl} homeHref={homeHref} i18n={i18n} analyticsId={analyticsId} />
     {bar && <StickyBar locale={locale} stars={stars} cta={bar} />}

@@ -46,7 +46,7 @@ export const aiCopy = {
     {
       "title": "AIエージェントに統合",
       "text": "Claude Codeスキルは、プロジェクトのセットアップ、検出、スキーマスキャン、検証をサポートします。ローカルMCPサーバーは、プロジェクト検出、スキーマ、保存されたSQLクエリを公開します。MCP Appsエクスプローラーの開発者プレビューで、保存されたSQLiteの結果をテーブルとレコードとして探索し、行を並べ替えたりページングしたり、パラメータ付きでクエリを再実行したりできます。コントリビューター向けリファレンスホストでテスト済みです。サポート範囲についてはMCPガイドを参照してください。",
-      "first": "/plugin marketplace add sneat-co/ai-marketplace",
+      "first": "/plugin marketplace add datatug/ai-marketplace",
       "label": "開始方法"
     }
   ],

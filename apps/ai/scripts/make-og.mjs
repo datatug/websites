@@ -70,7 +70,9 @@ const html = async (locale) => {
 
 const tmp = mkdtempSync(join(tmpdir(), 'datatug-og-'));
 const browser = await chromium.launch();
-for (const locale of LOCALES) {
+// `pnpm og` renders every locale; `pnpm og en ru` only the ones named (the committed cards are en and ru).
+const only = process.argv.slice(2);
+for (const locale of only.length ? LOCALES.filter((l) => only.includes(l)) : LOCALES) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   // A real file, so the page may load the font files next to their stylesheets.
   const file = join(tmp, `${locale}.html`);

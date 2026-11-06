@@ -11,12 +11,19 @@ description: Установите плагин навыков DataTug в Claude 
 
 ## Установка
 
-В Claude Code добавьте [маркетплейс Sneat AI](https://github.com/sneat-co/ai-marketplace)
+В Claude Code добавьте [маркетплейс DataTug AI](https://github.com/datatug/ai-marketplace)
 и установите плагин `datatug`:
 
 ```
-/plugin marketplace add sneat-co/ai-marketplace
-/plugin install datatug@sneat-co
+/plugin marketplace add datatug/ai-marketplace
+/plugin install datatug@datatug
+```
+
+Или в терминале, теми же двумя шагами:
+
+```
+claude plugin marketplace add datatug/ai-marketplace
+claude plugin install datatug@datatug
 ```
 
 Команда `/datatug:datatug-install` поможет настроить CLI, если вы ещё не установили

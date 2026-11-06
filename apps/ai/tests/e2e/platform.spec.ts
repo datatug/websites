@@ -10,13 +10,16 @@ const LOCALES = [{ locale: 'en', path: '/', skills: '/skills/' }, { locale: 'ru'
 const HREFS = (skills: string) => ({ app: `${APP_URL}/home`, terminal: 'https://datatug.io/apps/cli/', agent: skills }) as const;
 
 for (const { locale, path, skills } of LOCALES) {
-  test(`platform strip (${locale}): directly after the hero, then the Perimeter section, then the trace; three ways in order, each capability with the registry's status`, async ({ page }) => {
+  test(`platform strip (${locale}): the hero, the three AI problems and the Perimeter section first, then the strip, then the investigation demo and the trace; three ways in order, each capability with the registry's status`, async ({ page }) => {
     const check = failOnConsoleErrors(page);
     await page.goto(path);
     const ids = await page.locator('section[id]').evaluateAll((els) => els.map((e) => e.id));
-    expect(ids.indexOf('platform')).toBe(ids.indexOf('ask') + 1);
-    expect(ids.indexOf('perimeter')).toBe(ids.indexOf('platform') + 1);
-    expect(ids.indexOf('trace')).toBe(ids.indexOf('perimeter') + 1);
+    // design review 2026-11-06: the Perimeter band directly under the hero and the three problems; the investigation demo further down
+    expect(ids.indexOf('ai-problems')).toBe(ids.indexOf('ask') + 1);
+    expect(ids.indexOf('perimeter')).toBe(ids.indexOf('ai-problems') + 1);
+    expect(ids.indexOf('platform')).toBe(ids.indexOf('perimeter') + 1);
+    expect(ids.indexOf('demo')).toBe(ids.indexOf('platform') + 1);
+    expect(ids.indexOf('trace')).toBe(ids.indexOf('demo') + 1);
     // the hero is still first on the page, and "Three ways" still follows the result
     expect(ids.indexOf('ask')).toBe(0);
     expect(ids.indexOf('three-ways')).toBe(ids.indexOf('result') + 1);

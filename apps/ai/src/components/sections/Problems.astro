@@ -1,0 +1,73 @@
+---
+/**
+ * The three AI problems (founder strategy 2026-11-06), right under the hero: uncontrolled agent access (Perimeter),
+ * agents that do not understand the data (MeaningGraph + Skills), agents that struggle to investigate (Detective + Skills).
+ * Problem first, the part of DataTug that answers it second, with the registry's status of that part (PROBLEMS in
+ * data/structure.ts); then, lightly, where the three meet. Each card links on to where the answer is explained, and opens
+ * with its painting (CardArt; the Perimeter card shares the Perimeter page's "control access" picture; image-prompts.md).
+ *
+ *   from 900px   three cards in a row
+ *   narrow       one card under another
+ */
+import Section from '@datatug/site-kit/components/Section.astro';
+import SectionHead from '@datatug/site-kit/components/SectionHead.astro';
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { kitStrings } from '@datatug/site-kit/strings';
+import { dict } from '../../i18n';
+import { i18n } from '../../i18n/config';
+import { DEMO_LIVE } from '../../lib/demo';
+import { PROBLEMS } from '../../data/structure';
+import CardArt from '../CardArt.astro';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const t = dict(locale);
+const p = t.problems;
+const pm = kitStrings(locale).perimeter;
+/** A card's link: a page of this site (through the locale) or an anchor of the home page. */
+const href = (to: string) => (to.startsWith('#') ? to : i18n.localeHref(locale, to));
+---
+
+<Section id={p.id} class="problems">
+  <SectionHead id={p.id} title={`${p.title} ${p.accent}`} lede={p.lede} />
+  <ol class="problems__list" aria-label={p.label}>
+    {PROBLEMS.map((x, i) => {
+      const item = p.items[x.id];
+      return (
+        <li class="problem" data-problem={x.id}>
+          <CardArt name={x.art} alt={item.artAlt} class="problem__art" />
+          <p class="problem__kicker"><span class="problem__num" aria-hidden="true">{i + 1}</span>{item.kicker}</p>
+          <h3 class="problem__title">{item.title}</h3>
+          <p class="problem__text">{item.text}</p>
+          <p class="problem__answer">
+            {x.features.map((f) => (f === 'perimeter' ? <StatusPill feature={f} demoLive={DEMO_LIVE} locale={locale} named label={pm.chip} /> : <StatusPill feature={f} demoLive={DEMO_LIVE} locale={locale} named />))}
+          </p>
+          <p class="problem__more"><a href={href(x.href)} data-problem-link={x.id}>{item.link} →</a></p>
+        </li>
+      );
+    })}
+  </ol>
+  <div class="problems__meet">
+    <h3 class="problems__meet-title">{p.meetTitle}</h3>
+    <ul>{p.meet.map((line) => <li>{line}</li>)}</ul>
+  </div>
+</Section>
+
+<style is:global>
+  .problems__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  .problem { min-width: 0; display: grid; gap: 0.7rem; align-content: start; padding: clamp(1.1rem, 0.8rem + 1.2vw, 1.6rem); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 22px; box-shadow: var(--shadow-sm); }
+  .problem[data-problem='access'] { border-color: var(--color-accent); }
+  .problem__art { margin: calc(-0.4 * clamp(1.1rem, 0.8rem + 1.2vw, 1.6rem)) 0 0; }
+  .problem__kicker { margin: 0; display: flex; align-items: center; gap: 0.6rem; font: 700 0.78rem/1.2 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-faint); }
+  .problem__num { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--dt-grad); color: #04102b; font: 800 0.95rem/1 var(--font-display); letter-spacing: 0; }
+  .problem__title { margin: 0; font: 800 clamp(1.15rem, 1rem + 0.5vw, 1.4rem)/1.25 var(--font-display); letter-spacing: -0.025em; overflow-wrap: anywhere; }
+  .problem__text { margin: 0; color: var(--color-text-muted); font-size: 0.95rem; line-height: 1.55; }
+  .problem__answer { margin: 0.2rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; font-size: 0.86rem; }
+  .problem__more { margin: 0; font-size: 0.92rem; font-weight: 600; }
+  @media (min-width: 900px) { .problems__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; } }
+  .problems__meet { margin-top: clamp(1.6rem, 3vw, 2.4rem); max-width: 60rem; }
+  .problems__meet-title { margin: 0 0 0.6rem; font: 700 0.85rem/1.2 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-faint); }
+  .problems__meet ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.45rem; }
+  .problems__meet li { position: relative; padding-left: 1.4rem; color: var(--color-text-muted); line-height: 1.5; }
+  .problems__meet li::before { content: ''; position: absolute; left: 0.2rem; top: 0.6em; width: 0.55rem; height: 0.55rem; border-radius: 50%; border: 2px solid var(--color-accent); }
+</style>
