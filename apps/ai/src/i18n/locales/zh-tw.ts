@@ -972,7 +972,7 @@ const zhTw: Dict = {
       "perimeter": "閱讀 {url} 並依其說明為我設定 DataTug Perimeter。安裝任何東西或變更任何設定之前先問我。"
     },
     "read": "閱讀你的代理會拿到的指南",
-    "works": "已用 Claude Code 和 DeepSeek Harness 測試；適用於任何能讀取網頁的代理。指南會告訴你的代理：每次變更前先詢問，並且永遠不要索取資料庫密碼。"
+    "works": "已用 Claude Code 測試；適用於任何能讀取網頁的代理。指南會告訴你的代理：每次變更前先詢問，並且永遠不要索取資料庫密碼。"
   },
 
   "problems": {

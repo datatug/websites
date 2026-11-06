@@ -532,6 +532,12 @@ test('install guides: raw Markdown with a Markdown content type, one foundation,
     // the official installer before Homebrew (the tap can lag the releases)
     assert.ok(md.indexOf('**The official installer**') < md.indexOf('**Homebrew**'), `${name}: installer first`);
     assert.match(md, /Do not ask for database passwords/);
+    // every agent the founder checks has a line, with the commands its own CLI has (checked against each --help on 2026-11-06)
+    for (const cmd of ['codex plugin marketplace add datatug/ai-marketplace', 'codex plugin add datatug@datatug', '~/.config/opencode/skills', 'agy plugin install ~/.gemini/datatug-ai-plugin']) assert.ok(md.includes(cmd), `${name}: ${cmd}`);
+    // the "Tested" column says only "Tested" or "Listed, not yet tested"; "Tested" only where the steps were followed in that agent
+    const rows = [...md.matchAll(/^\| ([^|\n]+) \| [^\n]* \| ([^|\n]+) \|$/gm)].filter((m) => !['Agent', '---', 'Perimeter capability'].includes(m[1]) && /How to install|Claude Code|Codex|OpenCode|Antigravity|DeepSeek|Gemini|Copilot|Cursor|other agent/.test(m[1]));
+    assert.deepEqual(rows.map((m) => m[1]), ['Claude Code', 'OpenCode', 'Antigravity (`agy`)', 'DeepSeek Harness', 'Codex', 'Gemini CLI', 'GitHub Copilot CLI', 'Cursor', 'Any other agent'], `${name}: agent rows`);
+    for (const [, agent, tested] of rows) assert.ok(agent === 'Any other agent' ? tested === 'n/a' : agent === 'Claude Code' ? tested === 'Tested' : tested === 'Listed, not yet tested', `${name}: ${agent} is "${tested}"`);
   }
   // one foundation: the shared steps are the same text in both guides
   const foundation = (md) => md.slice(md.indexOf('## Rules for you, the agent'), md.indexOf('## 4. Check that it works'));

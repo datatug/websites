@@ -972,7 +972,7 @@ export const tr: Dict = {
       "perimeter": "{url} adresini oku ve DataTug Perimeter'ı benim için kurmak üzere izle. Herhangi bir şey kurmadan veya ayar değiştirmeden önce bana sor."
     },
     "read": "Ajanınızın aldığı kılavuzu okuyun",
-    "works": "Claude Code ve DeepSeek Harness ile test edildi; bir web sayfasını okuyabilen her ajanla çalışır. Kılavuz, ajanınıza her değişiklikten önce sormasını ve asla veritabanı parolası istememesini söyler."
+    "works": "Claude Code ile test edildi; bir web sayfasını okuyabilen her ajanla çalışır. Kılavuz, ajanınıza her değişiklikten önce sormasını ve asla veritabanı parolası istememesini söyler."
   },
 
   "problems": {

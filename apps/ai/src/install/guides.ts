@@ -12,6 +12,11 @@
  *     and install docs (apps/io/src/content/docs/en/docs/install.md);
  *   - the plugin commands: PLUGIN in src/data/structure.ts (datatug/ai-marketplace lists `datatug` -> datatug/ai-plugin in its Claude
  *     and Codex catalogs, checked 2026-11-06) and datatug/ai-plugin@58e2188 README (Codex, Gemini CLI, Copilot CLI, Cursor, DeepSeek Harness);
+ *   - Codex: `codex plugin marketplace add` / `codex plugin add <plugin>@<marketplace>` (codex-cli 0.156.0 `--help`); the marketplace's
+ *     `.agents/plugins/marketplace.json` names itself `datatug` and lists `datatug`;
+ *   - OpenCode: DataTug has no `opencode plugin` package (`opencode plugin add` takes npm/Git JS plugins), so the skills are linked
+ *     into its Agent Skills folder (opencode.ai/docs/skills, OpenCode 2.2.5);
+ *   - Antigravity: `agy plugin install <directory>` (agy 1.5.2); `agy plugin validate --json` on datatug/ai-plugin@58e2188 finds 11 skills;
  *   - `datatug query run` and its policy flags: `datatug query run --help` (0.127.0) and the access-policies docs page;
  * What Perimeter does today is datatug/backstage docs/perimeter/capability-status.md (2026-11-03): only read-only defaults, the
  * exact-table read allowlist and local CLI policy files (rows, field allow-lists; honest-client) are reachable by users. Agent
@@ -38,6 +43,14 @@ const UNIX_INSPECT = 'curl -fsSL https://datatug.app/get-cli -o get-cli.sh\ncat 
 export const MIN_CLI = '0.136.1';
 const WINDOWS_INSTALL = `$p=Join-Path $env:TEMP ("datatug-"+[guid]::NewGuid()+".ps1"); try { irm https://datatug.app/get-cli.ps1 -OutFile $p -EA Stop; & $p } finally { Remove-Item $p -EA SilentlyContinue }`;
 
+/** The words of the guide's "Tested" column. */
+const TESTED = 'Tested';
+const NOT_TESTED = 'Listed, not yet tested';
+/** OpenCode has no plugin format the DataTug plugin ships, but it reads Agent Skills folders (opencode.ai/docs/skills: `~/.config/opencode/skills/<name>/SKILL.md`, folder name = skill name). */
+const OPENCODE_INSTALL = 'git clone --depth 1 https://github.com/datatug/ai-plugin ~/.config/opencode/datatug-ai-plugin\nmkdir -p ~/.config/opencode/skills\nfor s in ~/.config/opencode/datatug-ai-plugin/skills/*/; do ln -s "${s%/}" ~/.config/opencode/skills/; done';
+/** Antigravity: `agy plugin install <target>` takes a directory (agy 1.5.2 `agy plugin help`); `agy plugin validate` reads the plugin's root plugin.json (11 skills). */
+const AGY_INSTALL = 'git clone --depth 1 https://github.com/datatug/ai-plugin ~/.gemini/datatug-ai-plugin\nagy plugin install ~/.gemini/datatug-ai-plugin';
+
 const fence = (code: string, lang = '') => `\`\`\`${lang}\n${code}\n\`\`\``;
 
 /** The shared foundation: numbered from `first`, so each guide can put its own step before it. */
@@ -55,7 +68,7 @@ function foundation(first: number): string {
 
 ## ${n(0)}. Find out where you are
 
-1. Which agent or harness you are running in: Claude Code, Codex, Gemini CLI, GitHub Copilot CLI, Cursor, DeepSeek Harness, or another.
+1. Which agent or harness you are running in: Claude Code, Codex, OpenCode, Antigravity (\`agy\`), Gemini CLI, GitHub Copilot CLI, Cursor, DeepSeek Harness, or another.
 2. The operating system and CPU architecture.
 3. Whether the DataTug CLI is already installed:
 
@@ -106,15 +119,31 @@ The skills (\`datatug/ai-plugin\`) teach an agent which \`datatug\` command to r
 
 | Agent | How to install | Tested |
 | --- | --- | --- |
-| Claude Code | After one approval, run \`${PLUGIN.cliMarketplace}\` then \`${PLUGIN.cliInstall}\` in a shell. Or the person types the slash commands in Claude Code: \`${PLUGIN.marketplace}\` then \`${PLUGIN.install}\` | Yes |
-| DeepSeek Harness | Follow the steps in <https://datatug.io/en/docs/integrations/deepseek-harness> exactly | Yes |
-| Codex | \`codex plugin marketplace add datatug/ai-marketplace\`, then enable the \`datatug\` plugin in Codex's plugin directory | Not yet |
-| Gemini CLI | \`gemini extensions install https://github.com/datatug/ai-plugin\` | Not yet |
-| GitHub Copilot CLI | \`copilot plugin install datatug/ai-plugin\` | Not yet |
-| Cursor | \`git clone https://github.com/datatug/ai-plugin ~/.cursor/plugins/local/datatug\`, then reload Cursor. If that folder already exists, ask the person first | Not yet |
+| Claude Code | After one approval, run \`${PLUGIN.cliMarketplace}\` then \`${PLUGIN.cliInstall}\` in a shell. Or the person types the slash commands in Claude Code: \`${PLUGIN.marketplace}\` then \`${PLUGIN.install}\` | ${TESTED} |
+| OpenCode | The commands under "OpenCode" below | ${NOT_TESTED} |
+| Antigravity (\`agy\`) | The commands under "Antigravity" below | ${NOT_TESTED} |
+| DeepSeek Harness | Follow the steps in <https://datatug.io/en/docs/integrations/deepseek-harness> exactly | ${NOT_TESTED} |
+| Codex | \`codex plugin marketplace add datatug/ai-marketplace\`, then \`codex plugin add datatug@datatug\` | ${NOT_TESTED} |
+| Gemini CLI | \`gemini extensions install https://github.com/datatug/ai-plugin\` | ${NOT_TESTED} |
+| GitHub Copilot CLI | \`copilot plugin install datatug/ai-plugin\` | ${NOT_TESTED} |
+| Cursor | \`git clone https://github.com/datatug/ai-plugin ~/.cursor/plugins/local/datatug\`, then reload Cursor. If that folder already exists, ask the person first | ${NOT_TESTED} |
 | Any other agent | No install needed: read <https://raw.githubusercontent.com/datatug/ai-plugin/main/skills/README.md>, then the skill you need at \`https://raw.githubusercontent.com/datatug/ai-plugin/main/skills/<name>/SKILL.md\`, and follow it | n/a |
 
-"Not yet" means the plugin ships a manifest for that agent that has not been tested there: tell the person, and fall back to the last line if it does not work. The skills plugin itself is ${status('skills-plugin')}.
+"${TESTED}" means these steps were followed in that agent on a real machine. "${NOT_TESTED}" means the steps match that agent's own commands and the plugin's files, but nobody has followed them there yet: tell the person, and fall back to the last line if they do not work.
+
+**OpenCode** reads skills from \`~/.config/opencode/skills/<name>/SKILL.md\`; the DataTug plugin has no OpenCode package, so its skill folders are linked there. If \`~/.config/opencode/datatug-ai-plugin\` or a \`datatug-*\` folder in \`~/.config/opencode/skills\` already exists, ask the person first. macOS or Linux:
+
+${fence(OPENCODE_INSTALL, 'bash')}
+
+Start a new OpenCode session afterwards: the skills appear in its skill list. To update them later: \`git -C ~/.config/opencode/datatug-ai-plugin pull\`.
+
+**Antigravity** (\`agy\`) installs the plugin from a local folder (it reads the plugin's \`plugin.json\`). If \`~/.gemini/datatug-ai-plugin\` already exists, ask the person first. Keep that folder afterwards:
+
+${fence(AGY_INSTALL, 'bash')}
+
+Then \`agy plugin list\` shows \`datatug\` with its skills.
+
+The skills plugin itself is ${status('skills-plugin')}.
 
 In Claude Code the plugin also adds a DataTug panel and session hooks; the hooks do nothing until the person sets a DataTug agent ID in the plugin settings. Tell the person this before installing.
 

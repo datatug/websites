@@ -972,7 +972,7 @@ export const es: Dict = {
       "perimeter": "Lee {url} y sigue la guía para configurar DataTug Perimeter por mí. Pregúntame antes de instalar nada o de cambiar cualquier ajuste."
     },
     "read": "Leer la guía que recibe tu agente",
-    "works": "Probado con Claude Code y DeepSeek Harness; funciona con cualquier agente que pueda leer una página web. La guía indica a tu agente que pregunte antes de cada cambio y que nunca pida contraseñas de bases de datos."
+    "works": "Probado con Claude Code; funciona con cualquier agente que pueda leer una página web. La guía indica a tu agente que pregunte antes de cada cambio y que nunca pida contraseñas de bases de datos."
   },
 
   "problems": {

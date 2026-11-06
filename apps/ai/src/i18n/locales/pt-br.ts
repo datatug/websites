@@ -972,7 +972,7 @@ const ptBr: Dict = {
       "perimeter": "Leia {url} e siga as instruções para configurar o DataTug Perimeter para mim. Pergunte antes de instalar qualquer coisa ou alterar qualquer configuração."
     },
     "read": "Leia o guia que seu agente recebe",
-    "works": "Testado com Claude Code e DeepSeek Harness; funciona com qualquer agente que consiga ler uma página web. O guia instrui seu agente a perguntar antes de cada mudança e a nunca pedir senhas de banco de dados."
+    "works": "Testado com Claude Code; funciona com qualquer agente que consiga ler uma página web. O guia instrui seu agente a perguntar antes de cada mudança e a nunca pedir senhas de banco de dados."
   },
   "problems": {
     "id": "ai-problems",

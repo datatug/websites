@@ -769,7 +769,7 @@ export const en = {
       perimeter: 'Read {url} and follow it to set up DataTug Perimeter for me. Ask me before you install anything or change any settings.',
     },
     read: 'Read the guide your agent gets',
-    works: 'Tested with Claude Code and DeepSeek Harness; works with any agent that can read a web page. The guide tells your agent to ask before every change and never to ask for database passwords.',
+    works: 'Tested with Claude Code; works with any agent that can read a web page. The guide tells your agent to ask before every change and never to ask for database passwords.',
   },
 
   // The three AI problems (components/sections/Problems.astro), right under the hero. Each card carries the registry's status of what answers it.

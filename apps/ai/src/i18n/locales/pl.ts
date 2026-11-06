@@ -972,7 +972,7 @@ export const pl: Dict = {
       "perimeter": "Przeczytaj {url} i postępuj zgodnie z tą instrukcją, aby skonfigurować dla mnie DataTug Perimeter. Zapytaj mnie, zanim cokolwiek zainstalujesz lub zmienisz jakiekolwiek ustawienia."
     },
     "read": "Przeczytaj przewodnik, który dostaje Twój agent",
-    "works": "Przetestowane z Claude Code i DeepSeek Harness; działa z każdym agentem, który potrafi czytać strony internetowe. Przewodnik każe agentowi pytać przed każdą zmianą i nigdy nie prosić o hasła do baz danych."
+    "works": "Przetestowane z Claude Code; działa z każdym agentem, który potrafi czytać strony internetowe. Przewodnik każe agentowi pytać przed każdą zmianą i nigdy nie prosić o hasła do baz danych."
   },
   "problems": {
     "id": "ai-problems",
