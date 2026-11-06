@@ -84,6 +84,19 @@ test('platform hero: harbour illustration, clear headline, and direct routes int
   check();
 });
 
+// Wide screens: the 16:9 hero painting once outgrew a 3175x1323 window and pushed the headline below the fold.
+test('hero: headline and actions stay on the first screen in wide and large windows', async ({ browser }) => {
+  for (const viewport of [{ width: 3175, height: 1323 }, { width: 2560, height: 1080 }, { width: 1920, height: 1080 }]) {
+    const ctx = await browser.newContext({ viewport });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    const actions = await page.locator('.platform-hero__actions').boundingBox();
+    expect(actions, `actions box at ${viewport.width}x${viewport.height}`).not.toBeNull();
+    expect(actions!.y + actions!.height, `actions bottom at ${viewport.width}x${viewport.height}`).toBeLessThanOrEqual(viewport.height);
+    await ctx.close();
+  }
+});
+
 test('interfaces section: three ways, with product chat and agent integrations grouped under the right path', async ({ page }) => {
   await page.goto('/');
   const section = page.locator('#interfaces');
