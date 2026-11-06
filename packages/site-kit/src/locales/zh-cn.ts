@@ -18,7 +18,9 @@ export const zhcn: Deep<KitStrings> = {
       "docs": "文档",
       "pricing": "价格"
     },
-    "skills": "技能"
+    "skills": "技能",
+    "perimeter": "Perimeter",
+    "getStarted": "开始使用"
   },
   "github": {
     "star": "在 GitHub 上点星",

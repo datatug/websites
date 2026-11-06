@@ -258,6 +258,12 @@
 .platform-install > p code { color: #d7e3f3; font: 500 0.73rem/1.5 var(--font-mono, monospace); }
 .platform-copy-feedback { grid-column: 2; grid-row: 2; min-height: 1rem; color: #b9d1f2; font-size: 0.68rem; }
 
+/* Wide/large screens: a full-width 16:9 painting outgrows the viewport and pushes the
+   headline (anchored to its bottom) below the fold. Cap the art at the first screen and crop. */
+@media (min-width: 1024px) {
+  .platform-hero__art img { height: auto; max-height: max(34rem, calc(100svh - 4.5rem)); object-fit: cover; object-position: 50% 40%; }
+}
+
 @media (max-width: 980px) {
   .platform-hero__copy { width: min(48vw, 38rem); }
   .platform-incident__layout { grid-template-columns: minmax(9rem, 0.5fr) minmax(0, 1.5fr); }

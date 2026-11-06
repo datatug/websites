@@ -1,0 +1,27 @@
+---
+/**
+ * A solution's demo illustration: a numbered flow of what happens, drawn in HTML (it wraps on a phone and stays readable at every width, in the
+ * site's one light palette whatever the visitor's colour scheme). Its words are real text, read by a screen reader as an ordered list.
+ */
+import type { Solution } from '../../content/solutions';
+
+interface Props { flow: Solution['flow'] }
+const { flow } = Astro.props;
+// the tone in words, as a visible chip (never colour alone, WCAG 1.4.1)
+const toneLabel = { ok: 'OK', warn: 'needs attention', bad: 'problem' } as const;
+---
+<figure class="solution-flow" aria-labelledby="flow-title">
+  <div class="solution-flow__top"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><strong>Illustration</strong></div>
+  <h2 id="flow-title" class="solution-flow__title">{flow.title}</h2>
+  <ol class="solution-flow__steps">
+    {flow.nodes.map((node, i) => (
+      <li class:list={['solution-flow__node', node.tone && `is-${node.tone}`]}>
+        <span class="solution-flow__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <span class="solution-flow__actor">{node.actor}</span>
+        <span class="solution-flow__text">{node.text}</span>
+        {node.tone && <span class="solution-flow__tone">{toneLabel[node.tone]}</span>}
+      </li>
+    ))}
+  </ol>
+  <figcaption>{flow.caption}</figcaption>
+</figure>

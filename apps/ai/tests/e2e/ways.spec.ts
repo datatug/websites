@@ -8,7 +8,7 @@ import { LIVE, failOnConsoleErrors, overflowX } from './helpers';
 const WAYS = [
   { id: 'browser', features: ['web-app', 'browser-chat-byok', 'web-managed-ai', 'session-handoff'], first: 'DataTug.app', label: { en: 'Start with', ru: 'Начните с' } },
   { id: 'terminal', features: ['tui-app', 'cli-chat', 'cli-managed-ai'], first: 'datatug chat', label: { en: 'Start with', ru: 'Начните с' } },
-  { id: 'agent', features: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'], first: '/plugin install datatug@sneat-co', label: { en: 'Start with', ru: 'Начните с' } },
+  { id: 'agent', features: ['skills-plugin', 'mcp-server', 'mcp-apps-explorer'], first: '/plugin install datatug@datatug', label: { en: 'Start with', ru: 'Начните с' } },
 ] as const;
 const LOCALES = [{ locale: 'en', path: '/' }, { locale: 'ru', path: '/ru/' }] as const;
 

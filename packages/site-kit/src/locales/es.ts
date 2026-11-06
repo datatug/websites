@@ -11,6 +11,8 @@ export const es: KitStrings = {
     language: 'Cambiar idioma',
     doors: { io: 'Plataforma', ai: 'IA', app: 'App', docs: 'Documentación', pricing: 'Precios' },
     skills: 'Skills',
+    perimeter: 'Perimeter',
+    getStarted: 'Empezar',
   },
   github: { star: 'Dar estrella en GitHub', stars: 'estrellas', dismiss: 'Descartar' },
   footer: {
@@ -91,6 +93,7 @@ export const es: KitStrings = {
     'meaning-masking': 'Enmascaramiento basado en significado en el servidor',
     'model-data-controls': 'Control sobre lo que llega a un modelo',
     'audit-trail': 'Registro de auditoría combinado con procedencia',
+    'agent-approved-writes': 'Cambios de agentes que tú apruebas',
     'anonymous-web-demo': 'Demostración web anónima',
     'clone-demo': 'Clonar el proyecto de demostración',
     perimeter: 'DataTug Perimeter',

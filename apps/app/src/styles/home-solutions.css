@@ -1,0 +1,57 @@
+/* The home page's "What do you need to do?" sorting gate to the five solution landings (English home only; HomePage.astro). Founder 2026-11-06: "should
+   be more prominent. This is the sorting gate we should funnel users through." A full-width band directly after the hero: a large heading, five large
+   cards, each topped by its watercolor, the job as the headline, one line of pain and "Start here". Five across on wide screens, 3 + 2 below 1100px,
+   and one column of compact rows (small image beside the text) on phones, so all five are reachable in a short scroll. The whole card is the link. */
+.home-solutions { scroll-margin-top: 72px; padding: clamp(40px, 5vw, 72px) 0 clamp(40px, 4.5vw, 64px); background: linear-gradient(180deg, #f3f8ff 0%, #fbfdff 100%); border-block: 1px solid #d5e6fb; }
+.home-solutions h2 { margin: 0 0 12px; color: #0b2a5c; font-size: clamp(30px, 3.6vw, 52px); line-height: 1.1; letter-spacing: -.04em; }
+.home-solutions__lead { max-width: 46rem; margin: 0 0 clamp(22px, 2.6vw, 34px); color: #3c5888; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.55; }
+.home-solutions__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(14px, 1.4vw, 22px); margin: 0 0 22px; padding: 0; list-style: none; }
+.home-solutions__list li { display: flex; min-width: 0; }
+.home-solutions__list a { display: flex; flex-direction: column; width: 100%; overflow: hidden; border: 1px solid #cfe0f7; border-radius: 14px; background: #fff; color: #0b2a5c; text-decoration: none; box-shadow: 0 6px 20px #1b4d8b14; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.home-solutions__list a:hover { transform: translateY(-4px); border-color: #8fb4e6; box-shadow: 0 14px 34px #1b4d8b2b; color: #0b2a5c; }
+.home-solutions__list a:focus-visible { outline: 3px solid #0865e9; outline-offset: 3px; }
+.home-solutions__art { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: #f6f1e7; border-bottom: 1px solid #e3eefb; }
+.home-solutions__body { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 16px 18px 18px; }
+.home-solutions__name { color: #2767b3; font-size: 12.5px; font-weight: 700; }
+.home-solutions__job { font-size: clamp(16px, 1.25vw, 19px); font-weight: 800; line-height: 1.3; letter-spacing: -.01em; }
+.home-solutions__pitch { color: #45618c; font-size: 14px; line-height: 1.5; }
+.home-solutions__start { margin-top: auto; padding-top: 6px; color: #0759d6; font-size: 15px; font-weight: 800; }
+.home-solutions__list a:hover .home-solutions__start { text-decoration: underline; text-underline-offset: 3px; }
+.home-solutions__all { font-size: 15px; font-weight: 700; }
+.hero-jump { display: inline-block; margin-top: 14px; color: #0d397e; font-size: 15px; font-weight: 700; text-underline-offset: 3px; }
+.hero-jump:hover { color: #084dbd; }
+@media (prefers-reduced-motion: reduce) { .home-solutions__list a { transition: none; } .home-solutions__list a:hover { transform: none; } }
+/* 3 + 2, the second row centred */
+@media (max-width: 1100px) {
+  .home-solutions__list { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .home-solutions__list li { grid-column: span 2; }
+  .home-solutions__list li:nth-child(4) { grid-column: 2 / span 2; }
+}
+/* phones: compact rows, a small picture beside the words */
+@media (max-width: 640px) {
+  .home-solutions__list { grid-template-columns: 1fr; gap: 12px; }
+  .home-solutions__list li, .home-solutions__list li:nth-child(4) { grid-column: auto; }
+  .home-solutions__list a { flex-direction: row; align-items: stretch; }
+  /* a 96px square, cropped to its subject (no slivers) */
+  .home-solutions__art { flex: 0 0 96px; width: 96px; height: 96px; align-self: flex-start; aspect-ratio: 1; margin: 10px 0 10px 10px; border: 0; border-radius: 8px; }
+  .home-solutions__body { gap: 5px; padding: 12px 14px; }
+  .home-solutions__job { font-size: 16px; }
+  .home-solutions__pitch { font-size: 13.5px; }
+  .home-solutions__start { padding-top: 2px; font-size: 14px; }
+}
+/* Wide layouts: the hero must keep its height (the tug stays above the fold), so the jump link sits in the empty left end of the
+   "All videos" row under the intro film instead of adding a row. Narrower layouts keep it in the flow under the buttons. */
+@media (min-width: 881px) {
+  .home-v2 .hero-cta:has(.hero-jump) { position: relative; }
+  .home-v2 .hero-cta .hero-jump { position: absolute; left: 0; bottom: 0; margin: 0; max-width: 55%; }
+}
+/* the home page's role row, under the gate: compact pills, so the gate stays the most prominent */
+.home-roles { padding: 4px 0 30px; background: #fbfdff; border-bottom: 1px solid #d5e6fb; }
+/* the gate's own surface continues behind the role row (design review), so the row reads as part of it */
+.home-roles .home-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.home-roles__title { margin: 0 6px 0 0; color: #3c5888; font-size: 14px; font-weight: 700; }
+.home-roles ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.home-roles a { display: inline-block; padding: 5px 12px; border: 1px solid #cfe0f7; border-radius: 999px; background: #fff; color: #0d397e; font-size: 13.5px; font-weight: 700; text-decoration: none; }
+.home-roles a:hover { border-color: #8fb4e6; background: #edf5ff; color: #084dbd; }
+.home-roles__all { font-size: 13.5px; font-weight: 700; }
+.home-solutions:has(+ .home-roles) { border-bottom: 0; }

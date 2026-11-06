@@ -1,0 +1,101 @@
+---
+/**
+ * Each solution page's one signature section (design review 2026-11-06, "template fatigue"): larger than the rest, and placed at a different
+ * point on each page ([slug].astro). It replaces that page's small flow illustration. Every one is an illustration of the sample story, not
+ * a capture of the product, says so, and carries the real status of each capability it shows (Needs → the kit's registry).
+ * - safe-data-access: the agent-investigates strip, full-bleed;
+ * - incident-investigation: the investigation as a vertical timeline;
+ * - data-understanding: one order's three column names and what they mean;
+ * - data-exploration: a cross-source query and its result (no product capture of one exists, so it is drawn);
+ * - data-monitoring: the alert a failed Check is meant to raise.
+ */
+import Needs from './Needs.astro';
+import SolutionFlow from './SolutionFlow.astro';
+import type { Solution } from '../../content/solutions';
+
+interface Props { solution: Solution }
+const { solution: s } = Astro.props;
+const toneLabel = { ok: 'OK', warn: 'needs attention', bad: 'problem' } as const;
+const n = s.flow.nodes;
+---
+{s.slug === 'safe-data-access' && <section class="sig sig--band" aria-label="Illustration: an agent investigates order 11045">
+  <div class="container"><SolutionFlow flow={s.flow} /></div>
+</section>}
+
+{s.slug === 'incident-investigation' && <section class="sig sig--timeline" aria-labelledby="sig-title">
+  <p class="sig__label">Illustration · sample story, not a capture</p>
+  <h2 id="sig-title">{s.flow.title}</h2>
+  <ol class="sig-timeline">
+    {n.map((node, i) => <li class:list={[node.tone && `is-${node.tone}`]}>
+      <span class="sig-timeline__n" aria-hidden="true">{i + 1}</span>
+      <span class="sig-timeline__actor">{node.actor}</span>
+      <span class="sig-timeline__text">{node.text}</span>
+      {node.tone && <span class="sig-timeline__tone">{toneLabel[node.tone]}</span>}
+    </li>)}
+  </ol>
+  <p class="sig__caption">{s.flow.caption}</p>
+</section>}
+
+{s.slug === 'data-understanding' && <section class="sig sig--table" aria-labelledby="sig-title">
+  <p class="sig__label">Illustration · sample data, not a capture</p>
+  <h2 id="sig-title">One order, three column names</h2>
+  <div class="sig-table__wrap">
+    <table class="sig-table">
+      <caption class="sr-only">The same order in three systems: the column that holds it, what it means, and how the meaning is recorded</caption>
+      <thead><tr><th scope="col">Where</th><th scope="col">Column</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        {n.slice(0, 3).map((node) => <tr><th scope="row">{node.actor}</th><td><code>{node.text}</code></td><td>Order ID</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <ul class="sig-table__how">
+    <li><span>A person records each meaning once, for the project.</span> <Needs needs={{ feature: 'column-meanings' }} /></li>
+    <li><span>MeaningGraph links the three as the same order, so a join needs no ON clause.</span> <Needs needs={{ feature: 'meaninggraph-integration' }} /></li>
+  </ul>
+  <p class="sig__caption">{s.flow.caption}</p>
+</section>}
+
+{s.slug === 'data-exploration' && <section class="sig sig--query" aria-labelledby="sig-title">
+  <p class="sig__label">Illustration · sample data, not a capture</p>
+  <h2 id="sig-title">One question across two databases</h2>
+  <div class="sig-query">
+    <div class="sig-query__sources" aria-label="Sources">
+      <span><b>Northwind</b> · SQLite · Orders</span>
+      <span aria-hidden="true">⟷</span>
+      <span><b>Payments</b> · PostgreSQL · payments</span>
+    </div>
+    <pre class="sig-query__code"><code>from Orders o
+join payments p on p.order_ref = o.OrderID
+where o.CustomerID = 'BOTTM'
+select o.OrderID, p.status, o.ShippedDate</code></pre>
+    <table class="sig-query__result">
+      <caption class="sr-only">The result: Bottom-Dollar Markets' orders with their payment and shipping state</caption>
+      <thead><tr><th scope="col">OrderID</th><th scope="col">payment</th><th scope="col">shipped</th></tr></thead>
+      <tbody><tr><td>11045</td><td>captured</td><td class="is-warn">not yet</td></tr><tr><td>10918</td><td>captured</td><td>1 March</td></tr></tbody>
+    </table>
+  </div>
+  <ul class="sig-table__how">
+    <li><span>Join across sources from the CLI, with TugQL.</span> <Needs needs={{ feature: 'tugql-joins' }} /></li>
+    <li><span>The same in the browser.</span> <Needs needs={{ feature: 'browser-cross-source' }} /></li>
+  </ul>
+</section>}
+
+{s.slug === 'data-monitoring' && <section class="sig sig--alert" aria-labelledby="sig-title">
+  <p class="sig__label">Illustrative · what a failed Check is meant to raise, not a capture</p>
+  <h2 id="sig-title">{s.flow.title}</h2>
+  <div class="sig-alert">
+    <p class="sig-alert__head"><span class="sig-alert__dot" aria-hidden="true"></span> Check failed · <b>paid-but-not-booked</b></p>
+    <p class="sig-alert__what">Order 11082 has a captured payment and no carrier booking after 24 hours.</p>
+    <dl class="sig-alert__evidence">
+      <div><dt>Payments</dt><dd>captured</dd></div>
+      <div><dt>Carrier API</dt><dd>booking: none</dd></div>
+      <div><dt>Found by</dt><dd>the query from the order 11045 investigation</dd></div>
+    </dl>
+    <p class="sig-alert__actions" aria-hidden="true"><span>Open an investigation</span><span>See the query</span></p>
+  </div>
+  <ul class="sig-table__how">
+    <li><span>The Check and its expected outcome.</span> <Needs needs={{ feature: 'reusable-checks' }} /></li>
+    <li><span>Watch runs it on a schedule.</span> <Needs needs={{ name: 'Watch', status: 'planned' }} /></li>
+    <li><span>A failure raises an observation with its evidence.</span> <Needs needs={{ feature: 'data-observations' }} /></li>
+  </ul>
+</section>}
