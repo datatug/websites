@@ -89,7 +89,7 @@
 .solutions-story__lede { max-width: 48rem; color: var(--color-fg-muted); line-height: 1.7; }
 .solutions-story__steps { display: grid; gap: 0; margin: 1.5rem 0 0; padding: 0; list-style: none; counter-reset: story; }
 .solutions-story__steps li { position: relative; padding: 0 0 1.4rem 3rem; counter-increment: story; }
-.solutions-story__n { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: #fff; background: var(--color-accent); font-size: .85rem; font-weight: 800; }
+.solutions-story__n { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: #fff; background: var(--story-ink, var(--color-fg)); font-size: .85rem; font-weight: 800; }
 .solutions-story__steps li:not(:last-child)::after { content: ""; position: absolute; left: calc(1rem - 1px); top: 2.2rem; bottom: .2rem; width: 2px; background: #cfe0f7; }
 .solutions-story__steps h3 { margin: .25rem 0 .35rem; font-size: 1.05rem; }
 .solutions-story__steps p { margin: 0 0 .35rem; max-width: 46rem; color: var(--color-fg-muted); line-height: 1.65; }
@@ -201,7 +201,11 @@
    height), joined to it by a pointer, in the same accent border, with a caption naming the step. Without JS (no .is-live) nothing is dimmed and
    the panel sits at the first step with its picture. */
 .solutions-story__art { display: none; }
-.solutions-story__inline { display: block; width: min(100%, 320px); height: auto; margin: .1rem 0 .6rem; border: 3px solid var(--color-accent); border-radius: .6rem; }
+/* the narrative's decorative accent is the watercolor palette (founder 2026-11-06: "The border is too bright. I don't think it should be blue."):
+   warm ochre for the frames and the active card, the site's navy ink (--color-fg) for the active number and the connector. The active number
+   carries the state on its own (navy on white, far above 3:1); the ochre line is decoration. One light palette, so no dark variant. */
+.solutions-story { --story-ochre: #c9a46a; --story-paper: #fffaf1; --story-ink: var(--color-fg); }
+.solutions-story__inline { display: block; width: min(100%, 320px); height: auto; margin: .1rem 0 .6rem; border: 1.5px solid var(--story-ochre); border-radius: .6rem; }
 @media (min-width: 960px) {
   /* picture on the left, steps on the right (founder 2026-11-06) */
   .solutions-story { --story-gap: clamp(2.5rem, 4vw, 4rem); --badge-top: .85rem; --badge: 2rem; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); column-gap: var(--story-gap); align-items: start; }
@@ -211,28 +215,28 @@
   .solutions-story__steps { grid-column: 2; grid-row: 2; }
   .solutions-story__panel { position: relative; transition: transform .35s ease-out; will-change: transform; }
   .solutions-story.is-live .solutions-story__panel { position: absolute; z-index: 2; top: 0; left: 0; right: 0; }
-  .solutions-story__frame { position: relative; aspect-ratio: 1264 / 848; overflow: hidden; border: 3px solid var(--color-accent); border-radius: .8rem; background: #f6f1e7; box-shadow: 0 14px 40px #1b4d8b24; }
+  .solutions-story__frame { position: relative; aspect-ratio: 1264 / 848; overflow: hidden; border: 1.5px solid var(--story-ochre); border-radius: .8rem; background: #f6f1e7; box-shadow: 0 14px 36px #5a43201f; }
   .solutions-story__frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: translateY(24px); transition: opacity .35s ease-out, transform .35s ease-out; }
   .solutions-story__frame img.is-active { opacity: 1; transform: none; }
   .solutions-story__frame img.was-active { opacity: 0; transform: translateY(-10px); }
   /* the connector: from the frame's right edge across the gap to the active step's number badge, level with the badge's centre (the panel's top
      is the step's top); it ends under the badge, which is drawn above it */
-  .solutions-story__pointer { position: absolute; z-index: 0; top: calc(var(--badge-top) + 1px + var(--badge) / 2 - 1.5px); left: 100%; width: calc(var(--story-gap) + 4px + .9rem + var(--badge) / 2); height: 3px; border-radius: 3px; background: var(--color-accent); }
-  .solutions-story__pointer::after { content: ""; position: absolute; left: -2px; top: -6px; border: 7.5px solid transparent; border-right: 9px solid var(--color-accent); border-left: 0; translate: -100% 0; }
-  .solutions-story__caption { margin: .6rem 0 0; color: #0b3f8f; font-size: .92rem; font-weight: 800; }
+  .solutions-story__pointer { position: absolute; z-index: 0; top: calc(var(--badge-top) + 1.5px + var(--badge) / 2 - 1px); left: 100%; width: calc(var(--story-gap) + 1.5px + .9rem + var(--badge) / 2); height: 2px; border-radius: 2px; background: var(--story-ink); }
+  .solutions-story__pointer::after { content: ""; position: absolute; left: -2px; top: -5px; border: 6px solid transparent; border-right: 8px solid var(--story-ink); border-left: 0; translate: -100% 0; }
+  .solutions-story__caption { margin: .6rem 0 0; color: var(--story-ink); font-size: .92rem; font-weight: 800; }
   .solutions-story__caption span { display: none; }
   .solutions-story__caption span.is-active { display: inline; }
   /* the steps as cards on a timeline rail: the active one raised, its number filled and larger; the others a step back, still readable */
   .solutions-story__steps { position: relative; gap: .4rem; margin-top: 1.5rem; }
-  .solutions-story__steps li { padding: .85rem 1.1rem .85rem 3.6rem; border: 1px solid transparent; border-left: 4px solid transparent; border-radius: .7rem; transition: background-color .25s, border-color .25s, box-shadow .25s; }
+  .solutions-story__steps li { padding: .85rem 1.1rem .85rem 3.6rem; border: 1.5px solid transparent; border-radius: .7rem; transition: background-color .25s, border-color .25s, box-shadow .25s; }
   .solutions-story__n { left: .9rem; top: var(--badge-top); z-index: 3; width: var(--badge); height: var(--badge); transition: scale .25s, background-color .25s; }
   .solutions-story__steps li:not(:last-child)::after { left: calc(.9rem + var(--badge) / 2 - 1px); top: calc(var(--badge-top) + var(--badge) + .2rem); bottom: calc(-1 * (var(--badge-top) + .6rem)); }
   .solutions-story.is-live .solutions-story__steps li { cursor: pointer; }
   .solutions-story.is-live .solutions-story__steps li:not(.is-active) h3 { color: #3c5888; }
   .solutions-story.is-live .solutions-story__steps li:not(.is-active) p { color: #556a8c; }
-  .solutions-story.is-live .solutions-story__steps li:not(.is-active) .solutions-story__n { color: #2767b3; background: #fff; box-shadow: inset 0 0 0 2px #8fb4e6; }
-  .solutions-story__steps li.is-active { background: #fff; border-color: var(--color-accent); border-left-color: var(--color-accent); box-shadow: 0 10px 28px #1b4d8b1f; }
-  .solutions-story__steps li.is-active .solutions-story__n { background: var(--color-accent); color: #fff; scale: 1.15; box-shadow: 0 0 0 4px #d6e6fb; }
+  .solutions-story.is-live .solutions-story__steps li:not(.is-active) .solutions-story__n { color: #3c5888; background: #fff; box-shadow: inset 0 0 0 1.5px #b8c4d6; }
+  .solutions-story__steps li.is-active { background: var(--story-paper); border-color: var(--story-ochre); box-shadow: 0 10px 26px #5a43201a; }
+  .solutions-story__steps li.is-active .solutions-story__n { background: var(--story-ink); color: #fff; scale: 1.15; box-shadow: 0 0 0 4px #efe3cc; }
   .solutions-story__steps li:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .solutions-story__frame img, .solutions-story__panel, .solutions-story__steps li, .solutions-story__n { transition: none !important; } }

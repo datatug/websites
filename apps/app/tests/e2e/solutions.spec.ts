@@ -236,6 +236,24 @@ test('the narrative: scrolling makes each step current, with its picture beside 
   await expect(page.locator('[data-step="1"]')).toHaveAttribute('aria-current', 'step');
 });
 
+test('the narrative: hovering a step selects it and shows its picture within 500ms, without scrolling; it stays selected when the pointer leaves', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/en/solutions/');
+  await toReadingLine(page, 3);
+  await expect(page.locator('[data-step="3"]')).toHaveAttribute('aria-current', 'step');
+  const y = await page.evaluate(() => scrollY);
+  const start = Date.now();
+  await page.locator('[data-step="4"] h3').hover();
+  await expect(page.locator('[data-step="4"]')).toHaveAttribute('aria-current', 'step', { timeout: 500 });
+  await expect(page.locator('.solutions-story__art img').nth(4)).toHaveClass(/is-active/, { timeout: 500 });
+  expect(Date.now() - start).toBeLessThan(900);
+  await expect.poll(() => panelVsStep(page, 4)).toBeGreaterThanOrEqual(-4);
+  expect(await page.evaluate(() => scrollY), 'hover does not scroll').toBe(y);
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(300);
+  await expect(page.locator('[data-step="4"]'), 'still selected after the pointer leaves').toHaveAttribute('aria-current', 'step');
+});
+
 test('the narrative: with reduced motion the swap has no transition; without JS nothing is dimmed and the first picture shows; phones attach pictures to steps', async ({ browser }) => {
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });

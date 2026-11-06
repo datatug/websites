@@ -40,8 +40,8 @@ const storyCard = NARRATIVE.map((step, i) => (i === 0 ? STORY_ART.card : solutio
 
     <section class="container solutions-graph-wrap" id="graph"><SolutionGraph /></section>
 
-    {/* The narrative. On wide screens the picture is on the left and the steps on the right, their numbers on a timeline rail. One step is active at a time (the one nearest a reading line at 40% of the viewport, or the one clicked or
-        focused): it is raised, its number filled, and the picture panel beside it moves to its top, never above it, joined to its number by a connector,
+    {/* The narrative. On wide screens the picture is on the left and the steps on the right, their numbers on a timeline rail. One step is active at a time (the one nearest a reading line at 40% of the viewport, or the one hovered, focused or
+        clicked; only a click scrolls): it is raised, its number filled, and the picture panel beside it moves to its top, never above it, joined to its number by a connector,
         in the same accent border, with a caption naming the step. The next picture slides up and fades in. The pictures accompany the words
         and say nothing the steps do not, so the panel is hidden from assistive technology. Without JS every step reads the same and the first
         picture shows; with reduced motion the highlight and the picture change at once. Phones show a picture under the first and last steps'
@@ -81,8 +81,13 @@ const storyCard = NARRATIVE.map((step, i) => (i === 0 ? STORY_ART.card : solutio
         const panel = story.querySelector('.solutions-story__panel');
         const wide = matchMedia('(min-width: 960px)');
         const still = matchMedia('(prefers-reduced-motion: reduce)');
+        const hover = matchMedia('(hover: hover)');
         let active = -1;
         let timer = 0;
+        let intent = 0;
+        // the step last nearest the reading line: scrolling changes the active step only when this changes, so a step chosen by hover or focus
+        // stays active until the reading line reaches another step
+        let lastNearest = -1;
         // the panel's top follows the active step's top; the column is made tall enough that the last step's panel fits
         const place = () => {
           if (active < 0) return;
@@ -108,12 +113,14 @@ const storyCard = NARRATIVE.map((step, i) => (i === 0 ? STORY_ART.card : solutio
           return best;
         };
         // debounced: only the step current when scrolling pauses gets its transition, so fast scrolling does not flicker
-        const onScroll = () => { clearTimeout(timer); timer = setTimeout(() => activate(nearest()), still.matches ? 0 : 70); };
+        const fromScroll = () => { const n = nearest(); if (n !== lastNearest) { lastNearest = n; activate(n); } else place(); };
+        const onScroll = () => { clearTimeout(timer); timer = setTimeout(fromScroll, still.matches ? 0 : 70); };
         const toLine = (li) => { const r = li.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight * 0.4, behavior: still.matches ? 'auto' : 'smooth' }); };
         const start = () => {
           story.classList.add('is-live');
           steps.forEach((li) => li.setAttribute('tabindex', '0'));
-          activate(nearest());
+          lastNearest = nearest();
+          activate(lastNearest);
           addEventListener('scroll', onScroll, { passive: true });
           addEventListener('resize', onScroll);
         };
@@ -125,7 +132,10 @@ const storyCard = NARRATIVE.map((step, i) => (i === 0 ? STORY_ART.card : solutio
         };
         steps.forEach((li, i) => {
           li.addEventListener('click', (e) => { if (!story.classList.contains('is-live') || e.target.closest('a')) return; clearTimeout(timer); activate(i); toLine(li); });
-          li.addEventListener('focus', () => { if (!story.classList.contains('is-live')) return; clearTimeout(timer); activate(i); toLine(li); });
+          // hover (pointer devices) and keyboard focus select a step without scrolling; a short intent keeps a sweeping pointer from flickering
+          li.addEventListener('pointerenter', () => { if (!story.classList.contains('is-live') || !hover.matches) return; clearTimeout(intent); intent = setTimeout(() => activate(i), 120); });
+          li.addEventListener('pointerleave', () => clearTimeout(intent));
+          li.addEventListener('focus', () => { if (!story.classList.contains('is-live')) return; clearTimeout(intent); activate(i); });
         });
         if (wide.matches) start();
         wide.addEventListener('change', () => (wide.matches ? start() : stop()));
