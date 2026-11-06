@@ -366,7 +366,7 @@ export const ko: Dict = {
         "harness": { name: 'DeepSeek Harness', text: "DataTug 플러그인을 DeepSeek Harness에 설치하세요. 오른쪽 사이드바에 DataTug 탭과 에이전트용 `datatug` 도구가 추가됩니다." },
         "codex": {
           "name": "Codex",
-          "text": "아직 이 마켓플레이스에서 설치할 수 없습니다. 플러그인 저장소에 테스트되지 않은 Codex 매니페스트가 있으며, 마켓플레이스의 Codex 카탈로그에 DataTug가 나열되어 있지 않습니다."
+          "text": "마켓플레이스의 Codex 카탈로그에 나열되어 있지만 아직 Codex에서 테스트되지 않았습니다. 플러그인 저장소에 Codex 매니페스트가 있습니다."
         },
         "cursor": {
           "name": "Cursor",
@@ -965,13 +965,14 @@ export const ko: Dict = {
     "copiedButton": "복사됨",
     "copied": "복사했습니다. AI 에이전트에 붙여넣으세요.",
     "failed": "브라우저가 복사를 허용하지 않았습니다. 아래 문장이 선택되어 있으니 Ctrl+C 또는 Cmd+C로 복사하세요.",
-    "fallback": "또는 다음 문장을 직접 AI 에이전트에 붙여넣으세요:",
+    "fallback": "다음 문장을 AI 에이전트에 붙여넣으세요:",
+    "copiesHint": "AI 에이전트용 안내를 복사합니다.",
     "prompt": {
       "skills": "{url}을 읽고 안내에 따라 DataTug를 설정해 줘. 무언가를 설치하거나 설정을 변경하기 전에 먼저 나에게 물어봐.",
       "perimeter": "{url}을 읽고 안내에 따라 DataTug Perimeter를 설정해 줘. 무언가를 설치하거나 설정을 변경하기 전에 먼저 나에게 물어봐."
     },
     "read": "에이전트가 받는 가이드 읽기",
-    "works": "Claude Code, Codex, Cursor, Gemini CLI와 웹 페이지를 읽을 수 있는 모든 에이전트에서 사용할 수 있습니다. 가이드는 에이전트에게 모든 변경 전에 먼저 묻고 데이터베이스 비밀번호는 절대 요구하지 말라고 지시합니다."
+    "works": "Claude Code와 DeepSeek Harness에서 테스트했으며, 웹 페이지를 읽을 수 있는 모든 에이전트에서 사용할 수 있습니다. 가이드는 에이전트에게 모든 변경 전에 먼저 묻고 데이터베이스 비밀번호는 절대 요구하지 말라고 지시합니다."
   },
   "problems": {
     "id": "ai-problems",
@@ -989,13 +990,13 @@ export const ko: Dict = {
       "meaning": {
         "kicker": "이해 부족",
         "title": "에이전트는 데이터가 무엇을 의미하는지 모릅니다.",
-        "text": "MeaningGraph는 테이블과 컬럼이 무엇을 의미하고 어떻게 연결되는지 기록하게 됩니다. DataTug 스킬은 이미 데이터를 읽는 명령을 에이전트에게 가르쳐 줍니다.",
+        "text": "MeaningGraph는 테이블과 컬럼이 무엇을 의미하고 어떻게 연결되는지 기록하기 위해 만들어지고 있습니다. DataTug 스킬은 이미 데이터를 읽는 명령을 에이전트에게 가르쳐 줍니다.",
         "link": "의미의 작동 방식"
       },
       "investigate": {
         "kicker": "사라지는 조사",
         "title": "에이전트는 여러 시스템에 걸친 문제를 추적하기 어려워합니다.",
-        "text": "Detective는 사건을 보관하게 됩니다. 추적한 레코드, 실행한 쿼리, 발견한 내용을 담아 여러분과 에이전트가 같은 근거로 작업하게 합니다. 스킬은 에이전트에게 명령을 제공합니다.",
+        "text": "Detective는 사건을 보관하기 위해 만들어지고 있습니다. 추적한 레코드, 실행한 쿼리, 발견한 내용을 담아 여러분과 에이전트가 같은 근거로 작업하게 합니다. 스킬은 에이전트에게 명령을 제공합니다.",
         "link": "조사의 작동 방식"
       }
     },

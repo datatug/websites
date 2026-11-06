@@ -16,7 +16,8 @@ test('copy install instructions: copies the sentence for the agent, says so in a
   await page.goto('/');
   const box = page.locator('#get-started');
   const btn = box.locator('[data-copy-btn]');
-  await expect(btn).toHaveText('Copy install instructions');
+  await expect(btn).toHaveAccessibleName('Copy install instructions');
+  await expect(btn.locator('[data-copy-label]')).toHaveText('Copy install instructions');
   await expect(btn).toHaveAttribute('type', 'button');
   const text = (await box.locator('[data-copy-text]').innerText()).trim();
   expect(text).toContain(SKILLS_GUIDE);
@@ -25,7 +26,9 @@ test('copy install instructions: copies the sentence for the agent, says so in a
   await page.keyboard.press('Enter');
   await expect(box.locator('[data-copy-status]')).toHaveText('Copied. Paste it into your AI agent.');
   await expect(box.locator('[data-copy-status]')).toHaveAttribute('aria-live', 'polite');
-  await expect(btn).toHaveText('Copied');
+  await expect(btn.locator('[data-copy-label]')).toHaveText('Copied');
+  // the accessible name does not change: only the live region speaks
+  await expect(btn).toHaveAccessibleName('Copy install instructions');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text);
   // the secondary call to action opens the Perimeter page
   await expect(box.locator('[data-perimeter-cta]')).toHaveText('Set perimeter for your agents');
@@ -115,6 +118,8 @@ for (const path of ['/perimeter/', '/ru/perimeter/']) {
     await expect(page.locator('[data-docs-link="policies"]')).toHaveAttribute('href', 'https://datatug.io/en/docs/concepts/access-policies');
     await expect(page.locator('[data-pricing-link]')).toHaveAttribute('href', 'https://datatug.app/en/pricing/');
     const box = page.locator('#perimeter-install');
+    // the label does not say it copies, so its description does
+    await expect(box.locator('[data-copy-btn]')).toHaveAccessibleDescription(/^(Copies instructions for your AI agent\.|Копирует инструкцию для вашего ИИ-агента\.)/);
     const text = (await box.locator('[data-copy-text]').innerText()).trim();
     expect(text).toContain(PERIMETER_GUIDE);
     await box.locator('[data-copy-btn]').click();
@@ -159,7 +164,7 @@ for (const guide of ['/install-skills.md', '/install-perimeter.md']) {
     const body = await res.text();
     expect(body.startsWith('# ')).toBe(true);
     expect(body).not.toMatch(/<html|<!doctype/i);
-    expect(body).toContain('/plugin install datatug@sneat-co');
+    expect(body).toContain('/plugin install datatug@datatug');
     expect(body).toContain('Ask before every change');
   });
 }

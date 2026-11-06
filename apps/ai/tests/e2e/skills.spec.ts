@@ -48,13 +48,13 @@ for (const { locale, home, path, h1, link } of LOCALES) {
     }
     // the install commands, character for character
     const codes = await page.locator('.sk-step .sk-code').allInnerTexts();
-    expect(codes.slice(0, 2)).toEqual(['/plugin marketplace add sneat-co/ai-marketplace', '/plugin install datatug@sneat-co']);
+    expect(codes.slice(0, 2)).toEqual(['/plugin marketplace add datatug/ai-marketplace', '/plugin install datatug@datatug']);
     await expect(page.locator('[data-no-cli] code')).toHaveText('/datatug:datatug-install');
     await expect(page.locator('#skills-cli .sk-code')).toHaveText('datatug --help');
     // the CLI link goes to the install page; the source links go to the plugin and the marketplace
     await expect(page.locator('#skills-cli a.dt-btn')).toHaveAttribute('href', 'https://datatug.io/install/');
     await expect(page.locator('#skills-source a[href="https://github.com/datatug/ai-plugin"]')).toHaveCount(1);
-    await expect(page.locator('#skills-source a[href="https://github.com/sneat-co/ai-marketplace"]')).toHaveCount(1);
+    await expect(page.locator('#skills-source a[href="https://github.com/datatug/ai-marketplace"]')).toHaveCount(1);
     // Codex and Cursor are not offered as installable
     for (const id of ['codex', 'cursor']) await expect(page.locator(`[data-agent="${id}"] .dt-status`)).toHaveAttribute('data-status', 'planned');
     await expect(page.locator('[data-agent="claude"] .dt-status')).toHaveAttribute('data-status', statusOf('skills-plugin', LIVE));

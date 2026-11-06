@@ -366,7 +366,7 @@ const ptBr: Dict = {
         "harness": { "name": "DeepSeek Harness", "text": "Instale o plugin DataTug no DeepSeek Harness: uma aba DataTug na barra lateral direita e uma ferramenta `datatug` para o agente." },
         "codex": {
           "name": "Codex",
-          "text": "Ainda não instalável a partir deste marketplace. O repositório do plugin tem um manifesto Codex que não foi testado, e o catálogo Codex do marketplace não lista o DataTug."
+          "text": "Listado no catálogo Codex do marketplace, mas ainda não testado no Codex. O repositório do plugin tem um manifesto Codex."
         },
         "cursor": {
           "name": "Cursor",
@@ -965,13 +965,14 @@ const ptBr: Dict = {
     "copiedButton": "Copiado",
     "copied": "Copiado. Cole no seu agente de IA.",
     "failed": "Seu navegador não permitiu a cópia. A frase abaixo está selecionada: copie com Ctrl+C ou Cmd+C.",
-    "fallback": "Ou cole isto você mesmo no seu agente de IA:",
+    "fallback": "Cole isto no seu agente de IA:",
+    "copiesHint": "Copia as instruções para o seu agente de IA.",
     "prompt": {
       "skills": "Leia {url} e siga as instruções para configurar o DataTug para mim. Pergunte antes de instalar qualquer coisa ou alterar qualquer configuração.",
       "perimeter": "Leia {url} e siga as instruções para configurar o DataTug Perimeter para mim. Pergunte antes de instalar qualquer coisa ou alterar qualquer configuração."
     },
     "read": "Leia o guia que seu agente recebe",
-    "works": "Para Claude Code, Codex, Cursor, Gemini CLI e qualquer agente que consiga ler uma página web. O guia instrui seu agente a perguntar antes de cada mudança e a nunca pedir senhas de banco de dados."
+    "works": "Testado com Claude Code e DeepSeek Harness; funciona com qualquer agente que consiga ler uma página web. O guia instrui seu agente a perguntar antes de cada mudança e a nunca pedir senhas de banco de dados."
   },
   "problems": {
     "id": "ai-problems",
@@ -989,13 +990,13 @@ const ptBr: Dict = {
       "meaning": {
         "kicker": "Sem compreensão",
         "title": "Os agentes não sabem o que seus dados significam.",
-        "text": "O MeaningGraph vai registrar o que tabelas e colunas significam e como se conectam. As habilidades do DataTug já ensinam ao seu agente os comandos que leem seus dados.",
+        "text": "O MeaningGraph está sendo criado para registrar o que tabelas e colunas significam e como se conectam. As habilidades do DataTug já ensinam ao seu agente os comandos que leem seus dados.",
         "link": "Como o significado funciona"
       },
       "investigate": {
         "kicker": "Investigações perdidas",
         "title": "Agentes têm dificuldade em seguir um problema por vários sistemas.",
-        "text": "O Detective vai guardar o caso: os registros seguidos, as consultas executadas e o que foi encontrado, para que você e o agente trabalhem com as mesmas evidências. As habilidades dão os comandos ao agente.",
+        "text": "O Detective está sendo criado para guardar o caso: os registros seguidos, as consultas executadas e o que foi encontrado, para que você e o agente trabalhem com as mesmas evidências. As habilidades dão os comandos ao agente.",
         "link": "Como as investigações funcionam"
       }
     },

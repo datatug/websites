@@ -43,7 +43,7 @@ const DOCS = { policies: 'https://datatug.io/en/docs/concepts/access-policies', 
       <p class="pp-eyebrow">{p.eyebrow}</p>
       <h1 class="dt-display pp-title" id="perimeter-intro-title">{p.title} <span class="dt-grad-text">{p.accent}</span></h1>
       <p class="dt-lede pp-lede">{p.lede}</p>
-      <p class="pp-status"><StatusPill feature="perimeter" demoLive={DEMO_LIVE} locale={locale} label={pm.chip} /> <span>{pm.status}</span></p>
+      <p class="pp-status"><StatusPill feature="perimeter" demoLive={DEMO_LIVE} locale={locale} label={pm.chip} /></p>
       <CopyPrompt locale={locale} doc="perimeter" label={p.cta} id="perimeter-install" class="pp-cta">
         <a class="dt-btn" href={i18n.localeHref(locale, SKILLS_ROUTE)} data-skills-link="perimeter">{p.skillsLink}</a>
       </CopyPrompt>

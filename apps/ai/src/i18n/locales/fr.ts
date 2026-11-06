@@ -4,8 +4,8 @@ export const fr: Dict = {
   "meta": {
     "title": "DataTug.ai : donnez aux agents IA l'accès aux données. Pas les pleins pouvoirs.",
     "description": {
-      "live": "Donnez aux agents IA l'accès à vos données sans les pleins pouvoirs : DataTug Perimeter est conçu pour un accès délimité, des champs sensibles masqués et des modifications approuvées. Les réponses multi-sources, avec leurs preuves, fonctionnent aujourd'hui.",
-      "preview": "Donnez aux agents IA l'accès à vos données sans les pleins pouvoirs : DataTug Perimeter est conçu pour un accès délimité, des champs sensibles masqués et des modifications approuvées. Les réponses multi-sources fonctionnent aujourd'hui en CLI."
+      "live": "Donnez aux agents IA l'accès à vos données sans les pleins pouvoirs : DataTug Perimeter est en cours de construction pour un accès délimité, des champs sensibles masqués et des modifications approuvées. Les réponses multi-sources, avec leurs preuves, fonctionnent aujourd'hui.",
+      "preview": "Donnez aux agents IA l'accès à vos données sans les pleins pouvoirs : DataTug Perimeter est en cours de construction pour un accès délimité, des champs sensibles masqués et des modifications approuvées. Les réponses multi-sources fonctionnent aujourd'hui en CLI."
     },
     "siteDescription": {
       "live": "DataTug.ai : enquêtez sur des données connectées avec l'IA, avec les preuves derrière la réponse.",
@@ -366,7 +366,7 @@ export const fr: Dict = {
         "harness": { "name": "DeepSeek Harness", "text": "Installez le plugin DataTug dans DeepSeek Harness : un onglet DataTug dans la barre latérale droite et un outil `datatug` pour l'agent." },
         "codex": {
           "name": "Codex",
-          "text": "Pas encore installable depuis ce marketplace. Le dépôt du plugin a un manifeste Codex qui n'a pas été testé, et le catalogue Codex du marketplace ne liste pas DataTug."
+          "text": "Listé dans le catalogue Codex du marketplace, mais pas encore testé dans Codex. Le dépôt du plugin a un manifeste Codex."
         },
         "cursor": {
           "name": "Cursor",
@@ -965,13 +965,14 @@ export const fr: Dict = {
     "copiedButton": "Copié",
     "copied": "Copié. Collez-les dans votre agent IA.",
     "failed": "Votre navigateur n'a pas autorisé la copie. La phrase ci-dessous est sélectionnée : copiez-la avec Ctrl+C ou Cmd+C.",
-    "fallback": "Ou collez ceci vous-même dans votre agent IA :",
+    "fallback": "Collez ceci dans votre agent IA :",
+    "copiesHint": "Copie les instructions pour votre agent IA.",
     "prompt": {
       "skills": "Lis {url} et suis-le pour configurer DataTug à ma place. Demande-moi avant d'installer quoi que ce soit ou de modifier un réglage.",
       "perimeter": "Lis {url} et suis-le pour configurer DataTug Perimeter à ma place. Demande-moi avant d'installer quoi que ce soit ou de modifier un réglage."
     },
     "read": "Lire le guide que reçoit votre agent",
-    "works": "Pour Claude Code, Codex, Cursor, Gemini CLI et tout agent capable de lire une page web. Le guide indique à votre agent de demander avant chaque modification et de ne jamais réclamer de mots de passe de base de données."
+    "works": "Testé avec Claude Code et DeepSeek Harness ; fonctionne avec tout agent capable de lire une page web. Le guide indique à votre agent de demander avant chaque modification et de ne jamais réclamer de mots de passe de base de données."
   },
 
   "problems": {
@@ -990,13 +991,13 @@ export const fr: Dict = {
       "meaning": {
         "kicker": "Aucune compréhension",
         "title": "Les agents ne savent pas ce que signifient vos données.",
-        "text": "MeaningGraph doit consigner ce que signifient les tables et les colonnes et comment elles sont liées. Les compétences DataTug apprennent déjà à votre agent les commandes qui lisent vos données.",
+        "text": "MeaningGraph est en cours de construction pour consigner ce que signifient les tables et les colonnes et comment elles sont liées. Les compétences DataTug apprennent déjà à votre agent les commandes qui lisent vos données.",
         "link": "Comment fonctionne le sens"
       },
       "investigate": {
         "kicker": "Enquêtes perdues",
         "title": "Les agents peinent à suivre un problème à travers plusieurs systèmes.",
-        "text": "Detective doit garder le dossier : les enregistrements suivis, les requêtes exécutées et ce qui a été trouvé, pour que vous et l'agent travailliez sur les mêmes preuves. Les compétences donnent à l'agent les commandes.",
+        "text": "Detective est en cours de construction pour garder le dossier : les enregistrements suivis, les requêtes exécutées et ce qui a été trouvé, pour que vous et l'agent travailliez sur les mêmes preuves. Les compétences donnent à l'agent les commandes.",
         "link": "Comment fonctionnent les enquêtes"
       }
     },

@@ -366,7 +366,7 @@ export const tr: Dict = {
         "harness": { "name": "DeepSeek Harness", "text": "DataTug eklentisini DeepSeek Harness'a kurun: sağ kenar çubuğunda bir DataTug sekmesi ve ajan için bir `datatug` aracı." },
         "codex": {
           "name": "Codex",
-          "text": "Henüz bu marketplace'ten yüklenemez. Eklenti deposunda test edilmemiş bir Codex manifestosu var ve marketplace'in Codex kataloğu DataTug'u listelemiyor."
+          "text": "Marketplace'in Codex kataloğunda listeleniyor, ancak Codex'te henüz test edilmedi. Eklenti deposunda bir Codex manifestosu var."
         },
         "cursor": {
           "name": "Cursor",
@@ -965,13 +965,14 @@ export const tr: Dict = {
     "copiedButton": "Kopyalandı",
     "copied": "Kopyalandı. AI ajanınıza yapıştırın.",
     "failed": "Tarayıcınız kopyalamaya izin vermedi. Aşağıdaki cümle seçili: Ctrl+C veya Cmd+C ile kopyalayın.",
-    "fallback": "Veya bunu kendiniz AI ajanınıza yapıştırın:",
+    "fallback": "Bunu AI ajanınıza yapıştırın:",
+    "copiesHint": "AI ajanınız için talimatları kopyalar.",
     "prompt": {
       "skills": "{url} adresini oku ve DataTug'ı benim için kurmak üzere izle. Herhangi bir şey kurmadan veya ayar değiştirmeden önce bana sor.",
       "perimeter": "{url} adresini oku ve DataTug Perimeter'ı benim için kurmak üzere izle. Herhangi bir şey kurmadan veya ayar değiştirmeden önce bana sor."
     },
     "read": "Ajanınızın aldığı kılavuzu okuyun",
-    "works": "Claude Code, Codex, Cursor, Gemini CLI ve bir web sayfasını okuyabilen her ajan için. Kılavuz, ajanınıza her değişiklikten önce sormasını ve asla veritabanı parolası istememesini söyler."
+    "works": "Claude Code ve DeepSeek Harness ile test edildi; bir web sayfasını okuyabilen her ajanla çalışır. Kılavuz, ajanınıza her değişiklikten önce sormasını ve asla veritabanı parolası istememesini söyler."
   },
 
   "problems": {
@@ -990,13 +991,13 @@ export const tr: Dict = {
       "meaning": {
         "kicker": "Anlayış yok",
         "title": "Ajanlar verilerinizin ne anlama geldiğini bilmez.",
-        "text": "MeaningGraph, tabloların ve sütunların ne anlama geldiğini ve nasıl bağlandığını kaydedecek. DataTug becerileri ajanınıza verilerinizi okuyan komutları şimdiden öğretiyor.",
+        "text": "MeaningGraph, tabloların ve sütunların ne anlama geldiğini ve nasıl bağlandığını kaydetmek için geliştiriliyor. DataTug becerileri ajanınıza verilerinizi okuyan komutları şimdiden öğretiyor.",
         "link": "Anlam nasıl çalışır"
       },
       "investigate": {
         "kicker": "Kaybolan araştırmalar",
         "title": "Ajanlar bir sorunu sistemler arasında izlemekte zorlanır.",
-        "text": "Detective vakayı tutacak: izlenen kayıtlar, çalıştırılan sorgular ve bulunanlar; böylece siz ve ajan aynı kanıtlarla çalışırsınız. Beceriler ajana komutları verir.",
+        "text": "Detective, vakayı tutmak için geliştiriliyor: izlenen kayıtlar, çalıştırılan sorgular ve bulunanlar; böylece siz ve ajan aynı kanıtlarla çalışırsınız. Beceriler ajana komutları verir.",
         "link": "Araştırmalar nasıl çalışır"
       }
     },

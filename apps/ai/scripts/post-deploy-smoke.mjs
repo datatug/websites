@@ -26,12 +26,12 @@ for (const p of ['/', '/ru/']) await s.expectContains(p, `<meta name="datatug:de
 await s.expectHtmlLang('/skills/', 'en');
 await s.expectHtmlLang('/ru/skills/', 'ru');
 await s.expectHreflangCluster('/skills/', ['en', 'ru']);
-await s.expectContains('/skills/', '/plugin install datatug@sneat-co');
-await s.expectContains('/ru/skills/', '/plugin install datatug@sneat-co');
+await s.expectContains('/skills/', '/plugin install datatug@datatug');
+await s.expectContains('/ru/skills/', '/plugin install datatug@datatug');
 await s.expectHtmlLang('/perimeter/', 'en');
 await s.expectHtmlLang('/ru/perimeter/', 'ru');
 await s.expectContains('/perimeter/', 'https://datatug.ai/install-perimeter.md');
-await s.expectContains('/install-skills.md', '/plugin install datatug@sneat-co');
+await s.expectContains('/install-skills.md', '/plugin install datatug@datatug');
 await s.expectContains('/install-perimeter.md', 'Guided Perimeter onboarding is not released');
 await s.expectRedirect('/en/', '/');
 await s.expectStatus('/definitely-not-a-page/', 404);

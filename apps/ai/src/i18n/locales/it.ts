@@ -4,8 +4,8 @@ export const it: Dict = {
   "meta": {
     "title": "DataTug.ai: dai agenti AI l'accesso ai dati. Non poteri illimitati.",
     "description": {
-      "live": "Dai agli agenti AI l'accesso ai tuoi dati senza poteri illimitati: DataTug Perimeter è pensato per accesso circoscritto, campi sensibili mascherati e modifiche approvate. Le risposte provenienti da più fonti, con le relative evidenze, funzionano già oggi.",
-      "preview": "Dai agli agenti AI l'accesso ai tuoi dati senza poteri illimitati: DataTug Perimeter è pensato per accesso circoscritto, campi sensibili mascherati e modifiche approvate. Le risposte provenienti da più fonti funzionano oggi nella CLI."
+      "live": "Dai agli agenti AI l'accesso ai tuoi dati senza poteri illimitati: DataTug Perimeter è in costruzione per accesso circoscritto, campi sensibili mascherati e modifiche approvate. Le risposte provenienti da più fonti, con le relative evidenze, funzionano già oggi.",
+      "preview": "Dai agli agenti AI l'accesso ai tuoi dati senza poteri illimitati: DataTug Perimeter è in costruzione per accesso circoscritto, campi sensibili mascherati e modifiche approvate. Le risposte provenienti da più fonti funzionano oggi nella CLI."
     },
     "siteDescription": {
       "live": "DataTug.ai: indaga sui dati connessi con l'AI, con le evidenze alla base della risposta.",
@@ -366,7 +366,7 @@ export const it: Dict = {
         "harness": { "name": "DeepSeek Harness", "text": "Installa il plugin DataTug in DeepSeek Harness: una scheda DataTug nella barra laterale destra e uno strumento `datatug` per l'agente." },
         "codex": {
           "name": "Codex",
-          "text": "Non è ancora installabile da questo marketplace. Il repository del plugin ha un manifest Codex che non è stato testato, e il catalogo Codex del marketplace non elenca DataTug."
+          "text": "Elencato nel catalogo Codex del marketplace, ma non ancora testato in Codex. Il repository del plugin ha un manifest Codex."
         },
         "cursor": {
           "name": "Cursor",
@@ -965,13 +965,14 @@ export const it: Dict = {
     "copiedButton": "Copiato",
     "copied": "Copiato. Incollalo nel tuo agente AI.",
     "failed": "Il browser non ha consentito la copia. La frase qui sotto è selezionata: copiala con Ctrl+C o Cmd+C.",
-    "fallback": "Oppure incolla tu stesso questo nel tuo agente AI:",
+    "fallback": "Incolla questo nel tuo agente AI:",
+    "copiesHint": "Copia le istruzioni per il tuo agente AI.",
     "prompt": {
       "skills": "Leggi {url} e seguila per configurare DataTug al posto mio. Chiedimi prima di installare qualsiasi cosa o di modificare le impostazioni.",
       "perimeter": "Leggi {url} e seguila per configurare DataTug Perimeter al posto mio. Chiedimi prima di installare qualsiasi cosa o di modificare le impostazioni."
     },
     "read": "Leggi la guida che riceve il tuo agente",
-    "works": "Per Claude Code, Codex, Cursor, Gemini CLI e qualsiasi agente in grado di leggere una pagina web. La guida indica al tuo agente di chiedere prima di ogni modifica e di non chiedere mai le password dei database."
+    "works": "Testato con Claude Code e DeepSeek Harness; funziona con qualsiasi agente in grado di leggere una pagina web. La guida indica al tuo agente di chiedere prima di ogni modifica e di non chiedere mai le password dei database."
   },
 
   "problems": {
@@ -990,13 +991,13 @@ export const it: Dict = {
       "meaning": {
         "kicker": "Nessuna comprensione",
         "title": "Gli agenti non sanno cosa significano i tuoi dati.",
-        "text": "MeaningGraph servirà a registrare cosa significano tabelle e colonne e come sono collegate. Le skill di DataTug insegnano già oggi al tuo agente i comandi che leggono i tuoi dati.",
+        "text": "MeaningGraph è in costruzione per registrare cosa significano tabelle e colonne e come sono collegate. Le skill di DataTug insegnano già oggi al tuo agente i comandi che leggono i tuoi dati.",
         "link": "Come funziona il significato"
       },
       "investigate": {
         "kicker": "Indagini perse",
         "title": "Gli agenti faticano a seguire un problema attraverso più sistemi.",
-        "text": "Detective servirà a tenere il fascicolo: i record seguiti, le query eseguite e ciò che è stato trovato, così tu e l'agente lavorate sulle stesse evidenze. Le skill danno all'agente i comandi.",
+        "text": "Detective è in costruzione per tenere il fascicolo: i record seguiti, le query eseguite e ciò che è stato trovato, così tu e l'agente lavorate sulle stesse evidenze. Le skill danno all'agente i comandi.",
         "link": "Come funzionano le indagini"
       }
     },

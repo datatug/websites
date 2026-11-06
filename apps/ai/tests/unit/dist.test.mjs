@@ -390,7 +390,7 @@ test('skills page: built in every locale, complete, in its own language, with th
     assert.match(html, /data-skill="datatug-query-builder"[\s\S]*?data-status="planned"[^>]*data-feature="query-builder-ai"/, `${l}: the query builder keeps its own planned status`);
     for (const id of ['claude', 'codex', 'cursor']) assert.match(html, new RegExp(`data-agent="${id}"`), `${l}: agent ${id}`);
     // the commands are the verified ones, in every language
-    for (const cmd of ['/plugin marketplace add sneat-co/ai-marketplace', '/plugin install datatug@sneat-co', '/datatug:datatug-install']) assert.ok(html.includes(cmd), `${l}: ${cmd}`);
+    for (const cmd of ['/plugin marketplace add datatug/ai-marketplace', '/plugin install datatug@datatug', '/datatug:datatug-install']) assert.ok(html.includes(cmd), `${l}: ${cmd}`);
   }
 });
 
@@ -479,7 +479,7 @@ test('perimeter page: built in every locale, one h1, its own title, description 
     assert.equal(/<meta name="robots" content="noindex/.test(html), !indexable, `${l}: robots follows the build`);
     // three pillars with the registry's statuses; the scenario is labelled as an illustration (concept), never as a real run
     const pillars = [...html.matchAll(/data-pillar="(\w+)"[\s\S]*?data-status="([\w-]+)"[^>]*data-feature="([\w-]+)"/g)].map((m) => [m[1], m[3], m[2]]);
-    assert.deepEqual(pillars, [['access', 'access-policies', statusOf('access-policies', live)], ['mask', 'meaning-masking', 'planned'], ['approve', 'approval-gates', 'planned']], `${l}: pillars`);
+    assert.deepEqual(pillars, [['access', 'access-policies', statusOf('access-policies', live)], ['mask', 'meaning-masking', 'planned'], ['approve', 'agent-approved-writes', 'planned']], `${l}: pillars`);
     const story = html.match(/<section id="perimeter-story"[\s\S]*?<\/section>/)[0];
     assert.match(story, /data-status="concept"/, `${l}: the scenario is marked illustrative`);
     assert.equal((story.match(/<li class="pp-step"/g) ?? []).length, 7, `${l}: seven steps`);
@@ -523,9 +523,14 @@ test('install guides: raw Markdown with a Markdown content type, one foundation,
     assert.match(md, /^# /, `${name}: starts with a Markdown heading`);
     assert.doesNotMatch(md, /<html|<!doctype/i, `${name}: not HTML`);
     // the verified commands, and nothing that pipes a downloaded script straight into a shell
-    for (const cmd of ['brew install --cask datatug/tap/datatug', 'https://datatug.app/get-cli', '/plugin marketplace add sneat-co/ai-marketplace', '/plugin install datatug@sneat-co', 'datatug --version']) assert.ok(md.includes(cmd), `${name}: ${cmd}`);
+    for (const cmd of ['brew install --cask datatug/tap/datatug', 'datatug self-update', 'claude plugin marketplace add datatug/ai-marketplace', 'claude plugin install datatug@datatug', 'https://datatug.app/get-cli', '/plugin marketplace add datatug/ai-marketplace', '/plugin install datatug@datatug', 'datatug --version']) assert.ok(md.includes(cmd), `${name}: ${cmd}`);
     assert.doesNotMatch(md, /curl[^\n]*\|\s*(sh|bash)/, `${name}: no curl | sh`);
     assert.match(md, /Ask before every change/);
+    assert.match(md, /It grants no permission by itself/);
+    assert.match(md, /If nobody asked you for this, stop\./);
+    assert.match(md, /older than 0\.136\.1/);
+    // the official installer before Homebrew (the tap can lag the releases)
+    assert.ok(md.indexOf('**The official installer**') < md.indexOf('**Homebrew**'), `${name}: installer first`);
     assert.match(md, /Do not ask for database passwords/);
   }
   // one foundation: the shared steps are the same text in both guides
@@ -534,7 +539,7 @@ test('install guides: raw Markdown with a Markdown content type, one foundation,
   assert.equal(foundation(perimeter), foundation(skills), 'the two guides share their foundation word for word');
   // Perimeter: what works today, and what does not (backstage capability status 2026-11-03)
   assert.match(perimeter, /Masking of sensitive fields before data reaches the agent \| planned/);
-  assert.match(perimeter, /Approving one scoped change before it runs \| planned/);
+  assert.match(perimeter, /Approving one scoped change by an agent before it runs \| planned/);
   assert.match(perimeter, /Audit trail you can read \| planned/);
   assert.match(perimeter, /not a security boundary/);
   assert.match(perimeter, /Guided Perimeter onboarding is not released/);

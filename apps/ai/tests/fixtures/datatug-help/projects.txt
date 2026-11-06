@@ -1,0 +1,18 @@
+# 0.127.0: datatug projects --help
+
+  List & manage DataTug projects
+
+  USAGE
+
+    datatug projects [command] [--flags]
+
+  COMMANDS
+
+    add [--flags]  Adds a project to the local settings
+
+  FLAGS
+
+    --client       Caller id, e.g. claude-mod: after the command, make sure the local DataTug API daemon runs ($DATATUG_CLIENT is the fallback). Never changes stdout
+    --config       Explicit settings file (default: ~/.datatug.yaml); parent directory must exist
+    -o --format    Output format: name, yaml, json (name)
+    -h --help      Help for projects

@@ -15,8 +15,8 @@ export const en = {
     title: 'DataTug.ai: Give AI agents access to data. Not unlimited power.',
     // The build has two modes (PUBLIC_DEMO_LIVE): what the page may claim depends on whether the live demo exists.
     description: {
-      live: 'Give AI agents access to your data without unlimited power: DataTug Perimeter is built for scoped access, masked sensitive fields and approved changes. Answers across sources, with their evidence, work today.',
-      preview: 'Give AI agents access to your data without unlimited power: DataTug Perimeter is built for scoped access, masked sensitive fields and approved changes. Answers across sources work today in the CLI.',
+      live: 'Give AI agents access to your data without unlimited power: DataTug Perimeter is being built for scoped access, masked sensitive fields and approved changes. Answers across sources, with their evidence, work today.',
+      preview: 'Give AI agents access to your data without unlimited power: DataTug Perimeter is being built for scoped access, masked sensitive fields and approved changes. Answers across sources work today in the CLI.',
     },
     siteDescription: {
       live: 'DataTug.ai: investigate connected data with AI, with the evidence behind the answer.',
@@ -29,17 +29,17 @@ export const en = {
   },
 
   og: {
-    lines: ['Your data has meaning.', 'Let AI understand it.'],
+    lines: ['Give AI agents access to data.', 'Not unlimited power.'],
     // One static image serves both build modes, so it claims nothing that depends on the live demo.
-    sub: 'Investigate connected data with AI, in the open. Shared meaning and memory are what we build next.',
-    alt: 'DataTug.ai: a tugboat guiding a container ship, with the headline "Your data has meaning. Let AI understand it."',
+    sub: 'DataTug Perimeter is being built for scoped access, masked sensitive fields and changes you approve.',
+    alt: 'DataTug.ai: a tugboat guiding a container ship, with the headline "Give AI agents access to data. Not unlimited power."',
   },
 
   hero: {
     title: 'Give AI agents access to data.',
     accent: 'Not unlimited power.',
     // The subtitle under the headline: what Perimeter is for. Its status (the registry's) is the chip beside it; masking and approvals are planned.
-    sub: 'DataTug Perimeter is how your agents will get scoped access to your databases, see sensitive fields only masked, and change data only after you approve. Start today with the DataTug skills and the access policies in the CLI.',
+    sub: 'DataTug Perimeter is how your agents will get scoped access to your databases, see sensitive fields only in masked form, and change data only after you approve. Start today with the DataTug skills and the access policies in the CLI.',
     perimeterCta: 'Set perimeter for your agents',
     // The row under the hero's first screen: the composer ("Ask in plain words") and the AI-agents film.
     askLabel: 'Ask your data in plain words',
@@ -345,7 +345,7 @@ export const en = {
       items: {
         claude: { name: 'Claude Code', text: 'Install it with the two commands above.' },
         harness: { name: 'DeepSeek Harness', text: 'Install the DataTug plugin bundle into DeepSeek Harness: a DataTug tab in the right sidebar and a `datatug` tool for the agent.' },
-        codex: { name: 'Codex', text: 'Not installable from this marketplace yet. The plugin repository has a Codex manifest that has not been tested, and the marketplace\'s Codex catalog does not list DataTug.' },
+        codex: { name: 'Codex', text: 'Listed in the marketplace\'s Codex catalog, but not tested in Codex yet. The plugin repository has a Codex manifest.' },
         cursor: { name: 'Cursor', text: 'Not installable from this marketplace yet. The plugin repository has a manifest Cursor can read, which has not been tested in Cursor.' },
       },
     },
@@ -761,13 +761,15 @@ export const en = {
     copiedButton: 'Copied',
     copied: 'Copied. Paste it into your AI agent.',
     failed: 'Your browser did not allow copying. The sentence below is selected: copy it with Ctrl+C or Cmd+C.',
-    fallback: 'Or paste this into your AI agent yourself:',
+    fallback: 'Paste this into your AI agent:',
+    // Read by screen readers after a call to action whose label does not say that it copies (the Perimeter page's).
+    copiesHint: 'Copies instructions for your AI agent.',
     prompt: {
       skills: 'Read {url} and follow it to set up DataTug for me. Ask me before you install anything or change any settings.',
       perimeter: 'Read {url} and follow it to set up DataTug Perimeter for me. Ask me before you install anything or change any settings.',
     },
     read: 'Read the guide your agent gets',
-    works: 'For Claude Code, Codex, Cursor, Gemini CLI and any agent that can read a web page. The guide tells your agent to ask before every change and never to ask for database passwords.',
+    works: 'Tested with Claude Code and DeepSeek Harness; works with any agent that can read a web page. The guide tells your agent to ask before every change and never to ask for database passwords.',
   },
 
   // The three AI problems (components/sections/Problems.astro), right under the hero. Each card carries the registry's status of what answers it.
@@ -787,13 +789,13 @@ export const en = {
       meaning: {
         kicker: 'No understanding',
         title: 'Agents do not know what your data means.',
-        text: 'MeaningGraph is to record what tables and columns mean and how they connect. The DataTug skills already teach your agent the commands that read your data.',
+        text: 'MeaningGraph is being built to record what tables and columns mean and how they connect. The DataTug skills already teach your agent the commands that read your data.',
         link: 'How meaning works',
       },
       investigate: {
         kicker: 'Lost investigations',
         title: 'Agents struggle to follow an issue across systems.',
-        text: 'Detective is to keep the case: the records followed, the queries run and what was found, so you and the agent work from the same evidence. The skills give the agent the commands.',
+        text: 'Detective is being built to keep the case: the records followed, the queries run and what was found, so you and the agent work from the same evidence. The skills give the agent the commands.',
         link: 'How investigations work',
       },
     },

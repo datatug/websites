@@ -4,8 +4,8 @@ export const de: Dict = {
   "meta": {
     "title": "DataTug.ai: Geben Sie KI-Agenten Zugriff auf Daten. Nicht unbegrenzte Macht.",
     "description": {
-      "live": "Geben Sie KI-Agenten Zugriff auf Ihre Daten, ohne ihnen unbegrenzte Macht zu geben: DataTug Perimeter ist für begrenzten Zugriff, maskierte sensible Felder und freigegebene Änderungen gebaut. Antworten über Quellen hinweg, mit ihren Belegen, funktionieren schon heute.",
-      "preview": "Geben Sie KI-Agenten Zugriff auf Ihre Daten, ohne ihnen unbegrenzte Macht zu geben: DataTug Perimeter ist für begrenzten Zugriff, maskierte sensible Felder und freigegebene Änderungen gebaut. Antworten über Quellen hinweg funktionieren heute in der CLI."
+      "live": "Geben Sie KI-Agenten Zugriff auf Ihre Daten, ohne ihnen unbegrenzte Macht zu geben: DataTug Perimeter wird für begrenzten Zugriff, maskierte sensible Felder und freigegebene Änderungen gebaut. Antworten über Quellen hinweg, mit ihren Belegen, funktionieren schon heute.",
+      "preview": "Geben Sie KI-Agenten Zugriff auf Ihre Daten, ohne ihnen unbegrenzte Macht zu geben: DataTug Perimeter wird für begrenzten Zugriff, maskierte sensible Felder und freigegebene Änderungen gebaut. Antworten über Quellen hinweg funktionieren heute in der CLI."
     },
     "siteDescription": {
       "live": "DataTug.ai: verbundene Daten mit KI untersuchen, mit den Belegen hinter der Antwort.",
@@ -366,7 +366,7 @@ export const de: Dict = {
         "harness": { "name": "DeepSeek Harness", "text": "Installiere das DataTug-Plugin in DeepSeek Harness: ein DataTug-Tab in der rechten Seitenleiste und ein `datatug`-Werkzeug für den Agenten." },
         "codex": {
           "name": "Codex",
-          "text": "Noch nicht aus diesem Marketplace installierbar. Das Plugin-Repository hat ein Codex-Manifest, das nicht getestet wurde, und der Codex-Katalog des Marketplaces listet DataTug nicht auf."
+          "text": "Im Codex-Katalog des Marketplaces gelistet, aber noch nicht in Codex getestet. Das Plugin-Repository hat ein Codex-Manifest."
         },
         "cursor": {
           "name": "Cursor",
@@ -963,15 +963,16 @@ export const de: Dict = {
   "install": {
     "copy": "Installationsanleitung kopieren",
     "copiedButton": "Kopiert",
-    "copied": "Kopiert. Fügen Sie sie in Ihren KI-Agenten ein.",
+    "copied": "Kopiert. Fügen Sie ihn in Ihren KI-Agenten ein.",
     "failed": "Ihr Browser hat das Kopieren nicht erlaubt. Der Satz unten ist markiert: Kopieren Sie ihn mit Strg+C oder Cmd+C.",
-    "fallback": "Oder fügen Sie dies selbst in Ihren KI-Agenten ein:",
+    "fallback": "Fügen Sie dies in Ihren KI-Agenten ein:",
+    "copiesHint": "Kopiert Anweisungen für Ihren KI-Agenten.",
     "prompt": {
       "skills": "Lies {url} und folge der Anleitung, um DataTug für mich einzurichten. Frag mich, bevor du etwas installierst oder Einstellungen änderst.",
       "perimeter": "Lies {url} und folge der Anleitung, um DataTug Perimeter für mich einzurichten. Frag mich, bevor du etwas installierst oder Einstellungen änderst."
     },
     "read": "Die Anleitung lesen, die Ihr Agent bekommt",
-    "works": "Für Claude Code, Codex, Cursor, Gemini CLI und jeden Agenten, der eine Webseite lesen kann. Die Anleitung weist Ihren Agenten an, vor jeder Änderung nachzufragen und nie nach Datenbankpasswörtern zu fragen."
+    "works": "Getestet mit Claude Code und DeepSeek Harness; funktioniert mit jedem Agenten, der eine Webseite lesen kann. Die Anleitung weist Ihren Agenten an, vor jeder Änderung nachzufragen und nie nach Datenbankpasswörtern zu fragen."
   },
 
   "problems": {
@@ -990,13 +991,13 @@ export const de: Dict = {
       "meaning": {
         "kicker": "Kein Verständnis",
         "title": "Agenten wissen nicht, was Ihre Daten bedeuten.",
-        "text": "MeaningGraph soll festhalten, was Tabellen und Spalten bedeuten und wie sie zusammenhängen. Die DataTug Skills bringen Ihrem Agenten schon heute die Befehle bei, die Ihre Daten lesen.",
+        "text": "MeaningGraph wird gebaut, um festzuhalten, was Tabellen und Spalten bedeuten und wie sie zusammenhängen. Die DataTug Skills bringen Ihrem Agenten schon heute die Befehle bei, die Ihre Daten lesen.",
         "link": "So funktioniert Bedeutung"
       },
       "investigate": {
         "kicker": "Verlorene Untersuchungen",
         "title": "Agenten tun sich schwer, einem Problem über Systeme hinweg zu folgen.",
-        "text": "Detective soll den Fall festhalten: die verfolgten Datensätze, die ausgeführten Abfragen und das Gefundene, damit Sie und der Agent mit denselben Belegen arbeiten. Die Skills geben dem Agenten die Befehle.",
+        "text": "Detective wird gebaut, um den Fall festzuhalten: die verfolgten Datensätze, die ausgeführten Abfragen und das Gefundene, damit Sie und der Agent mit denselben Belegen arbeiten. Die Skills geben dem Agenten die Befehle.",
         "link": "So funktionieren Untersuchungen"
       }
     },

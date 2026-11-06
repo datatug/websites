@@ -4,8 +4,8 @@ export const es: Dict = {
   "meta": {
     "title": "DataTug.ai: da a los agentes de IA acceso a los datos. No poder ilimitado.",
     "description": {
-      "live": "Da a los agentes de IA acceso a tus datos sin poder ilimitado: DataTug Perimeter está pensado para el acceso acotado, los campos sensibles enmascarados y los cambios aprobados. Las respuestas entre fuentes, con su evidencia, funcionan hoy.",
-      "preview": "Da a los agentes de IA acceso a tus datos sin poder ilimitado: DataTug Perimeter está pensado para el acceso acotado, los campos sensibles enmascarados y los cambios aprobados. Las respuestas entre fuentes funcionan hoy en la CLI."
+      "live": "Da a los agentes de IA acceso a tus datos sin poder ilimitado: DataTug Perimeter se está construyendo para el acceso acotado, los campos sensibles enmascarados y los cambios aprobados. Las respuestas entre fuentes, con su evidencia, funcionan hoy.",
+      "preview": "Da a los agentes de IA acceso a tus datos sin poder ilimitado: DataTug Perimeter se está construyendo para el acceso acotado, los campos sensibles enmascarados y los cambios aprobados. Las respuestas entre fuentes funcionan hoy en la CLI."
     },
     "siteDescription": {
       "live": "DataTug.ai: investiga datos conectados con IA, con la evidencia detrás de la respuesta.",
@@ -366,7 +366,7 @@ export const es: Dict = {
         "harness": { "name": "DeepSeek Harness", "text": "Instala el complemento de DataTug en DeepSeek Harness: una pestaña DataTug en la barra lateral derecha y una herramienta `datatug` para el agente." },
         "codex": {
           "name": "Codex",
-          "text": "Aún no es instalable desde este marketplace. El repositorio del plugin tiene un manifiesto para Codex que no ha sido probado, y el catálogo de Codex del marketplace no lista DataTug."
+          "text": "Figura en el catálogo de Codex del marketplace, pero aún no se ha probado en Codex. El repositorio del plugin tiene un manifiesto para Codex."
         },
         "cursor": {
           "name": "Cursor",
@@ -965,13 +965,14 @@ export const es: Dict = {
     "copiedButton": "Copiado",
     "copied": "Copiado. Pégalo en tu agente de IA.",
     "failed": "Tu navegador no permitió copiar. La frase de abajo está seleccionada: cópiala con Ctrl+C o Cmd+C.",
-    "fallback": "O pega esto tú mismo en tu agente de IA:",
+    "fallback": "Pega esto en tu agente de IA:",
+    "copiesHint": "Copia las instrucciones para tu agente de IA.",
     "prompt": {
       "skills": "Lee {url} y sigue la guía para configurar DataTug por mí. Pregúntame antes de instalar nada o de cambiar cualquier ajuste.",
       "perimeter": "Lee {url} y sigue la guía para configurar DataTug Perimeter por mí. Pregúntame antes de instalar nada o de cambiar cualquier ajuste."
     },
     "read": "Leer la guía que recibe tu agente",
-    "works": "Para Claude Code, Codex, Cursor, Gemini CLI y cualquier agente que pueda leer una página web. La guía indica a tu agente que pregunte antes de cada cambio y que nunca pida contraseñas de bases de datos."
+    "works": "Probado con Claude Code y DeepSeek Harness; funciona con cualquier agente que pueda leer una página web. La guía indica a tu agente que pregunte antes de cada cambio y que nunca pida contraseñas de bases de datos."
   },
 
   "problems": {
@@ -990,13 +991,13 @@ export const es: Dict = {
       "meaning": {
         "kicker": "Sin comprensión",
         "title": "Los agentes no saben qué significan tus datos.",
-        "text": "MeaningGraph registrará qué significan las tablas y las columnas y cómo se relacionan. Las habilidades de DataTug ya enseñan hoy a tu agente los comandos que leen tus datos.",
+        "text": "MeaningGraph se está construyendo para registrar qué significan las tablas y las columnas y cómo se relacionan. Las habilidades de DataTug ya enseñan hoy a tu agente los comandos que leen tus datos.",
         "link": "Cómo funciona el significado"
       },
       "investigate": {
         "kicker": "Investigaciones perdidas",
         "title": "A los agentes les cuesta seguir un problema a través de varios sistemas.",
-        "text": "Detective guardará el caso: los registros seguidos, las consultas ejecutadas y lo que se encontró, para que tú y el agente trabajen con la misma evidencia. Las habilidades dan al agente los comandos.",
+        "text": "Detective se está construyendo para guardar el caso: los registros seguidos, las consultas ejecutadas y lo que se encontró, para que tú y el agente trabajen con la misma evidencia. Las habilidades dan al agente los comandos.",
         "link": "Cómo funcionan las investigaciones"
       }
     },

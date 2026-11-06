@@ -25,14 +25,19 @@ const c = dict(locale).install;
 const url = installUrl(doc);
 const prompt = fmt(c.prompt[doc], { url }, locale);
 const textId = `copy-prompt-${doc}-${id ?? 'x'}`;
+const hintId = `${textId}-hint`;
+/** A label that does not say it copies (the Perimeter page's) gets that said to screen readers. */
+const described = label ? `${hintId} ${textId}` : textId;
 ---
 
 <div class:list={['cp', cls]} id={id} data-copy-prompt data-doc={doc} data-copied={c.copied} data-copied-button={c.copiedButton} data-failed={c.failed}>
   <div class="cp__actions">
-    <button type="button" class="dt-btn dt-btn--primary cp__btn dt-js-only" data-copy-btn aria-describedby={textId}>
+    <button type="button" class="dt-btn dt-btn--primary cp__btn dt-js-only" data-copy-btn aria-describedby={described}>
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="6" width="9" height="9" rx="2"></rect><path d="M12 6V4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v6A1.5 1.5 0 0 0 4.5 12H6"></path></svg>
-      <span data-copy-label>{label ?? c.copy}</span>
+      {/* The visible label turns into "Copied" for a moment; the accessible name stays the same, so only the live region speaks. */}
+      <span data-copy-label aria-hidden="true">{label ?? c.copy}</span><span class="dt-sr-only">{label ?? c.copy}</span>
     </button>
+    {label && <span class="dt-sr-only" id={hintId}>{c.copiesHint}</span>}
     <slot />
   </div>
   <p class="cp__lead">{c.fallback}</p>

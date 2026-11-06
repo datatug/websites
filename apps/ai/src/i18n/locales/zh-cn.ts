@@ -366,7 +366,7 @@ const zhCn: Dict = {
         "harness": { "name": "DeepSeek Harness", "text": "在 DeepSeek Harness 中安装 DataTug 插件：右侧边栏的 DataTug 标签页，以及供代理使用的 `datatug` 工具。" },
         "codex": {
           "name": "Codex",
-          "text": "目前无法从此市场安装。插件仓库中有一个未经测试的 Codex 清单，且市场的 Codex 目录未列出 DataTug。"
+          "text": "已列入市场的 Codex 目录，但尚未在 Codex 中测试。插件仓库中有一个 Codex 清单。"
         },
         "cursor": {
           "name": "Cursor",
@@ -965,13 +965,14 @@ const zhCn: Dict = {
     "copiedButton": "已复制",
     "copied": "已复制。请粘贴给您的 AI 代理。",
     "failed": "浏览器不允许复制。下面的句子已选中：请按 Ctrl+C 或 Cmd+C 复制。",
-    "fallback": "或者自己把这句话粘贴给您的 AI 代理：",
+    "fallback": "请把这句话粘贴给您的 AI 代理：",
+    "copiesHint": "复制给您的 AI 代理的说明。",
     "prompt": {
       "skills": "阅读 {url} 并按其说明为我设置 DataTug。安装任何内容或更改任何设置之前先问我。",
       "perimeter": "阅读 {url} 并按其说明为我设置 DataTug Perimeter。安装任何内容或更改任何设置之前先问我。"
     },
     "read": "阅读您的代理会拿到的指南",
-    "works": "适用于 Claude Code、Codex、Cursor、Gemini CLI 以及任何能读取网页的代理。指南会告诉你的代理：每次更改前先询问，并且永远不要索要数据库密码。"
+    "works": "已用 Claude Code 和 DeepSeek Harness 测试；适用于任何能读取网页的代理。指南会告诉你的代理：每次更改前先询问，并且永远不要索要数据库密码。"
   },
 
   "problems": {
@@ -990,13 +991,13 @@ const zhCn: Dict = {
       "meaning": {
         "kicker": "缺乏理解",
         "title": "代理不知道你的数据意味着什么。",
-        "text": "MeaningGraph 将记录表和列的含义以及它们之间的关联。DataTug 技能今天已能教会你的代理读取数据的命令。",
+        "text": "MeaningGraph 正在构建中，用于记录表和列的含义以及它们之间的关联。DataTug 技能今天已能教会你的代理读取数据的命令。",
         "link": "意义如何运作"
       },
       "investigate": {
         "kicker": "调查丢失",
         "title": "代理难以跨系统追踪一个问题。",
-        "text": "Detective 将保存案件：追踪过的记录、运行过的查询以及发现的内容，让你和代理基于同一份证据工作。技能为代理提供命令。",
+        "text": "Detective 正在构建中，用于保存案件：追踪过的记录、运行过的查询以及发现的内容，让你和代理基于同一份证据工作。技能为代理提供命令。",
         "link": "调查如何运作"
       }
     },
