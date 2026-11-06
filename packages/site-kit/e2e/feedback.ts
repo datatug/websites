@@ -163,7 +163,12 @@ export function feedbackLayoutTests({ test, expect, english = '/', russian = '/r
     const trigger = page.locator('[data-feedback-launcher]');
     await expect(trigger).toBeVisible();
     await page.evaluate(() => {
-      window.scrollTo({ top: 1000, behavior: 'instant' });
+      // Past the first screen and past every early [data-bar-hide] element (the hero's composer is taller in the
+      // live-demo build), so a sticky bar is allowed to show: the bar steps aside while those are on screen.
+      const firstScreen = document.querySelectorAll('[data-bar-hide]');
+      const pastBlockers = [...firstScreen].map((el) => el.getBoundingClientRect().bottom + window.scrollY)
+        .filter((bottom) => bottom < 4000).reduce((a, b) => Math.max(a, b), 0);
+      window.scrollTo({ top: Math.max(1000, pastBlockers + 20), behavior: 'instant' });
       const win = window as Window & { __feedbackScrolls?: number };
       win.__feedbackScrolls = 0;
       const original = window.scrollBy.bind(window);
