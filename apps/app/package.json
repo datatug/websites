@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev --port 4350",
-    "check": "astro check",
+    "check": "astro sync && tsc --noEmit",
     "build": "astro build",
     "preview": "astro preview --port 4350",
     "test:sql": "python3 scripts/verify-learn-sql.py",
@@ -25,13 +25,13 @@
     "@astrojs/sitemap": "^3.7.4",
     "@datatug/site-kit": "workspace:*",
     "@sneat/astro": "^0.3.1",
-    "astro": "^7.3.2"
+    "astro": "^7.4.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@axe-core/playwright": "^4.13.0",
-    "@playwright/test": "^1.63.0",
-    "typescript": "6.0.3",
+    "@playwright/test": "^1.65.0",
+    "typescript": "7.0.2",
     "wrangler": "4.158.0"
   }
 }
