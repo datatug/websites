@@ -1,0 +1,49 @@
+---
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import Related from '../../../components/inner/Related.astro';
+import SolutionGraph from '../../../components/solutions/SolutionGraph.astro';
+import { NARRATIVE, OVERVIEW, SOLUTIONS, SOLUTION_CTA, solutionBySlug, solutionHref } from '../../../content/solutions';
+import { SEO_LINKS } from '../../../links';
+import '../../../styles/features.css';
+import '../../../styles/solutions.css';
+---
+<InnerLayout title={OVERVIEW.title} description={OVERVIEW.description}>
+  <div class="solutions-page solutions-overview">
+    <header class="container solution-hero">
+      <p class="eyebrow">Solutions</p>
+      <h1>Start from the problem you have.</h1>
+      <p class="features-lede">{OVERVIEW.lede}</p>
+      <div class="features-hero__actions"><a class="features-button features-button--primary" href={SOLUTION_CTA.href}>{SOLUTION_CTA.label} <span aria-hidden="true">→</span></a><a class="features-button" href="#graph">How they connect</a></div>
+    </header>
+
+    <section class="container" aria-labelledby="five">
+      <h2 id="five" class="sr-only">Five solutions</h2>
+      <ol class="solutions-cards">
+        {SOLUTIONS.map((s, i) => <li class:list={['solutions-card', { 'is-core': s.slug === 'safe-data-access' }]}>
+          <span class="solutions-card__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3><a href={solutionHref(s.slug)}>{s.name}</a></h3>
+          <p class="solutions-card__job">{s.job}</p>
+          <p class="solutions-card__parts">{s.parts}</p>
+        </li>)}
+      </ol>
+    </section>
+
+    <section class="container solutions-graph-wrap" id="graph"><SolutionGraph /></section>
+
+    <section class="container solutions-story" aria-labelledby="story">
+      <p class="solutions-story__label">Illustrative vision · not a live demo</p>
+      <h2 id="story">One order, end to end</h2>
+      <p class="solutions-story__lede">How the five solutions work together on one problem. Northwind order 11045 is sample data, and some steps use capabilities that are in development or planned: the story shows where DataTug is going, and each solution page says what is available today.</p>
+      <ol class="solutions-story__steps">
+        {NARRATIVE.map((step) => { const s = solutionBySlug(step.solution)!; return <li><h3>{step.title}</h3><p>{step.text}</p><a href={solutionHref(s.slug)}>{s.name}</a></li>; })}
+      </ol>
+    </section>
+
+    <section class="container solution-close" aria-labelledby="try">
+      <h2 id="try">Try it on sample data</h2>
+      <p>{SOLUTION_CTA.note}</p>
+      <a class="features-button features-button--primary" href={SOLUTION_CTA.href}>{SOLUTION_CTA.label} <span aria-hidden="true">→</span></a>
+    </section>
+    <Related links={[SEO_LINKS.explore, SEO_LINKS.pains, SEO_LINKS.graph, SEO_LINKS.compare, SEO_LINKS.mcp]} />
+  </div>
+</InnerLayout>

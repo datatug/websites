@@ -1,0 +1,72 @@
+---
+/**
+ * The Solution Graph: the five solutions as nodes, Safe Data Access in the middle (one Perimeter governs the access every other solution needs), and
+ * the labelled edges of GRAPH_EDGES between them. The drawing is a picture with a text alternative; the same edges follow it as a list of links in
+ * words, which is all a narrow screen shows (below 720px the drawing's words would be a few pixels high). Fixed colours: the site has one light palette.
+ */
+import { GRAPH_EDGES, SOLUTIONS, solutionHref, type SolutionSlug } from '../../content/solutions';
+
+const W = 880;
+const NODE = { w: 240, h: 78 };
+const pos: Record<SolutionSlug, { x: number; y: number }> = {
+  'data-understanding': { x: 140, y: 70 },
+  'data-exploration': { x: 740, y: 70 },
+  'safe-data-access': { x: 440, y: 260 },
+  'incident-investigation': { x: 140, y: 450 },
+  'data-monitoring': { x: 740, y: 450 },
+};
+const half = { w: NODE.w / 2, h: NODE.h / 2 };
+/** Where the line from a node's centre towards another point leaves the node's box. */
+function exit(from: { x: number; y: number }, to: { x: number; y: number }) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const t = Math.min(dx === 0 ? Infinity : half.w / Math.abs(dx), dy === 0 ? Infinity : half.h / Math.abs(dy));
+  return { x: from.x + dx * t, y: from.y + dy * t };
+}
+const GAP = 6;
+const edges = GRAPH_EDGES.map((edge) => {
+  const a = pos[edge.from];
+  const b = pos[edge.to];
+  const s = exit(a, b);
+  const e = exit(b, a);
+  const len = Math.hypot(e.x - s.x, e.y - s.y);
+  const ux = (e.x - s.x) / len;
+  const uy = (e.y - s.y) / len;
+  const start = { x: s.x + ux * GAP, y: s.y + uy * GAP };
+  const end = { x: e.x - ux * (GAP + 4), y: e.y - uy * (GAP + 4) };
+  const mid = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
+  const perimeter = edge.from === 'safe-data-access';
+  return { ...edge, start, end, mid, perimeter };
+});
+/** The drawing's shorter node names (the brief's graph labels): the full names are in the list below it. */
+const graphName = (name: string) => name.replace(' & Sharing', '').replace('Data Quality & Monitoring', 'Data Monitoring');
+const byslug = Object.fromEntries(SOLUTIONS.map((s) => [s.slug, s]));
+---
+<figure class="solution-graph" aria-labelledby="graph-title">
+  <h2 id="graph-title">The Solution Graph</h2>
+  <p class="solution-graph__lede">Each solution stands on its own. Together they hand work to each other: what one finds, the next one uses.</p>
+  {/* the drawing is decorative for assistive technology: the list of edges under it is the text alternative */}
+  <svg class="solution-graph__svg" viewBox={`0 0 ${W} 520`} aria-hidden="true" focusable="false">
+    <defs>
+      <marker id="sg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0d63e9" /></marker>
+      <marker id="sg-arrow-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#102047" /></marker>
+    </defs>
+    {edges.map((e) => <line x1={e.start.x} y1={e.start.y} x2={e.end.x} y2={e.end.y} stroke={e.perimeter ? '#102047' : '#0d63e9'} stroke-width="2.5" stroke-dasharray={e.perimeter ? '7 6' : undefined} marker-end={`url(#${e.perimeter ? 'sg-arrow-p' : 'sg-arrow'})`} />)}
+    {edges.map((e) => <text x={e.mid.x} y={e.mid.y + (e.start.y === e.end.y ? -10 : 5)} text-anchor="middle" class="solution-graph__edge">{e.short}</text>)}
+    {SOLUTIONS.map((s) => {
+      const p = pos[s.slug];
+      const center = s.slug === 'safe-data-access';
+      return <g>
+        <rect x={p.x - half.w} y={p.y - half.h} width={NODE.w} height={NODE.h} rx="14" fill={center ? '#102047' : '#ffffff'} stroke={center ? '#102047' : '#0d63e9'} stroke-width="2" />
+        <text x={p.x} y={p.y - 6} text-anchor="middle" class="solution-graph__name" fill={center ? '#ffffff' : '#102047'}>{graphName(s.name)}</text>
+        <text x={p.x} y={p.y + 20} text-anchor="middle" class="solution-graph__parts" fill={center ? '#cfe2ff' : '#3c5888'}>{s.parts}</text>
+      </g>;
+    })}
+  </svg>
+  <figcaption>
+    <ul class="solution-graph__edges">
+      {GRAPH_EDGES.map((e) => <li><a href={solutionHref(e.from)}>{byslug[e.from].name}</a> <span aria-hidden="true">→</span><span class="sr-only">leads to</span> <a href={solutionHref(e.to)}>{byslug[e.to].name}</a>: {e.label}</li>)}
+    </ul>
+    <p class="solution-graph__note">The graph shows the intended connections. Not every one is implemented today; each solution page marks which parts are available, in development or planned.</p>
+  </figcaption>
+</figure>
