@@ -47,11 +47,11 @@
 .platform-kicker { margin: 0 0 0.9rem; display: flex; align-items: center; gap: 0.55rem; color: #a9c8f5; font: 750 0.72rem/1.3 var(--font-body, system-ui, sans-serif); letter-spacing: 0.13em; }
 .platform-kicker span { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ph-coral); box-shadow: 0 0 0 4px #ef8d7222; }
 
-/* The complete painting stays visible: natural aspect ratio, no object-fit crop. */
+/* Below 1024px the complete painting stays visible at its natural aspect ratio; from 1024px it covers the first screen (desktop block below). */
 .platform-hero { color: #fff; background: radial-gradient(ellipse at 75% 20%, #163960, transparent 40%), linear-gradient(115deg, #09182f, #0d2342 65%, #123052); }
 .platform-hero__inner { position: relative; width: 100%; max-width: none; margin-inline: auto; padding: 0; display: block; }
 .platform-hero__copy { position: absolute; z-index: 2; left: max(calc((100vw - 1440px) / 2 + 24px), clamp(1.5rem, 5vw, 5rem)); bottom: clamp(4.5rem, 8vw, 7.5rem); width: min(42vw, 38rem); min-width: 0; max-width: 38rem; padding-block: 1rem; }
-.platform-hero__copy .platform-kicker { color: #b9d1f2; }
+.platform-hero__copy .platform-kicker { color: #dbe8fb; font-size: 0.8rem; text-shadow: 0 1px 3px #06152a; }
 .platform-hero h1 { max-width: 12ch; margin-bottom: 1.15rem; color: #fff; font: 800 clamp(2.65rem, 4.5vw, 4.8rem)/1.02 var(--font-display, var(--font-body, system-ui, sans-serif)); letter-spacing: -0.055em; }
 .platform-hero h1 em { color: #f3a18a; font-style: normal; }
 .platform-home:lang(ru) .platform-hero h1 { max-width: none; font-size: clamp(2.35rem, 3.4vw, 3.65rem); }
@@ -64,7 +64,7 @@
 .platform-button--primary:hover { background: #ffb49c; }
 .platform-button--quiet { border-color: #5b7599; color: #f3f7ff; background: #ffffff08; }
 .platform-button--quiet:hover { border-color: #b5cae8; background: #ffffff12; }
-.platform-proof { display: flex; flex-wrap: wrap; gap: 0.45rem 0.7rem; margin: 1.55rem 0 0; color: #b9c9df; font-size: 0.77rem; }
+.platform-proof { display: flex; flex-wrap: wrap; gap: 0.45rem 0.7rem; margin: 1.55rem 0 0; color: #dfe8f5; font-size: 0.85rem; text-shadow: 0 1px 3px #06152a; }
 .platform-proof i { width: 0.22rem; height: 0.22rem; border-radius: 50%; background: #f2a08a; align-self: center; }
 .platform-hero__art { position: relative; min-width: 0; width: 100%; margin: 0; }
 .platform-hero__art::after { position: absolute; inset: 0; z-index: 1; content: ""; pointer-events: none; background: linear-gradient(90deg, #07162ddd 0%, #07162da8 25%, transparent 54%), linear-gradient(0deg, #07162db8 0%, transparent 25%); }
@@ -258,10 +258,32 @@
 .platform-install > p code { color: #d7e3f3; font: 500 0.73rem/1.5 var(--font-mono, monospace); }
 .platform-copy-feedback { grid-column: 2; grid-row: 2; min-height: 1rem; color: #b9d1f2; font-size: 0.68rem; }
 
-/* Wide/large screens: a full-width 16:9 painting outgrows the viewport and pushes the
-   headline (anchored to its bottom) below the fold. Cap the art at the first screen and crop. */
+/* Desktop (1024px+): the hero and its jump row fill exactly the first screen below the header.
+   The painting covers that box (object-fit crop) instead of keeping its 16:9 height, so on wide or
+   large windows the headline is never pushed below the fold, and the fixed Feedback launcher lands on
+   the dark jump row rather than on the tug. The copy shares the painting's grid cell, so on short
+   windows the hero grows to fit the copy instead of the copy spilling out of the art. */
 @media (min-width: 1024px) {
-  .platform-hero__art img { height: auto; max-height: max(34rem, calc(100svh - 4.5rem)); object-fit: cover; object-position: 50% 40%; }
+  .platform-hero__inner { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "jump"; }
+  .platform-hero__art { grid-area: stage; min-height: min(calc(100vw * 941 / 1672), calc(100svh - var(--site-header-h) - var(--platform-jump-h))); }
+  .platform-hero__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  .platform-hero__copy { grid-area: stage; position: relative; left: auto; bottom: auto; align-self: end; margin-left: max(calc((100vw - 1440px) / 2 + 24px), clamp(1.5rem, 5vw, 5rem)); padding-block: 2rem clamp(2.5rem, 6vw, 5.5rem); }
+  .platform-jump { grid-area: jump; box-sizing: border-box; height: var(--platform-jump-h); align-items: center; align-content: center; padding-block: 0; }
+}
+@media (min-width: 1024px) and (max-height: 760px) {
+  .platform-hero__copy { padding-block: 1.25rem 2rem; }
+  .platform-hero h1 { margin-bottom: 0.8rem; font-size: clamp(2.4rem, 3.6vw, 3.6rem); }
+  .platform-hero__lede { margin-bottom: 1.1rem; }
+  .platform-proof { margin-top: 1rem; }
+}
+/* Very wide screens: the headline block grows with the painting instead of stopping at a laptop size. */
+@media (min-width: 2000px) and (min-height: 900px) {
+  .platform-hero__copy { width: min(26vw, 44rem); max-width: 44rem; }
+  .platform-hero h1 { font-size: clamp(4.8rem, 2.9vw, 6.5rem); }
+  .platform-hero__lede { font-size: clamp(1.15rem, 0.75vw, 1.5rem); }
+  .platform-button { font-size: 1.05rem; min-height: 3.3rem; padding-inline: 1.3rem; }
+  .platform-hero__copy .platform-kicker { font-size: 0.95rem; }
+  .platform-proof { font-size: 0.95rem; }
 }
 
 @media (max-width: 980px) {

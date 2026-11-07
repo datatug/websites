@@ -75,7 +75,8 @@ test('platform hero: harbour illustration, clear headline, and direct routes int
   await expect(page.locator('.platform-hero__lede')).toContainText('Explore, connect, and automate data');
   const art = page.locator('.platform-hero__art img');
   await expect(art).toHaveAttribute('fetchpriority', 'high');
-  await expect(art).toHaveAttribute('srcset', /platform-harbor-800.*platform-harbor-1672/);
+  await expect(art).toHaveAttribute('srcset', /platform-harbor-800.*platform-harbor-1672.*platform-harbor-2560.*platform-harbor-3840/);
+  await expect(art).toHaveAttribute('sizes', '100vw');
   await expect(page.locator('.platform-hero__art figcaption')).toContainText('Illustration');
   await expect(page.locator('.platform-jump a')).toHaveCount(4);
   await expect(page.locator('.platform-jump a[href="#interfaces"]')).toBeVisible();
@@ -84,16 +85,48 @@ test('platform hero: harbour illustration, clear headline, and direct routes int
   check();
 });
 
-// Wide screens: the 16:9 hero painting once outgrew a 3175x1323 window and pushed the headline below the fold.
-test('hero: headline and actions stay on the first screen in wide and large windows', async ({ browser }) => {
-  for (const viewport of [{ width: 3175, height: 1323 }, { width: 2560, height: 1080 }, { width: 1920, height: 1080 }]) {
-    const ctx = await browser.newContext({ viewport });
-    const page = await ctx.newPage();
-    await page.goto('/');
-    const actions = await page.locator('.platform-hero__actions').boundingBox();
-    expect(actions, `actions box at ${viewport.width}x${viewport.height}`).not.toBeNull();
-    expect(actions!.y + actions!.height, `actions bottom at ${viewport.width}x${viewport.height}`).toBeLessThanOrEqual(viewport.height);
-    await ctx.close();
+// Desktop first screen: the 16:9 hero painting once outgrew a 3175x1323 window and pushed the headline below the fold.
+// From 1024px the hero plus its jump row fill exactly one screen below the header, and the copy still fits on short windows.
+test.describe('hero first screen', () => {
+  for (const viewport of [
+    { width: 3175, height: 1323 },
+    { width: 2560, height: 1080 },
+    { width: 1920, height: 1080 },
+    { width: 1440, height: 900 },
+    { width: 1440, height: 700 },
+    { width: 1100, height: 500 },
+  ]) {
+    test.describe(`${viewport.width}x${viewport.height}`, () => {
+      test.use({ viewport });
+      test('headline and actions are on the first screen; the jump row ends at the fold', async ({ page }) => {
+        // Consent answered, so the fixed Feedback launcher sits in its resting corner.
+        await page.addInitScript(() => localStorage.setItem('datatug.analytics-consent.v1', 'denied'));
+        await page.goto('/');
+        const box = async (selector: string) => {
+          const b = await page.locator(selector).first().boundingBox();
+          expect(b, `${selector} box`).not.toBeNull();
+          return b!;
+        };
+        const actions = await box('.platform-hero__actions');
+        expect(actions.y + actions.height, 'actions bottom').toBeLessThanOrEqual(viewport.height);
+        // The header height the layout subtracts (--site-header-h) matches the rendered header.
+        const header = await box('.site-header');
+        const headerVar = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-header-h')));
+        expect(Math.abs(header.height - headerVar), 'header height vs --site-header-h').toBeLessThanOrEqual(1);
+        const jump = await box('.platform-jump');
+        if (viewport.height >= 700) {
+          // Tall enough for the copy: the hero and its jump row end exactly at the fold.
+          expect(Math.abs(jump.y + jump.height - viewport.height), 'jump row bottom vs fold').toBeLessThanOrEqual(1);
+        }
+        const launcher = page.locator('.feedback-launcher');
+        if (await launcher.isVisible()) {
+          const l = (await launcher.boundingBox())!;
+          if (Math.abs(jump.y + jump.height - viewport.height) <= 1) {
+            expect(l.y, 'Feedback launcher sits on the jump row, not the painting').toBeGreaterThanOrEqual(jump.y);
+          }
+        }
+      });
+    });
   }
 });
 
