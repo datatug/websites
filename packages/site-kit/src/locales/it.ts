@@ -289,5 +289,44 @@ export const it: Deep<KitStrings> = {
     "inEnglish": "Il video è in inglese.",
     "englishOnly": "(in inglese)",
     "videos": "Tutti i video di DataTug"
+  },
+  "reconcile": {
+    "id": "multi-tenant",
+    "kicker": "Riconciliazione multi-tenant",
+    "title": "Un’applicazione, molti database.",
+    "accent": "Sono ancora allineati?",
+    "lede": "Molte aziende eseguono un’applicazione come tanti database: uno per stabilimento, regione o tenant, ciascuno con copie di produzione e di test. DataTug riconosce che condividono lo stesso modello di dati e riconcilia un insieme di dati su tutti in un solo passaggio, separando le differenze attese da quelle inattese.",
+    "caption": "Cinque stabilimenti, database di produzione",
+    "datasetHeader": "Dati",
+    "instance": "Stabilimento {name}",
+    "rows": [
+      {
+        "name": "Paesi",
+        "rule": "Devono coincidere"
+      },
+      {
+        "name": "Valute",
+        "rule": "Devono coincidere"
+      },
+      {
+        "name": "Prezzi locali",
+        "rule": "Possono differire"
+      }
+    ],
+    "cells": {
+      "same": "Uguale",
+      "unexpected": "Differenza inattesa",
+      "expected": "Differenza attesa",
+      "inconclusive": "Non conclusivo"
+    },
+    "finding": "Lo stabilimento C si distingue: il suo elenco dei paesi assegna alla Francia la valuta FRF, mentre A, B e D indicano EUR. Lo stabilimento E non è stato letto, quindi è non conclusivo, mai «uguale».",
+    "pointsLabel": "Cosa fa la riconciliazione",
+    "points": [
+      "Le regole dicono cosa deve coincidere: dati di riferimento come paesi e valute ovunque, mentre un prezzo locale può differire di proposito. L’IA può suggerire una regola; si applica solo dopo che l’hai confermata.",
+      "Vedi quale istanza è l’anomalia, poi scendi fino al record e al campo. Confronta con un’istanza che indichi come riferimento, oppure guarda come si dividono le istanze, senza dare per scontato che la maggioranza abbia ragione.",
+      "Ogni database viene letto tramite DataTug Perimeter, con il tuo accesso. Un database che non puoi leggere risulta non conclusivo, mai «uguale».",
+      "Solo lettura: DataTug trova e spiega le differenze e non modifica mai i tuoi dati. Salva la regola come un Check che viene eseguito secondo una pianificazione."
+    ],
+    "cliLabel": "Presto nella CLI"
   }
 };

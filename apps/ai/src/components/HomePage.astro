@@ -11,6 +11,7 @@ import Page from '../layouts/Page.astro';
 import PlatformStrip from '@datatug/site-kit/components/PlatformStrip.astro';
 import PricingSummary from '@datatug/site-kit/components/PricingSummary.astro';
 import PerimeterSection from '@datatug/site-kit/components/PerimeterSection.astro';
+import ReconcileSection from '@datatug/site-kit/components/ReconcileSection.astro';
 import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
 import { dict } from '../i18n';
 import { APP_HOME_HREF, APP_URL, DEMO_LIVE } from '../lib/demo';
@@ -68,6 +69,8 @@ const mode = DEMO_LIVE ? 'live' : 'preview';
   <Decide locale={locale} />
   <Provenance locale={locale} />
   <Investigate locale={locale} />
+  {/* Multi-tenant reconciliation (founder 2026-11-07: "We also should update landings with section on multi-tenancy"), after how you investigate: one dataset reconciled across many databases of one application; deterministic, AI only suggests rules; in development. The kit's section, shared with datatug.app and datatug.io. */}
+  <ReconcileSection locale={locale} demoLive={DEMO_LIVE} />
   <Data locale={locale} />
   <Interfaces locale={locale} />
   <Bubbles locale={locale} />

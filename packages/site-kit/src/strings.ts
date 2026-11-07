@@ -100,6 +100,29 @@ export interface KitStrings {
     /** The link to datatug.app's videos page. */
     videos: string;
   };
+  /** The multi-tenant reconciliation section of the home pages (components/ReconcileSection.astro): one dataset reconciled across many databases of one application (datatug/backstage spec/features/reconcile, decision 0008); its status chip is the registry's (`reconcile`). */
+  reconcile: {
+    id: string;
+    kicker: string;
+    title: string;
+    accent: string;
+    lede: string;
+    /** The matrix: its caption, the first column's heading, a factory's name (`{name}` is A to E), and three rows: countries (must match), currencies (must match), local prices (may differ). */
+    caption: string;
+    datasetHeader: string;
+    instance: string;
+    rows: { name: string; rule: string }[];
+    /** What a cell says: the legend, and each cell's text for screen readers. */
+    cells: { same: string; unexpected: string; expected: string; inconclusive: string };
+    /** Under the matrix: what it shows (factory C's countries list stands apart on France's currency; factory E could not be read). */
+    finding: string;
+    /** Accessible name of the list of points. */
+    pointsLabel: string;
+    /** Rules, the outlier, Perimeter, read-only: four points. */
+    points: string[];
+    /** Above the command: it is coming (the registry says in development). */
+    cliLabel: string;
+  };
   provenance: Record<ProvenanceId, { name: string; blurb: string }>;
   tiers: Record<ProvenanceTier, { name: string; blurb: string }>;
   ecosystem: Record<EcosystemId, { job: string; blurb: string }>;
@@ -229,6 +252,7 @@ export const en: KitStrings = {
     'anonymous-web-demo': 'Anonymous web demo',
     'clone-demo': 'Clone the demo project',
     perimeter: 'DataTug Perimeter',
+    reconcile: 'Multi-tenant reconciliation',
   },
   platform: {
     id: 'platform',
@@ -282,6 +306,31 @@ export const en: KitStrings = {
     "inEnglish": "The film is in English.",
     "englishOnly": "(in English)",
     "videos": "All DataTug films"
+  },
+  reconcile: {
+    id: 'multi-tenant',
+    kicker: 'Multi-tenant reconciliation',
+    title: 'One application, many databases.',
+    accent: 'Do they still agree?',
+    lede: 'Many companies run one application as many databases: one per factory, region or tenant, each with production and test copies. DataTug recognises that they share one data model and reconciles a dataset across all of them in one pass, separating the differences you expect from the ones you don’t.',
+    caption: 'Five factories, production databases',
+    datasetHeader: 'Dataset',
+    instance: 'Factory {name}',
+    rows: [
+      { name: 'Countries', rule: 'Must match' },
+      { name: 'Currencies', rule: 'Must match' },
+      { name: 'Local prices', rule: 'May differ' },
+    ],
+    cells: { same: 'Same', unexpected: 'Unexpected difference', expected: 'Expected difference', inconclusive: 'Inconclusive' },
+    finding: 'Factory C stands apart: its countries list gives France the currency FRF, while A, B and D say EUR. Factory E could not be read, so it is inconclusive, never “the same”.',
+    pointsLabel: 'What reconciliation does',
+    points: [
+      'Rules say what must match: reference data such as countries and currencies everywhere, while a local price may differ on purpose. AI can suggest a rule; it applies only once you confirm it.',
+      'See which instance is the outlier, then drill down to the record and the field. Compare against an instance you name as the authority, or see how the instances split, without assuming the majority is right.',
+      'Every database is read through DataTug Perimeter, with your own access. A database you cannot read is reported inconclusive, never “the same”.',
+      'Read-only: DataTug finds and explains differences and never changes your data. Save the rule as a Check that runs on a schedule.',
+    ],
+    cliLabel: 'Coming to the CLI',
   },
   provenance: {
     schema: { name: 'Known from schema', blurb: 'Declared by the database itself: types, keys, constraints.' },
@@ -451,6 +500,7 @@ export const ru: KitStrings = {
     'anonymous-web-demo': 'Анонимное веб-демо',
     'clone-demo': 'Клонирование демо-проекта',
     perimeter: 'DataTug Perimeter',
+    reconcile: 'Сверка между тенантами',
   },
   platform: {
     id: 'platform',
@@ -504,6 +554,31 @@ export const ru: KitStrings = {
     "inEnglish": "Фильм на английском.",
     "englishOnly": "(англ.)",
     "videos": "Все фильмы о DataTug"
+  },
+  reconcile: {
+    id: 'multi-tenant',
+    kicker: 'Сверка между тенантами',
+    title: 'Одно приложение, много баз данных.',
+    accent: 'Совпадают ли они?',
+    lede: 'Многие компании запускают одно приложение как много баз данных: по одной на завод, регион или тенанта, и у каждой есть рабочая и тестовая копии. DataTug узнаёт, что у них одна модель данных, и сверяет набор данных во всех базах за один проход, отделяя ожидаемые различия от неожиданных.',
+    caption: 'Пять заводов, рабочие базы данных',
+    datasetHeader: 'Набор данных',
+    instance: 'Завод {name}',
+    rows: [
+      { name: 'Страны', rule: 'Должны совпадать' },
+      { name: 'Валюты', rule: 'Должны совпадать' },
+      { name: 'Местные цены', rule: 'Могут различаться' },
+    ],
+    cells: { same: 'Совпадает', unexpected: 'Неожиданное различие', expected: 'Ожидаемое различие', inconclusive: 'Нет вывода' },
+    finding: 'Завод C выделяется: в его списке стран валюта Франции — FRF, а на заводах A, B и D — EUR. Базу завода E прочитать не удалось, поэтому по ней «нет вывода», а не «совпадает».',
+    pointsLabel: 'Что делает сверка',
+    points: [
+      'Правила задают, что должно совпадать: справочники вроде стран и валют — везде, а местная цена может различаться намеренно. ИИ может предложить правило, но оно действует только после вашего подтверждения.',
+      'Видно, какой экземпляр выбивается, и можно спуститься до записи и поля. Сравнивайте с экземпляром, который вы назначили эталоном, или смотрите, как разделились экземпляры, не считая большинство правым.',
+      'Каждая база читается через DataTug Perimeter, с вашими собственными правами. Базу, которую нельзя прочитать, отчёт помечает «нет вывода», а не «совпадает».',
+      'Только чтение: DataTug находит и объясняет различия и никогда не меняет ваши данные. Сохраните правило как проверку, которая запускается по расписанию.',
+    ],
+    cliLabel: 'Скоро в CLI',
   },
   provenance: {
     schema: { name: 'Известно из схемы', blurb: 'Заложено в самой базе: типы, ключи, ограничения.' },

@@ -1,0 +1,175 @@
+---
+/**
+ * "Multi-tenant reconciliation": the home-page section about reconciling one dataset across many databases of one application
+ * (founder 2026-11-07: "We also should update landings with section on multi-tenancy"). The feature is datatug/backstage
+ * spec/features/reconcile and decision 0008 (multi-instance reconciliation model); the copy claims nothing beyond them.
+ *
+ * The visual is a small matrix: five factories (A to E), three datasets, one cell per factory. Countries must match and factory C
+ * stands apart on that row: its countries list gives France the currency FRF, the others EUR (the finding line says exactly that, and
+ * a test keeps the grid and the line in step); currencies match; local prices may differ on purpose; factory E could not be read, so it is inconclusive, never
+ * "the same". Every cell carries its meaning as text for screen readers, and the legend repeats it, so the glyphs are never the only signal.
+ * Under it, the command as specified (`datatug reconcile`), labelled as coming, since the registry says `in-development`.
+ *
+ * One component for the three sites, like the Perimeter section: the words are strings.ts (`reconcile`), the status chip is the
+ * registry's (`reconcile` in features.ts). It is a deep-ink band on every site and in both themes, so it sets the kit tokens its status
+ * chip reads itself (datatug.app and datatug.io do not load the kit's stylesheet).
+ *
+ *   >= 900px   the heading and the points on the left, the matrix and the command on the right
+ *   narrow     heading, matrix, points, command; the host's container gives the side gutter
+ */
+import StatusPill from './StatusPill.astro';
+import { kitStrings } from '../strings';
+
+interface Props {
+  /** The page's language. */
+  locale: string;
+  /** The build's demo switch, which StatusPill requires (reconciliation's status does not depend on it). */
+  demoLive: boolean;
+  /** The class that gives the content its width: `home-wrap` on datatug.app, `dt-container` on datatug.ai, `container` on datatug.io. */
+  containerClass?: string;
+  id?: string;
+}
+const { locale, demoLive, containerClass = 'dt-container', id } = Astro.props;
+const r = kitStrings(locale).reconcile;
+const sectionId = id ?? r.id;
+// Chinese and Japanese put no space after full-width punctuation
+const gap = /[，、。！？]$/.test(r.title) ? '' : ' ';
+
+type Cell = 'same' | 'unexpected' | 'expected' | 'inconclusive';
+const FACTORIES = ['A', 'B', 'C', 'D', 'E'];
+// countries: C stands apart; currencies: all agree; local prices: differ on purpose; E: not read
+const MATRIX: Cell[][] = [
+  ['same', 'same', 'unexpected', 'same', 'inconclusive'],
+  ['same', 'same', 'same', 'same', 'inconclusive'],
+  ['expected', 'expected', 'expected', 'expected', 'inconclusive'],
+];
+const GLYPH: Record<Cell, string> = { same: '✓', unexpected: '≠', expected: '≈', inconclusive: '?' };
+const CELLS: Cell[] = ['same', 'unexpected', 'expected', 'inconclusive'];
+const factory = (name: string) => r.instance.replace('{name}', name);
+// One flag per line, so the snippet fits a 320px screen without cutting text.
+const command = ['datatug reconcile \\', '  --query countries \\', '  --key code \\', '  --family factory \\', '  --kind production'];
+---
+
+<section id={sectionId} class="dt-recon" aria-labelledby={`${sectionId}-title`}>
+  <div class:list={['dt-recon__inner', containerClass]}>
+    <header class="dt-recon__head">
+      <p class="dt-recon__kicker"><span>{r.kicker}</span><StatusPill feature="reconcile" demoLive={demoLive} locale={locale} /></p>
+      <h2 class="dt-recon__title" id={`${sectionId}-title`}>{r.title}{gap}<span class="dt-recon__accent">{r.accent}</span></h2>
+      <p class="dt-recon__lede">{r.lede}</p>
+    </header>
+
+    <figure class="dt-recon__matrix">
+      <table>
+        <caption>{r.caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="dt-recon__dataset">{r.datasetHeader}</th>
+            {FACTORIES.map((name) => <th scope="col" title={factory(name)}><span aria-hidden="true">{name}</span><span class="dt-recon__sr sr-only">{factory(name)}</span></th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {r.rows.map((row, i) => (
+            <tr>
+              <th scope="row" class="dt-recon__dataset"><span class="dt-recon__name">{row.name}</span><span class="dt-recon__rule">{row.rule}</span></th>
+              {MATRIX[i].map((cell) => <td data-cell={cell}><span class="dt-recon__glyph" aria-hidden="true">{GLYPH[cell]}</span><span class="dt-recon__sr sr-only">{r.cells[cell]}</span></td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <ul class="dt-recon__legend" aria-hidden="true">
+        {CELLS.map((cell) => <li data-cell={cell}><span class="dt-recon__glyph">{GLYPH[cell]}</span>{r.cells[cell]}</li>)}
+      </ul>
+      <figcaption class="dt-recon__finding">{r.finding}</figcaption>
+    </figure>
+
+    <div class="dt-recon__body">
+      <ul class="dt-recon__points" aria-label={r.pointsLabel}>
+        {r.points.map((point, i) => <li data-point={['rules', 'outlier', 'perimeter', 'read-only'][i]}>{point}</li>)}
+      </ul>
+    </div>
+
+    <div class="dt-recon__cli">
+      <p class="dt-recon__cli-label">{r.cliLabel}</p>
+      <pre><code>{command.join('\n')}</code></pre>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .dt-recon {
+    /* a deep-ink band in both themes, and the kit tokens the status chip reads, set here so every host gets the same band */
+    --rc-ink: #eaf3f6;
+    --rc-muted: #a9c0cb;
+    --rc-line: #22425a;
+    --rc-cell: rgb(255 255 255 / 0.05);
+    --rc-accent: #5fd3c6;
+    --rc-same: #7fe0a8;
+    --rc-unexpected: #ff9a7a;
+    --rc-expected: #8fb8ff;
+    --rc-inconclusive: #f0c05a;
+    --rc-display: var(--font-display, var(--font-sans, var(--font-body, system-ui, sans-serif)));
+    --rc-mono: var(--font-mono, ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+    --color-surface: #0c2236;
+    --color-border: #22425a;
+    --color-text: #eaf3f6;
+    --color-text-faint: #93abb8;
+    --dt-prov-observed: #f0c05a;
+    --radius-pill: 999px;
+    --font-sans: var(--font-body, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif);
+    color-scheme: dark;
+    padding-block: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+    background: radial-gradient(ellipse 70% 80% at 15% 0%, #12425a 0%, #0a2335 55%, #061826 100%) #061826;
+    color: var(--rc-ink);
+    scroll-margin-top: var(--header-h, 4.5rem);
+  }
+  .dt-recon__inner {
+    display: grid; gap: 1.5rem clamp(2rem, 4vw, 4rem);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'matrix' 'body' 'cli';
+  }
+  @media (min-width: 900px) {
+    .dt-recon__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'head matrix' 'body cli'; align-items: start; }
+  }
+  .dt-recon__head { grid-area: head; display: grid; gap: 0.75rem; min-width: 0; }
+  .dt-recon__kicker { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; font: 800 0.78rem/1.3 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--rc-accent); }
+  .dt-recon__kicker .dt-status { letter-spacing: normal; text-transform: none; }
+  .dt-recon__title { margin: 0; font: 800 clamp(1.75rem, 1.2rem + 2.3vw, 2.9rem)/1.1 var(--rc-display); letter-spacing: -0.035em; color: var(--rc-ink); overflow-wrap: break-word; }
+  .dt-recon__title:lang(ja) { word-break: auto-phrase; }
+  .dt-recon__accent { background: linear-gradient(96deg, #5fd3c6 0%, #8fe8ff 60%, #d6fbff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.06em; }
+  .dt-recon__lede { margin: 0; max-width: 40rem; font-size: clamp(0.98rem, 0.93rem + 0.2vw, 1.08rem); line-height: 1.6; color: var(--rc-muted); }
+
+  .dt-recon__matrix { grid-area: matrix; margin: 0; min-width: 0; display: grid; gap: 0.85rem; padding: clamp(0.9rem, 0.6rem + 1vw, 1.4rem); border: 1px solid var(--rc-line); border-radius: 14px; background: rgb(255 255 255 / 0.03); }
+  .dt-recon__matrix table { border-collapse: separate; border-spacing: 0.3rem; table-layout: fixed; margin: -0.3rem; width: calc(100% + 0.6rem); }
+  .dt-recon__matrix caption { caption-side: top; text-align: start; padding: 0 0.3rem 0.4rem; font-size: 0.82rem; line-height: 1.4; font-weight: 700; color: var(--rc-muted); }
+  .dt-recon__matrix th, .dt-recon__matrix td { position: relative; padding: 0; font-weight: 600; text-align: center; }
+  .dt-recon__matrix thead th { font: 700 0.8rem/1.2 var(--rc-mono); color: var(--rc-muted); padding-bottom: 0.15rem; }
+  .dt-recon__matrix .dt-recon__dataset { width: 38%; text-align: start; }
+  thead .dt-recon__dataset { font-family: var(--font-sans); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  tbody .dt-recon__dataset { padding-inline-end: 0.25rem; }
+  .dt-recon__name { display: block; font-size: 0.92rem; line-height: 1.25; color: var(--rc-ink); overflow-wrap: anywhere; }
+  .dt-recon__rule { display: block; margin-top: 0.1rem; font-size: 0.74rem; line-height: 1.25; font-weight: 600; color: var(--rc-muted); }
+  .dt-recon__matrix td { height: 2.5rem; border-radius: 8px; background: var(--rc-cell); border: 1px solid var(--rc-line); }
+  .dt-recon__glyph { font: 800 1.05rem/1 var(--rc-mono); }
+  [data-cell='same'] .dt-recon__glyph { color: var(--rc-same); }
+  [data-cell='unexpected'] .dt-recon__glyph { color: var(--rc-unexpected); }
+  [data-cell='expected'] .dt-recon__glyph { color: var(--rc-expected); }
+  [data-cell='inconclusive'] .dt-recon__glyph { color: var(--rc-inconclusive); }
+  .dt-recon__matrix td[data-cell='unexpected'] { border-color: var(--rc-unexpected); background: color-mix(in srgb, var(--rc-unexpected) 14%, transparent); }
+  .dt-recon__matrix td[data-cell='inconclusive'] { border-style: dashed; border-color: color-mix(in srgb, var(--rc-inconclusive) 60%, transparent); }
+  .dt-recon__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .dt-recon__legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.8rem; line-height: 1.4; color: var(--rc-muted); }
+  .dt-recon__legend li { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .dt-recon__legend .dt-recon__glyph { font-size: 0.9rem; }
+  .dt-recon__finding { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--rc-ink); }
+
+  .dt-recon__body { grid-area: body; min-width: 0; }
+  .dt-recon__points { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+  .dt-recon__points li { position: relative; padding-inline-start: 2rem; font-size: 0.98rem; line-height: 1.5; font-weight: 600; color: var(--rc-ink); }
+  /* a hollow, dashed marker: what reconciliation is for, not a shipped capability (the Perimeter section's marker) */
+  .dt-recon__points li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.2em; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 1.5px dashed var(--rc-accent); box-sizing: border-box; }
+
+  .dt-recon__cli { grid-area: cli; min-width: 0; display: grid; gap: 0.45rem; }
+  .dt-recon__cli-label { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rc-muted); }
+  .dt-recon__cli pre { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; border-radius: 10px; border: 1px solid var(--rc-line); background: #04121d; color: var(--rc-ink); font: 500 0.82rem/1.6 var(--rc-mono); }
+  .dt-recon__cli code { font: inherit; background: none; padding: 0; color: inherit; }
+</style>

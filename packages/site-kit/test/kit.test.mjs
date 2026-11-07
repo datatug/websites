@@ -60,6 +60,36 @@ test('kitStrings keeps a translated list a list (not merged key by key into an o
   assert.ok(Array.isArray(kitStrings('de').perimeter.points) && kitStrings('de').perimeter.points[0].startsWith('Sehen'));
 });
 
+test('reconcile: every kit locale has the section in its own words, with the matrix\'s three rows, the four points and the {name} slot; the registry says in development', async () => {
+  const { kitStrings } = await import('../src/strings.ts');
+  const { FEATURES } = await import('../src/features.ts');
+  assert.equal(FEATURES.reconcile.status, 'in-development');
+  const en = kitStrings('en').reconcile;
+  for (const locale of ['en', 'ru', 'es', 'de', 'fr', 'it', 'pl', 'pt-br', 'tr', 'uk', 'ja', 'zh-cn', 'zh-tw', 'ko']) {
+    const r = kitStrings(locale).reconcile;
+    assert.equal(r.id, 'multi-tenant', locale);
+    assert.ok(Array.isArray(r.rows) && r.rows.length === 3, `${locale}: three rows`);
+    assert.ok(Array.isArray(r.points) && r.points.length === 4, `${locale}: four points`);
+    assert.ok(r.instance.includes('{name}'), `${locale}: the factory name slot`);
+    assert.ok(r.points[2].includes('DataTug Perimeter'), `${locale}: the Perimeter point names Perimeter`);
+    if (locale !== 'en') assert.notEqual(r.lede, en.lede, `${locale}: translated`);
+  }
+});
+
+test('reconcile: the grid\'s single unexpected cell is the Countries row of factory C, which is what the finding line says', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('../src/components/ReconcileSection.astro', import.meta.url), 'utf8');
+  const block = src.match(/const MATRIX: Cell\[\]\[\] = \[([\s\S]*?)\n\];/)[1];
+  const grid = [...block.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1].split(',').map((c) => c.trim().replace(/'/g, '')));
+  const factories = src.match(/const FACTORIES = \[([^\]]+)\]/)[1].split(',').map((c) => c.trim().replace(/'/g, ''));
+  const hits = [];
+  grid.forEach((row, i) => row.forEach((cell, j) => { if (cell === 'unexpected') hits.push([i, factories[j]]); }));
+  assert.deepEqual(hits, [[0, 'C']], 'only Countries (row 0), factory C is an unexpected difference');
+  const { kitStrings } = await import('../src/strings.ts');
+  assert.equal(kitStrings('en').reconcile.rows[0].name, 'Countries');
+  assert.match(kitStrings('en').reconcile.finding, /Factory C stands apart: its countries list/);
+});
+
 test('ask: hand-off URL has the exact shape, encodes the question and carries the language', async () => {
   const { buildDemoUrl, resolveAppUrl, resolveDemoLive, resolveFlag } = await import('../src/ask.ts');
   assert.equal(

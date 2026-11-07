@@ -289,5 +289,44 @@ export const tr: Deep<KitStrings> = {
     "inEnglish": "Film İngilizcedir.",
     "englishOnly": "(İngilizce)",
     "videos": "Tüm DataTug filmleri"
+  },
+  "reconcile": {
+    "id": "multi-tenant",
+    "kicker": "Çok kiracılı mutabakat",
+    "title": "Tek uygulama, çok sayıda veritabanı.",
+    "accent": "Hâlâ uyuşuyorlar mı?",
+    "lede": "Birçok şirket tek bir uygulamayı çok sayıda veritabanı olarak çalıştırır: her fabrika, bölge veya kiracı için bir tane, her birinin üretim ve test kopyalarıyla. DataTug bunların aynı veri modelini paylaştığını tanır ve bir veri kümesini hepsinde tek geçişte karşılaştırır; beklenen farkları beklenmeyenlerden ayırır.",
+    "caption": "Beş fabrika, üretim veritabanları",
+    "datasetHeader": "Veri",
+    "instance": "Fabrika {name}",
+    "rows": [
+      {
+        "name": "Ülkeler",
+        "rule": "Aynı olmalı"
+      },
+      {
+        "name": "Para birimleri",
+        "rule": "Aynı olmalı"
+      },
+      {
+        "name": "Yerel fiyatlar",
+        "rule": "Farklı olabilir"
+      }
+    ],
+    "cells": {
+      "same": "Aynı",
+      "unexpected": "Beklenmeyen fark",
+      "expected": "Beklenen fark",
+      "inconclusive": "Sonuçsuz"
+    },
+    "finding": "Fabrika C ayrışıyor: ülke listesi Fransa için FRF para birimini veriyor, A, B ve D ise EUR diyor. Fabrika E okunamadı, bu yüzden sonuçsuz; asla “aynı” değil.",
+    "pointsLabel": "Mutabakat ne yapar",
+    "points": [
+      "Kurallar neyin aynı olması gerektiğini söyler: ülkeler ve para birimleri gibi referans veriler her yerde aynı olmalı, yerel bir fiyat ise bilerek farklı olabilir. Yapay zeka bir kural önerebilir; kural ancak siz onayladığınızda geçerli olur.",
+      "Hangi örneğin aykırı olduğunu görün, ardından kayda ve alana kadar inin. Yetkili olarak belirlediğiniz bir örnekle karşılaştırın ya da çoğunluğun haklı olduğunu varsaymadan örneklerin nasıl ayrıştığını görün.",
+      "Her veritabanı DataTug Perimeter üzerinden, sizin kendi erişiminizle okunur. Okuyamadığınız bir veritabanı sonuçsuz olarak raporlanır, asla “aynı” olarak değil.",
+      "Salt okunur: DataTug farkları bulur ve açıklar, verilerinizi asla değiştirmez. Kuralı, bir zamanlamaya göre çalışan bir Check olarak kaydedin."
+    ],
+    "cliLabel": "Yakında CLI'da"
   }
 };
