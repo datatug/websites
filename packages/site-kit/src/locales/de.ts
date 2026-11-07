@@ -317,14 +317,14 @@ export const de: Deep<KitStrings> = {
       "same": "Gleich",
       "unexpected": "Unerwarteter Unterschied",
       "expected": "Erwarteter Unterschied",
-      "inconclusive": "Nicht eindeutig"
+      "inconclusive": "Nicht feststellbar"
     },
-    "finding": "Werk C fällt aus der Reihe: Dort ist die Währung Frankreichs FRF, in A, B und D EUR. Werk E konnte nicht gelesen werden, daher ist es nicht eindeutig, niemals „gleich“.",
+    "finding": "Werk C fällt aus der Reihe: Seine Länderliste nennt für Frankreich die Währung FRF, während A, B und D EUR angeben. Werk E konnte nicht gelesen werden, daher ist es nicht feststellbar, niemals „gleich“.",
     "pointsLabel": "Was der Abgleich leistet",
     "points": [
       "Regeln legen fest, was übereinstimmen muss: Referenzdaten wie Länder und Währungen überall, während ein lokaler Preis bewusst abweichen darf. KI kann eine Regel vorschlagen; sie gilt erst, wenn Sie sie bestätigen.",
       "Sehen, welche Instanz der Ausreißer ist, und bis zum Datensatz und zum Feld nachverfolgen. Mit einer Instanz vergleichen, die Sie als maßgeblich benennen, oder sehen, wie sich die Instanzen aufteilen, ohne anzunehmen, dass die Mehrheit recht hat.",
-      "Jede Datenbank wird unter DataTug Perimeter gelesen, mit Ihren eigenen Zugriffsrechten. Eine Datenbank, die Sie nicht lesen können, wird als nicht eindeutig gemeldet, niemals als „gleich“.",
+      "Jede Datenbank wird über DataTug Perimeter gelesen, mit Ihren eigenen Zugriffsrechten. Eine Datenbank, die Sie nicht lesen können, wird als nicht feststellbar gemeldet, niemals als „gleich“.",
       "Nur lesend: DataTug findet und erklärt Unterschiede und ändert Ihre Daten nie. Speichern Sie die Regel als Check, der nach Zeitplan läuft."
     ],
     "cliLabel": "Bald in der CLI"

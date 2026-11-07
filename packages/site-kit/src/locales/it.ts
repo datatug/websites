@@ -319,12 +319,12 @@ export const it: Deep<KitStrings> = {
       "expected": "Differenza attesa",
       "inconclusive": "Non conclusivo"
     },
-    "finding": "Lo stabilimento C si distingue: lì la valuta della Francia è FRF, in A, B e D è EUR. Lo stabilimento E non è stato letto, quindi è non conclusivo, mai «uguale».",
+    "finding": "Lo stabilimento C si distingue: il suo elenco dei paesi assegna alla Francia la valuta FRF, mentre A, B e D indicano EUR. Lo stabilimento E non è stato letto, quindi è non conclusivo, mai «uguale».",
     "pointsLabel": "Cosa fa la riconciliazione",
     "points": [
       "Le regole dicono cosa deve coincidere: dati di riferimento come paesi e valute ovunque, mentre un prezzo locale può differire di proposito. L’IA può suggerire una regola; si applica solo dopo che l’hai confermata.",
       "Vedi quale istanza è l’anomalia, poi scendi fino al record e al campo. Confronta con un’istanza che indichi come riferimento, oppure guarda come si dividono le istanze, senza dare per scontato che la maggioranza abbia ragione.",
-      "Ogni database viene letto sotto DataTug Perimeter, con il tuo accesso. Un database che non puoi leggere risulta non conclusivo, mai «uguale».",
+      "Ogni database viene letto tramite DataTug Perimeter, con il tuo accesso. Un database che non puoi leggere risulta non conclusivo, mai «uguale».",
       "Solo lettura: DataTug trova e spiega le differenze e non modifica mai i tuoi dati. Salva la regola come un Check che viene eseguito secondo una pianificazione."
     ],
     "cliLabel": "Presto nella CLI"

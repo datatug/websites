@@ -255,12 +255,12 @@ export const es: KitStrings = {
       "expected": "Diferencia esperada",
       "inconclusive": "No concluyente"
     },
-    "finding": "La fábrica C se desmarca: allí la moneda de Francia es FRF, y en A, B y D es EUR. La fábrica E no se pudo leer, así que es no concluyente, nunca «igual».",
+    "finding": "La fábrica C se desmarca: su lista de países asigna a Francia la moneda FRF, mientras que A, B y D dicen EUR. La fábrica E no se pudo leer, así que es no concluyente, nunca «igual».",
     "pointsLabel": "Qué hace la conciliación",
     "points": [
       "Las reglas dicen qué debe coincidir: datos de referencia como países y monedas, en todas partes, mientras que un precio local puede diferir a propósito. La IA puede sugerir una regla; solo se aplica cuando la confirmas.",
       "Ve qué instancia es la atípica y baja hasta el registro y el campo. Compara con una instancia que designes como autoridad, o mira cómo se dividen las instancias, sin dar por hecho que la mayoría tiene razón.",
-      "Cada base de datos se lee bajo DataTug Perimeter, con tu propio acceso. Una base que no puedes leer se informa como no concluyente, nunca «igual».",
+      "Cada base de datos se lee a través de DataTug Perimeter, con tu propio acceso. Una base que no puedes leer se informa como no concluyente, nunca «igual».",
       "Solo lectura: DataTug encuentra y explica las diferencias y nunca cambia tus datos. Guarda la regla como un Check que se ejecuta según un calendario."
     ],
     "cliLabel": "Próximamente en la CLI"

@@ -319,12 +319,12 @@ export const ptbr: Deep<KitStrings> = {
       "expected": "Diferença esperada",
       "inconclusive": "Inconclusivo"
     },
-    "finding": "A fábrica C destoa: lá a moeda da França é FRF, e em A, B e D é EUR. A fábrica E não pôde ser lida, então é inconclusiva, nunca “igual”.",
+    "finding": "A fábrica C destoa: a lista de países dela dá à França a moeda FRF, enquanto A, B e D dizem EUR. A fábrica E não pôde ser lida, então é inconclusiva, nunca “igual”.",
     "pointsLabel": "O que a reconciliação faz",
     "points": [
       "Regras dizem o que deve bater: dados de referência, como países e moedas, em todos os lugares, enquanto um preço local pode variar de propósito. A IA pode sugerir uma regra; ela só vale depois que você a confirma.",
       "Veja qual instância destoa e desça até o registro e o campo. Compare com uma instância que você define como referência ou veja como as instâncias se dividem, sem presumir que a maioria está certa.",
-      "Cada banco de dados é lido sob o DataTug Perimeter, com o seu próprio acesso. Um banco que você não consegue ler é reportado como inconclusivo, nunca “igual”.",
+      "Cada banco de dados é lido por meio do DataTug Perimeter, com o seu próprio acesso. Um banco que você não consegue ler é reportado como inconclusivo, nunca “igual”.",
       "Somente leitura: o DataTug encontra e explica as diferenças e nunca altera seus dados. Salve a regra como um Check que roda em uma agenda."
     ],
     "cliLabel": "Em breve na CLI"

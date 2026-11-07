@@ -319,12 +319,12 @@ export const pl: Deep<KitStrings> = {
       "expected": "Oczekiwana różnica",
       "inconclusive": "Brak rozstrzygnięcia"
     },
-    "finding": "Fabryka C się wyróżnia: waluta Francji to tam FRF, a w A, B i D EUR. Bazy fabryki E nie udało się odczytać, więc wynik to brak rozstrzygnięcia, nigdy „zgodne”.",
+    "finding": "Fabryka C się wyróżnia: jej lista krajów podaje dla Francji walutę FRF, a A, B i D podają EUR. Bazy fabryki E nie udało się odczytać, więc wynik to brak rozstrzygnięcia, nigdy „zgodne”.",
     "pointsLabel": "Co robi uzgadnianie",
     "points": [
       "Reguły mówią, co musi się zgadzać: dane referencyjne, takie jak kraje i waluty, wszędzie, a cena lokalna może się celowo różnić. AI może zaproponować regułę; obowiązuje dopiero po Twoim potwierdzeniu.",
       "Zobacz, która instancja odstaje, i zejdź do rekordu i pola. Porównuj z instancją wskazaną przez Ciebie jako wzorzec albo zobacz, jak dzielą się instancje, bez zakładania, że większość ma rację.",
-      "Każda baza jest odczytywana w ramach DataTug Perimeter, z Twoimi własnymi uprawnieniami. Baza, której nie możesz odczytać, jest raportowana jako brak rozstrzygnięcia, nigdy jako „zgodne”.",
+      "Każda baza jest odczytywana przez DataTug Perimeter, z Twoimi własnymi uprawnieniami. Baza, której nie możesz odczytać, jest raportowana jako brak rozstrzygnięcia, nigdy jako „zgodne”.",
       "Tylko odczyt: DataTug znajduje i wyjaśnia różnice i nigdy nie zmienia Twoich danych. Zapisz regułę jako Check uruchamiany według harmonogramu."
     ],
     "cliLabel": "Wkrótce w CLI"

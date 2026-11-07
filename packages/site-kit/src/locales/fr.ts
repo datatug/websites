@@ -319,12 +319,12 @@ export const fr: Deep<KitStrings> = {
       "expected": "Écart attendu",
       "inconclusive": "Non concluant"
     },
-    "finding": "L’usine C se distingue : la devise de la France y est FRF, contre EUR à A, B et D. L’usine E n’a pas pu être lue : elle est non concluante, jamais « identique ».",
+    "finding": "L’usine C se distingue : sa liste des pays donne à la France la devise FRF, alors que A, B et D indiquent EUR. L’usine E n’a pas pu être lue : elle est non concluante, jamais « identique ».",
     "pointsLabel": "Ce que fait le rapprochement",
     "points": [
       "Des règles disent ce qui doit concorder : les données de référence comme les pays et les devises partout, tandis qu’un prix local peut différer volontairement. L’IA peut suggérer une règle ; elle ne s’applique qu’une fois que vous l’avez confirmée.",
       "Voyez quelle instance fait exception, puis descendez jusqu’à l’enregistrement et au champ. Comparez à une instance que vous désignez comme référence, ou voyez comment les instances se répartissent, sans supposer que la majorité a raison.",
-      "Chaque base est lue sous DataTug Perimeter, avec vos propres droits. Une base que vous ne pouvez pas lire est signalée comme non concluante, jamais « identique ».",
+      "Chaque base est lue via DataTug Perimeter, avec vos propres droits. Une base que vous ne pouvez pas lire est signalée comme non concluante, jamais « identique ».",
       "Lecture seule : DataTug trouve et explique les écarts et ne modifie jamais vos données. Enregistrez la règle comme un Check exécuté selon un calendrier."
     ],
     "cliLabel": "Bientôt dans la CLI"

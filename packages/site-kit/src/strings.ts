@@ -114,7 +114,7 @@ export interface KitStrings {
     rows: { name: string; rule: string }[];
     /** What a cell says: the legend, and each cell's text for screen readers. */
     cells: { same: string; unexpected: string; expected: string; inconclusive: string };
-    /** Under the matrix: what it shows (factory C stands apart on France's currency; factory E could not be read). */
+    /** Under the matrix: what it shows (factory C's countries list stands apart on France's currency; factory E could not be read). */
     finding: string;
     /** Accessible name of the list of points. */
     pointsLabel: string;
@@ -322,12 +322,12 @@ export const en: KitStrings = {
       { name: 'Local prices', rule: 'May differ' },
     ],
     cells: { same: 'Same', unexpected: 'Unexpected difference', expected: 'Expected difference', inconclusive: 'Inconclusive' },
-    finding: 'Factory C stands apart: France’s currency is FRF there and EUR in A, B and D. Factory E could not be read, so it is inconclusive, never “the same”.',
+    finding: 'Factory C stands apart: its countries list gives France the currency FRF, while A, B and D say EUR. Factory E could not be read, so it is inconclusive, never “the same”.',
     pointsLabel: 'What reconciliation does',
     points: [
       'Rules say what must match: reference data such as countries and currencies everywhere, while a local price may differ on purpose. AI can suggest a rule; it applies only once you confirm it.',
       'See which instance is the outlier, then drill down to the record and the field. Compare against an instance you name as the authority, or see how the instances split, without assuming the majority is right.',
-      'Every database is read under DataTug Perimeter, with your own access. A database you cannot read is reported inconclusive, never “the same”.',
+      'Every database is read through DataTug Perimeter, with your own access. A database you cannot read is reported inconclusive, never “the same”.',
       'Read-only: DataTug finds and explains differences and never changes your data. Save the rule as a Check that runs on a schedule.',
     ],
     cliLabel: 'Coming to the CLI',
@@ -570,7 +570,7 @@ export const ru: KitStrings = {
       { name: 'Местные цены', rule: 'Могут различаться' },
     ],
     cells: { same: 'Совпадает', unexpected: 'Неожиданное различие', expected: 'Ожидаемое различие', inconclusive: 'Нет вывода' },
-    finding: 'Завод C выделяется: валюта Франции там FRF, а на заводах A, B и D — EUR. Базу завода E прочитать не удалось, поэтому по ней «нет вывода», а не «совпадает».',
+    finding: 'Завод C выделяется: в его списке стран валюта Франции — FRF, а на заводах A, B и D — EUR. Базу завода E прочитать не удалось, поэтому по ней «нет вывода», а не «совпадает».',
     pointsLabel: 'Что делает сверка',
     points: [
       'Правила задают, что должно совпадать: справочники вроде стран и валют — везде, а местная цена может различаться намеренно. ИИ может предложить правило, но оно действует только после вашего подтверждения.',

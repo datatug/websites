@@ -319,12 +319,12 @@ export const tr: Deep<KitStrings> = {
       "expected": "Beklenen fark",
       "inconclusive": "Sonuçsuz"
     },
-    "finding": "Fabrika C ayrışıyor: orada Fransa'nın para birimi FRF, A, B ve D'de ise EUR. Fabrika E okunamadı, bu yüzden sonuçsuz; asla “aynı” değil.",
+    "finding": "Fabrika C ayrışıyor: ülke listesi Fransa için FRF para birimini veriyor, A, B ve D ise EUR diyor. Fabrika E okunamadı, bu yüzden sonuçsuz; asla “aynı” değil.",
     "pointsLabel": "Mutabakat ne yapar",
     "points": [
       "Kurallar neyin aynı olması gerektiğini söyler: ülkeler ve para birimleri gibi referans veriler her yerde aynı olmalı, yerel bir fiyat ise bilerek farklı olabilir. Yapay zeka bir kural önerebilir; kural ancak siz onayladığınızda geçerli olur.",
       "Hangi örneğin aykırı olduğunu görün, ardından kayda ve alana kadar inin. Yetkili olarak belirlediğiniz bir örnekle karşılaştırın ya da çoğunluğun haklı olduğunu varsaymadan örneklerin nasıl ayrıştığını görün.",
-      "Her veritabanı DataTug Perimeter altında, sizin kendi erişiminizle okunur. Okuyamadığınız bir veritabanı sonuçsuz olarak raporlanır, asla “aynı” olarak değil.",
+      "Her veritabanı DataTug Perimeter üzerinden, sizin kendi erişiminizle okunur. Okuyamadığınız bir veritabanı sonuçsuz olarak raporlanır, asla “aynı” olarak değil.",
       "Salt okunur: DataTug farkları bulur ve açıklar, verilerinizi asla değiştirmez. Kuralı, bir zamanlamaya göre çalışan bir Check olarak kaydedin."
     ],
     "cliLabel": "Yakında CLI'da"

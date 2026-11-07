@@ -5,7 +5,8 @@
  * spec/features/reconcile and decision 0008 (multi-instance reconciliation model); the copy claims nothing beyond them.
  *
  * The visual is a small matrix: five factories (A to E), three datasets, one cell per factory. Countries must match and factory C
- * stands apart; currencies match; local prices may differ on purpose; factory E could not be read, so it is inconclusive, never
+ * stands apart on that row: its countries list gives France the currency FRF, the others EUR (the finding line says exactly that, and
+ * a test keeps the grid and the line in step); currencies match; local prices may differ on purpose; factory E could not be read, so it is inconclusive, never
  * "the same". Every cell carries its meaning as text for screen readers, and the legend repeats it, so the glyphs are never the only signal.
  * Under it, the command as specified (`datatug reconcile`), labelled as coming, since the registry says `in-development`.
  *
