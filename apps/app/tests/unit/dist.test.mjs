@@ -394,6 +394,8 @@ const LATIN_ON_RU = new Set([
   // Database and file-format names in the CLI support list retain their official spelling.
   'DuckDB', 'Parquet', 'OpenVaultDB', 'MongoDB', 'Redis', 'CouchDB', 'PostgREST', 'libSQL', 'Typesense', 'ClickHouse',
   'DynamoDB', 'Athena', 'InfluxDB', 'Cosmos', 'DB', 'Convex', 'Cloudflare', 'KV',
+  // ISO currency codes in the multi-tenant reconciliation example (factory C's FRF against EUR elsewhere)
+  'EUR', 'FRF',
   'DataTug', 'datatug', 'DataTug.ai', 'DataTug.app', 'DataTug.io', 'DALgo', 'GitHub', 'YouTube', 'Incidentius', 'Incidentius.com', 'Perimeter', 'Claude', 'Code', 'Chinook', 'Context', 'Bag', 'TugQL', 'CLI', 'MCP', 'API', 'HTTP', 'REST', 'CSV', 'SQL', 'Server', 'SQLite', 'OVDB', 'PostgreSQL', 'MySQL', 'Oracle', 'BigQuery',
   'Snowflake', 'Databricks', 'Airtable', 'Google', 'Sheets', 'Firestore', 'GraphQL', 'Notion', 'inGitDB', 'Go', 'English', 'EN', 'RU', 'Free', 'Pro', 'Business', 'Enterprise',
   // the language switcher's native labels

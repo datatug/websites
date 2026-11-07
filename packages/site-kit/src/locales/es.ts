@@ -97,6 +97,7 @@ export const es: KitStrings = {
     'anonymous-web-demo': 'Demostración web anónima',
     'clone-demo': 'Clonar el proyecto de demostración',
     perimeter: 'DataTug Perimeter',
+    reconcile: 'Conciliación multi-tenant',
   },
   platform: {
     id: 'platform',
@@ -224,5 +225,44 @@ export const es: KitStrings = {
     "inEnglish": "El vídeo está en inglés.",
     "englishOnly": "(en inglés)",
     "videos": "Todos los vídeos de DataTug"
+  },
+  "reconcile": {
+    "id": "multi-tenant",
+    "kicker": "Conciliación multi-tenant",
+    "title": "Una aplicación, muchas bases de datos.",
+    "accent": "¿Siguen coincidiendo?",
+    "lede": "Muchas empresas ejecutan una aplicación como muchas bases de datos: una por fábrica, región o tenant, cada una con copias de producción y de prueba. DataTug reconoce que comparten un mismo modelo de datos y concilia un conjunto de datos en todas ellas de una sola pasada, separando las diferencias que esperas de las que no.",
+    "caption": "Cinco fábricas, bases de datos de producción",
+    "datasetHeader": "Datos",
+    "instance": "Fábrica {name}",
+    "rows": [
+      {
+        "name": "Países",
+        "rule": "Deben coincidir"
+      },
+      {
+        "name": "Monedas",
+        "rule": "Deben coincidir"
+      },
+      {
+        "name": "Precios locales",
+        "rule": "Pueden diferir"
+      }
+    ],
+    "cells": {
+      "same": "Igual",
+      "unexpected": "Diferencia inesperada",
+      "expected": "Diferencia esperada",
+      "inconclusive": "No concluyente"
+    },
+    "finding": "La fábrica C se desmarca: allí la moneda de Francia es FRF, y en A, B y D es EUR. La fábrica E no se pudo leer, así que es no concluyente, nunca «igual».",
+    "pointsLabel": "Qué hace la conciliación",
+    "points": [
+      "Las reglas dicen qué debe coincidir: datos de referencia como países y monedas, en todas partes, mientras que un precio local puede diferir a propósito. La IA puede sugerir una regla; solo se aplica cuando la confirmas.",
+      "Ve qué instancia es la atípica y baja hasta el registro y el campo. Compara con una instancia que designes como autoridad, o mira cómo se dividen las instancias, sin dar por hecho que la mayoría tiene razón.",
+      "Cada base de datos se lee bajo DataTug Perimeter, con tu propio acceso. Una base que no puedes leer se informa como no concluyente, nunca «igual».",
+      "Solo lectura: DataTug encuentra y explica las diferencias y nunca cambia tus datos. Guarda la regla como un Check que se ejecuta según un calendario."
+    ],
+    "cliLabel": "Próximamente en la CLI"
   }
 };

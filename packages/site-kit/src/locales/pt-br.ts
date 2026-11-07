@@ -289,5 +289,44 @@ export const ptbr: Deep<KitStrings> = {
     "inEnglish": "O vídeo está em inglês.",
     "englishOnly": "(em inglês)",
     "videos": "Todos os vídeos do DataTug"
+  },
+  "reconcile": {
+    "id": "multi-tenant",
+    "kicker": "Reconciliação multi-tenant",
+    "title": "Uma aplicação, muitos bancos de dados.",
+    "accent": "Eles ainda batem?",
+    "lede": "Muitas empresas rodam uma aplicação como muitos bancos de dados: um por fábrica, região ou tenant, cada um com cópias de produção e de teste. O DataTug reconhece que eles compartilham o mesmo modelo de dados e reconcilia um conjunto de dados em todos de uma só vez, separando as diferenças esperadas das inesperadas.",
+    "caption": "Cinco fábricas, bancos de dados de produção",
+    "datasetHeader": "Dados",
+    "instance": "Fábrica {name}",
+    "rows": [
+      {
+        "name": "Países",
+        "rule": "Devem bater"
+      },
+      {
+        "name": "Moedas",
+        "rule": "Devem bater"
+      },
+      {
+        "name": "Preços locais",
+        "rule": "Podem variar"
+      }
+    ],
+    "cells": {
+      "same": "Igual",
+      "unexpected": "Diferença inesperada",
+      "expected": "Diferença esperada",
+      "inconclusive": "Inconclusivo"
+    },
+    "finding": "A fábrica C destoa: lá a moeda da França é FRF, e em A, B e D é EUR. A fábrica E não pôde ser lida, então é inconclusiva, nunca “igual”.",
+    "pointsLabel": "O que a reconciliação faz",
+    "points": [
+      "Regras dizem o que deve bater: dados de referência, como países e moedas, em todos os lugares, enquanto um preço local pode variar de propósito. A IA pode sugerir uma regra; ela só vale depois que você a confirma.",
+      "Veja qual instância destoa e desça até o registro e o campo. Compare com uma instância que você define como referência ou veja como as instâncias se dividem, sem presumir que a maioria está certa.",
+      "Cada banco de dados é lido sob o DataTug Perimeter, com o seu próprio acesso. Um banco que você não consegue ler é reportado como inconclusivo, nunca “igual”.",
+      "Somente leitura: o DataTug encontra e explica as diferenças e nunca altera seus dados. Salve a regra como um Check que roda em uma agenda."
+    ],
+    "cliLabel": "Em breve na CLI"
   }
 };

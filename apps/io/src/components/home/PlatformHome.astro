@@ -4,6 +4,7 @@ import PreviewSwitcher from './PreviewSwitcher.astro';
 import PlatformInterfacePreview from './PlatformInterfacePreview.astro';
 import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
 import PerimeterSection from '@datatug/site-kit/components/PerimeterSection.astro';
+import ReconcileSection from '@datatug/site-kit/components/ReconcileSection.astro';
 import type { FeatureId } from '@datatug/site-kit/features';
 import { APP_HOME_HREF, DEMO_LIVE } from '../../lib/demo';
 import { localeFromPath, type Locale } from '../../i18n/locale';
@@ -125,6 +126,9 @@ const incidentiusStatus = c.incident.status.map((what, i) => ({ what, state: c.i
         </ol>
       </div>
     </section>
+
+    {/* Multi-tenant reconciliation (founder 2026-11-07: "We also should update landings with section on multi-tenancy"), after the foundation layers: one dataset reconciled across many databases of one application; in development. The kit's section, shared with datatug.app and datatug.ai. */}
+    <ReconcileSection locale={locale} demoLive={DEMO_LIVE} containerClass="container" />
 
     <section class="platform-section platform-section--formats" id="open-formats" aria-labelledby="formats-title">
       <div class="container">

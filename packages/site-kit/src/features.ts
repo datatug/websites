@@ -138,6 +138,11 @@ export const FEATURES = {
   // (backstage docs/perimeter/capability-status.md rows 34, 84, 86, 2026-11-03): agents cannot write through DataTug today.
   // Not `approval-gates`, which is approving an investigation step.
   'agent-approved-writes': f('planned', 'safety'),
+  // Multi-tenant (multi-instance) reconciliation: one dataset reconciled across many databases of one application, in one pass
+  // (components/ReconcileSection.astro on the home pages, founder 2026-11-07). Spec datatug/backstage spec/features/reconcile (Draft) and
+  // decision 0008 (In Review); the engine datatug-core pkg/reconcile and the `datatug reconcile` command are being built on the
+  // n-way-reconcile branches, not on origin/main. Change this only with a receipt from the product repositories.
+  'reconcile': f('in-development', 'data'),
   // demo
   'anonymous-web-demo': f('in-development', 'demo', 'available'),
   'clone-demo': f('planned', 'demo'),

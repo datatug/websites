@@ -21,6 +21,7 @@ import { explainerFilm, sourcesFilm } from '../../data/videos';
 import VideoThumb from '@datatug/site-kit/components/VideoThumb.astro';
 import MeaningGraphSection from './MeaningGraphSection.astro';
 import PerimeterSection from '@datatug/site-kit/components/PerimeterSection.astro';
+import ReconcileSection from '@datatug/site-kit/components/ReconcileSection.astro';
 import { PERIMETER_SHORT_POSTER_FILE, PERIMETER_SHORT_POSTER_FILE_RU } from '@datatug/site-kit/films';
 import Illo from './Illo.astro';
 import AskDemo from './AskDemo.astro';
@@ -186,6 +187,9 @@ const b = h.builder;
   <section class="explore-section" id="explore"><div class="home-wrap explore-grid"><div class="explore-copy"><h2>{h.explore.title}</h2><p>{h.explore.text}</p><a class="home-button secondary" href={LINKS.waysToUseUseCases} hreflang={locale === 'en' ? undefined : 'en'}>{h.explore.seeHow}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a><VideoThumb class="explore-video" id={explainer.id} poster={explainer.poster} posterWidth={explainer.posterWidth} posterHeight={explainer.posterHeight} title={h.exploreVideo.title} play={h.exploreVideo.play} player={h.exploreVideo.player} close={h.introVideo.close} duration={explainer.duration} objectPosition={explainer.objectPosition} /></div><div class="schema-diagram" role="img" aria-label={h.explore.diagramLabel}>{tables.map((table, i) => <div class={'schema-card schema-' + i}><strong><span>▤</span> {table.name}</strong><small>{fmt(h.explore.rows, { n: table.rows, shown: n0.format(table.rows) }, locale)}</small>{table.fields.map((field) => <div>▫ &nbsp; {field}</div>)}<span class="more-fields">...</span></div>)}</div><div class="explore-aside"><div class="lift-card"><h3><span>💡</span> {h.explore.lift.title}</h3><ul>{h.explore.lift.items.map((item) => <li>{item}</li>)}</ul></div><span class="scribble join-scribble" aria-hidden="true"><svg viewBox="0 0 58 34" focusable="false"><path d="M56 5 C 46 19, 28 25, 6 21 M17 11 L6 21 L19 29" /></svg><span>{h.explore.joinScribble[0]}<br />{h.explore.joinScribble[1]}<br />{h.explore.joinScribble[2].replace(/\s*↝$/, '')}</span></span></div></div></section>
 
   <MeaningGraphSection locale={locale} />
+
+  {/* Multi-tenant reconciliation (founder 2026-11-07: "We also should update landings with section on multi-tenancy"), after the Meaning Graph: one data model recognised across many databases, one dataset reconciled across all of them; in development. The kit's section, shared with datatug.ai and datatug.io. */}
+  <ReconcileSection locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" />
 
   <section class="feature-section" id="capabilities"><div class="home-wrap feature-grid">{h.features.map((feature, i) => <div class="feature"><Illo name={'icon-' + spotIcons[i]} class="feature-spot" w={96} h={72} /><h3>{feature.title}</h3><p>{feature.body}</p></div>)}</div><div class="home-wrap feature-more"><a class="feature-more__context-bag" href={featureHref('context-bag')} hreflang={locale === 'en' ? undefined : 'en'}>{locale === 'ru' ? 'Держите ход расследования вместе с Context Bag (в разработке). Посмотрите сценарий' : 'Keep the investigation together with Context Bag (in development). See the workflow'}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a><a href={LINKS.features} hreflang={locale === 'en' ? undefined : 'en'}>{h.featuresLink}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a></div></section>
 
