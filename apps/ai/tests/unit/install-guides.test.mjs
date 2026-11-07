@@ -64,3 +64,17 @@ test('the help snapshots are real CLI output', () => {
   for (const [cmd, help] of HELP) assert.match(help, /^# \d+\.\d+\.\d+: datatug /, `snapshot for "${cmd}" has its version header`);
   assert.ok(ROOT_COMMANDS.has('query') && ROOT_COMMANDS.has('self-update') && ROOT_COMMANDS.has('projects'));
 });
+
+test('install-skills.md offers the first run through the onboarding skill, after the check and before the report', opts, () => {
+  const md = readFileSync(join(dist, 'install-skills.md'), 'utf8');
+  const check = md.indexOf('. Check that it works');
+  const offer = md.indexOf('. Offer the first run');
+  const report = md.indexOf('. Report');
+  assert.ok(check > 0 && offer > check && report > offer, 'the first-run offer sits between the check and the report');
+  assert.match(md, /\/datatug:datatug-onboarding/);
+  assert.match(md, /raw\.githubusercontent\.com\/datatug\/ai-plugin\/main\/skills\/datatug-onboarding\/SKILL\.md/);
+  assert.match(md, /ends after the Perimeter demo/);
+  assert.match(md, /\*\*No or later:\*\* go to the report/);
+  assert.match(md, /a \*\*new task\*\*/);
+  assert.doesNotMatch(md.slice(offer, report), /\bsafe\b/, "no safety claim in the first-run offer");
+});

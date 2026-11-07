@@ -1,4 +1,4 @@
-# 0.127.0: datatug projects --help
+# 0.144.3: datatug projects --help
 
   List & manage DataTug projects
 
