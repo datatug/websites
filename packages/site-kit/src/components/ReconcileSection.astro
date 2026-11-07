@@ -46,7 +46,8 @@ const MATRIX: Cell[][] = [
 const GLYPH: Record<Cell, string> = { same: '✓', unexpected: '≠', expected: '≈', inconclusive: '?' };
 const CELLS: Cell[] = ['same', 'unexpected', 'expected', 'inconclusive'];
 const factory = (name: string) => r.instance.replace('{name}', name);
-const command = ['datatug reconcile --query countries \\', '  --key code --family factory \\', '  --kind production'];
+// One flag per line, so the snippet fits a 320px screen without cutting text.
+const command = ['datatug reconcile \\', '  --query countries \\', '  --key code \\', '  --family factory \\', '  --kind production'];
 ---
 
 <section id={sectionId} class="dt-recon" aria-labelledby={`${sectionId}-title`}>
@@ -63,14 +64,14 @@ const command = ['datatug reconcile --query countries \\', '  --key code --famil
         <thead>
           <tr>
             <th scope="col" class="dt-recon__dataset">{r.datasetHeader}</th>
-            {FACTORIES.map((name) => <th scope="col" title={factory(name)}><span aria-hidden="true">{name}</span><span class="dt-recon__sr">{factory(name)}</span></th>)}
+            {FACTORIES.map((name) => <th scope="col" title={factory(name)}><span aria-hidden="true">{name}</span><span class="dt-recon__sr sr-only">{factory(name)}</span></th>)}
           </tr>
         </thead>
         <tbody>
           {r.rows.map((row, i) => (
             <tr>
               <th scope="row" class="dt-recon__dataset"><span class="dt-recon__name">{row.name}</span><span class="dt-recon__rule">{row.rule}</span></th>
-              {MATRIX[i].map((cell) => <td data-cell={cell}><span class="dt-recon__glyph" aria-hidden="true">{GLYPH[cell]}</span><span class="dt-recon__sr">{r.cells[cell]}</span></td>)}
+              {MATRIX[i].map((cell) => <td data-cell={cell}><span class="dt-recon__glyph" aria-hidden="true">{GLYPH[cell]}</span><span class="dt-recon__sr sr-only">{r.cells[cell]}</span></td>)}
             </tr>
           ))}
         </tbody>
