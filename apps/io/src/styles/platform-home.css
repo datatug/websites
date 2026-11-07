@@ -278,7 +278,7 @@
 }
 /* Very wide screens: the headline block grows with the painting instead of stopping at a laptop size. */
 @media (min-width: 2000px) and (min-height: 900px) {
-  .platform-hero__copy { width: min(26vw, 44rem); max-width: 44rem; }
+  .platform-hero__copy { width: clamp(38rem, 26vw, 44rem); max-width: 44rem; }
   .platform-hero h1 { font-size: clamp(4.8rem, 2.9vw, 6.5rem); }
   .platform-hero__lede { font-size: clamp(1.15rem, 0.75vw, 1.5rem); }
   .platform-button { font-size: 1.05rem; min-height: 3.3rem; padding-inline: 1.3rem; }
