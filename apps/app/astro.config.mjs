@@ -89,6 +89,14 @@ const edgeRules = {
             '  ! Permissions-Policy',
             '',
           ]),
+          // /llms.txt is plain text for agents (public/llms.txt). It stays crawlable: no noindex on this block.
+          '/llms.txt',
+          '  Content-Type: text/plain; charset=utf-8',
+          '  Cache-Control: public, max-age=0, must-revalidate',
+          '  ! Content-Security-Policy',
+          '  ! X-Frame-Options',
+          '  ! Permissions-Policy',
+          '',
           // QUERYDOCK_EMBED_PAGES: the same policy plus a frame-src for QueryDock's account-free embed, on these pages only
           ...QUERYDOCK_EMBED_PAGES.flatMap((page) => [page, '  ! Content-Security-Policy', `  Content-Security-Policy: ${QUERYDOCK_EMBED_CSP}`, '']),
           '/static/_astro/*',

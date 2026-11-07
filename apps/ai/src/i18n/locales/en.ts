@@ -15,8 +15,8 @@ export const en = {
     title: 'DataTug.ai: Give AI agents access to data. Not unlimited power.',
     // The build has two modes (PUBLIC_DEMO_LIVE): what the page may claim depends on whether the live demo exists.
     description: {
-      live: 'Give AI agents access to your data without unlimited power: DataTug Perimeter is being built for scoped access, masked sensitive fields and approved changes. Answers across sources, with their evidence, work today.',
-      preview: 'Give AI agents access to your data without unlimited power: DataTug Perimeter is being built for scoped access, masked sensitive fields and approved changes. Answers across sources work today in the CLI.',
+      live: 'AI agents get scoped access, not unlimited power. Perimeter is being built to mask fields and approve changes. Cross-source answers, with evidence, work today.',
+      preview: 'AI agents get scoped access, not unlimited power. Perimeter is being built to mask sensitive fields and approve changes. Answers across sources work in the CLI.',
     },
     siteDescription: {
       live: 'DataTug.ai: investigate connected data with AI, with the evidence behind the answer.',
@@ -389,7 +389,7 @@ export const en = {
     id: 'commands',
     meta: {
       title: 'CLI commands your agent can run | DataTug.ai',
-      description: 'Compare two databases, back up and move tables without date columns (today), run a query and read a schema: DataTug CLI commands an AI agent can run today, with JSON output where it exists and an honest note on which have a skill.',
+      description: 'Compare two databases, back up and move tables with no date column, and run a query. DataTug CLI commands an agent can run today, with JSON where it exists.',
     },
     back: 'The three ways to use DataTug with AI',
     eyebrow: 'CLI commands',
@@ -815,7 +815,7 @@ export const en = {
   perimeterPage: {
     meta: {
       title: 'DataTug Perimeter: controlled data access for AI agents | DataTug.ai',
-      description: 'DataTug Perimeter is being built to give AI agents scoped access to your data, mask sensitive fields before they reach the agent, and run changes only after you approve them. What works today, and how to start.',
+      description: 'DataTug Perimeter is being built to give AI agents scoped access, mask sensitive fields before the agent sees them, and run changes only after you approve.',
     },
     eyebrow: 'DataTug Perimeter',
     title: 'Set a perimeter',

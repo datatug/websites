@@ -205,7 +205,8 @@ export async function smokeOnce(base, { rootIsLanding = false, bareRootIsLanding
   check('/ru', 'a redirect to /ru/', redirectsTo('/ru/'));
   if (staticFile) check(staticFile, 'a file of this build, not HTML', (r) => (r.status === 200 && !isHtml(r.type) && r.type !== '' ? '' : got(r)));
   else failures.push('no file of this build under /static/ to ask for (is dist/ built?)');
-  check('/robots.txt', 'text/plain with a User-agent line (not the app\'s page)', (r) => (r.status === 200 && /text\/plain/i.test(r.type) && /^User-agent:/m.test(r.body) ? '' : got(r)));
+  check('/robots.txt', 'text/plain with a User-agent line (not the app\'s page)', (r) => (r.status === 200 && /text\/plain/i.test(r.type) && /^User-agent:/m.test(r.body) && /Sitemap: https:\/\/datatug\.app\/sitemap-index\.xml/.test(r.body) ? '' : got(r)));
+  check('/llms.txt', 'text/plain: this site\'s llms.txt, not the app HTML shell', (r) => (r.status === 200 && /^text\/plain/i.test(r.type) && r.body.startsWith('# DataTug') && r.body.includes('https://datatug.app/') && !/<html/i.test(r.body) ? '' : got(r) + ( /<html/i.test(r.body) ? ', HTML shell' : '')));
   // the install scripts: plain text that is the script itself (not the app's page, never HTML), and never indexed, even in the indexable build
   const installScript = (start) => (r) => (r.status === 200 && /^text\/plain/i.test(r.type) && start.test(r.body) && !/<html/i.test(r.body) ? (noindex(r) ? '' : 'no X-Robots-Tag: noindex header') : got(r) + ', or not the script');
   // the CLI scripts at the root (founder 2026-11-04), each an exact route

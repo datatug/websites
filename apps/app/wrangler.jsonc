@@ -16,7 +16,9 @@
   //   /install/*                       the installers' previous home: /install/get-cli and /install/get-cli.ps1 are permanent 301 redirects to
   //                                    /get-cli and /get-cli.ps1 (dist/_redirects); any other miss under /install/ is the plain-text 404 of
   //                                    public/install/404.html (the nearest 404.html wins), not the HTML page
-  //   /robots.txt  /favicon.ico  /favicon.svg
+  //   /robots.txt  /llms.txt  /favicon.ico  /favicon.svg
+  //                                    exact: llms.txt is plain text for agents (public/llms.txt). Without this route the app's
+  //                                    shell answers /llms.txt with status 200 and text/html.
   //   /demo                            exact route: bare /demo (no query string) is redirected to the demo page /en/demo/ by dist/_redirects
   //                                    (founder 2026-10-24). /demo?… (the sites' hand-off), /demo/start and /demo/<anything> stay the app's.
   //   /features/incident-replay        exact route: the Incident Replay landing's bare logical entry (no query string, no trailing
@@ -81,6 +83,7 @@
     { "pattern": "datatug.app/features/incident-replay", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/pain-points", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/robots.txt", "zone_name": "datatug.app" },
+    { "pattern": "datatug.app/llms.txt", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/favicon.ico", "zone_name": "datatug.app" },
     { "pattern": "datatug.app/favicon.svg", "zone_name": "datatug.app" }
   ],

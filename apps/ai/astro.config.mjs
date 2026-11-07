@@ -82,6 +82,11 @@ const headers = {
           '',
           // The agent install guides (src/install/guides.ts) are raw Markdown for agents to read, never HTML.
           ...['/install-skills.md', '/install-perimeter.md'].flatMap((p) => [p, '  Content-Type: text/markdown; charset=utf-8', '  Cache-Control: public, max-age=300', '']),
+          // /llms.txt is plain text for agents (public/llms.txt), never the HTML 404 or an app shell.
+          '/llms.txt',
+          '  Content-Type: text/plain; charset=utf-8',
+          '  Cache-Control: public, max-age=0, must-revalidate',
+          '',
         ].join('\n'),
       );
     },

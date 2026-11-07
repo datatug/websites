@@ -49,6 +49,8 @@ const ALWAYS = [
   'datatug.app/ja/*',
   'datatug.app/ko',
   'datatug.app/ko/*',
+  // exact: plain-text /llms.txt (public/llms.txt). Without it the app shell answers that path with status 200.
+  'datatug.app/llms.txt',
   'datatug.app/pl',
   'datatug.app/pl/*',
   'datatug.app/pt-br',

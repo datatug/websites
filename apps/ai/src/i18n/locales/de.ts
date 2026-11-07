@@ -4,8 +4,8 @@ export const de: Dict = {
   "meta": {
     "title": "DataTug.ai: Geben Sie KI-Agenten Zugriff auf Daten. Nicht unbegrenzte Macht.",
     "description": {
-      "live": "Geben Sie KI-Agenten Zugriff auf Ihre Daten, ohne ihnen unbegrenzte Macht zu geben: DataTug Perimeter wird für begrenzten Zugriff, maskierte sensible Felder und freigegebene Änderungen gebaut. Antworten über Quellen hinweg, mit ihren Belegen, funktionieren schon heute.",
-      "preview": "Geben Sie KI-Agenten Zugriff auf Ihre Daten, ohne ihnen unbegrenzte Macht zu geben: DataTug Perimeter wird für begrenzten Zugriff, maskierte sensible Felder und freigegebene Änderungen gebaut. Antworten über Quellen hinweg funktionieren heute in der CLI."
+      "live": "KI-Agenten: begrenzter Zugriff, nicht unbegrenzte Macht. Perimeter wird gebaut (Felder maskieren, Änderungen freigeben). Antworten laufen heute, mit Belegen.",
+      "preview": "KI-Agenten: begrenzter Zugriff, nicht unbegrenzte Macht. Perimeter wird gebaut (Felder maskieren, Änderungen freigeben). Antworten laufen heute in der CLI."
     },
     "siteDescription": {
       "live": "DataTug.ai: verbundene Daten mit KI untersuchen, mit den Belegen hinter der Antwort.",
@@ -425,7 +425,7 @@ export const de: Dict = {
     "id": "commands",
     "meta": {
       "title": "CLI-Befehle, die dein Agent ausführen kann | DataTug.ai",
-      "description": "Vergleiche zwei Datenbanken, sichere und verschiebe Tabellen ohne Datumsspalten (heute), führe eine Abfrage aus und lies ein Schema: DataTug CLI-Befehle, die ein KI-Agent heute ausführen kann, mit JSON-Ausgabe wo vorhanden und einem ehrlichen Hinweis, welche ein Skill haben."
+      "description": "Zwei Datenbanken vergleichen, Tabellen ohne Datumsspalte sichern und verschieben, eine Abfrage ausführen. CLI-Befehle, die ein Agent heute ausführt, mit JSON."
     },
     "back": "Die drei Wege, DataTug mit KI zu nutzen",
     "eyebrow": "CLI-Befehle",
@@ -1015,7 +1015,7 @@ export const de: Dict = {
   "perimeterPage": {
     "meta": {
       "title": "DataTug Perimeter: kontrollierter Datenzugriff für KI-Agenten | DataTug.ai",
-      "description": "DataTug Perimeter wird gebaut, um KI-Agenten begrenzten Zugriff auf Ihre Daten zu geben, sensible Felder zu maskieren, bevor sie den Agenten erreichen, und Änderungen erst nach Ihrer Freigabe auszuführen. Was heute funktioniert und wie Sie starten."
+      "description": "DataTug Perimeter wird gebaut: begrenzter Zugriff für KI-Agenten, sensible Felder vor dem Agenten maskieren, Änderungen erst nach Ihrer Freigabe."
     },
     "eyebrow": "DataTug Perimeter",
     "title": "Legen Sie einen Perimeter fest",

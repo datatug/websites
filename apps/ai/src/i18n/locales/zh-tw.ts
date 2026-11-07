@@ -4,8 +4,8 @@ const zhTw: Dict = {
   "meta": {
     "title": "DataTug.ai：讓 AI 代理存取資料，但不給予無限權力。",
     "description": {
-      "live": "讓 AI 代理存取你的資料，但不給予無限權力：DataTug Perimeter 正為限定範圍的存取、對敏感欄位遮罩以及經核准的變更而打造。跨來源的答案連同其證據，今天即可運作。",
-      "preview": "讓 AI 代理存取你的資料，但不給予無限權力：DataTug Perimeter 正為限定範圍的存取、對敏感欄位遮罩以及經核准的變更而打造。跨來源的答案目前可在 CLI 中運作。"
+      "live": "讓 AI 代理取得限定範圍的資料存取，而不是無限權力。DataTug Perimeter 正在打造：對敏感欄位遮罩，並只在你核准後執行變更。跨來源的答案連同其證據今天即可運作。可從瀏覽器、終端或你自己的程式代理開始。技能外掛是代理入口，說明在本站。",
+      "preview": "讓 AI 代理取得限定範圍的資料存取，而不是無限權力。DataTug Perimeter 正在打造：對敏感欄位遮罩，並只在你核准後執行變更。跨來源的答案目前可在 CLI 中運作。可從瀏覽器、終端或你自己的程式代理開始。技能外掛是代理入口，說明在本站。"
     },
     "siteDescription": {
       "live": "DataTug.ai：用 AI 调查关联数据，并呈现答案背后的证据。",
@@ -312,7 +312,7 @@ const zhTw: Dict = {
     "id": "skills",
     "meta": {
       "title": "適用於程式碼代理的技能外掛 | DataTug.ai",
-      "description": "將 DataTug 技能外掛安裝到 Claude Code 中，讓你的代理可以使用 datatug CLI。每個技能的功能，以及哪些技能尚未準備就緒。"
+      "description": "將 DataTug 技能外掛安裝到 Claude Code，讓代理可以使用 datatug CLI。頁面說明每個技能的功能，以及哪些尚未就緒。請先新增 marketplace，再安裝外掛，然後用平常的話提問。這是程式代理的入口，不是無限權限。"
     },
     "back": "使用 DataTug 與 AI 的三種方式",
     "eyebrow": "技能外掛",
@@ -425,7 +425,7 @@ const zhTw: Dict = {
     "id": "commands",
     "meta": {
       "title": "你的代理可以執行的 CLI 命令 | DataTug.ai",
-      "description": "比較兩個資料庫，備份和移動沒有日期欄位的資料表（目前），執行查詢並讀取結構描述：AI 代理目前可以執行的 DataTug CLI 命令，在存在 JSON 輸出的地方提供 JSON 輸出，並誠實說明哪些命令有技能。"
+      "description": "比較兩個資料庫，備份並移動沒有日期欄位的資料表，執行查詢並讀取結構描述。這些是 AI 代理今天可以執行的 DataTug CLI 命令。有 JSON 輸出時會提供 JSON，並說明哪些已有技能。說明在 datatug.io 與本站命令頁上。"
     },
     "back": "使用 DataTug 與 AI 的三種方式",
     "eyebrow": "CLI 命令",
@@ -1015,7 +1015,7 @@ const zhTw: Dict = {
   "perimeterPage": {
     "meta": {
       "title": "DataTug Perimeter：AI 代理的受控資料存取 | DataTug.ai",
-      "description": "DataTug Perimeter 正在打造，目的是讓 AI 代理在限定範圍內存取你的資料，在敏感欄位到達代理之前對其遮罩，並且只有經你核准後才執行變更。今天哪些已可運作，以及如何開始。"
+      "description": "DataTug Perimeter 正在打造，讓 AI 代理在限定範圍內存取資料，在敏感欄位到達代理之前遮罩，並且只有經你核准後才執行變更。頁面說明今天哪些已可運作，以及如何開始。入口是瀏覽器、終端和程式代理。遮罩與核准仍在打造，不是已上線的開關。"
     },
     "eyebrow": "DataTug Perimeter",
     "title": "為你的 AI 代理",

@@ -4,8 +4,8 @@ export const tr: Dict = {
   "meta": {
     "title": "DataTug.ai: AI ajanlarına verilere erişim verin. Sınırsız yetki değil.",
     "description": {
-      "live": "AI ajanlarına verilerinize sınırsız yetki vermeden erişim verin: DataTug Perimeter kapsamlı erişim, maskelenmiş hassas alanlar ve onaylı değişiklikler için geliştiriliyor. Kaynaklar arası yanıtlar, kanıtlarıyla birlikte bugün çalışıyor.",
-      "preview": "AI ajanlarına verilerinize sınırsız yetki vermeden erişim verin: DataTug Perimeter kapsamlı erişim, maskelenmiş hassas alanlar ve onaylı değişiklikler için geliştiriliyor. Kaynaklar arası yanıtlar bugün CLI'da çalışıyor."
+      "live": "AI ajanları: sınırlı erişim, sınırsız yetki değil. Perimeter alan maskelemek ve onay için geliştiriliyor. Kaynaklar arası yanıtlar kanıtlarıyla bugün çalışıyor.",
+      "preview": "AI ajanları: sınırlı erişim, sınırsız yetki değil. Perimeter alan maskelemek ve onay için geliştiriliyor. Kaynaklar arası yanıtlar bugün CLI'da çalışıyor."
     },
     "siteDescription": {
       "live": "DataTug.ai: bağlantılı verileri AI ile araştırın, yanıtın arkasındaki kanıtlarla birlikte.",
@@ -425,7 +425,7 @@ export const tr: Dict = {
     "id": "commands",
     "meta": {
       "title": "Ajanınızın çalıştırabileceği CLI komutları | DataTug.ai",
-      "description": "İki veritabanını karşılaştırın, tarih sütunu olmayan tabloları (bugün) yedekleyip taşıyın, sorgu çalıştırın ve şema okuyun: bir AI ajanının bugün çalıştırabileceği DataTug CLI komutları, varsa JSON çıktısıyla ve hangisinin skill'i olduğuna dair dürüst bir notla."
+      "description": "İki veritabanını karşılaştırın, tarihsiz tabloları yedekleyip taşıyın ve sorgu çalıştırın. Ajanın bugün çalıştırdığı DataTug CLI komutları, varsa JSON ile."
     },
     "back": "DataTug'u AI ile kullanmanın üç yolu",
     "eyebrow": "CLI komutları",
@@ -1015,7 +1015,7 @@ export const tr: Dict = {
   "perimeterPage": {
     "meta": {
       "title": "DataTug Perimeter: AI ajanları için denetimli veri erişimi | DataTug.ai",
-      "description": "DataTug Perimeter, AI ajanlarına verilerinize kapsamlı erişim vermek, hassas alanları ajana ulaşmadan maskelemek ve değişiklikleri yalnızca siz onayladıktan sonra çalıştırmak için geliştiriliyor. Bugün neyin çalıştığı ve nasıl başlanacağı."
+      "description": "DataTug Perimeter geliştiriliyor: sınırlı erişim, hassas alanları ajana ulaşmadan maskelemek ve değişiklikleri yalnızca onayınızdan sonra çalıştırmak."
     },
     "eyebrow": "DataTug Perimeter",
     "title": "Bir çevre belirleyin",

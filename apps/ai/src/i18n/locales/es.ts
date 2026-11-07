@@ -4,8 +4,8 @@ export const es: Dict = {
   "meta": {
     "title": "DataTug.ai: da a los agentes de IA acceso a los datos. No poder ilimitado.",
     "description": {
-      "live": "Da a los agentes de IA acceso a tus datos sin poder ilimitado: DataTug Perimeter se está construyendo para el acceso acotado, los campos sensibles enmascarados y los cambios aprobados. Las respuestas entre fuentes, con su evidencia, funcionan hoy.",
-      "preview": "Da a los agentes de IA acceso a tus datos sin poder ilimitado: DataTug Perimeter se está construyendo para el acceso acotado, los campos sensibles enmascarados y los cambios aprobados. Las respuestas entre fuentes funcionan hoy en la CLI."
+      "live": "Acceso acotado para agentes de IA, no poder ilimitado. Perimeter se construye para enmascarar campos y aprobar cambios. Con evidencia, hoy.",
+      "preview": "Acceso acotado para agentes de IA, no poder ilimitado. Perimeter se construye para enmascarar campos y aprobar cambios. Hoy funcionan en la CLI."
     },
     "siteDescription": {
       "live": "DataTug.ai: investiga datos conectados con IA, con la evidencia detrás de la respuesta.",
@@ -425,7 +425,7 @@ export const es: Dict = {
     "id": "commands",
     "meta": {
       "title": "Comandos de CLI que tu agente puede ejecutar | DataTug.ai",
-      "description": "Compara dos bases de datos, haz copias de seguridad y mueve tablas sin columnas de fecha (hoy), ejecuta una consulta y lee un esquema: comandos de la CLI de DataTug que un agente de IA puede ejecutar hoy, con salida JSON donde existe y una nota honesta sobre cuáles tienen un skill."
+      "description": "Compara dos bases, respalda y mueve tablas sin columna de fecha y ejecuta una consulta. Comandos CLI de DataTug que un agente ejecuta hoy, con JSON si existe."
     },
     "back": "Las tres formas de usar DataTug con IA",
     "eyebrow": "Comandos de CLI",
@@ -1015,7 +1015,7 @@ export const es: Dict = {
   "perimeterPage": {
     "meta": {
       "title": "DataTug Perimeter: acceso controlado a los datos para agentes de IA | DataTug.ai",
-      "description": "DataTug Perimeter se está construyendo para dar a los agentes de IA acceso acotado a tus datos, enmascarar los campos sensibles antes de que lleguen al agente y ejecutar cambios solo después de que los apruebes. Qué funciona hoy y cómo empezar."
+      "description": "DataTug Perimeter se construye para acceso acotado, enmascarar campos sensibles antes del agente y ejecutar cambios solo después de tu aprobación."
     },
     "eyebrow": "DataTug Perimeter",
     "title": "Define un perímetro",

@@ -4,8 +4,8 @@ export const pl: Dict = {
   "meta": {
     "title": "DataTug.ai: daj agentom AI dostęp do danych. Nie nieograniczoną władzę.",
     "description": {
-      "live": "Daj agentom AI dostęp do danych bez nieograniczonej władzy: DataTug Perimeter powstaje z myślą o ograniczonym dostępie, maskowaniu wrażliwych pól i zatwierdzanych zmianach. Odpowiedzi z wielu źródeł wraz z ich dowodami działają już dziś.",
-      "preview": "Daj agentom AI dostęp do danych bez nieograniczonej władzy: DataTug Perimeter powstaje z myślą o ograniczonym dostępie, maskowaniu wrażliwych pól i zatwierdzanych zmianach. Odpowiedzi z wielu źródeł działają już dziś w CLI."
+      "live": "Agenci AI dostają ograniczony dostęp, nie pełną władzę. Perimeter powstaje, by maskować pola i zatwierdzać zmiany. Odpowiedzi z dowodami działają dziś.",
+      "preview": "Agenci AI: ograniczony dostęp, nie pełna władza. Perimeter powstaje, by maskować pola i zatwierdzać zmiany. Odpowiedzi z wielu źródeł działają dziś w CLI."
     },
     "siteDescription": {
       "live": "DataTug.ai: badaj połączone dane z AI, z dowodami stojącymi za odpowiedzią.",
@@ -425,7 +425,7 @@ export const pl: Dict = {
     "id": "commands",
     "meta": {
       "title": "Polecenia CLI, które Twój agent może uruchomić | DataTug.ai",
-      "description": "Porównaj dwie bazy danych, wykonaj kopię zapasową i przenieś tabele bez kolumn dat (już dziś), uruchom zapytanie i odczytaj schemat: polecenia CLI DataTug, które agent AI może uruchomić już dziś, z wyjściem JSON tam, gdzie istnieje, oraz uczciwą informacją, które mają umiejętność."
+      "description": "Porównaj dwie bazy, zrób kopię i przenieś tabele bez daty i uruchom zapytanie. Polecenia CLI DataTug, które agent uruchamia dziś, z JSON tam, gdzie jest."
     },
     "back": "Trzy sposoby używania DataTug z AI",
     "eyebrow": "Polecenia CLI",
@@ -1013,7 +1013,7 @@ export const pl: Dict = {
   "perimeterPage": {
     "meta": {
       "title": "DataTug Perimeter: kontrolowany dostęp agentów AI do danych | DataTug.ai",
-      "description": "DataTug Perimeter powstaje, by dawać agentom AI ograniczony dostęp do danych, maskować wrażliwe pola, zanim dotrą do agenta, i wykonywać zmiany dopiero po Twoim zatwierdzeniu. Co działa dziś i jak zacząć."
+      "description": "DataTug Perimeter powstaje: ograniczony dostęp, maskowanie pól zanim dotrą do agenta i zmiany dopiero po Twoim zatwierdzeniu."
     },
     "eyebrow": "DataTug Perimeter",
     "title": "Ustaw perymetr",

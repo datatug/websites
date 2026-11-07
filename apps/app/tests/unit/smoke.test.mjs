@@ -44,7 +44,8 @@ function site(overrides = {}, { root = 'app' } = {}) {
     ...innerRoutes,
     ...demoRoutes,
     '/static/_astro/app.css': [200, 'text/css', 'a{}', {}],
-    '/robots.txt': [200, 'text/plain', 'User-agent: *\nAllow: /\n', {}],
+    '/robots.txt': [200, 'text/plain', 'User-agent: *\nAllow: /\n\nSitemap: https://datatug.app/sitemap-index.xml\n', {}],
+    '/llms.txt': [200, 'text/plain; charset=utf-8', '# DataTug.app\n\n> DataTug is a data exploration tool.\n\n- [Home](https://datatug.app/)\n', {}],
     '/get-cli': [200, 'text/plain; charset=utf-8', '#!/bin/sh\nmain() { :; }\nmain "$@"\n', { 'x-robots-tag': 'noindex, nofollow' }],
     '/get-cli.ps1': [200, 'text/plain; charset=utf-8', '# Install an official DataTug CLI release\nfunction Install-DataTugCli {}\n\nInstall-DataTugCli\n', { 'x-robots-tag': 'noindex, nofollow' }],
     '/run-cli': [200, 'text/plain; charset=utf-8', '#!/bin/sh\nmain() { :; }\nmain "$@"\n', { 'x-robots-tag': 'noindex, nofollow' }],
@@ -169,7 +170,7 @@ test('--indexable expects the opposite: no noindex header anywhere', async () =>
 
 test('smoke reports an unreachable site as failures, not as a crash', async () => {
   const failures = await smoke('http://127.0.0.1:1', options);
-  assert.equal(failures.length, 35);
+  assert.equal(failures.length, 36);
 });
 
 test('smoke names a file of the build under /static/, and fails if it has none to ask for', async () => {
@@ -194,7 +195,7 @@ test('a failure of an app-side check says that the app is another repository\'s'
 test('a fetch that hangs is a failure after the timeout, not a stuck job', async () => {
   const hang = (url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(new Error('timed out'))));
   const failures = await smokeOnce('http://127.0.0.1:1', { ...options, timeoutMs: 20 }, hang);
-  assert.equal(failures.length, 35);
+  assert.equal(failures.length, 36);
   assert.ok(failures.every((f) => /timed out/.test(f)));
 });
 
@@ -261,7 +262,7 @@ test('retry: it fails only when the LAST attempt fails, with that attempt\'s fai
 test('retry: the defaults are about two minutes (13 attempts, 10 seconds apart), and --attempts 1 is a single pass', async () => {
   const sleeps = [];
   const failures = await smoke('http://127.0.0.1:1', { staticFile: '/static/_astro/app.css', pricingControls: PRICING_CONTROLS, log: () => {}, sleep: async (ms) => sleeps.push(ms), timeoutMs: 50 });
-  assert.equal(failures.length, 35);
+  assert.equal(failures.length, 36);
   assert.equal(sleeps.length, 12);
   assert.ok(sleeps.every((ms) => ms === 10_000));
   assert.equal(sleeps.length * 10, 120, 'two minutes of waiting');
@@ -459,7 +460,7 @@ test('a request is cut at --timeout even when the server sends the headers and t
   try {
     const t = Date.now();
     const failures = await smokeOnce(`http://127.0.0.1:${server.address().port}`, { ...options, timeoutMs: 80 });
-    assert.equal(failures.length, 35, 'every check failed, none hung');
+    assert.equal(failures.length, 36, 'every check failed, none hung');
     assert.ok(Date.now() - t < 8_000, `took ${Date.now() - t} ms`);
   } finally {
     server.closeAllConnections();
@@ -474,7 +475,7 @@ test('the overall deadline: a domain that hangs ends the run at the deadline, na
   assert.ok(Date.now() - t < 5_000, `took ${Date.now() - t} ms, the per-request timeout was a minute`);
   assert.match(failures[0], /overall deadline of 0\.15s was reached during attempt 1 of 13/);
   const named = failures.slice(1);
-  assert.equal(named.length, 35, 'all thirty-five checks are named');
+  assert.equal(named.length, 36, 'all thirty-six checks are named');
   for (const p of ['/en/', '/ru/', '/my', '/home', '/login', '/__/firebase/init.json', '/robots.txt']) assert.ok(named.some((f) => f.startsWith(`${p}:`)), p);
   assert.ok(named.some((f) => /stopped by the overall deadline/.test(f)), 'the one in flight');
   assert.ok(named.some((f) => /not checked before the overall deadline/.test(f)), 'the ones never reached');
@@ -488,7 +489,7 @@ test('the overall deadline: checks that passed are not listed, those that did no
     const slowAfter = (u, i) => (++n > 4 ? hang(u, i) : fetch(u, i));
     const failures = await smoke(s.base, { ...options, deadlineMs: 300, timeoutMs: 60_000 }, slowAfter);
     assert.match(failures[0], /deadline/);
-    assert.equal(failures.length, 1 + (35 - 4), 'the four that passed are not named');
+    assert.equal(failures.length, 1 + (36 - 4), 'the four that passed are not named');
     // the four that passed are the first four checks: /en/, /ru/ and the first two inner pages
     assert.ok(!failures.some((f) => ['/en/:', '/ru/:', '/en/ways-to-use/:', '/en/knowledge-graph/:'].some((p) => f.startsWith(p))));
   } finally {
