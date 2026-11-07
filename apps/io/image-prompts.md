@@ -89,3 +89,16 @@ Used for: Incidentius section.
 ```text
 An open ship's logbook lying on a dark wooden chart table, with handwritten-looking but illegible ink lines on its pages and a pencil resting in the gutter, and a small brass storm lantern standing beside it with a warm pale-yellow glow. Paint it in exactly the style of the attached reference image: loose gouache and watercolour brushwork with visible dry-brush strokes, cobalt and navy blues, white foam, tiny vermilion-red accents, bright white paper, no outlines, no text, no logo, no border, no frame. The logbook cover and ribbon bookmark are navy with one small vermilion-red accent. The subject is isolated and centred on a pure white (#FFFFFF) background with generous white margins on all sides; the table surface is only a small patch under the book that dissolves into the white with soft dry-brush edges. No readable words, no letters, no numbers. Landscape 3:2.
 ```
+
+## Hero harbour: large-screen versions (2026-11-07)
+
+`platform-harbor-2560.webp` and `platform-harbor-3840.webp` are not new paintings. They are a 4× AI upscale of
+`platform-harbor-1672.webp` (no larger original exists), made locally with Upscayl 2.15.0's bundled Real-ESRGAN CLI and its
+`high-fidelity-4x` model (it kept the brushwork closest to the source; `digital-art-4x` flattened it), then resized and encoded
+with `cwebp -q 78 -m 6`:
+
+    upscayl-bin -i platform-harbor-1672.png -o up4x.png -m <Upscayl.app>/Contents/Resources/models -n high-fidelity-4x -s 4 -f png
+    cwebp -q 78 -m 6 -resize 2560 1440 up4x.png -o platform-harbor-2560.webp
+    cwebp -q 78 -m 6 -resize 3840 2161 up4x.png -o platform-harbor-3840.webp
+
+If the painting is ever regenerated at 4K, replace all four sizes from that render instead.

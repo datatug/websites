@@ -1,4 +1,10 @@
 :root {
+  /* Height of the sticky .site-header at desktop widths (measured 61px). Layouts that fill the first
+     screen below the header subtract it; the home e2e test fails if the header drifts from it. */
+  --site-header-h: 61px;
+  /* Height of the home hero jump row (.platform-jump) at 1024px+: tall enough to carry the fixed
+     Feedback launcher (24px gutter + 48px), so the launcher never sits on the painting. */
+  --platform-jump-h: 78px;
   /* One palette for the whole site: the home page's blue and white. The --home-* values are the
      home page's own (home.css reads them too); the --color-* tokens below are what every inner
      page, the header and the footer read. Light theme only (Starlight docs have their own, see docs.css). */
