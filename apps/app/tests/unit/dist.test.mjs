@@ -77,7 +77,7 @@ function visibleText(html) {
 // ---- 1. where files may be ----
 
 /** The files that sit at the root: nothing else may. Every other non-HTML file is under /static/. */
-const ROOT_FILES = ['_headers', '_redirects', 'robots.txt', 'favicon.ico', 'favicon.svg', 'sitemap-index.xml', 'sitemap-0.xml'];
+const ROOT_FILES = ['_headers', '_redirects', 'robots.txt', 'llms.txt', 'favicon.ico', 'favicon.svg', 'sitemap-index.xml', 'sitemap-0.xml'];
 /** The CLI scripts, at the root since the founder decision of 2026-11-04: each is an exact route of the Worker (wrangler.jsonc). */
 const CLI_SCRIPTS = ['get-cli', 'get-cli.ps1', 'run-cli', 'run-cli.ps1'];
 
@@ -103,7 +103,7 @@ test('every HTML page is one the Worker has a route for: home, English pages, an
 
 test('the root holds only the pages, the static files and CLI scripts the Worker routes by name, the edge rules, /static/, /install/ and the locale folders', opts, () => {
   const rootEntries = readdirSync(dist).sort();
-  assert.deepEqual(rootEntries, ['404.html', '_headers', '_redirects', ...LOCALES, ...CLI_SCRIPTS, 'favicon.ico', 'favicon.svg', 'index.html', 'install', 'robots.txt', 'sitemap-0.xml', 'sitemap-index.xml', 'static'].sort());
+  assert.deepEqual(rootEntries, ['404.html', '_headers', '_redirects', ...LOCALES, ...CLI_SCRIPTS, 'favicon.ico', 'favicon.svg', 'index.html', 'install', 'llms.txt', 'robots.txt', 'sitemap-0.xml', 'sitemap-index.xml', 'static'].sort());
   assert.equal(LOCALES.length, 14);
 });
 
@@ -214,7 +214,7 @@ test('indexing is off by default: the meta tag, the header and robots.txt tell o
   assert.equal(headers.split('\n\n')[0].includes('X-Robots-Tag: noindex'), !indexable, 'header vs meta');
   for (const url of Object.keys(homes)) assert.equal(/<meta name="robots" content="noindex">/.test(homes[url]), !indexable, `${url} meta`);
   // robots.txt never blocks crawling (a crawler that cannot fetch a page cannot see its noindex) and names the sitemap
-  assert.equal(read('robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://datatug.app/sitemap-index.xml\n');
+  assert.equal(read('robots.txt'), 'User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: https://datatug.app/sitemap-index.xml\n');
   assert.deepEqual(files().filter((f) => /^sitemap.*\.xml$/.test(f)).sort(), ['sitemap-0.xml', 'sitemap-index.xml'].sort());
   for (const url of Object.keys(homes)) assert.doesNotMatch(homes[url], /rel="sitemap"/);
 });

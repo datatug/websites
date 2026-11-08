@@ -4,8 +4,8 @@ export const fr: Dict = {
   "meta": {
     "title": "DataTug.ai : donnez aux agents IA l'accès aux données. Pas les pleins pouvoirs.",
     "description": {
-      "live": "Donnez aux agents IA l'accès à vos données sans les pleins pouvoirs : DataTug Perimeter est en cours de construction pour un accès délimité, des champs sensibles masqués et des modifications approuvées. Les réponses multi-sources, avec leurs preuves, fonctionnent aujourd'hui.",
-      "preview": "Donnez aux agents IA l'accès à vos données sans les pleins pouvoirs : DataTug Perimeter est en cours de construction pour un accès délimité, des champs sensibles masqués et des modifications approuvées. Les réponses multi-sources fonctionnent aujourd'hui en CLI."
+      "live": "Accès délimité pour les agents IA, pas les pleins pouvoirs. Perimeter est en construction. Les réponses multi-sources fonctionnent aujourd'hui, avec preuves.",
+      "preview": "Accès délimité pour les agents IA, pas les pleins pouvoirs. Perimeter est en construction. Les réponses multi-sources fonctionnent aujourd'hui en CLI."
     },
     "siteDescription": {
       "live": "DataTug.ai : enquêtez sur des données connectées avec l'IA, avec les preuves derrière la réponse.",
@@ -312,7 +312,7 @@ export const fr: Dict = {
     "id": "skills",
     "meta": {
       "title": "Plugin Skills pour agents de codage | DataTug.ai",
-      "description": "Installez le plugin Skills DataTug dans Claude Code pour que votre agent puisse utiliser la CLI datatug. Ce que fait chaque skill, et lesquelles ne sont pas encore prêtes."
+      "description": "Installez le plugin Skills DataTug dans Claude Code pour que votre agent utilise la CLI datatug. Ce que fait chaque skill, et lesquelles ne sont pas prêtes."
     },
     "back": "Les trois façons d'utiliser DataTug avec l'IA",
     "eyebrow": "Plugin Skills",
@@ -425,7 +425,7 @@ export const fr: Dict = {
     "id": "commands",
     "meta": {
       "title": "Commandes CLI que votre agent peut exécuter | DataTug.ai",
-      "description": "Comparez deux bases de données, sauvegardez et déplacez des tables sans colonnes de date (aujourd'hui), exécutez une requête et lisez un schéma : commandes CLI DataTug qu'un agent IA peut exécuter aujourd'hui, avec sortie JSON lorsqu'elle existe et une note honnête sur celles qui ont un skill."
+      "description": "Comparez deux bases, sauvegardez et déplacez des tables sans date, exécutez une requête. Commandes CLI DataTug qu'un agent exécute aujourd'hui, avec JSON."
     },
     "back": "Les trois façons d'utiliser DataTug avec l'IA",
     "eyebrow": "Commandes CLI",
@@ -1015,7 +1015,7 @@ export const fr: Dict = {
   "perimeterPage": {
     "meta": {
       "title": "DataTug Perimeter : un accès contrôlé aux données pour les agents IA | DataTug.ai",
-      "description": "DataTug Perimeter est en cours de construction pour donner aux agents IA un accès délimité à vos données, masquer les champs sensibles avant qu'ils n'atteignent l'agent et n'exécuter des modifications qu'après votre approbation. Ce qui fonctionne aujourd'hui et comment démarrer."
+      "description": "DataTug Perimeter est en construction : accès délimité, champs sensibles masqués avant l'agent, modifications seulement après votre approbation."
     },
     "eyebrow": "DataTug Perimeter",
     "title": "Définissez un périmètre",

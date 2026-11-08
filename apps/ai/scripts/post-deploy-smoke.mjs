@@ -35,6 +35,20 @@ await s.expectContains('/install-skills.md', '/plugin install datatug@datatug');
 await s.expectContains('/install-perimeter.md', 'Guided Perimeter onboarding is not released');
 await s.expectRedirect('/en/', '/');
 await s.expectStatus('/definitely-not-a-page/', 404);
+await s.expectStatus('/llms.txt', 200);
+{
+  const llms = await fetch(new URL('/llms.txt', base));
+  const type = llms.headers.get('content-type') ?? '';
+  const body = await llms.text();
+  if (!/^text\/plain/i.test(type) || !body.startsWith('# DataTug') || /<html/i.test(body)) {
+    throw new Error(`/llms.txt must be text/plain product text, got ${type}`);
+  }
+}
+{
+  const home = await (await fetch(new URL('/', base))).text();
+  const description = (home.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '').replaceAll('&amp;', '&').replaceAll('&#39;', "'");
+  if (description.length < 120 || description.length > 160) throw new Error(`homepage meta description is ${description.length} characters`);
+}
 await checkLocalized404(fetch, base, { indexable });
 for (const p of ['/sitemap-index.xml', '/robots.txt', '/favicon.svg', '/og/en.png', '/og/ru.png']) await s.expectStatus(p, 200);
 

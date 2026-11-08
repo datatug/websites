@@ -312,7 +312,7 @@ export const ko: Dict = {
     "id": "skills",
     "meta": {
       "title": "코딩 에이전트를 위한 스킬 플러그인 | DataTug.ai",
-      "description": "DataTug 스킬 플러그인을 Claude Code에 설치하여 에이전트가 datatug CLI를 사용할 수 있게 하세요. 각 스킬의 기능과 아직 준비되지 않은 스킬을 안내합니다."
+      "description": "DataTug 스킬 플러그인을 Claude Code에 설치하면 에이전트가 datatug CLI를 사용할 수 있습니다. 각 스킬의 기능과 아직 준비되지 않은 스킬을 안내합니다. 마켓플레이스를 먼저 한 번 추가한 뒤 설치합니다."
     },
     "back": "AI와 함께 DataTug를 사용하는 세 가지 방법",
     "eyebrow": "스킬 플러그인",

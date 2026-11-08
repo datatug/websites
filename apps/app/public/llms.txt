@@ -1,0 +1,35 @@
+# DataTug.app
+
+> DataTug is a data exploration tool for SQL, files and APIs. You can query multiple databases at once and join data across databases, in the browser or from the terminal.
+
+DataTug.app is the product home and the web app. Personal and public projects are free. The home page says the demo needs no sign-up. The CLI is free for personal and business use within the Free plan's limits.
+
+## Product
+
+- [Home](https://datatug.app/): query multiple databases at once
+- [Ways to use DataTug](https://datatug.app/en/ways-to-use/): browser, terminal and an agent against the same project
+- [Features](https://datatug.app/en/features/)
+- [Supported databases](https://datatug.app/en/supported-databases/)
+- [Pricing](https://datatug.app/en/pricing/)
+- [Knowledge graph](https://datatug.app/en/knowledge-graph/)
+- [Compare](https://datatug.app/en/compare/)
+- [Learn](https://datatug.app/en/learn/)
+- [Demo](https://datatug.app/en/demo/): what the public demo is, and the link to the app at /demo/start
+- [Open the demo](https://datatug.app/demo/start)
+
+## Install the CLI
+
+- [macOS and Linux installer](https://datatug.app/get-cli)
+- [Windows PowerShell installer](https://datatug.app/get-cli.ps1)
+- [Releases and checksums](https://github.com/datatug/datatug/releases)
+- [DataTug CLI source (Apache License 2.0)](https://github.com/datatug/datatug-cli)
+
+## Related sites
+
+- [DataTug.ai](https://datatug.ai/): AI agents, the skills plugin and Perimeter
+- [Documentation](https://datatug.io/en/docs/)
+
+## Discovery
+
+- [Sitemap](https://datatug.app/sitemap-index.xml)
+- [Robots](https://datatug.app/robots.txt)

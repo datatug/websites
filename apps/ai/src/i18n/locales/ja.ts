@@ -4,8 +4,8 @@ export const ja: Dict = {
   "meta": {
     "title": "DataTug.ai：AIエージェントにデータへのアクセスを。無制限の権限は与えずに。",
     "description": {
-      "live": "AIエージェントにデータへのアクセスを、無制限の権限なしで：DataTug Perimeterは、範囲を絞ったアクセス、機密フィールドのマスキング、承認された変更のために現在開発中です。ソースをまたいだ回答とその根拠が、今日から機能します。",
-      "preview": "AIエージェントにデータへのアクセスを、無制限の権限なしで：DataTug Perimeterは、範囲を絞ったアクセス、機密フィールドのマスキング、承認された変更のために現在開発中です。ソースをまたいだ回答は現在CLIで機能します。"
+      "live": "AIエージェントには範囲を絞ったアクセスを与え、無制限の権限は与えません。DataTug Perimeterは機密フィールドのマスクと承認後の変更のために開発中です。複数ソースの回答と根拠は今日から使えます。ブラウザ、ターミナル、自分のコーディングエージェントから使えます。",
+      "preview": "AIエージェントには範囲を絞ったアクセスを与え、無制限の権限は与えません。DataTug Perimeterは機密フィールドのマスクと承認後の変更のために開発中です。複数ソースの回答は今日 CLI で使えます。ブラウザ、ターミナル、自分のコーディングエージェントから使えます。"
     },
     "siteDescription": {
       "live": "DataTug.ai：AIと接続データを調査し、回答の根拠も確認できます。",
@@ -312,7 +312,7 @@ export const ja: Dict = {
     "id": "skills",
     "meta": {
       "title": "コーディングエージェント向けSkillsプラグイン | DataTug.ai",
-      "description": "DataTug SkillsプラグインをClaude Codeにインストールすると、エージェントがdatatug CLIを使用できます。各スキルの役割と、まだ利用できないスキルについて説明します。"
+      "description": "DataTug Skillsプラグインを Claude Code に入れると、エージェントが datatug CLI を使えます。各スキルの役割と、まだ使えないスキルを案内します。先にマーケットプレイスを一度追加してからインストールします。"
     },
     "back": "AIとDataTugを使う三つの方法",
     "eyebrow": "Skillsプラグイン",
@@ -425,7 +425,7 @@ export const ja: Dict = {
     "id": "commands",
     "meta": {
       "title": "エージェントが実行できるCLIコマンド | DataTug.ai",
-      "description": "2つのデータベースを比較し、日付列のないテーブルをバックアップ・移動し（現時点）、クエリを実行してスキーマを読み取る：AIエージェントが現在実行できるDataTug CLIコマンド。JSON出力がある場合はそれを示し、スキルの有無について正直に記載します。"
+      "description": "2つのデータベースを比較し、日付列のない表をバックアップして移動し、クエリを実行してスキーマを読みます。今日エージェントが実行できる DataTug CLI コマンドです。JSON があれば示し、スキルの有無も正直に書きます。出力は datatug.io にあります。"
     },
     "back": "AIとDataTugを使う三つの方法",
     "eyebrow": "CLIコマンド",
@@ -1013,7 +1013,7 @@ export const ja: Dict = {
   "perimeterPage": {
     "meta": {
       "title": "DataTug Perimeter：AIエージェントのためのデータアクセス制御 | DataTug.ai",
-      "description": "DataTug Perimeterは、AIエージェントにデータへの範囲を絞ったアクセスを与え、機密フィールドをエージェントに届く前にマスクし、あなたが承認した後にのみ変更を実行するために開発中です。今日できることと、始め方をご紹介します。"
+      "description": "DataTug Perimeter は、AIエージェントに範囲を絞ったアクセスを与え、機密フィールドを届く前にマスクし、承認後だけ変更するために開発中です。今日できることと始め方をこのページに書いています。ブラウザとターミナルとエージェントが入口です。"
     },
     "eyebrow": "DataTug Perimeter",
     "title": "AIエージェントに",

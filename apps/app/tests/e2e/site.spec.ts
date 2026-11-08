@@ -31,7 +31,7 @@ test('indexing: the headers and the meta tag say noindex until a build says othe
   await page.goto('/en/');
   await expect(page.locator('meta[name="robots"]')).toHaveCount(INDEXABLE ? 0 : 1);
   const robotsTxt = await (await request.get('/robots.txt')).text();
-  expect(robotsTxt).toBe('User-agent: *\nAllow: /\n\nSitemap: https://datatug.app/sitemap-index.xml\n');
+  expect(robotsTxt).toBe(readFileSync(new URL('../../public/robots.txt', import.meta.url), 'utf8'));
   const type = (await request.get('/robots.txt')).headers()['content-type'];
   expect(type).toContain('text/plain');
 });

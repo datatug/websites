@@ -1,0 +1,27 @@
+# DataTug.ai
+
+> DataTug.ai is about giving AI agents access to your data without unlimited power. DataTug Perimeter is being built for scoped access, masked sensitive fields and changes you approve. Answers across sources work today in the CLI.
+
+The live browser demo is a separate claim from the CLI. This file does not say the browser demo is available.
+
+## Pages
+
+- [Home](https://datatug.ai/)
+- [Perimeter](https://datatug.ai/perimeter/): scoped access, masking and approved changes; what works today and how to start
+- [Skills plugin](https://datatug.ai/skills/): install the DataTug skills so a coding agent can use the datatug CLI
+- [CLI commands](https://datatug.ai/commands/): commands an agent can run today
+- [Skills install guide](https://datatug.ai/install-skills.md)
+- [Perimeter install guide](https://datatug.ai/install-perimeter.md)
+- [Skills source (MIT)](https://github.com/datatug/ai-plugin)
+- [Marketplace source](https://github.com/datatug/ai-marketplace)
+
+## Related
+
+- [DataTug.app](https://datatug.app/): the product home and web app
+- [Documentation](https://datatug.io/en/docs/)
+- [Pricing](https://datatug.app/en/pricing/)
+
+## Discovery
+
+- [Sitemap](https://datatug.ai/sitemap-index.xml)
+- [Robots](https://datatug.ai/robots.txt)
