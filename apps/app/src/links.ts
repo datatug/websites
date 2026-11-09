@@ -82,6 +82,7 @@ export const LINKS = {
   compareChat2db: '/en/compare/chat2db/',
   compareDatagrip: '/en/compare/datagrip/',
   compareDbeaver: '/en/compare/dbeaver/',
+  compareDbeaverVsDatagrip: '/en/compare/dbeaver-vs-datagrip/',
   mcpServer: '/en/features/mcp-server/',
   /** SQL CLI tool and terminal database client. A guide, not a shipped-feature registry entry. */
   sqlCli: '/en/features/cli/',
@@ -132,7 +133,7 @@ export const PERSONA_PAGES = PERSONAS.map((persona) => persona.slug);
 export const GUIDE_PAGES = ['mcp-server', 'cli'] as const;
 
 /** Named product comparisons. The hub stays at `/en/compare/`. */
-export const COMPARE_PAGES = ['chat2db', 'datagrip', 'dbeaver'] as const;
+export const COMPARE_PAGES = ['chat2db', 'datagrip', 'dbeaver', 'dbeaver-vs-datagrip'] as const;
 
 /** Dedicated supported-database pages. The catalogue stays at `/en/supported-databases/`. */
 export const DATABASE_PAGES = ['mongodb', 'redis'] as const;
