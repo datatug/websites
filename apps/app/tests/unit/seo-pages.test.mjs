@@ -53,6 +53,12 @@ const pages = [
     phrases: ['datagrip alternative', 'free datagrip alternative', 'datatug vs datagrip'],
   },
   {
+    file: 'en/compare/dbeaver-vs-datagrip/index.html',
+    url: 'https://datatug.app/en/compare/dbeaver-vs-datagrip/',
+    h1: 'DBeaver vs DataGrip',
+    phrases: ['dbeaver vs datagrip', 'datagrip vs dbeaver', 'datagrip alternative'],
+  },
+  {
     file: 'en/learn/query-firestore-with-sql/index.html',
     url: 'https://datatug.app/en/learn/query-firestore-with-sql/',
     h1: 'Query Firestore with SQL',
@@ -177,4 +183,29 @@ test('MongoDB and Redis pages define each query term in the lede and do not clai
   assert.match(read('en/learn/index.html'), /href="\/en\/supported-databases\/redis\/"/);
   assert.match(read('en/compare/index.html'), /href="\/en\/supported-databases\/mongodb\/"/);
   assert.match(read('en/compare/index.html'), /href="\/en\/supported-databases\/redis\/"/);
+  assert.match(read('en/compare/index.html'), /href="\/en\/compare\/dbeaver-vs-datagrip\/"/);
+  assert.match(read('en/compare/dbeaver/index.html'), /href="\/en\/compare\/dbeaver-vs-datagrip\/"/);
+  assert.match(read('en/compare/datagrip/index.html'), /href="\/en\/compare\/dbeaver-vs-datagrip\/"/);
+});
+
+test('DBeaver vs DataGrip defines each term in the opening paragraph', opts, () => {
+  const html = read('en/compare/dbeaver-vs-datagrip/index.html');
+  const lede = decode(html.match(/<p class="lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
+  assert.match(lede, /DBeaver vs DataGrip compares two database clients/);
+  assert.match(lede, /DataGrip vs DBeaver names the same comparison/);
+  assert.match(lede, /DBeaver Community is a free database management tool/);
+  assert.match(lede, /integrated development environment/);
+  assert.match(lede, /not only SQL/);
+  assert.match(lede, /Structured Query Language/);
+  assert.match(lede, /DataTug is a data exploration tool/);
+  assert.match(lede, /third option/);
+  assert.match(lede, /command-line interface/);
+  assert.match(lede, /user interface/);
+  assert.match(lede, /Model Context Protocol/);
+  assert.match(lede, /artificial intelligence/);
+  assert.match(lede, /An agent is an AI application/);
+  assert.match(lede, /TugQL is DataTug's query language/);
+  assert.match(lede, /A foreign key is a column constraint/);
+  assert.match(html, /href="\/en\/compare\/datagrip\/"/);
+  assert.match(html, /href="\/en\/compare\/dbeaver\/"/);
 });

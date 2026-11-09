@@ -1,0 +1,85 @@
+---
+import InnerLayout from '../../../layouts/InnerLayout.astro';
+import PageHeader from '../../../components/inner/PageHeader.astro';
+import Section from '../../../components/inner/Section.astro';
+import Breadcrumbs from '../../../components/seo/Breadcrumbs.astro';
+import { LINKS } from '../../../links';
+import '../../../styles/seo-article.css';
+
+const title = 'DBeaver vs DataGrip';
+const description = 'DBeaver vs DataGrip: two database clients compared on editors, foreign keys, and free use. DataTug is a third option with a browser and cross-source joins.';
+const crumbs = [
+  { name: 'Home', href: '/', item: 'https://datatug.app/' },
+  { name: 'Compare', href: LINKS.compare, item: 'https://datatug.app/en/compare/' },
+  { name: title, href: LINKS.compareDbeaverVsDatagrip, item: 'https://datatug.app/en/compare/dbeaver-vs-datagrip/' },
+];
+---
+<InnerLayout title={title} description={description}>
+  <div class="container seo-prose">
+    <Breadcrumbs crumbs={crumbs} />
+  </div>
+  <PageHeader
+    eyebrow="Compare"
+    title={title}
+    lede="DBeaver vs DataGrip compares two database clients. DataGrip vs DBeaver names the same comparison. DBeaver Community is a free database management tool. DataGrip is JetBrains' database IDE (integrated development environment) for relational databases and NoSQL (not only SQL) databases. SQL (Structured Query Language) is the language a database client sends to an engine. DataTug is a data exploration tool for the sources a project opens, in a browser and from a terminal. On this page DataTug is a third option beside those two clients. The command-line interface (CLI) is a terminal program. A web UI (user interface) is the page you open in a browser. MCP (Model Context Protocol) is an open standard that lets an artificial intelligence (AI) application call tools. An agent is an AI application that calls those tools. TugQL is DataTug's query language for sources and joins. A foreign key is a column constraint that points at a key in another table."
+  />
+  <Section>
+    <div class="seo-prose">
+      <p><a href="https://dbeaver.io/">DBeaver Community</a> calls itself a free database management tool recommended for personal projects. The Community column on that page lists basic support for relational databases such as MySQL, SQL Server, and PostgreSQL, a data editor, a SQL editor, and AI Chat with an <code>@ai</code> command. The commercial edition beside that column adds more engines, including NoSQL databases. The Community column does not list an MCP server. A separate commercial column on the same page includes one line: "MCP configuration to expose a database connection as an MCP server." This page does not describe that server, because the line does not say, and it does not treat the line as a Community feature. This page does not quote a price.</p>
+      <p>The <a href="https://dbeaver.com/docs/dbeaver/References-Panel/">References panel</a> shows related records from other tables connected by foreign keys, in both directions. <a href="https://dbeaver.com/docs/dbeaver/Custom-Diagrams/">Custom diagrams</a> can place tables from different connections and database types on one diagram, including Oracle and MySQL tables together. Relationships drawn there stay in the diagram and do not modify the database.</p>
+      <p><a href="https://www.jetbrains.com/datagrip/">DataGrip</a> calls itself the JetBrains IDE for relational and NoSQL databases. The questions on that page say it is free for non-commercial use, that commercial use requires a subscription, and that a free 30-day trial is available. The same questions say it runs on Windows, macOS, and Linux. This page does not quote a price. The page also says "over 50" local and cloud databases. That is their count, not a measurement made here. The same page says, "With the MCP server, you choose which tools are exposed to agents." It does not name the tools.</p>
+      <p>The <a href="https://www.jetbrains.com/help/datagrip/query-files.html">query files</a> page says a query file is a SQL or JavaScript file you can store in the IDE project and run against the associated data source. The <a href="https://www.jetbrains.com/help/datagrip/explore-data-in-data-editor.html">data editor</a> says foreign-key values are links, and Related Rows opens the related data for a selected cell.</p>
+    </div>
+  </Section>
+  <Section title="Where the three differ" band>
+    <div class="seo-table-wrap" tabindex="0" role="region" aria-label="DBeaver, DataGrip, and DataTug">
+      <table class="seo-table">
+        <thead><tr><th scope="col">Question</th><th scope="col">DBeaver, from the pages above</th><th scope="col">DataGrip, from the pages above</th><th scope="col">DataTug</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">Free use</th>
+            <td>DBeaver Community is free, and the page recommends it for personal projects. A commercial edition is listed beside it. This page does not quote a price.</td>
+            <td>The product page says DataGrip is free for non-commercial use. Commercial use requires a subscription, and a free 30-day trial is available. This page does not quote a price.</td>
+            <td>The <a href={LINKS.pricing}>pricing page</a> publishes a Free plan to explore, evaluate and use DataTug personally, with unlimited private and public projects. It says the CLI and terminal app are free for personal and for business use, within that plan's limits.</td>
+          </tr>
+          <tr>
+            <th scope="row">Join data across databases</th>
+            <td>The References panel follows foreign keys to related rows. Custom diagrams can place tables from different connections on one diagram. Those relationships stay in the diagram. The pages cited here do not describe one SQL result joined across two engines by the client.</td>
+            <td>Query files run against the associated data source. Related Rows follows foreign keys to related records. The pages cited here do not describe one client query that joins two engines.</td>
+            <td><a href="/en/features/cross-source-joins/">Query multiple databases at once</a> is a TugQL join in the CLI. PostgreSQL and MySQL are catalogue sources for that CLI. The browser join has its own status on that page. The steps are in <a href={LINKS.joinPostgresqlAndMysql}>join PostgreSQL and MySQL</a>.</td>
+          </tr>
+          <tr>
+            <th scope="row">MCP server</th>
+            <td>Community's feature list on dbeaver.io does not include MCP. A separate commercial column does, as configuration that exposes a database connection. No tool list is on that page.</td>
+            <td>The product page says, "With the MCP server, you choose which tools are exposed to agents." It does not name the tools. This page will not invent a list.</td>
+            <td>DataTug's <a href={LINKS.mcpServer}>MCP for database</a> page describes that database MCP server. It ships in the CLI as a local server. Its eight tools discover a project and run saved SQL. They do not include text-to-SQL or arbitrary SQL text. <a href={LINKS.whatIsMcp}>What is an MCP server</a> defines the standard first.</td>
+          </tr>
+          <tr>
+            <th scope="row">CLI and browser</th>
+            <td>The pages cited here describe a SQL editor and a data editor. They do not describe a browser workspace or a <code>datatug</code>-style CLI.</td>
+            <td>DataGrip runs on Windows, macOS, and Linux. The pages cited here do not describe a browser workspace or a <code>datatug</code>-style CLI.</td>
+            <td><a href={LINKS.waysToUse}>Ways to use DataTug</a> is the browser (the web UI), the terminal user interface, and the CLI, with an agent as another door. The <a href={LINKS.sqlCli}>SQL CLI tool</a> page is that terminal database client. The <a href="https://github.com/datatug/datatug-cli">DataTug CLI</a> is open source under the Apache License 2.0, as the <a href="/en/supported-databases/">catalogue</a> states. This page does not claim the web UI is open source.</td>
+          </tr>
+          <tr>
+            <th scope="row">AI answers you can check</th>
+            <td>The dbeaver.io overview lists AI Chat and an <code>@ai</code> command. It does not say whether the generated SQL stays visible. This page will not guess.</td>
+            <td>The product page describes agents that receive schema context, with permissions and confirmation dialogs. It does not say whether generated SQL stays on screen. This page will not guess.</td>
+            <td>Saved SQL is what the MCP tools return before a run. <a href="/en/pain-points/text-to-sql-you-cannot-trust/">A generated query you cannot check</a> explains why the statement has to be on screen. The <a href={LINKS.pricing}>pricing page</a> says AI works with your own key today, in the CLI and in the web app. Hosted question allowances on that page are planned, and are not built yet.</td>
+          </tr>
+          <tr>
+            <th scope="row">Git</th>
+            <td>The DBeaver 26.2.3 notes on <a href="https://dbeaver.io/">dbeaver.io</a> say Git integration is enabled by default when existing Git projects are detected. The 26.2.4 notes on the same page say a fix for Git extension installation and missing Git features in Community Edition.</td>
+            <td>The product page says you can use Git to version and share SQL scripts. Query files can live in the project directory.</td>
+            <td>The public <a href="/en/under-the-hood/how-the-demo-works/">demo project</a> is a Git repository of query and board files. The <a href={LINKS.knowledgeGraph}>knowledge graph</a> page says what that model is still growing into.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </Section>
+  <Section title="A fair stopping point">
+    <div class="seo-prose">
+      <p>DBeaver's references and DataGrip's related rows are real ways to move from a row to a related row inside each client. Use them for that. DataTug is a third option when the question is a cross-source TugQL join, a local MCP server with a published tool list, a web UI and a CLI, or a project whose queries are files. If you need the database list on DataGrip's product page, use DataGrip for that list. If you need the Community editor on dbeaver.io, use DBeaver Community for that editor. DataTug's <a href="/en/supported-databases/">catalogue</a> is shorter and states the limit next to each engine.</p>
+      <p>A <a href={LINKS.compareDatagrip}>DataGrip alternative</a> is the named page for DataTug and DataGrip. A <a href={LINKS.compareDbeaver}>DBeaver alternative</a> is the named page for DataTug and DBeaver. DataGrip vs DBeaver on this page is the head-to-head. The <a href={LINKS.compare}>compare hub</a> keeps the wider landscape. The <a href="https://datatug.app/demo/start">live demo</a> opens from the <a href={LINKS.demoPage}>demo overview</a>.</p>
+    </div>
+  </Section>
+</InnerLayout>
