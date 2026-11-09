@@ -193,7 +193,7 @@ test('DBeaver vs DataGrip defines each term in the opening paragraph', opts, () 
   const lede = decode(html.match(/<p class="lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
   assert.match(lede, /DBeaver vs DataGrip compares two database clients/);
   assert.match(lede, /DataGrip vs DBeaver names the same comparison/);
-  assert.match(lede, /DBeaver Community is a free, open-source database management tool/);
+  assert.match(lede, /DBeaver Community is a free database management tool/);
   assert.match(lede, /integrated development environment/);
   assert.match(lede, /not only SQL/);
   assert.match(lede, /Structured Query Language/);
