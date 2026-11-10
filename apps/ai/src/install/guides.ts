@@ -35,8 +35,9 @@ const status = (id: FeatureId) => STATUS_WORDS[statusOf(id, false)];
 const UNIX_INSTALL = `(p=$(mktemp) && trap 'rm -f "$p"' EXIT && curl -fsSL https://datatug.app/get-cli -o "$p" && sh "$p")`;
 /** The same installer with the PATH edit switched off: the command the person gets when they did not agree to that edit. */
 const UNIX_INSTALL_NO_PATH = `(p=$(mktemp) && trap 'rm -f "$p"' EXIT && curl -fsSL https://datatug.app/get-cli -o "$p" && DATATUG_MODIFY_PATH=0 sh "$p")`;
-/** Show-then-run: the bytes the person reads are the bytes that run (apps/io install docs, "To audit before running", with `cat` instead of `less`: an agent cannot page). */
-const UNIX_INSPECT = 'curl -fsSL https://datatug.app/get-cli -o get-cli.sh\ncat get-cli.sh\nDATATUG_MODIFY_PATH=0 sh get-cli.sh';
+/** Download and inspect a private file before offering to run it. A failed fetch never reaches inspection. */
+const UNIX_INSPECT = 'p=$(mktemp) && if curl -fsSL https://datatug.app/get-cli -o "$p" && cat "$p"; then printf "\\nInstaller file: %s\\n" "$p"; else rm -f -- "$p"; exit 1; fi';
+const UNIX_RUN_INSPECTED = '(p="<path from successful inspection>" && trap \'rm -f -- "$p"\' EXIT && DATATUG_MODIFY_PATH=0 sh "$p")';
 /**
  * The oldest CLI these guides are written for: the exact-table read allowlist shipped in v0.136.1 (backstage capability status row 4).
  * The Homebrew tap can lag the GitHub releases (it was at 0.103.2 on 2026-11-06), so the official installer comes first.
@@ -95,13 +96,17 @@ Every DataTug skill runs the \`datatug\` command, so the CLI comes first. ${setu
 
 ${fence(UNIX_INSTALL_NO_PATH, 'bash')}
 
-  If the installer says the binary isn't on \`PATH\`, use the installed executable by its absolute path for the checks and show the person the line it suggests. Use this variant only if the person separately approves the persistent shell edit:
+  If the installer says the binary isn't on \`PATH\`, use the absolute executable path it reports for every remaining CLI call in this chat, including the project check and any demo commands. Alternatively, prepend the directory to PATH only in the process running each call. Pass that temporary command context into the onboarding skill if the person chooses the demo. Show the person the installer's PATH hint and explain that a new terminal or agent session needs access to the binary too. Use this installer variant only if the person separately approves a persistent shell edit:
 
 ${fence(UNIX_INSTALL, 'bash')}
 
-  If the person wants to read the script before it runs, download it, show it to them, and run that same file:
+  If the person wants to read the script first, download it into a fresh temporary file and show it to them:
 
 ${fence(UNIX_INSPECT, 'bash')}
+
+  Only after a successful download and inspection and the person's approval, substitute the exact temporary path printed above and run that same file with shell edits disabled. If they decline, remove only that temporary file.
+
+${fence(UNIX_RUN_INSPECTED, 'bash')}
 
   Windows PowerShell (amd64):
 
@@ -117,6 +122,8 @@ ${fence('brew install --cask datatug/tap/datatug', 'bash')}
 Then check it, in a new shell if \`PATH\` changed:
 
 ${fence('datatug --version\ndatatug --help', 'bash')}
+
+On any platform, if the bare command is unavailable after install, use the installed absolute executable for all remaining calls. If that fails too, report that the CLI was installed but the current agent cannot run it yet.
 
 If \`datatug --version\` prints a version older than ${MIN_CLI}, offer the update (${SELF_UPDATE_HINT}), or ask before replacing it with the official installer. If the Homebrew tap is behind, recommend the official installer.
 

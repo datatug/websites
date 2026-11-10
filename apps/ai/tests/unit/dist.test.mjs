@@ -542,7 +542,9 @@ test('install guides: raw Markdown, scoped setup consent, and honest Perimeter s
   assert.match(skills, /covers the official CLI installer if the CLI is missing, adding or refreshing the DataTug marketplace/);
   assert.match(skills, /Ask before shell or other configuration changes/);
   assert.match(skills, /DATATUG_MODIFY_PATH=0 sh "\$p"/);
-  assert.ok(skills.indexOf('DATATUG_MODIFY_PATH=0 sh "$p"') < skills.indexOf('separately approves the persistent shell edit'));
+  assert.match(skills, /DATATUG_MODIFY_PATH=0 sh "\$p"[\s\S]*?only if the person separately approves a persistent shell edit/);
+  assert.match(skills, /absolute executable path it reports for every remaining CLI call/);
+  assert.match(skills, /p=\$\(mktemp\) && if curl[^\n]+-o "\$p" && cat "\$p"/);
   assert.doesNotMatch(skills, /Ask before every change|ask for approval to refresh it|Then ask before running/);
   assert.match(skills, /> \*\*🧪 Local demo\*\*\n>\n> \*\*Would you like to run the two-minute local demo\?\*\*/);
   assert.match(skills, /> 1\. \*\*Install the local web UI\.\*\*[^\n]*\n> 2\. \*\*Use DataTug\.app\.\*\*[^\n]*\n> 3\. \*\*Stay in chat\.\*\*/);
