@@ -14,6 +14,7 @@
  *     and Codex catalogs, checked 2026-11-06) and datatug/ai-plugin@58e2188 README (Codex, Gemini CLI, Copilot CLI, Cursor, DeepSeek Harness);
  *   - Codex: `codex plugin marketplace add` / `codex plugin add <plugin>@<marketplace>` (codex-cli 0.156.0 `--help`); the marketplace's
  *     `.agents/plugins/marketplace.json` names itself `datatug` and lists `datatug`;
+ *   - Codex marketplace refresh: `codex plugin marketplace upgrade datatug` and `codex plugin list --marketplace datatug`, verified on 2026-11-10;
  *   - OpenCode: DataTug has no `opencode plugin` package (`opencode plugin add` takes npm/Git JS plugins), so the skills are linked
  *     into its Agent Skills folder (opencode.ai/docs/skills, OpenCode 2.2.5);
  *   - Antigravity: `agy plugin install <directory>` (agy 1.5.2); `agy plugin validate --json` on datatug/ai-plugin@58e2188 finds 11 skills;
@@ -135,6 +136,8 @@ The skills (\`datatug/ai-plugin\`) teach an agent which \`datatug\` command to r
 | Any other agent | No install needed: read <https://raw.githubusercontent.com/datatug/ai-plugin/main/skills/README.md>, then the skill you need at \`https://raw.githubusercontent.com/datatug/ai-plugin/main/skills/<name>/SKILL.md\`, and follow it | n/a |
 
 "${TESTED}" means these steps were followed in that agent on a real machine. "${NOT_TESTED}" means the steps match that agent's own commands and the plugin's files, but nobody has followed them there yet: tell the person, and fall back to the last line if they do not work.
+
+**Codex:** If the \`datatug\` marketplace is already configured, ask for approval to refresh it with \`codex plugin marketplace upgrade datatug\` in place of the add command. Check that \`codex plugin list --marketplace datatug\` shows \`datatug@datatug\`. Then ask separately before running \`codex plugin add datatug@datatug\`.
 
 **OpenCode** reads skills from \`~/.config/opencode/skills/<name>/SKILL.md\`; the DataTug plugin has no OpenCode package, so its skill folders are linked there. If \`~/.config/opencode/datatug-ai-plugin\` or a \`datatug-*\` folder in \`~/.config/opencode/skills\` already exists, ask the person first. macOS or Linux:
 
