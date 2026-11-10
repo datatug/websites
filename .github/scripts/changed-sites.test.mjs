@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sitesFor } from './changed-sites.mjs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { browserParts, sitesFor, selectSites } from './changed-sites.mjs';
 
 const pick = (r) => ({ ai: r.ai, io: r.io, app: r.app });
 const ALL = { ai: true, io: true, app: true };
@@ -43,4 +48,60 @@ test('documentation runs no browser lane', () => {
 
 test('an empty list fails safe', () => {
   assert.deepEqual(pick(sitesFor([])), ALL);
+  assert.equal(sitesFor([]).focus, true);
+});
+
+test('Markdown guide endpoints use the short walk, but rendering or shared changes run full walks', () => {
+  const guide = 'apps/ai/src/install/guides.ts';
+  assert.equal(sitesFor([guide, 'apps/ai/src/pages/install-skills.md.ts']).focus, false);
+  assert.equal(sitesFor([guide]).aiOnly, true);
+  for (const path of ['apps/ai/src/pages/skills.astro', 'apps/ai/src/styles/site.css', 'packages/site-kit/e2e/banner-layout.ts']) {
+    assert.equal(sitesFor([guide, path]).focus, true, path);
+  }
+  assert.equal(selectSites('base', 'head', 'pull_request', 'stacked').focus, true);
+  assert.equal(selectSites('0000', 'head', 'push').aiOnly, false);
+});
+
+test('nightly runs only exhaustive walks and routine CI runs the normal suite with smoke', () => {
+  const full = browserParts('pull_request', true, 3);
+  assert.deepEqual(full.map(({ args }) => args), [
+    '--grep @tab-walk --shard=1/3', '--grep @tab-walk --shard=2/3', '--grep @tab-walk --shard=3/3', '--grep-invert @tab-walk',
+  ]);
+  assert.deepEqual(browserParts('schedule', true, 3), full.slice(0, 3));
+  assert.deepEqual(browserParts('workflow_dispatch', true, 3), full.slice(0, 3));
+  assert.deepEqual(browserParts('pull_request', false, 3), full.slice(3));
+  assert.deepEqual(browserParts('push', true, 3), full.slice(3));
+  assert.deepEqual(browserParts('pull_request', true, 1, 2).map(({ unit }) => unit), [undefined, true, false]);
+});
+
+test('an .ai-only main push skips .io and .app, including when compared against the actual previous tree', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'changed-sites-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const env = {
+    ...process.env,
+    GIT_AUTHOR_NAME: 'CI fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
+    GIT_COMMITTER_NAME: 'CI fixture', GIT_COMMITTER_EMAIL: 'fixture@example.invalid',
+  };
+  const git = (...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim();
+  const script = fileURLToPath(new URL('./changed-sites.mjs', import.meta.url));
+  const push = (base, head) => Object.fromEntries(execFileSync(process.execPath, [script, base, head, 'push'], { cwd, encoding: 'utf8' })
+    .trim().split('\n').map((line) => line.split(/=(.*)/s, 2)));
+  const commit = (path, parent) => {
+    const target = join(cwd, path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, path);
+    git('add', path);
+    return git('commit-tree', git('write-tree'), ...(parent ? ['-p', parent] : []), '-m', path);
+  };
+  git('init', '-q');
+  const base = commit('README.md');
+  const ai = commit('apps/ai/src/install/guides.ts', base);
+  assert.equal(push(base, ai).aiOnly, 'true');
+  assert.equal(push(base, ai).io, 'false');
+  assert.equal(push(base, ai).app, 'false');
+  git('read-tree', base);
+  const other = commit('apps/io/src/index.ts', base);
+  assert.equal(push(other, ai).aiOnly, 'false');
+  assert.equal(push(other, ai).io, 'true');
+  assert.equal(push(other, ai).app, 'true');
 });

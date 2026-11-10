@@ -53,9 +53,10 @@ export function extractHandoff(html) {
 const fixture = (name) => `${fixtureDir}${name}.txt`;
 const built = (p) => readFileSync(`${root}${p}`, 'utf8');
 
-function check(mode) {
+function check(mode, site) {
   const problems = [];
-  for (const { name, file } of PAGES) {
+  const pages = site === 'all' ? PAGES : PAGES.filter(({ name }) => name.startsWith(`${site}-`));
+  for (const { name, file } of pages) {
     const html = built(file);
     const now = extractHandoff(html);
     if (mode === 'project') {
@@ -85,7 +86,7 @@ function check(mode) {
     console.error(`FAIL\n${problems.join('\n')}`);
     process.exit(1);
   }
-  console.log(mode === 'project' ? 'the built pages hand off to the project start-chat page (question after #)' : `the unset build's hand-off markup equals the recorded one (${PAGES.map((p) => p.name).join(', ')})`);
+  console.log(mode === 'project' ? 'the built pages hand off to the project start-chat page (question after #)' : `the unset build's hand-off markup equals the recorded one (${pages.map((p) => p.name).join(', ')})`);
 }
 
 function record() {
@@ -100,10 +101,11 @@ function record() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [cmd, ...rest] = process.argv.slice(2);
   const mode = rest.includes('--mode') ? rest[rest.indexOf('--mode') + 1] : 'unset';
-  if (cmd === 'check' && ['unset', 'project'].includes(mode)) check(mode);
+  const site = rest.includes('--site') ? rest[rest.indexOf('--site') + 1] : 'all';
+  if (cmd === 'check' && ['unset', 'project'].includes(mode) && ['all', 'ai'].includes(site)) check(mode, site);
   else if (cmd === 'record') record();
   else {
-    console.error('usage: handoff-markup.mjs check [--mode unset|project] | record');
+    console.error('usage: handoff-markup.mjs check [--mode unset|project] [--site all|ai] | record');
     process.exit(2);
   }
 }

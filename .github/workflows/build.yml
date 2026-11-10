@@ -1,18 +1,22 @@
 name: Build
 
-# Checks for the three sites (datatug.io, datatug.ai, datatug.app's landing) and the shared kit. Runs on pull requests and on main
-# (so a merge is verified once more before a deploy workflow picks it up).
+# Checks for the three sites (datatug.io, datatug.ai, datatug.app's landing) and the shared kit.
+# Pull requests and main pushes check affected sites. The nightly schedule runs the full keyboard walks on main.
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
+  # A subsequent main push can select different sites, so retain each push's checks.
+  group: build-${{ github.event_name }}-${{ github.ref }}${{ github.event_name == 'push' && format('-{0}', github.sha) || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # Lets the build read the star count and CLI version without hitting the anonymous rate limit.
@@ -21,6 +25,7 @@ env:
 jobs:
   workflows:
     name: workflows (actionlint)
+    if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -35,11 +40,8 @@ jobs:
           tar -xzf actionlint.tgz actionlint
       - run: ./actionlint -color
 
-  # Which sites' browser lanes this change needs (.github/scripts/changed-sites.mjs has the rules and fails safe: a shared input
-  # such as packages/site-kit, the lockfile or a workflow runs them all). Only a pull request into main is narrowed, compared with
-  # its base: a stacked pull request retargeted to main later gets no new run, so it is never narrowed. A push to main always runs
-  # every lane, so each commit on main gets the whole suite. The gates test `!= 'false'`: a missing output runs the lanes. Only the e2e jobs read this: the cheap
-  # jobs (build, both hand-off jobs, actionlint) always run. Nothing here builds or tests the DataTug web app (datatug/datatug-apps).
+  # Compare a PR against its merge base and a main push against its previous tree.
+  # Scheduled runs and manual dispatches run the exhaustive keyboard matrix only.
   changes:
     name: changed sites
     runs-on: ubuntu-latest
@@ -48,6 +50,11 @@ jobs:
       ai: ${{ steps.sites.outputs.ai }}
       io: ${{ steps.sites.outputs.io }}
       app: ${{ steps.sites.outputs.app }}
+      aiOnly: ${{ steps.sites.outputs.aiOnly }}
+      aiParts: ${{ steps.sites.outputs.aiParts }}
+      ioParts: ${{ steps.sites.outputs.ioParts }}
+      appParts: ${{ steps.sites.outputs.appParts }}
+      nightly: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false, fetch-depth: 0 }
@@ -57,19 +64,17 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
+          BASE: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event_name == 'push' && github.sha || github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = pull_request ] && [ "$BASE_REF" = main ]; then
-            node .github/scripts/changed-sites.mjs "$BASE" "$HEAD" | tee -a "$GITHUB_OUTPUT"
-          else
-            printf 'ai=true\nio=true\napp=true\nreason=%s into %s runs every lane\n' "$EVENT_NAME" "${BASE_REF:-main}" | tee -a "$GITHUB_OUTPUT"
-          fi
-          grep '^reason=' "$GITHUB_OUTPUT" | tail -1 | sed 's/^reason=/Browser lanes: /' >> "$GITHUB_STEP_SUMMARY"
+          node .github/scripts/changed-sites.mjs "$BASE" "$HEAD" "$EVENT_NAME" "$BASE_REF" | tee -a "$GITHUB_OUTPUT"
+          grep '^reason=' "$GITHUB_OUTPUT" | sed 's/^reason=/Site checks: /' >> "$GITHUB_STEP_SUMMARY"
 
   build:
     name: check · build · unit tests
+    needs: changes
+    if: needs.changes.outputs.nightly != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -80,16 +85,23 @@ jobs:
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @datatug/site-kit check
-      - run: pnpm --filter datatug-io check
+      - if: needs.changes.outputs.aiOnly != 'true'
+        run: pnpm --filter datatug-io check
       - run: pnpm --filter datatug-ai check
-      - run: pnpm --filter datatug-app-landing check
-      - run: pnpm --filter datatug-io build
+      - if: needs.changes.outputs.aiOnly != 'true'
+        run: pnpm --filter datatug-app-landing check
+      - if: needs.changes.outputs.aiOnly != 'true'
+        run: pnpm --filter datatug-io build
       - run: pnpm --filter datatug-ai build
-      - run: pnpm --filter datatug-app-landing build
+      - if: needs.changes.outputs.aiOnly != 'true'
+        run: pnpm --filter datatug-app-landing build
       # no open-source or Apache claim in the built sites unless it sits next to a public repo in packages/site-kit/scripts/licence-claims-allowlist.json
       - run: pnpm check:licence
       # unit tests of the kit, datatug.io, datatug.ai and datatug.app's landing (the ai and app tests read the builds above)
-      - run: pnpm test:built
+      - if: needs.changes.outputs.aiOnly != 'true'
+        run: pnpm test:built
+      - if: needs.changes.outputs.aiOnly == 'true'
+        run: pnpm --filter @datatug/site-kit --filter datatug-ai test
       # the analytics consent code keeps 100% line, branch and function coverage
       - run: pnpm --filter @datatug/site-kit test:coverage
 
@@ -101,10 +113,13 @@ jobs:
   #   node packages/site-kit/scripts/handoff-markup.mjs record
   handoff-unset:
     name: hand-off unchanged (variable unset)
+    needs: changes
+    if: needs.changes.outputs.nightly != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       PUBLIC_DEMO_LIVE: "true"
+      HANDOFF_SITE: ${{ needs.changes.outputs.aiOnly == 'true' && 'ai' || 'all' }}
       PUBLIC_DEMO_PROJECT_LIVE: ""
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -113,19 +128,24 @@ jobs:
         with: { node-version: "26" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter datatug-io build
+      - if: needs.changes.outputs.aiOnly != 'true'
+        run: pnpm --filter datatug-io build
       - run: pnpm --filter datatug-ai build
-      - run: pnpm --filter datatug-app-landing build
+      - if: needs.changes.outputs.aiOnly != 'true'
+        run: pnpm --filter datatug-app-landing build
       - name: The unset build's hand-off markup equals the recorded one
-        run: node packages/site-kit/scripts/handoff-markup.mjs check
+        run: node packages/site-kit/scripts/handoff-markup.mjs check --site "$HANDOFF_SITE"
 
   # The other side: with the variable set, both sites hand off to the project's start-chat page (question after #) and nowhere else.
   handoff-project:
     name: hand-off to the project chat (variable set)
+    needs: changes
+    if: needs.changes.outputs.nightly != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       PUBLIC_DEMO_LIVE: "true"
+      HANDOFF_SITE: ${{ needs.changes.outputs.aiOnly == 'true' && 'ai' || 'all' }}
       PUBLIC_DEMO_PROJECT_LIVE: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -134,22 +154,24 @@ jobs:
         with: { node-version: "26" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter datatug-io build
+      - if: needs.changes.outputs.aiOnly != 'true'
+        run: pnpm --filter datatug-io build
       - run: pnpm --filter datatug-ai build
-      - run: pnpm --filter datatug-app-landing build
-      - run: node packages/site-kit/scripts/handoff-markup.mjs check --mode project
+      - if: needs.changes.outputs.aiOnly != 'true'
+        run: pnpm --filter datatug-app-landing build
+      - run: node packages/site-kit/scripts/handoff-markup.mjs check --mode project --site "$HANDOFF_SITE"
       - run: pnpm --filter datatug-ai expect-build live noindex project
-      - run: pnpm --filter datatug-app-landing expect-build live noindex project
+      - if: needs.changes.outputs.aiOnly != 'true'
+        run: pnpm --filter datatug-app-landing expect-build live noindex project
       # the unit tests that read the build output, in project mode
-      - run: pnpm --filter datatug-io test
+      - if: needs.changes.outputs.aiOnly != 'true'
+        run: pnpm --filter datatug-io test
       - run: pnpm --filter datatug-ai test
-      - run: pnpm --filter datatug-app-landing test:built
+      - if: needs.changes.outputs.aiOnly != 'true'
+        run: pnpm --filter datatug-app-landing test:built
 
-  # Each configuration runs as several jobs: the consent banner's Tab walks (tag @tab-walk, packages/site-kit/e2e/banner-layout.ts,
-  # about 85-120 s a test and two thirds of the suite's time) in shards of their own, and every other test in one more job
-  # (--grep-invert @tab-walk), so the parts together run each test exactly once. A plain --shard would not help: Playwright cuts
-  # the ordered list into equal counts and all the walks sit in the first file. The "rest" part also builds the configuration,
-  # proves it is that configuration and runs the unit tests that read the build.
+  # Run the normal suite with a short keyboard check. Add the sharded full walks for focus-related
+  # pull requests. On the nightly schedule, the same build modes run only the exhaustive walks.
   e2e:
     name: e2e (${{ matrix.config.name }} · ${{ matrix.part.name }})
     needs: changes
@@ -167,15 +189,10 @@ jobs:
           - { name: "launch (live, indexable)", mode: live, live: "true", index: indexable, indexable: "true", handoff: demo, project: "" }
           # the live demo handing off to the demo project's start-chat page (PUBLIC_DEMO_PROJECT_LIVE, set by no workflow yet)
           - { name: "live demo, project chat", mode: live, live: "true", index: noindex, indexable: "false", handoff: project, project: "true" }
-        part:
-          - { name: "Tab walks 1/3", args: "--grep @tab-walk --shard=1/3" }
-          - { name: "Tab walks 2/3", args: "--grep @tab-walk --shard=2/3" }
-          - { name: "Tab walks 3/3", args: "--grep @tab-walk --shard=3/3" }
-          - { name: "rest", args: "--grep-invert @tab-walk", unit: true }
-        include:
-          # the component examples, which production builds leave out (PREVIEW_ROUTES): the composer's reuse proof (one short job)
-          - config: { name: "component examples", mode: fallback, live: "false", index: noindex, indexable: "false", handoff: demo, project: "", preview: "1", grep: "reusable" }
-            part: { name: "all", args: "", unit: true }
+        part: ${{ fromJSON(needs.changes.outputs.aiParts) }}
+        include: >-
+          ${{ fromJSON(needs.changes.outputs.nightly == 'true' && '[]' ||
+          '[{"config":{"name":"component examples","mode":"fallback","live":"false","index":"noindex","indexable":"false","handoff":"demo","project":"","preview":"1","grep":"reusable"},"part":{"name":"all","args":"","unit":true}}]') }}
     env:
       PUBLIC_DEMO_LIVE: ${{ matrix.config.live }}
       PUBLIC_DEMO_PROJECT_LIVE: ${{ matrix.config.project }}
@@ -232,10 +249,7 @@ jobs:
           - { name: "fallback", live: "false", project: "" }
           # the demo handing off to the demo project's start-chat page (PUBLIC_DEMO_PROJECT_LIVE, set by no workflow yet)
           - { name: "live demo, project chat", live: "true", project: "true" }
-        part:
-          - { name: "Tab walks 1/2", args: "--grep @tab-walk --shard=1/2" }
-          - { name: "Tab walks 2/2", args: "--grep @tab-walk --shard=2/2" }
-          - { name: "rest", args: "--grep-invert @tab-walk", unit: true }
+        part: ${{ fromJSON(needs.changes.outputs.ioParts) }}
     env:
       PUBLIC_DEMO_LIVE: ${{ matrix.config.live }}
       PUBLIC_DEMO_PROJECT_LIVE: ${{ matrix.config.project }}
@@ -288,10 +302,7 @@ jobs:
           - { name: "indexable", mode: fallback, live: "false", project: "", indexable: "true", index: indexable, handoff: demo }
           # the pricing page with live Pro checkout armed (PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED=1, the value deploy-app.yml builds when the repository variable DATATUG_PRO_CHECKOUT_ENABLED is 1): Pro's Subscribe is a link
           - { name: "pro checkout armed", mode: fallback, live: "false", project: "", indexable: "false", index: noindex, handoff: demo, armed: "1", businessArmed: "1" }
-        part:
-          - { name: "Tab walks", args: "--grep @tab-walk" }
-          - { name: "rest 1/2", args: "--grep-invert @tab-walk --shard=1/2", unit: true }
-          - { name: "rest 2/2", args: "--grep-invert @tab-walk --shard=2/2" }
+        part: ${{ fromJSON(needs.changes.outputs.appParts) }}
     env:
       PUBLIC_DEMO_LIVE: ${{ matrix.config.live }}
       PUBLIC_DEMO_PROJECT_LIVE: ${{ matrix.config.project }}
@@ -339,7 +350,7 @@ jobs:
   e2e-app-pricing-states:
     name: e2e datatug.app landing (pricing states)
     needs: changes
-    if: needs.changes.outputs.app != 'false'
+    if: needs.changes.outputs.app != 'false' && needs.changes.outputs.nightly != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -365,10 +376,9 @@ jobs:
           path: apps/app/test-results
           retention-days: 7
 
-  # The one check main's ruleset requires (founder 2026-11-05: "Yes, add the rule"): it passes only when every job above
-  # passed or was skipped by the changed-sites filter, so the ruleset never needs editing when a job is added or renamed.
+  # Keep the required ci gate on PRs and pushes. Give nightly runs their own check name so they cannot satisfy it.
   ci-gate:
-    name: ci gate
+    name: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'nightly keyboard gate' || 'ci gate' }}
     if: always()
     needs: [workflows, changes, build, handoff-unset, handoff-project, e2e, e2e-io, e2e-app, e2e-app-pricing-states]
     runs-on: ubuntu-latest
