@@ -94,25 +94,28 @@ test('skills: the language switcher keeps you on the skills page', async ({ page
 
 for (const theme of ['light', 'dark'] as const) {
   for (const { locale, path } of LOCALES) {
-    for (const width of [360, 390, 768, 1099, 1100, 1280, 1440]) {
-      test(`skills: no horizontal overflow, nothing sticks out of its box (${locale}, ${theme}, ${width}px)`, async ({ browser }) => {
-        const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
-        const page = await ctx.newPage();
-        await page.addInitScript((t) => localStorage.setItem('dt-theme', t), theme);
-        await page.goto(path);
-        expect(await overflowX(page)).toBeLessThanOrEqual(0);
-        const stray = await page.locator('.sk-step, .sk-agent, .sk-skill').evaluateAll((boxes) =>
-          boxes.flatMap((box) => {
-            const b = box.getBoundingClientRect();
-            return [...box.querySelectorAll('*')]
-              .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > b.right + 1 || r.left < b.left - 1); })
-              .map((e) => `${e.tagName.toLowerCase()}.${(e as HTMLElement).className}`);
-          }),
-        );
-        expect(stray, 'elements wider than their box').toEqual([]);
-        await ctx.close();
-      });
-    }
+    test(`skills: no horizontal overflow, nothing sticks out of its box (${locale}, ${theme})`, async ({ page }) => {
+      const widths = [360, 390, 768, 1099, 1100, 1280, 1440];
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.addInitScript((t) => localStorage.setItem('dt-theme', t), theme);
+      await page.setViewportSize({ width: widths[0], height: 900 });
+      await page.goto(path);
+      for (const width of widths) {
+        await test.step(`${width}px`, async () => {
+          await page.setViewportSize({ width, height: 900 });
+          expect(await overflowX(page)).toBeLessThanOrEqual(0);
+          const stray = await page.locator('.sk-step, .sk-agent, .sk-skill').evaluateAll((boxes) =>
+            boxes.flatMap((box) => {
+              const b = box.getBoundingClientRect();
+              return [...box.querySelectorAll('*')]
+                .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > b.right + 1 || r.left < b.left - 1); })
+                .map((e) => `${e.tagName.toLowerCase()}.${(e as HTMLElement).className}`);
+            }),
+          );
+          expect(stray, 'elements wider than their box').toEqual([]);
+        });
+      }
+    });
     test(`skills: axe, no serious or critical violations (${locale}, ${theme})`, async ({ browser }) => {
       for (const width of [390, 1280]) {
         const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
@@ -206,18 +209,21 @@ for (const { locale, home, skills, label, doors } of HEADER) {
 for (const theme of ['light', 'dark'] as const) {
   for (const { home, skills } of HEADER) {
     for (const from of [home, skills]) {
-      for (const width of [360, 390, 768, 899, 900, 950, 1000, 1099, 1100, 1249, 1250, 1280]) {
-        test(`header: fits on one row, no horizontal overflow (${from}, ${theme}, ${width}px)`, async ({ browser }) => {
-          const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
-          const page = await ctx.newPage();
-          await page.addInitScript((t) => localStorage.setItem('dt-theme', t), theme);
-          await page.goto(from);
+      test(`header: fits on one row, no horizontal overflow (${from}, ${theme})`, async ({ page }) => {
+        const widths = [360, 390, 768, 899, 900, 950, 1000, 1099, 1100, 1249, 1250, 1280];
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.addInitScript((t) => localStorage.setItem('dt-theme', t), theme);
+        await page.setViewportSize({ width: widths[0], height: 900 });
+        await page.goto(from);
+        const menuButton = page.locator('[data-menu-btn]');
+        for (const width of widths) await test.step(`${width}px`, async () => {
+          await page.setViewportSize({ width, height: 900 });
           expect(await overflowX(page)).toBeLessThanOrEqual(0);
           // Five items (the last a button) fit beside the tools from 1250px; the header folds to its menu below that.
           const wide = width >= 1250;
           await expect(page.locator('nav.dt-doors')).toBeVisible({ visible: wide });
-          await expect(page.locator('[data-menu-btn]')).toBeVisible({ visible: !wide });
-          if (!wide) await page.locator('[data-menu-btn]').click();
+          await expect(menuButton).toBeVisible({ visible: !wide });
+          if (!wide) await menuButton.click();
           const links = page.locator(wide ? 'nav.dt-doors a' : 'nav.dt-mobile-menu a');
           await expect(links).toHaveCount(5);
           const boxes = await links.evaluateAll((as) => as.map((a) => { const r = a.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right }; }));
@@ -230,10 +236,12 @@ for (const theme of ['light', 'dark'] as const) {
             expect(new Set(boxes.map((b) => Math.round(b.y))).size, 'doors on one row').toBe(1);
             const tools = await page.locator('.dt-header__tools').evaluate((el) => el.getBoundingClientRect().left);
             expect(Math.max(...boxes.map((b) => b.right)), 'doors end before the tools').toBeLessThanOrEqual(tools);
+          } else {
+            await menuButton.click();
+            await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
           }
-          await ctx.close();
         });
-      }
+      });
     }
   }
 }

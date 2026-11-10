@@ -86,8 +86,8 @@ const UNDER_BANNER = () => {
   return { under: (overlaps && !tall) || covered, name: `${name} ${where}`, scrolledForClear: !!stop && stop.clear && stop.bys() > stop.by0, corrections: stop ? stop.bys() - stop.by0 : 0 };
 };
 
-/** Presses Tab (or Shift+Tab) through the whole page and returns the controls that were focused while under the banner. */
-export async function walk(page: Page, key: 'Tab' | 'Shift+Tab'): Promise<string[]> {
+/** Presses Tab (or Shift+Tab) and returns the controls that were focused while under the banner. */
+export async function walk(page: Page, key: 'Tab' | 'Shift+Tab', maxSteps = 220): Promise<string[]> {
   const under: string[] = [];
   // what the page did around each focus change, for the failure message: where the control was when it took focus, and where it was two frames later
   await page.evaluate(() => {
@@ -113,7 +113,7 @@ export async function walk(page: Page, key: 'Tab' | 'Shift+Tab'): Promise<string
       }));
     }, true);
   });
-  for (let i = 0; i < 220; i++) {
+  for (let i = 0; i < maxSteps; i++) {
     await page.keyboard.press(key);
     if (i > 0 && (await page.evaluate(() => document.activeElement === document.body))) break;
     // a bar that slides in (datatug.ai's) is measured where it ends up, not mid-transition
@@ -149,6 +149,16 @@ export function bannerLayoutTests({ test, expect, pages, ru, near, long }: Banne
     await page.goto(path);
     await expect(banner(page)).toBeVisible();
   };
+
+  for (const [w, h] of [[375, 667], [1280, 800]] as const) {
+    test(`keyboard smoke: focus stays clear of fixed controls at ${w}x${h}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      for (const key of ['Tab', 'Shift+Tab'] as const) {
+        await open(page, long);
+        expect(await walk(page, key, 12), key).toEqual([]);
+      }
+    });
+  }
 
   for (const [w, h] of VIEWPORTS) {
     test(`layout at ${w}x${h}: ${w >= 768 ? 'a corner card, bottom-right, at most 28rem wide' : 'a bar with a 16px gutter, at most 35% of the height'}, and the end of the page is reserved`, async ({ page }) => {

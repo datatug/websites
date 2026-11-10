@@ -119,39 +119,42 @@ for (const { locale, path, skills } of LOCALES) {
 const WIDTHS = [360, 390, 768, 1099, 1100, 1280] as const;
 for (const theme of ['light', 'dark'] as const) {
   for (const { locale, path } of LOCALES) {
-    for (const width of WIDTHS) {
-      test(`platform strip: no horizontal overflow, text stays inside its card (${locale}, ${theme}, ${width}px)`, async ({ browser }) => {
-        const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
-        const page = await ctx.newPage();
-        await page.addInitScript((t) => localStorage.setItem('dt-theme', t), theme);
-        await page.goto(path);
-        await page.locator('#platform').scrollIntoViewIfNeeded();
-        expect(await overflowX(page)).toBeLessThanOrEqual(0);
-        const stray = await page.locator('#platform .dt-platform__part').evaluateAll((cards) =>
-          cards.flatMap((card) => {
-            const box = card.getBoundingClientRect();
-            return [...card.querySelectorAll('*')]
-              .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && !(e as HTMLElement).classList.contains('dt-platform__link') && (r.right > box.right + 1 || r.left < box.left - 1); })
-              .map((e) => `${e.tagName.toLowerCase()}.${(e as HTMLElement).className}`);
-          }),
-        );
-        expect(stray, 'elements wider than their card').toEqual([]);
-        // the address line wraps inside the page's column and stays whole on screen
-        const whole = await page.locator('#platform [data-platform-whole]').evaluate((p) => {
-          const r = p.getBoundingClientRect();
-          const a = p.querySelector('a')!.getBoundingClientRect();
-          return { left: r.left, right: r.right, linkLeft: a.left, linkRight: a.right, vw: document.documentElement.clientWidth };
+    test(`platform strip: no horizontal overflow, text stays inside its card (${locale}, ${theme})`, async ({ page }) => {
+      const widths = WIDTHS;
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.addInitScript((t) => localStorage.setItem('dt-theme', t), theme);
+      await page.setViewportSize({ width: widths[0], height: 900 });
+      await page.goto(path);
+      for (const width of widths) {
+        await test.step(`${width}px`, async () => {
+          await page.setViewportSize({ width, height: 900 });
+          await page.locator('#platform').scrollIntoViewIfNeeded();
+          expect(await overflowX(page)).toBeLessThanOrEqual(0);
+          const stray = await page.locator('#platform .dt-platform__part').evaluateAll((cards) =>
+            cards.flatMap((card) => {
+              const box = card.getBoundingClientRect();
+              return [...card.querySelectorAll('*')]
+                .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && !(e as HTMLElement).classList.contains('dt-platform__link') && (r.right > box.right + 1 || r.left < box.left - 1); })
+                .map((e) => `${e.tagName.toLowerCase()}.${(e as HTMLElement).className}`);
+            }),
+          );
+          expect(stray, 'elements wider than their card').toEqual([]);
+          // the address line wraps inside the page's column and stays whole on screen
+          const whole = await page.locator('#platform [data-platform-whole]').evaluate((p) => {
+            const r = p.getBoundingClientRect();
+            const a = p.querySelector('a')!.getBoundingClientRect();
+            return { left: r.left, right: r.right, linkLeft: a.left, linkRight: a.right, vw: document.documentElement.clientWidth };
+          });
+          expect(whole.left).toBeGreaterThanOrEqual(0);
+          expect(whole.right).toBeLessThanOrEqual(whole.vw);
+          expect(whole.linkLeft).toBeGreaterThanOrEqual(0);
+          expect(whole.linkRight).toBeLessThanOrEqual(whole.vw);
+          // the layout: one column of compact cards, two by two, then three in a row
+          const columns = await page.locator('#platform .dt-platform__part').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().left))).size);
+          expect(columns).toBe(width >= 1100 ? 3 : width >= 600 ? 2 : 1);
         });
-        expect(whole.left).toBeGreaterThanOrEqual(0);
-        expect(whole.right).toBeLessThanOrEqual(whole.vw);
-        expect(whole.linkLeft).toBeGreaterThanOrEqual(0);
-        expect(whole.linkRight).toBeLessThanOrEqual(whole.vw);
-        // the layout: one column of compact cards, two by two, then three in a row
-        const columns = await page.locator('#platform .dt-platform__part').evaluateAll((els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().left))).size);
-        expect(columns).toBe(width >= 1100 ? 3 : width >= 600 ? 2 : 1);
-        await ctx.close();
-      });
-    }
+      }
+    });
     test(`platform strip: axe, no serious or critical violations (${locale}, ${theme})`, async ({ browser }) => {
       for (const width of [390, 1280]) {
         const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
