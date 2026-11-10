@@ -760,16 +760,16 @@ export const en = {
     copy: 'Copy install instructions',
     copiedButton: 'Copied',
     copied: 'Copied. Paste it into your AI agent.',
-    failed: 'Your browser did not allow copying. The sentence below is selected: copy it with Ctrl+C or Cmd+C.',
+    failed: 'Your browser did not allow copying. The prompt below is selected. Copy it with Ctrl+C or Cmd+C.',
     fallback: 'Paste this into your AI agent:',
     // Read by screen readers after a call to action whose label does not say that it copies (the Perimeter page's).
     copiesHint: 'Copies instructions for your AI agent.',
     prompt: {
-      skills: 'Read {url} and follow it to set up DataTug for me. Ask me before you install anything or change any settings.',
+      skills: 'Set up DataTug using {url}\nAsk before changing shell settings or anything outside this setup.',
       perimeter: 'Read {url} and follow it to set up DataTug Perimeter for me. Ask me before you install anything or change any settings.',
     },
     read: 'Read the guide your agent gets',
-    works: 'Tested with Claude Code; works with any agent that can read a web page. The guide tells your agent to ask before every change and never to ask for database passwords.',
+    works: 'The guide explains what your agent can set up and when it needs your approval. Setup needs no database passwords.',
   },
 
   // The three AI problems (components/sections/Problems.astro), right under the hero. Each card carries the registry's status of what answers it.

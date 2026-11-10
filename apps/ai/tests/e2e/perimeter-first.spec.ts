@@ -8,8 +8,9 @@ import { failOnConsoleErrors, overflowX } from './helpers';
  */
 const SKILLS_GUIDE = 'https://datatug.ai/install-skills.md';
 const PERIMETER_GUIDE = 'https://datatug.ai/install-perimeter.md';
+const SKILLS_PROMPT = `Set up DataTug using ${SKILLS_GUIDE}\nAsk before changing shell settings or anything outside this setup.`;
 
-test('copy install instructions: copies the sentence for the agent, says so in a live region, and the sentence names the skills guide', async ({ browser }) => {
+test('copy install instructions: copies both lines of the setup prompt and announces success', async ({ browser }) => {
   const ctx = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
   const page = await ctx.newPage();
   const check = failOnConsoleErrors(page);
@@ -19,9 +20,7 @@ test('copy install instructions: copies the sentence for the agent, says so in a
   await expect(btn).toHaveAccessibleName('Copy install instructions');
   await expect(btn.locator('[data-copy-label]')).toHaveText('Copy install instructions');
   await expect(btn).toHaveAttribute('type', 'button');
-  const text = (await box.locator('[data-copy-text]').innerText()).trim();
-  expect(text).toContain(SKILLS_GUIDE);
-  expect(text).toMatch(/Ask me before/);
+  expect((await box.locator('[data-copy-text]').innerText()).trim()).toBe(SKILLS_PROMPT);
   await btn.focus();
   await page.keyboard.press('Enter');
   await expect(box.locator('[data-copy-status]')).toHaveText('Copied. Paste it into your AI agent.');
@@ -29,7 +28,7 @@ test('copy install instructions: copies the sentence for the agent, says so in a
   await expect(btn.locator('[data-copy-label]')).toHaveText('Copied');
   // the accessible name does not change: only the live region speaks
   await expect(btn).toHaveAccessibleName('Copy install instructions');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(SKILLS_PROMPT);
   // the secondary call to action opens the Perimeter page
   await expect(box.locator('[data-perimeter-cta]')).toHaveText('Set perimeter for your agents');
   await expect(box.locator('[data-perimeter-cta]')).toHaveAttribute('href', '/perimeter/');
@@ -37,15 +36,15 @@ test('copy install instructions: copies the sentence for the agent, says so in a
   await ctx.close();
 });
 
-test('copy install instructions: where the clipboard is refused, the sentence is selected and the live region says how to copy it', async ({ page }) => {
+test('copy install instructions: where the clipboard is refused, both lines are selected and the live region says how to copy them', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denied')) } }));
   await page.goto('/');
   await page.locator('#get-started [data-copy-btn]').click();
   await expect(page.locator('#get-started [data-copy-status]')).toContainText('Ctrl+C');
-  expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toContain(SKILLS_GUIDE);
+  expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toBe(SKILLS_PROMPT);
 });
 
-test('without JavaScript there is no dead button: the sentence and the guide link are there to read and copy', async ({ browser }) => {
+test('without JavaScript there is no dead button: the prompt and the guide link are there to read and copy', async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   for (const [path, guide] of [['/', SKILLS_GUIDE], ['/perimeter/', PERIMETER_GUIDE], ['/skills/', SKILLS_GUIDE]] as const) {
@@ -62,7 +61,7 @@ test('without JavaScript there is no dead button: the sentence and the guide lin
 test('the skills page has the same copy-to-agent call to action', async ({ page }) => {
   await page.goto('/skills/');
   await expect(page.locator('#skills-copy [data-copy-btn]')).toBeVisible();
-  await expect(page.locator('#skills-copy [data-copy-text]')).toContainText(SKILLS_GUIDE);
+  expect((await page.locator('#skills-copy [data-copy-text]').innerText()).trim()).toBe(SKILLS_PROMPT);
 });
 
 for (const { locale, home, labels } of [
@@ -168,7 +167,7 @@ for (const guide of ['/install-skills.md', '/install-perimeter.md']) {
     expect(body.startsWith('# ')).toBe(true);
     expect(body).not.toMatch(/<html|<!doctype/i);
     expect(body).toContain('/plugin install datatug@datatug');
-    expect(body).toContain('Ask before every change');
+    expect(body).toContain(guide === '/install-skills.md' ? 'Ask before shell or other configuration changes' : 'Ask before every change');
   });
 }
 

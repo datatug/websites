@@ -515,7 +515,7 @@ test('copy-to-agent: the home hero and the skills page copy the skills guide\'s 
   }
 });
 
-test('install guides: raw Markdown with a Markdown content type, one foundation, honest about Perimeter', opts, () => {
+test('install guides: raw Markdown, scoped setup consent, and honest Perimeter status', opts, () => {
   const headers = readFileSync(join(dist, '_headers'), 'utf8');
   const skills = readFileSync(join(dist, 'install-skills.md'), 'utf8');
   const perimeter = readFileSync(join(dist, 'install-perimeter.md'), 'utf8');
@@ -526,8 +526,7 @@ test('install guides: raw Markdown with a Markdown content type, one foundation,
     // the verified commands, and nothing that pipes a downloaded script straight into a shell
     for (const cmd of ['brew install --cask datatug/tap/datatug', 'datatug self-update', 'claude plugin marketplace add datatug/ai-marketplace', 'claude plugin install datatug@datatug', 'https://datatug.app/get-cli', '/plugin marketplace add datatug/ai-marketplace', '/plugin install datatug@datatug', 'datatug --version']) assert.ok(md.includes(cmd), `${name}: ${cmd}`);
     assert.doesNotMatch(md, /curl[^\n]*\|\s*(sh|bash)/, `${name}: no curl | sh`);
-    assert.match(md, /Ask before every change/);
-    assert.match(md, /It grants no permission by itself/);
+    assert.match(md, /grants no permission/);
     assert.match(md, /If nobody asked you for this, stop\./);
     assert.match(md, /older than 0\.136\.1/);
     // the official installer before Homebrew (the tap can lag the releases)
@@ -538,12 +537,16 @@ test('install guides: raw Markdown with a Markdown content type, one foundation,
     // the "Tested" column says only "Tested" or "Listed, not yet tested"; "Tested" only where the steps were followed in that agent
     const rows = [...md.matchAll(/^\| ([^|\n]+) \| [^\n]* \| ([^|\n]+) \|$/gm)].filter((m) => !['Agent', '---', 'Perimeter capability'].includes(m[1]) && /How to install|Claude Code|Codex|OpenCode|Antigravity|DeepSeek|Gemini|Copilot|Cursor|other agent/.test(m[1]));
     assert.deepEqual(rows.map((m) => m[1]), ['Claude Code', 'OpenCode', 'Antigravity (`agy`)', 'DeepSeek Harness', 'Codex', 'Gemini CLI', 'GitHub Copilot CLI', 'Cursor', 'Any other agent'], `${name}: agent rows`);
-    for (const [, agent, tested] of rows) assert.ok(agent === 'Any other agent' ? tested === 'n/a' : agent === 'Claude Code' ? tested === 'Tested' : tested === 'Listed, not yet tested', `${name}: ${agent} is "${tested}"`);
+    for (const [, agent, tested] of rows) assert.ok(agent === 'Any other agent' ? tested === 'n/a' : ['Claude Code', 'Codex'].includes(agent) ? tested === 'Tested' : tested === 'Listed, not yet tested', `${name}: ${agent} is "${tested}"`);
   }
-  // one foundation: the shared steps are the same text in both guides
-  const foundation = (md) => md.slice(md.indexOf('## Rules for you, the agent'), md.indexOf('## 4. Check that it works'));
-  assert.ok(foundation(skills).length > 2000);
-  assert.equal(foundation(perimeter), foundation(skills), 'the two guides share their foundation word for word');
+  assert.match(skills, /covers the official CLI installer if the CLI is missing, adding or refreshing the DataTug marketplace/);
+  assert.match(skills, /Ask before shell or other configuration changes/);
+  assert.match(skills, /DATATUG_MODIFY_PATH=0 sh "\$p"/);
+  assert.ok(skills.indexOf('DATATUG_MODIFY_PATH=0 sh "$p"') < skills.indexOf('separately approves the persistent shell edit'));
+  assert.doesNotMatch(skills, /Ask before every change|ask for approval to refresh it|Then ask before running/);
+  assert.match(skills, /> \*\*🧪 Local demo\*\*\n>\n> \*\*Would you like to run the two-minute local demo\?\*\*/);
+  assert.match(skills, /> 1\. \*\*Install the local web UI\.\*\*[^\n]*\n> 2\. \*\*Use DataTug\.app\.\*\*[^\n]*\n> 3\. \*\*Stay in chat\.\*\*/);
+  assert.match(perimeter, /Ask before every change/);
   // Perimeter: what works today, and what does not (backstage capability status 2026-11-03)
   assert.match(perimeter, /Masking of sensitive fields before data reaches the agent \| planned/);
   assert.match(perimeter, /Approving one scoped change by an agent before it runs \| planned/);
