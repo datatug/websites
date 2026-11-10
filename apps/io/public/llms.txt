@@ -1,5 +1,9 @@
 # DataTug
 
+## Technology
+
+- [How DataTug is built](https://datatug.io/en/about/tech-stack/): The Astro and Starlight site, Go CLI, Angular and Ionic app, and the data and specification tools behind the platform. Localized versions use the same path under every supported language prefix.
+
 DataTug is a CLI-first data exploration platform. The official CLI installation resources are listed below.
 
 ## CLI installation

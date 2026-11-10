@@ -6,7 +6,7 @@ import AnalyticsBanner from '@datatug/site-kit/components/AnalyticsBanner.astro'
 import FeedbackWidget from '@datatug/site-kit/components/FeedbackWidget.astro';
 import { DOORS } from '@datatug/site-kit/ecosystem';
 import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
-import { isLocalizedMarketingPath, localeFromPath, localePath, type Locale } from '../i18n/locale';
+import { isLocalizedMarketingPath, localeFromPath, localePath, LOCALES, type Locale } from '../i18n/locale';
 
 interface Props {
   title: string;
@@ -17,8 +17,10 @@ interface Props {
   analytics?: boolean;
   /** Off on checkout hand-offs, which carry payment-flow state in their address. */
   feedback?: boolean;
+  allLocales?: boolean;
+  jsonLd?: unknown[];
 }
-const { analytics = true, feedback = true, title, description = 'Explore, share, and automate your data — for analysts, engineers, and AI agents. ModelSpec describes data models; MeaningGraph is the umbrella registry for models and semantic definitions.', noindex = false } = Astro.props;
+const { analytics = true, feedback = true, allLocales = false, jsonLd = [], title, description = 'Explore, share, and automate your data — for analysts, engineers, and AI agents. ModelSpec describes data models; MeaningGraph is the umbrella registry for models and semantic definitions.', noindex = false } = Astro.props;
 const locale = Astro.props.locale ?? localeFromPath(Astro.url.pathname);
 const fullTitle = title === 'DataTug' ? title : `${title} — DataTug`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
@@ -39,6 +41,7 @@ const russianURL = new URL(localePath(Astro.url.pathname, 'ru'), Astro.site).toS
     {hasLocalePair && <link rel="alternate" hreflang="en" href={englishURL} />}
     {hasLocalePair && <link rel="alternate" hreflang="ru" href={russianURL} />}
     {hasLocalePair && <link rel="alternate" hreflang="x-default" href={englishURL} />}
+    {allLocales && LOCALES.filter((code) => code !== 'en' && code !== 'ru').map((code) => <link rel="alternate" hreflang={code} href={new URL(localePath(Astro.url.pathname, code), Astro.site).toString()} />)}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -48,6 +51,7 @@ const russianURL = new URL(localePath(Astro.url.pathname, 'ru'), Astro.site).toS
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" />
     <title>{fullTitle}</title>
+    {jsonLd.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
   </head>
   <body>
     {/* first in the document, so a keyboard visitor reaches it early (it is fixed to the bottom of the window either way); the privacy notice is English only: on /ru/ the link says so, as the footer's does («(на английском)») */}

@@ -15,6 +15,7 @@
     "./platform": "./src/platform.ts",
     "./strings": "./src/strings.ts",
     "./i18n": "./src/i18n.ts",
+    "./tech-stack-copy": "./src/tech-stack-copy.ts",
     "./grid-theme": "./src/grid/theme.ts",
     "./pricing/*": "./src/pricing/*",
     "./components/*": "./src/components/*",

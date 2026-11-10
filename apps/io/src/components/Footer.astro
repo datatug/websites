@@ -5,6 +5,7 @@ import AnalyticsChoicesButton from '@datatug/site-kit/components/AnalyticsChoice
 import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import { type Locale } from '../i18n/locale';
 import { siteCopy } from '../i18n/site';
+import { techStackCopy } from '@datatug/site-kit/tech-stack-copy';
 interface Props { locale?: Locale; /** The page carries the analytics banner, so the footer offers the control that reopens it. */ analytics?: boolean }
 const { locale = 'en', analytics = true } = Astro.props;
 const copy = siteCopy[locale].footer;
@@ -35,6 +36,7 @@ const copy = siteCopy[locale].footer;
         <h4>{copy.ecosystem}</h4>
         <ul>
           <li><a href={`/${locale}/built-with/`}>{copy.builtWith}</a></li>
+          <li><a href={`/${locale}/about/tech-stack/`}>{techStackCopy[locale].io.title}</a></li>
           <li><a href="https://dalgo.io">DALgo ↗</a></li>
           <li><a href="https://datatug.app">{copy.app}</a></li>
           <li><a href="https://github.com/datatug">{copy.github}</a></li>
