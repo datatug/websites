@@ -75,27 +75,30 @@ for (const { locale, path } of LOCALES) {
 
 for (const theme of ['light', 'dark'] as const) {
   for (const { locale, path } of LOCALES) {
-    for (const width of [360, 390, 768, 1280, 1440]) {
-      test(`three ways: no horizontal overflow, text wraps inside its card (${locale}, ${theme}, ${width}px)`, async ({ browser }) => {
-        const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
-        const page = await ctx.newPage();
-        await page.addInitScript((t) => localStorage.setItem('dt-theme', t), theme);
-        await page.goto(`${path}#three-ways`);
-        await page.locator('#three-ways').scrollIntoViewIfNeeded();
-        expect(await overflowX(page)).toBeLessThanOrEqual(0);
-        // nothing inside a card sticks out of it
-        const stray = await page.locator('#three-ways .way').evaluateAll((cards) =>
-          cards.flatMap((card) => {
-            const box = card.getBoundingClientRect();
-            return [...card.querySelectorAll('*')]
-              .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > box.right + 1 || r.left < box.left - 1); })
-              .map((e) => `${e.tagName.toLowerCase()}.${(e as HTMLElement).className}`);
-          }),
-        );
-        expect(stray, 'elements wider than their card').toEqual([]);
-        await ctx.close();
-      });
-    }
+    test(`three ways: no horizontal overflow, text wraps inside its card (${locale}, ${theme})`, async ({ page }) => {
+      const widths = [360, 390, 768, 1280, 1440];
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.addInitScript((t) => localStorage.setItem('dt-theme', t), theme);
+      await page.setViewportSize({ width: widths[0], height: 900 });
+      await page.goto(`${path}#three-ways`);
+      for (const width of widths) {
+        await test.step(`${width}px`, async () => {
+          await page.setViewportSize({ width, height: 900 });
+          await page.locator('#three-ways').scrollIntoViewIfNeeded();
+          expect(await overflowX(page)).toBeLessThanOrEqual(0);
+          // nothing inside a card sticks out of it
+          const stray = await page.locator('#three-ways .way').evaluateAll((cards) =>
+            cards.flatMap((card) => {
+              const box = card.getBoundingClientRect();
+              return [...card.querySelectorAll('*')]
+                .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > box.right + 1 || r.left < box.left - 1); })
+                .map((e) => `${e.tagName.toLowerCase()}.${(e as HTMLElement).className}`);
+            }),
+          );
+          expect(stray, 'elements wider than their card').toEqual([]);
+        });
+      }
+    });
     test(`three ways: axe, no serious or critical violations (${locale}, ${theme})`, async ({ browser }) => {
       for (const width of [390, 1440]) {
         const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
