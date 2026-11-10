@@ -1,0 +1,28 @@
+---
+import MarketingLayout from '../../../layouts/MarketingLayout.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import Section from '../../../components/Section.astro';
+import { LOCALES, type Locale } from '../../../i18n/locale';
+import { techStackCopy, techStackDescription } from '@datatug/site-kit/tech-stack-copy';
+import { siteCopy } from '../../../i18n/site';
+
+export function getStaticPaths() { return LOCALES.map((locale) => ({ params: { locale } })); }
+const locale = Astro.params.locale as Locale;
+const c = techStackCopy[locale];
+const description = techStackDescription(c.io);
+const url = `https://datatug.io/${locale}/about/tech-stack/`;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'DataTug', item: `https://datatug.io/${locale}/` },
+    { '@type': 'ListItem', position: 2, name: c.io.title, item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'AboutPage', '@id': `${url}#about`, url, name: c.io.title, description, inLanguage: locale },
+];
+---
+<MarketingLayout title={c.io.title} description={description} locale={locale} allLocales jsonLd={jsonLd}>
+  <PageHeader title={c.io.title} lede={c.io.intro} />
+  <Section title={c.headings[0]}><p>{c.io.website}</p></Section>
+  <Section title={c.headings[1]} band><p>{c.io.product}</p><p><a href="https://github.com/datatug/datatug">DataTug CLI ↗</a> · <a href="https://github.com/datatug/datatug-apps">DataTug app ↗</a></p></Section>
+  <Section title={c.headings[2]}><p>{c.io.tools}</p><p><a href="https://dalgo.io/">DALgo</a> · <a href="https://ingitdb.com/">InGitDB</a> · <a href="https://specscore.md/">SpecScore</a></p></Section>
+  <Section title={c.headings[3]} band><p>{c.io.related}</p><p><a href={`https://datatug.app/${locale}/about/tech-stack/`}>DataTug.app</a> · <a href={`/${locale}/built-with/`}>{siteCopy[locale].footer.builtWith}</a></p></Section>
+</MarketingLayout>

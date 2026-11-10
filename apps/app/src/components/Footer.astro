@@ -6,6 +6,7 @@ import PoweredByDalgo from './PoweredByDalgo.astro';
 import { dict } from '../i18n';
 import { fmt } from '../lib/format';
 import { aiSite, installHref, LINKS, videosHref } from '../links';
+import { techStackCopy } from '@datatug/site-kit/tech-stack-copy';
 
 interface Props { locale: string }
 const { locale } = Astro.props;
@@ -43,6 +44,7 @@ const learnLabels: Record<string, string> = { en: 'Learn', ru: 'Обучение
           <li><a href={LINKS.learn} hreflang={en}>{learnLabels[locale]}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.painPoints} hreflang={en}>{t.resources.painPoints}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.underTheHood} hreflang={en}>{t.resources.underTheHood}<EnOnly locale={locale} /></a></li>
+          <li><a href={`/${locale}/about/tech-stack/`}>{techStackCopy[locale].app.title}</a></li>
           <li><a href={videosHref(locale)} hreflang={videosOwn ? undefined : en}>{dict(locale).home.introVideo.all}{!videosOwn && <EnOnly locale={locale} />}</a></li>
           <li><a href={installHref(locale)}>{t.resources.install}</a></li>
           <li><a href={LINKS.compare} hreflang={en}>{t.resources.compare}<EnOnly locale={locale} /></a></li>

@@ -1,5 +1,9 @@
 # DataTug.app
 
+## Technology
+
+- [DataTug.app technology](https://datatug.app/en/about/tech-stack/): The Astro landing, Angular and Ionic workbench, and engineering tools behind DataTug. Localized versions use the same path under every supported language prefix.
+
 > DataTug is a data exploration tool for SQL, files and APIs. You can query multiple databases at once and join data across databases, in the browser or from the terminal.
 
 DataTug.app is the product home and the web app. Personal and public projects are free. The home page says the demo needs no sign-up. The CLI is free for personal and business use within the Free plan's limits.

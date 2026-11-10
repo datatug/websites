@@ -42,6 +42,7 @@ const LANG_CATALOG = {
 };
 import { en } from '../../src/i18n/locales/en.ts';
 import { ru } from '../../src/i18n/locales/ru.ts';
+import { techStackCopy } from '@datatug/site-kit/tech-stack-copy';
 
 const dist = fileURLToPath(new URL('../../dist/', import.meta.url));
 const built = existsSync(join(dist, 'index.html'));
@@ -97,14 +98,30 @@ test('every file that is not an HTML page is under /static/, except the few that
 
 test('every HTML page is one the Worker has a route for: home, English pages, and 404', opts, () => {
   const pages = files().filter((f) => f.endsWith('.html') && f !== PLAIN_TEXT_404).sort();
-  const expected = ['en/learn/index.html', 'en/learn/sql/index.html', 'en/learn/ai/index.html', 'en/learn/sql/joins-vs-subqueries/index.html', 'en/learn/sql/window-functions/index.html', 'en/learn/sql/where-vs-having/index.html', 'en/learn/sql/group-by-and-having/index.html', ...LEARN_ARTICLES.map((p) => `en/learn/${p}/index.html`), '404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), ...DATABASE_PAGES.map((p) => `en/supported-databases/${p}/index.html`), ...COMPARE_PAGES.map((p) => `en/compare/${p}/index.html`), 'en/under-the-hood/index.html', ...UNDER_THE_HOOD_PAGES.map((p) => `en/under-the-hood/${p}/index.html`), 'en/pain-points/index.html', ...PAIN_POINT_PAGES.map((p) => `en/pain-points/${p}/index.html`), 'en/solutions/index.html', ...SOLUTION_PAGES.map((p) => `en/solutions/${p}/index.html`), 'en/for/index.html', ...PERSONA_PAGES.map((p) => `en/for/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`), ...CHALLENGE_LANDING_PAGES.map((p) => `en/features/${p}/index.html`), ...GUIDE_PAGES.map((p) => `en/features/${p}/index.html`), ...DEMO_PAGE_LOCALES.map((l) => `${l}/demo/index.html`), ...VIDEO_LOCALES.map((l) => `${l}/videos/index.html`)].sort();
-  assert.deepEqual(pages, expected, 'there is no /ru/<page>/: the inner pages are English only (the demo page, /en/demo/ and /ru/demo/, and the videos page, /en/videos/ and /ru/videos/, are the two pages in two languages)');
+  const expected = ['en/learn/index.html', 'en/learn/sql/index.html', 'en/learn/ai/index.html', 'en/learn/sql/joins-vs-subqueries/index.html', 'en/learn/sql/window-functions/index.html', 'en/learn/sql/where-vs-having/index.html', 'en/learn/sql/group-by-and-having/index.html', ...LEARN_ARTICLES.map((p) => `en/learn/${p}/index.html`), '404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`, `${l}/about/tech-stack/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), ...DATABASE_PAGES.map((p) => `en/supported-databases/${p}/index.html`), ...COMPARE_PAGES.map((p) => `en/compare/${p}/index.html`), 'en/under-the-hood/index.html', ...UNDER_THE_HOOD_PAGES.map((p) => `en/under-the-hood/${p}/index.html`), 'en/pain-points/index.html', ...PAIN_POINT_PAGES.map((p) => `en/pain-points/${p}/index.html`), 'en/solutions/index.html', ...SOLUTION_PAGES.map((p) => `en/solutions/${p}/index.html`), 'en/for/index.html', ...PERSONA_PAGES.map((p) => `en/for/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`), ...CHALLENGE_LANDING_PAGES.map((p) => `en/features/${p}/index.html`), ...GUIDE_PAGES.map((p) => `en/features/${p}/index.html`), ...DEMO_PAGE_LOCALES.map((l) => `${l}/demo/index.html`), ...VIDEO_LOCALES.map((l) => `${l}/videos/index.html`)].sort();
+  assert.deepEqual(pages, expected, 'every marketing page must be explicitly built, including all localized tech stack pages');
 });
 
 test('the root holds only the pages, the static files and CLI scripts the Worker routes by name, the edge rules, /static/, /install/ and the locale folders', opts, () => {
   const rootEntries = readdirSync(dist).sort();
   assert.deepEqual(rootEntries, ['404.html', '_headers', '_redirects', ...LOCALES, ...CLI_SCRIPTS, 'favicon.ico', 'favicon.svg', 'index.html', 'install', 'llms.txt', 'robots.txt', 'sitemap-0.xml', 'sitemap-index.xml', 'static'].sort());
   assert.equal(LOCALES.length, 14);
+});
+
+test('tech stack pages are real localized files with their own SEO and sitemap entries', opts, () => {
+  assert.deepEqual(Object.keys(techStackCopy).sort(), [...LOCALES].sort());
+  const sitemap = read('sitemap-0.xml');
+  for (const locale of LOCALES) {
+    const path = `${locale}/about/tech-stack/index.html`;
+    const html = read(path);
+    const url = `https://datatug.app/${locale}/about/tech-stack/`;
+    assert.match(html, new RegExp(`<html lang="${LANG_CATALOG[locale].tag}"`), path);
+    assert.match(html, /"@type":"AboutPage"/, path);
+    assert.match(html, new RegExp(`<link rel="canonical" href="${url.replaceAll('.', '\\.')}"`), path);
+    assert.match(sitemap, new RegExp(`<loc>${url.replaceAll('.', '\\.')}<\\/loc>`), path);
+    assert.equal((html.match(/<h1[\s>]/g) ?? []).length, 1, path);
+    assert.ok(html.includes(`href="/${locale}/about/tech-stack/"`), `${path}: footer link`);
+  }
 });
 
 // ---- 2. root-relative links ----
@@ -486,7 +503,7 @@ const hrefs = (html) => [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m)
 /** One of this site's own inner pages, with or without a fragment. */
 const featureSlugs = [...FEATURE_PAGES, ...CHALLENGE_LANDING_PAGES, ...GUIDE_PAGES].join('|');
 const innerPages = INNER_PAGES.filter((page) => page !== 'supported-databases').join('|');
-const OWN_PAGE = new RegExp(`^/en/(?:(?:${innerPages})|supported-databases(?:/(?:${DATABASE_PAGES.join('|')}))?|compare/(?:${COMPARE_PAGES.join('|')})|learn(?:/(?:sql(?:/(?:joins-vs-subqueries|window-functions|where-vs-having|group-by-and-having))?|ai(?:/what-is-an-mcp-server)?|query-firestore-with-sql|join-postgresql-and-mysql))?|under-the-hood(?:/(?:${UNDER_THE_HOOD_PAGES.join('|')}))?|videos|pain-points(?:/(?:${PAIN_POINT_PAGES.join('|')}))?|solutions(?:/(?:${SOLUTION_PAGES.join('|')}))?|for(?:/(?:${PERSONA_PAGES.join('|')}))?|features(?:/(?:${featureSlugs}))?)/(?:#[\\w-]+)?$`);
+const OWN_PAGE = new RegExp(`^(?:/(?:${localesPattern})/about/tech-stack/|/en/(?:(?:${innerPages})|supported-databases(?:/(?:${DATABASE_PAGES.join('|')}))?|compare/(?:${COMPARE_PAGES.join('|')})|learn(?:/(?:sql(?:/(?:joins-vs-subqueries|window-functions|where-vs-having|group-by-and-having))?|ai(?:/what-is-an-mcp-server)?|query-firestore-with-sql|join-postgresql-and-mysql))?|under-the-hood(?:/(?:${UNDER_THE_HOOD_PAGES.join('|')}))?|videos|pain-points(?:/(?:${PAIN_POINT_PAGES.join('|')}))?|solutions(?:/(?:${SOLUTION_PAGES.join('|')}))?|for(?:/(?:${PERSONA_PAGES.join('|')}))?|features(?:/(?:${featureSlugs}))?)/)(?:#[\\w-]+)?$`);
 
 test('app navigation uses the expected destinations', opts, () => {
   for (const url of Object.keys(homes)) {

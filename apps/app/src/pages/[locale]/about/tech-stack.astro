@@ -1,0 +1,41 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { LOCALES } from '../../../../locales.mjs';
+import { techStackCopy, techStackDescription } from '@datatug/site-kit/tech-stack-copy';
+
+export function getStaticPaths() { return LOCALES.map((locale) => ({ params: { locale } })); }
+const locale = Astro.params.locale!;
+const c = techStackCopy[locale];
+const description = techStackDescription(c.app);
+const url = `https://datatug.app/${locale}/about/tech-stack/`;
+const translations = Object.fromEntries(LOCALES.map((code) => [code, `/${code}/about/tech-stack/`]));
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'DataTug', item: `https://datatug.app/${locale}/` },
+    { '@type': 'ListItem', position: 2, name: c.app.title, item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'AboutPage', '@id': `${url}#about`, url, name: c.app.title, description, inLanguage: locale },
+];
+---
+<Layout locale={locale} title={`${c.app.title} — DataTug`} description={description} translations={translations} jsonLd={jsonLd}>
+  <article class="section tech-stack-page">
+    <div class="container">
+      <nav class="tech-stack-crumb" aria-label="Breadcrumb"><a href={`/${locale}/`}>DataTug</a> / {c.app.title}</nav>
+      <h1>{c.app.title}</h1>
+      <p class="lede">{c.app.intro}</p>
+      <section><h2>{c.headings[0]}</h2><p>{c.app.website}</p></section>
+      <section><h2>{c.headings[1]}</h2><p>{c.app.product}</p><p><a href="https://github.com/datatug/datatug-apps">DataTug · GitHub ↗</a></p></section>
+      <section><h2>{c.headings[2]}</h2><p>{c.app.tools}</p><p class="tech-stack-links"><a href="https://dalgo.io/">DALgo</a><a href="https://specscore.md/">SpecScore</a><a href="https://tugql.org/">TugQL</a><a href="https://meaninggraph.io/">MeaningGraph</a><a href="https://codegrapher.dev/">CodeGrapher</a><a href="https://querydock.run/">QueryDock</a></p></section>
+      <section><h2>{c.headings[3]}</h2><p>{c.app.related}</p><p class="tech-stack-links"><a href={`https://datatug.io/${locale}/about/tech-stack/`}>datatug.io</a><a href="/en/under-the-hood/tools-we-built/" hreflang="en">Under the hood ↗</a></p></section>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .tech-stack-page .container { max-width: 52rem; }
+  .tech-stack-page h1 { margin: 1rem 0; }
+  .tech-stack-page section { margin-top: 2.5rem; }
+  .tech-stack-page section p { line-height: 1.7; }
+  .tech-stack-crumb { color: var(--color-fg-muted); font-size: .875rem; }
+  .tech-stack-links { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+</style>
