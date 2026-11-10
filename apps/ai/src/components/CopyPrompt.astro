@@ -1,10 +1,10 @@
 ---
 /**
- * Copy-to-agent: one button that copies one sentence for an AI agent ("read <guide> and follow it ..."), the sentence
+ * Copy-to-agent: one button that copies a setup prompt for an AI agent, the prompt
  * itself shown as text under it (so it can be read, selected and copied by hand, and works without JavaScript), and
  * a link to the guide. Used by the home hero (skills guide), the Perimeter page (Perimeter guide) and the skills page.
  *
- * After a click, a polite live region says it was copied (or, where the clipboard is refused, that the sentence is
+ * After a click, a polite live region says it was copied (or, where the clipboard is refused, that the prompt is
  * selected for copying by hand), and the button reads "Copied" for a few seconds. The page also gets a
  * `datatug:install-prompt-copied` event (detail: the guide), for analytics to pick up once it may.
  */
@@ -95,7 +95,7 @@ const described = label ? `${hintId} ${textId}` : textId;
   .cp__prompt code {
     display: block; padding: 0.7rem 0.9rem; border: 1px dashed var(--color-border-strong); border-radius: var(--radius-sm);
     background: var(--color-surface); color: var(--color-text); font: 500 0.86rem/1.5 var(--font-mono);
-    white-space: normal; overflow-wrap: anywhere; user-select: all;
+    white-space: pre-line; overflow-wrap: anywhere; user-select: all;
   }
   .cp__status { margin: 0; min-height: 1.3em; font-size: 0.9rem; font-weight: 600; color: var(--color-accent-strong); }
   .cp__status:empty { min-height: 0; }
