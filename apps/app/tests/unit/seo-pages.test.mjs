@@ -89,6 +89,12 @@ const pages = [
     phrases: ['what is an mcp server'],
   },
   {
+    file: 'en/learn/sql/snowflake-id/index.html',
+    url: 'https://datatug.app/en/learn/sql/snowflake-id/',
+    h1: 'What is a Snowflake ID? Decode it in SQL',
+    phrases: ['what is a snowflake id', 'snowflake id', 'convert a snowflake id to a timestamp in sql', 'structured query language', 'coordinated universal time'],
+  },
+  {
     file: 'en/pain-points/text-to-sql-you-cannot-trust/index.html',
     url: 'https://datatug.app/en/pain-points/text-to-sql-you-cannot-trust/',
     h1: 'Text to SQL accuracy',
