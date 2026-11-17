@@ -44,11 +44,11 @@ const closest = [
   },
 ];
 ---
-<InnerLayout title="DBeaver and DataGrip alternative" description="A DBeaver alternative and a DataGrip alternative when you query more than one connection. DataTug keeps the question with the project, for people and AI agents.">
+<InnerLayout title="Compare DataTug with database and SQL tools" description="Compare DataTug with database clients, BI tools, data catalogs, semantic layers and AI data agents: what each is built around and where DataTug differs.">
   <PageHeader
     eyebrow="Compare"
-    title="A DBeaver and DataGrip alternative."
-    lede="DataTug is a DBeaver alternative and a DataGrip alternative when the job is to query more than one connection and keep the question with the project. Those clients are built around one live connection and its schema. DataTug is a data exploration tool over the sources a project opens, for a person and for an AI (artificial intelligence) agent."
+    title="Compare DataTug with database and SQL tools."
+    lede="DataTug is a data exploration tool over the sources a project opens, in a browser and from a terminal, for a person and for an AI (artificial intelligence) agent. A database client is an application that connects to a database and runs SQL (Structured Query Language) against it. This page compares DataTug with eight families of tools. The named comparison pages below compare it with one product at a time."
   />
 
   <Section>
@@ -58,6 +58,16 @@ const closest = [
     <p class="lede" style="margin-top:1rem">
       Nobody else researched sells that whole loop — everybody else sells one part of it well. The comparisons below come from our own 2026-09 competitor research: eight product families, each judged on what it's built around, where it genuinely wins, and where DataTug differs — no scores, no "worse," nothing we wouldn't say to that vendor's face. Anything below describing a DataTug capability that isn't shipped yet carries a <Planned /> badge.
     </p>
+  </Section>
+
+  <Section eyebrow="Closer comparisons" title="Named comparison pages">
+    <p class="lede">Three pages compare DataTug with one product. <a href={LINKS.compareDbeaverVsDatagrip}>DBeaver vs DataGrip</a> compares those two clients and keeps DataTug as a third option. The pages link to <a href="/en/features/cross-source-joins/">query multiple databases at once</a> and <a href={LINKS.mcpServer}>MCP for database</a>, the database MCP server.</p>
+    <ul>
+      <li><a href="/en/compare/chat2db/">Chat2DB alternative</a></li>
+      <li><a href={LINKS.compareDatagrip}>DataGrip alternative</a></li>
+      <li><a href="/en/compare/dbeaver/">DBeaver alternative</a></li>
+      <li><a href={LINKS.compareDbeaverVsDatagrip}>DBeaver vs DataGrip</a></li>
+    </ul>
   </Section>
 
   <Section eyebrow="The landscape" title="Eight ways everyone else is built" band>
@@ -196,15 +206,6 @@ const closest = [
         </a>
       ))}
     </div>
-  </Section>
-  <Section eyebrow="Closer comparisons" title="Named comparison pages">
-    <p class="lede">Three pages compare DataTug with one product. <a href={LINKS.compareDbeaverVsDatagrip}>DBeaver vs DataGrip</a> compares those two clients and keeps DataTug as a third option. The pages link to <a href="/en/features/cross-source-joins/">query multiple databases at once</a> and <a href={LINKS.mcpServer}>MCP for database</a>, the database MCP server.</p>
-    <ul>
-      <li><a href="/en/compare/chat2db/">Chat2DB alternative</a></li>
-      <li><a href={LINKS.compareDatagrip}>DataGrip alternative</a></li>
-      <li><a href="/en/compare/dbeaver/">DBeaver alternative</a></li>
-      <li><a href={LINKS.compareDbeaverVsDatagrip}>DBeaver vs DataGrip</a></li>
-    </ul>
   </Section>
   <Related links={[SEO_LINKS.mongodb, SEO_LINKS.redis, SEO_LINKS.mcp, SEO_LINKS.explore, SEO_LINKS.join, SEO_LINKS.ways, SEO_LINKS.graph, SEO_LINKS.csv, SEO_LINKS.learn]} />
 </InnerLayout>

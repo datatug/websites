@@ -75,7 +75,7 @@ export const INNER_PAGES = {
   'ways-to-use': 'Database MCP server and SQL CLI — DataTug',
   'knowledge-graph': 'Data knowledge graph — DataTug',
   pricing: 'Pricing — DataTug',
-  compare: 'DBeaver and DataGrip alternative — DataTug',
+  compare: 'Compare DataTug with database and SQL tools — DataTug',
   terms: 'Terms of service — DataTug',
   privacy: 'Privacy notice — DataTug',
 };
