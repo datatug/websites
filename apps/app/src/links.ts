@@ -154,7 +154,7 @@ export const SEO_LINKS = {
   sqlCli: { href: LINKS.sqlCli, text: 'SQL CLI tool and terminal database client' },
   mcp: { href: LINKS.mcpServer, text: 'MCP for database' },
   graph: { href: LINKS.knowledgeGraph, text: 'data knowledge graph' },
-  compare: { href: LINKS.compare, text: 'DBeaver and DataGrip alternative' },
+  compare: { href: LINKS.compare, text: 'Compare DataTug with other tools' },
   mongodb: { href: LINKS.mongodbQueryTool, text: 'MongoDB query tool CLI' },
   redis: { href: LINKS.redisQueryTool, text: 'Redis query tool' },
   learn: { href: LINKS.learn, text: 'learn SQL' },

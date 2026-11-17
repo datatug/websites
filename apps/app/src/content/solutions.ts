@@ -354,7 +354,7 @@ export const SOLUTIONS: readonly Solution[] = [
     reading: [
       { href: '/en/features/', text: 'data exploration tool' },
       { href: '/en/features/cross-source-joins/', text: 'join data across databases' },
-      { href: '/en/compare/', text: 'DBeaver and DataGrip alternative' },
+      { href: '/en/compare/', text: 'Compare DataTug with database clients' },
     ],
   },
   {

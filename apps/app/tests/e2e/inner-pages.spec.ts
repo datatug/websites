@@ -15,7 +15,7 @@ const PAGES = [
   { slug: 'ways-to-use', title: 'Database MCP server and SQL CLI — DataTug', h1: /Database MCP server\s*and an SQL CLI tool\./, nav: 'Ways to use' },
   { slug: 'knowledge-graph', title: 'Data knowledge graph — DataTug', h1: /A data knowledge graph\s*for the sources you use\./, nav: 'Knowledge graph' },
   { slug: 'pricing', title: 'Pricing — DataTug', h1: /Pricing\. Start free\. Build shared knowledge\. Grow together\./, nav: 'Pricing' },
-  { slug: 'compare', title: 'DBeaver and DataGrip alternative — DataTug', h1: /A DBeaver and DataGrip alternative\./, nav: undefined },
+  { slug: 'compare', title: 'Compare DataTug with database and SQL tools — DataTug', h1: /Compare DataTug with database and SQL tools\./, nav: undefined },
   { slug: 'terms', title: 'Terms of service — DataTug', h1: /Terms of service/, nav: undefined },
   { slug: 'privacy', title: 'Privacy notice — DataTug', h1: /Privacy notice/, nav: undefined },
 ] as const;
