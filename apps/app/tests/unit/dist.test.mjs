@@ -642,7 +642,7 @@ const INNER_HEAD = {
   'ways-to-use': ['Database MCP server and SQL CLI', 'A database MCP (Model Context Protocol) server for PostgreSQL and an SQL CLI (command-line interface). Use the browser, the terminal, or an AI agent.'],
   'knowledge-graph': ['Data knowledge graph', 'A data knowledge graph links model shape, optional meaning and OpenVaultDB Directory instances. DataTug builds it from schema analysis and reviewed AI help.'],
   pricing: ['Pricing', pricingDescription(PRICING)],
-  compare: ['DBeaver and DataGrip alternative', 'A DBeaver alternative and a DataGrip alternative when you query more than one connection. DataTug keeps the question with the project, for people and AI agents.'],
+  compare: ['Compare DataTug with database and SQL tools', 'Compare DataTug with database clients, BI tools, data catalogs, semantic layers and AI data agents: what each is built around and where DataTug differs.'],
   terms: ['Terms of service', 'Terms of service for the hosted DataTug service and Pro subscriptions: what you agree to, how plans renew, and where to read the related privacy notice.'],
   privacy: ['Privacy notice', 'How the hosted DataTug service handles accounts, projects, payments and operational diagnostics, and what the privacy notice does and does not cover.'],
 };
