@@ -6,8 +6,8 @@ import Breadcrumbs from '../../../components/seo/Breadcrumbs.astro';
 import { LINKS } from '../../../links';
 import '../../../styles/seo-article.css';
 
-const title = 'Chat2DB alternative';
-const description = 'A Chat2DB alternative for cross-source joins, a local database MCP server, the CLI and browser, and an SQL statement you can check before you trust it.';
+const title = 'Chat2DB alternatives for AI SQL';
+const description = 'Chat2DB alternatives for AI SQL: SQL you can read before it runs, cross-source joins, and a local database MCP server. DataTug compared with Chat2DB.';
 const crumbs = [
   { name: 'Home', href: '/', item: 'https://datatug.app/' },
   { name: 'Compare', href: LINKS.compare, item: 'https://datatug.app/en/compare/' },
@@ -21,7 +21,7 @@ const crumbs = [
   <PageHeader
     eyebrow="Compare"
     title={title}
-    lede="A Chat2DB alternative is another tool you open instead of Chat2DB. SQL (Structured Query Language) is the language a relational database runs. MCP (Model Context Protocol) is an open standard for connecting an artificial intelligence (AI) application to tools. The command-line interface (CLI) is a terminal program. TugQL is DataTug's query language for sources, joins, filters and columns. A large language model (LLM) is the model that turns a sentence into a proposed query."
+    lede="Chat2DB is an AI-assisted SQL client: a database client with an artificial intelligence (AI) copilot that writes queries from plain English. A Chat2DB AI alternative is another tool you use instead of Chat2DB to get AI help with database queries. Text-to-SQL is generating SQL from a plain-English question. SQL (Structured Query Language) is the language a relational database runs. MCP (Model Context Protocol) is an open standard for connecting an AI application to tools. The command-line interface (CLI) is a terminal program. TugQL is DataTug's query language for sources, joins, filters and columns. A large language model (LLM) is the model that turns a sentence into a proposed query."
   />
   <Section>
     <div class="seo-prose">
@@ -61,6 +61,17 @@ const crumbs = [
           </tr>
         </tbody>
       </table>
+    </div>
+  </Section>
+  <Section title="What to look for in a Chat2DB AI alternative">
+    <div class="seo-prose">
+      <p>Four questions separate Chat2DB AI alternatives. Each answer below is what DataTug does today, with the page that describes it.</p>
+      <ul>
+        <li><strong>SQL you can read before it runs.</strong> In the <a href="/en/features/query-workspace/">query workspace</a>, Compose shows the SQL in Preview before anything runs. AI chat is available in the browser and in the terminal, and <a href="/en/pain-points/text-to-sql-you-cannot-trust/">text to SQL accuracy</a> explains why its number stays unchecked until the statement is on screen.</li>
+        <li><strong>Limited access for AI agents.</strong> The <a href={LINKS.mcpServer}>database MCP server</a> lets an agent discover a project and run saved SQL. Its tools do not include text-to-SQL or arbitrary SQL text, and native SQL is off until you grant it. Whatever the tool, give the agent a read-only database account where you can; Chat2DB's MCP page gives the same advice for production queries. <a href={LINKS.whatIsMcp}>What is an MCP server</a> explains the model and the tools.</li>
+        <li><strong>More than one data source.</strong> <a href="/en/features/cross-source-joins/">Cross-source TugQL joins</a> run in the CLI, for example <a href={LINKS.joinPostgresqlAndMysql}>joining PostgreSQL and MySQL</a>. The <a href="/en/supported-databases/">supported databases</a> page lists what works today.</li>
+        <li><strong>Local options.</strong> The MCP server is a local stdio process in front of <code>datatug serve</code>, and the <a href="https://github.com/datatug/datatug-cli">DataTug CLI</a> is Apache License 2.0. <a href={LINKS.waysToUse}>Ways to use DataTug</a> shows the browser, the terminal, and an agent on the same project.</li>
+      </ul>
     </div>
   </Section>
   <Section title="What this page will not say">

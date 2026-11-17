@@ -37,8 +37,8 @@ const pages = [
   {
     file: 'en/compare/chat2db/index.html',
     url: 'https://datatug.app/en/compare/chat2db/',
-    h1: 'Chat2DB alternative',
-    phrases: ['chat2db alternative'],
+    h1: 'Chat2DB alternatives for AI SQL',
+    phrases: ['chat2db alternatives', 'chat2db ai alternative', 'chat2db alternative', 'structured query language', 'model context protocol', 'command-line interface'],
   },
   {
     file: 'en/compare/dbeaver/index.html',
