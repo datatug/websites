@@ -22,7 +22,7 @@ const crumbs = [
   <PageHeader
     eyebrow="Compare"
     title={heading}
-    lede="DataGrip is JetBrains' desktop database IDE (integrated development environment), a desktop application for relational databases and NoSQL (not only SQL) databases. SQL (Structured Query Language) is the language a database client sends to an engine. The command-line interface (CLI) is a terminal program. MCP (Model Context Protocol) is a standard way for AI (artificial intelligence) assistants to call tools. TugQL is DataTug's query language for joining data across sources. A web UI (user interface) is the page you open in a browser. DataTug is a data exploration tool for the sources a project opens, in a browser and from a terminal. A foreign key is a column constraint that points at a key in another table."
+    lede="DataGrip is JetBrains' desktop database IDE (integrated development environment), a desktop application for relational databases and NoSQL (not only SQL) databases. SQL (Structured Query Language) is the language a database client sends to an engine. The command-line interface (CLI) is a terminal program. MCP (Model Context Protocol) is an open standard that lets an artificial intelligence (AI) application call tools. TugQL is DataTug's query language for sources and joins. A web UI (user interface) is the page you open in a browser. DataTug is a data exploration tool for the sources a project opens, in a browser and from a terminal. A foreign key is a column constraint that points at a key in another table."
   />
   <Section>
     <div class="seo-prose">
@@ -58,12 +58,12 @@ const crumbs = [
           <tr>
             <th scope="row">AI answers you can check</th>
             <td>The product page describes agents that receive schema context, with permissions and confirmation dialogs. It does not say whether generated SQL stays on screen. This page will not guess.</td>
-            <td>Saved SQL is what the MCP tools return before a run. <a href="/en/pain-points/text-to-sql-you-cannot-trust/">A generated query you cannot check</a> explains why the statement has to be on screen. The <a href={LINKS.pricing}>pricing page</a> says AI works with your own key today, in the CLI and in the web app.</td>
+            <td>Saved SQL is what the MCP tools return before a run. <a href="/en/pain-points/text-to-sql-you-cannot-trust/">A generated query you cannot check</a> explains why the statement has to be on screen. The <a href={LINKS.pricing}>pricing page</a> says AI works with your own key today, in the CLI and in the web app. Hosted question allowances on that page are planned, and are not built yet.</td>
           </tr>
           <tr>
             <th scope="row">Git</th>
             <td>The product page says you can use Git to version and share SQL scripts. Query files can live in the project directory.</td>
-            <td>The public <a href="/en/under-the-hood/how-the-demo-works/">demo project</a> is a Git repository of query and board files. The <a href={LINKS.knowledgeGraph}>knowledge graph</a> page describes that model.</td>
+            <td>The public <a href="/en/under-the-hood/how-the-demo-works/">demo project</a> is a Git repository of query and board files. The <a href={LINKS.knowledgeGraph}>knowledge graph</a> page says what that model is still growing into.</td>
           </tr>
         </tbody>
       </table>
@@ -82,7 +82,7 @@ const crumbs = [
   </Section>
   <Section title="A fair stopping point">
     <div class="seo-prose">
-      <p>DataGrip's related rows and project query files are a real way to move from a row to a related row and keep SQL in the desktop IDE. Use them for that. A free DataGrip alternative on this page means DataTug when the question is a Free plan for personal projects, a web UI and a CLI, a cross-source TugQL join from the CLI, or a local MCP server with a published tool list. DataTug vs DataGrip is that comparison. If you need the database list on their product page, or the Workspace data source described there, use DataGrip for those. DataTug's <a href="/en/supported-databases/">catalogue</a> is shorter and states the limit next to each engine.</p>
+      <p>DataGrip's related rows and project query files are a real way to move from a row to a related row and keep SQL in the desktop IDE. Use them for that. A free DataGrip alternative on this page means DataTug when the question is a Free plan for personal projects, a web UI and a CLI, a cross-source TugQL join, or a local MCP server with a published tool list. DataTug vs DataGrip is that comparison. If you need the database list on their product page, or the Workspace data source described there, use DataGrip for those. DataTug's <a href="/en/supported-databases/">catalogue</a> is shorter and states the limit next to each engine.</p>
       <p>The <a href={LINKS.compare}>compare hub</a> keeps the wider landscape. The <a href={LINKS.compareChat2db}>Chat2DB alternative</a> and the <a href={LINKS.compareDbeaver}>DBeaver alternative</a> are the other product pages. <a href={LINKS.compareDbeaverVsDatagrip}>DBeaver vs DataGrip</a> is the head-to-head, with DataTug as a third option. The <a href="https://datatug.app/demo/start">live demo</a> opens from the <a href={LINKS.demoPage}>demo overview</a>.</p>
     </div>
   </Section>

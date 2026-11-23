@@ -225,8 +225,8 @@ test('the DataGrip compare page defines each term in the opening paragraph and l
   assert.match(lede, /Structured Query Language/);
   assert.match(lede, /command-line interface/);
   assert.match(lede, /Model Context Protocol/);
-  assert.match(lede, /standard way for AI \(artificial intelligence\) assistants to call tools/);
-  assert.match(lede, /TugQL is DataTug's query language for joining data across sources/);
+  assert.match(lede, /open standard that lets an artificial intelligence \(AI\) application call tools/);
+  assert.match(lede, /TugQL is DataTug's query language for sources and joins/);
   assert.match(html, /<h2[^>]*>Other DataGrip alternatives<\/h2>/);
   assert.match(html, /href="\/en\/compare\/dbeaver\/"[^>]*>DBeaver alternatives</);
   assert.match(html, /href="\/en\/compare\/dbeaver-vs-datagrip\/"[^>]*>DBeaver vs DataGrip</);
