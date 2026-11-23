@@ -6,26 +6,27 @@ import Breadcrumbs from '../../../components/seo/Breadcrumbs.astro';
 import { LINKS } from '../../../links';
 import '../../../styles/seo-article.css';
 
-const title = 'DataGrip alternative';
-const description = 'A free DataGrip alternative with a web UI, a free tier, and cross-source queries. DataTug vs DataGrip, plus a local database MCP server you can check.';
+const title = 'DataGrip alternatives: free, web and CLI';
+const heading = 'DataGrip alternative';
+const description = 'A free DataGrip alternative with a Free plan for personal projects, a web UI and CLI, cross-source TugQL joins, and a local database MCP server.';
 const crumbs = [
   { name: 'Home', href: '/', item: 'https://datatug.app/' },
   { name: 'Compare', href: LINKS.compare, item: 'https://datatug.app/en/compare/' },
-  { name: title, href: LINKS.compareDatagrip, item: 'https://datatug.app/en/compare/datagrip/' },
+  { name: heading, href: LINKS.compareDatagrip, item: 'https://datatug.app/en/compare/datagrip/' },
 ];
 ---
-<InnerLayout title={title} description={description}>
+<InnerLayout title={title} description={description} crumbName={heading}>
   <div class="container seo-prose">
     <Breadcrumbs crumbs={crumbs} />
   </div>
   <PageHeader
     eyebrow="Compare"
-    title={title}
-    lede="DataTug is a data exploration tool for the sources a project opens, in a browser and from a terminal. SQL (Structured Query Language) is the language a database client sends to an engine. DataGrip is JetBrains' database IDE (integrated development environment), a desktop application for relational databases and NoSQL (not only SQL) databases. The command-line interface (CLI) is a terminal program. MCP (Model Context Protocol) is an open standard that lets an artificial intelligence (AI) application call tools. A web UI (user interface) is the page you open in a browser. TugQL is DataTug's query language for sources and joins. A foreign key is a column constraint that points at a key in another table."
+    title={heading}
+    lede="DataGrip is JetBrains' desktop database IDE (integrated development environment), a desktop application for relational databases and NoSQL (not only SQL) databases. SQL (Structured Query Language) is the language a database client sends to an engine. The command-line interface (CLI) is a terminal program. MCP (Model Context Protocol) is an open standard that lets an artificial intelligence (AI) application call tools. TugQL is DataTug's query language for sources and joins. A web UI (user interface) is the page you open in a browser. DataTug is a data exploration tool for the sources a project opens, in a browser and from a terminal. A foreign key is a column constraint that points at a key in another table."
   />
   <Section>
     <div class="seo-prose">
-      <p><a href="https://www.jetbrains.com/datagrip/">DataGrip</a> calls itself the JetBrains IDE for relational and NoSQL databases. The same page says it runs on Windows, macOS, and Linux, and that it is free for non-commercial use. The questions answered there say commercial use requires a subscription, and that a free 30-day trial is available. This page does not quote a price. The page also says "over 50" local and cloud databases. That is their count, not a measurement made here.</p>
+      <p><a href="https://www.jetbrains.com/datagrip/">DataGrip</a> calls itself the JetBrains IDE for relational and NoSQL databases. The same page says it runs on Windows, macOS, and Linux, and that it is free for non-commercial use. The questions answered there say commercial use requires a subscription, and that a free 30-day trial is available. This page does not quote a price. The page also says "over 50" local and cloud databases. That is their count, not a measurement made here. The same product page says you can join data from several databases in a single query, even when the sources use different DBMSs, and the questions answered there say a Workspace data source can reference tables from connected data sources in one query. This page does not describe how that join is executed.</p>
       <p>The <a href="https://www.jetbrains.com/help/datagrip/query-files.html">query files</a> page says a query file is a SQL or JavaScript file you can store in the IDE project and run against the associated data source. The <a href="https://www.jetbrains.com/help/datagrip/explore-data-in-data-editor.html">data editor</a> says foreign-key values are links, and Related Rows opens the related data for a selected cell. <a href="https://www.jetbrains.com/help/datagrip/virtual-foreign-keys.html">Virtual foreign keys</a> are an IDE object, not a key defined in the database.</p>
     </div>
   </Section>
@@ -41,7 +42,7 @@ const crumbs = [
           </tr>
           <tr>
             <th scope="row">Join data across databases</th>
-            <td>Query files run against the associated data source. Related Rows follows foreign keys to related records. The pages cited here do not describe one client query that joins two engines.</td>
+            <td>The product page says you can join data from several databases in a single query, even when the sources use different DBMSs. The questions answered there say a Workspace data source can reference tables from connected data sources in one query. Related Rows follows foreign keys to related records. This page does not describe how that join is executed, or quote a limit.</td>
             <td><a href="/en/features/cross-source-joins/">Query multiple databases at once</a> is a TugQL join in the CLI. PostgreSQL and MySQL are catalogue sources for that CLI. The browser join has its own status on that page.</td>
           </tr>
           <tr>
@@ -68,9 +69,20 @@ const crumbs = [
       </table>
     </div>
   </Section>
+  <Section title="Other DataGrip alternatives">
+    <div class="seo-prose">
+      <p>These DataTug pages cover other named comparisons, and the compare index:</p>
+      <ul>
+        <li><a href={LINKS.compareDbeaver}>DBeaver alternatives</a></li>
+        <li><a href={LINKS.compareDbeaverVsDatagrip}>DBeaver vs DataGrip</a></li>
+        <li><a href={LINKS.compareChat2db}>Chat2DB alternatives</a></li>
+        <li>The <a href={LINKS.compare}>compare</a> hub</li>
+      </ul>
+    </div>
+  </Section>
   <Section title="A fair stopping point">
     <div class="seo-prose">
-      <p>DataGrip's related rows and project query files are a real way to move from a row to a related row and keep SQL in the desktop IDE. Use them for that. A free DataGrip alternative on this page means DataTug when the question is a Free plan for personal projects, a web UI and a CLI, a cross-source TugQL join, or a local MCP server with a published tool list. DataTug vs DataGrip is that comparison. If you need the database list on their product page, use DataGrip for that list. DataTug's <a href="/en/supported-databases/">catalogue</a> is shorter and states the limit next to each engine.</p>
+      <p>DataGrip's related rows and project query files are a real way to move from a row to a related row and keep SQL in the desktop IDE. Use them for that. A free DataGrip alternative on this page means DataTug when the question is a Free plan for personal projects, a web UI and a CLI, a cross-source TugQL join, or a local MCP server with a published tool list. DataTug vs DataGrip is that comparison. If you need the database list on their product page, or the Workspace data source described there, use DataGrip for those. DataTug's <a href="/en/supported-databases/">catalogue</a> is shorter and states the limit next to each engine.</p>
       <p>The <a href={LINKS.compare}>compare hub</a> keeps the wider landscape. The <a href={LINKS.compareChat2db}>Chat2DB alternative</a> and the <a href={LINKS.compareDbeaver}>DBeaver alternative</a> are the other product pages. <a href={LINKS.compareDbeaverVsDatagrip}>DBeaver vs DataGrip</a> is the head-to-head, with DataTug as a third option. The <a href="https://datatug.app/demo/start">live demo</a> opens from the <a href={LINKS.demoPage}>demo overview</a>.</p>
     </div>
   </Section>

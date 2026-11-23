@@ -50,7 +50,8 @@ const pages = [
     file: 'en/compare/datagrip/index.html',
     url: 'https://datatug.app/en/compare/datagrip/',
     h1: 'DataGrip alternative',
-    phrases: ['datagrip alternative', 'free datagrip alternative', 'datatug vs datagrip'],
+    title: 'DataGrip alternatives: free, web and CLI — DataTug',
+    phrases: ['datagrip alternative', 'datagrip alternatives', 'free datagrip alternative', 'datatug vs datagrip'],
   },
   {
     file: 'en/compare/dbeaver-vs-datagrip/index.html',
@@ -111,7 +112,7 @@ test('each new SEO page has one H1, a short title, a 140-160 character descripti
     const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)].map((match) => decode(match[1].replace(/<[^>]+>/g, '').trim()));
     assert.equal(h1s.length, 1, page.file);
     assert.equal(h1s[0], page.h1, page.file);
-    assert.equal(title, `${page.h1} — DataTug`, page.file);
+    assert.equal(title, page.title ?? `${page.h1} — DataTug`, page.file);
     assert.ok(title.length <= 60, `${page.file} title is ${title.length}`);
     assert.ok(description.length >= 140 && description.length <= 160, `${page.file} description is ${description.length}: ${description}`);
     assert.match(html, /"@type":"BreadcrumbList"/, page.file);
@@ -214,4 +215,22 @@ test('DBeaver vs DataGrip defines each term in the opening paragraph', opts, () 
   assert.match(lede, /A foreign key is a column constraint/);
   assert.match(html, /href="\/en\/compare\/datagrip\/"/);
   assert.match(html, /href="\/en\/compare\/dbeaver\/"/);
+});
+
+test('the DataGrip compare page defines each term in the opening paragraph and links other alternatives', opts, () => {
+  const html = read('en/compare/datagrip/index.html');
+  const lede = decode(html.match(/<p class="lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
+  assert.match(lede, /DataGrip is JetBrains' desktop database IDE/);
+  assert.match(lede, /integrated development environment/);
+  assert.match(lede, /Structured Query Language/);
+  assert.match(lede, /command-line interface/);
+  assert.match(lede, /Model Context Protocol/);
+  assert.match(lede, /open standard that lets an artificial intelligence \(AI\) application call tools/);
+  assert.match(lede, /TugQL is DataTug's query language for sources and joins/);
+  assert.match(html, /<h2[^>]*>Other DataGrip alternatives<\/h2>/);
+  assert.match(html, /href="\/en\/compare\/dbeaver\/"[^>]*>DBeaver alternatives</);
+  assert.match(html, /href="\/en\/compare\/dbeaver-vs-datagrip\/"[^>]*>DBeaver vs DataGrip</);
+  assert.match(html, /href="\/en\/compare\/chat2db\/"[^>]*>Chat2DB alternatives</);
+  assert.match(html, /href="\/en\/compare\/"[^>]*>compare</);
+  assert.match(read('en/compare/index.html'), /href="\/en\/compare\/datagrip\/"[^>]*>DataGrip alternative</);
 });
