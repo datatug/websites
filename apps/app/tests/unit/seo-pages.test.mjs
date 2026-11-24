@@ -96,6 +96,12 @@ const pages = [
     phrases: ['what is a snowflake id', 'snowflake id', 'convert a snowflake id to a timestamp in sql', 'structured query language', 'coordinated universal time'],
   },
   {
+    file: 'en/learn/sql/query-bigquery-from-the-command-line/index.html',
+    url: 'https://datatug.app/en/learn/sql/query-bigquery-from-the-command-line/',
+    h1: 'Query BigQuery from the command line safely',
+    phrases: ['query bigquery from the command line', 'bigquery cli', 'byte cap', 'preview → approve → run', 'structured query language', 'command-line interface'],
+  },
+  {
     file: 'en/pain-points/text-to-sql-you-cannot-trust/index.html',
     url: 'https://datatug.app/en/pain-points/text-to-sql-you-cannot-trust/',
     h1: 'Text to SQL accuracy',
@@ -233,4 +239,27 @@ test('the DataGrip compare page defines each term in the opening paragraph and l
   assert.match(html, /href="\/en\/compare\/chat2db\/"[^>]*>Chat2DB alternatives</);
   assert.match(html, /href="\/en\/compare\/"[^>]*>compare</);
   assert.match(read('en/compare/index.html'), /href="\/en\/compare\/datagrip\/"[^>]*>DataGrip alternative</);
+});
+
+test('the BigQuery CLI learn page defines each term in the opening paragraph and is linked from related pages', opts, () => {
+  const html = read('en/learn/sql/query-bigquery-from-the-command-line/index.html');
+  const lede = decode(html.match(/<p class="learn-lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
+  assert.match(lede, /BigQuery is Google Cloud's serverless data warehouse/);
+  assert.match(lede, /Structured Query Language/);
+  assert.match(lede, /command-line interface/);
+  assert.match(lede, /A byte cap is a limit on how many bytes a query may scan/);
+  assert.match(lede, /BigQuery bills by bytes processed/);
+  assert.match(lede, /DataTug is a database tool/);
+  assert.match(html, /datatug query bigquery preview/);
+  assert.match(html, /datatug query bigquery run/);
+  assert.match(html, /href="\/en\/compare\/dbeaver\/"[^>]*>DBeaver alternatives</);
+  assert.match(html, /href="\/en\/supported-databases\/#bigquery"/);
+  assert.doesNotMatch(html, /generic --db query dispatcher is (?:used|available) for BigQuery/i);
+  assert.match(html, /not the generic/);
+  assert.match(read('en/learn/index.html'), /href="\/en\/learn\/sql\/query-bigquery-from-the-command-line\/"/);
+  assert.match(read('en/learn/sql/index.html'), /href="\/en\/learn\/sql\/query-bigquery-from-the-command-line\/"/);
+  assert.match(read('en/learn/sql/snowflake-id/index.html'), /href="\/en\/learn\/sql\/query-bigquery-from-the-command-line\/"/);
+  assert.match(read('en/compare/dbeaver/index.html'), /Querying BigQuery\?/);
+  assert.match(read('en/compare/dbeaver/index.html'), /href="\/en\/learn\/sql\/query-bigquery-from-the-command-line\/"/);
+  assert.match(read('en/supported-databases/index.html'), /href="\/en\/learn\/sql\/query-bigquery-from-the-command-line\/"/);
 });
