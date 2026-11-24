@@ -1,0 +1,62 @@
+---
+import LearnLayout from '../../../../layouts/LearnLayout.astro';
+import Related from '../../../../components/inner/Related.astro';
+import { LINKS } from '../../../../links';
+import { evidenceURL, implementation, release } from '../../../../data/supported-databases.mjs';
+
+const description = "Query BigQuery from the command line with DataTug's CLI: preview → approve → run under a byte cap. Dedicated BigQuery flow, not a generic SQL dispatcher.";
+const lede = "BigQuery is Google Cloud's serverless data warehouse that you query with SQL. SQL (Structured Query Language) is the language those queries are written in. A CLI (command-line interface) is a program you run by typing commands in a terminal. A byte cap is a limit on how many bytes a query may scan; BigQuery bills by bytes processed. DataTug is a database tool with a dedicated command-line path to query BigQuery: preview, approve, then run under that cap.";
+const toc = [
+  { id: 'why-preview', label: 'Why preview before you run' },
+  { id: 'how', label: 'How the dedicated flow works' },
+  { id: 'limits', label: 'What it does not do' },
+  { id: 'dbeaver', label: 'Using DBeaver for BigQuery?' },
+  { id: 'next', label: 'Next' },
+];
+const evidence = evidenceURL('pkg/bigqueryread/README.md');
+---
+<LearnLayout title="Query BigQuery from the command line safely" description={description} lede={lede} toc={toc}>
+<section id="why-preview">
+  <h2>Why preview before you run a BigQuery query</h2>
+  <p>BigQuery bills by the bytes a query processes, not by how many rows you keep. A wide scan can cost more than the few rows you meant to read. A preview shows the effective SQL, the estimated bytes, the byte cap, and an approval digest before anything is submitted. You review that preview, then approve the exact digest to run once. The cap is the bound you set; the preview is there so you can refuse a scan that would exceed what you are willing to process.</p>
+</section>
+<section id="how">
+  <h2>How DataTug's dedicated BigQuery CLI flow works</h2>
+  <p>The catalogue lists this path as a dedicated CLI preview → approve → run flow. It is not the generic <code>datatug query run --db</code> dispatcher. The command is <code>datatug query bigquery</code>, documented in the <a href={evidence}>BigQuery CLI evidence</a> at the catalogue's pinned revision <code>{implementation.revision.slice(0, 12)}</code>, and in <a href={evidenceURL('apps/datatugapp/commands/cmd_query_bigquery.go')}>the command source</a>. The current reviewed catalogue release is <a href={release.url}>DataTug CLI {release.version}</a>.</p>
+  <p>Every operation needs explicit authentication and a private ledger directory. <code>--auth adc</code> uses Google-user Application Default Credentials. <code>--auth google</code> uses a stored Google OAuth grant. You must also name an execution project (<code>--execution-project</code>), which is not the same as a DataTug saved-query <code>--project</code>, and a reviewed source profile. The profile has to list every column of the table, exactly as BigQuery reports it, or the preview fails. The query itself is bounded scalar TugQL in a JSON file: explicit fields, bounded conditions and order, and a positive limit. TugQL is DataTug's query language. The preview prints the effective SQL and typed parameters; you do not send a raw SQL string through this command.</p>
+  <p>A preview requires <code>--auth</code>, <code>--ledger</code>, <code>--execution-project</code>, <code>--maximum-bytes-billed</code>, and <code>--file</code> (or <code>--source-profile</code> plus <code>--file</code> for the query alone). The byte cap is <code>--maximum-bytes-billed</code>. A run of that preview requires the same authentication, ledger and file, plus <code>--preview</code> and an <code>--approve-digest</code> that matches the digest the preview displayed. The commands, with placeholders for your project, cap, ledger and files, are:</p>
+  <pre><code>datatug query bigquery preview --auth adc --execution-project PROJECT --maximum-bytes-billed BYTES --ledger /absolute/private/directory --file query.json
+datatug query bigquery run --auth adc --ledger /absolute/private/directory --file query.json --preview preview.json --approve-digest DIGEST</code></pre>
+  <p>Output is JSON only. After a run, <code>page</code> can read the next page of the same job from its receipt; <code>status</code> and, when separately enabled, <code>cancel</code> also use that receipt. The evidence records a live preview-then-run on 24 October 2026 against a public World Bank table, with a 10,485,760-byte cap. That is one recorded run, not a typical cost or a performance claim.</p>
+</section>
+<section id="limits">
+  <h2>What this BigQuery path does not do</h2>
+  <p>The <a href={`${LINKS.supportedDatabases}#bigquery`}>supported databases</a> catalogue is the source of these limits, and this page keeps them:</p>
+  <ul>
+    <li>There is no general schema scan claim for BigQuery. A reviewed source profile is required; that is not a catalogue scan.</li>
+    <li>The path is not the generic <code>--db</code> query dispatcher used by some other engines.</li>
+    <li>Queries are bounded and scalar. This page does not describe joins, aggregation, or unbounded scans.</li>
+    <li>Copy and compare support is operation-specific; this page does not certify it.</li>
+    <li>The catalogue's Web UI cell for BigQuery is "Not verified by this catalogue". This page does not claim a browser or hosted BigQuery client.</li>
+    <li>This page does not claim a cross-source join that includes BigQuery. The how-to for a PostgreSQL and MySQL join is <a href={LINKS.joinPostgresqlAndMysql}>join PostgreSQL and MySQL</a>.</li>
+  </ul>
+</section>
+<section id="dbeaver">
+  <h2>Using DBeaver for BigQuery?</h2>
+  <p>People looking for a BigQuery SQL client sometimes start from a desktop database tool. <a href={LINKS.compareDbeaver}>DBeaver alternatives</a> is the comparison that already sets out where DataTug differs, including the CLI. It does not describe DataTug's BigQuery command. The DataTug path for BigQuery is the dedicated command-line flow on this page: preview, approve, then run under a byte cap.</p>
+</section>
+<section id="next">
+  <h2>Where to go next</h2>
+  <p>The <a href={LINKS.supportedDatabases}>supported databases</a> catalogue is the operation-by-operation list, including the BigQuery row. The <a href={LINKS.sqlCli}>SQL CLI tool</a> page is the terminal program these commands belong to. Install it from <a href={LINKS.install}>the installer</a>. <a href={LINKS.queryFirestoreWithSql}>Query Firestore with SQL</a> is a different dedicated CLI path, and it rejects SQL. The <a href="/en/learn/sql/">SQL lessons</a> teach joins and filters against the Chinook SQLite database; they do not run on BigQuery.</p>
+</section>
+<Related links={[
+  { href: `${LINKS.supportedDatabases}#bigquery`, text: 'supported databases' },
+  { href: LINKS.sqlCli, text: 'SQL CLI tool and terminal database client' },
+  { href: LINKS.compareDbeaver, text: 'DBeaver alternatives' },
+  { href: LINKS.queryFirestoreWithSql, text: 'query Firestore with SQL' },
+  { href: LINKS.joinPostgresqlAndMysql, text: 'join PostgreSQL and MySQL' },
+]} />
+</LearnLayout>
+<style>
+  pre { overflow-x: auto; max-width: 100%; }
+</style>

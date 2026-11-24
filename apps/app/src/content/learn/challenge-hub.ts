@@ -66,6 +66,7 @@ export const GROUPS: readonly HubGroup[] = [
     further: [
       { label: 'Join PostgreSQL and MySQL', href: LINKS.joinPostgresqlAndMysql },
       { label: 'What is a Snowflake ID', href: LINKS.snowflakeId },
+      { label: 'Query BigQuery from the command line', href: LINKS.queryBigQueryFromTheCommandLine },
       { label: 'MongoDB query tool CLI', href: LINKS.mongodbQueryTool },
       { label: 'Redis query tool', href: LINKS.redisQueryTool },
     ],
