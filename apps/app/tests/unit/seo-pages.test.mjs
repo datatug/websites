@@ -31,8 +31,8 @@ const pages = [
   {
     file: 'en/features/mcp-server/index.html',
     url: 'https://datatug.app/en/features/mcp-server/',
-    h1: 'MCP for database: a database MCP server',
-    phrases: ['mcp for database', 'database mcp server', 'mcp server postgres', 'model context protocol', 'structured query language', 'command-line interface', 'give an ai agent read-only database access'],
+    h1: 'MCP database: a database MCP server',
+    phrases: ['mcp database', 'mcp for database', 'database mcp server', 'mcp server postgres', 'model context protocol', 'structured query language', 'command-line interface', 'give an ai agent read-only database access'],
   },
   {
     file: 'en/compare/chat2db/index.html',
@@ -139,10 +139,16 @@ test('each new SEO page has one H1, a short title, a 140-160 character descripti
   const lede = decode(mcp.match(/<p class="lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
   assert.match(lede, /MCP for database means/);
   assert.match(lede, /A database MCP server is/);
+  assert.match(lede, /What people usually mean by MCP database is a database an AI assistant reaches through an MCP server/);
   assert.match(lede, /MCP server Postgres means/);
   assert.match(lede, /Model Context Protocol/);
   assert.match(lede, /Structured Query Language/);
   assert.match(lede, /command-line interface/);
+  assert.match(mcp, /<h2[^>]*>Which databases can the DataTug MCP server reach\?</);
+  assert.match(mcp, /href="\/en\/supported-databases\/#sqlite"/);
+  assert.match(mcp, /href="\/en\/supported-databases\/#postgresql"/);
+  assert.match(mcp, /href="\/en\/learn\/ai\/what-is-an-mcp-server\/"/);
+  assert.match(read('en/compare/dbeaver/index.html'), /href="\/en\/features\/mcp-server\/"[^>]*>database MCP server</);
   const ways = read('en/ways-to-use/index.html');
   assert.match(ways, /<p class="ways-lede">[\s\S]*<a href="\/en\/features\/mcp-server\/">MCP for database<\/a>/);
   assert.match(ways, /<a href="\/en\/supported-databases\/mongodb\/">MongoDB query tool CLI<\/a>/);

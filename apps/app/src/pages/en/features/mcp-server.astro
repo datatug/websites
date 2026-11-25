@@ -9,8 +9,8 @@ import { DEMO_LIVE } from '../../../lib/demo';
 import '../../../styles/features.css';
 import '../../../styles/seo-article.css';
 
-const title = 'MCP for database: a database MCP server';
-const description = "MCP for database: DataTug's database MCP server. It is an MCP server Postgres and SQLite projects use for saved SQL, with a role you choose and no write tools.";
+const title = 'MCP database: a database MCP server';
+const description = "MCP database: a database MCP server from the datatug CLI. A local daemon owns connections and policies, runs saved SQL, and refuses native SQL by default.";
 const crumbs = [
   { name: 'Home', href: '/', item: 'https://datatug.app/' },
   { name: 'Features', href: LINKS.features, item: 'https://datatug.app/en/features/' },
@@ -23,7 +23,7 @@ const crumbs = [
     <PageHeader
       eyebrow="Agents"
       title={title}
-      lede="MCP for database means an artificial intelligence (AI) application reaches a database through an MCP (Model Context Protocol) server. A database MCP server is that program: it offers database tools the application can call. MCP server Postgres means the same local server when the project it serves includes PostgreSQL (often called Postgres). SQL (Structured Query Language) is the text a saved query may contain. The command-line interface (CLI) is the datatug program that starts the server. SQLite is a file database a DataTug project can hold, and it is the database the published walkthrough runs. To give an AI agent read-only database access, use a database login that can only read, and use a server whose tools do not include writes."
+      lede="MCP for database means an artificial intelligence (AI) application reaches a database through an MCP (Model Context Protocol) server. A database MCP server is that program: it offers database tools the application can call. What people usually mean by MCP database is a database an AI assistant reaches through an MCP server. MCP server Postgres means the same local server when the project it serves includes PostgreSQL (often called Postgres). SQL (Structured Query Language) is the text a saved query may contain. The command-line interface (CLI) is the datatug program that starts the server. SQLite is a file database a DataTug project can hold, and it is the database the published walkthrough runs. To give an AI agent read-only database access, use a database login that can only read, and use a server whose tools do not include writes."
     />
     <p class="feature-availability"><span>MCP server</span><StatusPill feature="mcp-server" demoLive={DEMO_LIVE} locale="en" /></p>
     <p class="feature-availability"><span>MCP Apps explorer</span><StatusPill feature="mcp-apps-explorer" demoLive={DEMO_LIVE} locale="en" /></p>
@@ -95,6 +95,14 @@ datatug mcp --help</code></pre>
       <p>The saved-query journey in that documentation uses native SQL with <a href="/en/supported-databases/#sqlite">SQLite</a>. For the public demo project it names <code>customers/customer-purchases-by-genre</code> before <code>datatug_run_query</code>. Parameter values are supplied by declared identifier and bound by the database driver. They are not inserted into SQL text. <code>limit</code> defaults to 100 and cannot exceed 500. It bounds returned rows, not database work.</p>
       <p>Those tool results are how you <a href="/en/pain-points/text-to-sql-you-cannot-trust/">verify AI generated SQL</a>. The server does not write the statement. <a href="/en/pain-points/text-to-sql-you-cannot-trust/">Text to SQL accuracy</a> is the reading: the saved SQL and the table description have to be on screen before the number is trusted.</p>
       <p>MCP server Postgres, as the opening defines it, is not a separate product. <a href="/en/supported-databases/#postgresql">PostgreSQL</a> is a CLI source in the catalogue. This server does not ship a separate Postgres-only tool. An agent reaches a Postgres source only when that source is in the project the daemon is serving. The published walkthrough runs saved SQL on SQLite. TugQL, arbitrary SQL text, writes, generic HTTP (Hypertext Transfer Protocol) forwarding, and interactive query-builder tabs are outside this tool set.</p>
+    </div>
+  </Section>
+
+  <Section id="databases" title="Which databases can the DataTug MCP server reach?" band>
+    <div class="seo-prose">
+      <p>The MCP tools reach the sources in the DataTug project that the local <code>datatug serve</code> daemon is serving. They do not add a separate connector for each engine.</p>
+      <p>The published walkthrough runs saved SQL on <a href="/en/supported-databases/#sqlite">SQLite</a>. <a href="/en/supported-databases/#postgresql">PostgreSQL</a> is reached the same way only when that source is in the served project. This server does not ship a separate Postgres-only tool.</p>
+      <p>The <a href={LINKS.supportedDatabases}>supported databases</a> catalogue lists what the CLI can scan or query, operation by operation, including limits such as CLI-only paths and Web UI cells the catalogue has not verified. A catalogue row is not by itself a claim that these MCP tools have been verified on that engine. <a href={LINKS.whatIsMcp}>What is an MCP server</a> defines the protocol first.</p>
     </div>
   </Section>
 
