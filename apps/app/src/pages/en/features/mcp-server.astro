@@ -101,7 +101,7 @@ datatug mcp --help</code></pre>
   <Section id="databases" title="Which databases can the DataTug MCP server reach?" band>
     <div class="seo-prose">
       <p>The MCP tools reach the sources in the DataTug project that the local <code>datatug serve</code> daemon is serving. They do not add a separate connector for each engine.</p>
-      <p>The published walkthrough runs saved SQL on <a href="/en/supported-databases/#sqlite">SQLite</a>. <a href="/en/supported-databases/#postgresql">PostgreSQL</a> is reached the same way only when that source is in the served project. This server does not ship a separate Postgres-only tool.</p>
+      <p>The published walkthrough runs saved SQL on <a href="/en/supported-databases/#sqlite">SQLite</a>. <a href="/en/supported-databases/#postgresql">PostgreSQL</a> can be a source in the same served project, and this server does not ship a separate Postgres-only tool. A session that loads access policies refuses PostgreSQL reads. A session with no policies can still run saved SQL against a PostgreSQL source in that project. The serve example earlier on this page, which picks a role from the project's <code>policies/</code> directory, is that kind of policy session.</p>
       <p>The <a href={LINKS.supportedDatabases}>supported databases</a> catalogue lists what the CLI can scan or query, operation by operation, including limits such as CLI-only paths and Web UI cells the catalogue has not verified. A catalogue row is not by itself a claim that these MCP tools have been verified on that engine. <a href={LINKS.whatIsMcp}>What is an MCP server</a> defines the protocol first.</p>
     </div>
   </Section>
