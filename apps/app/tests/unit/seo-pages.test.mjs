@@ -279,7 +279,7 @@ test('the BigQuery CLI learn page defines each term in the opening paragraph and
 test('the PostgreSQL playground learn page defines each term, stays precise, and is linked from related pages', opts, () => {
   const html = read('en/learn/postgresql-online-playground/index.html');
   const lede = decode(html.match(/<p class="learn-lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
-  assert.match(lede, /PostgreSQL, a free, open-source relational database/);
+  assert.match(lede, /PostgreSQL, a free relational database/);
   assert.match(lede, /place in the browser/);
   assert.match(lede, /without installing anything/);
   assert.match(lede, /sample database is a ready-made database with example data/);
