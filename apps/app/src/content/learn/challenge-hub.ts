@@ -65,6 +65,7 @@ export const GROUPS: readonly HubGroup[] = [
     related: { label: 'Query Firestore with SQL', href: '/en/learn/query-firestore-with-sql/' },
     further: [
       { label: 'Join PostgreSQL and MySQL', href: LINKS.joinPostgresqlAndMysql },
+      { label: 'PostgreSQL online playground with sample databases', href: LINKS.postgresqlOnlinePlayground },
       { label: 'What is a Snowflake ID', href: LINKS.snowflakeId },
       { label: 'Query BigQuery from the command line', href: LINKS.queryBigQueryFromTheCommandLine },
       { label: 'MongoDB query tool CLI', href: LINKS.mongodbQueryTool },

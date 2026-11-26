@@ -45,7 +45,7 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
   assert.deepEqual(GUIDE_PAGES, ['mcp-server', 'cli']);
   assert.deepEqual(COMPARE_PAGES, ['chat2db', 'datagrip', 'dbeaver', 'dbeaver-vs-datagrip']);
   assert.deepEqual(DATABASE_PAGES, ['mongodb', 'redis']);
-  assert.deepEqual(LEARN_ARTICLES, ['query-firestore-with-sql', 'join-postgresql-and-mysql', 'ai/what-is-an-mcp-server', 'sql/snowflake-id', 'sql/query-bigquery-from-the-command-line']);
+  assert.deepEqual(LEARN_ARTICLES, ['query-firestore-with-sql', 'join-postgresql-and-mysql', 'postgresql-online-playground', 'ai/what-is-an-mcp-server', 'sql/snowflake-id', 'sql/query-bigquery-from-the-command-line']);
   assert.equal(LINKS.mcpServer, '/en/features/mcp-server/');
   assert.equal(LINKS.sqlCli, '/en/features/cli/');
   assert.equal(LINKS.compareChat2db, '/en/compare/chat2db/');
@@ -55,6 +55,8 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
   assert.ok(existsSync(new URL('../../src/pages/en/compare/dbeaver-vs-datagrip.astro', import.meta.url)));
   assert.equal(LINKS.queryFirestoreWithSql, '/en/learn/query-firestore-with-sql/');
   assert.equal(LINKS.joinPostgresqlAndMysql, '/en/learn/join-postgresql-and-mysql/');
+  assert.equal(LINKS.postgresqlOnlinePlayground, '/en/learn/postgresql-online-playground/');
+  assert.ok(existsSync(new URL('../../src/pages/en/learn/postgresql-online-playground.astro', import.meta.url)));
   assert.equal(LINKS.snowflakeId, '/en/learn/sql/snowflake-id/');
   assert.ok(existsSync(new URL('../../src/pages/en/learn/sql/snowflake-id.astro', import.meta.url)));
   assert.equal(LINKS.queryBigQueryFromTheCommandLine, '/en/learn/sql/query-bigquery-from-the-command-line/');
