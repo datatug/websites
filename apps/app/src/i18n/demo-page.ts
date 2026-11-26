@@ -25,9 +25,10 @@ export interface DemoPageCopy {
   ledeAfter: string;
   cta: string;
   ctaNote: string;
-  /** the two links beside the button: the article and its video (both English only) */
+  /** the links beside the button: the article, its video, and the PostgreSQL playground learn page (all English only) */
   howItWorks: string;
   watchTour: string;
+  sampleDatabases: string;
   insideTitle: string;
   inside: readonly { title: string; text: string }[];
   whyTitle: string;
@@ -47,6 +48,7 @@ const en: DemoPageCopy = {
   ctaNote: 'Opens in DataTug.app. Without an account the demo is read-only.',
   howItWorks: 'How the demo works',
   watchTour: 'Watch the 3-minute tour',
+  sampleDatabases: 'PostgreSQL sample databases you can open',
   insideTitle: 'What’s inside',
   inside: [
     { title: 'Chinook and Northwind', text: 'Two classic sample databases, a digital music store and a trading company, served read-only.' },
@@ -77,6 +79,7 @@ const ru: DemoPageCopy = {
   ctaNote: 'Откроется в DataTug.app. Без учётной записи демо доступно только для чтения.',
   howItWorks: 'Как устроено демо',
   watchTour: 'Видеообзор на 3 минуты',
+  sampleDatabases: 'Учебные базы PostgreSQL, которые можно открыть',
   insideTitle: 'Что внутри',
   inside: [
     { title: 'Chinook и Northwind', text: 'Две классические учебные базы данных — музыкальный интернет-магазин и торговая компания, доступные только для чтения.' },

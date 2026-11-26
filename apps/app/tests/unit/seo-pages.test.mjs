@@ -84,6 +84,12 @@ const pages = [
     phrases: ['join postgresql and mysql', 'join tables across postgresql and mysql', 'query postgresql and mysql together', 'cross-database join'],
   },
   {
+    file: 'en/learn/postgresql-online-playground/index.html',
+    url: 'https://datatug.app/en/learn/postgresql-online-playground/',
+    h1: 'PostgreSQL online playground with sample databases',
+    phrases: ['postgresql online playground', 'postgresql playground', 'postgresql sample database', 'adventureworks', 'employees sample database', 'northwind', 'no install', 'no account', 'structured query language'],
+  },
+  {
     file: 'en/learn/ai/what-is-an-mcp-server/index.html',
     url: 'https://datatug.app/en/learn/ai/what-is-an-mcp-server/',
     h1: 'What is an MCP server',
@@ -268,4 +274,31 @@ test('the BigQuery CLI learn page defines each term in the opening paragraph and
   assert.match(read('en/compare/dbeaver/index.html'), /Querying BigQuery\?/);
   assert.match(read('en/compare/dbeaver/index.html'), /href="\/en\/learn\/sql\/query-bigquery-from-the-command-line\/"/);
   assert.match(read('en/supported-databases/index.html'), /href="\/en\/learn\/sql\/query-bigquery-from-the-command-line\/"/);
+});
+
+test('the PostgreSQL playground learn page defines each term, stays precise, and is linked from related pages', opts, () => {
+  const html = read('en/learn/postgresql-online-playground/index.html');
+  const lede = decode(html.match(/<p class="learn-lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
+  assert.match(lede, /PostgreSQL, a free, open-source relational database/);
+  assert.match(lede, /place in the browser/);
+  assert.match(lede, /without installing anything/);
+  assert.match(lede, /sample database is a ready-made database with example data/);
+  assert.match(lede, /Structured Query Language/);
+  assert.match(lede, /does not offer a box for typing SQL/);
+  assert.match(lede, /DataTug is the database tool/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/adventureworks-postgresql"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/employees-postgresql"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/employees-postgresql\/table\/employees"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/northwind-postgresql"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/northwind-postgresql\/table\/Customers"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/chinook-postgresql"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/pubs-postgresql"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/sakila-postgresql"/);
+  assert.match(html, /href="https:\/\/openvaultdb\.com\/"/);
+  assert.match(html, /is not a free-form SQL editor/);
+  assert.doesNotMatch(html, /coming soon|not available yet/i);
+  assert.match(read('en/learn/index.html'), /href="\/en\/learn\/postgresql-online-playground\/"/);
+  assert.match(read('en/demo/index.html'), /href="\/en\/learn\/postgresql-online-playground\/"[^>]*>PostgreSQL sample databases you can open</);
+  assert.match(read('en/learn/join-postgresql-and-mysql/index.html'), /href="\/en\/learn\/postgresql-online-playground\/"/);
 });

@@ -1,0 +1,53 @@
+---
+import LearnLayout from '../../../layouts/LearnLayout.astro';
+import Related from '../../../components/inner/Related.astro';
+import { LINKS } from '../../../links';
+
+const description = 'A PostgreSQL online playground with hosted, read-only AdventureWorks, Employees and Northwind sample databases. No install, no account needed.';
+const lede = 'A PostgreSQL online playground is a place in the browser where you can explore PostgreSQL, a free, open-source relational database, without installing anything. A sample database is a ready-made database with example data; this playground opens hosted, read-only PostgreSQL editions of AdventureWorks, Employees, Northwind, Chinook, Pubs and Sakila. SQL (Structured Query Language) is the language people use to query a relational database; this playground lets you browse tables and open rows, and it does not offer a box for typing SQL. DataTug is the database tool that opens these sample databases in the browser, with no install and no account.';
+const toc = [
+  { id: 'playground', label: 'What you can do' },
+  { id: 'samples', label: 'The sample databases' },
+  { id: 'local', label: 'Compared with a local install' },
+  { id: 'next', label: 'Next steps' },
+];
+---
+<LearnLayout title="PostgreSQL online playground with sample databases" description={description} lede={lede} toc={toc}>
+<section id="playground">
+  <h2>What you can do in the playground</h2>
+  <p>The <a href="https://datatug.app/demo/ovdb">list of hosted PostgreSQL sample databases</a> opens in the DataTug app with no install and no account. Pick an edition to see its table list, then open a table to see its rows and a record view. Each edition is read-only: nothing on the page can change the data, and the page holds no database credentials.</p>
+  <p>These are hosted PostgreSQL databases, served through the public <a href="https://openvaultdb.com/">OpenVaultDB (OVDB)</a> server. The playground is for browsing. It is not a free-form SQL editor, and it does not run saved queries or chart results. Those actions belong to the broader <a href={LINKS.demoPage}>live DataTug demo</a> of the public project, which <a href={LINKS.howTheDemoWorks}>How the demo works</a> describes.</p>
+</section>
+<section id="samples">
+  <h2>PostgreSQL sample databases you can open</h2>
+  <p>The playground lists six hosted, read-only PostgreSQL editions. The counts below are the tables and views each edition lists today.</p>
+  <h3>AdventureWorks</h3>
+  <p>The AdventureWorks OLTP sample, with 82 tables and views across sales, production, purchasing, human resources and person schemas. <a href="https://datatug.app/demo/ovdb/adventureworks-postgresql">Open AdventureWorks PostgreSQL</a>.</p>
+  <h3>Employees</h3>
+  <p>The Employees sample database, with employees, departments, salaries, titles and department-assignment tables, plus two views. <a href="https://datatug.app/demo/ovdb/employees-postgresql">Open Employees PostgreSQL</a>, or go straight to the <a href="https://datatug.app/demo/ovdb/employees-postgresql/table/employees">employees table</a>.</p>
+  <h3>Northwind</h3>
+  <p>The classic Northwind trading-company sample, with 30 tables and views including customers, orders, products, suppliers, shippers, employees and territories. <a href="https://datatug.app/demo/ovdb/northwind-postgresql">Open Northwind PostgreSQL</a>, or go straight to the <a href="https://datatug.app/demo/ovdb/northwind-postgresql/table/Customers">Customers table</a>.</p>
+  <h3>Chinook</h3>
+  <p>A digital music store sample, with 11 tables for artists, albums, tracks, customers and invoices. <a href="https://datatug.app/demo/ovdb/chinook-postgresql">Open Chinook PostgreSQL</a>.</p>
+  <h3>Pubs</h3>
+  <p>A publishing sample, with 12 tables and views for authors, titles, publishers, stores and sales. <a href="https://datatug.app/demo/ovdb/pubs-postgresql">Open Pubs PostgreSQL</a>.</p>
+  <h3>Sakila</h3>
+  <p>A film-rental sample, with 23 tables and views for films, actors, customers, rentals, inventory and stores. <a href="https://datatug.app/demo/ovdb/sakila-postgresql">Open Sakila PostgreSQL</a>.</p>
+</section>
+<section id="local">
+  <h2>How this differs from installing PostgreSQL locally</h2>
+  <p>Installing PostgreSQL on your own computer gives you a server you administer. You can create databases, load your own data, and run SQL with the client you choose. This playground does not replace that. It opens a hosted, read-only PostgreSQL edition in the browser so you can look at well-known sample databases without installing a server or creating an account. You can browse tables and open rows. You cannot type SQL, create objects, or write data. The playground page also links to an editable SQLite copy of the same sample in this browser; that copy is not PostgreSQL.</p>
+</section>
+<section id="next">
+  <h2>Next steps</h2>
+  <p>Open the <a href={LINKS.demoPage}>live demo overview</a> for the public project, or read <a href={LINKS.howTheDemoWorks}>How the demo works</a>. To join data across engines from the command line, see <a href={LINKS.joinPostgresqlAndMysql}>how to join PostgreSQL and MySQL</a>. The learn SQL lessons on <a href="/en/learn/sql/window-functions/">window functions</a>, <a href="/en/learn/sql/joins-vs-subqueries/">JOINs vs subqueries</a>, and <a href="/en/learn/sql/group-by-and-having/">GROUP BY and HAVING</a> use the Chinook SQLite database; they are things to try next, and they do not run inside this PostgreSQL playground.</p>
+</section>
+<Related links={[
+  { href: LINKS.demoPage, text: 'live DataTug demo' },
+  { href: LINKS.howTheDemoWorks, text: 'How the demo works' },
+  { href: LINKS.joinPostgresqlAndMysql, text: 'join PostgreSQL and MySQL' },
+  { href: '/en/learn/sql/window-functions/', text: 'SQL window functions' },
+  { href: '/en/learn/sql/joins-vs-subqueries/', text: 'SQL JOINs vs subqueries' },
+  { href: '/en/learn/sql/group-by-and-having/', text: 'SQL GROUP BY and HAVING' },
+]} />
+</LearnLayout>
