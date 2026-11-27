@@ -4,6 +4,7 @@ import starlight from '@astrojs/starlight';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { redirectRules } from './redirects.mjs';
 import { keepConsentScriptExternal } from '@datatug/site-kit/analytics/sites.mjs';
+import { embeddedUnicodeTrie } from '@datatug/site-kit/scripts/embedded-unicode-trie.mjs';
 import { tugqlLinks } from '@datatug/site-kit/scripts/tugql-links.mjs';
 
 // Review-only pages under /directions/ exist only in PREVIEW_ROUTES=1 builds (a
@@ -133,5 +134,5 @@ export default defineConfig({
     hidePrivateRoutesFromSitemap,
   ],
   // The kit is consumed as source (no build step), so Vite must bundle it.
-  vite: { build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit'] } },
+  vite: { plugins: [embeddedUnicodeTrie()], build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit'] } },
 });
