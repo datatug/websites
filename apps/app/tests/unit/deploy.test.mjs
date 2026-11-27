@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { browserMatrices } from '../../../../.github/scripts/changed-sites.mjs';
 
 const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 /** wrangler.jsonc: JSON with whole-line comments. */
@@ -93,6 +94,7 @@ test('every locale the site builds has both its wildcard route and its exact one
 
 const workflow = read('../../../../.github/workflows/deploy-app.yml');
 const build = read('../../../../.github/workflows/build.yml');
+const landingMatrix = browserMatrices('pull_request', { app: true, focus: true }).app;
 
 test('deploy-app.yml: on a push to main for this site and what it is built from, or by hand; no schedule; nothing by default; its own concurrency group', () => {
   assert.match(workflow, /^on:\n  workflow_dispatch:\n  push:\n    branches: \[main\]\n    paths:\n/m);
@@ -168,7 +170,7 @@ test('build.yml checks, builds and tests the landing, records its hand-off marku
   for (const step of ['pnpm --filter datatug-app-landing check', 'pnpm --filter datatug-app-landing build', 'pnpm --filter datatug-app-landing expect-build', 'pnpm --filter datatug-app-landing test:e2e', 'uses: ./.github/actions/playwright-chromium\n        with: { package: datatug-app-landing }']) assert.ok(build.includes(step), step);
   assert.ok(read('../../../../.github/actions/playwright-chromium/action.yml').includes('pnpm --filter "$PACKAGE" exec playwright install --with-deps chromium'));
   assert.match(build, /e2e-app:\n\s+name: e2e datatug\.app landing/);
-  for (const name of ['fallback', 'live demo', 'live demo, project chat', 'indexable']) assert.ok(build.includes(`name: "${name}"`), name);
+  for (const name of ['fallback', 'live demo', 'live demo, project chat', 'indexable']) assert.ok(landingMatrix.some(({ config }) => config.name === name), name);
 });
 
 // ---- the pricing page's build variable: moved with the page from datatug.io's deploy to this one ----
@@ -287,7 +289,11 @@ test('Business deploy arm is separate, dormant by default, and identical in veri
 
 
 test('the existing armed browser matrix also exercises Business, without another CI job', () => {
-  assert.match(build, /name: "pro checkout armed"[^\n]*businessArmed: "1"/);
+  const configs = new Set(landingMatrix.map(({ config }) => config));
+  const armed = [...configs].filter(({ armed, businessArmed }) => armed === '1' || businessArmed === '1');
+  assert.deepEqual(armed.map(({ name, armed, businessArmed }) => ({ name, armed, businessArmed })), [
+    { name: 'pro checkout armed', armed: '1', businessArmed: '1' },
+  ]);
   assert.ok(build.includes('PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED: ${{ matrix.config.businessArmed }}'));
 });
 

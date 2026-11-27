@@ -19,6 +19,9 @@ const PORT = Number(process.env.E2E_PORT ?? 4351);
 // and the no-JavaScript Ask form could not submit to the app. Production serves the headers file as it is; a neutral upstream host keeps it so here.
 const LOCAL_UPSTREAM = 'landing.invalid';
 
+// CI restores the exact configuration's dist before starting Wrangler.
+const build = process.env.E2E_PREBUILT === '1' ? 'test -f dist/404.html' : 'pnpm exec astro build';
+
 export default defineConfig({
   testDir: './tests/e2e',
   timeout: 45_000,
@@ -39,7 +42,7 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `pnpm exec astro build && pnpm exec wrangler dev --port ${PORT} --ip 127.0.0.1 --local-upstream ${LOCAL_UPSTREAM}`,
+        command: `${build} && pnpm exec wrangler dev --port ${PORT} --ip 127.0.0.1 --local-upstream ${LOCAL_UPSTREAM}`,
         url: `http://localhost:${PORT}/`,
         reuseExistingServer: false,
         timeout: 180_000,

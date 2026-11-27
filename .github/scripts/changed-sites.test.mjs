@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { browserParts, sitesFor, selectSites } from './changed-sites.mjs';
+import { browserMatrices, browserParts, sitesFor, selectSites } from './changed-sites.mjs';
 
 const pick = (r) => ({ ai: r.ai, io: r.io, app: r.app });
 const ALL = { ai: true, io: true, app: true };
@@ -72,6 +72,33 @@ test('nightly runs only exhaustive walks and routine CI runs the normal suite wi
   assert.deepEqual(browserParts('pull_request', false, 3), full.slice(3));
   assert.deepEqual(browserParts('push', true, 3), full.slice(3));
   assert.deepEqual(browserParts('pull_request', true, 1, 2).map(({ unit }) => unit), [undefined, true, false]);
+});
+
+test('every selected browser configuration has exactly one build for all its shards', () => {
+  for (const [event, counts, builds] of [
+    ['pull_request', [17, 9, 15], 12],
+    ['push', [5, 3, 10], 5],
+    ['schedule', [12, 6, 5], 7],
+    ['workflow_dispatch', [12, 6, 5], 7],
+  ]) {
+    const matrix = browserMatrices(event, { ...ALL, focus: true });
+    const entries = matrix.builds.flatMap(({ site, configs }) => configs.map((config) => [`${site}-${config.id}`, config]));
+    const selected = new Map(entries);
+    assert.equal(selected.size, builds, event);
+    assert.equal(entries.length, builds, event);
+    assert.equal(new Set(matrix.builds.map(({ site }) => site)).size, matrix.builds.length, event);
+    assert.deepEqual([matrix.ai.length, matrix.io.length, matrix.app.length], counts, event);
+    for (const site of Object.keys(ALL)) {
+      for (const { config, shared } of matrix[site]) {
+        const artifact = selected.get(`${site}-${config.id}`);
+        assert.deepEqual(artifact, shared ? config : undefined);
+      }
+    }
+  }
+  const aiOnly = browserMatrices('pull_request', sitesFor(['apps/ai/src/install/guides.ts']));
+  assert.deepEqual(aiOnly.builds, []);
+  assert.equal(aiOnly.ai.length, 5);
+  assert.deepEqual(browserMatrices('pull_request', sitesFor(['README.md'])).builds, []);
 });
 
 test('an .ai-only main push skips .io and .app, including when compared against the actual previous tree', (t) => {
