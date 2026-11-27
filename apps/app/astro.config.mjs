@@ -3,6 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import { createSitemapConfig } from '@sneat/astro/scripts/sitemap.mjs';
 import { copyFileSync, writeFileSync } from 'node:fs';
 import { analyticsCsp, keepConsentScriptExternal, MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
+import { embeddedUnicodeTrie } from '@datatug/site-kit/scripts/embedded-unicode-trie.mjs';
 import { LOCALES, DEFAULT_LOCALE } from './locales.mjs';
 import { tugqlLinks } from '@datatug/site-kit/scripts/tugql-links.mjs';
 
@@ -191,5 +192,5 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [tugqlLinks(), edgeRules, sitemap(sitemapConfig)],
   // The kit is consumed as source (no build step), so Vite must bundle it.
-  vite: { build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
+  vite: { plugins: [embeddedUnicodeTrie()], build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
 });

@@ -5,6 +5,7 @@ import { createSitemapConfig } from '@sneat/astro/scripts/sitemap.mjs';
 import { copyFileSync, writeFileSync } from 'node:fs';
 
 import { analyticsCsp, keepConsentScriptExternal, MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
+import { embeddedUnicodeTrie } from '@datatug/site-kit/scripts/embedded-unicode-trie.mjs';
 import { LOCALES, DEFAULT_LOCALE } from './locales.mjs';
 import { tugqlLinks } from '@datatug/site-kit/scripts/tugql-links.mjs';
 
@@ -119,5 +120,5 @@ export default defineConfig({
   i18n: { defaultLocale: DEFAULT_LOCALE, locales: LOCALES, routing: { prefixDefaultLocale: false } },
   // /kit/* are the component examples (PREVIEW_ROUTES only): noindex, and kept out of the sitemap.
   integrations: [tugqlLinks(), ...(PREVIEWS ? [previews] : []), headers, sitemap(sitemapConfig)],
-  vite: { build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
+  vite: { plugins: [embeddedUnicodeTrie()], build: { assetsInlineLimit: keepConsentScriptExternal }, ssr: { noExternal: ['@datatug/site-kit', '@sneat/astro'] } },
 });
