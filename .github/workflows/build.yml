@@ -200,8 +200,8 @@ jobs:
           name: browser-dist-${{ matrix.site }}
           path: ${{ runner.temp }}/browser-dist.tar.gz
           if-no-files-found: error
-          # Rerun all jobs if the build archive has expired.
-          retention-days: 7
+          # Short-lived build inputs. Rerun all jobs after the archive expires.
+          retention-days: 1
           compression-level: 0
           overwrite: true
 
