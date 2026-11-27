@@ -168,3 +168,8 @@
   .feature-visual__source, .feature-visual__record { flex-wrap: wrap; }
   .feature-visual__source span { text-align: left; }
 }
+
+.feature-detail__list { display: grid; gap: .6rem; margin: 0 0 1rem; padding-left: 1.4rem; color: var(--color-fg-muted); line-height: 1.7; }
+.feature-code { margin: 0 0 1rem; }
+.feature-code figcaption { margin-bottom: .35rem; color: var(--color-fg-muted); font-size: .8rem; }
+.feature-code pre { margin: 0; padding: .9rem 1rem; overflow-x: auto; border-radius: .5rem; background: #0e2445; color: #d7eaff; font: .78rem/1.65 var(--font-mono); }

@@ -36,6 +36,14 @@ const lede = 'lede' in feature ? feature.lede : feature.summary;
       <div class="feature-detail__story">
         <section aria-labelledby="problem"><h2 id="problem">The problem</h2><p class="feature-detail__question">{feature.question}</p><p><Rich text={feature.problem} /></p></section>
         <section aria-labelledby="workflow"><h2 id="workflow">A clearer workflow</h2><ol class="feature-steps">{feature.steps.map((step) => <li><h3>{step.title}</h3><p><Rich text={step.body} /></p></li>)}</ol></section>
+        {'sections' in feature && feature.sections.map((section) => (
+          <section class="feature-detail__section" aria-labelledby={section.id}>
+            <h2 id={section.id}>{section.title}</h2>
+            {section.blocks.map((block) => 'p' in block ? <p><Rich text={block.p} /></p>
+              : 'ul' in block ? <ul class="feature-detail__list">{block.ul.map((item) => <li><Rich text={item} /></li>)}</ul>
+              : <figure class="feature-code"><figcaption>{block.caption}</figcaption><pre><code>{block.code}</code></pre></figure>)}
+          </section>
+        ))}
         <section class="feature-example" aria-labelledby="example">
           <p class="feature-example__label">{feature.example.label}</p>
           <h2 id="example">{feature.example.title}</h2>
