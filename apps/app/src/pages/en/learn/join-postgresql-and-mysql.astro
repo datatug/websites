@@ -32,6 +32,7 @@ const toc = [
   <h2>Query PostgreSQL and MySQL together from the CLI</h2>
   <p>To query PostgreSQL and MySQL together, both databases have to be sources in one DataTug project. The <a href="/en/supported-databases/#postgresql">supported databases catalogue</a> lists PostgreSQL and <a href="/en/supported-databases/#mysql">MySQL</a> as command-line sources for read-only SQL and TugQL, with schema scan implemented. The catalogue's column for the browser and hosted app says "Not verified by this catalogue" on each row. A server read on those engines requires unrestricted access, which the CLI calls <code>--no-policies</code>. Do not assume row or column policy enforcement. <code>--no-policies</code> skips DataTug's access policy. It does not take write permission away from the database login. Use a login that can only read.</p>
   <p><a href="/en/features/cross-source-joins/">Cross-source TugQL joins</a> are available in the CLI. One TugQL query can name more than one source. The browser join is a separate status on that page, and it is in development. A saved query is a file in the project. The CLI reference runs a saved query with <code>--project</code> and <code>--query</code>. Add <code>--env</code> when the project has more than one environment. The reference says the default is the project's only environment.</p>
+  <p>For the syntax side of cross-database joins, <a href="/en/features/cross-source-joins/#run-one-query">how to query multiple databases with one TugQL query</a> shows the join keys in a saved query from the public demo project, and lists what the CLI does and does not do.</p>
   <p>PostgREST and libSQL are different catalogue rows. The PostgREST note says joins are unavailable, and that the source is not the PostgreSQL wire protocol. The libSQL note also says joins are unavailable. Neither row is the PostgreSQL or MySQL server read this page is about.</p>
 </section>
 <section id="example">
@@ -72,6 +73,7 @@ from:
 </section>
 <Related links={[
   { href: '/en/features/cross-source-joins/', text: 'query multiple databases at once' },
+  { href: '/en/features/cross-source-joins/#what-datatug-does', text: 'cross-database joins' },
   { href: '/en/supported-databases/', text: 'supported databases' },
   { href: '/en/learn/sql/joins-vs-subqueries/', text: 'SQL JOINs vs subqueries' },
   { href: LINKS.queryFirestoreWithSql, text: 'query Firestore with SQL' },

@@ -163,9 +163,43 @@ export const features = [
   {
     slug: 'cross-source-joins',
     number: '06',
-    title: 'Query multiple databases at once',
-    metaDescription: 'Query multiple databases at once and join data across databases, including PostgreSQL and MySQL, using cross-source TugQL in the DataTug command-line interface.',
-    lede: 'To query multiple databases at once is to run one question that reads more than one database. To join data across databases is to return those sources in one result. SQL (Structured Query Language) is what a single database engine usually executes. TugQL is DataTug\'s query language for sources, joins, filters and columns without binding the query to one engine. The command-line interface (CLI) is the datatug program in a terminal. PostgreSQL and MySQL are two relational databases that CLI opens, which is how you join PostgreSQL and MySQL when both are sources in one project.',
+    title: 'Query multiple databases: cross-database joins',
+    metaDescription: 'Query multiple databases and run cross-database joins, including PostgreSQL and MySQL, using cross-source TugQL in the DataTug command-line interface.',
+    lede: 'To query multiple databases at once is to run one question that reads more than one database. To join data across databases is to return those sources in one result. SQL (Structured Query Language) is what a single database engine usually executes, so one SQL query across multiple databases is written in TugQL in DataTug. A cross-database join combines rows from tables that live in two different databases, such as PostgreSQL and MySQL, in one query. TugQL is DataTug\'s query language for sources, joins, filters and columns without binding the query to one engine. The command-line interface (CLI) is the datatug program in a terminal. PostgreSQL and MySQL are two relational databases that CLI opens, which is how you join PostgreSQL and MySQL when both are sources in one project.',
+    sections: [
+      {
+        id: 'run-one-query',
+        title: 'How to run one SQL query across multiple databases',
+        blocks: [
+          { p: 'A SQL statement is sent to one engine, so the one query that reads more than one database in DataTug is a TugQL query. TugQL has a SQL-like text form and a YAML form. Each table in the query names the database it comes from, and a join links two of them.' },
+          { p: 'Here is the join part of a saved query from the public [demo project](https://github.com/datatug/datatug-demo-project/blob/6db1f728eab288434e3669eaadde3a58bd810ebd/demo-project-1/queries/sales/chinook-sales-per-capita.query.tugql.yaml). It joins Chinook invoices in a database named chinook to a country alias table and then a population table in a second database named geo.' },
+          { code: 'from:\n  database: chinook\n  name: Invoice\n  alias: i\n  joins:\n    - from:\n        database: geo\n        name: country_aliases\n        alias: a\n        joins:\n          - from: {database: geo, name: population_wb, alias: p}\n            on: [{left: {field: country, source: a}, op: \'==\', right: {field: country, source: p}}]\n      on: [{left: {field: BillingCountry, source: i}, op: \'==\', right: {field: alias, source: a}}]', caption: 'TugQL, YAML form: three tables from two databases in one query' },
+          { p: 'The rest of that file groups the joined rows and picks the columns. Run a saved query like this from the CLI with the project, the query ID and the environment. The CLI looks up each database name in that environment and reads each source.' },
+          { code: 'datatug query run --project ./demo-project-1 --query sales/chinook-sales-per-capita --env local --format json', caption: 'Terminal' },
+          { p: 'This is the public cross-source example, not a recorded PostgreSQL-to-MySQL result. For those two engines, follow [how to run cross-database joins across PostgreSQL and MySQL](/en/learn/join-postgresql-and-mysql/).' },
+        ],
+      },
+      {
+        id: 'what-datatug-does',
+        title: 'Cross-database joins: what DataTug does and does not do',
+        blocks: [
+          { p: 'What it does:' },
+          { ul: [
+            'One TugQL query can name more than one database, and the CLI reads each one through the source the project defines for the environment you choose.',
+            'Cross-source TugQL joins run in the command-line interface. The browser join has its own status pill at the top of this page.',
+            'The [supported databases catalogue](/en/supported-databases/) lists PostgreSQL and MySQL as command-line sources for read-only SQL and TugQL. It does not verify browser or hosted connections to a customer database.',
+          ] },
+          { p: 'What it does not do:' },
+          { ul: [
+            'A single --db address names one database, so it cannot join PostgreSQL and MySQL. A join across engines uses a project with a named source for each side.',
+            'TugQL is a portable subset, not full SQL. Vendor-specific syntax is not part of it, and unbounded cartesian joins are out of its scope.',
+            'The csv and jsonl formats stream only one flat equality join without top-level ordering or aggregation, and the joined table must declare a stable scan order and a limit of at most 10000 rows. The json, yaml and grid formats collect the whole result before they print it.',
+            'With --project and --query the CLI takes access policies from the project\'s own policies/ directory and does not accept --no-policies.',
+          ] },
+          { p: 'These limits come from the [CLI source at the revision the catalogue pins](https://github.com/datatug/datatug-cli/blob/ce0f5233abb4b5c0eb159a47c1babaf90dbb2134/apps/datatugapp/commands/cmd_query.go) and from the TugQL scope.' },
+        ],
+      },
+    ],
     question: 'What do you do when the rows you need are not in the same database?',
     summary: 'Put PostgreSQL, MySQL and other sources in one project and join them with TugQL in the command-line interface.',
     problem: 'A shop system and a warehouse system rarely share one engine. Exporting each side into a sheet drops types and the original spacing, and two SQL clients cannot see each other\'s rows. The [supported databases catalogue](/en/supported-databases/) lists PostgreSQL and MySQL as command-line sources for read-only SQL and TugQL, with schema scan implemented. A server read on those engines requires unrestricted access, which the CLI calls --no-policies. That catalogue does not verify browser or hosted connections to a customer database.',

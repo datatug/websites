@@ -19,8 +19,8 @@ const pages = [
   {
     file: 'en/features/cross-source-joins/index.html',
     url: 'https://datatug.app/en/features/cross-source-joins/',
-    h1: 'Query multiple databases at once',
-    phrases: ['query multiple databases at once', 'join data across databases', 'join postgresql and mysql'],
+    h1: 'Query multiple databases: cross-database joins',
+    phrases: ['query multiple databases', 'cross-database joins', 'sql query across multiple databases', 'join data across databases', 'join postgresql and mysql'],
   },
   {
     file: 'en/features/cli/index.html',
@@ -301,4 +301,36 @@ test('the PostgreSQL playground learn page defines each term, stays precise, and
   assert.match(read('en/learn/index.html'), /href="\/en\/learn\/postgresql-online-playground\/"/);
   assert.match(read('en/demo/index.html'), /href="\/en\/learn\/postgresql-online-playground\/"[^>]*>PostgreSQL sample databases you can open</);
   assert.match(read('en/learn/join-postgresql-and-mysql/index.html'), /href="\/en\/learn\/postgresql-online-playground\/"/);
+});
+
+test('the cross-source joins page defines each term, shows real TugQL and CLI syntax, and links both ways with the join guide', opts, () => {
+  const html = read('en/features/cross-source-joins/index.html');
+  const title = decode(html.match(/<title>([^<]*)<\/title>/)[1]);
+  const description = decode(html.match(/<meta name="description" content="([^"]*)"/)[1]);
+  for (const text of [title, description]) {
+    assert.match(text, /query multiple databases/i);
+    assert.match(text, /cross-database joins/i);
+  }
+  const lede = decode(html.match(/<p class="features-lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
+  assert.match(lede, /SQL \(Structured Query Language\)/);
+  assert.match(lede, /A cross-database join combines rows from tables that live in two different databases/);
+  assert.match(lede, /TugQL is DataTug's query language/);
+  assert.match(lede, /command-line interface \(CLI\)/);
+  assert.match(lede, /SQL query across multiple databases/);
+  assert.match(html, /<h2 id="run-one-query">How to run one SQL query across multiple databases<\/h2>/);
+  assert.match(html, /<h2 id="what-datatug-does">Cross-database joins: what DataTug does and does not do<\/h2>/);
+  assert.match(html, /database: chinook/);
+  assert.match(html, /database: geo/);
+  assert.match(html, /datatug query run --project \.\/demo-project-1 --query sales\/chinook-sales-per-capita --env local --format json/);
+  assert.match(html, /not a recorded PostgreSQL-to-MySQL result/);
+  assert.match(html, /does not accept --no-policies/);
+  assert.match(html, /<span>Cross-source TugQL joins in the CLI<\/span>/);
+  assert.match(html, /href="\/en\/learn\/join-postgresql-and-mysql\/"/);
+  assert.match(html, /href="\/en\/supported-databases\/"/);
+  assert.match(html, /href="https:\/\/openvaultdb\.com\/"/);
+  const guide = read('en/learn/join-postgresql-and-mysql/index.html');
+  assert.match(guide, /href="\/en\/features\/cross-source-joins\/#run-one-query"[^>]*>how to query multiple databases with one TugQL query</);
+  assert.match(guide, /href="\/en\/features\/cross-source-joins\/#what-datatug-does"[^>]*>cross-database joins</);
+  assert.match(read('en/features/index.html'), /href="\/en\/features\/cross-source-joins\/"[^>]*>Query multiple databases: cross-database joins</);
+  for (const page of [html, guide]) assert.doesNotMatch(page, /open[- ]source|coming soon|waitlist|early access|\bbeta\b/i);
 });
