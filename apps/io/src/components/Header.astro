@@ -44,7 +44,11 @@ const showLanguageSwitcher = isLocalizedMarketingPath(path);
     const target = event.target;
     if (!(target instanceof Node)) return;
     document.querySelectorAll<HTMLElement>('.site-header .lang').forEach((root) => {
-      if (root.contains(target)) return;
+      if (root.contains(target)) {
+        root.classList.remove('lang-dismissed');
+        return;
+      }
+      root.classList.add('lang-dismissed');
       const active = document.activeElement;
       if (active instanceof HTMLElement && root.contains(active)) active.blur();
     });
@@ -52,15 +56,33 @@ const showLanguageSwitcher = isLocalizedMarketingPath(path);
 
   // The family switcher opens on :hover as well as focus. Escape normally
   // blurs its trigger, but a stationary pointer can keep :hover active; hold
-  // an explicit dismissed state until the visitor leaves or reopens it.
+  // an explicit dismissed state until the visitor leaves or reopens it. Ignore
+  // the library's transient refocus after Escape so a continued pointer hover
+  // can reopen the menu only when the user actually re-enters it.
   document.querySelectorAll<HTMLElement>('.site-header .lang').forEach((root) => {
     const trigger = root.querySelector<HTMLButtonElement>('.lang-trigger');
+    let ignoreNextFocusReset = false;
+    const clearDismissal = () => {
+      ignoreNextFocusReset = false;
+      root.classList.remove('lang-dismissed');
+    };
+
     root.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') root.classList.add('lang-dismissed');
-    });
-    root.addEventListener('pointerenter', () => root.classList.remove('lang-dismissed'));
+      if (event.key !== 'Escape') return;
+      root.classList.add('lang-dismissed');
+      ignoreNextFocusReset = true;
+      setTimeout(() => { ignoreNextFocusReset = false; }, 150);
+    }, { capture: true });
+
+    root.addEventListener('pointerenter', clearDismissal);
     root.addEventListener('pointerleave', () => root.classList.remove('lang-dismissed'));
-    root.addEventListener('focusin', () => root.classList.remove('lang-dismissed'));
-    trigger?.addEventListener('click', () => root.classList.remove('lang-dismissed'));
+    root.addEventListener('focusin', () => {
+      if (ignoreNextFocusReset) {
+        ignoreNextFocusReset = false;
+        return;
+      }
+      root.classList.remove('lang-dismissed');
+    });
+    trigger?.addEventListener('click', clearDismissal);
   });
 </script>
