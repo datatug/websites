@@ -67,15 +67,19 @@ const showLanguageSwitcher = isLocalizedMarketingPath(path);
     // Set only while the library's Escape handler moves focus back onto the
     // trigger: that focusin is not the visitor reopening the menu.
     let ignoreNextFocusReset = false;
+    // What is shown: open on hover or focus, unless dismissed.
+    const syncExpanded = () => {
+      const shown = !root.classList.contains('lang-dismissed') && root.matches(':hover, :focus-within');
+      trigger?.setAttribute('aria-expanded', String(shown));
+    };
     const dismiss = () => {
       root.classList.add('lang-dismissed');
-      trigger?.setAttribute('aria-expanded', 'false');
+      syncExpanded();
     };
     const clearDismissal = () => {
       ignoreNextFocusReset = false;
-      if (!root.classList.contains('lang-dismissed')) return;
       root.classList.remove('lang-dismissed');
-      if (root.matches(':hover, :focus-within')) trigger?.setAttribute('aria-expanded', 'true');
+      syncExpanded();
     };
     dismissers.set(root, () => {
       const active = document.activeElement;
@@ -89,10 +93,12 @@ const showLanguageSwitcher = isLocalizedMarketingPath(path);
 
     root.addEventListener('pointerenter', clearDismissal);
     root.addEventListener('pointerleave', clearDismissal);
+    root.addEventListener('focusout', () => setTimeout(syncExpanded, 0));
     root.addEventListener('pointerdown', clearDismissal);
     root.addEventListener('focusin', () => {
       if (ignoreNextFocusReset) {
         ignoreNextFocusReset = false;
+        syncExpanded();
         return;
       }
       clearDismissal();
