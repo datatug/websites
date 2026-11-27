@@ -100,7 +100,7 @@ export function browserMatrices(event, sites) {
   const builds = jobs.flatMap(([site, shards]) => {
     if (!sites[site]) return [];
     const configs = new Set(shards.filter(({ shared }) => shared).map(({ config }) => config));
-    return [...configs].map((config) => ({ site, config }));
+    return configs.size ? [{ site, configs: [...configs] }] : [];
   });
   return { ...Object.fromEntries(jobs), builds };
 }

@@ -82,9 +82,11 @@ test('every selected browser configuration has exactly one build for all its sha
     ['workflow_dispatch', [12, 6, 5], 7],
   ]) {
     const matrix = browserMatrices(event, { ...ALL, focus: true });
-    const selected = new Map(matrix.builds.map(({ site, config }) => [`${site}-${config.id}`, config]));
+    const entries = matrix.builds.flatMap(({ site, configs }) => configs.map((config) => [`${site}-${config.id}`, config]));
+    const selected = new Map(entries);
     assert.equal(selected.size, builds, event);
-    assert.equal(matrix.builds.length, builds, event);
+    assert.equal(entries.length, builds, event);
+    assert.equal(new Set(matrix.builds.map(({ site }) => site)).size, matrix.builds.length, event);
     assert.deepEqual([matrix.ai.length, matrix.io.length, matrix.app.length], counts, event);
     for (const site of Object.keys(ALL)) {
       for (const { config, shared } of matrix[site]) {
