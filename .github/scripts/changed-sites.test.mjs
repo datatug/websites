@@ -76,10 +76,10 @@ test('nightly runs only exhaustive walks and routine CI runs the normal suite wi
 
 test('every selected browser configuration has exactly one build for all its shards', () => {
   for (const [event, counts, builds] of [
-    ['pull_request', [17, 9, 15], 13],
-    ['push', [5, 3, 10], 13],
-    ['schedule', [12, 6, 5], 12],
-    ['workflow_dispatch', [12, 6, 5], 12],
+    ['pull_request', [17, 9, 15], 12],
+    ['push', [5, 3, 10], 5],
+    ['schedule', [12, 6, 5], 7],
+    ['workflow_dispatch', [12, 6, 5], 7],
   ]) {
     const matrix = browserMatrices(event, { ...ALL, focus: true });
     const selected = new Map(matrix.builds.map(({ site, config }) => [`${site}-${config.id}`, config]));
@@ -87,11 +87,14 @@ test('every selected browser configuration has exactly one build for all its sha
     assert.equal(matrix.builds.length, builds, event);
     assert.deepEqual([matrix.ai.length, matrix.io.length, matrix.app.length], counts, event);
     for (const site of Object.keys(ALL)) {
-      for (const { config } of matrix[site]) assert.deepEqual(selected.get(`${site}-${config.id}`), config);
+      for (const { config, shared } of matrix[site]) {
+        const artifact = selected.get(`${site}-${config.id}`);
+        assert.deepEqual(artifact, shared ? config : undefined);
+      }
     }
   }
   const aiOnly = browserMatrices('pull_request', sitesFor(['apps/ai/src/install/guides.ts']));
-  assert.deepEqual(aiOnly.builds.map(({ site }) => site), Array(5).fill('ai'));
+  assert.deepEqual(aiOnly.builds, []);
   assert.equal(aiOnly.ai.length, 5);
   assert.deepEqual(browserMatrices('pull_request', sitesFor(['README.md'])).builds, []);
 });

@@ -86,18 +86,20 @@ export function browserMatrices(event, sites) {
   const nightly = event === 'schedule' || event === 'workflow_dispatch';
   const jobs = SITES.map((site) => {
     const parts = browserParts(event, sites.focus, { ai: 3, io: 2, app: 1 }[site], site === 'app' ? 2 : 1);
-    const shards = browserConfigs[site].flatMap((config) => parts.map((part) => ({ config, part })));
+    const shared = parts.length > 1;
+    const shards = browserConfigs[site].flatMap((config) => parts.map((part) => ({ config, part, shared })));
     if (site === 'ai' && !nightly) {
       shards.push({
         config: { ...browserConfigs.ai[1], id: 'examples', name: 'component examples', preview: '1', grep: 'reusable' },
         part: { name: 'all', args: '', unit: true },
+        shared: false,
       });
     }
     return [site, shards];
   });
   const builds = jobs.flatMap(([site, shards]) => {
     if (!sites[site]) return [];
-    const configs = new Set(shards.map(({ config }) => config));
+    const configs = new Set(shards.filter(({ shared }) => shared).map(({ config }) => config));
     return [...configs].map((config) => ({ site, config }));
   });
   return { ...Object.fromEntries(jobs), builds };
