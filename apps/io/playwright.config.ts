@@ -13,6 +13,9 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const PORT = Number(process.env.E2E_PORT ?? 4340);
 
+// CI restores the exact configuration's dist before starting Wrangler.
+const build = process.env.E2E_PREBUILT === '1' ? 'test -f dist/404.html' : 'pnpm exec astro build';
+
 export default defineConfig({
   testDir: './tests/e2e',
   timeout: 45_000,
@@ -30,7 +33,7 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `pnpm exec astro build && pnpm exec wrangler dev --port ${PORT} --ip 127.0.0.1`,
+        command: `${build} && pnpm exec wrangler dev --port ${PORT} --ip 127.0.0.1`,
         url: `http://localhost:${PORT}/`,
         reuseExistingServer: false,
         timeout: 180_000,

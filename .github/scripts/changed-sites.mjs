@@ -60,6 +60,49 @@ export function browserParts(event, focus, walkShards, restShards = 1) {
   return [...walks, ...rest];
 }
 
+// These configurations are shared by the build jobs and their Playwright shards.
+const browserConfigs = {
+  ai: [
+    { id: 'live', name: 'live demo', mode: 'live', live: 'true', index: 'noindex', indexable: 'false', handoff: 'demo', project: '' },
+    { id: 'fallback', name: 'fallback', mode: 'fallback', live: 'false', index: 'noindex', indexable: 'false', handoff: 'demo', project: '' },
+    { id: 'launch', name: 'launch (live, indexable)', mode: 'live', live: 'true', index: 'indexable', indexable: 'true', handoff: 'demo', project: '' },
+    { id: 'project', name: 'live demo, project chat', mode: 'live', live: 'true', index: 'noindex', indexable: 'false', handoff: 'project', project: 'true' },
+  ],
+  io: [
+    { id: 'live', name: 'live demo', live: 'true', project: '' },
+    { id: 'fallback', name: 'fallback', live: 'false', project: '' },
+    { id: 'project', name: 'live demo, project chat', live: 'true', project: 'true' },
+  ],
+  app: [
+    { id: 'fallback', name: 'fallback', mode: 'fallback', live: 'false', project: '', indexable: 'false', index: 'noindex', handoff: 'demo' },
+    { id: 'live', name: 'live demo', mode: 'live', live: 'true', project: '', indexable: 'false', index: 'noindex', handoff: 'demo' },
+    { id: 'project', name: 'live demo, project chat', mode: 'live', live: 'true', project: 'true', indexable: 'false', index: 'noindex', handoff: 'project' },
+    { id: 'indexable', name: 'indexable', mode: 'fallback', live: 'false', project: '', indexable: 'true', index: 'indexable', handoff: 'demo' },
+    { id: 'checkout', name: 'pro checkout armed', mode: 'fallback', live: 'false', project: '', indexable: 'false', index: 'noindex', handoff: 'demo', armed: '1', businessArmed: '1' },
+  ],
+};
+
+export function browserMatrices(event, sites) {
+  const nightly = event === 'schedule' || event === 'workflow_dispatch';
+  const jobs = SITES.map((site) => {
+    const parts = browserParts(event, sites.focus, { ai: 3, io: 2, app: 1 }[site], site === 'app' ? 2 : 1);
+    const shards = browserConfigs[site].flatMap((config) => parts.map((part) => ({ config, part })));
+    if (site === 'ai' && !nightly) {
+      shards.push({
+        config: { ...browserConfigs.ai[1], id: 'examples', name: 'component examples', preview: '1', grep: 'reusable' },
+        part: { name: 'all', args: '', unit: true },
+      });
+    }
+    return [site, shards];
+  });
+  const builds = jobs.flatMap(([site, shards]) => {
+    if (!sites[site]) return [];
+    const configs = new Set(shards.map(({ config }) => config));
+    return [...configs].map((config) => ({ site, config }));
+  });
+  return { ...Object.fromEntries(jobs), builds };
+}
+
 export function selectSites(base, head, event, baseRef) {
   // Retargeting a stacked PR to main may not start another run, so keep all checks on stacked PRs.
   if (event === 'pull_request' && baseRef !== 'main') return allSites('pull request targets a branch other than main');
@@ -76,10 +119,12 @@ export function selectSites(base, head, event, baseRef) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const [base, head, event = 'pull_request', baseRef = 'main'] = process.argv.slice(2);
   const result = selectSites(base, head, event, baseRef);
+  const matrices = browserMatrices(event, result);
   for (const [k, v] of Object.entries({
     ...result,
-    aiParts: JSON.stringify(browserParts(event, result.focus, 3)),
-    ioParts: JSON.stringify(browserParts(event, result.focus, 2)),
-    appParts: JSON.stringify(browserParts(event, result.focus, 1, 2)),
+    aiMatrix: JSON.stringify(matrices.ai),
+    ioMatrix: JSON.stringify(matrices.io),
+    appMatrix: JSON.stringify(matrices.app),
+    buildMatrix: JSON.stringify(matrices.builds),
   })) console.log(`${k}=${v}`);
 }

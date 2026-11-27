@@ -51,9 +51,10 @@ jobs:
       io: ${{ steps.sites.outputs.io }}
       app: ${{ steps.sites.outputs.app }}
       aiOnly: ${{ steps.sites.outputs.aiOnly }}
-      aiParts: ${{ steps.sites.outputs.aiParts }}
-      ioParts: ${{ steps.sites.outputs.ioParts }}
-      appParts: ${{ steps.sites.outputs.appParts }}
+      aiMatrix: ${{ steps.sites.outputs.aiMatrix }}
+      ioMatrix: ${{ steps.sites.outputs.ioMatrix }}
+      appMatrix: ${{ steps.sites.outputs.appMatrix }}
+      buildMatrix: ${{ steps.sites.outputs.buildMatrix }}
       nightly: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -172,27 +173,61 @@ jobs:
 
   # Run the normal suite with a short keyboard check. Add the sharded full walks for focus-related
   # pull requests. On the nightly schedule, the same build modes run only the exhaustive walks.
+  browser-build:
+    name: browser build (${{ matrix.site }} · ${{ matrix.config.name }})
+    needs: changes
+    if: needs.changes.outputs.buildMatrix != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.buildMatrix) }}
+    env:
+      SITE: ${{ matrix.site }}
+      PUBLIC_DEMO_LIVE: ${{ matrix.config.live }}
+      PUBLIC_DEMO_PROJECT_LIVE: ${{ matrix.config.project }}
+      PUBLIC_SITE_INDEXABLE: ${{ matrix.config.indexable }}
+      PREVIEW_ROUTES: ${{ matrix.config.preview }}
+      PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED: ${{ matrix.config.armed }}
+      PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED: ${{ matrix.config.businessArmed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: "26" }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - name: Build and package the site
+        run: |
+          set -euo pipefail
+          pnpm --dir "apps/$SITE" build
+          outputs=("apps/$SITE/dist")
+          # The landing tests also read the datatug.io build made with these flags.
+          if [[ "$SITE" == app ]]; then
+            pnpm --dir apps/io build
+            outputs+=(apps/io/dist)
+          fi
+          tar -czf "$RUNNER_TEMP/browser-dist.tar.gz" "${outputs[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-dist-${{ matrix.site }}-${{ matrix.config.id }}
+          path: ${{ runner.temp }}/browser-dist.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+          overwrite: true
+
   e2e:
     name: e2e (${{ matrix.config.name }} · ${{ matrix.part.name }})
-    needs: changes
-    if: needs.changes.outputs.ai != 'false'
+    needs: [changes, browser-build]
+    if: "!cancelled() && needs.changes.result == 'success' && needs.changes.outputs.ai != 'false'"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        config:
-          # the two modes of the page, as built before launch (not indexable)
-          - { name: "live demo", mode: live, live: "true", index: noindex, indexable: "false", handoff: demo, project: "" }
-          - { name: "fallback", mode: fallback, live: "false", index: noindex, indexable: "false", handoff: demo, project: "" }
-          # the configuration the launch builds: live demo, indexable
-          - { name: "launch (live, indexable)", mode: live, live: "true", index: indexable, indexable: "true", handoff: demo, project: "" }
-          # the live demo handing off to the demo project's start-chat page (PUBLIC_DEMO_PROJECT_LIVE, set by no workflow yet)
-          - { name: "live demo, project chat", mode: live, live: "true", index: noindex, indexable: "false", handoff: project, project: "true" }
-        part: ${{ fromJSON(needs.changes.outputs.aiParts) }}
-        include: >-
-          ${{ fromJSON(needs.changes.outputs.nightly == 'true' && '[]' ||
-          '[{"config":{"name":"component examples","mode":"fallback","live":"false","index":"noindex","indexable":"false","handoff":"demo","project":"","preview":"1","grep":"reusable"},"part":{"name":"all","args":"","unit":true}}]') }}
+        include: ${{ fromJSON(needs.changes.outputs.aiMatrix) }}
     env:
       PUBLIC_DEMO_LIVE: ${{ matrix.config.live }}
       PUBLIC_DEMO_PROJECT_LIVE: ${{ matrix.config.project }}
@@ -205,19 +240,21 @@ jobs:
         with: { node-version: "26" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: browser-dist-ai-${{ matrix.config.id }}
+          path: ${{ runner.temp }}
+      - run: tar -xzf "$RUNNER_TEMP/browser-dist.tar.gz"
       - uses: ./.github/actions/playwright-chromium
         with: { package: datatug-ai }
-      # Build this configuration, prove it IS this configuration (read from the output), and run the unit
-      # tests that inspect the build: they read the mode from the output, never from the environment.
-      - if: matrix.part.unit
-        run: pnpm --filter datatug-ai build
+      # Assert the configuration from the built files before running their unit tests.
       - if: matrix.part.unit
         run: pnpm --filter datatug-ai expect-build ${{ matrix.config.mode }} ${{ matrix.config.index }} ${{ matrix.config.handoff }}
       - if: matrix.part.unit
         run: pnpm --filter datatug-ai test
-      # Playwright builds the same configuration again and serves it with wrangler dev (Workers Assets, headers, redirects), not the dev server.
       - name: Playwright (${{ matrix.part.name }})
         env:
+          E2E_PREBUILT: "1"
           E2E_GREP: ${{ matrix.config.grep }}
           PW_ARGS: ${{ matrix.part.args }}
         run: |
@@ -233,8 +270,8 @@ jobs:
   # Split like the datatug.ai lanes above: the Tab walks in two shards, everything else in a third job.
   e2e-io:
     name: e2e datatug.io (${{ matrix.config.name }} · ${{ matrix.part.name }})
-    needs: changes
-    if: needs.changes.outputs.io != 'false'
+    needs: [changes, browser-build]
+    if: "!cancelled() && needs.changes.result == 'success' && needs.changes.outputs.io != 'false'"
     runs-on: ubuntu-latest
     # Include dependency setup and the full suite; run 39996801992 hit 20m
     # after 113 passing tests. Match the landing suite's bounded allowance.
@@ -242,14 +279,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config:
-          # the explicit live-contract build: the demo on datatug.app described as live only after verification
-          - { name: "live demo", live: "true", project: "" }
-          # the honest fallback a host gets when it says nothing: the Ask section links to the prototype
-          - { name: "fallback", live: "false", project: "" }
-          # the demo handing off to the demo project's start-chat page (PUBLIC_DEMO_PROJECT_LIVE, set by no workflow yet)
-          - { name: "live demo, project chat", live: "true", project: "true" }
-        part: ${{ fromJSON(needs.changes.outputs.ioParts) }}
+        include: ${{ fromJSON(needs.changes.outputs.ioMatrix) }}
     env:
       PUBLIC_DEMO_LIVE: ${{ matrix.config.live }}
       PUBLIC_DEMO_PROJECT_LIVE: ${{ matrix.config.project }}
@@ -260,17 +290,21 @@ jobs:
         with: { node-version: "26" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: browser-dist-io-${{ matrix.config.id }}
+          path: ${{ runner.temp }}
+      - run: tar -xzf "$RUNNER_TEMP/browser-dist.tar.gz"
       - uses: ./.github/actions/playwright-chromium
         with: { package: datatug-io }
-      # Playwright builds datatug.io (no preview routes), serves the build with wrangler dev and runs the home page tests:
-      # hero, Ask section hand-off, Incidentius, sources strip, overflow at five widths in light and dark, axe.
       - name: Playwright (${{ matrix.part.name }})
         env:
+          E2E_PREBUILT: "1"
           PW_ARGS: ${{ matrix.part.args }}
         run: |
           read -ra args <<<"$PW_ARGS"
           pnpm --filter datatug-io test:e2e "${args[@]}"
-      # the unit tests that read the build the Playwright step just made (the mode comes from the output)
+      # the unit tests that read the shared build (the mode comes from the output)
       - if: matrix.part.unit
         run: pnpm --filter datatug-io test
       - if: failure()
@@ -284,25 +318,14 @@ jobs:
   # test in two shards.
   e2e-app:
     name: e2e datatug.app landing (${{ matrix.config.name }} · ${{ matrix.part.name }})
-    needs: changes
-    if: needs.changes.outputs.app != 'false'
+    needs: [changes, browser-build]
+    if: "!cancelled() && needs.changes.result == 'success' && needs.changes.outputs.app != 'false'"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        config:
-          # the honest fallback a host gets when it says nothing: the Ask section links to the AI page on datatug.io
-          - { name: "fallback", mode: fallback, live: "false", project: "", indexable: "false", index: noindex, handoff: demo }
-          # the explicit live-contract build: the demo on datatug.app described as live only after verification
-          - { name: "live demo", mode: live, live: "true", project: "", indexable: "false", index: noindex, handoff: demo }
-          # the demo handing off to the demo project's start-chat page (PUBLIC_DEMO_PROJECT_LIVE, set by no workflow yet)
-          - { name: "live demo, project chat", mode: live, live: "true", project: "true", indexable: "false", index: noindex, handoff: project }
-          # the configuration the cutover builds: indexable (no noindex anywhere)
-          - { name: "indexable", mode: fallback, live: "false", project: "", indexable: "true", index: indexable, handoff: demo }
-          # the pricing page with live Pro checkout armed (PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED=1, the value deploy-app.yml builds when the repository variable DATATUG_PRO_CHECKOUT_ENABLED is 1): Pro's Subscribe is a link
-          - { name: "pro checkout armed", mode: fallback, live: "false", project: "", indexable: "false", index: noindex, handoff: demo, armed: "1", businessArmed: "1" }
-        part: ${{ fromJSON(needs.changes.outputs.appParts) }}
+        include: ${{ fromJSON(needs.changes.outputs.appMatrix) }}
     env:
       PUBLIC_DEMO_LIVE: ${{ matrix.config.live }}
       PUBLIC_DEMO_PROJECT_LIVE: ${{ matrix.config.project }}
@@ -316,23 +339,21 @@ jobs:
         with: { node-version: "26" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: browser-dist-app-${{ matrix.config.id }}
+          path: ${{ runner.temp }}
+      - run: tar -xzf "$RUNNER_TEMP/browser-dist.tar.gz"
       - uses: ./.github/actions/playwright-chromium
         with: { package: datatug-app-landing }
-      # Build this configuration, prove it IS this configuration (read from the output), and run the unit tests that inspect the
-      # build: they read the mode from the output, never from the environment.
-      # datatug.io's build too: the tests compare the five inner pages datatug.io still has (words, links, colours of every link and button) with datatug.io's own
-      # (the browser tests read it as well, so every part builds it)
-      - run: pnpm --filter datatug-io build
-      - if: matrix.part.unit
-        run: pnpm --filter datatug-app-landing build
+      # Assert the configuration from the built files before running their unit tests.
       - if: matrix.part.unit
         run: pnpm --filter datatug-app-landing expect-build ${{ matrix.config.mode }} ${{ matrix.config.index }} ${{ matrix.config.handoff }}
       - if: matrix.part.unit
         run: pnpm --filter datatug-app-landing test:built
-      # Playwright builds the same configuration again and serves it with wrangler dev (Workers Assets, headers, 404 pages), not the
-      # dev server: the home page in both languages, the switcher, the old-link forwarder, overflow at five widths in light and dark, axe.
       - name: Playwright (${{ matrix.part.name }})
         env:
+          E2E_PREBUILT: "1"
           PW_ARGS: ${{ matrix.part.args }}
         run: |
           read -ra args <<<"$PW_ARGS"
@@ -380,7 +401,7 @@ jobs:
   ci-gate:
     name: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'nightly keyboard gate' || 'ci gate' }}
     if: always()
-    needs: [workflows, changes, build, handoff-unset, handoff-project, e2e, e2e-io, e2e-app, e2e-app-pricing-states]
+    needs: [workflows, changes, build, handoff-unset, handoff-project, browser-build, e2e, e2e-io, e2e-app, e2e-app-pricing-states]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
