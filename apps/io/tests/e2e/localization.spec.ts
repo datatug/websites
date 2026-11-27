@@ -49,9 +49,22 @@ test('language dropdown works with keyboard, closes on outside click and Escape,
   await page.keyboard.press('Escape');
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await expect(dropdown.getByRole('menuitem', { name: 'Русский' })).toBeHidden();
+  // Escape on the focused trigger leaves keyboard reopen working.
+  await page.locator('main h1').click();
+  await trigger.focus();
+  await expect(dropdown.getByRole('menuitem', { name: 'Русский' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dropdown.getByRole('menuitem', { name: 'Русский' })).toBeHidden();
 
+  // Hover-opened, focus elsewhere: Escape still dismisses it.
+  await page.locator('main h1').click();
   await trigger.hover();
   await expect(dropdown.getByRole('menuitem', { name: 'Русский' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(dropdown.getByRole('menuitem', { name: 'Русский' })).toBeHidden();
+
+  await trigger.hover();
   await trigger.click();
   await page.keyboard.press('Escape');
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');

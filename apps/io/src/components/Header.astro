@@ -49,6 +49,7 @@ const showLanguageSwitcher = isLocalizedMarketingPath(path);
         return;
       }
       root.classList.add('lang-dismissed');
+      root.querySelector('.lang-trigger')?.setAttribute('aria-expanded', 'false');
       const active = document.activeElement;
       if (active instanceof HTMLElement && root.contains(active)) active.blur();
     });
@@ -56,33 +57,53 @@ const showLanguageSwitcher = isLocalizedMarketingPath(path);
 
   // The family switcher opens on :hover as well as focus. Escape normally
   // blurs its trigger, but a stationary pointer can keep :hover active; hold
-  // an explicit dismissed state until the visitor leaves or reopens it. Ignore
-  // the library's transient refocus after Escape so a continued pointer hover
-  // can reopen the menu only when the user actually re-enters it.
-  document.querySelectorAll<HTMLElement>('.site-header .lang').forEach((root) => {
+  // an explicit dismissed state until the visitor leaves or reopens it.
+  // Escape dismisses an open switcher wherever focus is (a hover-opened menu
+  // has none inside it), and aria-expanded always follows what is shown.
+  const roots = [...document.querySelectorAll<HTMLElement>('.site-header .lang')];
+  const dismissers = new Map<HTMLElement, () => void>();
+  roots.forEach((root) => {
     const trigger = root.querySelector<HTMLButtonElement>('.lang-trigger');
+    // Set only while the library's Escape handler moves focus back onto the
+    // trigger: that focusin is not the visitor reopening the menu.
     let ignoreNextFocusReset = false;
+    const dismiss = () => {
+      root.classList.add('lang-dismissed');
+      trigger?.setAttribute('aria-expanded', 'false');
+    };
     const clearDismissal = () => {
       ignoreNextFocusReset = false;
+      if (!root.classList.contains('lang-dismissed')) return;
       root.classList.remove('lang-dismissed');
+      if (root.matches(':hover, :focus-within')) trigger?.setAttribute('aria-expanded', 'true');
     };
-
-    root.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape') return;
-      root.classList.add('lang-dismissed');
-      ignoreNextFocusReset = true;
-      setTimeout(() => { ignoreNextFocusReset = false; }, 150);
-    }, { capture: true });
+    dismissers.set(root, () => {
+      const active = document.activeElement;
+      // The library refocuses the trigger synchronously during this keydown;
+      // a timer (not a microtask, which would run between listeners) ends
+      // the window once the whole dispatch is done.
+      ignoreNextFocusReset = root.contains(active) && active !== trigger;
+      if (ignoreNextFocusReset) setTimeout(() => { ignoreNextFocusReset = false; }, 0);
+      dismiss();
+    });
 
     root.addEventListener('pointerenter', clearDismissal);
-    root.addEventListener('pointerleave', () => root.classList.remove('lang-dismissed'));
+    root.addEventListener('pointerleave', clearDismissal);
+    root.addEventListener('pointerdown', clearDismissal);
     root.addEventListener('focusin', () => {
       if (ignoreNextFocusReset) {
         ignoreNextFocusReset = false;
         return;
       }
-      root.classList.remove('lang-dismissed');
+      clearDismissal();
     });
     trigger?.addEventListener('click', clearDismissal);
   });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    for (const root of roots) {
+      const open = root.matches(':hover, :focus-within') || root.querySelector('.lang-trigger')?.getAttribute('aria-expanded') === 'true';
+      if (open && !root.classList.contains('lang-dismissed')) dismissers.get(root)?.();
+    }
+  }, { capture: true });
 </script>
