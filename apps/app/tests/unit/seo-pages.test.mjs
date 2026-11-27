@@ -321,7 +321,7 @@ test('the cross-source joins page defines each term, shows real TugQL and CLI sy
   assert.match(html, /<h2 id="what-datatug-does">Cross-database joins: what DataTug does and does not do<\/h2>/);
   assert.match(html, /database: chinook/);
   assert.match(html, /database: geo/);
-  assert.match(html, /datatug query run --project \.\/demo-project-1 --query sales\/chinook-sales-per-capita --env local --format json/);
+  assert.match(html, /datatug query run --project \.\/demo-project-1 --query sales\/chinook-sales-per-capita --env local --as boss --role admin --format json/);
   assert.match(html, /not a recorded PostgreSQL-to-MySQL result/);
   assert.match(html, /does not accept --no-policies/);
   assert.match(html, /<span>Cross-source TugQL joins in the CLI<\/span>/);
