@@ -22,7 +22,11 @@ import cyrillicUrl from '@fontsource/caveat/files/caveat-cyrillic-600-normal.wof
 /** Resolution of the drawing: one em is this many units. */
 const UNITS = 1000;
 
-const load = (dataUrl: string): Font => create(Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64')) as Font;
+const load = (dataUrl: string): Font => {
+  const payload = dataUrl.slice(dataUrl.indexOf(',') + 1);
+  const bytes = Uint8Array.from(atob(payload), (ch) => ch.charCodeAt(0));
+  return create(bytes as Parameters<typeof create>[0]) as Font;
+};
 
 let fonts: { latin: Font; cyrillic: Font } | undefined;
 const fontFor = (script: 'latin' | 'cyrillic'): Font => (fonts ??= { latin: load(latinUrl), cyrillic: load(cyrillicUrl) })[script];
