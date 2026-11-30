@@ -90,6 +90,12 @@ const pages = [
     phrases: ['postgresql online playground', 'postgresql playground', 'postgresql sample database', 'adventureworks', 'employees sample database', 'northwind', 'no install', 'no account', 'structured query language'],
   },
   {
+    file: 'en/learn/postgresql-employees-sample-database/index.html',
+    url: 'https://datatug.app/en/learn/postgresql-employees-sample-database/',
+    h1: 'PostgreSQL Employees sample database',
+    phrases: ['postgresql employees sample database', 'employees sample database schema', 'sample employee database sql queries', 'employees database postgresql', 'structured query language', 'open-source relational database', 'no install', 'no account'],
+  },
+  {
     file: 'en/learn/ai/what-is-an-mcp-server/index.html',
     url: 'https://datatug.app/en/learn/ai/what-is-an-mcp-server/',
     h1: 'What is an MCP server',
@@ -301,6 +307,38 @@ test('the PostgreSQL playground learn page defines each term, stays precise, and
   assert.match(read('en/learn/index.html'), /href="\/en\/learn\/postgresql-online-playground\/"/);
   assert.match(read('en/demo/index.html'), /href="\/en\/learn\/postgresql-online-playground\/"[^>]*>PostgreSQL sample databases you can open</);
   assert.match(read('en/learn/join-postgresql-and-mysql/index.html'), /href="\/en\/learn\/postgresql-online-playground\/"/);
+  assert.match(html, /href="\/en\/learn\/postgresql-employees-sample-database\/"[^>]*>Employees sample database</);
+});
+
+test('the Employees sample database learn page defines each term, names the hosted schema, and links the demo', opts, () => {
+  const html = read('en/learn/postgresql-employees-sample-database/index.html');
+  const lede = decode(html.match(/<p class="learn-lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
+  assert.match(lede, /PostgreSQL is an open-source relational database/);
+  assert.match(lede, /A sample database is a ready-made dataset for learning and testing SQL/);
+  assert.match(lede, /Structured Query Language/);
+  assert.match(lede, /The PostgreSQL Employees sample database is a selected subset of the MySQL Employees sample/);
+  assert.match(lede, /no install and no account/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/employees-postgresql"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/employees-postgresql\/table\/employees"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/employees-postgresql\/table\/departments"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/employees-postgresql\/table\/dept_emp"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/employees-postgresql\/table\/dept_manager"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/employees-postgresql\/table\/titles"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/employees-postgresql\/table\/salaries"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/employees-postgresql\/table\/current_dept_emp"/);
+  assert.match(html, /dept_emp_latest_date/);
+  assert.match(html, /9999-01-01/);
+  assert.match(html, /1,024 employees/);
+  assert.match(html, /CC BY-SA 3\.0 Unported/);
+  assert.match(html, /does not offer a box for typing SQL/);
+  assert.match(html, /SELECT d\.dept_no/);
+  assert.match(html, /FROM employees\.titles AS t/);
+  assert.match(html, /FROM employees\.dept_manager AS dm/);
+  assert.doesNotMatch(html, /coming soon|not available yet/i);
+  assert.match(read('en/learn/index.html'), /href="\/en\/learn\/postgresql-employees-sample-database\/"/);
+  assert.match(read('en/learn/postgresql-online-playground/index.html'), /href="\/en\/learn\/postgresql-employees-sample-database\/"[^>]*>Employees sample database</);
+  assert.match(read('en/learn/join-postgresql-and-mysql/index.html'), /href="\/en\/learn\/postgresql-employees-sample-database\/"/);
+  assert.match(read('en/learn/sql/index.html'), /href="\/en\/learn\/postgresql-employees-sample-database\/"/);
 });
 
 test('the cross-source joins page defines each term, shows real TugQL and CLI syntax, and links both ways with the join guide', opts, () => {
