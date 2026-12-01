@@ -14,6 +14,16 @@ if (!built && process.env.CI) throw new Error('dist/ is missing: build the site 
 const opts = { skip: built ? false : 'dist/ not built (run `pnpm build`)' };
 const read = (path) => readFileSync(join(dist, path), 'utf8');
 const decode = (value) => value.replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"');
+// Repeat until the string stops changing. One pass of this pattern can turn "<scr<script>ipt" back into "<script".
+const stripTags = (value) => {
+  let previous;
+  let current = value;
+  do {
+    previous = current;
+    current = current.replace(/<[^>]+>/g, '');
+  } while (current !== previous);
+  return current;
+};
 
 const pages = [
   {
@@ -255,7 +265,7 @@ test('the DataGrip compare page defines each term in the opening paragraph and l
 
 test('the DBeaver compare page defines each term in the opening paragraph and links other alternatives', opts, () => {
   const html = read('en/compare/dbeaver/index.html');
-  const lede = decode(html.match(/<p class="lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
+  const lede = decode(stripTags(html.match(/<p class="lede">([\s\S]*?)<\/p>/)[1]));
   assert.match(lede, /DBeaver alternatives are other tools you open instead of DBeaver/);
   assert.match(lede, /DBeaver Community is a free, open-source desktop database client/);
   assert.match(lede, /Top alternatives to DBeaver means a short list of those tools/);
