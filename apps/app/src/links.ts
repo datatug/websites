@@ -89,6 +89,7 @@ export const LINKS = {
   queryFirestoreWithSql: '/en/learn/query-firestore-with-sql/',
   joinPostgresqlAndMysql: '/en/learn/join-postgresql-and-mysql/',
   postgresqlOnlinePlayground: '/en/learn/postgresql-online-playground/',
+  postgresqlEmployeesSampleDatabase: '/en/learn/postgresql-employees-sample-database/',
   snowflakeId: '/en/learn/sql/snowflake-id/',
   queryBigQueryFromTheCommandLine: '/en/learn/sql/query-bigquery-from-the-command-line/',
   /** The supported-databases catalogue, and the dedicated CLI pages for MongoDB and Redis. */
@@ -142,7 +143,7 @@ export const COMPARE_PAGES = ['chat2db', 'datagrip', 'dbeaver', 'dbeaver-vs-data
 export const DATABASE_PAGES = ['mongodb', 'redis'] as const;
 
 /** Learn articles outside the four Chinook SQL lessons. */
-export const LEARN_ARTICLES = ['query-firestore-with-sql', 'join-postgresql-and-mysql', 'postgresql-online-playground', 'ai/what-is-an-mcp-server', 'sql/snowflake-id', 'sql/query-bigquery-from-the-command-line'] as const;
+export const LEARN_ARTICLES = ['query-firestore-with-sql', 'join-postgresql-and-mysql', 'postgresql-online-playground', 'postgresql-employees-sample-database', 'ai/what-is-an-mcp-server', 'sql/snowflake-id', 'sql/query-bigquery-from-the-command-line'] as const;
 
 export function painPointHref(slug: string): string {
   return `${LINKS.painPoints}${slug}/`;

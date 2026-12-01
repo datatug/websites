@@ -1,0 +1,102 @@
+---
+import LearnLayout from '../../../layouts/LearnLayout.astro';
+import Related from '../../../components/inner/Related.astro';
+import { LINKS } from '../../../links';
+
+const description = 'PostgreSQL Employees sample database: six tables, two views and read-only SQL examples. Browse the hosted demo in the browser. No install, no account.';
+const lede = 'PostgreSQL is an open-source relational database. A sample database is a ready-made dataset for learning and testing SQL (Structured Query Language). The PostgreSQL Employees sample database is a selected subset of the MySQL Employees sample, with employees, departments, salaries, titles and department assignments. DataTug is the database tool that opens this hosted, read-only edition in the browser, with no install and no account.';
+const demo = 'https://datatug.app/demo/ovdb/employees-postgresql';
+const table = (name: string) => `${demo}/table/${name}`;
+const toc = [
+  { id: 'open', label: 'Open the hosted demo' },
+  { id: 'schema', label: 'Employees sample database schema' },
+  { id: 'queries', label: 'Sample queries' },
+  { id: 'origin', label: 'Origin and licence' },
+  { id: 'next', label: 'Next steps' },
+];
+---
+<LearnLayout title="PostgreSQL Employees sample database" description={description} lede={lede} toc={toc}>
+<section id="open">
+  <h2>Open the hosted demo</h2>
+  <p>The employees database PostgreSQL edition is the <a href={demo}>Employees PostgreSQL demo</a>. It is hosted and read-only, and it opens with no install and no account. Go straight to the <a href={table('employees')}>employees table</a>, or start from the <a href="https://datatug.app/demo/ovdb">list of hosted PostgreSQL sample databases</a>. That list is the <a href={LINKS.postgresqlOnlinePlayground}>PostgreSQL online playground</a>. The databases are served through the public <a href="https://openvaultdb.com/">OpenVaultDB (OVDB)</a> server. The page holds no database credentials. You can browse tables and open rows. The page does not offer a box for typing SQL.</p>
+</section>
+<section id="schema">
+  <h2>Employees sample database schema</h2>
+  <p>The hosted catalog keeps six tables and two views in the <code>employees</code> schema. This is the browser-sized subset published in <a href="https://github.com/demo-db/employees">demo-db/employees</a>: 1,024 employees, nine departments, 24 manager assignments, 1,127 department-assignment rows, 1,524 title rows and 9,876 salary rows. That repository says the edition is a selected subset, not the complete upstream dataset, and that it does not include the full upstream 300,024 employees.</p>
+  <h3>employees</h3>
+  <p>One row per person. The primary key is <code>emp_no</code>. The other columns are <code>birth_date</code>, <code>first_name</code>, <code>last_name</code>, <code>gender</code> and <code>hire_date</code>. <a href={table('employees')}>Open the employees table</a>.</p>
+  <h3>departments</h3>
+  <p>The nine departments. The primary key is <code>dept_no</code>, and <code>dept_name</code> is the name. The dataset repository records a unique constraint on <code>dept_name</code>. The hosted names are Marketing, Finance, Human Resources, Production, Development, Quality Management, Sales, Research and Customer Service. <a href={table('departments')}>Open departments</a>.</p>
+  <h3>dept_emp</h3>
+  <p>Department assignments. The primary key is <code>emp_no</code> and <code>dept_no</code> together. <code>from_date</code> and <code>to_date</code> are the dates of the assignment. The published schema records foreign keys from <code>emp_no</code> to <code>employees.emp_no</code> and from <code>dept_no</code> to <code>departments.dept_no</code>. A current assignment uses <code>to_date</code> <code>9999-01-01</code>. <a href={table('dept_emp')}>Open dept_emp</a>.</p>
+  <h3>dept_manager</h3>
+  <p>Department managers. The primary key is <code>emp_no</code> and <code>dept_no</code> together, with <code>from_date</code> and <code>to_date</code>. The published schema records the same two foreign keys as <code>dept_emp</code>. A current manager uses <code>to_date</code> <code>9999-01-01</code>. <a href={table('dept_manager')}>Open dept_manager</a>.</p>
+  <h3>titles</h3>
+  <p>Job-title history. The primary key is <code>emp_no</code>, <code>title</code> and <code>from_date</code>. The hosted schema marks <code>to_date</code> as nullable. The published schema records a foreign key from <code>emp_no</code> to <code>employees.emp_no</code>. A current title uses <code>to_date</code> <code>9999-01-01</code>. <a href={table('titles')}>Open titles</a>.</p>
+  <h3>salaries</h3>
+  <p>Salary history. The primary key is <code>emp_no</code> and <code>from_date</code>. <code>salary</code> is an integer, and <code>to_date</code> is required. The published schema records a foreign key from <code>emp_no</code> to <code>employees.emp_no</code>. The upstream schema does not declare a currency, and this edition does not add one. A current salary uses <code>to_date</code> <code>9999-01-01</code>. <a href={table('salaries')}>Open salaries</a>.</p>
+  <h3>The two views</h3>
+  <p><code>dept_emp_latest_date</code> groups <code>dept_emp</code> by <code>emp_no</code> and keeps <code>MAX(from_date)</code> and <code>MAX(to_date)</code>. <code>current_dept_emp</code> joins <code>dept_emp</code> to that view on <code>emp_no</code>, <code>from_date</code> and <code>to_date</code>, and returns <code>emp_no</code>, <code>dept_no</code>, <code>from_date</code> and <code>to_date</code>. Both views are in the hosted list. <a href={table('current_dept_emp')}>Open current_dept_emp</a> and <a href={table('dept_emp_latest_date')}>dept_emp_latest_date</a>.</p>
+</section>
+<section id="queries">
+  <h2>Sample employee database SQL queries</h2>
+  <p>These sample employee database SQL queries are read-only <code>SELECT</code> statements for this schema. The examples qualify each relation with <code>employees</code>, the schema the hosted catalog uses. <code>employees.employees</code> is the employees table in that schema. Open the linked tables in the hosted demo to see the rows. That page browses tables and rows. It does not offer a box for typing these statements.</p>
+  <h3>Employees per department</h3>
+  <p>Count distinct employees whose department assignment is still open. Open <a href={table('departments')}>departments</a> and <a href={table('dept_emp')}>dept_emp</a>.</p>
+  <pre><code>SELECT d.dept_no,
+       d.dept_name,
+       COUNT(DISTINCT de.emp_no) AS current_employees
+FROM employees.departments AS d
+LEFT JOIN employees.dept_emp AS de
+  ON de.dept_no = d.dept_no
+ AND de.to_date = '9999-01-01'
+GROUP BY d.dept_no, d.dept_name
+ORDER BY current_employees DESC, d.dept_no;</code></pre>
+  <h3>Current salary by title</h3>
+  <p>Join each current title to the current salary on <code>emp_no</code>. Open <a href={table('titles')}>titles</a> and <a href={table('salaries')}>salaries</a>.</p>
+  <pre><code>SELECT t.title,
+       COUNT(DISTINCT t.emp_no) AS employees,
+       AVG(s.salary) AS average_salary
+FROM employees.titles AS t
+JOIN employees.salaries AS s
+  ON s.emp_no = t.emp_no
+ AND s.to_date = '9999-01-01'
+WHERE t.to_date = '9999-01-01'
+GROUP BY t.title
+ORDER BY average_salary DESC, t.title;</code></pre>
+  <h3>Department managers</h3>
+  <p>List the manager whose assignment is still open, with the department and the person. Open <a href={table('dept_manager')}>dept_manager</a>, <a href={table('departments')}>departments</a> and the <a href={table('employees')}>employees table</a>.</p>
+  <pre><code>SELECT dm.dept_no,
+       d.dept_name,
+       e.emp_no,
+       e.first_name,
+       e.last_name,
+       dm.from_date AS manager_since
+FROM employees.dept_manager AS dm
+JOIN employees.departments AS d
+  ON d.dept_no = dm.dept_no
+JOIN employees.employees AS e
+  ON e.emp_no = dm.emp_no
+WHERE dm.to_date = '9999-01-01'
+ORDER BY dm.dept_no, e.emp_no;</code></pre>
+</section>
+<section id="origin">
+  <h2>Origin and licence</h2>
+  <p>PostgreSQL, the database engine, is the public <a href="https://github.com/postgres/postgres">postgres/postgres</a> project. The Employees rows are a separate work. The <a href="https://github.com/demo-db/employees">demo-db/employees</a> repository describes a reproducible, browser-sized edition of the MySQL Employees sample. MySQL is a relational database. The source is <a href="https://github.com/datacharmer/test_db">datacharmer/test_db</a> at commit <code>e324b56193ca506ab7cc1ab143a9153d8c4535d7</code>. Its <code>employees.sql</code> header credits MySQL AB (2007/2008), original data creators Fusheng Wang and Carlo Zaniolo, schema author Giuseppe Maxia, and XML conversion by Patrick Crews. The header licenses the work under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0 Unported</a>. The selected, adapted database and its derived model metadata are distributed under the same licence. The upstream project says the sample data is fabricated and does not correspond to real people.</p>
+</section>
+<section id="next">
+  <h2>Next steps</h2>
+  <p>The <a href={LINKS.postgresqlOnlinePlayground}>PostgreSQL online playground</a> lists the other hosted editions, including AdventureWorks, Northwind, Chinook, Pubs and Sakila. <a href={LINKS.howTheDemoWorks}>How the demo works</a> describes the public project. The SQL lessons on <a href="/en/learn/sql/group-by-and-having/">GROUP BY and HAVING</a> and <a href="/en/learn/sql/joins-vs-subqueries/">JOINs vs subqueries</a> use the Chinook SQLite database. They do not run inside this PostgreSQL demo.</p>
+</section>
+<Related links={[
+  { href: demo, text: 'Employees PostgreSQL demo' },
+  { href: table('employees'), text: 'employees table' },
+  { href: LINKS.postgresqlOnlinePlayground, text: 'PostgreSQL online playground' },
+  { href: LINKS.howTheDemoWorks, text: 'How the demo works' },
+  { href: LINKS.demoPage, text: 'live DataTug demo' },
+  { href: '/en/learn/sql/joins-vs-subqueries/', text: 'SQL JOINs vs subqueries' },
+]} />
+</LearnLayout>
+<style>
+  pre { overflow-x: auto; max-width: 100%; }
+</style>
