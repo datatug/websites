@@ -6,8 +6,8 @@ import Breadcrumbs from '../../../components/seo/Breadcrumbs.astro';
 import { LINKS } from '../../../links';
 import '../../../styles/seo-article.css';
 
-const title = 'DBeaver alternative';
-const description = 'A DBeaver alternative when you want cross-source joins, a local database MCP server, the CLI and browser, and project files you can review in Git.';
+const title = 'DBeaver alternatives: when DataTug fits better';
+const description = 'DBeaver alternatives when you want cross-source joins, a local database MCP server, the CLI and browser, and project files you can review in Git.';
 const crumbs = [
   { name: 'Home', href: '/', item: 'https://datatug.app/' },
   { name: 'Compare', href: LINKS.compare, item: 'https://datatug.app/en/compare/' },
@@ -21,11 +21,11 @@ const crumbs = [
   <PageHeader
     eyebrow="Compare"
     title={title}
-    lede="A DBeaver alternative is another tool you open instead of DBeaver. SQL (Structured Query Language) is the language a database client sends to an engine. MCP (Model Context Protocol) is an open standard that lets an artificial intelligence (AI) application call tools. The command-line interface (CLI) is a terminal program. TugQL is DataTug's query language for sources and joins. A foreign key is a column constraint that points at a key in another table."
+    lede="DBeaver alternatives are other tools you open instead of DBeaver. DBeaver Community is a free, open-source desktop database client. Top alternatives to DBeaver means a short list of those tools. A DBeaver alternative is one tool in that list. SQL (Structured Query Language) is the language a database client sends to an engine. MCP (Model Context Protocol) is a standard way for artificial intelligence (AI) assistants to call tools. The command-line interface (CLI) is a terminal program. TugQL is DataTug's query language for sources and joins. A foreign key is a column constraint that points at a key in another table. DataTug is a data exploration tool for the sources a project opens, in a browser and from a terminal."
   />
   <Section>
     <div class="seo-prose">
-      <p><a href="https://dbeaver.io/">DBeaver Community</a> calls itself a free database management tool for personal projects, with a data editor and a SQL editor. The same page lists basic support for relational databases such as MySQL, SQL Server, and PostgreSQL. The commercial column on that page adds more engines, including NoSQL (not only SQL) databases, and one line: "MCP configuration to expose a database connection as an MCP server." This page does not describe how that commercial MCP server behaves, because the line does not say.</p>
+      <p><a href="https://dbeaver.io/">DBeaver Community</a> calls itself a free, open-source database management tool recommended for personal projects, with a data editor and a SQL editor. The public source is <a href="https://github.com/dbeaver/dbeaver">dbeaver/dbeaver</a> under the Apache License 2.0. The same page lists basic support for relational databases such as MySQL, SQL Server, and PostgreSQL. The DBeaver PRO column on that page adds more engines, including NoSQL (not only SQL) databases. The Community column and the DBeaver PRO column do not list an MCP server. A separate commercial column labeled dbvr, on the same page, includes one line: "MCP configuration to expose a database connection as an MCP server." People looking for a DBeaver MCP server will find that line there. This page does not describe how that server behaves, because the line does not say, and it does not treat the line as a DBeaver Community or DBeaver PRO feature.</p>
       <p>The <a href="https://dbeaver.com/docs/dbeaver/References-Panel/">References panel</a> shows related records from other tables connected by foreign keys, in both directions: the row a foreign key points at, and the rows that point at the current primary key. <a href="https://dbeaver.com/docs/dbeaver/Virtual-Keys/">Virtual keys</a> exist only in DBeaver, not in the database, and are stored in <code>data-sources.json</code>. <a href="https://dbeaver.com/docs/dbeaver/Custom-Diagrams/">Custom diagrams</a> can combine tables from different connections and database types. Relationships you draw there are stored as virtual foreign keys and do not modify the database.</p>
     </div>
   </Section>
@@ -41,13 +41,13 @@ const crumbs = [
           </tr>
           <tr>
             <th scope="row">MCP server</th>
-            <td>Community's feature list on dbeaver.io does not include MCP. The commercial list does, as configuration that exposes a database connection. No tool list is on that page.</td>
+            <td>Community's feature list on dbeaver.io does not include MCP. The DBeaver PRO list on that page does not include it either. A separate commercial column labeled dbvr does, as configuration that exposes a database connection. No tool list is on that page.</td>
             <td>DataTug's <a href={LINKS.mcpServer}>MCP for database</a> page describes that database MCP server. It ships in the CLI as a local server for project discovery and saved SQL. The <a href={LINKS.mcpServer}>database MCP server</a> is that local setup. <a href={LINKS.whatIsMcp}>What is an MCP server</a> defines the standard first.</td>
           </tr>
           <tr>
             <th scope="row">CLI and browser</th>
             <td>DBeaver Community is a desktop application. The pages cited here do not describe a browser workspace or a <code>datatug</code>-style CLI.</td>
-            <td><a href={LINKS.waysToUse}>Ways to use DataTug</a> is the browser, the terminal user interface (UI), and the CLI, with an agent as a third door. The <a href={LINKS.sqlCli}>SQL CLI tool</a> page is that terminal database client. The SQL editor in DBeaver is the part many people keep. This page does not claim to replace it.</td>
+            <td><a href={LINKS.waysToUse}>Ways to use DataTug</a> is the browser, the terminal user interface (UI), and the CLI, with an agent as a third door. The <a href={LINKS.sqlCli}>SQL CLI tool</a> page is that terminal database client. It says Windows PowerShell, for current amd64 releases, installs the CLI. The SQL editor in DBeaver is the part many people keep. This page does not claim to replace it.</td>
           </tr>
           <tr>
             <th scope="row">AI answers you can check</th>
@@ -56,17 +56,34 @@ const crumbs = [
           </tr>
           <tr>
             <th scope="row">Git</th>
-            <td>The DBeaver 26.2.3 notes on <a href="https://dbeaver.io/">dbeaver.io</a> say Git integration is enabled by default when existing Git projects are detected. That is integration with Git projects you already have.</td>
+            <td>The <a href="https://dbeaver.io/2026/10/18/dbeaver-26-2-3/">DBeaver 26.2.3 notes</a> say Git integration is now enabled by default when existing Git projects are detected. That is integration with Git projects you already have.</td>
             <td>The public <a href="/en/under-the-hood/how-the-demo-works/">demo project</a> is a Git repository of query and board files. The <a href={LINKS.knowledgeGraph}>knowledge graph</a> page says what that model is still growing into. It does not say the graph is finished.</td>
           </tr>
         </tbody>
       </table>
     </div>
   </Section>
+  <Section title="When to choose DataTug or DBeaver">
+    <div class="seo-prose">
+      <p>Choose DBeaver Community when you want the free desktop data editor and SQL editor, the References panel, virtual keys, and custom diagrams described above. Those stay inside the desktop client.</p>
+      <p>Choose DataTug when the question is a cross-source TugQL join, a local database MCP server with a published tool list, the CLI and the browser, or project files you can review in Git. A DBeaver alternative for Windows, on this page, is the CLI install the <a href={LINKS.sqlCli}>SQL CLI tool</a> page documents: Windows PowerShell, for current amd64 releases. The browser is the other door. This page does not describe a DataTug desktop application.</p>
+    </div>
+  </Section>
+  <Section title="Other DBeaver alternatives">
+    <div class="seo-prose">
+      <p>These DataTug pages cover other named comparisons, and the compare index:</p>
+      <ul>
+        <li><a href={LINKS.compareDatagrip}>DataGrip alternatives</a></li>
+        <li><a href={LINKS.compareDbeaverVsDatagrip}>DBeaver vs DataGrip</a></li>
+        <li><a href={LINKS.compareChat2db}>Chat2DB alternatives</a></li>
+        <li>The <a href={LINKS.compare}>compare</a> hub</li>
+      </ul>
+    </div>
+  </Section>
   <Section title="A fair stopping point">
     <div class="seo-prose">
       <p>Querying BigQuery? <a href={LINKS.queryBigQueryFromTheCommandLine}>Query BigQuery from the command line</a> is DataTug's dedicated CLI preview → approve → run path, under a byte cap.</p>
-      <p>DBeaver's references and virtual keys are a real way to move from a row to a related row inside the desktop client. Use them for that. Use DataTug when the question is a cross-source TugQL join, a local MCP server with a published tool list, or a project whose queries are files. The <a href={LINKS.compare}>compare hub</a> keeps the wider landscape, including the one-sentence note already written there. The <a href={LINKS.compareChat2db}>Chat2DB alternative</a> and the <a href={LINKS.compareDatagrip}>DataGrip alternative</a> are the other product pages. <a href={LINKS.compareDbeaverVsDatagrip}>DBeaver vs DataGrip</a> is the head-to-head, with DataTug as a third option. The <a href="https://datatug.app/demo/start">live demo</a> opens from the <a href={LINKS.demoPage}>demo overview</a>.</p>
+      <p>The <a href={LINKS.compare}>compare hub</a> keeps the wider landscape. The <a href="https://datatug.app/demo/start">live demo</a> opens from the <a href={LINKS.demoPage}>demo overview</a>.</p>
     </div>
   </Section>
 </InnerLayout>
