@@ -8,6 +8,7 @@
     "apps/app/dist/en/under-the-hood/"
   ],
   "phrases": [
+    "PostgreSQL is an open-source relational database.",
     "Developer process · Open source",
     "how we build on open source and share our tools",
     "Разработка · Открытый код",
