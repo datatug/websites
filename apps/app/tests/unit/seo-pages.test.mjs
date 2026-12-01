@@ -312,7 +312,7 @@ test('the PostgreSQL playground learn page defines each term, stays precise, and
 
 test('the Employees sample database learn page defines each term, names the hosted schema, and links the demo', opts, () => {
   const html = read('en/learn/postgresql-employees-sample-database/index.html');
-  const lede = decode(html.match(/<p class="learn-lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
+  const lede = decode(html.match(/<p class="learn-lede">([\s\S]*?)<\/p>/)[1]);
   assert.match(lede, /PostgreSQL is an open-source relational database/);
   assert.match(lede, /A sample database is a ready-made dataset for learning and testing SQL/);
   assert.match(lede, /Structured Query Language/);
