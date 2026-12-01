@@ -43,8 +43,8 @@ const pages = [
   {
     file: 'en/compare/dbeaver/index.html',
     url: 'https://datatug.app/en/compare/dbeaver/',
-    h1: 'DBeaver alternative',
-    phrases: ['dbeaver alternative'],
+    h1: 'DBeaver alternatives: when DataTug fits better',
+    phrases: ['dbeaver alternatives', 'top alternatives to dbeaver', 'dbeaver alternative', 'dbeaver alternative for windows', 'dbeaver mcp server', 'structured query language', 'model context protocol', 'command-line interface'],
   },
   {
     file: 'en/compare/datagrip/index.html',
@@ -251,6 +251,35 @@ test('the DataGrip compare page defines each term in the opening paragraph and l
   assert.match(html, /href="\/en\/compare\/chat2db\/"[^>]*>Chat2DB alternatives</);
   assert.match(html, /href="\/en\/compare\/"[^>]*>compare</);
   assert.match(read('en/compare/index.html'), /href="\/en\/compare\/datagrip\/"[^>]*>DataGrip alternative</);
+});
+
+test('the DBeaver compare page defines each term in the opening paragraph and links other alternatives', opts, () => {
+  const html = read('en/compare/dbeaver/index.html');
+  const lede = decode(html.match(/<p class="lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
+  assert.match(lede, /DBeaver alternatives are other tools you open instead of DBeaver/);
+  assert.match(lede, /DBeaver Community is a free, open-source desktop database client/);
+  assert.match(lede, /Top alternatives to DBeaver means a short list of those tools/);
+  assert.match(lede, /A DBeaver alternative is one tool in that list/);
+  assert.match(lede, /Structured Query Language/);
+  assert.match(lede, /Model Context Protocol/);
+  assert.match(lede, /standard way for artificial intelligence \(AI\) assistants to call tools/);
+  assert.match(lede, /command-line interface/);
+  assert.match(lede, /TugQL is DataTug's query language for sources and joins/);
+  assert.match(lede, /A foreign key is a column constraint/);
+  assert.match(lede, /DataTug is a data exploration tool/);
+  assert.match(html, /<h2[^>]*>When to choose DataTug or DBeaver<\/h2>/);
+  assert.match(html, /<h2[^>]*>Other DBeaver alternatives<\/h2>/);
+  assert.match(html, /href="\/en\/compare\/datagrip\/"[^>]*>DataGrip alternatives</);
+  assert.match(html, /href="\/en\/compare\/dbeaver-vs-datagrip\/"[^>]*>DBeaver vs DataGrip</);
+  assert.match(html, /href="\/en\/compare\/chat2db\/"[^>]*>Chat2DB alternatives</);
+  assert.match(html, /href="\/en\/features\/mcp-server\/"[^>]*>database MCP server</);
+  assert.match(html, /Windows PowerShell, for current amd64 releases/);
+  assert.match(html, /DBeaver alternative for Windows/);
+  assert.match(html, /DBeaver MCP server/);
+  assert.match(read('en/compare/index.html'), /href="\/en\/compare\/dbeaver\/"[^>]*>DBeaver alternatives</);
+  assert.match(read('en/compare/dbeaver-vs-datagrip/index.html'), /href="\/en\/compare\/dbeaver\/"[^>]*>DBeaver alternatives</);
+  assert.match(read('en/compare/chat2db/index.html'), /href="\/en\/compare\/dbeaver\/"[^>]*>DBeaver alternatives</);
+  assert.match(read('en/compare/datagrip/index.html'), /href="\/en\/compare\/dbeaver\/"[^>]*>DBeaver alternatives</);
 });
 
 test('the BigQuery CLI learn page defines each term in the opening paragraph and is linked from related pages', opts, () => {
