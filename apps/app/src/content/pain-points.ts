@@ -257,7 +257,8 @@ export const ARTICLES: readonly PainArticle[] = [
         "paragraphs": [
           "DataTug helps when both sources are ones it can open, by putting them in one project and letting you join them in a query or in AI chat. A shop database in PostgreSQL and a warehouse in MySQL is the shape. A SQLite extract and a REST API is another. The sources marked as working today are SQLite, PostgreSQL, MySQL, Oracle, SQL Server, BigQuery, inGitDB, and REST APIs. You run that from the web app, the CLI and terminal UI, or AI chat.",
           "The join still needs a key that matches. The homepage does not show fuzzy name matching, and this article does not claim it. Trim and case-fold in the query, or join on the id you added to both exports. DataTug removes the copy between two clients that cannot see each other. It does not decide that two pretty names are one product.",
-          "Open both sources in one project on [datatug.app](https://datatug.app/home) when they are on that list. Personal and public projects are free. Keep the alias table even after the join is easy. The space in the name will be back next Monday if the key is still the label on the shelf."
+          "Open both sources in one project on [datatug.app](https://datatug.app/home) when they are on that list. Personal and public projects are free. Keep the alias table even after the join is easy. The space in the name will be back next Monday if the key is still the label on the shelf.",
+          "The SQL for missing rows and changed values is [compare data in two databases](/en/learn/sql/compare-data-in-two-databases/)."
         ]
       }
     ],
@@ -498,10 +499,10 @@ export const ARTICLES: readonly PainArticle[] = [
   }
 ];
 
-/** Inline markdown from the drafts: links and code spans. No other marks appear in the copy. */
+/** Inline markdown from the drafts: absolute or root-relative links, and code spans. No other marks appear in the copy. */
 export function renderInline(source: string): string {
   const escaped = source.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return escaped
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]+)\)/g, '<a href="$2">$1</a>')
     .replace(/`([^`]+)`/g, '<code>$1</code>');
 }

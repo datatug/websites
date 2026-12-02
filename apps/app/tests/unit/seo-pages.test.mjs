@@ -124,6 +124,12 @@ const pages = [
     phrases: ['query bigquery from the command line', 'bigquery cli', 'byte cap', 'preview → approve → run', 'structured query language', 'command-line interface'],
   },
   {
+    file: 'en/learn/sql/compare-data-in-two-databases/index.html',
+    url: 'https://datatug.app/en/learn/sql/compare-data-in-two-databases/',
+    h1: 'Compare data in two databases',
+    phrases: ['compare data in two databases', 'compare two databases', 'database data compare', 'find missing rows between databases', 'compare tables across databases', 'structured query language', 'command-line interface', 'comma-separated values'],
+  },
+  {
     file: 'en/pain-points/text-to-sql-you-cannot-trust/index.html',
     url: 'https://datatug.app/en/pain-points/text-to-sql-you-cannot-trust/',
     h1: 'Text to SQL accuracy',
@@ -378,6 +384,39 @@ test('the Employees sample database learn page defines each term, names the host
   assert.match(read('en/learn/postgresql-online-playground/index.html'), /href="\/en\/learn\/postgresql-employees-sample-database\/"[^>]*>Employees sample database</);
   assert.match(read('en/learn/join-postgresql-and-mysql/index.html'), /href="\/en\/learn\/postgresql-employees-sample-database\/"/);
   assert.match(read('en/learn/sql/index.html'), /href="\/en\/learn\/postgresql-employees-sample-database\/"/);
+});
+
+test('the data-compare learn page defines each term in the opening paragraph and is linked from related pages', opts, () => {
+  const html = read('en/learn/sql/compare-data-in-two-databases/index.html');
+  const lede = decode(stripTags(html.match(/<p class="learn-lede">([\s\S]*?)<\/p>/)[1]));
+  assert.match(lede, /A data compare checks which rows exist in one database but not the other, and which matching rows have different values/);
+  assert.match(lede, /A schema compare is a different check: it compares table and column definitions, not the stored rows/);
+  assert.match(lede, /Structured Query Language/);
+  assert.match(lede, /command-line interface/);
+  assert.match(lede, /comma-separated values/);
+  assert.match(lede, /TugQL is DataTug's query language/);
+  assert.match(html, /FULL OUTER JOIN warehouse/);
+  assert.match(html, /WHERE w\.order_id IS NULL/);
+  assert.match(html, /IS DISTINCT FROM/);
+  assert.match(html, /does not describe a separate schema-diff or data-sync command/);
+  assert.match(html, /A left join keeps a row from the left source when the right source has no equal key/);
+  assert.match(html, /It has no not-equal operator and no/);
+  assert.match(html, /href="https:\/\/tugql\.org\/docs\/schema\.json"/);
+  assert.doesNotMatch(html, /changed-row check above can run across two databases/);
+  assert.doesNotMatch(read('en/learn/join-postgresql-and-mysql/index.html'), /uses that join to find missing rows and values that differ/);
+  assert.match(html, /href="\/en\/pain-points\/reconciling-exports-by-hand\/"[^>]*>reconcile two CSV exports/);
+  assert.match(html, /"@type":"BreadcrumbList"/);
+  assert.match(html, /SQL &amp; Data Skills|SQL & Data Skills/);
+  assert.doesNotMatch(html, /dbeaver/i);
+  assert.match(read('en/learn/index.html'), /href="\/en\/learn\/sql\/compare-data-in-two-databases\/"[^>]*>Compare data in two databases/);
+  assert.match(read('en/learn/sql/index.html'), /href="\/en\/learn\/sql\/compare-data-in-two-databases\/"[^>]*>Compare data in two databases/);
+  assert.match(read('en/features/cross-source-joins/index.html'), /href="\/en\/learn\/sql\/compare-data-in-two-databases\/"[^>]*>[Cc]ompare data in two databases/);
+  assert.match(read('en/learn/join-postgresql-and-mysql/index.html'), /href="\/en\/learn\/sql\/compare-data-in-two-databases\/"[^>]*>[Cc]ompare data in two databases/);
+  assert.match(read('en/pain-points/reconciling-exports-by-hand/index.html'), /href="\/en\/learn\/sql\/compare-data-in-two-databases\/"[^>]*>compare data in two databases/);
+  const dbeaver = read('en/compare/dbeaver/index.html');
+  assert.match(dbeaver, /<title>DBeaver alternatives: when DataTug fits better — DataTug<\/title>/);
+  assert.match(dbeaver, /If you want to compare data across databases/);
+  assert.match(dbeaver, /href="\/en\/learn\/sql\/compare-data-in-two-databases\/"[^>]*>compare data in two databases/);
 });
 
 test('the cross-source joins page defines each term, shows real TugQL and CLI syntax, and links both ways with the join guide', opts, () => {
