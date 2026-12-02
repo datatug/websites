@@ -399,6 +399,11 @@ test('the data-compare learn page defines each term in the opening paragraph and
   assert.match(html, /WHERE w\.order_id IS NULL/);
   assert.match(html, /IS DISTINCT FROM/);
   assert.match(html, /does not describe a separate schema-diff or data-sync command/);
+  assert.match(html, /A left join keeps a row from the left source when the right source has no equal key/);
+  assert.match(html, /It has no not-equal operator and no/);
+  assert.match(html, /href="https:\/\/tugql\.org\/docs\/schema\.json"/);
+  assert.doesNotMatch(html, /changed-row check above can run across two databases/);
+  assert.doesNotMatch(read('en/learn/join-postgresql-and-mysql/index.html'), /uses that join to find missing rows and values that differ/);
   assert.match(html, /href="\/en\/pain-points\/reconciling-exports-by-hand\/"[^>]*>reconcile two CSV exports/);
   assert.match(html, /"@type":"BreadcrumbList"/);
   assert.match(html, /SQL &amp; Data Skills|SQL & Data Skills/);
