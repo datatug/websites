@@ -388,7 +388,7 @@ test('the Employees sample database learn page defines each term, names the host
 
 test('the data-compare learn page defines each term in the opening paragraph and is linked from related pages', opts, () => {
   const html = read('en/learn/sql/compare-data-in-two-databases/index.html');
-  const lede = decode(html.match(/<p class="learn-lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
+  const lede = decode(stripTags(html.match(/<p class="learn-lede">([\s\S]*?)<\/p>/)[1]));
   assert.match(lede, /A data compare checks which rows exist in one database but not the other, and which matching rows have different values/);
   assert.match(lede, /A schema compare is a different check: it compares table and column definitions, not the stored rows/);
   assert.match(lede, /Structured Query Language/);
