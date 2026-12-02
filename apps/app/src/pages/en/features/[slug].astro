@@ -17,7 +17,7 @@ interface Props { feature: Feature }
 const { feature } = Astro.props;
 const related = featureBySlug(feature.related)!;
 const reading = [
-  ...(feature.slug === 'cross-source-joins' ? [{ href: LINKS.joinPostgresqlAndMysql, text: 'join PostgreSQL and MySQL' }] : []),
+  ...(feature.slug === 'cross-source-joins' ? [{ href: LINKS.joinPostgresqlAndMysql, text: 'join PostgreSQL and MySQL' }, { href: LINKS.compareDataInTwoDatabases, text: 'compare data in two databases' }] : []),
   SEO_LINKS.mcp,
   SEO_LINKS.ways,
   SEO_LINKS.compare,

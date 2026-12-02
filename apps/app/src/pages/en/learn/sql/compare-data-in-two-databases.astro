@@ -1,0 +1,110 @@
+---
+import LearnLayout from '../../../../layouts/LearnLayout.astro';
+import Related from '../../../../components/inner/Related.astro';
+import { LINKS } from '../../../../links';
+
+const description = 'Compare data in two databases: find missing rows and values that differ. SQL joins cover one engine; a TugQL join in the CLI covers tables on two servers.';
+const lede = 'A data compare checks which rows exist in one database but not the other, and which matching rows have different values. To compare data in two databases is to run that check. A schema compare is a different check: it compares table and column definitions, not the stored rows. SQL (Structured Query Language) is the language for the row check when both tables are in one database engine. The command-line interface (CLI) is the datatug program in a terminal. CSV (comma-separated values) is a text file of rows separated by commas. TugQL is DataTug\'s query language for sources, joins, filters and columns. DataTug is a database tool that can name more than one source in one TugQL query.';
+const toc = [
+  { id: 'counts', label: 'Count rows and totals first' },
+  { id: 'missing', label: 'Find missing rows' },
+  { id: 'changed', label: 'Find changed values' },
+  { id: 'servers', label: 'Tables on two servers' },
+  { id: 'datatug', label: 'Where DataTug fits' },
+  { id: 'limits', label: 'What this page does not claim' },
+  { id: 'next', label: 'Next' },
+];
+---
+<LearnLayout title="Compare data in two databases" description={description} lede={lede} article publishedDate="2026-12-02" examplesNote="The SQL examples were run on SQLite 3.45.1 against two small tables created for this page. They are not Chinook queries." toc={toc}>
+<section id="counts">
+  <h2>Count rows and compare totals before you hunt for rows</h2>
+  <p>A shared key is the column both tables use for the same row, such as an order id. To compare two databases, count the rows on each side and sum the columns you care about before you look for individual gaps. This row check is a database data compare. Equal counts are not proof the tables match: one extra row on each side keeps the counts equal, and a changed value does not change the count at all.</p>
+  <p>The examples use two tables, <code>shop</code> and <code>warehouse</code>, joined on <code>order_id</code>. The grid is how those rows line up. "No row" means that key is absent. NULL is a stored status, not a missing row.</p>
+  <div class="learn-table" tabindex="0" role="region" aria-label="Sample shop and warehouse rows"><table><caption>Sample rows for the queries on this page</caption><thead><tr><th scope="col">order_id</th><th scope="col">shop</th><th scope="col">warehouse</th></tr></thead><tbody>
+    <tr><td>1</td><td>packed, qty 2</td><td>no row</td></tr>
+    <tr><td>2</td><td>shipped, qty 1</td><td>shipped, qty 1</td></tr>
+    <tr><td>3</td><td>packed, qty 4</td><td>shipped, qty 4</td></tr>
+    <tr><td>4</td><td>NULL, qty 1</td><td>packed, qty 1</td></tr>
+    <tr><td>5</td><td>no row</td><td>packed, qty 1</td></tr>
+  </tbody></table></div>
+  <pre><code>SELECT
+  (SELECT COUNT(*) FROM shop) AS shop_rows,
+  (SELECT COUNT(*) FROM warehouse) AS warehouse_rows,
+  (SELECT SUM(qty) FROM shop) AS shop_qty,
+  (SELECT SUM(qty) FROM warehouse) AS warehouse_qty;</code></pre>
+  <p>On SQLite 3.45.1 this returns 4 rows and qty 8 for shop, and 4 rows and qty 7 for warehouse. The counts match. The totals do not, because order 1 (qty 2) is only in shop and order 5 (qty 1) is only in warehouse.</p>
+</section>
+<section id="missing">
+  <h2>Find missing rows between databases</h2>
+  <p>An anti-join keeps rows from one side that have no match on the other. A <code>FULL OUTER JOIN</code> keeps unmatched rows from both tables, with NULL in the columns of the side that had no row. Filtering to rows where either key is NULL leaves only the missing keys. A <code>LEFT JOIN</code> followed by <code>WHERE</code> the right key is NULL is the one-direction form: rows in the left table that are absent from the right.</p>
+  <p>Test the key, not an optional column. Order 4 has a NULL status in shop and a real row in both tables. A filter on <code>status IS NULL</code> would treat that stored NULL as a missing row.</p>
+  <pre><code>SELECT COALESCE(s.order_id, w.order_id) AS order_id,
+       CASE WHEN w.order_id IS NULL THEN 'only in shop'
+            WHEN s.order_id IS NULL THEN 'only in warehouse'
+       END AS where_missing
+FROM shop AS s
+FULL OUTER JOIN warehouse AS w ON s.order_id = w.order_id
+WHERE s.order_id IS NULL OR w.order_id IS NULL
+ORDER BY order_id;</code></pre>
+  <p>The result is order 1, only in shop, and order 5, only in warehouse. The one-direction check for shop rows missing from warehouse is:</p>
+  <pre><code>SELECT s.order_id
+FROM shop AS s
+LEFT JOIN warehouse AS w ON s.order_id = w.order_id
+WHERE w.order_id IS NULL;</code></pre>
+  <p>That returns order 1. MySQL does not implement <code>FULL OUTER JOIN</code>. The same missing rows are the two <code>LEFT JOIN</code> checks combined with <code>UNION ALL</code>. This form was run on SQLite as well, and it returns order 1 only in shop and order 5 only in warehouse:</p>
+  <pre><code>SELECT s.order_id, 'only in shop' AS where_missing
+FROM shop AS s
+LEFT JOIN warehouse AS w ON s.order_id = w.order_id
+WHERE w.order_id IS NULL
+UNION ALL
+SELECT w.order_id, 'only in warehouse'
+FROM warehouse AS w
+LEFT JOIN shop AS s ON s.order_id = w.order_id
+WHERE s.order_id IS NULL;</code></pre>
+</section>
+<section id="changed">
+  <h2>Find rows whose values differ</h2>
+  <p>Join the tables on the shared key, then compare the columns you care about. <code>IS DISTINCT FROM</code> is true when the two values differ, and it treats NULL as a value: NULL is distinct from packed, and NULL is not distinct from NULL. A plain not-equal comparison does not do that. A comparison with NULL is unknown, so <code>WHERE</code> drops the row.</p>
+  <pre><code>SELECT s.order_id, s.status AS shop_status, w.status AS warehouse_status
+FROM shop AS s
+INNER JOIN warehouse AS w ON s.order_id = w.order_id
+WHERE s.status IS DISTINCT FROM w.status
+   OR s.qty IS DISTINCT FROM w.qty;</code></pre>
+  <p>The result is order 3 (packed versus shipped) and order 4 (NULL versus packed). Order 2 matches on both columns, so it is absent. The not-equal form below does not return order 4, because <code>NULL &lt;&gt; 'packed'</code> is unknown:</p>
+  <pre><code>SELECT s.order_id
+FROM shop AS s
+INNER JOIN warehouse AS w ON s.order_id = w.order_id
+WHERE s.status &lt;&gt; w.status
+   OR s.qty &lt;&gt; w.qty;</code></pre>
+  <p>On SQLite 3.45.1 that returns only order 3. MySQL writes the NULL-safe test as <code>NOT (s.status &lt;=&gt; w.status)</code>. This page did not run that operator.</p>
+  <p>A row hash is one value computed from the columns you are comparing, such as a checksum of those columns joined into one string. It is a shortcut when many columns are compared: if the hashes differ, at least one column differs. Equal hashes are not proof the rows match, because two different values can share a hash. A NULL inside a plain concatenation makes the whole hash NULL, so a row that differs in another column can look unchanged. Compare the columns with <code>IS DISTINCT FROM</code> when any of them can be NULL.</p>
+</section>
+<section id="servers">
+  <h2>Compare tables across databases when they are not on one server</h2>
+  <p>The queries above assume both tables are visible to one engine. When the tables live on different servers, or on different engines such as PostgreSQL and MySQL, a statement sent to one engine cannot join the other engine's tables. People export each side to CSV and diff the files by hand. The export drops types, and a space or a capital letter in the key breaks the match. That weekly job is described in <a href="/en/pain-points/reconciling-exports-by-hand/">reconcile two CSV exports</a>.</p>
+  <p>The shared key still has to be the same kind of value on both sides. <a href={LINKS.joinPostgresqlAndMysql}>Join PostgreSQL and MySQL</a> is the how-to for reading those two engines in one result. <a href="/en/learn/sql/joins-vs-subqueries/">SQL JOINs vs subqueries</a> is the join inside one database, including why a missing key and a NULL column are different.</p>
+</section>
+<section id="datatug">
+  <h2>Where DataTug fits</h2>
+  <p><a href="/en/features/cross-source-joins/">Cross-source TugQL joins</a> are available in the CLI. One TugQL query can name more than one source, so the anti-join and the changed-row check above can run across two databases: each table names the source it comes from. The browser join is a separate status on that page, and it is in development. A saved query is a file in the project.</p>
+  <p>The published join syntax, and what that CLI run does and does not do, is on <a href="/en/features/cross-source-joins/#run-one-query">how to query multiple databases with one TugQL query</a>. PostgreSQL and MySQL are command-line sources in the <a href="/en/supported-databases/">supported databases</a> catalogue. This page does not repeat those connection steps, and it does not publish a row count for a PostgreSQL-to-MySQL compare.</p>
+</section>
+<section id="limits">
+  <h2>What this page does not claim</h2>
+  <p>This page does not describe a separate schema-diff or data-sync command. The check is a query you can read. A schema compare, of table and column definitions, is a different job from the row checks above. The sample is five keys, not a benchmark, and there is no timing.</p>
+</section>
+<section id="next">
+  <h2>Where to go next</h2>
+  <p><a href="/en/learn/sql/joins-vs-subqueries/">SQL JOINs vs subqueries</a> teaches the join inside one SQLite database, with checked Chinook results. <a href={LINKS.joinPostgresqlAndMysql}>Join PostgreSQL and MySQL</a> is the cross-engine how-to. <a href="/en/features/cross-source-joins/">Query multiple databases at once</a> is the feature page, including the browser status. The <a href={LINKS.sqlCli}>SQL CLI tool</a> page is the terminal program. Install it from <a href={LINKS.install}>the installer</a>.</p>
+</section>
+<Related links={[
+  { href: '/en/features/cross-source-joins/', text: 'query multiple databases at once' },
+  { href: LINKS.joinPostgresqlAndMysql, text: 'join PostgreSQL and MySQL' },
+  { href: '/en/pain-points/reconciling-exports-by-hand/', text: 'reconcile two CSV exports' },
+  { href: '/en/learn/sql/joins-vs-subqueries/', text: 'SQL JOINs vs subqueries' },
+  { href: LINKS.sqlCli, text: 'SQL CLI tool and terminal database client' },
+]} />
+</LearnLayout>
+<style>
+  pre { overflow-x: auto; max-width: 100%; }
+</style>
