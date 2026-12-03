@@ -179,6 +179,8 @@ const b = h.builder;
       <div class="sources-group not-yet"><h3>{h.sources.comingSoon}</h3><p class="sources-list">{notYet.map((item) => sourceName(item.name)).join(', ')}</p></div>
     </div>
     <a class="sources-details" href="/en/supported-databases/" hreflang={locale === 'en' ? undefined : 'en'}>{h.sources.details}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a>
+    {/* /pl/ lists the warehouse name "Snowflake" and was collecting the quoted query "snowflake id". The name stays. This sentence points that query at the English learn page. Canonical and hreflang on /pl/ stay the homepage cluster. */}
+    {locale === 'pl' && <p class="sources-snowflake">Snowflake na tej liście to chmurowa hurtownia danych, a nie 64-bitowy identyfikator. <a href={LINKS.snowflakeId} hreflang="en">Snowflake ID: what it is, structure and how to decode it<EnOnly locale={locale} /></a>.</p>}
     <div class="sources-film"><VideoThumb class="sources-video" id={stackFilm.id} poster={stackFilm.poster} posterWidth={stackFilm.posterWidth} posterHeight={stackFilm.posterHeight} title={h.sourcesVideo.title} play={h.sourcesVideo.play} player={h.sourcesVideo.player} close={h.introVideo.close} duration={stackFilm.duration} objectPosition={stackFilm.objectPosition} aspect="16 / 9" />{locale !== 'en' && <p class="sources-film-note">{kitStrings(locale).perimeter.inEnglish}</p>}</div>
   </div></section>
 
