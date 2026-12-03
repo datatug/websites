@@ -27,6 +27,7 @@ import Illo from './Illo.astro';
 import AskDemo from './AskDemo.astro';
 import Incidentius from './Incidentius.astro';
 import EngineeringStories from './EngineeringStories.astro';
+import EtlSection from './EtlSection.astro';
 import '../../styles/home.css';
 import '../../styles/home-extras.css';
 import '../../styles/ai-invite.css';
@@ -192,6 +193,9 @@ const b = h.builder;
 
   {/* Multi-tenant reconciliation (founder 2026-11-07: "We also should update landings with section on multi-tenancy"), after the Meaning Graph: one data model recognised across many databases, one dataset reconciled across all of them; in development. The kit's section, shared with datatug.ai and datatug.io. */}
   <ReconcileSection locale={locale} demoLive={DEMO_LIVE} containerClass="home-wrap" />
+
+  {/* ETL as a use case (founder 2026-12-03): one section that leads to the ETL landing; the registry says the runner is in development. */}
+  <EtlSection locale={locale} />
 
   <section class="feature-section" id="capabilities"><div class="home-wrap feature-grid">{h.features.map((feature, i) => <div class="feature"><Illo name={'icon-' + spotIcons[i]} class="feature-spot" w={96} h={72} /><h3>{feature.title}</h3><p>{feature.body}</p></div>)}</div><div class="home-wrap feature-more"><a class="feature-more__context-bag" href={featureHref('context-bag')} hreflang={locale === 'en' ? undefined : 'en'}>{locale === 'ru' ? 'Держите ход расследования вместе с Context Bag (в разработке). Посмотрите сценарий' : 'Keep the investigation together with Context Bag (in development). See the workflow'}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a><a href={LINKS.features} hreflang={locale === 'en' ? undefined : 'en'}>{h.featuresLink}<EnOnly locale={locale} /> <span aria-hidden="true">→</span></a></div></section>
 

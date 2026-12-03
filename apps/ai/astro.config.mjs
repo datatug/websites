@@ -100,12 +100,21 @@ const headers = {
  * point at pages that do not exist. Rewrite it to the unprefixed route. tests/unit/dist.test.mjs checks that every
  * address in the sitemap is a built page.
  */
+/** Pages that exist in some languages only: the ETL landing, English and Russian (src/i18n/etl-page.ts, the kit's ETL_LOCALES; repeated here because this file cannot import TypeScript). */
+const PARTIAL_PAGES = [{ route: '/etl/', locales: ['en', 'ru'] }];
 const sitemapConfig = createSitemapConfig({ site: SITE, locales: LOCALES, defaultLocale: DEFAULT_LOCALE, exclude: ['/kit/'] });
 const serializeCluster = sitemapConfig.serialize;
 sitemapConfig.serialize = (item) => {
   const out = serializeCluster(item);
   const prefixed = `${SITE}/${DEFAULT_LOCALE}/`;
   if (out.links) out.links = out.links.map((l) => (l.url.startsWith(prefixed) ? { ...l, url: `${SITE}/${l.url.slice(prefixed.length)}` } : l));
+  // A page in some languages only names those and x-default, as its <head> does (layouts/Page.astro, `locales`), not a cluster of fourteen.
+  const { pathname } = new URL(item.url);
+  const page = PARTIAL_PAGES.find((p) => p.locales.some((l) => pathname === (l === DEFAULT_LOCALE ? p.route : `/${l}${p.route}`)));
+  if (page) {
+    const address = (l) => `${SITE}${l === DEFAULT_LOCALE ? '' : `/${l}`}${page.route}`;
+    out.links = [...page.locales.map((l) => ({ lang: l, url: address(l) })), { lang: 'x-default', url: address(DEFAULT_LOCALE) }];
+  }
   return out;
 };
 

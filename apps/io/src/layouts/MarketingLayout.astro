@@ -18,9 +18,11 @@ interface Props {
   /** Off on checkout hand-offs, which carry payment-flow state in their address. */
   feedback?: boolean;
   allLocales?: boolean;
+  /** A page that exists in some languages only (the ETL landing: English and Russian): the header's language switcher offers those and no other. */
+  languages?: readonly Locale[];
   jsonLd?: unknown[];
 }
-const { analytics = true, feedback = true, allLocales = false, jsonLd = [], title, description = 'Explore, share, and automate your data — for analysts, engineers, and AI agents. ModelSpec describes data models; MeaningGraph is the umbrella registry for models and semantic definitions.', noindex = false } = Astro.props;
+const { analytics = true, feedback = true, allLocales = false, languages, jsonLd = [], title, description = 'Explore, share, and automate your data — for analysts, engineers, and AI agents. ModelSpec describes data models; MeaningGraph is the umbrella registry for models and semantic definitions.', noindex = false } = Astro.props;
 const locale = Astro.props.locale ?? localeFromPath(Astro.url.pathname);
 const fullTitle = title === 'DataTug' ? title : `${title} — DataTug`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
@@ -60,7 +62,7 @@ const russianURL = new URL(localePath(Astro.url.pathname, 'ru'), Astro.site).toS
         {locale !== 'en' && <Fragment slot="privacy-mark">{'\u00a0'}(на английском)</Fragment>}
       </AnalyticsBanner>
     )}
-    <Header locale={locale} />
+    <Header locale={locale} languages={languages} />
     <main>
       <slot />
     </main>

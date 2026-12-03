@@ -403,6 +403,26 @@ export const ko: Dict = {
         "text": "로컬 SQLite와 클라우드 호스팅 Firestore를 조합하여 세션, Context Bag 및 실행 입력을 보존하는 방식."
       }
     },
+    "etl": {
+      "kicker": "ETL 파이프라인",
+      "title": "파이프라인을 만들고, 내 데이터베이스에서 실행하세요.",
+      "text": "고객은 PostgreSQL에, 주문은 CSV 내보내기에 있습니다. 정제하고, 조인하고, 합계를 내고, 결과를 데이터세트로 보관하세요. 연결용 코드는 필요 없습니다. 파이프라인은 개방형 OpenFlange 블록으로 구성됩니다. 실행기는 개발 중이며, 시각적 디자이너는 계획되어 있습니다.",
+      "steps": [
+        {
+          "title": "추출",
+          "text": "내 데이터베이스를 소스로"
+        },
+        {
+          "title": "변환",
+          "text": "SQL, R, Python 또는 Starlark 블록"
+        },
+        {
+          "title": "적재",
+          "text": "결과를 DuckDB의 데이터세트로"
+        }
+      ],
+      "link": "DataTug의 ETL 알아보기"
+    },
     "closing": {
       "title": "데이터에서 더 많은 인사이트를 얻을 준비가 되셨나요?",
       "text": "DataTug와 함께 데이터를 탐색, 분석 및 개발하는 전문가들과 함께하세요.",

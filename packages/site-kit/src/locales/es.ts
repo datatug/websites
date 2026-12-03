@@ -98,6 +98,8 @@ export const es: KitStrings = {
     'clone-demo': 'Clonar el proyecto de demostración',
     perimeter: 'DataTug Perimeter',
     reconcile: 'Conciliación multi-tenant',
+    'etl-pipelines': 'Pipelines ETL: ejecución, bases de datos como fuentes, conjuntos de datos',
+    'pipeline-designer': 'Diseñador visual de pipelines',
   },
   platform: {
     id: 'platform',

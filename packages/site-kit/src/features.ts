@@ -143,6 +143,16 @@ export const FEATURES = {
   // decision 0008 (In Review); the engine datatug-core pkg/reconcile and the `datatug reconcile` command are being built on the
   // n-way-reconcile branches, not on origin/main. Change this only with a receipt from the product repositories.
   'reconcile': f('in-development', 'data'),
+  // ETL pipelines (the ETL landings of the three sites, src/etl.ts; founder 2026-12-03). Checked 2026-12-03:
+  //   etl-pipelines      the pipeline runner: `datatug pipelines validate|run`, the `builtin:datatug/query` source (a saved query, TugQL or SQL
+  //                      of the project as a source node) and pipeline datasets materialised in DuckDB are the DRAFT pull request
+  //                      datatug/datatug-cli#657, on top of the DRAFT datatug/datatug-core#469 (project storage of OpenFlange pipes and
+  //                      pipelines). Neither is on origin/main and no release carries them: in development.
+  //   pipeline-designer  the visual builder. #657 adds the server API "a designer is built on"; no pull request or branch of
+  //                      datatug/datatug-apps holds a designer yet (gh pr list, git ls-remote, 2026-12-03): planned, not in development.
+  // Change either only with a receipt from the product repositories (a merged pull request and a release).
+  'etl-pipelines': f('in-development', 'data'),
+  'pipeline-designer': f('planned', 'interfaces'),
   // demo
   'anonymous-web-demo': f('in-development', 'demo', 'available'),
   'clone-demo': f('planned', 'demo'),

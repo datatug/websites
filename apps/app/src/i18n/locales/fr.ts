@@ -403,6 +403,26 @@ export const fr: Dict = {
         "text": "Comment nous combinons sessions, Context Bags et données d’exécution entre SQLite local et profils Firestore hébergés."
       }
     },
+    "etl": {
+      "kicker": "Pipelines ETL",
+      "title": "Construisez le pipeline. Exécutez-le sur vos propres bases de données.",
+      "text": "Des clients dans PostgreSQL, des commandes dans un export CSV : nettoyez, joignez, totalisez et conservez le résultat comme jeu de données, sans code de liaison. Les pipelines sont construits à partir de blocs ouverts OpenFlange. L’exécution est en développement ; le concepteur visuel est prévu.",
+      "steps": [
+        {
+          "title": "Extraire",
+          "text": "Vos bases de données comme sources"
+        },
+        {
+          "title": "Transformer",
+          "text": "Des blocs en SQL, R, Python ou Starlark"
+        },
+        {
+          "title": "Charger",
+          "text": "Le résultat comme jeu de données dans DuckDB"
+        }
+      ],
+      "link": "Comment l’ETL s’intègre à DataTug"
+    },
     "closing": {
       "title": "Prêt à tirer le meilleur de vos données ?",
       "text": "Rejoignez ceux qui explorent, analysent et construisent avec DataTug.",

@@ -1,0 +1,20 @@
+---
+/**
+ * The ETL landing (/etl/, /ru/etl/; founder 2026-12-03): "Build your ETL with your AI agent, using an open standard and free tools".
+ * English and Russian only (src/i18n/etl-page.ts): the layout's `locales` keeps the hreflang cluster and the language switcher to those two.
+ * The body is the kit's EtlLanding, shared with datatug.app's and datatug.io's ETL pages; statuses come from the registry.
+ */
+import Page from '../layouts/Page.astro';
+import EtlLanding from '@datatug/site-kit/components/EtlLanding.astro';
+import { ETL_LOCALES, type EtlLocale } from '@datatug/site-kit/etl';
+import { etlPageCopy } from '../i18n/etl-page';
+import { DEMO_LIVE } from '../lib/demo';
+
+interface Props { locale: EtlLocale }
+const { locale } = Astro.props;
+const copy = etlPageCopy[locale];
+---
+
+<Page locale={locale} title={copy.meta.title} description={copy.meta.description} siteDescription={copy.meta.description} locales={ETL_LOCALES}>
+  <EtlLanding site="ai" locale={locale} copy={copy} demoLive={DEMO_LIVE} />
+</Page>

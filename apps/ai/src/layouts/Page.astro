@@ -6,7 +6,8 @@ import { kitStrings } from '@datatug/site-kit/strings';
 import { DEFAULT_SCENARIO, handoffTarget } from '@datatug/site-kit/ask';
 import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import type { SiteMeta } from '@sneat/astro/config';
-import { i18n } from '../i18n/config';
+import { i18n, DEFAULT_LOCALE } from '../i18n/config';
+import { makeI18n } from '@datatug/site-kit/i18n';
 import { dict } from '../i18n';
 import { APP_URL, DEMO_LIVE, DEMO_MODE, INDEXABLE, PREVIEW_HREF, PROJECT_LIVE } from '../lib/demo';
 import { repoFacts } from '../lib/repo';
@@ -24,8 +25,15 @@ interface Props {
   localeIndependent?: boolean;
   /** Show the persistent call-to-action bar (home only). */
   bar?: boolean;
+  /**
+   * A page that exists in some languages only (the ETL landing: English and Russian). Its hreflang cluster and its language switcher name those
+   * languages and no other, so the page never advertises a version that does not exist. Absent: every language of the site.
+   */
+  locales?: readonly string[];
 }
-const { locale, title, description, siteDescription, noindex = false, localeIndependent = false, bar = false } = Astro.props;
+const { locale, title, description, siteDescription, noindex = false, localeIndependent = false, bar = false, locales } = Astro.props;
+/** The site's languages, or the page's own shorter list (same addresses: `makeI18n` builds them the same way). */
+const pageI18n = locales ? makeI18n([...locales], DEFAULT_LOCALE) : i18n;
 const ask = kitStrings(locale).ask;
 const mode = DEMO_LIVE ? ask.live : ask.preview;
 const facts = await repoFacts();
@@ -61,7 +69,7 @@ const jsonld = [
 
 <SiteLayout
   site="ai"
-  i18n={i18n}
+  i18n={pageI18n}
   meta={meta}
   locale={locale}
   title={title}

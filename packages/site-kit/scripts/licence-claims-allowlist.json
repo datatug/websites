@@ -2,7 +2,8 @@
   "repos": [
     "datatug/datatug-cli",
     "datatug/ai-plugin",
-    "filetug/filetug"
+    "filetug/filetug",
+    "openflange/openflange-go"
   ],
   "pages": [
     "apps/app/dist/en/under-the-hood/"

@@ -1,0 +1,77 @@
+---
+/**
+ * The ETL flow of the landings' one example, as an inline SVG: customers (PostgreSQL) and orders (a CSV export) are extracted,
+ * emails are cleaned, the two are joined and totalled, and the result is loaded as a dataset in DuckDB.
+ *
+ * It is a drawing of intent, not a picture of the product: the caller's caption says so, and the figure carries the "Design
+ * sketch" mark. Two drawings from one list of nodes (etl.ts), because an SVG cannot reflow:
+ *
+ *   >= 900px   three columns, left to right: Extract | Transform | Load
+ *   narrow     the same three bands stacked, top to bottom; an edge that leaves its band runs down the side rail, so no line
+ *              crosses a label
+ *
+ * Only one is displayed at a time (the other is `display: none`, so it is not read aloud either). No script. Colours are the
+ * host page's tokens (EtlLanding.astro maps them to --etl-*), so the drawing follows the theme.
+ */
+import { ETL_FLOW_NODES, etlShared, type EtlFlowNodeId, type EtlPhase } from '../etl';
+
+interface Props { locale: string; caption: string; id?: string }
+const { locale, caption, id = 'etl-flow' } = Astro.props;
+const s = etlShared(locale);
+const PHASES: EtlPhase[] = ['extract', 'transform', 'load'];
+type Box = { x: number; y: number; w: number; h: number };
+type Layout = { width: number; height: number; bands: Record<EtlPhase, Box>; nodes: Record<EtlFlowNodeId, Box>; edges: string[]; pad: number; titleDy: number; techDy: number };
+
+// wide: three columns of 300, nodes on three rows
+const WB = (i: number): Box => ({ x: i * 330, y: 0, w: 300, h: 330 });
+const WN = (col: number, row: number): Box => ({ x: col * 330 + 24, y: 76 + row * 88, w: 252, h: 62 });
+const wide: Layout = {
+  width: 960, height: 330, pad: 16, titleDy: 27, techDy: 47,
+  bands: { extract: WB(0), transform: WB(1), load: WB(2) },
+  nodes: { customers: WN(0, 0), orders: WN(0, 1), clean: WN(1, 0), join: WN(1, 1), aggregate: WN(1, 2), dataset: WN(2, 2) },
+  edges: ['M276 107H350', 'M276 195H350', 'M480 138V160', 'M480 226V248', 'M606 283H680'],
+};
+// narrow: three bands stacked; cross-band edges use the side rails (x = 9 and x = 291)
+const NN = (y: number): Box => ({ x: 22, y, w: 256, h: 54 });
+const narrow: Layout = {
+  width: 300, height: 630, pad: 14, titleDy: 23, techDy: 42,
+  bands: { extract: { x: 0, y: 0, w: 300, h: 202 }, transform: { x: 0, y: 214, w: 300, h: 278 }, load: { x: 0, y: 504, w: 300, h: 126 } },
+  nodes: { customers: NN(58), orders: NN(134), clean: NN(272), join: NN(348), aggregate: NN(424), dataset: NN(562) },
+  edges: ['M22 85H9V299H18', 'M278 161H291V375H282', 'M150 326V344', 'M150 402V420', 'M22 451H9V589H18'],
+};
+const drawings = [{ name: 'wide', l: wide }, { name: 'narrow', l: narrow }];
+---
+
+<figure class="dt-etl-flow">
+  {drawings.map(({ name, l }) => (
+    <svg class={`dt-etl-flow__svg dt-etl-flow__svg--${name}`} viewBox={`0 0 ${l.width} ${l.height}`} width={l.width} height={l.height} role="img" aria-labelledby={`${id}-${name}-title ${id}-${name}-desc`} focusable="false">
+      <title id={`${id}-${name}-title`}>{s.flow.title}</title>
+      <desc id={`${id}-${name}-desc`}>{s.flow.desc}</desc>
+      <defs>
+        <marker id={`${id}-${name}-arrow`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dt-etl-flow__head" d="M0 0L10 5L0 10z" /></marker>
+      </defs>
+      {PHASES.map((phase) => {
+        const b = l.bands[phase];
+        return (
+          <g>
+            <rect class="dt-etl-flow__band" x={b.x + 0.5} y={b.y + 0.5} width={b.w - 1} height={b.h - 1} rx="14" />
+            <text class="dt-etl-flow__phase" x={b.x + (name === 'wide' ? 24 : 22)} y={b.y + (name === 'wide' ? 34 : 26)}>{s.flow.phases[phase].label}</text>
+            <text class="dt-etl-flow__hint" x={b.x + (name === 'wide' ? 24 : 22)} y={b.y + (name === 'wide' ? 54 : 44)}>{s.flow.phases[phase].hint}</text>
+          </g>
+        );
+      })}
+      {l.edges.map((d) => <path class="dt-etl-flow__edge" d={d} marker-end={`url(#${id}-${name}-arrow)`} />)}
+      {ETL_FLOW_NODES.map((node) => {
+        const b = l.nodes[node.id];
+        return (
+          <g class={`dt-etl-flow__node dt-etl-flow__node--${node.phase}`}>
+            <rect x={b.x + 0.5} y={b.y + 0.5} width={b.w - 1} height={b.h - 1} rx="10" />
+            <text class="dt-etl-flow__name" x={b.x + l.pad} y={b.y + l.titleDy}>{s.flow.nodes[node.id]}</text>
+            <text class="dt-etl-flow__tech" x={b.x + l.pad} y={b.y + l.techDy}>{node.tech}</text>
+          </g>
+        );
+      })}
+    </svg>
+  ))}
+  <figcaption class="dt-etl-flow__caption"><span class="dt-etl__sketch">{s.sketch}</span> {caption}</figcaption>
+</figure>

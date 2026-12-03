@@ -160,11 +160,11 @@ const siteSitemap = createSitemapConfig({
   localeIndependent: ['/en/'],
 });
 /**
- * Two pages exist in English and Russian only: the demo page (src/i18n/demo-page.ts, DEMO_PAGE_LOCALES) and the videos page (src/data/videos.ts,
- * VIDEO_LOCALES); repeated here because this file cannot import TypeScript. Their sitemap entries name those two and x-default, the same cluster as
+ * Three pages exist in English and Russian only: the demo page (src/i18n/demo-page.ts, DEMO_PAGE_LOCALES), the videos page (src/data/videos.ts,
+ * VIDEO_LOCALES) and the ETL landing (src/i18n/etl-page.ts, the kit's ETL_LOCALES); repeated here because this file cannot import TypeScript. Their sitemap entries name those two and x-default, the same cluster as
  * their <head> (layouts/Layout.astro, `translations`), not one of fourteen.
  */
-const TWO_LANGUAGE_PAGES = [{ route: '/demo/', locales: ['en', 'ru'] }, { route: '/videos/', locales: ['en', 'ru'] }];
+const TWO_LANGUAGE_PAGES = [{ route: '/demo/', locales: ['en', 'ru'] }, { route: '/videos/', locales: ['en', 'ru'] }, { route: '/etl/', locales: ['en', 'ru'] }];
 const sitemapConfig = {
   ...siteSitemap,
   serialize(item) {

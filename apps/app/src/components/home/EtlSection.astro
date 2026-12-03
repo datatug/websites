@@ -1,0 +1,31 @@
+---
+/**
+ * ETL as a use case on the home page (founder 2026-12-03): one section, between the multi-tenant reconciliation band and the capabilities,
+ * that names the job (extract, transform, load, with your databases as sources) and leads to the ETL landing (`/en/etl/`, `/ru/etl/`).
+ *
+ * The status chip is the registry's (`etl-pipelines`: in development), so the home page cannot say more than the landing does. The landing
+ * exists in English and Russian; every other language's link opens the English page and says so (EnOnly, hreflang).
+ */
+import StatusPill from '@datatug/site-kit/components/StatusPill.astro';
+import { isEtlLocale } from '@datatug/site-kit/etl';
+import { dict } from '../../i18n';
+import { DEMO_LIVE } from '../../lib/demo';
+import { etlHref } from '../../links';
+import EnOnly from '../EnOnly.astro';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const e = dict(locale).home.etl;
+const own = isEtlLocale(locale);
+---
+<section class="home-etl" id="etl" aria-labelledby="home-etl-title"><div class="home-wrap home-etl__grid">
+  <div class="home-etl__copy">
+    <p class="home-etl__kicker"><span>{e.kicker}</span><StatusPill feature="etl-pipelines" demoLive={DEMO_LIVE} locale={locale} /></p>
+    <h2 id="home-etl-title">{e.title}</h2>
+    <p class="home-etl__text">{e.text}</p>
+    <a class="home-button secondary" href={etlHref(locale)} hreflang={own ? undefined : 'en'} data-etl-link>{e.link}{!own && <EnOnly locale={locale} />} <span aria-hidden="true">→</span></a>
+  </div>
+  <ol class="home-etl__steps">
+    {e.steps.map((step, i) => <li><span class="home-etl__n" aria-hidden="true">{i + 1}</span><strong>{step.title}</strong><span class="home-etl__step-text">{step.text}</span></li>)}
+  </ol>
+</div></section>
