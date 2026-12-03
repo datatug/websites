@@ -227,7 +227,8 @@ export type EtlRichPart = { kind: 'text' | 'code'; text: string } | { kind: 'lin
 /** Split a prose string into text, `code` and [link](address) parts. */
 export function etlRich(source: string): EtlRichPart[] {
   const parts: EtlRichPart[] = [];
-  const pattern = /`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
+  // Link text holds no bracket and an address no parenthesis, so no part of the pattern can match the same characters two ways (no backtracking blow-up).
+  const pattern = /`([^`]+)`|\[([^[\]]+)\]\(([^()\s]+)\)/g;
   let last = 0;
   for (const m of source.matchAll(pattern)) {
     if (m.index > last) parts.push({ kind: 'text', text: source.slice(last, m.index) });
