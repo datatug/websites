@@ -1,70 +1,154 @@
 ---
 import LearnLayout from '../../../../layouts/LearnLayout.astro';
+import Related from '../../../../components/inner/Related.astro';
 import { LINKS } from '../../../../links';
 
-const description = 'What is a Snowflake ID? A 64-bit, time-ordered unique ID first published by Twitter. Its bit layout, and how to decode its timestamp in SQL.';
-const lede = 'A Snowflake ID is a 64-bit unique ID (identifier) whose leading bits hold the time it was created, so IDs sort roughly by creation time. Twitter first published the scheme in 2010. SQL (Structured Query Language) is the language you use to query a relational database. UTC (Coordinated Universal Time) is the time zone-free clock that Snowflake timestamps count in.';
+const description = 'Snowflake ID: what it is, structure and how to decode it. A 64-bit time-ordered identifier, the Twitter epoch, a worked example, and the timestamp in SQL.';
+const lede = 'What is a Snowflake ID? A Snowflake ID (identifier) is a 64-bit integer whose leading bits hold the time it was created, so the numbers sort roughly in that order. An epoch is the instant those timestamps count from. SQL (Structured Query Language) is the language the decode examples are written in. UTC (Coordinated Universal Time) is the clock the timestamps below use. A UUID (universally unique identifier) is a 128-bit identifier with a different layout. A ULID (Universally Unique Lexicographically Sortable Identifier) is another 128-bit identifier that also sorts by time. A command-line interface (CLI) is a program you run by typing commands in a terminal. An application programming interface (API) is how one program requests data from another.';
 const toc = [
   { id: 'layout', label: 'Bit layout' },
-  { id: 'primary-key', label: 'As a primary key' },
-  { id: 'decode', label: 'Decode the timestamp in SQL' },
+  { id: 'example', label: 'Worked example' },
+  { id: 'decode', label: 'Decode in SQL' },
+  { id: 'compare', label: 'Other identifiers' },
   { id: 'epochs', label: 'Other epochs' },
-  { id: 'warehouse', label: 'Not Snowflake the warehouse' },
+  { id: 'warehouse', label: 'Not the warehouse' },
+  { id: 'questions', label: 'Questions' },
   { id: 'references', label: 'References' },
 ];
+const faqs = [
+  {
+    q: 'What is a Snowflake ID?',
+    a: 'A Snowflake ID is a 64-bit integer identifier. One bit is an unused sign, 41 bits are a millisecond timestamp since a custom epoch, 10 bits name the machine or worker, and 12 bits are a sequence within that millisecond. Twitter published the scheme in 2010. A Snowflake identifier is this same value.',
+  },
+  {
+    q: 'How do I decode a Snowflake ID?',
+    a: 'Shift the ID right by 22 bits and add the issuer\'s epoch in milliseconds. That sum is milliseconds since 1970-01-01 UTC. For Twitter\'s epoch, 1288834974657, the Snowflake ID example 2006515713438789637 decodes to 2026-01-01 00:00:00.000 UTC, machine id 35 and sequence 5. Discord uses a different epoch, 1420070400000, so the same formula with the wrong epoch returns the wrong time. The SQL on this page does that shift in PostgreSQL, MySQL and SQLite.',
+  },
+  {
+    q: 'Are Snowflake IDs unique?',
+    a: 'Snowflake IDs are unique among generators that each have a distinct worker id and whose clocks do not move backwards. They are not unique across separate systems that reuse worker ids. A UUID does not need a shared worker assignment to aim at uniqueness.',
+  },
+  {
+    q: 'Are Snowflake IDs sortable?',
+    a: 'Yes, roughly. The timestamp sits in the highest bits, so sorting the integer sorts by creation time, within the small clock differences between machines. Twitter described that order as k-sorted and promised a bound of about one second.',
+  },
+];
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
 ---
-<LearnLayout title="What is a Snowflake ID? Decode it in SQL" description={description} lede={lede} article publishedDate="2026-11-16" examplesNote="The SQL examples were run on PostgreSQL 18, MySQL 8.4 and SQLite 3.46." toc={toc}>
+<LearnLayout title="Snowflake ID: what it is and how to decode" description={description} lede={lede} article publishedDate="2026-11-16" modifiedDate="2026-12-03" examplesNote="The integer arithmetic was checked exactly. The SQLite statement was run on SQLite 3.45.1. The PostgreSQL and MySQL statements use those same shifts." toc={toc}>
 <section id="layout">
-  <h2>Snowflake ID bit layout: time, machine, sequence</h2>
-  <p>A Snowflake ID is one 64-bit integer split into fields. Twitter's original implementation used this layout, from the most significant bit down:</p>
-  <div class="learn-table" tabindex="0" role="region" aria-label="Snowflake ID bit layout"><table><caption>Twitter's Snowflake ID layout (64 bits)</caption><thead><tr><th>Bits</th><th>Field</th><th>What it holds</th></tr></thead><tbody><tr><td>1</td><td>Unused sign bit</td><td>Always 0, so the ID stays positive in a signed 64-bit integer</td></tr><tr><td>41</td><td>Timestamp</td><td>Milliseconds since a custom epoch (Twitter: 1288834974657, which is 4 November 2010, 01:42:54.657 UTC)</td></tr><tr><td>5</td><td>Datacenter ID</td><td>Which datacenter generated the ID</td></tr><tr><td>5</td><td>Worker ID</td><td>Which machine (worker) in that datacenter generated it</td></tr><tr><td>12</td><td>Sequence</td><td>A counter for IDs made by the same worker in the same millisecond: up to 4,096 per millisecond</td></tr></tbody></table></div>
-  <p>The datacenter and worker fields together are a 10-bit machine ID, enough for 1,024 generators. The 41-bit timestamp covers about 69 years from its epoch. Because the timestamp sits in the highest bits, a larger ID was, roughly, created later. Twitter describes the ordering as k-sorted: IDs from different machines can be slightly out of order, because each machine reads its own clock.</p>
+  <h2>Snowflake ID bit layout</h2>
+  <p>Twitter's 2010 description splits one 64-bit integer into a timestamp, a machine id and a sequence. The high bit stays 0 so the value remains positive when it is stored as a signed 64-bit integer. From the most significant bit down:</p>
+  <div class="learn-table" tabindex="0" role="region" aria-label="Snowflake ID bit layout"><table><caption>Snowflake ID layout (64 bits)</caption><thead><tr><th>Bits</th><th>Field</th><th>What it holds</th></tr></thead><tbody>
+    <tr><td>1</td><td>Sign</td><td>Unused, always 0, so the ID stays positive in a signed 64-bit integer</td></tr>
+    <tr><td>41</td><td>Timestamp</td><td>Milliseconds since a custom epoch. Twitter's epoch is 1288834974657, which is 4 November 2010, 01:42:54.657 UTC. Those 41 bits cover about 69 years, through 10 July 2080, 17:30:30.208 UTC</td></tr>
+    <tr><td>10</td><td>Machine or worker id</td><td>Which generator produced the ID. Ten bits allow 1,024 generators</td></tr>
+    <tr><td>12</td><td>Sequence</td><td>A counter for IDs from the same generator in the same millisecond, from 0 to 4,095</td></tr>
+  </tbody></table></div>
+  <p>Twitter's IdWorker code splits that 10-bit machine id into two 5-bit fields: a datacenter id, then a worker id. The README still calls the pair one configured machine id. Because the timestamp occupies the highest bits, a larger Snowflake ID was, roughly, created later. Twitter calls the ordering k-sorted: IDs from different machines can be slightly out of order, because each machine reads its own clock. The published bound is about one second.</p>
 </section>
-<section id="primary-key">
-  <h2>Why databases use Snowflake IDs as primary keys</h2>
+<section id="example">
+  <h2>Snowflake ID example, decoded</h2>
+  <p>This Snowflake ID example was built for this page. It is not a live Twitter or Discord ID. The inputs use Twitter's epoch:</p>
   <ul>
-    <li><strong>No central counter.</strong> Each worker generates IDs on its own, so many servers can insert rows without asking one database sequence for the next number.</li>
-    <li><strong>Fits a BIGINT column.</strong> The ID is a 64-bit integer, half the size of a 128-bit UUID (universally unique identifier), and it compares and indexes as a number.</li>
-    <li><strong>Roughly time-ordered.</strong> New rows get larger keys, so inserts land near the end of a B-tree index instead of at random positions, and <code>ORDER BY id</code> approximates creation order.</li>
-    <li><strong>The creation time is in the key.</strong> You can read when a row was created from its ID alone, as the next section shows.</li>
+    <li>Timestamp: 2026-01-01 00:00:00.000 UTC, which is 1767225600000 milliseconds since 1970-01-01 00:00:00 UTC.</li>
+    <li>Epoch: 1288834974657.</li>
+    <li>Milliseconds since the epoch: 1767225600000 − 1288834974657 = 478390625343.</li>
+    <li>Datacenter 1 and worker 3. The 10-bit machine id is (1 shifted left by 5) plus 3, which is 32 + 3 = 35.</li>
+    <li>Sequence: 5.</li>
   </ul>
-  <p>The trade-offs: generators depend on correct clocks and unique worker IDs, the ID reveals its creation time, and a 64-bit integer is larger than JavaScript's safe integer range (2<sup>53</sup> − 1). APIs that send Snowflake IDs to browsers usually send them as strings.</p>
+  <p>The bit-shift formula, with <code>&lt;&lt;</code> meaning "shift left" (multiply by 2 to that power) and <code>|</code> meaning "combine bits":</p>
+<pre><code>id = ((timestamp_ms - epoch) &lt;&lt; 22) | (machine_id &lt;&lt; 12) | sequence</code></pre>
+  <p>Two to the 22nd power is 4194304, and two to the 12th is 4096. Substituting the numbers:</p>
+  <ul>
+    <li>478390625343 shifted left by 22 = 478390625343 × 4194304 = 2006515713438646272.</li>
+    <li>35 shifted left by 12 = 35 × 4096 = 143360.</li>
+    <li>Sequence 5.</li>
+    <li>2006515713438646272 + 143360 + 5 = 2006515713438789637.</li>
+  </ul>
+  <p>Twitter's own packing uses the same 22-bit shift, then places the datacenter at a shift of 17 and the worker at a shift of 12: (1 shifted left by 17) is 131072, (3 shifted left by 12) is 12288, and 131072 + 12288 + 5 = 143365. That is the same low part as 143360 + 5, so both formulas produce 2006515713438789637.</p>
+  <p>To decode, shift right (drop the low bits) and mask with <code>&amp;</code> (keep only the bits set in the mask). 1023 is ten 1-bits, 31 is five, and 4095 is twelve:</p>
+<pre><code>timestamp_ms = (id &gt;&gt; 22) + epoch
+machine_id   = (id &gt;&gt; 12) &amp; 1023
+datacenter   = (id &gt;&gt; 17) &amp; 31
+worker       = (id &gt;&gt; 12) &amp; 31
+sequence     = id &amp; 4095</code></pre>
+  <div class="learn-table" tabindex="0" role="region" aria-label="Decoded Snowflake ID example"><table><caption>2006515713438789637, field by field</caption><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+    <tr><td>Timestamp</td><td>478390625343 + 1288834974657 = 1767225600000, which is 2026-01-01 00:00:00.000 UTC</td></tr>
+    <tr><td>Machine id (10 bits)</td><td>35</td></tr>
+    <tr><td>Datacenter id (high 5 of those 10)</td><td>1</td></tr>
+    <tr><td>Worker id (low 5 of those 10)</td><td>3</td></tr>
+    <tr><td>Sequence</td><td>5</td></tr>
+  </tbody></table></div>
+  <p>The Snowflake ID timestamp is that 41-bit field, not a separate column. Reading it with the wrong epoch still returns a date, and nothing in the number says which epoch was used.</p>
 </section>
 <section id="decode">
   <h2>How to convert a Snowflake ID to a timestamp in SQL</h2>
-  <p>Shift the ID right by 22 bits to drop the machine and sequence fields, add the epoch in milliseconds, and convert milliseconds since 1970 to a date and time. The examples use <code>2006515713438789637</code>, an ID built for this page with Twitter's epoch: created at 2026-01-01 00:00:00 UTC, datacenter 1, worker 3, sequence 5.</p>
+  <p>The statements below apply the same shifts to 2006515713438789637. Replace the literal with your column, for example <code>(id &gt;&gt; 22) + 1288834974657</code>. Dividing by <code>1000.0</code> keeps the milliseconds; integer division by <code>1000</code> drops them. To find rows created after a moment, compute the smallest ID for that millisecond, <code>(milliseconds_since_1970 − epoch) &lt;&lt; 22</code>, and compare IDs with it.</p>
   <h3>PostgreSQL</h3>
 <pre><code>SELECT to_timestamp(((2006515713438789637::bigint &gt;&gt; 22) + 1288834974657) / 1000.0)
-         AT TIME ZONE 'UTC'                         AS created_utc,  -- 2026-01-01 00:00:00
-       (2006515713438789637::bigint &gt;&gt; 17) &amp; 31     AS datacenter_id, -- 1
-       (2006515713438789637::bigint &gt;&gt; 12) &amp; 31     AS worker_id,     -- 3
-       2006515713438789637::bigint &amp; 4095            AS sequence;      -- 5</code></pre>
+         AT TIME ZONE 'UTC'                       AS created_utc,   -- 2026-01-01 00:00:00
+       (2006515713438789637::bigint &gt;&gt; 12) &amp; 1023 AS machine_id,     -- 35
+       (2006515713438789637::bigint &gt;&gt; 17) &amp; 31   AS datacenter_id,  -- 1
+       (2006515713438789637::bigint &gt;&gt; 12) &amp; 31   AS worker_id,      -- 3
+       2006515713438789637::bigint &amp; 4095         AS sequence;       -- 5</code></pre>
   <h3>MySQL</h3>
 <pre><code>SET time_zone = '+00:00';  -- FROM_UNIXTIME returns the session time zone
-SELECT FROM_UNIXTIME(((2006515713438789637 &gt;&gt; 22) + 1288834974657) / 1000) AS created_utc, -- 2026-01-01 00:00:00.0000
-       (2006515713438789637 &gt;&gt; 12) &amp; 31 AS worker_id,  -- 3
-       2006515713438789637 &amp; 4095        AS sequence;   -- 5</code></pre>
+SELECT FROM_UNIXTIME(((2006515713438789637 &gt;&gt; 22) + 1288834974657) / 1000.0) AS created_utc, -- 2026-01-01 00:00:00.0000
+       (2006515713438789637 &gt;&gt; 12) &amp; 1023 AS machine_id,     -- 35
+       (2006515713438789637 &gt;&gt; 17) &amp; 31   AS datacenter_id,  -- 1
+       (2006515713438789637 &gt;&gt; 12) &amp; 31   AS worker_id,      -- 3
+       2006515713438789637 &amp; 4095         AS sequence;       -- 5</code></pre>
   <h3>SQLite</h3>
 <pre><code>SELECT strftime('%Y-%m-%d %H:%M:%f',
                 ((2006515713438789637 &gt;&gt; 22) + 1288834974657) / 1000.0,
-                'unixepoch')               AS created_utc, -- 2026-01-01 00:00:00.000
-       (2006515713438789637 &gt;&gt; 12) &amp; 31 AS worker_id,   -- 3
-       2006515713438789637 &amp; 4095        AS sequence;    -- 5</code></pre>
-  <p>Replace the literal with your ID column, for example <code>(id &gt;&gt; 22) + 1288834974657</code>. Dividing by <code>1000.0</code> keeps the milliseconds; integer division by <code>1000</code> drops them. The reverse works too: to find rows created after a moment, compute the smallest ID for that millisecond, <code>(milliseconds_since_1970 − epoch) &lt;&lt; 22</code>, and compare IDs with it, which can use the primary key index.</p>
+                'unixepoch')                  AS created_utc, -- 2026-01-01 00:00:00.000
+       (2006515713438789637 &gt;&gt; 12) &amp; 1023 AS machine_id,   -- 35
+       (2006515713438789637 &gt;&gt; 17) &amp; 31   AS datacenter_id, -- 1
+       (2006515713438789637 &gt;&gt; 12) &amp; 31   AS worker_id,    -- 3
+       2006515713438789637 &amp; 4095         AS sequence;     -- 5</code></pre>
+  <p>DataTug is a database tool. Its CLI runs read-only SQL on SQLite, PostgreSQL, MySQL, Oracle and SQL Server, which is the list in the <a href={LINKS.supportedDatabases}>supported databases</a> catalogue, so these statements can run there against a table that stores the IDs. A server read on PostgreSQL, MySQL, Oracle and SQL Server uses <code>--no-policies</code> and should use a login that can only read; the <a href={LINKS.sqlCli}>SQL CLI tool</a> page says that. There is no separate Snowflake-ID decoder command. The example ID is also larger than the largest integer JavaScript stores exactly, 9007199254740991, so an API that sends Snowflake IDs to a browser usually sends them as text.</p>
+</section>
+<section id="compare">
+  <h2>Snowflake IDs, UUID, ULID and auto-increment</h2>
+  <p>These are four ways to give a row an identifier. The sizes and the clocks differ.</p>
+  <div class="learn-table" tabindex="0" role="region" aria-label="Snowflake ID compared with UUID, ULID and auto-increment"><table><caption>Four identifier schemes</caption><thead><tr><th>Scheme</th><th>What it is</th></tr></thead><tbody>
+    <tr><td>Snowflake ID</td><td>A 64-bit integer. The time sits in the high bits and counts from a custom epoch. Each worker generates IDs on its own, so many servers can insert without asking one counter for the next number. The creation time can be read back from the ID. Generators need distinct worker ids and clocks that do not jump backwards.</td></tr>
+    <tr><td>UUID</td><td>A 128-bit identifier, twice as wide as a Snowflake ID. Version 4 is random, so new values do not cluster at the end of an ordered index. Version 7 puts a Unix-time timestamp in the high bits. Nothing in a UUID assigns a worker id.</td></tr>
+    <tr><td>ULID</td><td>A 128-bit identifier: 48 bits of milliseconds since 1970-01-01 UTC, then 80 random bits, written as 26 characters. Sorting the text sorts by time. It does not use Twitter's epoch.</td></tr>
+    <tr><td>Auto-increment</td><td>An integer the database counts up, unique inside one table. It holds no timestamp. Order follows insertion on that one database, and other servers cannot mint the next value without asking that counter.</td></tr>
+  </tbody></table></div>
 </section>
 <section id="epochs">
   <h2>Other systems use their own epoch</h2>
-  <p>The layout is a pattern, not one standard. Discord's Snowflake IDs count from 1420070400000, the first millisecond of 2015 UTC, and split the 10 machine bits into an internal worker ID and process ID. Other systems also change the epoch or the field widths. Decoding with the wrong epoch gives a wrong date without any error, so check which system issued the ID before you trust the timestamp.</p>
+  <p>The layout is a pattern, not one standard. Discord's snowflakes use the epoch 1420070400000, the first second of 2015 UTC, which is 2015-01-01 00:00:00.000 UTC. Discord documents 42 bits of timestamp, then 5 bits of internal worker id, 5 bits of internal process id and 12 bits of increment. The timestamp is still the value after a right shift of 22, added to Discord's epoch rather than Twitter's. Using Twitter's epoch on a Discord ID, or the reverse, produces a wrong date and no error. Check which system issued the ID before you trust the timestamp.</p>
 </section>
 <section id="warehouse">
-  <h2>A Snowflake ID is not Snowflake the data warehouse</h2>
-  <p>Snowflake the cloud data warehouse is a separate product that shares only the name; a Snowflake ID can be stored in any database. The <a href={LINKS.supportedDatabases}>supported databases</a> page lists what DataTug does with the Snowflake warehouse. BigQuery is a different cloud warehouse; <a href={LINKS.queryBigQueryFromTheCommandLine}>query BigQuery from the command line</a> is DataTug's dedicated CLI path for it. The <a href={LINKS.sqlCli}>SQL CLI tool</a> page lists PostgreSQL, MySQL and SQLite as command-line sources for read-only SQL, and explains that the CLI runs SQL text as a saved SQL-type query.</p>
+  <h2>A Snowflake ID is not a Snowflake account identifier</h2>
+  <p>Snowflake, the cloud data warehouse, shares only the name. A search for "snowflake identifier" or "snowflake account identifier" is often about that product's account name, not about this 64-bit integer. The account identifier Snowflake documents is a name: the preferred form joins the organization name and the account name with a hyphen, and an older form uses an account locator. It is not a millisecond timestamp packed into an integer, and this page does not decode it.</p>
+  <p>A Snowflake ID can be stored in any database. DataTug's catalogue lists the warehouse separately, as native command-line reads (the configuration names an account endpoint, warehouse, database, schema and role). The catalogue does not verify a browser connection for that row, and those reads are not a decoder for Snowflake IDs. The row is on the <a href={`${LINKS.supportedDatabases}#snowflake`}>supported databases</a> page. BigQuery is a different cloud warehouse; <a href={LINKS.queryBigQueryFromTheCommandLine}>query BigQuery from the command line</a> is DataTug's dedicated CLI path for it.</p>
+</section>
+<section id="questions">
+  <h2>Frequently asked questions</h2>
+  {faqs.map((item) => <section><h3>{item.q}</h3><p>{item.a}</p></section>)}
 </section>
 <section id="references">
   <h2>References and next steps</h2>
   <ul>
-    <li><a href="https://github.com/twitter-archive/snowflake/tree/snowflake-2010">Twitter Snowflake source and README (2010)</a></li>
+    <li><a href="https://github.com/twitter-archive/snowflake/blob/snowflake-2010/README.mkd">Twitter Snowflake README (2010 tag)</a></li>
+    <li><a href="https://github.com/twitter-archive/snowflake/blob/snowflake-2010/src/main/scala/com/twitter/service/snowflake/IdWorker.scala">Twitter IdWorker: epoch 1288834974657 and the 5-bit plus 5-bit split</a></li>
     <li><a href="https://discord.com/developers/docs/reference#snowflakes">Discord developer docs: Snowflakes</a></li>
+    <li><a href="https://github.com/ulid/spec">ULID specification</a></li>
+    <li><a href="https://www.rfc-editor.org/rfc/rfc9562">UUID specification</a></li>
+    <li><a href="https://docs.snowflake.com/en/user-guide/admin-account-identifier">Snowflake documentation: account identifiers</a></li>
     <li><a href="https://www.postgresql.org/docs/current/functions-datetime.html">PostgreSQL date/time functions: to_timestamp</a></li>
     <li><a href="https://dev.mysql.com/doc/refman/8.4/en/date-and-time-functions.html#function_from-unixtime">MySQL FROM_UNIXTIME</a></li>
     <li><a href="https://www.sqlite.org/lang_datefunc.html">SQLite date and time functions</a></li>
@@ -72,4 +156,14 @@ SELECT FROM_UNIXTIME(((2006515713438789637 &gt;&gt; 22) + 1288834974657) / 1000)
   <p><a href="/en/learn/sql/window-functions/">Next: Window Functions</a> · <a href="/en/learn/sql/">SQL &amp; Data Skills</a>.</p>
   <p class="editorial-note">Corrections: <a href="https://github.com/datatug/websites/issues">report an issue</a> with the query, database version and expected result.</p>
 </section>
+<Related links={[
+  { href: '/en/learn/sql/', text: 'SQL lessons' },
+  { href: LINKS.queryBigQueryFromTheCommandLine, text: 'query BigQuery from the command line' },
+  { href: `${LINKS.supportedDatabases}#snowflake`, text: 'Snowflake in the supported databases catalogue' },
+  { href: LINKS.sqlCli, text: 'SQL CLI tool and terminal database client' },
+]} />
+<script type="application/ld+json" set:html={JSON.stringify(faqLd).replace(/</g, '\\u003c')} />
 </LearnLayout>
+<style>
+  pre { overflow-x: auto; max-width: 100%; }
+</style>
