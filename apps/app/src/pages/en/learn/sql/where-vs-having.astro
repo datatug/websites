@@ -47,6 +47,7 @@ const toc = [{id:'question',label:'Rows versus groups'},{id:'dataset',label:'Rep
 <section id="references"><h2>References and next steps</h2>
 <ul><li><a href="https://www.sqlite.org/lang_select.html">SQLite SELECT: WHERE, GROUP BY and HAVING semantics</a></li><li><a href="https://www.sqlite.org/eqp.html">SQLite EXPLAIN QUERY PLAN</a></li><li><a href="https://www.sqlite.org/optoverview.html">SQLite query optimizer overview</a></li></ul>
 <p><a href="/static/learn/where-vs-having.sql" download>Download every example and solution</a> · <a href="/en/learn/sql/joins-vs-subqueries/">Related: JOINs vs Subqueries</a> · <a href="/en/learn/sql/window-functions/">Next: Window Functions</a> · <a href="/en/learn/sql/">SQL &amp; Data Skills</a>.</p>
+<p>A generated query often puts the filter on the wrong stage, or leaves a date or tenant predicate out. <a href="/en/pain-points/text-to-sql-you-cannot-trust/">Text to SQL accuracy</a> is the checklist for that statement before you act on the total.</p>
 <aside class="learn-cta"><h3>Inspect the rows behind a total</h3><p><a href="/en/demo/">Explore the DataTug demo overview</a>, or use Run above to open an exact query on the complete Chinook database.</p></aside>
 <p class="editorial-note">Corrections: <a href="https://github.com/datatug/websites/issues">report an issue</a> with the query, SQLite version and expected result. AI-assisted writing with automated SQL checks and independent technical review.</p>
 </section>
