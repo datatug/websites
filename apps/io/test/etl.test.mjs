@@ -96,6 +96,9 @@ test('datatug.io\'s angle: the pipeline commands are shown as released in v0.162
     const files = b.match(/<section[^>]*id="etl-files"[\s\S]*?<\/section>/)?.[0] ?? '';
     assert.equal(status(files, 'etl-pipelines'), 'available', `${l}: the files-and-commands section carries the runner's status`);
     assert.ok(files.includes('datatug pipeline run customer-revenue --project .'), `${l}: the command as v0.162.0 runs it (singular; --project is required)`);
+    // the commands run as printed only without access policies and without personal-data columns (review of #271): the page says so
+    assert.match(b, l === 'ru' ? /без политик доступа[\s\S]*--as agent --role agent/ : /no access policies[\s\S]*--as agent --role agent/, `${l}: the precondition and the demo's --as/--role`);
+    assert.match(b, /openflange-go v0\.0\.1/, `${l}: DataTug v0.162.0 embeds the v0.0.1 engine`);
     assert.ok(!b.includes('datatug pipelines '), `${l}: no plural alias`);
     assert.ok(!b.replace(files, '').includes('datatug pipeline validate'), `${l}: the commands are shown once, in their section`);
     assert.ok(!/environment: dev/.test(files), `${l}: the pipeline shown is the one that was run`);

@@ -12,9 +12,13 @@
  *     `datatug pipeline dataset ...` (the canonical singular commands; the plurals are hidden aliases), `datatug pipe validate|test|search`,
  *     the files `pipes/<id>/OPENFLANGE.md` and `pipelines/<id>/pipeline.yaml` in a project, the `builtin:datatug/query` source and the
  *     `builtin:datatug/dataset` sink. PIPELINE and COMMANDS below were run as printed with the v0.162.0 linux/amd64 release binary on
- *     2026-12-04, in a project made by `datatug demo install` with a saved query `customers`: validate --plan printed the plan and `valid`,
- *     run completed and wrote the dataset, dataset list showed it fresh. `--project .` is needed: v0.162.0 does not find the project in the
- *     current folder without it;
+ *     2026-12-04 in a `datatug demo install` project, with a saved TugQL query `customers` (CustomerId, Country of chinook.Customer: no
+ *     labelled column) and with the demo's `policies/` folder removed. Then validate --plan printed the plan and `valid`, run completed (59 rows)
+ *     and dataset list showed `customers-snapshot` fresh with 59 rows. With the demo's access policy kept, `pipeline run` exits 1 (E_PARAM: a
+ *     policy set was found but no principal was named) and completes only with `--as agent --role agent` (8 Canadian rows, but dataset list
+ *     then reports 0 rows); a query that reads a labelled column such as Customer.Email is refused (E_PERMISSION, pii). The page states
+ *     this precondition next to the commands. `--project .` is needed: v0.162.0 does not find the project in the current folder without it.
+ *     DataTug v0.162.0 embeds openflange-go v0.0.1 (its go.mod), not the standalone tool's v0.0.2; the page says so;
  *   - in development (`pipeline-designer`): the visual builder, the draft pull request datatug/datatug-apps#738.
  *
  * In prose, text between backticks is code and `[words](address)` is a link. Russian: «конвейер» for a pipeline, «блок» for a pipe; names,
@@ -84,13 +88,13 @@ const en: EtlLandingCopy = {
     },
     {
       kind: 'steps', id: 'etl-files', title: 'A pipeline is a folder; a run is a command', feature: 'etl-pipelines',
-      lede: 'This is how the DataTug CLI v0.162.0 lays it out. The pipeline and the commands below were run as printed with that release, in a project with a saved query named `customers`.',
+      lede: 'This is how the DataTug CLI v0.162.0 lays it out. The pipeline and the commands below were run as printed with that release, in a project with a saved query named `customers` that reads no personal-data columns, and with no access policies (no `policies/` folder).',
       steps: [
         { label: 'Files', title: 'Where pipes and pipelines live in a project', text: 'A pipe is a folder with its contract, `OPENFLANGE.md`. A pipeline is a `pipeline.yaml`. Where a visual tool drew each box is kept apart, in `pipeline.layout.yaml`, so moving a box never changes the logic you review.', codeLabel: 'the project folder', code: TREE },
         { label: 'A pipeline', title: 'A saved query in, a dataset out', text: 'The smallest useful pipeline: read the saved query `customers` and keep its rows as a dataset. These are standard OpenFlange files, with no DataTug-specific format around them.', codeLabel: 'pipelines/customer-revenue/pipeline.yaml', code: PIPELINE },
-        { label: 'Commands', title: 'Validate, run, look at the result', text: 'Validation reports every problem with its file and line before anything runs. A run streams records between steps and prints what each step did. In v0.162.0 the commands need `--project`; `.` is the current folder.', codeLabel: 'terminal (DataTug CLI v0.162.0)', code: COMMANDS },
+        { label: 'Commands', title: 'Validate, run, look at the result', text: 'Validation reports every problem with its file and line before anything runs. A run streams records between steps and prints what each step did. In v0.162.0 the commands need `--project`; `.` is the current folder. A project with access policies, such as the one `datatug demo install` creates, refuses the run until you name who is running it, for example `--as agent --role agent`; a saved query that reads a column labelled as personal data, such as `Email` in the demo, is refused.', codeLabel: 'terminal (DataTug CLI v0.162.0)', code: COMMANDS },
       ],
-      note: 'The commands and their formats are new in v0.162.0 and may still change in later releases.',
+      note: 'The commands and their formats are new in v0.162.0 and may still change in later releases. DataTug v0.162.0 runs pipelines with the OpenFlange engine of openflange-go v0.0.1, not the v0.0.2 of the standalone tool below.',
     },
     {
       kind: 'flow', id: 'etl-flow', title: 'The whole job, as files',
@@ -169,13 +173,13 @@ const ru: EtlLandingCopy = {
     },
     {
       kind: 'steps', id: 'etl-files', title: 'Конвейер — это папка, запуск — это команда', feature: 'etl-pipelines',
-      lede: 'Так это устроено в CLI DataTug v0.162.0. Конвейер и команды ниже выполнены в точности как показано на этом выпуске, в проекте с сохранённым запросом `customers`.',
+      lede: 'Так это устроено в CLI DataTug v0.162.0. Конвейер и команды ниже выполнены в точности как показано на этом выпуске, в проекте с сохранённым запросом `customers`, который не читает столбцы с персональными данными, и без политик доступа (без папки `policies/`).',
       steps: [
         { label: 'Файлы', title: 'Где в проекте лежат блоки и конвейеры', text: 'Блок — папка с описанием, `OPENFLANGE.md`. Конвейер — файл `pipeline.yaml`. Положение прямоугольников в визуальном инструменте хранится отдельно, в `pipeline.layout.yaml`: перемещение блока на схеме не меняет логику, которую вы проверяете.', codeLabel: 'папка проекта', code: TREE },
         { label: 'Конвейер', title: 'На входе сохранённый запрос, на выходе набор данных', text: 'Самый маленький полезный конвейер: прочитать сохранённый запрос `customers` и сохранить его строки как набор данных. Это стандартные файлы OpenFlange, без особого формата DataTug вокруг них.', codeLabel: 'pipelines/customer-revenue/pipeline.yaml', code: PIPELINE },
-        { label: 'Команды', title: 'Проверить, запустить, посмотреть результат', text: 'Проверка сообщает обо всех ошибках с файлом и строкой ещё до запуска. При запуске записи идут от шага к шагу, а в конце печатается, что сделал каждый шаг. В v0.162.0 командам нужен `--project`; `.` — текущая папка.', codeLabel: 'терминал (CLI DataTug v0.162.0)', code: COMMANDS },
+        { label: 'Команды', title: 'Проверить, запустить, посмотреть результат', text: 'Проверка сообщает обо всех ошибках с файлом и строкой ещё до запуска. При запуске записи идут от шага к шагу, а в конце печатается, что сделал каждый шаг. В v0.162.0 командам нужен `--project`; `.` — текущая папка. В проекте с политиками доступа, например в том, что создаёт `datatug demo install`, запуск отклоняется, пока вы не укажете, кто запускает, например `--as agent --role agent`; сохранённый запрос, который читает столбец с пометкой персональных данных, например `Email` в демо, отклоняется.', codeLabel: 'терминал (CLI DataTug v0.162.0)', code: COMMANDS },
       ],
-      note: 'Команды и их форматы появились в v0.162.0 и ещё могут измениться в следующих выпусках.',
+      note: 'Команды и их форматы появились в v0.162.0 и ещё могут измениться в следующих выпусках. DataTug v0.162.0 запускает конвейеры движком OpenFlange из openflange-go v0.0.1, а не версии v0.0.2 отдельного инструмента ниже.',
     },
     {
       kind: 'flow', id: 'etl-flow', title: 'Вся задача — в виде файлов',
