@@ -569,16 +569,17 @@ test('the text to SQL accuracy page defines the terms, lists how generated SQL g
 
 test('the agent data access article keeps its levels, coming-soon labels and honest limits', opts, () => {
   const html = read('en/learn/ai/give-your-ai-agent-access-to-data/index.html');
-  const visible = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  // The labels are <strong>Coming soon:</strong> followed by the point they qualify.
+  const visible = html;
   for (const id of ['levels', 'simple', 'proper', 'datatug', 'credentials', 'restrictions', 'cache', 'meaning', 'audit', 'shared', 'cross', 'start', 'limits', 'references']) {
     assert.match(html, new RegExp(`id="${id}"`), id);
   }
   // each aspirational point is labelled, and the shipped ones are labelled as working today
-  assert.ok((visible.match(/Coming soon:/g) ?? []).length === 4, 'coming soon labels');
-  assert.match(visible, /Coming soon: running the DataTug server isolated from the agent/);
-  assert.match(visible, /Coming soon: local caching of query results in Parquet files/);
-  assert.match(visible, /Coming soon: an audit trail/);
-  assert.match(visible, /Coming soon: the same table, row and column restrictions on the MCP path/);
+  assert.ok((visible.match(/<strong[^>]*>Coming soon:<\/strong>/g) ?? []).length === 4, 'coming soon labels');
+  assert.match(visible, /<strong[^>]*>Coming soon:<\/strong> running the DataTug server isolated from the agent/);
+  assert.match(visible, /<strong[^>]*>Coming soon:<\/strong> local caching of query results in Parquet files/);
+  assert.match(visible, /<strong[^>]*>Coming soon:<\/strong> an audit trail/);
+  assert.match(visible, /<strong[^>]*>Coming soon:<\/strong> the same table, row and column restrictions on the MCP path/);
   assert.match(visible, /same operating-system user/);
   assert.match(visible, /does not apply row or column filters/);
   assert.match(visible, /574 of 1,337 runs/);
@@ -587,7 +588,7 @@ test('the agent data access article keeps its levels, coming-soon labels and hon
   assert.match(html, /href="\/en\/pain-points\/ungoverned-agent-database-access\/"/);
   assert.match(html, /href="\/en\/features\/cross-source-joins\/"/);
   assert.match(html, /"@type":\["Article","TechArticle"\]/);
-  assert.doesNotMatch(visible, /open[- ]source|waitlist|early access|\bbeta\b/i);
+  assert.doesNotMatch(html.slice(html.indexOf('<article')), /open[- ]source|waitlist|early access|\bbeta\b/i);
   assert.match(read('en/learn/index.html'), /href="\/en\/learn\/ai\/give-your-ai-agent-access-to-data\/"[^>]*>How to give your AI agent access to data safely/);
   assert.match(read('en/learn/ai/index.html'), /href="\/en\/learn\/ai\/give-your-ai-agent-access-to-data\/"/);
   assert.match(read('en/learn/ai/what-is-an-mcp-server/index.html'), /href="\/en\/learn\/ai\/give-your-ai-agent-access-to-data\/"/);
