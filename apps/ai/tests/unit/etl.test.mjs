@@ -47,12 +47,12 @@ test('the ETL landing never offers a version that does not exist: the language s
 });
 
 test('the ETL landing is honest about where it stands: every status is the registry\'s, the diagram is marked as a sketch, and nothing is pictured as a product', opts, () => {
-  assert.equal(FEATURES['etl-pipelines'].status, 'in-development');
+  assert.equal(FEATURES['etl-pipelines'].status, 'available', 'released in DataTug CLI v0.162.0');
   assert.equal(FEATURES['pipeline-designer'].status, 'in-development');
   for (const [l, html] of Object.entries(pages)) {
     const b = body(html);
     assert.ok(b, `${l}: the landing's body`);
-    assert.equal(status(b, 'etl-pipelines'), 'in-development', `${l}: the runner`);
+    assert.equal(status(b, 'etl-pipelines'), 'available', `${l}: the runner`);
     assert.equal(status(b, 'pipeline-designer'), 'in-development', `${l}: the designer`);
     for (const chip of b.match(/<span class="dt-status dt-status--[^>]*>/g) ?? []) assert.match(chip, /data-feature="[a-z-]+"/, `${l}: a status written by hand: ${chip}`);
     assert.ok(b.includes(`<span class="dt-etl__sketch">${etlShared(l).sketch}</span>`), `${l}: the design-sketch mark`);
@@ -92,7 +92,7 @@ test('the Russian ETL landing is Russian: every prose string of its copy has Cyr
 test('datatug.ai\'s angle: the example names only commands the openflange tool has, the specification for agents, and the plugin as it is', opts, () => {
   const REAL = ['init', 'validate', 'test', 'run', 'inspect'];
   for (const [l, html] of Object.entries(pages)) {
-    // what is set as code on the page: a subcommand named in code must be one the tool documents (`openflange 0.0.1` is its version, not a command)
+    // what is set as code on the page: a subcommand named in code must be one the tool documents (`openflange 0.0.2` is its version, not a command)
     const code = [...html.matchAll(/<code>([\s\S]*?)<\/code>/g)].map((m) => m[1]).join('\n');
     const used = [...new Set([...code.matchAll(/\bopenflange (?!0\.)([a-z]+)\b/g)].map((m) => m[1]))];
     for (const command of used) assert.ok(REAL.includes(command), `${l}: "openflange ${command}" is not a documented command`);
@@ -104,7 +104,7 @@ test('datatug.ai\'s angle: the example names only commands the openflange tool h
     for (const href of etlCopyLinks(etlPageCopy[l])) assert.match(href, /^(https:\/\/|\/(ru\/)?skills\/$|#)/, `${l}: ${href}`);
   }
   assert.match(visible(pages.en), /no pipeline skill yet/, 'the page says the plugin has no pipeline skill');
-  // the tool has a release, an experimental pre-release (v0.0.1), and the page names it; the specifications are v0.1 drafts, the tool is not 0.1.0
+  // the tool has a release, an experimental pre-release (v0.0.2), and the page names it; the specifications are v0.1 drafts, the tool is not 0.1.0
   for (const [l, html] of Object.entries(pages)) {
     assert.ok(html.includes(`href="${OPENFLANGE.goRelease}"`), `${l}: the tool's release`);
     assert.doesNotMatch(visible(html), /no release|no installer|выпусков пока нет|установщика пока нет|openflange 0\.1\.0/i, `${l}: no claim that the tool is unreleased, and no wrong version`);

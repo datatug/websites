@@ -7,11 +7,12 @@
  *     (components/EtlFlow.astro), in English and Russian, the two languages the landings ship in;
  *   - the shape of a landing's own copy (`EtlLandingCopy`), which components/EtlLanding.astro renders.
  *
- * The honesty contract. Nothing here says a pipeline runs in DataTug today. The runner, the `builtin:datatug/query` source
- * and pipeline datasets are the registry's `etl-pipelines` (in development); the visual designer is `pipeline-designer`
- * (in development: a draft pull request, datatug/datatug-apps#738). A landing shows a status only through the registry (features.ts), never by hand. The OpenFlange tool
- * is an experimental pre-release, openflange-go v0.0.1 (2026-12-03), that implements the draft v0.1 specifications: the copy keeps the tool's
- * version (0.0.1) and the specifications' version (v0.1) apart, and the commands shown are the ones openflange-go documents (init, validate,
+ * The honesty contract. The runner, the `builtin:datatug/query` source and pipeline datasets are the registry's `etl-pipelines`:
+ * available, released in DataTug CLI v0.162.0 (2026-12-04, datatug/datatug-cli#657), from the command line and the local server API.
+ * The visual designer is `pipeline-designer` (in development: a draft pull request, datatug/datatug-apps#738), so nothing here says
+ * a pipeline can be drawn in DataTug today. A landing shows a status only through the registry (features.ts), never by hand. The OpenFlange tool
+ * is an experimental pre-release, openflange-go v0.0.2 (2026-12-04), that implements the draft v0.1 specifications: the copy keeps the tool's
+ * version (0.0.2) and the specifications' version (v0.1) apart, and the commands shown are the ones openflange-go documents (init, validate,
  * test, run, inspect).
  *
  * The three OpenFlange `/etl/` pages are live (each answered 200 on 2026-12-04).
@@ -53,19 +54,21 @@ export const OPENFLANGE = {
   llms: 'https://openflange.org/llms.txt',
   /** the Go reference implementation: SDK, runner and the `openflange` command (public, Apache-2.0, checked 2026-12-03) */
   goRepo: 'https://github.com/openflange/openflange-go',
-  /** the tool's first tagged release: v0.0.1, an experimental pre-release (published 2026-12-03) */
-  goRelease: 'https://github.com/openflange/openflange-go/releases/tag/v0.0.1',
+  /** the tool's latest tagged release: v0.0.2, an experimental pre-release (published 2026-12-04; v0.0.1 was the first, 2026-12-03) */
+  goRelease: 'https://github.com/openflange/openflange-go/releases/tag/v0.0.2',
   specRepo: 'https://github.com/openflange/spec',
 } as const;
 
 /** The openflange tool version the pages install and the ETL example on datatug.ai runs with (apps/ai/tests/unit/etl-example.test.mjs). */
-export const OPENFLANGE_TOOL_VERSION = 'v0.0.1';
+export const OPENFLANGE_TOOL_VERSION = 'v0.0.2';
 
 export const ETL_SOURCES = {
   /** TugQL pipes: a proposed extension, in development, not part of the published TugQL specification */
   tugqlPipes: 'https://tugql.org/docs/pipes/',
-  /** the draft pull request the `etl-pipelines` status rests on: `datatug pipeline validate|run` and pipeline datasets */
+  /** the pull request of the runner: `datatug pipe` and `datatug pipeline`, pipeline datasets; merged 2026-12-04 */
   cliPr: 'https://github.com/datatug/datatug-cli/pull/657',
+  /** the release the `etl-pipelines` status rests on: DataTug CLI v0.162.0 (2026-12-04), the first with the pipeline runner */
+  cliRelease: 'https://github.com/datatug/datatug-cli/releases/tag/v0.162.0',
   /** project storage of OpenFlange pipes and pipelines: MERGED 2026-12-03 and released in the datatug-core library v0.145.0 (nothing a user runs on its own) */
   corePr: 'https://github.com/datatug/datatug-core/pull/469',
   coreRelease: 'https://github.com/datatug/datatug-core/releases/tag/v0.145.0',
@@ -143,7 +146,7 @@ const en: EtlShared = {
     here: 'You are here',
     groups: { datatug: 'DataTug: build and run', openflange: 'OpenFlange: the standard and its tools' },
     places: {
-      app: { name: 'DataTug.app', title: 'Visual builder and runner', text: 'Draw a pipeline and run it with your databases as sources.' },
+      app: { name: 'DataTug.app', title: 'Visual builder and runner', text: 'Run pipelines with your databases as sources; the visual designer is in development.' },
       ai: { name: 'DataTug.ai', title: 'ETL with your AI agent', text: 'Your agent writes the pipes; free tools check what it wrote.' },
       io: { name: 'DataTug.io', title: 'ETL from the terminal, in Git', text: 'Pipelines as plain files in your project, run with one command.' },
       org: { name: 'OpenFlange.org', title: 'The open standard', text: 'The specification of pipes and pipelines that every tool here follows.' },
@@ -178,7 +181,7 @@ const ru: EtlShared = {
     here: 'Вы здесь',
     groups: { datatug: 'DataTug: собрать и запустить', openflange: 'OpenFlange: стандарт и его инструменты' },
     places: {
-      app: { name: 'DataTug.app', title: 'Визуальный конструктор и запуск', text: 'Нарисуйте конвейер и запустите его: источники — ваши базы данных.' },
+      app: { name: 'DataTug.app', title: 'Визуальный конструктор и запуск', text: 'Запуск конвейеров на ваших базах данных; визуальный конструктор в разработке.' },
       ai: { name: 'DataTug.ai', title: 'ETL вместе с ИИ-агентом', text: 'Агент пишет блоки, бесплатные инструменты проверяют написанное.' },
       io: { name: 'DataTug.io', title: 'ETL из терминала и в Git', text: 'Конвейеры — обычные файлы проекта, запуск одной командой.' },
       org: { name: 'OpenFlange.org', title: 'Открытый стандарт', text: 'Спецификация блоков и конвейеров, которой следуют все эти инструменты.' },

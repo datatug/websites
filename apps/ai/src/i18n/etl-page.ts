@@ -4,15 +4,16 @@
  * it. The body is the kit's (components/EtlLanding.astro), shared with datatug.app's and datatug.io's ETL pages.
  *
  * What may be claimed, checked on 2026-12-03:
- *   - The tool is openflange-go v0.0.1, an experimental pre-release (2026-12-03) that implements the draft v0.1 specifications: public under
- *     Apache-2.0, installed with `go install …@v0.0.1` or built from source. It reports itself as `openflange 0.0.1`. Its README and
+ *   - The tool is openflange-go v0.0.2, an experimental pre-release (2026-12-04; v0.0.1 was 2026-12-03) that implements the draft v0.1 specifications: public under
+ *     Apache-2.0, installed with `go install …@v0.0.2` or built from source. It reports itself as `openflange 0.0.2`. Its README and
  *     docs/cli.md document `init`, `validate [--plan]`, `test`, `run` and `inspect`; no other command is shown here.
  *   - The example (the manifest, the test, the pipeline and the three commands with their full output) is `ETL_EXAMPLE` below, and
- *     tests/unit/etl-example.test.mjs runs it against openflange 0.0.1 and compares the output with the page (only timings may differ). It is
+ *     tests/unit/etl-example.test.mjs runs it against openflange 0.0.2 and compares the output with the page (only timings may differ). It is
  *     what one agent run can look like, not a recording of one.
  *   - The DataTug plugin (datatug/ai-plugin, from datatug/ai-marketplace) exists and covers exploring data and running queries with the
  *     DataTug CLI (the registry's `skills-plugin`). It has no pipeline skill, and the page says so.
- *   - Running pipelines inside DataTug is the registry's `etl-pipelines`: in development, a draft pull request (datatug-cli #657) only.
+ *   - Running pipelines inside DataTug is the registry's `etl-pipelines`: available, released in DataTug CLI v0.162.0 (datatug-cli #657,
+ *     2026-12-04), from the command line and the local server API. The visual designer (`pipeline-designer`) is in development.
  *
  * In prose, text between backticks is code and `[words](address)` is a link. Russian: «конвейер» for a pipeline, «блок» for a pipe, «ИИ»
  * never «AI»; names, commands and file contents stay as they are.
@@ -111,10 +112,10 @@ const en: EtlLandingCopy = {
     title: 'Where it stands',
     rows: [
       { feature: 'skills-plugin', text: 'The DataTug plugin teaches Claude Code, Codex and other agents to explore data and run queries. It has no pipeline skill yet.' },
-      { feature: 'etl-pipelines', text: 'Running these pipelines inside DataTug, with your databases as sources.' },
+      { feature: 'etl-pipelines', text: 'Running these pipelines with the DataTug CLI, with your databases as sources.' },
       { feature: 'pipeline-designer', text: 'A visual designer for the pipelines your agent wrote.' },
     ],
-    note: `OpenFlange’s tool, \`openflange\`, is an experimental pre-release, [v0.0.1](${OPENFLANGE.goRelease}), that implements draft v0.1 specifications: formats and commands may still change. Its source is [public](${OPENFLANGE.goRepo}). Everything on this page that you can run today, you run with that tool.`,
+    note: `OpenFlange’s tool, \`openflange\`, is an experimental pre-release, [v0.0.2](${OPENFLANGE.goRelease}), that implements draft v0.1 specifications: formats and commands may still change. Its source is [public](${OPENFLANGE.goRepo}). The example on this page runs with that tool. To run pipelines with your databases as sources, use the DataTug CLI, [v0.162.0](${ETL_SOURCES.cliRelease}) or later.`,
   },
   actions: [
     { label: 'See the example', href: '#etl-example' },
@@ -156,21 +157,21 @@ const en: EtlLandingCopy = {
           code: CHECKS,
         },
       ],
-      note: 'The files and the commands above were run as printed against `openflange 0.0.1`, installed with `go install`, on 4 December 2026, and a test of this site runs them again on every change; only the timings differ from run to run. They show what one agent run can look like; your agent’s files will differ, and the checks stay the same.',
+      note: 'The files and the commands above were run as printed against `openflange 0.0.2`, installed with `go install`, on 4 December 2026, and a test of this site runs them again on every change; only the timings differ from run to run. They show what one agent run can look like; your agent’s files will differ, and the checks stay the same.',
     },
     {
       kind: 'flow', id: 'etl-flow', title: 'From one pipe to the whole job',
       lede: 'The same way of working scales to a real pipeline: customers from PostgreSQL, orders from a CSV export, one result.',
-      caption: 'The whole job as a pipeline. A drawing of the design: your agent can write and test the transform steps today, while the database source and the dataset are DataTug features in development.',
+      caption: 'The whole job as a pipeline. A drawing, not a run: your agent can write and test the transform steps with the openflange tool, and the DataTug CLI adds the database source and the dataset.',
       steps: [
-        { phase: 'extract', title: 'Your databases as sources', text: 'Reading a file is a standard pipe. Reading a database through DataTug’s connections and access policies is a DataTug step, `builtin:datatug/query`, which is in development.' },
+        { phase: 'extract', title: 'Your databases as sources', text: 'Reading a file is a standard pipe. Reading a database through DataTug’s connections and access policies is a DataTug step, `builtin:datatug/query`, in the DataTug CLI since v0.162.0.' },
         { phase: 'transform', title: 'Pipes in any language', text: 'This is where an agent earns its keep: small steps in SQL, R, Python or Starlark, each with a contract and a test.' },
-        { phase: 'load', title: 'Materialise as a dataset', text: 'DataTug keeps the result as a named dataset in DuckDB, with a record of where it came from. Also in development.' },
+        { phase: 'load', title: 'Materialise as a dataset', text: 'DataTug keeps the result as a named dataset in DuckDB, with a record of where it came from: the `builtin:datatug/dataset` step, also in the DataTug CLI since v0.162.0.' },
       ],
     },
     {
       kind: 'steps', id: 'etl-tools', title: 'Get the tool',
-      lede: 'An experimental pre-release, v0.0.1. With Go installed, one command installs it (into Go’s bin directory, which should be on your PATH), or you can build it from source.',
+      lede: 'An experimental pre-release, v0.0.2. With Go installed, one command installs it (into Go’s bin directory, which should be on your PATH), or you can build it from source.',
       steps: [
         { label: 'Install', title: 'The openflange command', codeLabel: 'terminal', code: INSTALL },
         { label: 'Or build from source', title: 'The same version, from its tag', codeLabel: 'terminal', code: BUILD },
@@ -180,14 +181,14 @@ const en: EtlLandingCopy = {
       kind: 'cards', id: 'etl-datatug', title: 'Where DataTug comes in',
       cards: [
         { title: 'The agent plugin, as it is today', text: `The \`datatug\` plugin installs from the [DataTug marketplace](${ETL_SOURCES.aiMarketplace}) into Claude Code and Codex. Its skills cover connecting, exploring and querying with the DataTug CLI. See [the skills](/skills/). None of them builds pipelines yet.`, feature: 'skills-plugin' },
-        { title: 'Your databases as sources', text: `DataTug is being built to run OpenFlange pipelines with a saved query, TugQL or SQL as a source, under the same access policies as any other query. Draft work: [datatug-cli #657](${ETL_SOURCES.cliPr}).`, feature: 'etl-pipelines' },
+        { title: 'Your databases as sources', text: `The DataTug CLI runs OpenFlange pipelines with a saved query, TugQL or SQL as a source, under the same access policies as any other query: released in [v0.162.0](${ETL_SOURCES.cliRelease}). A visual designer for them is in development.`, feature: 'etl-pipelines' },
         { title: 'Access the agent does not hold', text: 'A source step reads through DataTug’s policy path, so the agent that wrote the pipeline does not need a database password to have it run.', feature: 'etl-pipelines' },
       ],
     },
     {
       kind: 'not', id: 'etl-not', title: 'What to keep in mind',
       items: [
-        { title: 'Experimental means experimental', text: 'The tool is an experimental pre-release, v0.0.1, of draft v0.1 specifications. Formats and commands can still change between versions: pin the version you install.' },
+        { title: 'Experimental means experimental', text: 'The tool is an experimental pre-release, v0.0.2, of draft v0.1 specifications. Formats and commands can still change between versions: pin the version you install.' },
         { title: 'Permissions are consent, not a sandbox', text: 'A pipe that runs a program asks for a grant, such as `--grant subprocess`. Granting it does not confine the program. Read what the agent wrote before you grant anything.' },
         { title: 'Not a scheduler, not a warehouse', text: 'Nothing here runs on a timer or stores your data for reporting. A pipeline runs when you start it.' },
       ],
@@ -216,10 +217,10 @@ const ru: EtlLandingCopy = {
     title: 'Где мы сейчас',
     rows: [
       { feature: 'skills-plugin', text: 'Плагин DataTug учит Claude Code, Codex и других агентов исследовать данные и выполнять запросы. Навыка для конвейеров в нём пока нет.' },
-      { feature: 'etl-pipelines', text: 'Запуск таких конвейеров внутри DataTug, где источники — ваши базы данных.' },
+      { feature: 'etl-pipelines', text: 'Запуск таких конвейеров в CLI DataTug, где источники — ваши базы данных.' },
       { feature: 'pipeline-designer', text: 'Визуальный конструктор для конвейеров, написанных агентом.' },
     ],
-    note: `Инструмент OpenFlange, \`openflange\`, — экспериментальный предварительный выпуск [v0.0.1](${OPENFLANGE.goRelease}), реализующий черновые спецификации v0.1: форматы и команды ещё могут измениться. Его [исходный код](${OPENFLANGE.goRepo}) открыт. Всё, что на этой странице можно запустить уже сегодня, запускается этим инструментом.`,
+    note: `Инструмент OpenFlange, \`openflange\`, — экспериментальный предварительный выпуск [v0.0.2](${OPENFLANGE.goRelease}), реализующий черновые спецификации v0.1: форматы и команды ещё могут измениться. Его [исходный код](${OPENFLANGE.goRepo}) открыт. Пример на этой странице запускается этим инструментом. Чтобы запускать конвейеры на ваших базах данных, используйте CLI DataTug [v0.162.0](${ETL_SOURCES.cliRelease}) или новее.`,
   },
   actions: [
     { label: 'Посмотреть пример', href: '#etl-example' },
@@ -261,21 +262,21 @@ const ru: EtlLandingCopy = {
           code: CHECKS,
         },
       ],
-      note: 'Эти файлы и команды были выполнены в точности как показано на `openflange 0.0.1`, установленном через `go install`, 4 декабря 2026 года, и тест этого сайта повторяет их при каждом изменении; от запуска к запуску меняется только время выполнения. Они показывают, как может выглядеть работа агента; у вашего агента файлы будут другими, а проверки — теми же.',
+      note: 'Эти файлы и команды были выполнены в точности как показано на `openflange 0.0.2`, установленном через `go install`, 4 декабря 2026 года, и тест этого сайта повторяет их при каждом изменении; от запуска к запуску меняется только время выполнения. Они показывают, как может выглядеть работа агента; у вашего агента файлы будут другими, а проверки — теми же.',
     },
     {
       kind: 'flow', id: 'etl-flow', title: 'От одного блока — ко всей задаче',
       lede: 'Тот же способ работы годится и для настоящего конвейера: клиенты из PostgreSQL, заказы из выгрузки CSV, один результат.',
-      caption: 'Вся задача в виде конвейера. Это рисунок замысла: шаги преобразования агент может писать и тестировать уже сегодня, а источник из базы данных и набор данных — возможности DataTug, которые находятся в разработке.',
+      caption: 'Вся задача в виде конвейера. Это рисунок, а не запуск: шаги преобразования агент пишет и тестирует инструментом openflange, а источник из базы данных и набор данных добавляет CLI DataTug.',
       steps: [
-        { phase: 'extract', title: 'Ваши базы данных как источники', text: 'Чтение файла — стандартный блок. Чтение базы данных через подключения и политики доступа DataTug — шаг самого DataTug, `builtin:datatug/query`; он в разработке.' },
+        { phase: 'extract', title: 'Ваши базы данных как источники', text: 'Чтение файла — стандартный блок. Чтение базы данных через подключения и политики доступа DataTug — шаг самого DataTug, `builtin:datatug/query`; он есть в CLI DataTug с версии v0.162.0.' },
         { phase: 'transform', title: 'Блоки на любом языке', text: 'Здесь агент полезнее всего: небольшие шаги на SQL, R, Python или Starlark, у каждого — описание и тест.' },
-        { phase: 'load', title: 'Результат как набор данных', text: 'DataTug хранит результат как именованный набор данных в DuckDB вместе с записью о его происхождении. Это тоже в разработке.' },
+        { phase: 'load', title: 'Результат как набор данных', text: 'DataTug хранит результат как именованный набор данных в DuckDB вместе с записью о его происхождении: это шаг `builtin:datatug/dataset`, тоже в CLI DataTug с версии v0.162.0.' },
       ],
     },
     {
       kind: 'steps', id: 'etl-tools', title: 'Как получить инструмент',
-      lede: 'Экспериментальный предварительный выпуск v0.0.1. Если установлен Go, его ставит одна команда (в папку bin Go, которая должна быть в PATH); можно и собрать из исходников.',
+      lede: 'Экспериментальный предварительный выпуск v0.0.2. Если установлен Go, его ставит одна команда (в папку bin Go, которая должна быть в PATH); можно и собрать из исходников.',
       steps: [
         { label: 'Установка', title: 'Команда openflange', codeLabel: 'терминал', code: INSTALL },
         { label: 'Или сборка из исходников', title: 'Та же версия, по её метке', codeLabel: 'терминал', code: BUILD },
@@ -285,14 +286,14 @@ const ru: EtlLandingCopy = {
       kind: 'cards', id: 'etl-datatug', title: 'Какова здесь роль DataTug',
       cards: [
         { title: 'Плагин для агентов — каков он сегодня', text: `Плагин \`datatug\` устанавливается из [каталога плагинов DataTug](${ETL_SOURCES.aiMarketplace}) в Claude Code и Codex. Его навыки — подключение, исследование данных и запросы через CLI DataTug. Смотрите [навыки](/ru/skills/). Конвейеры ни один из них пока не собирает.`, feature: 'skills-plugin' },
-        { title: 'Ваши базы данных как источники', text: `DataTug создаётся, чтобы запускать конвейеры OpenFlange, где источником служит сохранённый запрос, TugQL или SQL, — с теми же политиками доступа, что и для любого другого запроса. Черновая работа: [datatug-cli #657](${ETL_SOURCES.cliPr}).`, feature: 'etl-pipelines' },
+        { title: 'Ваши базы данных как источники', text: `CLI DataTug запускает конвейеры OpenFlange, где источником служит сохранённый запрос, TugQL или SQL, — с теми же политиками доступа, что и для любого другого запроса: выпущено в [v0.162.0](${ETL_SOURCES.cliRelease}). Визуальный конструктор для них в разработке.`, feature: 'etl-pipelines' },
         { title: 'Доступ, которого у агента нет', text: 'Шаг-источник читает данные через политики DataTug, поэтому агенту, написавшему конвейер, не нужен пароль от базы данных, чтобы конвейер заработал.', feature: 'etl-pipelines' },
       ],
     },
     {
       kind: 'not', id: 'etl-not', title: 'О чём стоит помнить',
       items: [
-        { title: 'Экспериментальный — значит экспериментальный', text: 'Инструмент — экспериментальный предварительный выпуск v0.0.1, реализующий черновые спецификации v0.1. Форматы и команды ещё могут меняться от версии к версии: закрепите версию, которую устанавливаете.' },
+        { title: 'Экспериментальный — значит экспериментальный', text: 'Инструмент — экспериментальный предварительный выпуск v0.0.2, реализующий черновые спецификации v0.1. Форматы и команды ещё могут меняться от версии к версии: закрепите версию, которую устанавливаете.' },
         { title: 'Разрешения — это согласие, а не песочница', text: 'Блок, запускающий программу, просит разрешение, например `--grant subprocess`. Выданное разрешение программу не ограничивает. Прочитайте написанное агентом, прежде чем что-либо разрешать.' },
         { title: 'Не планировщик и не хранилище', text: 'Здесь ничто не работает по расписанию и не хранит ваши данные для отчётности. Конвейер выполняется, когда вы его запускаете.' },
       ],

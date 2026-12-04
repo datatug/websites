@@ -4,14 +4,14 @@
  * dictionaries would otherwise carry copy for a page they never show. The body is the kit's (components/EtlLanding.astro), shared with
  * datatug.ai and datatug.io, whose pages tell the same story from their own side.
  *
- * What may be claimed, checked on 2026-12-03 (the receipts are in the kit's registry, features.ts):
+ * What may be claimed, checked on 2026-12-04 (the receipts are in the kit's registry, features.ts):
  *   - works today: querying several databases, joins across them, TugQL (`tugql-joins`), the query workspace (`query-workspace`);
- *   - in development (`etl-pipelines`): running pipelines, `builtin:datatug/query` sources, pipeline datasets in DuckDB. The runner is the draft
- *     pull request datatug/datatug-cli#657; the project storage it builds on (datatug/datatug-core#469) is merged and released in the
- *     datatug-core library v0.145.0, which a user does not run on its own. No released CLI or app runs pipelines;
+ *   - available (`etl-pipelines`): running pipelines from the DataTug CLI, `builtin:datatug/query` sources, pipeline datasets in DuckDB.
+ *     Released in DataTug CLI v0.162.0 (datatug/datatug-cli#657, merged 2026-12-04). It runs from the command line and the local server
+ *     API; no released app or hosted service runs pipelines;
  *   - in development (`pipeline-designer`): the visual builder, the draft pull request datatug/datatug-apps#738; nothing is released.
- * So the headline names what DataTug is being built to be, and the first screen says where it stands. The diagram is a design sketch and
- * says so. There is no picture of the designer on the page: it is unreleased work, and a screenshot of it would read as a product.
+ * So the headline names what DataTug is being built to be, and the first screen says which half works today. The diagram is a design
+ * sketch and says so. There is no picture of the designer on the page: it is unreleased work, and a screenshot of it would read as a product.
  *
  * In prose, text between backticks is code and `[words](address)` is a link. Links to this site's own pages are root-relative; every other
  * address is a full one (see links.ts). Russian: «конвейер» for a pipeline, «блок» for a pipe, «ИИ» never «AI»; names and code stay as they are.
@@ -23,23 +23,23 @@ const DEMO = 'https://datatug.app/demo/start';
 const en: EtlLandingCopy = {
   meta: {
     title: 'Visual ETL builder and pipeline runner',
-    description: 'Build ETL pipelines visually and run them with your databases as sources. Built from OpenFlange pipes. The runner and the designer are in development.',
+    description: 'Run ETL pipelines with your databases as sources from the DataTug CLI, v0.162.0. Built from OpenFlange pipes. The visual designer is in development.',
   },
   eyebrow: 'ETL with DataTug',
   title: 'A visual builder and out-of-the-box runner',
   accent: 'for ETL.',
-  lede: 'Customers live in Postgres. Orders arrive as a CSV export. You need clean emails, one join, revenue per customer, and the result somewhere you can query it. DataTug is being built to do that without glue code: draw the pipeline, then run it with your own databases as sources.',
+  lede: 'Customers live in Postgres. Orders arrive as a CSV export. You need clean emails, one join, revenue per customer, and the result somewhere you can query it. DataTug is built for that job without glue code: the DataTug CLI runs pipelines with your own databases as sources today, and a visual designer to draw them is in development.',
   status: {
     title: 'Where it stands',
     rows: [
       { feature: 'tugql-joins', text: 'Query several databases at once and join across them with TugQL.' },
-      { feature: 'etl-pipelines', text: 'Run pipelines with your databases as sources and keep the result as a dataset in DuckDB.' },
+      { feature: 'etl-pipelines', text: 'Run pipelines from the DataTug CLI with your databases as sources and keep the result as a dataset in DuckDB.' },
       { feature: 'pipeline-designer', text: 'Draw the pipeline instead of writing it.' },
     ],
-    note: `Nothing on this page about running pipelines is released yet. The runner is a draft pull request you can read, [datatug-cli #657](${ETL_SOURCES.cliPr}), and so is the visual designer, [datatug-apps #738](${ETL_SOURCES.designerPr}). The storage of pipes and pipelines in a project, which the runner builds on, is merged ([datatug-core #469](${ETL_SOURCES.corePr})) and released in the datatug-core library [v0.145.0](${ETL_SOURCES.coreRelease}): a library, with nothing you can run on its own.`,
+    note: `The runner is released in the DataTug CLI [v0.162.0](${ETL_SOURCES.cliRelease}): \`datatug pipeline\` validates and runs pipelines from the command line, and \`datatug serve\` runs them over its local API. The visual designer is not released: it is a draft pull request you can read, [datatug-apps #738](${ETL_SOURCES.designerPr}). Pipes that start a program, such as R or Python, are not sandboxed and run only when you allow them.`,
   },
   actions: [
-    { label: 'Try what works today: the live demo', href: DEMO },
+    { label: 'Try the live demo', href: DEMO },
     { label: 'See the pipeline, step by step', href: '#etl-flow' },
   ],
   sections: [
@@ -53,7 +53,7 @@ const en: EtlLandingCopy = {
     {
       kind: 'flow', id: 'etl-flow', title: 'Extract, transform, load: one picture',
       lede: 'The same example as a pipeline. Each box is a step you can open; each arrow is a stream of records.',
-      caption: 'How the example reads as a pipeline. This is a drawing of the design, not a screenshot: the runner and the visual designer are both in development.',
+      caption: 'How the example reads as a pipeline. This is a drawing, not a screenshot or a run: the DataTug CLI runs pipelines with your databases as sources, and the visual designer that would draw one is in development.',
       steps: [
         { phase: 'extract', title: 'Your databases as sources', text: 'A saved query, a TugQL query or SQL becomes a source step. It reads through the same connections and access policies as a query you run by hand. Files such as a CSV export come in through standard OpenFlange pipes.' },
         { phase: 'transform', title: 'Pipes in any language', text: 'A pipe is a small step with declared inputs and outputs. Write it in SQL, R, Python or Starlark, or take a ready-made one. Cleaning emails is a few lines of Starlark; the join and the totals are SQL.' },
@@ -72,7 +72,7 @@ const en: EtlLandingCopy = {
     },
     {
       kind: 'cards', id: 'etl-today', title: 'What you can use today',
-      lede: 'The extract half of the story already works, without pipelines.',
+      lede: 'Besides running pipelines from the CLI, the extract half of the story works on its own, without pipelines.',
       cards: [
         { title: 'Query several databases at once', text: 'Connect PostgreSQL, MySQL, SQLite, BigQuery and more, and [work across your sources](/en/features/work-across-sources/) in one project. The full list is on the [supported databases](/en/supported-databases/) page.', feature: 'query-workspace' },
         { title: 'Join across databases', text: 'One TugQL query can read from two databases and join the rows: [cross-source joins](/en/features/cross-source-joins/).', feature: 'tugql-joins' },
@@ -91,10 +91,10 @@ const en: EtlLandingCopy = {
   ],
   closing: {
     title: 'Start with the part that works',
-    text: 'Explore a real project with live sample databases, then follow the pipeline work as it lands.',
+    text: 'Explore a real project with live sample databases, then run a pipeline with the DataTug CLI.',
     actions: [
       { label: 'Open the live demo', href: DEMO },
-      { label: 'Follow the work on GitHub', href: ETL_SOURCES.cliPr, external: true },
+      { label: 'DataTug CLI v0.162.0 on GitHub', href: ETL_SOURCES.cliRelease, external: true },
     ],
   },
 };
@@ -102,23 +102,23 @@ const en: EtlLandingCopy = {
 const ru: EtlLandingCopy = {
   meta: {
     title: 'Визуальный конструктор ETL и запуск конвейеров',
-    description: 'Собирайте ETL-конвейеры визуально и запускайте их на своих базах данных. Они состоят из блоков OpenFlange. Запуск и конструктор в разработке.',
+    description: 'Запускайте ETL-конвейеры на своих базах данных из CLI DataTug, v0.162.0. Они состоят из блоков OpenFlange. Визуальный конструктор в разработке.',
   },
   eyebrow: 'ETL в DataTug',
   title: 'Визуальный конструктор и готовый запуск',
   accent: 'для ETL.',
-  lede: 'Клиенты лежат в PostgreSQL. Заказы приходят выгрузкой CSV. Нужно привести в порядок адреса почты, соединить таблицы, посчитать выручку по каждому клиенту и положить результат туда, где к нему можно обратиться запросом. DataTug создаётся, чтобы делать это без связующего кода: нарисуйте конвейер и запустите его на своих базах данных.',
+  lede: 'Клиенты лежат в PostgreSQL. Заказы приходят выгрузкой CSV. Нужно привести в порядок адреса почты, соединить таблицы, посчитать выручку по каждому клиенту и положить результат туда, где к нему можно обратиться запросом. DataTug сделан для такой работы без связующего кода: CLI DataTug уже сегодня запускает конвейеры на ваших собственных базах данных, а визуальный конструктор, чтобы их рисовать, в разработке.',
   status: {
     title: 'Где мы сейчас',
     rows: [
       { feature: 'tugql-joins', text: 'Запросы сразу к нескольким базам и соединения между ними на TugQL.' },
-      { feature: 'etl-pipelines', text: 'Запуск конвейеров с вашими базами в роли источников; результат хранится как набор данных в DuckDB.' },
+      { feature: 'etl-pipelines', text: 'Запуск конвейеров из CLI DataTug с вашими базами в роли источников; результат хранится как набор данных в DuckDB.' },
       { feature: 'pipeline-designer', text: 'Рисовать конвейер, а не писать его.' },
     ],
-    note: `Ничего из сказанного здесь о запуске конвейеров пока не выпущено. Запуск — черновой запрос на слияние, его можно прочитать: [datatug-cli #657](${ETL_SOURCES.cliPr}); визуальный конструктор — тоже черновик: [datatug-apps #738](${ETL_SOURCES.designerPr}). Хранение блоков и конвейеров в проекте, на котором строится запуск, уже влито ([datatug-core #469](${ETL_SOURCES.corePr})) и выпущено в библиотеке datatug-core [v0.145.0](${ETL_SOURCES.coreRelease}): это библиотека, и запустить в ней самой нечего.`,
+    note: `Запуск конвейеров выпущен в CLI DataTug [v0.162.0](${ETL_SOURCES.cliRelease}): \`datatug pipeline\` проверяет и запускает конвейеры из командной строки, а \`datatug serve\` запускает их через свой локальный API. Визуальный конструктор не выпущен: это черновой запрос на слияние, его можно прочитать: [datatug-apps #738](${ETL_SOURCES.designerPr}). Блоки, которые запускают программу, например на R или Python, не изолированы и запускаются, только если вы это разрешили.`,
   },
   actions: [
-    { label: 'Попробовать то, что работает: живое демо', href: DEMO },
+    { label: 'Попробовать живое демо', href: DEMO },
     { label: 'Конвейер по шагам', href: '#etl-flow' },
   ],
   sections: [
@@ -132,7 +132,7 @@ const ru: EtlLandingCopy = {
     {
       kind: 'flow', id: 'etl-flow', title: 'Извлечение, преобразование, загрузка — на одной схеме',
       lede: 'Тот же пример в виде конвейера. Каждый прямоугольник — шаг, который можно открыть; каждая стрелка — поток записей.',
-      caption: 'Так пример выглядит в виде конвейера. Это рисунок замысла, а не снимок экрана: запуск конвейеров и визуальный конструктор в разработке.',
+      caption: 'Так пример выглядит в виде конвейера. Это рисунок, а не снимок экрана и не запуск: CLI DataTug запускает конвейеры на ваших базах данных, а визуальный конструктор, в котором их можно было бы нарисовать, в разработке.',
       steps: [
         { phase: 'extract', title: 'Ваши базы данных как источники', text: 'Сохранённый запрос, запрос на TugQL или SQL становится шагом-источником. Он читает данные через те же подключения и политики доступа, что и запрос, запущенный вручную. Файлы, например выгрузка CSV, подключаются стандартными блоками OpenFlange.' },
         { phase: 'transform', title: 'Блоки на любом языке', text: 'Блок — небольшой шаг с объявленными входами и выходами. Напишите его на SQL, R, Python или Starlark или возьмите готовый. Очистка адресов — несколько строк на Starlark; соединение и итоги — SQL.' },
@@ -151,7 +151,7 @@ const ru: EtlLandingCopy = {
     },
     {
       kind: 'cards', id: 'etl-today', title: 'Чем можно пользоваться уже сегодня',
-      lede: 'Половина истории, извлечение, работает и без конвейеров.',
+      lede: 'Кроме запуска конвейеров из CLI, половина истории, извлечение, работает и сама по себе, без конвейеров.',
       cards: [
         { title: 'Запросы сразу к нескольким базам', text: 'Подключите PostgreSQL, MySQL, SQLite, BigQuery и другие и [работайте со всеми источниками](/en/features/work-across-sources/) в одном проекте. Полный список — на странице [поддерживаемых баз данных](/en/supported-databases/). Обе страницы на английском.', feature: 'query-workspace' },
         { title: 'Соединения между базами', text: 'Один запрос на TugQL читает из двух баз и соединяет строки: [соединения между источниками](/en/features/cross-source-joins/) (страница на английском).', feature: 'tugql-joins' },
@@ -170,10 +170,10 @@ const ru: EtlLandingCopy = {
   ],
   closing: {
     title: 'Начните с того, что уже работает',
-    text: 'Изучите настоящий проект с живыми учебными базами, а потом следите, как появляются конвейеры.',
+    text: 'Изучите настоящий проект с живыми учебными базами, а потом запустите конвейер из CLI DataTug.',
     actions: [
       { label: 'Открыть живое демо', href: DEMO },
-      { label: 'Следить за работой на GitHub', href: ETL_SOURCES.cliPr, external: true },
+      { label: 'CLI DataTug v0.162.0 на GitHub', href: ETL_SOURCES.cliRelease, external: true },
     ],
   },
 };

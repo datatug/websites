@@ -406,7 +406,7 @@ export const zhTw: Dict = {
     "etl": {
       "kicker": "ETL 管線",
       "title": "建立管線，在你自己的資料庫上執行。",
-      "text": "客戶在 PostgreSQL 中，訂單在 CSV 匯出檔中：清理、聯結、彙總，並把結果儲存為資料集，不必撰寫膠水程式碼。管線由開放的 OpenFlange 元件組成。執行器和視覺化設計器正在開發中。",
+      "text": "客戶在 PostgreSQL 中，訂單在 CSV 匯出檔中：清理、聯結、彙總，並把結果儲存為資料集，不必撰寫膠水程式碼。管線由開放的 OpenFlange 元件組成。DataTug CLI 自 v0.162.0 起即可執行這些管線；視覺化設計器正在開發中。",
       "steps": [
         {
           "title": "擷取",

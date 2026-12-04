@@ -273,11 +273,12 @@ export const en = {
       },
     },
     // The ETL use case (founder 2026-12-03): one section that leads to the ETL landing (/en/etl/, /ru/etl/; src/i18n/etl-page.ts). The status chip beside the
-    // kicker is the registry's (`etl-pipelines`, in development), so the text may say where it stands but never sets a status of its own.
+    // kicker is the registry's (`etl-pipelines`, available: DataTug CLI v0.162.0), so the text may say where it stands but never sets a status of its own;
+    // it also says that the visual designer (`pipeline-designer`) is in development, because the chip is about the runner only.
     etl: {
       kicker: 'ETL pipelines',
       title: 'Build the pipeline. Run it on your own databases.',
-      text: 'Customers in Postgres, orders in a CSV export: clean, join, total, and keep the result as a dataset, without glue code. Pipelines are built from open OpenFlange pipes. The runner and the visual designer are in development.',
+      text: 'Customers in Postgres, orders in a CSV export: clean, join, total, and keep the result as a dataset, without glue code. Pipelines are built from open OpenFlange pipes. The DataTug CLI runs them today, since v0.162.0; the visual designer is in development.',
       steps: [
         { title: 'Extract', text: 'Your databases as sources' },
         { title: 'Transform', text: 'Pipes in SQL, R, Python or Starlark' },

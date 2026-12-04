@@ -47,12 +47,12 @@ test('the ETL landing never offers a version that does not exist: the language s
 });
 
 test('the ETL landing is honest about where it stands: every status is the registry\'s, the diagram is marked as a sketch, and nothing is pictured as a product', opts, () => {
-  assert.equal(FEATURES['etl-pipelines'].status, 'in-development');
+  assert.equal(FEATURES['etl-pipelines'].status, 'available', 'released in DataTug CLI v0.162.0');
   assert.equal(FEATURES['pipeline-designer'].status, 'in-development');
   for (const [l, html] of Object.entries(pages)) {
     const b = body(html);
     assert.ok(b, `${l}: the landing's body`);
-    assert.equal(status(b, 'etl-pipelines'), 'in-development', `${l}: the runner`);
+    assert.equal(status(b, 'etl-pipelines'), 'available', `${l}: the runner`);
     assert.equal(status(b, 'pipeline-designer'), 'in-development', `${l}: the designer`);
     for (const chip of b.match(/<span class="dt-status dt-status--[^>]*>/g) ?? []) assert.match(chip, /data-feature="[a-z-]+"/, `${l}: a status written by hand: ${chip}`);
     assert.ok(b.includes(`<span class="dt-etl__sketch">${etlShared(l).sketch}</span>`), `${l}: the design-sketch mark`);
@@ -89,20 +89,23 @@ test('the Russian ETL landing is Russian: every prose string of its copy has Cyr
   }
 });
 
-test('datatug.io\'s angle: the pipeline commands are shown as a draft, the released ones are linked to their pages, and the footer links the landing', opts, () => {
+test('datatug.io\'s angle: the pipeline commands are shown as released in v0.162.0, with the flags they need, and the footer links the landing', opts, () => {
   for (const [l, html] of Object.entries(pages)) {
     const b = body(html);
-    // the draft commands sit in the section whose heading carries the registry's chip
+    // the commands sit in the section whose heading carries the registry's chip; they were run as printed with DataTug CLI v0.162.0
     const files = b.match(/<section[^>]*id="etl-files"[\s\S]*?<\/section>/)?.[0] ?? '';
-    assert.equal(status(files, 'etl-pipelines'), 'in-development', `${l}: the files-and-commands section is marked in development`);
-    assert.ok(files.includes('datatug pipeline run customer-revenue'), `${l}: the command as the draft names it (singular; the plural is a hidden alias)`);
+    assert.equal(status(files, 'etl-pipelines'), 'available', `${l}: the files-and-commands section carries the runner's status`);
+    assert.ok(files.includes('datatug pipeline run customer-revenue --project .'), `${l}: the command as v0.162.0 runs it (singular; --project is required)`);
+    // the commands run as printed only without access policies and without personal-data columns (review of #271): the page says so
+    assert.match(b, l === 'ru' ? /без политик доступа[\s\S]*--as agent --role agent/ : /no access policies[\s\S]*--as agent --role agent/, `${l}: the precondition and the demo's --as/--role`);
+    assert.match(b, /openflange-go v0\.0\.1/, `${l}: DataTug v0.162.0 embeds the v0.0.1 engine`);
     assert.ok(!b.includes('datatug pipelines '), `${l}: no plural alias`);
-    assert.ok(!b.replace(files, '').includes('datatug pipeline validate'), `${l}: the draft commands appear nowhere else as if released`);
-    assert.ok(html.includes(`href="${ETL_SOURCES.cliPr}"`), `${l}: the draft pull request`);
-    assert.ok(html.includes(`href="${ETL_SOURCES.corePr}"`) && html.includes(`href="${ETL_SOURCES.coreRelease}"`), `${l}: the merged storage and its release`);
+    assert.ok(!b.replace(files, '').includes('datatug pipeline validate'), `${l}: the commands are shown once, in their section`);
+    assert.ok(!/environment: dev/.test(files), `${l}: the pipeline shown is the one that was run`);
+    assert.ok(html.includes(`href="${ETL_SOURCES.cliRelease}"`) && html.includes(`href="${ETL_SOURCES.cliPr}"`), `${l}: the release and its pull request`);
     // the open tool: its pre-release, an example that passes on a plain machine, and never the whole ./examples
     assert.ok(html.includes(`href="${OPENFLANGE.goRelease}"`) && b.includes('openflange test ./openflange-go/examples/email') && !/openflange test \.\/examples\b/.test(b), `${l}: the tool and its example`);
-    assert.doesNotMatch(b, /no release|выпусков пока нет|openflange 0\.1\.0/i, `${l}: the tool has a release, v0.0.1`);
+    assert.doesNotMatch(b, /no release|выпусков пока нет|openflange 0\.1\.0/i, `${l}: the tool has a release, v0.0.2`);
     assert.ok(html.includes(`href="/${l}/install/"`) && html.includes(`href="/${l}/apps/cli/backup-migrate/"`), `${l}: what works today is linked`);
     for (const href of etlCopyLinks(etlPageCopy[l])) {
       if (href.startsWith('/')) assert.ok(existsSync(join(dist, href, 'index.html')), `${l}: ${href} is a built page`);

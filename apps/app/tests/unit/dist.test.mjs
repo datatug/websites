@@ -426,8 +426,9 @@ const LATIN_ON_RU = new Set([
   'MeaningGraph', 'MeaningGraph.I', 'Order',
   // the demo page (/ru/demo/): the second sample database, the query language's second form, and the demo's environments
   'Northwind', 'YAML', 'LOCAL', 'PROD', 'Git',
-  // the ETL use case on the home page and the footer's link to the ETL landing: the acronym, the open standard and two languages a pipe can be written in
-  'ETL', 'OpenFlange', 'Python', 'Starlark',
+  // the ETL use case on the home page and the footer's link to the ETL landing: the acronym, the open standard, two languages a pipe can be
+  // written in, and the DataTug CLI release that runs pipelines
+  'ETL', 'OpenFlange', 'Python', 'Starlark', 'v0.162.0',
   'Customer.Id', 'Invoice.CustomerId', 'Helena', 'Hol', 'Gruber', 'Astrid', 'Daan', 'Peeters', 'Tremblay', 'Fran', 'ois', 'Lu', 'Gon', 'alves',
 ]);
 /** The Russian analytics banner's wording is fixed by the contract shared with the app: «Google Analytics», and «Cookie» in Latin letters. That exemption is for the banner alone. */
@@ -1092,8 +1093,8 @@ test('TugQL: every built page has at most one prose link to tugql.org, never in 
 const etlPages = built ? Object.fromEntries(ETL_LOCALES.map((l) => [l, read(`${l}/etl/index.html`)])) : {};
 const etlStatus = (html, feature) => html.match(new RegExp(`data-status="([a-z-]+)" data-feature="${feature}"`))?.[1];
 
-test('the registry is where the ETL statuses come from: the runner and the designer are in development, and neither is called available', () => {
-  assert.equal(FEATURES['etl-pipelines'].status, 'in-development');
+test('the registry is where the ETL statuses come from: the runner is available (DataTug CLI v0.162.0), the designer is in development', () => {
+  assert.equal(FEATURES['etl-pipelines'].status, 'available');
   assert.equal(FEATURES['pipeline-designer'].status, 'in-development');
   assert.ok(!('whenDemoLive' in FEATURES['etl-pipelines']) && !('whenDemoLive' in FEATURES['pipeline-designer']), 'the demo switch changes neither');
 });
@@ -1113,18 +1114,17 @@ test('the ETL landing: in English and Russian, with its own canonical address an
   }
 });
 
-test('the ETL landing is honest about where it stands: statuses from the registry, the drafts and the released library linked, the diagram marked as a sketch, and no picture of a product', opts, () => {
+test('the ETL landing is honest about where it stands: statuses from the registry, the runner\'s release and the designer\'s draft linked, the diagram marked as a sketch, and no picture of a product', opts, () => {
   for (const [l, html] of Object.entries(etlPages)) {
-    assert.equal(etlStatus(html, 'etl-pipelines'), 'in-development', `${l}: the runner`);
+    assert.equal(etlStatus(html, 'etl-pipelines'), 'available', `${l}: the runner`);
     assert.equal(etlStatus(html, 'pipeline-designer'), 'in-development', `${l}: the designer`);
     assert.equal(etlStatus(html, 'tugql-joins'), 'available', `${l}: what works today`);
     // every chip on the page is the registry's: a status is never written by hand
     const body = html.match(/<div class="dt-etl"[\s\S]*<\/div>\s*<\/main>/)?.[0] ?? '';
     assert.ok(body, `${l}: the landing's body`);
     for (const chip of body.match(/<span class="dt-status dt-status--[^>]*>/g) ?? []) assert.match(chip, /data-feature="[a-z-]+"/, `${l}: ${chip}`);
-    assert.ok(html.includes(`href="${ETL_SOURCES.cliPr}"`) && html.includes(`href="${ETL_SOURCES.designerPr}"`), `${l}: the two draft pull requests`);
-    // datatug-core #469 is merged and released (v0.145.0): the page links the release and does not call it a draft
-    assert.ok(html.includes(`href="${ETL_SOURCES.corePr}"`) && html.includes(`href="${ETL_SOURCES.coreRelease}"`), `${l}: the merged storage and its release`);
+    // the runner is released (DataTug CLI v0.162.0) and the page links the release; the designer is a draft pull request
+    assert.ok(html.includes(`href="${ETL_SOURCES.cliRelease}"`) && html.includes(`href="${ETL_SOURCES.designerPr}"`), `${l}: the runner's release and the designer's draft`);
     assert.ok(body.includes(`<span class="dt-etl__sketch">${etlShared(l).sketch}</span>`), `${l}: the diagram says it is a design sketch`);
     assert.equal((body.match(/<svg class="dt-etl-flow__svg/g) ?? []).length, 2, `${l}: the wide and the narrow drawing`);
     assert.equal((body.match(/<svg[^>]*role="img"[^>]*aria-labelledby=/g) ?? []).length, 2, `${l}: each drawing has a name and a description`);
@@ -1146,7 +1146,7 @@ test('the ETL landing links the other five pages of the ecosystem by full addres
 });
 
 /** Names the Russian ETL landing keeps in Latin letters besides the site's: the files, the commands' words and the example's data. */
-const LATIN_ON_RU_ETL = new Set(['OPENFLANGE.md', 'pipeline.yaml', 'builtin', 'query', 'customers', 'orders.csv', 'customer-revenue', 'OpenFlange.org', 'OpenFlange.com', 'OpenFlange.dev', 'datatug-cli', 'datatug-core', 'datatug-apps', 'v0.145.0']);
+const LATIN_ON_RU_ETL = new Set(['OPENFLANGE.md', 'pipeline.yaml', 'builtin', 'query', 'customers', 'orders.csv', 'customer-revenue', 'OpenFlange.org', 'OpenFlange.com', 'OpenFlange.dev', 'datatug-cli', 'datatug-apps']);
 
 test('the Russian ETL landing carries no English prose, and every Latin word on it is a name', opts, () => {
   const html = etlPages.ru;
@@ -1170,7 +1170,8 @@ test('every home page has the ETL use case: one section, the registry\'s chip, a
     const section = html.match(/<section class="home-etl" id="etl"[\s\S]*?<\/section>/)?.[0];
     assert.ok(section, `${l}: the section`);
     assert.equal((html.match(/<section class="home-etl"/g) ?? []).length, 1, `${l}: once`);
-    assert.equal(etlStatus(section, 'etl-pipelines'), 'in-development', `${l}: the chip is the registry's`);
+    assert.equal(etlStatus(section, 'etl-pipelines'), 'available', `${l}: the chip is the registry's`);
+    assert.match(section, /v0\.162\.0/, `${l}: the text names the release the chip rests on`);
     const own = ETL_LOCALES.includes(l);
     assert.match(section, new RegExp(`<a class="home-button secondary" href="/${own ? l : 'en'}/etl/"${own ? '' : ' hreflang="en"'} data-etl-link>`), `${l}: the link`);
     // the footer's link, on every page of the site
