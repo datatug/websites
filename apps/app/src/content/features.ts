@@ -8,7 +8,7 @@ export const features = [
     problem: 'A familiar business concept rarely has a familiar table name. Customer details may sit in one table, purchases in another, and the key that joins them may be undocumented. Guessing from names or opening tables one by one slows down every new investigation.',
     steps: [
       { title: 'Orient yourself', body: 'Browse the source and inspect its tables, columns, and available relationships.' },
-      { title: 'Follow a clue', body: 'Start with a business term or a known identifier, then inspect the fields and adjacent tables that look relevant.' },
+      { title: 'Follow a clue', body: 'Start with a business term or a known identifier, then inspect the fields and adjacent tables that look relevant. When a model guessed those names, [text to SQL accuracy](/en/pain-points/text-to-sql-you-cannot-trust/) is the check before you act on the query.' },
       { title: 'Check with data', body: 'Preview records or run a small query to confirm that the table contains the answer you expected.' },
     ],
     outcome: 'You leave with a specific table, field, and relationship to use, instead of a guess about where to begin.',
@@ -40,7 +40,7 @@ export const features = [
     problem: 'Useful queries end up in chat threads and text files with values pasted in by hand. Changing the customer means editing SQL, and nobody can tell which version produced last week’s answer.',
     steps: [
       { title: 'Start from a saved query', body: 'Open a query from the project library, or write one in SQL or TugQL with named parameters such as a customer ID.' },
-      { title: 'Compose and preview', body: 'Add tables and joins in Compose, check the declared relationships under Sources and Related, and inspect the SQL in Preview before anything runs. SQL a model wrote belongs in that editor too, so you can [verify AI generated SQL](/en/pain-points/text-to-sql-you-cannot-trust/) before it runs.' },
+      { title: 'Compose and preview', body: 'Add tables and joins in Compose, check the declared relationships under Sources and Related, and inspect the SQL in Preview before anything runs. SQL a model wrote belongs in that editor too, so you can [verify AI generated SQL](/en/pain-points/text-to-sql-you-cannot-trust/) before it runs. That reading is [text to SQL accuracy](/en/pain-points/text-to-sql-you-cannot-trust/).' },
       { title: 'Run with parameters', body: 'Enter the parameter values, run against a source you are allowed to use, and read the results beneath the editor.' },
     ],
     outcome: 'A question becomes a named, reusable query that anyone on the project can rerun with new values.',

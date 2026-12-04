@@ -133,7 +133,7 @@ const pages = [
     file: 'en/pain-points/text-to-sql-you-cannot-trust/index.html',
     url: 'https://datatug.app/en/pain-points/text-to-sql-you-cannot-trust/',
     h1: 'Text to SQL accuracy',
-    phrases: ['text to sql accuracy', 'verify ai generated sql', 'can you trust ai-generated sql'],
+    phrases: ['text to sql accuracy', 'text-to-sql accuracy', 'verify ai generated sql', 'can you trust ai-generated sql', 'is ai generated sql correct', 'llm sql errors', 'text-to-sql issues', 'structured query language', 'large language model', 'model context protocol'],
   },
 ];
 
@@ -493,4 +493,64 @@ test('the Snowflake ID learn page defines each term, shows checked arithmetic, a
   assert.match(pl, /href="\/en\/learn\/sql\/snowflake-id\/" hreflang="en">Snowflake ID: what it is, structure and how to decode it/);
   assert.match(pl, /chmurowa hurtownia danych/);
   assert.match(pl, /Snowflake, Databricks/);
+});
+
+test('the text to SQL accuracy page defines the terms, lists how generated SQL goes wrong, and is linked with that anchor', opts, () => {
+  const html = read('en/pain-points/text-to-sql-you-cannot-trust/index.html');
+  const lede = decode(stripTags(html.match(/<p class="learn-lede">([\s\S]*?)<\/p>/)[1]));
+  const description = decode(html.match(/<meta name="description" content="([^"]*)"/)[1]);
+  assert.match(lede, /Text-to-SQL is turning a question in plain language into a SQL \(Structured Query Language\) query, usually with an LLM \(large language model\)/);
+  assert.match(lede, /Text to SQL accuracy means that query runs and returns the answer the question meant/);
+  assert.match(lede, /Artificial intelligence \(AI\)/);
+  assert.match(lede, /Model Context Protocol/);
+  assert.match(lede, /command-line interface/);
+  assert.match(lede, /Representational State Transfer/);
+  assert.match(lede, /application programming interface/);
+  assert.match(lede, /business intelligence/);
+  assert.match(description, /text to SQL accuracy/i);
+  assert.match(description, /checklist/i);
+  assert.match(html, /<h2>How generated SQL goes wrong<\/h2>/);
+  assert.match(html, /Wrong table or wrong column/);
+  assert.match(html, /Wrong join key or wrong join type/);
+  assert.match(html, /Missing filters/);
+  assert.match(html, /Wrong aggregation grain/);
+  assert.match(html, /NULL handling/);
+  assert.match(html, /Dialect differences/);
+  assert.match(html, /Read the schema it used/);
+  assert.match(html, /Check row counts before and after joins/);
+  assert.match(html, /Spot-check a few rows against the source/);
+  assert.match(html, /Compare against a known total/);
+  assert.match(html, /href="\/en\/learn\/sql\/joins-vs-subqueries\/"/);
+  assert.match(html, /href="\/en\/learn\/sql\/group-by-and-having\/#grain"/);
+  assert.match(html, /href="\/en\/learn\/sql\/group-by-and-having\/#nulls"/);
+  assert.match(html, /href="\/en\/learn\/sql\/where-vs-having\/"/);
+  assert.match(html, /href="\/en\/learn\/sql\/"/);
+  assert.match(html, /href="\/en\/learn\/ai\/what-is-an-mcp-server\/"/);
+  assert.match(html, /href="\/en\/features\/find-your-data\/"/);
+  assert.match(html, /href="\/en\/features\/query-workspace\/"/);
+  assert.match(html, /href="\/en\/features\/mcp-server\/"/);
+  assert.match(html, /href="\/en\/features\/mcp-server\/#read-only"/);
+  assert.match(html, /href="\/en\/features\/cli\/"/);
+  assert.match(html, /does not score text to SQL accuracy/);
+  assert.match(html, /do not include a text-to-SQL tool/);
+  assert.match(html, /read-only connections control is planned/);
+  assert.doesNotMatch(html, /"@type":"FAQPage"/);
+  assert.match(html, /"@type":"Article"/);
+  const anchor = /href="\/en\/pain-points\/text-to-sql-you-cannot-trust\/"[^>]*>text to SQL accuracy/i;
+  for (const file of [
+    'en/pain-points/index.html',
+    'en/pain-points/ungoverned-agent-database-access/index.html',
+    'en/features/mcp-server/index.html',
+    'en/features/cli/index.html',
+    'en/features/find-your-data/index.html',
+    'en/features/query-workspace/index.html',
+    'en/learn/ai/what-is-an-mcp-server/index.html',
+    'en/learn/ai/index.html',
+    'en/learn/sql/index.html',
+    'en/learn/sql/joins-vs-subqueries/index.html',
+    'en/learn/sql/group-by-and-having/index.html',
+    'en/learn/sql/where-vs-having/index.html',
+  ]) {
+    assert.match(read(file), anchor, file);
+  }
 });
