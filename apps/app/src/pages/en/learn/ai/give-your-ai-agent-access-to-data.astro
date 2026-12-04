@@ -1,0 +1,116 @@
+---
+import LearnLayout from '../../../../layouts/LearnLayout.astro';
+import Related from '../../../../components/inner/Related.astro';
+import { LINKS } from '../../../../links';
+
+const description = 'How to give an AI agent access to data: paste a connection string, build a read-only setup, or use DataTug, where the agent calls tools and holds no keys.';
+const lede = 'To give an AI agent access to data safely, decide what the agent holds and what it can ask for. An AI (artificial intelligence) agent is a program driven by a language model that calls tools. MCP (Model Context Protocol) is the open standard for offering those tools. SQL (Structured Query Language) is the database language the tools run. The CLI (command-line interface) is a terminal program. This page compares three levels: a pasted connection string, a restricted setup you build, and DataTug.';
+const trail = [{ name: 'AI & Data', item: 'https://datatug.app/en/learn/ai/' }];
+const toc = [
+  { id: 'levels', label: 'Three levels' },
+  { id: 'simple', label: 'Level 1: simple' },
+  { id: 'proper', label: 'Level 2: proper and safe' },
+  { id: 'datatug', label: 'Level 3: DataTug' },
+  { id: 'start', label: 'Try the DataTug route' },
+  { id: 'limits', label: 'What this page does not claim' },
+  { id: 'references', label: 'References' },
+];
+---
+<LearnLayout title="How to give your AI agent access to data safely" description={description} lede={lede} article publishedDate="2026-12-04" examplesNote="The DataTug statements on this page were checked against the DataTug CLI source and documentation. There is no benchmark on this page." trail={trail} toc={toc}>
+<section id="levels">
+  <h2>Three levels, from fastest to best fit</h2>
+  <p>Every way of connecting an agent to a database answers one question: does the agent hold the secret, or does it ask something else that holds it? The three levels below differ mainly in that answer.</p>
+  <table>
+    <caption>Three ways to give an AI agent access to data</caption>
+    <thead><tr><th scope="col">Level</th><th scope="col">What the agent holds</th><th scope="col">What it can reach</th><th scope="col">Main weakness</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1. Simple</th><td>The connection string, or a raw database MCP server that takes it</td><td>Everything that login can do</td><td>The secret sits in a prompt, a config file and a transcript</td></tr>
+      <tr><th scope="row">2. Proper and safe</th><td>A restricted login you created</td><td>What the role and views allow</td><td>You build and run it for every database</td></tr>
+      <tr><th scope="row">3. DataTug</th><td>A tool contract. The DataTug server holds the connections</td><td>The saved queries and tables a policy allows</td><td>Strong separation from the agent's own machine is coming soon</td></tr>
+    </tbody>
+  </table>
+</section>
+<section id="simple">
+  <h2>Level 1: paste the connection string</h2>
+  <p>The quickest setup is to paste a connection string into the agent's chat or config, or to install a raw database MCP server that takes the same string. It works on the first try. The agent now holds the secret, and it can do whatever that login can do. It can read every table. If the login can write, it can write.</p>
+  <p>A line in the prompt such as "never read the .env file" is a request, not a control. A <a href="https://habr.com/ru/articles/1115700/">Habr study (in Russian)</a> published on 3 December 2026 measured the gap. The author left test passwords and private keys in a project, gave coding assistants about ten kinds of task and tracked what reached the cloud model. In 574 of 1,337 runs, at least one password or key that the task did not need reached the cloud model. One assistant did this in 6 of 120 runs with one model and in 85 of 120 runs with another. The secrets were fake and the assistants differed, so read the numbers as evidence that prompts leak, not as a ranking.</p>
+  <p>Use this level only for a throwaway database that holds no real data.</p>
+</section>
+<section id="proper">
+  <h2>Level 2: build a restricted setup</h2>
+  <p>The proper setup is ordinary database hygiene, applied to an agent:</p>
+  <ul>
+    <li>A role whose only job is questions: select on the schemas the questions need, and no insert, update, delete or grant.</li>
+    <li>Views that expose only the columns and rows the agent should see.</li>
+    <li>A read replica or a restored copy, when the question does not need live data.</li>
+    <li>The password in a secrets manager or an environment variable, never in the prompt.</li>
+    <li>A proxy or gateway that holds the credential and offers the agent a narrower endpoint.</li>
+    <li>The database's own statement log, so you can list what ran.</li>
+  </ul>
+  <p>Keep all of it. DataTug does not replace a read-only role. The cost is that you assemble this for every database. You maintain the views and run the proxy. Nothing in it tells the agent what a column means, shares the queries that worked, or compares two systems, and the agent still writes free-form SQL. That SQL can look right and be wrong, which is the subject of <a href="/en/pain-points/text-to-sql-you-cannot-trust/">text to SQL accuracy</a>. <a href="/en/pain-points/ungoverned-agent-database-access/">Safe AI agent database access</a> walks through the login side in more detail.</p>
+</section>
+<section id="datatug">
+  <h2>Level 3: DataTug, where the agent calls tools</h2>
+  <p>A DataTug project is a set of files: sources, environments, saved queries, access policies and the meaning of columns. The command <code>datatug serve</code> runs a local server that owns the database connections and the policies. The command <code>datatug mcp</code> gives an MCP client a fixed set of tools that call that server. The agent reaches data through that tool contract. It is not given a connection. Each point below says what works today and what is coming soon.</p>
+
+  <h3 id="credentials">Credentials stay with the server</h3>
+  <p><strong>Works today.</strong> The server owns the connections, the serving principal and the access policies. The MCP client cannot override them. The tools that describe a project leave out connection targets and credentials, and you do not copy a token or a database password into the MCP configuration. Keep each connection URL in an environment variable that the server process reads, and not in a prompt or a project file. The MCP tools have no raw SQL tool and no data write. The one project write is a proposal that can only make a sensitivity label stricter, and the owner confirms or dismisses it.</p>
+  <p><strong>What this is not yet.</strong> The MCP bridge and the server run as the same operating-system user and share the server's local key. An agent that also has a shell on that machine could look for the secrets there. Today the guarantee is that no tool hands the agent a secret, not that the agent could never find one on a shared account.</p>
+  <p><strong>Coming soon:</strong> running the DataTug server isolated from the agent, in a container, on a remote machine or under a separate operating-system user, with a network MCP endpoint and a revocable token for each agent instead of the owner's key. Until then, keep the level 2 controls under it: a read-only database role, and an agent setup without file or shell access to the machine that runs the server.</p>
+
+  <h3 id="restrictions">Table, record and column restrictions</h3>
+  <p><strong>Works today.</strong> DataTug <a href="https://datatug.io/en/docs/concepts/access-policies/">access policies</a> are files in the project's <code>policies/</code> directory. A policy denies by default. A rule can allow one table, add a <code>where</code> condition that limits which rows are visible, and list the columns that may be returned. The documentation's example lets a support role query only the customers in Canada, and only the listed columns. The server starts with a named principal or role. With policies present and no principal named, it refuses to start. The MCP client cannot replace the principal, and parameters named <code>currentUser</code> or <code>principal.*</code> are refused. The rule is enforced by the server, so a prompt does not change the result.</p>
+  <p>Two limits apply. Saved native SQL stays off until a policy grants it and the server is started with <code>--allow-opaque-sql</code>, and that grant does not apply row or column filters. Masking of columns labelled secret, financial or personal is meant to prevent accidents by well-behaved agents, not to stop a determined one.</p>
+  <p><strong>Coming soon:</strong> the same table, row and column restrictions on the MCP path for server databases such as PostgreSQL. Today the MCP query tools are documented and tested on SQLite sources. A session that loads policies refuses a PostgreSQL read, and a session without policies can run saved SQL against it unrestricted.</p>
+
+  <h3 id="cache">Fast local caching</h3>
+  <p><strong>Coming soon:</strong> local caching of query results in Parquet files, so repeated agent questions are answered from a local copy rather than the live database. Works today, in a narrower form: an ETL pipeline can keep a query result as a named local dataset, a DuckDB file under <code>~/.datatug/pipeline-datasets/</code>, and later queries can read it back with SQL. Its rows can be read only under the access-policy session that wrote them. That is a pipeline feature, on builds that include it, and not an automatic cache for agent queries.</p>
+
+  <h3 id="meaning">Semantic knowledge: the meaning graph</h3>
+  <p><strong>Works today.</strong> A project can hold a semantic layer: entities such as Customer, with typed fields mapped to the columns that store them in each database. The mapping can be declared by a person or inferred from a name pattern, and the answer says which one it was. The MCP tools <code>datatug_describe_meaning</code> and <code>datatug_find_meaning</code> let an agent ask what a table and a column mean, and where the customer's email is, without reading values. The same labels can mark a column as secret, financial or personal. This is how an agent learns that a billing contact is not the customer you count, instead of guessing from column names. See the <a href="/en/knowledge-graph/">data knowledge graph</a> page and <a href="/en/pain-points/ai-without-business-context/">what "customer" means to a model</a>.</p>
+
+  <h3 id="audit">Audit of every operation</h3>
+  <p><strong>Coming soon:</strong> an audit trail that records every operation an agent runs through DataTug. Until it ships, rely on the database's own statement log from level 2, and on the fact that the agent can only run saved queries and structured table reads you can read in the project. The MCP bridge states the identity it runs as, and its one write, a label proposal, is recorded as an event.</p>
+
+  <h3 id="shared">Shared queries</h3>
+  <p><strong>Works today.</strong> A saved query is a file in the project, so you review it in Git like code. Through MCP an agent lists the saved queries, reads one with its declared parameters, and runs it. Parameter values are typed and bound by the database driver, not pasted into the SQL text, and <code>limit</code> accepts 1 to 500 rows. The team's best question becomes an interface the agent reuses. The <a href="https://github.com/datatug/datatug-demo-project/blob/6db1f728eab288434e3669eaadde3a58bd810ebd/demo-project-1/queries/sales/chinook-sales-per-capita.query.tugql.yaml">demo project</a> shows one.</p>
+
+  <h3 id="cross">Across databases and environments</h3>
+  <p><strong>Works today.</strong> One TugQL text query can read tables from several databases. DataTug reads each source on its own through your access policies and joins the rows itself, so no joined query goes to either database. This is a CLI feature, not an MCP tool: see <a href="/en/features/cross-source-joins/">query multiple databases at once</a>. The MCP query tools take an environment and a source on each call, so the same saved query can run against another environment of the project. The command <code>datatug compare</code> compares two databases a project declares, including the same database in two environments: schema first, then rows.</p>
+</section>
+<section id="start">
+  <h2>Try the DataTug route</h2>
+  <p>The <a href="https://datatug.io/en/docs/integrations/mcp/">MCP setup guide</a> has the full steps. In short, start the server with a project and a policy session, then register the MCP command in your client. The path, principal and role below are placeholders from that guide:</p>
+  <pre><code>datatug serve --project /absolute/path/to/project --host 127.0.0.1 --port 8989 \
+  --as analyst --role sql-reader
+
+codex mcp add datatug -- /absolute/path/to/datatug mcp --agent-url http://127.0.0.1:8989</code></pre>
+  <p>Both processes must run as the same operating-system user. Install the CLI from <a href={LINKS.install}>the installation page</a>, and read the <a href={LINKS.mcpServer}>MCP for database</a> page for what the server exposes.</p>
+</section>
+<section id="limits">
+  <h2>What this page does not claim</h2>
+  <p>It does not say DataTug makes a database login safe: the database role is still yours to set. It does not claim isolation from an agent that shares your machine and user account, which is the first coming-soon item above. It reports no speed or cost figures, and the Habr study is one author's experiment with fake secrets, not a measurement of any product listed here. Items marked coming soon are not available in the released CLI today.</p>
+</section>
+<section id="references">
+  <h2>References</h2>
+  <ul>
+    <li><a href="https://habr.com/ru/articles/1115700/">Habr, 3 December 2026: what AI assistants send to the cloud (in Russian)</a></li>
+    <li><a href="https://datatug.io/en/docs/integrations/mcp/">DataTug documentation: MCP server</a></li>
+    <li><a href="https://datatug.io/en/docs/concepts/access-policies/">DataTug documentation: access policies</a></li>
+    <li><a href="https://datatug.io/en/docs/concepts/semantic-layer/">DataTug documentation: semantic layer</a></li>
+    <li><a href="https://modelcontextprotocol.io/docs/getting-started/intro">Model Context Protocol introduction</a></li>
+  </ul>
+</section>
+<Related links={[
+  { href: LINKS.whatIsMcp, text: 'what is an MCP server' },
+  { href: LINKS.mcpServer, text: 'MCP for database' },
+  { href: '/en/pain-points/ungoverned-agent-database-access/', text: 'safe AI agent database access' },
+  { href: '/en/pain-points/text-to-sql-you-cannot-trust/', text: 'text to SQL accuracy' },
+  { href: '/en/features/cross-source-joins/', text: 'query multiple databases at once' },
+  { href: LINKS.knowledgeGraph, text: 'data knowledge graph' },
+]} />
+</LearnLayout>
+<style>
+  pre { overflow-x: auto; max-width: 100%; }
+  table { display: block; overflow-x: auto; max-width: 100%; }
+</style>

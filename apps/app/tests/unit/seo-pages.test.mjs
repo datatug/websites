@@ -112,6 +112,12 @@ const pages = [
     phrases: ['what is an mcp server'],
   },
   {
+    file: 'en/learn/ai/give-your-ai-agent-access-to-data/index.html',
+    url: 'https://datatug.app/en/learn/ai/give-your-ai-agent-access-to-data/',
+    h1: 'How to give your AI agent access to data safely',
+    phrases: ['give your ai agent access to data', 'give an ai agent access to data', 'ai agent database access', 'artificial intelligence', 'model context protocol', 'structured query language', 'command-line interface', 'access policies', 'coming soon'],
+  },
+  {
     file: 'en/learn/sql/snowflake-id/index.html',
     url: 'https://datatug.app/en/learn/sql/snowflake-id/',
     h1: 'Snowflake ID: what it is and how to decode',
@@ -559,4 +565,30 @@ test('the text to SQL accuracy page defines the terms, lists how generated SQL g
   ]) {
     assert.match(read(file), anchor, file);
   }
+});
+
+test('the agent data access article keeps its levels, coming-soon labels and honest limits', opts, () => {
+  const html = read('en/learn/ai/give-your-ai-agent-access-to-data/index.html');
+  const visible = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  for (const id of ['levels', 'simple', 'proper', 'datatug', 'credentials', 'restrictions', 'cache', 'meaning', 'audit', 'shared', 'cross', 'start', 'limits', 'references']) {
+    assert.match(html, new RegExp(`id="${id}"`), id);
+  }
+  // each aspirational point is labelled, and the shipped ones are labelled as working today
+  assert.ok((visible.match(/Coming soon:/g) ?? []).length === 4, 'coming soon labels');
+  assert.match(visible, /Coming soon: running the DataTug server isolated from the agent/);
+  assert.match(visible, /Coming soon: local caching of query results in Parquet files/);
+  assert.match(visible, /Coming soon: an audit trail/);
+  assert.match(visible, /Coming soon: the same table, row and column restrictions on the MCP path/);
+  assert.match(visible, /same operating-system user/);
+  assert.match(visible, /does not apply row or column filters/);
+  assert.match(visible, /574 of 1,337 runs/);
+  assert.match(html, /href="https:\/\/habr\.com\/ru\/articles\/1115700\/"/);
+  assert.match(html, /href="\/en\/features\/mcp-server\/"/);
+  assert.match(html, /href="\/en\/pain-points\/ungoverned-agent-database-access\/"/);
+  assert.match(html, /href="\/en\/features\/cross-source-joins\/"/);
+  assert.match(html, /"@type":\["Article","TechArticle"\]/);
+  assert.doesNotMatch(visible, /open[- ]source|waitlist|early access|\bbeta\b/i);
+  assert.match(read('en/learn/index.html'), /href="\/en\/learn\/ai\/give-your-ai-agent-access-to-data\/"[^>]*>How to give your AI agent access to data safely/);
+  assert.match(read('en/learn/ai/index.html'), /href="\/en\/learn\/ai\/give-your-ai-agent-access-to-data\/"/);
+  assert.match(read('en/learn/ai/what-is-an-mcp-server/index.html'), /href="\/en\/learn\/ai\/give-your-ai-agent-access-to-data\/"/);
 });

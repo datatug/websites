@@ -111,7 +111,7 @@ export const GROUPS: readonly HubGroup[] = [
   {
     id: 'ai-data',
     title: 'AI & Data',
-    summary: 'One published explainer on MCP servers. Schema evidence, query evaluation and the rest of the series are not published yet.',
+    summary: 'One published explainer on MCP servers and one guide to giving an agent access to data safely. Schema evidence, query evaluation and the rest of the series are not published yet.',
     availability: 'available',
     href: '/en/learn/ai/',
     lessons: [
@@ -126,6 +126,7 @@ export const GROUPS: readonly HubGroup[] = [
     ],
     plannedNote: 'Further lessons on text-to-SQL, semantic models and evaluation are not published yet.',
     related: { label: 'MCP for database', href: LINKS.mcpServer },
+    further: [{ label: 'How to give your AI agent access to data safely', href: LINKS.giveAgentAccessToData }],
   },
   {
     id: 'incident-stories',

@@ -101,6 +101,7 @@ export const LINKS = {
   mongodbQueryTool: '/en/supported-databases/mongodb/',
   redisQueryTool: '/en/supported-databases/redis/',
   whatIsMcp: '/en/learn/ai/what-is-an-mcp-server/',
+  giveAgentAccessToData: '/en/learn/ai/give-your-ai-agent-access-to-data/',
   terms: '/en/terms/',
   privacy: '/en/privacy/',
 
@@ -147,7 +148,7 @@ export const COMPARE_PAGES = ['chat2db', 'datagrip', 'dbeaver', 'dbeaver-vs-data
 export const DATABASE_PAGES = ['mongodb', 'redis'] as const;
 
 /** Learn articles outside the four Chinook SQL lessons. */
-export const LEARN_ARTICLES = ['query-firestore-with-sql', 'join-postgresql-and-mysql', 'postgresql-online-playground', 'postgresql-employees-sample-database', 'ai/what-is-an-mcp-server', 'sql/snowflake-id', 'sql/query-bigquery-from-the-command-line', 'sql/compare-data-in-two-databases'] as const;
+export const LEARN_ARTICLES = ['query-firestore-with-sql', 'join-postgresql-and-mysql', 'postgresql-online-playground', 'postgresql-employees-sample-database', 'ai/what-is-an-mcp-server', 'ai/give-your-ai-agent-access-to-data', 'sql/snowflake-id', 'sql/query-bigquery-from-the-command-line', 'sql/compare-data-in-two-databases'] as const;
 
 export function painPointHref(slug: string): string {
   return `${LINKS.painPoints}${slug}/`;

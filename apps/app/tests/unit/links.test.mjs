@@ -45,7 +45,7 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
   assert.deepEqual(GUIDE_PAGES, ['mcp-server', 'cli']);
   assert.deepEqual(COMPARE_PAGES, ['chat2db', 'datagrip', 'dbeaver', 'dbeaver-vs-datagrip']);
   assert.deepEqual(DATABASE_PAGES, ['mongodb', 'redis']);
-  assert.deepEqual(LEARN_ARTICLES, ['query-firestore-with-sql', 'join-postgresql-and-mysql', 'postgresql-online-playground', 'postgresql-employees-sample-database', 'ai/what-is-an-mcp-server', 'sql/snowflake-id', 'sql/query-bigquery-from-the-command-line', 'sql/compare-data-in-two-databases']);
+  assert.deepEqual(LEARN_ARTICLES, ['query-firestore-with-sql', 'join-postgresql-and-mysql', 'postgresql-online-playground', 'postgresql-employees-sample-database', 'ai/what-is-an-mcp-server', 'ai/give-your-ai-agent-access-to-data', 'sql/snowflake-id', 'sql/query-bigquery-from-the-command-line', 'sql/compare-data-in-two-databases']);
   assert.equal(LINKS.mcpServer, '/en/features/mcp-server/');
   assert.equal(LINKS.sqlCli, '/en/features/cli/');
   assert.equal(LINKS.compareChat2db, '/en/compare/chat2db/');
@@ -71,6 +71,8 @@ test('the home page and the six inner pages are this site\'s own, root-relative,
   assert.ok(existsSync(new URL('../../src/pages/en/supported-databases/mongodb.astro', import.meta.url)));
   assert.ok(existsSync(new URL('../../src/pages/en/supported-databases/redis.astro', import.meta.url)));
   assert.equal(LINKS.whatIsMcp, '/en/learn/ai/what-is-an-mcp-server/');
+  assert.equal(LINKS.giveAgentAccessToData, '/en/learn/ai/give-your-ai-agent-access-to-data/');
+  assert.ok(existsSync(new URL('../../src/pages/en/learn/ai/give-your-ai-agent-access-to-data.astro', import.meta.url)));
   for (const slug of FEATURE_PAGES) assert.equal(featureHref(slug), `/en/features/${slug}/`);
 });
 
