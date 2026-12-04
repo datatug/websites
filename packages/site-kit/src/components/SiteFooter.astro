@@ -1,6 +1,7 @@
 ---
 import { DOORS, ECOSYSTEM, GITHUB } from '../ecosystem';
 import { kitStrings } from '../strings';
+import { etlPath, isEtlLocale } from '../etl';
 import LogoMark from './LogoMark.astro';
 import AnalyticsChoicesButton from './AnalyticsChoicesButton.astro';
 import type { I18n } from '../i18n';
@@ -51,6 +52,8 @@ const year = new Date().getFullYear();
           <li><a href={`${DOORS.io}/docs/`}>{f.docs}</a></li>
           {site === 'ai' && i18n && <li><a href={i18n.localeHref(locale, '/perimeter/')} data-footer="perimeter">{k.chrome.perimeter}</a></li>}
           {site === 'ai' && i18n && <li><a href={i18n.localeHref(locale, '/skills/')}>{f.skills}</a></li>}
+          {/* datatug.ai's ETL landing: English and Russian only (etl.ts), so every other language is given the English page and told so */}
+          {site === 'ai' && <li><a href={etlPath('ai', locale)} hreflang={isEtlLocale(locale) ? undefined : 'en'} data-footer="etl">ETL</a></li>}
           <li><a href={`${DOORS.io}/install/`}>{f.install}</a></li>
           <li><a href={GITHUB.org} rel="noopener">{f.github}</a></li>
           <li><a href={`${DOORS.io}/privacy/`}>{f.privacy}</a></li>

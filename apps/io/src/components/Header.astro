@@ -18,6 +18,8 @@ const nav = [
   { href: `${localizedHome(locale)}#open-formats`, label: copy.nav.formats },
   { href: `${localizedHome(locale)}#built-on`, label: copy.nav.incidentius },
   { href: `${localizedHome(locale)}#ecosystem`, label: copy.nav.ecosystem },
+  // the ETL landing exists in English and Russian only (src/i18n/etl-page.ts); «ETL» is the same word in both
+  ...(locale === 'en' || locale === 'ru' ? [{ href: `/${locale}/etl/`, label: 'ETL' }] : []),
   { href: `/${locale}/docs/`, label: copy.nav.docs },
   { href: `/${locale}/install/`, label: copy.nav.install },
   { href: 'https://github.com/datatug/', label: copy.nav.github, external: true },

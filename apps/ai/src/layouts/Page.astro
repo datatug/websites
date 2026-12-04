@@ -14,6 +14,7 @@ import { repoFacts } from '../lib/repo';
 import { PRICING_URL, appHomeUrl, type NavItem } from '@datatug/site-kit/ecosystem';
 import { SKILLS_ROUTE } from '../data/structure';
 import { GET_STARTED_ID, PERIMETER_ROUTE } from '../data/install';
+import { etlPath, isEtlLocale } from '@datatug/site-kit/etl';
 
 interface Props {
   locale: string;
@@ -49,6 +50,9 @@ const chrome = kitStrings(locale).chrome;
 const nav: NavItem[] = [
   { id: 'perimeter', label: chrome.perimeter, href: i18n.localeHref(locale, PERIMETER_ROUTE) },
   { id: 'skills', label: chrome.skills, href: i18n.localeHref(locale, SKILLS_ROUTE) },
+  // The ETL landing exists in English and Russian only (src/i18n/etl-page.ts), and a header item has no "in English" mark, so only those two
+  // headers carry it; every other language reaches it from the footer, which marks it as English. «ETL» is the same word in both.
+  ...(isEtlLocale(locale) ? [{ id: 'etl', label: 'ETL', href: etlPath('ai', locale) }] : []),
   { id: 'app', label: chrome.doors.app, href: appHomeUrl(APP_URL) },
   { id: 'pricing', label: chrome.doors.pricing, href: PRICING_URL },
   { id: 'get-started', label: chrome.getStarted, href: `${i18n.localeHref(locale, '/')}#${GET_STARTED_ID}`, cta: true },
@@ -103,7 +107,7 @@ const jsonld = [
 
 <style is:global>
   /*
-   * datatug.ai's header has five items (Perimeter, Skills, App, Pricing and the Get started button), which do not fit beside the tools in
+   * datatug.ai's header has five items (Perimeter, Skills, App, Pricing and the Get started button; six in English and Russian, with ETL), which do not fit beside the tools in
    * Russian between 900px and about 1250px (the language switcher and theme toggle pushed out of the page, 74px of
    * sideways scroll at 900px). So here the header folds into its menu below 1250px, the same width at which the
    * page's own layouts change, instead of the kit's 900px. The kit's rules (SiteHeader.astro) stay as they are, so

@@ -647,6 +647,12 @@ pre.code code { color: inherit; }
   .brand small { display: none; }
   .mobile-nav { display: block; }
 }
+/* Eight navigation items (ETL among them, in English and Russian) need tighter gaps just above the fold: in Russian at 1400px the
+   default gaps pushed Sign in and Open app 29px past the edge. Wider screens keep the roomier spacing. */
+@media (min-width: 1400px) and (max-width: 1599px) {
+  .site-header .container { gap: 18px; }
+  .nav { gap: 12px; }
+}
 /* At no width may Sign in and Open app disappear; they remain separate links in the compact menu. */
 @media (max-width: 360px) {
   .site-header .container { padding-inline: 1rem; gap: 10px; }

@@ -347,7 +347,7 @@ for (const lang of LANGS) {
       await expect(page.locator('.header-cta')).toHaveAttribute('href', 'https://datatug.app/home');
       await expect(page.locator('.header-cta')).toContainText(lang === 'en' ? 'Open app' : w.openApp);
       const nav = await page.locator('.site-header .nav a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-      expect(nav).toEqual(['/en/features/', '/en/ways-to-use/', '/en/knowledge-graph/', '/en/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/']);
+      expect(nav).toEqual(['/en/features/', '/en/ways-to-use/', '/en/knowledge-graph/', '/en/pricing/', `/${lang}/etl/`, 'https://datatug.io/docs/', 'https://github.com/datatug/']);
     });
 
     test('header: on a phone the nav and the buttons fold into the menu, and the language switcher stays in view', async ({ page }) => {
@@ -360,7 +360,8 @@ for (const lang of LANGS) {
       const menu = await page.locator('.mobile-nav nav a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
       expect(menu).not.toContain('https://datatug.app/login');
       expect(menu).toContain('https://datatug.app/home');
-      expect(menu).toHaveLength(7);
+      expect(menu).toHaveLength(8);
+      expect(menu).toContain(`/${lang}/etl/`);
     });
 
     // Open app must remain reachable at every width.

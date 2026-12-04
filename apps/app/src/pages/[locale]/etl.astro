@@ -1,7 +1,7 @@
 ---
 /**
  * The ETL landing, `/en/etl/` and `/ru/etl/` (founder 2026-12-03): DataTug as the visual builder and out-of-the-box runner of ETL, with the
- * runner labelled in development and the designer planned (the registry's `etl-pipelines` and `pipeline-designer`). English and Russian only
+ * runner and the designer both labelled in development (the registry's `etl-pipelines` and `pipeline-designer`). English and Russian only
  * (src/i18n/etl-page.ts); the body is the kit's EtlLanding, shared with datatug.ai's and datatug.io's ETL pages.
  */
 import Layout from '../../layouts/Layout.astro';
@@ -25,6 +25,6 @@ const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#page`, url, name: copy.meta.title, description: copy.meta.description, inLanguage: locale },
 ];
 ---
-<Layout locale={locale} title={`${copy.meta.title} — DataTug`} description={copy.meta.description} translations={translations} jsonLd={jsonLd}>
+<Layout locale={locale} title={`${copy.meta.title} — DataTug`} description={copy.meta.description} translations={translations} current="etl" jsonLd={jsonLd}>
   <EtlLanding site="app" locale={locale} copy={copy} demoLive={DEMO_LIVE} />
 </Layout>

@@ -3,7 +3,7 @@ import LangSwitcher from '@sneat/astro/components/LangSwitcher.astro';
 import { i18n } from '../i18n/config';
 import { dict } from '../i18n';
 import EnOnly from './EnOnly.astro';
-import { LINKS } from '../links';
+import { LINKS, etlHref } from '../links';
 
 interface Props {
   locale: string;
@@ -35,6 +35,8 @@ const nav = [
   { href: LINKS.waysToUse, label: t.nav.waysToUse, own: true, page: 'ways-to-use' },
   { href: LINKS.knowledgeGraph, label: t.nav.knowledgeGraph, own: true, page: 'knowledge-graph' },
   { href: LINKS.pricing, label: t.nav.pricing, own: true, page: 'pricing' },
+  // the ETL landing exists in English and Russian (src/i18n/etl-page.ts): every other language is given the English page, marked as English
+  { href: etlHref(locale), label: 'ETL', own: locale !== 'ru', page: 'etl' },
   { href: LINKS.docs, label: t.nav.docs },
   { href: LINKS.github, label: t.nav.github, external: true },
 ];

@@ -131,10 +131,10 @@ for (const theme of ['light', 'dark'] as const) {
   }
 }
 
-/** The header's Skills item (datatug.ai's own navigation: Perimeter, Skills, App, Pricing, Get started): what it says, how it links, and what is current. */
+/** The header's Skills item (datatug.ai's own navigation: Perimeter, Skills, ETL (English and Russian only), App, Pricing, Get started): what it says, how it links, and what is current. */
 const HEADER = [
-  { locale: 'en', home: '/', skills: '/skills/', label: 'Skills', doors: ['Perimeter', 'Skills', 'App', 'Pricing', 'Get started'] },
-  { locale: 'ru', home: '/ru/', skills: '/ru/skills/', label: 'Навыки', doors: ['Perimeter', 'Навыки', 'Приложение', 'Цены', 'Начать'] },
+  { locale: 'en', home: '/', skills: '/skills/', label: 'Skills', doors: ['Perimeter', 'Skills', 'ETL', 'App', 'Pricing', 'Get started'] },
+  { locale: 'ru', home: '/ru/', skills: '/ru/skills/', label: 'Навыки', doors: ['Perimeter', 'Навыки', 'ETL', 'Приложение', 'Цены', 'Начать'] },
 ] as const;
 
 for (const { locale, home, skills, label, doors } of HEADER) {
@@ -219,13 +219,13 @@ for (const theme of ['light', 'dark'] as const) {
         for (const width of widths) await test.step(`${width}px`, async () => {
           await page.setViewportSize({ width, height: 900 });
           expect(await overflowX(page)).toBeLessThanOrEqual(0);
-          // Five items (the last a button) fit beside the tools from 1250px; the header folds to its menu below that.
+          // Six items in English and Russian (ETL among them; the last a button) fit beside the tools from 1250px; the header folds to its menu below that.
           const wide = width >= 1250;
           await expect(page.locator('nav.dt-doors')).toBeVisible({ visible: wide });
           await expect(menuButton).toBeVisible({ visible: !wide });
           if (!wide) await menuButton.click();
           const links = page.locator(wide ? 'nav.dt-doors a' : 'nav.dt-mobile-menu a');
-          await expect(links).toHaveCount(5);
+          await expect(links).toHaveCount(6);
           const boxes = await links.evaluateAll((as) => as.map((a) => { const r = a.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right }; }));
           for (const b of boxes) {
             expect(b.right, 'link inside the viewport').toBeLessThanOrEqual(width);

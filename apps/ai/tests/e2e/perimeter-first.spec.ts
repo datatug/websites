@@ -65,10 +65,10 @@ test('the skills page has the same copy-to-agent call to action', async ({ page 
 });
 
 for (const { locale, home, labels } of [
-  { locale: 'en', home: '/', labels: ['Perimeter', 'Skills', 'App', 'Pricing', 'Get started'] },
-  { locale: 'ru', home: '/ru/', labels: ['Perimeter', 'Навыки', 'Приложение', 'Цены', 'Начать'] },
+  { locale: 'en', home: '/', labels: ['Perimeter', 'Skills', 'ETL', 'App', 'Pricing', 'Get started'] },
+  { locale: 'ru', home: '/ru/', labels: ['Perimeter', 'Навыки', 'ETL', 'Приложение', 'Цены', 'Начать'] },
 ]) {
-  test(`header (${locale}): Perimeter, Skills, App, Pricing, Get started; no Platform or Docs; docs in the footer`, async ({ page }) => {
+  test(`header (${locale}): Perimeter, Skills, ETL, App, Pricing, Get started; no Platform or Docs; docs in the footer`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(home);
     const nav = page.locator('nav.dt-doors');
@@ -88,7 +88,7 @@ for (const { locale, home, labels } of [
 }
 
 for (const width of [1250, 1280, 1440]) {
-  test(`header at ${width}px: the five items fit on one row before the tools, in Russian too`, async ({ page }) => {
+  test(`header at ${width}px: the six items fit on one row before the tools, in Russian too`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     for (const path of ['/', '/ru/']) {
       await page.goto(path);
