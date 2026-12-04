@@ -283,3 +283,24 @@ html[lang='fr'] .incident-status li > b { flex-shrink: 1; min-width: min-content
 .pain-arrow { margin-left: auto; font-size: 20px; }
 
 @media (max-width: 600px) { .pain-illustration { width: 100px; } .pain-intro { gap: 12px; } }
+
+/* ETL as a use case (components/home/EtlSection.astro): the copy on the left, the three steps on the right; one column below 900px.
+   The status chip is the kit's; this site does not load the kit's tokens, so the chip is drawn with this page's colours here. */
+.home-etl { scroll-margin-top: 72px; padding: 44px 0; background: #fff; border-block: 1px solid #eef3fa; }
+.home-etl__grid { display: grid; gap: 24px; }
+.home-etl__copy { min-width: 0; }
+.home-etl__kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; color: #145abf; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.home-etl__kicker .dt-status { letter-spacing: normal; text-transform: none; }
+/* three classes, so --st here wins over the kit's per-status rule (two classes), whose own token this site does not define */
+.home-etl .dt-status .dt-status__chip { --st: #8a5a00; border: 1px solid color-mix(in srgb, var(--st) 55%, #d8e7fa); border-radius: 999px; background: color-mix(in srgb, var(--st) 8%, #fff); color: var(--home-navy); font: 700 11.5px/1.35 var(--font-body); }
+.home-etl h2 { overflow-wrap: anywhere; margin: 0 0 12px; color: var(--home-navy); font-size: clamp(24px, 2.2vw, 36px); line-height: 1.15; letter-spacing: -.045em; }
+.home-etl__text { max-width: 46rem; margin: 0 0 20px; color: #45618c; font-size: 15px; line-height: 1.6; }
+.home-etl .home-button { white-space: normal; text-align: center; }
+.home-etl__steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.home-etl__steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; align-items: center; padding: 14px 16px; border: 1px solid #d5e6fb; border-radius: 9px; background: #f7fbff; }
+.home-etl__n { grid-row: span 2; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #0d63e9; color: #fff; font-size: 13px; font-weight: 800; }
+.home-etl__steps strong { color: var(--home-navy); font-size: 15px; line-height: 1.3; }
+.home-etl__step-text { color: #45618c; font-size: 13.5px; line-height: 1.45; }
+@media (min-width: 900px) {
+  .home-etl__grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+}

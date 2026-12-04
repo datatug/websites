@@ -403,6 +403,26 @@ export const zhTw: Dict = {
         "text": "解析我們如何結合本機 SQLite 與雲端託管 Firestore 妥善管理作業階段、Context Bag 及執行紀錄。"
       }
     },
+    "etl": {
+      "kicker": "ETL 管線",
+      "title": "建立管線，在你自己的資料庫上執行。",
+      "text": "客戶在 PostgreSQL 中，訂單在 CSV 匯出檔中：清理、聯結、彙總，並把結果儲存為資料集，不必撰寫膠水程式碼。管線由開放的 OpenFlange 元件組成。執行器和視覺化設計器正在開發中。",
+      "steps": [
+        {
+          "title": "擷取",
+          "text": "以你的資料庫作為資料來源"
+        },
+        {
+          "title": "轉換",
+          "text": "以 SQL、R、Python 或 Starlark 撰寫的元件"
+        },
+        {
+          "title": "載入",
+          "text": "結果儲存為 DuckDB 中的資料集"
+        }
+      ],
+      "link": "了解 DataTug 中的 ETL"
+    },
     "closing": {
       "title": "準備好深入挖掘你的資料價值了嗎？",
       "text": "加入眾多正在使用 DataTug 探索、分析與建置系統的專業團隊。",

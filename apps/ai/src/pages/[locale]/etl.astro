@@ -1,0 +1,13 @@
+---
+import EtlPage from '../../components/EtlPage.astro';
+import { ETL_LOCALES, type EtlLocale } from '@datatug/site-kit/etl';
+import { DEFAULT_LOCALE } from '../../i18n/config';
+
+export function getStaticPaths() {
+  // English and Russian only (src/i18n/etl-page.ts). English owns the unprefixed route (/etl/); Russian is /ru/etl/.
+  return ETL_LOCALES.filter((locale) => locale !== DEFAULT_LOCALE).map((locale) => ({ params: { locale } }));
+}
+const { locale } = Astro.params;
+---
+
+<EtlPage locale={locale as EtlLocale} />

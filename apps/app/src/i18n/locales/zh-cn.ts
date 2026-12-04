@@ -403,6 +403,26 @@ export const zhCn: Dict = {
         "text": "解析我们如何结合本地 SQLite 与托管 Firestore 妥善管理会话、Context Bag 及执行记录。"
       }
     },
+    "etl": {
+      "kicker": "ETL 管道",
+      "title": "构建管道，在你自己的数据库上运行。",
+      "text": "客户在 PostgreSQL 中，订单在 CSV 导出文件中：清洗、连接、汇总，并把结果保存为数据集，无需编写胶水代码。管道由开放的 OpenFlange 构件组成。运行器和可视化设计器正在开发中。",
+      "steps": [
+        {
+          "title": "提取",
+          "text": "以你的数据库作为数据源"
+        },
+        {
+          "title": "转换",
+          "text": "用 SQL、R、Python 或 Starlark 编写的构件"
+        },
+        {
+          "title": "加载",
+          "text": "结果保存为 DuckDB 中的数据集"
+        }
+      ],
+      "link": "了解 DataTug 中的 ETL"
+    },
     "closing": {
       "title": "准备好深度发掘你的数据价值了吗？",
       "text": "加入众多正在使用 DataTug 探索、分析与构建系统的专业团队。",

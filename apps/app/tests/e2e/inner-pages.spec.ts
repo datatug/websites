@@ -89,7 +89,7 @@ for (const p of PAGES) {
       await page.goto(path(p.slug));
       const seen = await tabbedHrefs(page, 110);
       const switcherHrefs = [path(p.slug), ...LOCALES.filter((l) => l !== 'en').map((l) => `/${l}/`)];
-      const nav = ['/', '/en/features/', '/en/ways-to-use/', '/en/knowledge-graph/', '/en/pricing/', 'https://datatug.io/docs/', 'https://github.com/datatug/', ...switcherHrefs, 'https://datatug.app/home'];
+      const nav = ['/', '/en/features/', '/en/ways-to-use/', '/en/knowledge-graph/', '/en/pricing/', '/en/etl/', 'https://datatug.io/docs/', 'https://github.com/datatug/', ...switcherHrefs, 'https://datatug.app/home'];
       // the analytics banner (first visit, no choice yet) is the first stop: its link to the privacy notice, after its two buttons
       expect(seen[0]).toBe('/en/privacy/#analytics');
       // then the brand, the navigation, the language switcher's entries and the app link, in that order
@@ -118,7 +118,7 @@ for (const p of PAGES) {
       for (const href of hrefs) {
         if (href.startsWith('#') || href.startsWith('mailto:')) continue;
         if (href.startsWith('/')) {
-          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s locale home page)').toMatch(new RegExp(`^\\/(?:(?:${LOCALES.filter((l) => l !== 'en').join('|')})\\/|en\\/(?:features(?:\\/[a-z0-9-]+)?|under-the-hood(?:\\/(?:ovdb-session-storage|tools-we-built))?|learn(?:\\/[a-z0-9/-]+)?|pain-points(?:\\/[a-z0-9-]+)?|solutions(?:\\/[a-z0-9-]+)?|for(?:\\/[a-z0-9-]+)?|supported-databases(?:\\/(?:mongodb|redis))?|ways-to-use|knowledge-graph|pricing|compare(?:\\/[a-z0-9-]+)?|about\\/tech-stack|terms|privacy|videos)\\/(?:#[\\w-]+)?)?$`));
+          expect(href, 'a root-relative link must be this site\'s own page (or the switcher\'s locale home page)').toMatch(new RegExp(`^\\/(?:(?:${LOCALES.filter((l) => l !== 'en').join('|')})\\/|en\\/(?:features(?:\\/[a-z0-9-]+)?|under-the-hood(?:\\/(?:ovdb-session-storage|tools-we-built))?|learn(?:\\/[a-z0-9/-]+)?|pain-points(?:\\/[a-z0-9-]+)?|solutions(?:\\/[a-z0-9-]+)?|for(?:\\/[a-z0-9-]+)?|supported-databases(?:\\/(?:mongodb|redis))?|ways-to-use|knowledge-graph|pricing|compare(?:\\/[a-z0-9-]+)?|about\\/tech-stack|terms|privacy|videos|etl)\\/(?:#[\\w-]+)?)?$`));
           const r = await request.get(href.replace(/#.*$/, ''));
           expect(r.status(), href).toBe(200);
           expect(await r.text(), href).not.toContain('sneat-datatug-root');
@@ -483,7 +483,7 @@ test('the Russian home page links to the English inner pages and marks every suc
   for (const [href, name] of Object.entries(names)) {
     await expect(page.locator(`.site-footer a[href="${href}"]`)).toHaveAccessibleName(name);
   }
-  // the header's own: in the menu up to 1279px, so open it (the bar is not shown there)
+  // the header's own: in the menu up to 1309px, so open it (the bar is not shown there)
   await page.setViewportSize({ width: 1100, height: 900 });
   await page.locator('.mobile-nav summary').click();
   await expect(page.getByRole('link', { name: names['/en/ways-to-use/'], exact: true }).first()).toBeVisible();
@@ -510,7 +510,7 @@ test('the Russian home page links to the English inner pages and marks every suc
   await expect(page.locator('.site-header .lang-menu a[href="/ru/"]')).toHaveCount(1);
 });
 
-for (const width of [320, 360, 390, 479, 480, 768, 1024, 1100, 1101, 1180, 1200, 1201, 1278, 1279, 1280, 1281, 1399, 1400]) {
+for (const width of [320, 360, 390, 479, 480, 768, 1024, 1100, 1101, 1180, 1200, 1201, 1278, 1279, 1280, 1281, 1309, 1310, 1399, 1400]) {
   test(`the marks do not push the Russian home page sideways at ${width}px, and none is left alone on a line, with a wide font too`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await ctx.newPage();
@@ -538,10 +538,9 @@ for (const width of [320, 360, 390, 479, 480, 768, 1024, 1100, 1101, 1180, 1200,
   });
 }
 
-// The Russian header's bar (six labels, three of them English-only pages with the compact mark «EN», the switcher, two buttons) must fit with room to spare in any system font, or the menu
-// button stays. Measured (apps/app/src/styles/locale-ru.css): the narrowest width where the wide font (104%) leaves 20px and a font 10% wider does not scroll sideways is 1270px; the bar
-// is shown from 1280px.
-const RU_FOLD = 1279;
+// The Russian header's bar (seven labels, four of them English-only pages with the compact mark «EN», the switcher, two buttons) must fit with room to spare in any system font, or the menu
+// button stays. Measured (apps/app/src/styles/locale-ru.css): with the ETL item, a font 10% wider stops scrolling sideways from 1300px; the bar is shown from 1310px.
+const RU_FOLD = 1309;
 for (const adjust of [100, 104, 110]) {
   test(`the Russian header: the menu button up to ${RU_FOLD}px, a bar with room to spare above it, never sideways scroll (every font 1.${adjust - 100}x wide)`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -551,7 +550,7 @@ for (const adjust of [100, 104, 110]) {
       await page.addStyleTag({ content: `@font-face { font-family: 'Wide'; src: local('Verdana'), local('DejaVu Sans'), local('Arial'); size-adjust: ${adjust}%; } @font-face { font-family: 'Wide'; font-weight: 700; src: local('Verdana Bold'), local('DejaVu Sans Bold'), local('Arial Bold'); size-adjust: ${adjust}%; } html, html *, html *::before, html *::after { font-family: 'Wide', sans-serif !important; }` });
       await page.evaluate(() => document.fonts.ready);
     }
-    for (const width of [1101, 1180, 1200, 1201, 1270, RU_FOLD - 1, RU_FOLD, RU_FOLD + 1, 1366, 1399, 1400, 1440]) {
+    for (const width of [1101, 1180, 1200, 1201, 1270, 1280, RU_FOLD - 1, RU_FOLD, RU_FOLD + 1, 1366, 1399, 1400, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await overflowX(page), `sideways scroll at ${width}px`).toBe(0);
       const bar = await page.locator('.site-header .nav').isVisible();

@@ -1,0 +1,7 @@
+---
+/** A prose string of an ETL landing: text between backticks is code, `[words](address)` is a link (etl.ts, `etlRich`). */
+import { etlRich } from '../etl';
+interface Props { text: string }
+const parts = etlRich(Astro.props.text);
+---
+{parts.map((p) => (p.kind === 'code' ? <code>{p.text}</code> : p.kind === 'link' ? <a href={p.href}>{p.text}</a> : p.text))}

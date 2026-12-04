@@ -403,6 +403,26 @@ export const it: Dict = {
         "text": "Come conserviamo sessioni, Context Bag e input con SQLite locale e profili Firestore gestiti."
       }
     },
+    "etl": {
+      "kicker": "Pipeline ETL",
+      "title": "Costruisci la pipeline. Eseguila sui tuoi database.",
+      "text": "Clienti in PostgreSQL, ordini in un export CSV: pulisci, unisci, calcola i totali e conserva il risultato come dataset, senza codice di collegamento. Le pipeline sono costruite con blocchi aperti OpenFlange. L’esecuzione e il designer visuale sono in sviluppo.",
+      "steps": [
+        {
+          "title": "Estrai",
+          "text": "I tuoi database come sorgenti"
+        },
+        {
+          "title": "Trasforma",
+          "text": "Blocchi in SQL, R, Python o Starlark"
+        },
+        {
+          "title": "Carica",
+          "text": "Il risultato come dataset in DuckDB"
+        }
+      ],
+      "link": "Come l’ETL si inserisce in DataTug"
+    },
     "closing": {
       "title": "Pronto a ottenere di più dai tuoi dati?",
       "text": "Unisciti a chi esplora, analizza e costruisce con DataTug.",

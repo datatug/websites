@@ -1,0 +1,303 @@
+---
+/**
+ * The body of an ETL landing (founder 2026-12-03). One component for the three sites: each site gives its own copy (its
+ * angle) and its own layout, header and footer; the structure, the flow diagram, the status list and the "ETL across the
+ * ecosystem" strip are the same everywhere, so the three pages cannot drift apart in what they claim.
+ *
+ * Statuses come from the registry only (StatusPill with `feature`). A figure that is not the product carries the "Design
+ * sketch" mark. No script: nothing here needs one.
+ *
+ * Styles. The three sites have different tokens (datatug.app and datatug.io: --color-fg, --color-bg-band...; datatug.ai, the
+ * kit: --color-text, --color-bg-2..., in a light and a navy theme). The block maps whichever the host has onto its own
+ * --etl-* names, so it follows the host's palette and theme and inherits its fonts. Class names are its own (dt-etl...), so
+ * no host rule meets them. Mobile first: one column; columns appear at 640px and 900px.
+ */
+import StatusPill from './StatusPill.astro';
+import EtlFlow from './EtlFlow.astro';
+import EtlRich from './EtlRich.astro';
+import { ETL_PLACES, etlPlaceHref, etlShared, type EtlLandingCopy, type EtlSite } from '../etl';
+
+interface Props {
+  site: EtlSite;
+  locale: string;
+  copy: EtlLandingCopy;
+  /** The build's demo switch, which StatusPill requires. */
+  demoLive: boolean;
+}
+const { site, locale, copy, demoLive } = Astro.props;
+const shared = etlShared(locale);
+const eco = shared.ecosystem;
+const datatugPlaces = ETL_PLACES.filter((p) => p === 'app' || p === 'ai' || p === 'io');
+const openflangePlaces = ETL_PLACES.filter((p) => p === 'org' || p === 'com' || p === 'dev');
+const groups = [
+  { id: 'datatug', label: eco.groups.datatug, places: datatugPlaces },
+  { id: 'openflange', label: eco.groups.openflange, places: openflangePlaces },
+];
+---
+
+<div class="dt-etl" data-etl-site={site}>
+  <section class="dt-etl__hero" aria-labelledby="etl-title">
+    <div class="dt-etl__wrap dt-etl__hero-grid">
+      <div class="dt-etl__intro">
+        <p class="dt-etl__eyebrow">{copy.eyebrow}</p>
+        <h1 class="dt-etl__title" id="etl-title">{copy.title} <span class="dt-etl__accent">{copy.accent}</span></h1>
+        <p class="dt-etl__lede"><EtlRich text={copy.lede} /></p>
+        <p class="dt-etl__actions">
+          {copy.actions.map((a, i) => <a class:list={['dt-etl__btn', i === 0 && 'dt-etl__btn--primary']} href={a.href}>{a.label}{a.external && <span aria-hidden="true"> ↗</span>}</a>)}
+        </p>
+      </div>
+      <aside class="dt-etl__status" aria-labelledby="etl-status-title">
+        <h2 id="etl-status-title">{copy.status.title}</h2>
+        <ul>
+          {copy.status.rows.map((row) => <li><StatusPill feature={row.feature} demoLive={demoLive} locale={locale} /><span><EtlRich text={row.text} /></span></li>)}
+        </ul>
+        <p class="dt-etl__status-note"><EtlRich text={copy.status.note} /></p>
+      </aside>
+    </div>
+  </section>
+
+  {copy.sections.map((section, index) => (
+    <section class:list={['dt-etl__section', `dt-etl__section--${section.kind}`, index % 2 === 0 && 'dt-etl__section--band']} id={section.id} aria-labelledby={`${section.id}-title`}>
+      <div class="dt-etl__wrap">
+        <h2 id={`${section.id}-title`}>{section.title}{section.kind === 'steps' && section.feature && <StatusPill feature={section.feature} demoLive={demoLive} locale={locale} />}</h2>
+        {section.lede && <p class="dt-etl__section-lede"><EtlRich text={section.lede} /></p>}
+
+        {section.kind === 'prose' && section.paragraphs.map((p) => <p class="dt-etl__p"><EtlRich text={p} /></p>)}
+
+        {section.kind === 'flow' && (
+          <>
+            <EtlFlow locale={locale} caption={section.caption} id={`${section.id}-flow`} />
+            <ol class="dt-etl__phases">
+              {section.steps.map((step) => (
+                <li>
+                  <p class="dt-etl__phase-label">{shared.flow.phases[step.phase].label}</p>
+                  <h3>{step.title}</h3>
+                  <p><EtlRich text={step.text} /></p>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+
+        {section.kind === 'cards' && (
+          <ul class="dt-etl__cards">
+            {section.cards.map((card) => (
+              <li>
+                <h3>{card.title}</h3>
+                {card.feature && <p class="dt-etl__card-status"><StatusPill feature={card.feature} demoLive={demoLive} locale={locale} /></p>}
+                <p><EtlRich text={card.text} /></p>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {section.kind === 'steps' && (
+          <>
+            <ol class="dt-etl__steps">
+              {section.steps.map((step) => (
+                <li>
+                  <p class="dt-etl__step-label">{step.label}</p>
+                  <h3>{step.title}</h3>
+                  {step.text && <p><EtlRich text={step.text} /></p>}
+                  {step.code && (
+                    <figure class="dt-etl__code">
+                      {step.codeLabel && <figcaption>{step.codeLabel}</figcaption>}
+                      <pre tabindex="0"><code>{step.code}</code></pre>
+                    </figure>
+                  )}
+                </li>
+              ))}
+            </ol>
+            {section.note && <p class="dt-etl__note"><EtlRich text={section.note} /></p>}
+          </>
+        )}
+
+        {section.kind === 'not' && (
+          <ul class="dt-etl__not">
+            {section.items.map((item) => <li><h3>{item.title}</h3><p><EtlRich text={item.text} /></p></li>)}
+          </ul>
+        )}
+      </div>
+    </section>
+  ))}
+
+  <section class="dt-etl__section dt-etl__eco" id="etl-ecosystem" aria-labelledby="etl-ecosystem-title">
+    <div class="dt-etl__wrap">
+      <h2 id="etl-ecosystem-title">{eco.title}</h2>
+      <p class="dt-etl__section-lede">{eco.lede}</p>
+      {groups.map((group) => (
+        <div class="dt-etl__eco-group" data-etl-group={group.id}>
+          <h3 id={`etl-eco-${group.id}`}>{group.label}</h3>
+          <ul aria-labelledby={`etl-eco-${group.id}`}>
+            {group.places.map((place) => {
+              const p = eco.places[place];
+              const here = place === site;
+              return (
+                <li>
+                  {here
+                    ? <div class="dt-etl__place dt-etl__place--here" aria-current="page" data-etl-place={place}><span class="dt-etl__place-name">{p.name}</span><strong>{p.title}</strong><span class="dt-etl__place-text">{p.text}</span><span class="dt-etl__here">{eco.here}</span></div>
+                    : <a class="dt-etl__place" href={etlPlaceHref(place, locale)} data-etl-place={place}><span class="dt-etl__place-name">{p.name} <span aria-hidden="true">↗</span></span><strong>{p.title}</strong><span class="dt-etl__place-text">{p.text}</span></a>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="dt-etl__section dt-etl__closing" aria-labelledby="etl-closing-title">
+    <div class="dt-etl__wrap">
+      <h2 id="etl-closing-title">{copy.closing.title}</h2>
+      <p class="dt-etl__section-lede"><EtlRich text={copy.closing.text} /></p>
+      <p class="dt-etl__actions">
+        {copy.closing.actions.map((a, i) => <a class:list={['dt-etl__btn', i === 0 && 'dt-etl__btn--primary']} href={a.href}>{a.label}{a.external && <span aria-hidden="true"> ↗</span>}</a>)}
+      </p>
+    </div>
+  </section>
+</div>
+
+<style is:global>
+  .dt-etl {
+    /* the host's tokens, whichever family it has: datatug.app and datatug.io first, then the kit's (datatug.ai), then a plain default */
+    --etl-ink: var(--color-fg, var(--color-text, #102047));
+    --etl-muted: var(--color-fg-muted, var(--color-text-muted, #3c5888));
+    --etl-bg: var(--color-bg, #fff);
+    --etl-surface: var(--color-bg-elev, var(--color-surface, #fff));
+    --etl-band: var(--color-bg-band, var(--color-bg-2, #f2f8ff));
+    --etl-line: var(--color-border, #d8e7fa);
+    --etl-line-strong: var(--color-border-2, var(--color-border-strong, #b7d1ff));
+    --etl-accent: var(--color-accent, #0d63e9);
+    --etl-accent-strong: var(--color-accent-strong, #084dbd);
+    --etl-accent-ink: var(--color-accent-text, #fff);
+    --etl-head: var(--color-accent-2, var(--color-accent, #145abf));
+    --etl-ok: var(--color-ok, #0b6b47);
+    --etl-wip: var(--dt-prov-observed, #8a5a00);
+    --etl-code-bg: var(--dt-code-bg, #0c1a26);
+    --etl-code-fg: var(--dt-code-fg, #dce7f0);
+    --etl-display: var(--font-display, inherit);
+    --etl-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+    --etl-gutter: clamp(1rem, 4vw, 1.5rem);
+    color: var(--etl-ink);
+    overflow-wrap: break-word;
+  }
+  .dt-etl *, .dt-etl *::before, .dt-etl *::after { box-sizing: border-box; }
+  .dt-etl__wrap { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: var(--etl-gutter); }
+  /* resets at zero specificity, so every rule below wins without a longer selector */
+  :where(.dt-etl) :where(h2, h3, p, ul, ol, figure) { margin: 0; }
+  :where(.dt-etl) :where(ul, ol) { padding: 0; list-style: none; }
+  .dt-etl a { color: var(--etl-accent); text-underline-offset: 2px; }
+  .dt-etl a:hover { color: var(--etl-accent-strong); }
+  .dt-etl :is(p, li, h2, h3, span, figcaption) > code { font: 0.9em/1.4 var(--etl-mono); padding: 0.08em 0.32em; border-radius: 0.3em; background: color-mix(in srgb, var(--etl-accent) 9%, var(--etl-surface)); color: var(--etl-ink); overflow-wrap: anywhere; }
+
+  /* hero */
+  .dt-etl__hero { padding-block: clamp(2rem, 1.2rem + 4vw, 4.5rem) clamp(2rem, 1.4rem + 3vw, 3.5rem); background: var(--etl-bg); }
+  .dt-etl__hero-grid { display: grid; gap: 1.75rem; }
+  .dt-etl__intro { min-width: 0; }
+  .dt-etl__eyebrow { margin-bottom: 0.9rem; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--etl-head); }
+  .dt-etl__title { margin: 0 0 1rem; font-family: var(--etl-display); font-size: clamp(1.75rem, 1.15rem + 3vw, 3.1rem); line-height: 1.12; letter-spacing: -0.03em; font-weight: 800; color: var(--etl-ink); text-wrap: balance; }
+  .dt-etl__accent { color: var(--etl-head); }
+  .dt-etl__lede { max-width: 44rem; font-size: clamp(1rem, 0.94rem + 0.35vw, 1.18rem); line-height: 1.65; color: var(--etl-muted); }
+  .dt-etl__actions { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 1.5rem; }
+  .dt-etl a.dt-etl__btn { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: 0.7rem 1.25rem; border-radius: 9px; border: 1px solid var(--etl-line-strong); background: var(--etl-surface); color: var(--etl-ink); font-weight: 700; font-size: 0.98rem; line-height: 1.3; text-align: center; text-decoration: none; }
+  .dt-etl a.dt-etl__btn:hover { border-color: var(--etl-accent); color: var(--etl-ink); }
+  .dt-etl a.dt-etl__btn--primary { background: var(--etl-accent); border-color: var(--etl-accent); color: var(--etl-accent-ink); }
+  .dt-etl a.dt-etl__btn--primary:hover { background: var(--etl-accent-strong); border-color: var(--etl-accent-strong); color: var(--etl-accent-ink); }
+  .dt-etl a:focus-visible, .dt-etl pre:focus-visible { outline: 2px solid var(--etl-accent); outline-offset: 2px; }
+
+  /* where it stands */
+  .dt-etl__status { min-width: 0; align-self: start; padding: 1.1rem 1.15rem 1.2rem; border: 1px solid var(--etl-line); border-radius: 14px; background: var(--etl-band); }
+  .dt-etl__status h2 { margin-bottom: 0.85rem; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--etl-muted); }
+  .dt-etl__status ul { display: grid; gap: 0.85rem; }
+  .dt-etl__status li { display: grid; gap: 0.35rem; justify-items: start; font-size: 0.92rem; line-height: 1.5; color: var(--etl-ink); }
+  .dt-etl__status-note { margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--etl-line); font-size: 0.84rem; line-height: 1.55; color: var(--etl-muted); }
+
+  /* the registry's status chip, drawn with this block's tokens (datatug.app and datatug.io do not load the kit's) */
+  .dt-etl .dt-status__chip { --st: var(--etl-muted); border-radius: 999px; border-color: color-mix(in srgb, var(--st) 55%, var(--etl-line)); background: color-mix(in srgb, var(--st) 8%, var(--etl-surface)); color: var(--etl-ink); font-family: inherit; }
+  /* a chip beside a heading keeps its own size and weight, not the heading's */
+  .dt-etl h2 .dt-status { margin-inline-start: 0.6rem; vertical-align: middle; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0; line-height: 1.35; }
+  .dt-etl h2 .dt-status__chip { font-size: inherit; font-weight: inherit; }
+  .dt-etl .dt-status--available .dt-status__chip { --st: var(--etl-ok); }
+  .dt-etl .dt-status--preview .dt-status__chip { --st: var(--etl-accent); }
+  .dt-etl .dt-status--in-development .dt-status__chip { --st: var(--etl-wip); }
+  .dt-etl .dt-status--planned .dt-status__chip { --st: var(--etl-muted); }
+
+  /* sections */
+  .dt-etl__section { padding-block: clamp(2.25rem, 1.5rem + 3.5vw, 4.25rem); background: var(--etl-bg); scroll-margin-top: var(--header-h, 4.5rem); }
+  .dt-etl__section--band { background: var(--etl-band); border-block: 1px solid var(--etl-line); }
+  .dt-etl__section h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.85rem; font-family: var(--etl-display); font-size: clamp(1.35rem, 1.05rem + 1.5vw, 2rem); line-height: 1.2; letter-spacing: -0.02em; font-weight: 800; color: var(--etl-ink); }
+  .dt-etl__section-lede { max-width: 46rem; margin-top: 0.8rem; font-size: 1.02rem; line-height: 1.65; color: var(--etl-muted); }
+  .dt-etl__p { max-width: 46rem; margin-top: 1rem; font-size: 1rem; line-height: 1.7; color: var(--etl-ink); }
+  .dt-etl__section h3 { font-size: 1.05rem; line-height: 1.3; font-weight: 700; color: var(--etl-ink); }
+
+  /* the flow diagram */
+  .dt-etl-flow { margin-top: 1.75rem; }
+  .dt-etl-flow__svg { display: block; width: 100%; height: auto; }
+  .dt-etl-flow__svg--narrow { max-width: 26rem; margin-inline: auto; }
+  .dt-etl-flow__svg--wide { display: none; }
+  .dt-etl-flow__band { fill: var(--etl-surface); stroke: var(--etl-line); }
+  .dt-etl__section--band .dt-etl-flow__band { fill: var(--etl-bg); }
+  .dt-etl-flow__phase { font: 800 15px/1 var(--etl-display); letter-spacing: 0.02em; fill: var(--etl-head); }
+  .dt-etl-flow__hint { font-size: 12px; fill: var(--etl-muted); }
+  .dt-etl-flow__node rect { fill: var(--etl-band); stroke: var(--etl-line-strong); }
+  .dt-etl-flow__node--load rect { fill: color-mix(in srgb, var(--etl-accent) 10%, var(--etl-surface)); stroke: var(--etl-accent); stroke-width: 1.5; }
+  .dt-etl-flow__name { font-size: 14px; font-weight: 700; fill: var(--etl-ink); }
+  .dt-etl-flow__tech { font: 11.5px/1 var(--etl-mono); fill: var(--etl-muted); }
+  .dt-etl-flow__edge { fill: none; stroke: var(--etl-muted); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+  .dt-etl-flow__head { fill: var(--etl-muted); }
+  .dt-etl-flow__caption { max-width: 46rem; margin-top: 0.9rem; font-size: 0.86rem; line-height: 1.55; color: var(--etl-muted); }
+  .dt-etl__sketch { display: inline-block; margin-inline-end: 0.35rem; padding: 0.1rem 0.5rem; border: 1px dashed var(--etl-line-strong); border-radius: 999px; background: var(--etl-surface); color: var(--etl-ink); font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+  @media (min-width: 900px) {
+    .dt-etl-flow__svg--wide { display: block; }
+    .dt-etl-flow__svg--narrow { display: none; }
+  }
+
+  .dt-etl__phases { display: grid; gap: 1.1rem; margin-top: 1.75rem; }
+  .dt-etl__phases li { min-width: 0; padding-inline-start: 0.9rem; border-inline-start: 3px solid var(--etl-accent); }
+  .dt-etl__phase-label, .dt-etl__step-label { margin-bottom: 0.3rem; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--etl-head); }
+  .dt-etl__phases li > p:last-child, .dt-etl__cards li > p:last-child, .dt-etl__not p, .dt-etl__steps li > p { margin-top: 0.4rem; font-size: 0.94rem; line-height: 1.65; color: var(--etl-muted); }
+
+  /* cards */
+  .dt-etl__cards, .dt-etl__not { display: grid; gap: 0.85rem; margin-top: 1.5rem; }
+  .dt-etl__cards li, .dt-etl__not li { min-width: 0; padding: 1.05rem 1.15rem; border: 1px solid var(--etl-line); border-radius: 12px; background: var(--etl-surface); }
+  .dt-etl__card-status { margin-top: 0.45rem; }
+  .dt-etl__not li { border-style: dashed; border-color: var(--etl-line-strong); background: transparent; }
+
+  /* steps and code */
+  .dt-etl__steps { display: grid; gap: 1.5rem; margin-top: 1.6rem; }
+  .dt-etl__steps li { min-width: 0; }
+  .dt-etl__code { margin-top: 0.8rem; max-width: 46rem; border: 1px solid var(--etl-line-strong); border-radius: 10px; overflow: hidden; background: var(--etl-code-bg); }
+  .dt-etl__code figcaption { padding: 0.45rem 0.9rem; border-bottom: 1px solid color-mix(in srgb, var(--etl-code-fg) 18%, transparent); font: 600 0.74rem/1.4 var(--etl-mono); color: color-mix(in srgb, var(--etl-code-fg) 78%, transparent); overflow-wrap: anywhere; }
+  /* lines wrap instead of scrolling sideways: nothing is cut off at 320px */
+  .dt-etl__code pre { margin: 0; padding: 0.85rem 0.9rem; white-space: pre-wrap; overflow-wrap: anywhere; font: 500 0.8rem/1.6 var(--etl-mono); color: var(--etl-code-fg); background: none; border: 0; border-radius: 0; }
+  .dt-etl__code pre code { font: inherit; color: inherit; background: none; padding: 0; }
+  .dt-etl__note { max-width: 46rem; margin-top: 1.5rem; padding: 0.85rem 1rem; border-inline-start: 3px solid var(--etl-wip); border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--etl-wip) 7%, var(--etl-surface)); font-size: 0.9rem; line-height: 1.6; color: var(--etl-ink); }
+
+  /* ETL across the ecosystem */
+  .dt-etl__eco { background: var(--etl-band); border-top: 1px solid var(--etl-line); }
+  .dt-etl__eco-group { margin-top: 1.75rem; }
+  .dt-etl__eco-group h3 { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--etl-muted); }
+  .dt-etl__eco-group ul { display: grid; gap: 0.75rem; margin-top: 0.8rem; }
+  .dt-etl__eco-group li { min-width: 0; display: grid; }
+  .dt-etl .dt-etl__place { display: grid; align-content: start; gap: 0.3rem; min-width: 0; padding: 1rem 1.1rem; border: 1px solid var(--etl-line); border-radius: 12px; background: var(--etl-surface); color: var(--etl-ink); text-decoration: none; }
+  .dt-etl a.dt-etl__place:hover { border-color: var(--etl-accent); color: var(--etl-ink); }
+  .dt-etl__place--here { border-style: dashed; border-color: var(--etl-line-strong); background: transparent; }
+  .dt-etl__place-name { font: 600 0.78rem/1.3 var(--etl-mono); color: var(--etl-head); }
+  .dt-etl__place strong { font-size: 1rem; line-height: 1.3; }
+  .dt-etl__place-text { font-size: 0.88rem; line-height: 1.55; color: var(--etl-muted); }
+  .dt-etl__here { justify-self: start; margin-top: 0.25rem; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid var(--etl-line-strong); font-size: 0.72rem; font-weight: 700; color: var(--etl-muted); }
+
+  .dt-etl__closing { background: var(--etl-bg); }
+
+  @media (min-width: 640px) {
+    .dt-etl__actions { flex-direction: row; flex-wrap: wrap; }
+    .dt-etl__cards, .dt-etl__not { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dt-etl__eco-group ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 900px) {
+    .dt-etl__hero-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+    .dt-etl__phases { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+    .dt-etl__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dt-etl__not { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

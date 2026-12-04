@@ -5,14 +5,21 @@ import { APP_HOME_HREF, APP_SIGN_IN_HREF } from '../lib/demo';
 import { isLocalizedMarketingPath, localizedHome, type Locale } from '../i18n/locale';
 import { i18n } from '../i18n/config';
 import { siteCopy } from '../i18n/site';
-interface Props { locale?: Locale }
-const { locale = 'en' } = Astro.props;
+interface Props {
+  locale?: Locale;
+  /** The languages this page exists in, when not all of them: the switcher lists only these (it never offers a page that is not built). */
+  languages?: readonly Locale[];
+}
+const { locale = 'en', languages } = Astro.props;
+const switcherI18n = languages ? { ...i18n, langs: i18n.langs.filter((l) => (languages as readonly string[]).includes(l.code)) } : i18n;
 const copy = siteCopy[locale];
 const nav = [
   { href: `${localizedHome(locale)}#interfaces`, label: copy.nav.interfaces },
   { href: `${localizedHome(locale)}#open-formats`, label: copy.nav.formats },
   { href: `${localizedHome(locale)}#built-on`, label: copy.nav.incidentius },
   { href: `${localizedHome(locale)}#ecosystem`, label: copy.nav.ecosystem },
+  // the ETL landing exists in English and Russian only (src/i18n/etl-page.ts); «ETL» is the same word in both
+  ...(locale === 'en' || locale === 'ru' ? [{ href: `/${locale}/etl/`, label: 'ETL' }] : []),
   { href: `/${locale}/docs/`, label: copy.nav.docs },
   { href: `/${locale}/install/`, label: copy.nav.install },
   { href: 'https://github.com/datatug/', label: copy.nav.github, external: true },
@@ -24,7 +31,7 @@ const showLanguageSwitcher = isLocalizedMarketingPath(path);
   <div class="container">
     <a href={localizedHome(locale)} class="brand" title={copy.brandHome}><img src="/datatug-logo.png" alt="" /><span><strong>DataTug</strong><small>{copy.tagline}</small></span></a>
     <nav class="nav" aria-label={copy.navLabel}>{nav.map((item) => <a href={item.href} class={path === item.href || path.startsWith(item.href) ? 'active' : ''} target={item.external ? '_blank' : undefined} rel={item.external ? 'noreferrer' : undefined}>{item.label}</a>)}</nav>
-    {showLanguageSwitcher && <LangSwitcher i18n={i18n} locale={locale} label={copy.languageLabel} />}
+    {showLanguageSwitcher && <LangSwitcher i18n={switcherI18n} locale={locale} label={copy.languageLabel} />}
     <div class="header-actions"><a class="header-signin" href={APP_SIGN_IN_HREF}>{copy.signIn}</a><a class="header-cta" href={APP_HOME_HREF}>{copy.openApp} <span aria-hidden="true">↗</span></a></div>
     <details class="mobile-nav"><summary aria-label={copy.menuLabel}>☰</summary><nav aria-label={copy.mobileNavLabel}>{nav.map((item) => <a href={item.href}>{item.label}</a>)}<a href={`${DOORS.app}/en/ways-to-use/`}>{copy.footer.ways}</a><a href={`${DOORS.app}/en/knowledge-graph/`}>{copy.footer.knowledge}</a><a href={PRICING_URL}>{copy.footer.pricing}</a><a href={APP_SIGN_IN_HREF}>{copy.signIn}</a><a href={APP_HOME_HREF}>{copy.openApp} ↗</a></nav></details>
   </div>

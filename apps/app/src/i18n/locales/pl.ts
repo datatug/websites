@@ -403,6 +403,26 @@ export const pl: Dict = {
         "text": "Jak łączymy sesje, Context Bags i dane uruchomień przy użyciu lokalnego SQLite i hostowanego Firestore."
       }
     },
+    "etl": {
+      "kicker": "Potoki ETL",
+      "title": "Zbuduj potok. Uruchom go na własnych bazach danych.",
+      "text": "Klienci w PostgreSQL, zamówienia w eksporcie CSV: oczyść, połącz, podsumuj i zachowaj wynik jako zbiór danych, bez kodu sklejającego. Potoki powstają z otwartych bloków OpenFlange. Uruchamianie i wizualny projektant są w trakcie tworzenia.",
+      "steps": [
+        {
+          "title": "Wyodrębnij",
+          "text": "Twoje bazy danych jako źródła"
+        },
+        {
+          "title": "Przekształć",
+          "text": "Bloki w SQL, R, Pythonie lub Starlarku"
+        },
+        {
+          "title": "Załaduj",
+          "text": "Wynik jako zbiór danych w DuckDB"
+        }
+      ],
+      "link": "Jak ETL wpisuje się w DataTug"
+    },
     "closing": {
       "title": "Gotowy, by wydobyć więcej ze swoich danych?",
       "text": "Dołącz do specjalistów, którzy odkrywają, analizują i tworzą z DataTug.",

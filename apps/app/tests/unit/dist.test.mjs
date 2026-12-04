@@ -43,6 +43,9 @@ const LANG_CATALOG = {
 import { en } from '../../src/i18n/locales/en.ts';
 import { ru } from '../../src/i18n/locales/ru.ts';
 import { techStackCopy } from '@datatug/site-kit/tech-stack-copy';
+import { ETL_LOCALES, ETL_SOURCES, OPENFLANGE, etlCopyLinks, etlShared } from '@datatug/site-kit/etl';
+import { FEATURES } from '@datatug/site-kit/features';
+import { etlPageCopy } from '../../src/i18n/etl-page.ts';
 
 const dist = fileURLToPath(new URL('../../dist/', import.meta.url));
 const built = existsSync(join(dist, 'index.html'));
@@ -98,7 +101,7 @@ test('every file that is not an HTML page is under /static/, except the few that
 
 test('every HTML page is one the Worker has a route for: home, English pages, and 404', opts, () => {
   const pages = files().filter((f) => f.endsWith('.html') && f !== PLAIN_TEXT_404).sort();
-  const expected = ['en/learn/index.html', 'en/learn/sql/index.html', 'en/learn/ai/index.html', 'en/learn/sql/joins-vs-subqueries/index.html', 'en/learn/sql/window-functions/index.html', 'en/learn/sql/where-vs-having/index.html', 'en/learn/sql/group-by-and-having/index.html', ...LEARN_ARTICLES.map((p) => `en/learn/${p}/index.html`), '404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`, `${l}/about/tech-stack/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), ...DATABASE_PAGES.map((p) => `en/supported-databases/${p}/index.html`), ...COMPARE_PAGES.map((p) => `en/compare/${p}/index.html`), 'en/under-the-hood/index.html', ...UNDER_THE_HOOD_PAGES.map((p) => `en/under-the-hood/${p}/index.html`), 'en/pain-points/index.html', ...PAIN_POINT_PAGES.map((p) => `en/pain-points/${p}/index.html`), 'en/solutions/index.html', ...SOLUTION_PAGES.map((p) => `en/solutions/${p}/index.html`), 'en/for/index.html', ...PERSONA_PAGES.map((p) => `en/for/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`), ...CHALLENGE_LANDING_PAGES.map((p) => `en/features/${p}/index.html`), ...GUIDE_PAGES.map((p) => `en/features/${p}/index.html`), ...DEMO_PAGE_LOCALES.map((l) => `${l}/demo/index.html`), ...VIDEO_LOCALES.map((l) => `${l}/videos/index.html`)].sort();
+  const expected = ['en/learn/index.html', 'en/learn/sql/index.html', 'en/learn/ai/index.html', 'en/learn/sql/joins-vs-subqueries/index.html', 'en/learn/sql/window-functions/index.html', 'en/learn/sql/where-vs-having/index.html', 'en/learn/sql/group-by-and-having/index.html', ...LEARN_ARTICLES.map((p) => `en/learn/${p}/index.html`), '404.html', 'index.html', ...LOCALES.flatMap((l) => [`${l}/404.html`, `${l}/404/index.html`, `${l}/index.html`, `${l}/about/tech-stack/index.html`]), ...INNER_PAGES.map((p) => `en/${p}/index.html`), ...DATABASE_PAGES.map((p) => `en/supported-databases/${p}/index.html`), ...COMPARE_PAGES.map((p) => `en/compare/${p}/index.html`), 'en/under-the-hood/index.html', ...UNDER_THE_HOOD_PAGES.map((p) => `en/under-the-hood/${p}/index.html`), 'en/pain-points/index.html', ...PAIN_POINT_PAGES.map((p) => `en/pain-points/${p}/index.html`), 'en/solutions/index.html', ...SOLUTION_PAGES.map((p) => `en/solutions/${p}/index.html`), 'en/for/index.html', ...PERSONA_PAGES.map((p) => `en/for/${p}/index.html`), 'en/features/index.html', ...FEATURE_PAGES.map((p) => `en/features/${p}/index.html`), ...CHALLENGE_LANDING_PAGES.map((p) => `en/features/${p}/index.html`), ...GUIDE_PAGES.map((p) => `en/features/${p}/index.html`), ...DEMO_PAGE_LOCALES.map((l) => `${l}/demo/index.html`), ...VIDEO_LOCALES.map((l) => `${l}/videos/index.html`), ...ETL_LOCALES.map((l) => `${l}/etl/index.html`)].sort();
   assert.deepEqual(pages, expected, 'every marketing page must be explicitly built, including all localized tech stack pages');
 });
 
@@ -423,6 +426,8 @@ const LATIN_ON_RU = new Set([
   'MeaningGraph', 'MeaningGraph.I', 'Order',
   // the demo page (/ru/demo/): the second sample database, the query language's second form, and the demo's environments
   'Northwind', 'YAML', 'LOCAL', 'PROD', 'Git',
+  // the ETL use case on the home page and the footer's link to the ETL landing: the acronym, the open standard and two languages a pipe can be written in
+  'ETL', 'OpenFlange', 'Python', 'Starlark',
   'Customer.Id', 'Invoice.CustomerId', 'Helena', 'Hol', 'Gruber', 'Astrid', 'Daan', 'Peeters', 'Tremblay', 'Fran', 'ois', 'Lu', 'Gon', 'alves',
 ]);
 /** The Russian analytics banner's wording is fixed by the contract shared with the app: «Google Analytics», and «Cookie» in Latin letters. That exemption is for the banner alone. */
@@ -503,7 +508,7 @@ const hrefs = (html) => [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m)
 /** One of this site's own inner pages, with or without a fragment. */
 const featureSlugs = [...FEATURE_PAGES, ...CHALLENGE_LANDING_PAGES, ...GUIDE_PAGES].join('|');
 const innerPages = INNER_PAGES.filter((page) => page !== 'supported-databases').join('|');
-const OWN_PAGE = new RegExp(`^(?:/(?:${localesPattern})/about/tech-stack/|/en/(?:(?:${innerPages})|supported-databases(?:/(?:${DATABASE_PAGES.join('|')}))?|compare/(?:${COMPARE_PAGES.join('|')})|learn(?:/(?:sql(?:/(?:joins-vs-subqueries|window-functions|where-vs-having|group-by-and-having|snowflake-id|query-bigquery-from-the-command-line|compare-data-in-two-databases))?|ai(?:/what-is-an-mcp-server)?|query-firestore-with-sql|join-postgresql-and-mysql|postgresql-online-playground|postgresql-employees-sample-database))?|under-the-hood(?:/(?:${UNDER_THE_HOOD_PAGES.join('|')}))?|videos|pain-points(?:/(?:${PAIN_POINT_PAGES.join('|')}))?|solutions(?:/(?:${SOLUTION_PAGES.join('|')}))?|for(?:/(?:${PERSONA_PAGES.join('|')}))?|features(?:/(?:${featureSlugs}))?)/)(?:#[\\w-]+)?$`);
+const OWN_PAGE = new RegExp(`^(?:/(?:${localesPattern})/about/tech-stack/|/(?:en|ru)/etl/|/en/(?:(?:${innerPages})|supported-databases(?:/(?:${DATABASE_PAGES.join('|')}))?|compare/(?:${COMPARE_PAGES.join('|')})|learn(?:/(?:sql(?:/(?:joins-vs-subqueries|window-functions|where-vs-having|group-by-and-having|snowflake-id|query-bigquery-from-the-command-line|compare-data-in-two-databases))?|ai(?:/what-is-an-mcp-server)?|query-firestore-with-sql|join-postgresql-and-mysql|postgresql-online-playground|postgresql-employees-sample-database))?|under-the-hood(?:/(?:${UNDER_THE_HOOD_PAGES.join('|')}))?|videos|pain-points(?:/(?:${PAIN_POINT_PAGES.join('|')}))?|solutions(?:/(?:${SOLUTION_PAGES.join('|')}))?|for(?:/(?:${PERSONA_PAGES.join('|')}))?|features(?:/(?:${featureSlugs}))?)/)(?:#[\\w-]+)?$`);
 
 test('app navigation uses the expected destinations', opts, () => {
   for (const url of Object.keys(homes)) {
@@ -1080,4 +1085,98 @@ test('TugQL: every built page has at most one prose link to tugql.org, never in 
   const { tugqlLinkProblems } = await import('@datatug/site-kit/scripts/tugql-links.mjs');
   const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : f.endsWith('.html') ? [join(d, f)] : []));
   for (const file of walk(dist)) assert.deepEqual(tugqlLinkProblems(readFileSync(file, 'utf8')), [], file.slice(dist.length));
+});
+
+// ---- the ETL landing (founder 2026-12-03): /en/etl/ and /ru/etl/, and the ETL use case on every home page ----
+
+const etlPages = built ? Object.fromEntries(ETL_LOCALES.map((l) => [l, read(`${l}/etl/index.html`)])) : {};
+const etlStatus = (html, feature) => html.match(new RegExp(`data-status="([a-z-]+)" data-feature="${feature}"`))?.[1];
+
+test('the registry is where the ETL statuses come from: the runner and the designer are in development, and neither is called available', () => {
+  assert.equal(FEATURES['etl-pipelines'].status, 'in-development');
+  assert.equal(FEATURES['pipeline-designer'].status, 'in-development');
+  assert.ok(!('whenDemoLive' in FEATURES['etl-pipelines']) && !('whenDemoLive' in FEATURES['pipeline-designer']), 'the demo switch changes neither');
+});
+
+test('the ETL landing: in English and Russian, with its own canonical address and a two-language cluster, one h1, and the switcher keeping the page', opts, () => {
+  const canonical = (html) => [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]);
+  const cluster = (html) => [...html.matchAll(/<link rel="alternate" hreflang="([^"]*)" href="([^"]*)"/g)].map((m) => `${m[1]} ${m[2]}`).sort();
+  for (const [l, html] of Object.entries(etlPages)) {
+    assert.match(html, new RegExp(`<html lang="${LANG_CATALOG[l].tag}"`), l);
+    assert.deepEqual(canonical(html), [`https://datatug.app/${l}/etl/`], l);
+    assert.deepEqual(cluster(html), ['en https://datatug.app/en/etl/', 'ru https://datatug.app/ru/etl/', 'x-default https://datatug.app/en/etl/'], l);
+    assert.match(html, new RegExp(`<title>${etlPageCopy[l].meta.title} — DataTug</title>`), l);
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${l}: one h1`);
+    assert.match(html, new RegExp(`href="/${l === 'en' ? 'ru' : 'en'}/etl/"`), `${l}: the switcher's other version`);
+    assert.match(html, /href="\/de\/"/, `${l}: German opens the German home page`);
+    for (const section of etlPageCopy[l].sections) assert.match(html, new RegExp(`<section[^>]*id="${section.id}"`), `${l}: section ${section.id}`);
+  }
+});
+
+test('the ETL landing is honest about where it stands: statuses from the registry, the drafts and the released library linked, the diagram marked as a sketch, and no picture of a product', opts, () => {
+  for (const [l, html] of Object.entries(etlPages)) {
+    assert.equal(etlStatus(html, 'etl-pipelines'), 'in-development', `${l}: the runner`);
+    assert.equal(etlStatus(html, 'pipeline-designer'), 'in-development', `${l}: the designer`);
+    assert.equal(etlStatus(html, 'tugql-joins'), 'available', `${l}: what works today`);
+    // every chip on the page is the registry's: a status is never written by hand
+    const body = html.match(/<div class="dt-etl"[\s\S]*<\/div>\s*<\/main>/)?.[0] ?? '';
+    assert.ok(body, `${l}: the landing's body`);
+    for (const chip of body.match(/<span class="dt-status dt-status--[^>]*>/g) ?? []) assert.match(chip, /data-feature="[a-z-]+"/, `${l}: ${chip}`);
+    assert.ok(html.includes(`href="${ETL_SOURCES.cliPr}"`) && html.includes(`href="${ETL_SOURCES.designerPr}"`), `${l}: the two draft pull requests`);
+    // datatug-core #469 is merged and released (v0.145.0): the page links the release and does not call it a draft
+    assert.ok(html.includes(`href="${ETL_SOURCES.corePr}"`) && html.includes(`href="${ETL_SOURCES.coreRelease}"`), `${l}: the merged storage and its release`);
+    assert.ok(body.includes(`<span class="dt-etl__sketch">${etlShared(l).sketch}</span>`), `${l}: the diagram says it is a design sketch`);
+    assert.equal((body.match(/<svg class="dt-etl-flow__svg/g) ?? []).length, 2, `${l}: the wide and the narrow drawing`);
+    assert.equal((body.match(/<svg[^>]*role="img"[^>]*aria-labelledby=/g) ?? []).length, 2, `${l}: each drawing has a name and a description`);
+    assert.ok(!/<img\b/.test(body), `${l}: no image stands in for a product that is not released`);
+    assert.ok(!/<script\b/.test(body), `${l}: the landing adds no script`);
+  }
+});
+
+test('the ETL landing links the other five pages of the ecosystem by full address, marks its own card, and names TugQL pipes as they are', opts, () => {
+  for (const [l, html] of Object.entries(etlPages)) {
+    const ru = l === 'ru' ? 'ru/' : '';
+    const expected = { ai: `https://datatug.ai/${ru}etl/`, io: `https://datatug.io/${l}/etl/`, org: OPENFLANGE.orgEtl, com: OPENFLANGE.comEtl, dev: OPENFLANGE.devEtl };
+    for (const [place, href] of Object.entries(expected)) assert.match(html, new RegExp(`<a class="dt-etl__place" href="${href.replaceAll('.', '\\.')}" data-etl-place="${place}"`), `${l}: ${place}`);
+    assert.match(html, /<div class="dt-etl__place dt-etl__place--here" aria-current="page" data-etl-place="app">/, `${l}: this site's own card is not a link`);
+    assert.ok(html.includes(`href="${ETL_SOURCES.tugqlPipes}"`), `${l}: TugQL pipes`);
+    // every address in the copy is a full one or one of this site's own pages (the app answers any other path with 200)
+    for (const href of etlCopyLinks(etlPageCopy[l])) assert.ok(/^https:\/\//.test(href) || OWN_PAGE.test(href), `${l}: ${href}`);
+  }
+});
+
+/** Names the Russian ETL landing keeps in Latin letters besides the site's: the files, the commands' words and the example's data. */
+const LATIN_ON_RU_ETL = new Set(['OPENFLANGE.md', 'pipeline.yaml', 'builtin', 'query', 'customers', 'orders.csv', 'customer-revenue', 'OpenFlange.org', 'OpenFlange.com', 'OpenFlange.dev', 'datatug-cli', 'datatug-core', 'datatug-apps', 'v0.145.0']);
+
+test('the Russian ETL landing carries no English prose, and every Latin word on it is a name', opts, () => {
+  const html = etlPages.ru;
+  const english = /\b(the|and|with|your|from|this|that|are|is|of|to|for|by|not|you)\b/i;
+  assert.deepEqual(visibleText(html).filter((t) => !/[А-Яа-яЁё]/.test(t) && english.test(t)), [], 'English text on /ru/etl/');
+  assert.deepEqual(latinWords(html).filter((w) => !LATIN_ON_RU.has(w) && !LATIN_ON_RU_ETL.has(w)), [], 'a Latin word on /ru/etl/ that is not a name');
+});
+
+test('the sitemap gives the ETL landing its two versions, not a cluster of fourteen', opts, () => {
+  const sitemap = read('sitemap-0.xml');
+  for (const l of ETL_LOCALES) {
+    const entry = sitemap.match(new RegExp(`<url><loc>https://datatug\\.app/${l}/etl/</loc>([\\s\\S]*?)</url>`));
+    assert.ok(entry, `${l}: the ETL landing is in the sitemap`);
+    assert.deepEqual([...entry[1].matchAll(/hreflang="([^"]+)"/g)].map((m) => m[1]).sort(), ['en', 'ru', 'x-default'], l);
+  }
+});
+
+test('every home page has the ETL use case: one section, the registry\'s chip, and a link to the landing in the reader\'s language or, marked, in English', opts, () => {
+  for (const l of LOCALES) {
+    const html = read(`${l}/index.html`);
+    const section = html.match(/<section class="home-etl" id="etl"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(section, `${l}: the section`);
+    assert.equal((html.match(/<section class="home-etl"/g) ?? []).length, 1, `${l}: once`);
+    assert.equal(etlStatus(section, 'etl-pipelines'), 'in-development', `${l}: the chip is the registry's`);
+    const own = ETL_LOCALES.includes(l);
+    assert.match(section, new RegExp(`<a class="home-button secondary" href="/${own ? l : 'en'}/etl/"${own ? '' : ' hreflang="en"'} data-etl-link>`), `${l}: the link`);
+    // the footer's link, on every page of the site
+    assert.match(html, new RegExp(`<li><a href="/${own ? l : 'en'}/etl/"${own ? '' : ' hreflang="en"'}>ETL`), `${l}: the footer`);
+    // the header's item, in the navigation and in the mobile menu: marked English where the landing is not in the reader's language
+    const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0] ?? '';
+    assert.equal((header.match(new RegExp(`<a href="/${own ? l : 'en'}/etl/"${own ? '' : ' hreflang="en"'}[^>]*>ETL`, 'g')) ?? []).length, 2, `${l}: the header links the landing`);
+  }
 });

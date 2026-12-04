@@ -27,6 +27,8 @@ const copy = siteCopy[locale].footer;
         <ul>
           <li><a href={`/${locale}/docs/`}>{copy.docs}</a></li>
           <li><a href={`/${locale}/install/`}>{copy.install}</a></li>
+          {/* the ETL landing exists in English and Russian only (src/i18n/etl-page.ts), so only those footers link to it; «ETL» is the same word in both */}
+          {(locale === 'en' || locale === 'ru') && <li><a href={`/${locale}/etl/`}>ETL</a></li>}
           <li><a href={`${DOORS.app}/en/compare/`}>{copy.compare}</a></li>
 
           <li><a href={PRICING_URL}>{copy.pricing}</a></li>

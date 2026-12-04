@@ -253,6 +253,8 @@ export const en: KitStrings = {
     'clone-demo': 'Clone the demo project',
     perimeter: 'DataTug Perimeter',
     reconcile: 'Multi-tenant reconciliation',
+    'etl-pipelines': 'ETL pipelines: runner, database sources, datasets',
+    'pipeline-designer': 'Visual pipeline designer',
   },
   platform: {
     id: 'platform',
@@ -501,6 +503,8 @@ export const ru: KitStrings = {
     'clone-demo': 'Клонирование демо-проекта',
     perimeter: 'DataTug Perimeter',
     reconcile: 'Сверка между тенантами',
+    'etl-pipelines': 'ETL-конвейеры: запуск, базы как источники, наборы данных',
+    'pipeline-designer': 'Визуальный конструктор конвейеров',
   },
   platform: {
     id: 'platform',

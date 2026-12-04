@@ -403,6 +403,26 @@ export const tr: Dict = {
         "text": "Oturumları, Context Bag’leri ve çalıştırma girdilerini yerel SQLite ve barındırılan Firestore ile nasıl bir arada tutuyoruz."
       }
     },
+    "etl": {
+      "kicker": "ETL işlem hatları",
+      "title": "İşlem hattını kurun. Kendi veritabanlarınızda çalıştırın.",
+      "text": "Müşteriler PostgreSQL’de, siparişler bir CSV dışa aktarımında: temizleyin, birleştirin, toplamları alın ve sonucu bir veri kümesi olarak saklayın; yapıştırma kodu yazmadan. İşlem hatları açık OpenFlange bloklarından kurulur. Çalıştırıcı ve görsel tasarımcı geliştirme aşamasında.",
+      "steps": [
+        {
+          "title": "Çıkar",
+          "text": "Kaynak olarak kendi veritabanlarınız"
+        },
+        {
+          "title": "Dönüştür",
+          "text": "SQL, R, Python veya Starlark blokları"
+        },
+        {
+          "title": "Yükle",
+          "text": "Sonuç, DuckDB’de bir veri kümesi olarak"
+        }
+      ],
+      "link": "ETL’in DataTug’daki yeri"
+    },
     "closing": {
       "title": "Verilerinizden daha fazlasını almaya hazır mısınız?",
       "text": "DataTug ile keşfeden, analiz eden ve geliştiren kişilere katılın.",

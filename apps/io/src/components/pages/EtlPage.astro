@@ -1,0 +1,20 @@
+---
+/**
+ * The ETL landing (/en/etl/, /ru/etl/; founder 2026-12-03): "ETL you run from a terminal and keep in Git", the angle of the site that is
+ * the home of the CLI, the open formats and the docs. English and Russian only (src/i18n/etl-page.ts): the layout's default hreflang pair is
+ * exactly those two, and `languages` keeps the header's switcher to them. The body is the kit's EtlLanding, shared with datatug.app's and
+ * datatug.ai's ETL pages; every status on it comes from the registry.
+ */
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import EtlLanding from '@datatug/site-kit/components/EtlLanding.astro';
+import { ETL_LOCALES, type EtlLocale } from '@datatug/site-kit/etl';
+import { etlPageCopy } from '../../i18n/etl-page';
+import { DEMO_LIVE } from '../../lib/demo';
+
+interface Props { locale: EtlLocale }
+const { locale } = Astro.props;
+const copy = etlPageCopy[locale];
+---
+<MarketingLayout title={copy.meta.title} description={copy.meta.description} locale={locale} languages={ETL_LOCALES}>
+  <EtlLanding site="io" locale={locale} copy={copy} demoLive={DEMO_LIVE} />
+</MarketingLayout>

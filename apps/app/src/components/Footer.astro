@@ -5,7 +5,8 @@ import { MEASUREMENT_IDS } from '@datatug/site-kit/analytics/sites.mjs';
 import PoweredByDalgo from './PoweredByDalgo.astro';
 import { dict } from '../i18n';
 import { fmt } from '../lib/format';
-import { aiSite, installHref, LINKS, videosHref } from '../links';
+import { aiSite, etlHref, installHref, LINKS, videosHref } from '../links';
+import { isEtlLocale } from '@datatug/site-kit/etl';
 import { techStackCopy } from '@datatug/site-kit/tech-stack-copy';
 
 interface Props { locale: string }
@@ -15,6 +16,8 @@ const t = dict(locale).footer;
 const en = locale === 'en' ? undefined : 'en';
 // the videos page exists in English and Russian: no English mark on the Russian link to it
 const videosOwn = locale === 'en' || locale === 'ru';
+// the ETL landing exists in English and Russian (the kit's ETL_LOCALES); «ETL» is the same word in every language, so the label needs no dictionary
+const etlOwn = isEtlLocale(locale);
 // the solution landings (English only, like the other inner pages): the footer's one entry to them on every language's page
 const solutionsLabels: Record<string, string> = { en: 'Solutions', ru: 'Решения', de: 'Lösungen', es: 'Soluciones', fr: 'Solutions', it: 'Soluzioni', ja: 'ソリューション', ko: '솔루션', pl: 'Rozwiązania', 'pt-br': 'Soluções', tr: 'Çözümler', uk: 'Рішення', 'zh-cn': '解决方案', 'zh-tw': '解決方案' };
 // the persona pages (English only, like the solution landings)
@@ -30,6 +33,7 @@ const learnLabels: Record<string, string> = { en: 'Learn', ru: 'Обучение
           <li><a href={LINKS.solutions} hreflang={en}>{solutionsLabels[locale]}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.personas} hreflang={en}>{rolesLabels[locale]}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.features} hreflang={en}>{t.datatug.features}<EnOnly locale={locale} /></a></li>
+          <li><a href={etlHref(locale)} hreflang={etlOwn ? undefined : en}>ETL{!etlOwn && <EnOnly locale={locale} />}</a></li>
           <li><a href={LINKS.waysToUse} hreflang={en}>{t.datatug.waysToUse}<EnOnly locale={locale} /></a></li>
           <li><a href={LINKS.knowledgeGraph} hreflang={en}>{t.datatug.knowledgeGraph}<EnOnly locale={locale} /></a></li>
           <li><a href={aiSite(locale)}>{t.datatug.ai}</a></li>

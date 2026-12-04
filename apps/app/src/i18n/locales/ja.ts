@@ -403,6 +403,26 @@ export const ja: Dict = {
         "text": "ローカル SQLite とホスト型 Firestore を併用し、セッションや Context Bag、実行入力を維持する仕組み。"
       }
     },
+    "etl": {
+      "kicker": "ETL パイプライン",
+      "title": "パイプラインを組み立て、自分のデータベースで実行。",
+      "text": "顧客は PostgreSQL に、注文は CSV エクスポートに。クレンジング、結合、集計を行い、結果をデータセットとして保存します。つなぎのコードは不要です。パイプラインはオープンな OpenFlange のブロックで構成されます。実行機能とビジュアルデザイナーは開発中です。",
+      "steps": [
+        {
+          "title": "抽出",
+          "text": "自分のデータベースをソースに"
+        },
+        {
+          "title": "変換",
+          "text": "SQL、R、Python、Starlark のブロック"
+        },
+        {
+          "title": "ロード",
+          "text": "結果を DuckDB のデータセットに"
+        }
+      ],
+      "link": "DataTug の ETL について"
+    },
     "closing": {
       "title": "データからさらなる価値を引き出す準備はできましたか？",
       "text": "DataTug で探索、分析、構築を進める開発者・アナリストの仲間に加わりましょう。",

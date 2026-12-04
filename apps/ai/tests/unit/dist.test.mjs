@@ -17,6 +17,7 @@ import { DEMO_FEATURE_IDS, statusOf } from '@datatug/site-kit/features';
 import { appHomeUrl } from '@datatug/site-kit/ecosystem';
 import { resolveAppUrl } from '@datatug/site-kit/ask';
 import { kitStrings } from '@datatug/site-kit/strings';
+import { etlPath, isEtlLocale } from '@datatug/site-kit/etl';
 import { en } from '../../src/i18n/locales/en.ts';
 import { ru } from '../../src/i18n/locales/ru.ts';
 import { de } from '../../src/i18n/locales/de.ts';
@@ -438,11 +439,13 @@ test('hero lede: the {skills} placeholder is a real link to the skills page, wit
   }
 });
 
-test('header: Perimeter, Skills, App, Pricing, Get started in the desktop and the mobile menu, in all languages; no Platform or Docs', opts, () => {
+test('header: Perimeter, Skills, (ETL in English and Russian), App, Pricing, Get started in the desktop and the mobile menu, in all languages; no Platform or Docs', opts, () => {
   for (const l of LOCALES) {
     const pre = l === DEFAULT_LOCALE ? '' : `/${l}`;
     const k = kitStrings(l).chrome;
-    const want = [[`${pre}/perimeter/`, k.perimeter], [`${pre}/skills/`, k.skills], [appHomeUrl(APP_ORIGIN), k.doors.app], ['https://datatug.app/en/pricing/', k.doors.pricing], [`${pre}/#get-started`, k.getStarted]];
+    // the ETL landing exists in English and Russian only, so only those headers carry it (other languages reach it from the footer, marked English)
+    const etl = isEtlLocale(l) ? [[etlPath('ai', l), 'ETL']] : [];
+    const want = [[`${pre}/perimeter/`, k.perimeter], [`${pre}/skills/`, k.skills], ...etl, [appHomeUrl(APP_ORIGIN), k.doors.app], ['https://datatug.app/en/pricing/', k.doors.pricing], [`${pre}/#get-started`, k.getStarted]];
     for (const sub of ['', 'skills', 'perimeter']) {
       const file = join(l === DEFAULT_LOCALE ? '' : l, sub, 'index.html');
       const html = readFileSync(join(dist, file), 'utf8');
@@ -450,7 +453,7 @@ test('header: Perimeter, Skills, App, Pricing, Get started in the desktop and th
       const mobile = html.match(/<nav class="dt-mobile-menu"[\s\S]*?<\/nav>/)[0];
       for (const nav of [desktop, mobile]) {
         const items = [...nav.matchAll(/<a href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]]);
-        assert.deepEqual(items, want, `${file}: the five items in order`);
+        assert.deepEqual(items, want, `${file}: the items in order`);
         assert.doesNotMatch(nav, /data-door="(io|ai|docs)"/, `${file}: no Platform, AI or Docs door`);
       }
       // the page's own item is the current one; Get started never is

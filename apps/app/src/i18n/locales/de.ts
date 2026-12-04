@@ -403,6 +403,26 @@ export const de: Dict = {
         "text": "Wie wir Sitzungen, Context Bags und Eingaben mit lokalem SQLite und gehostetem Firestore zusammenhalten."
       }
     },
+    "etl": {
+      "kicker": "ETL-Pipelines",
+      "title": "Pipeline bauen. Auf den eigenen Datenbanken ausführen.",
+      "text": "Kunden in PostgreSQL, Bestellungen in einem CSV-Export: bereinigen, verknüpfen, summieren und das Ergebnis als Datensatz behalten, ohne Glue-Code. Pipelines bestehen aus offenen OpenFlange-Bausteinen. Die Ausführung und der visuelle Designer sind in Entwicklung.",
+      "steps": [
+        {
+          "title": "Extrahieren",
+          "text": "Ihre Datenbanken als Quellen"
+        },
+        {
+          "title": "Transformieren",
+          "text": "Bausteine in SQL, R, Python oder Starlark"
+        },
+        {
+          "title": "Laden",
+          "text": "Das Ergebnis als Datensatz in DuckDB"
+        }
+      ],
+      "link": "So passt ETL zu DataTug"
+    },
     "closing": {
       "title": "Bereit, mehr aus Ihren Daten herauszuholen?",
       "text": "Schließen Sie sich Teams an, die mit DataTug erkunden, analysieren und entwickeln.",

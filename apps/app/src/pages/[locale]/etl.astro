@@ -1,0 +1,30 @@
+---
+/**
+ * The ETL landing, `/en/etl/` and `/ru/etl/` (founder 2026-12-03): DataTug as the visual builder and out-of-the-box runner of ETL, with the
+ * runner and the designer both labelled in development (the registry's `etl-pipelines` and `pipeline-designer`). English and Russian only
+ * (src/i18n/etl-page.ts); the body is the kit's EtlLanding, shared with datatug.ai's and datatug.io's ETL pages.
+ */
+import Layout from '../../layouts/Layout.astro';
+import EtlLanding from '@datatug/site-kit/components/EtlLanding.astro';
+import { ETL_LOCALES, etlPath, type EtlLocale } from '@datatug/site-kit/etl';
+import { etlPageCopy } from '../../i18n/etl-page';
+import { DEMO_LIVE } from '../../lib/demo';
+
+export function getStaticPaths() {
+  return ETL_LOCALES.map((locale) => ({ params: { locale } }));
+}
+const locale = Astro.params.locale as EtlLocale;
+const copy = etlPageCopy[locale];
+const translations = Object.fromEntries(ETL_LOCALES.map((code) => [code, etlPath('app', code)]));
+const url = `https://datatug.app${etlPath('app', locale)}`;
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'DataTug', item: `https://datatug.app/${locale === 'en' ? '' : `${locale}/`}` },
+    { '@type': 'ListItem', position: 2, name: copy.meta.title, item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#page`, url, name: copy.meta.title, description: copy.meta.description, inLanguage: locale },
+];
+---
+<Layout locale={locale} title={`${copy.meta.title} — DataTug`} description={copy.meta.description} translations={translations} current="etl" jsonLd={jsonLd}>
+  <EtlLanding site="app" locale={locale} copy={copy} demoLive={DEMO_LIVE} />
+</Layout>

@@ -18,6 +18,7 @@ DataTug.app is the product home and the web app. Personal and public projects ar
 - [Knowledge graph](https://datatug.app/en/knowledge-graph/)
 - [Compare](https://datatug.app/en/compare/)
 - [Learn](https://datatug.app/en/learn/)
+- [ETL](https://datatug.app/en/etl/): a visual builder and runner for ETL pipelines built from OpenFlange pipes; the runner and the visual designer are in development, not released (Russian: https://datatug.app/ru/etl/)
 - [Demo](https://datatug.app/en/demo/): what the public demo is, and the link to the app at /demo/start
 - [Open the demo](https://datatug.app/demo/start)
 
@@ -32,6 +33,7 @@ DataTug.app is the product home and the web app. Personal and public projects ar
 
 - [DataTug.ai](https://datatug.ai/): AI agents, the skills plugin and Perimeter
 - [Documentation](https://datatug.io/en/docs/)
+- [OpenFlange ETL](https://openflange.org/etl/): the open standard DataTug pipelines are built from, an independent project
 
 ## Discovery
 

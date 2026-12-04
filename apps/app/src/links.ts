@@ -20,6 +20,7 @@ import { SOLUTIONS } from './content/solutions.ts';
 import { PERSONAS } from './content/personas.ts';
 import { VIDEO_LOCALES } from './data/videos.ts';
 import { DEMO_PAGE_LOCALES } from './i18n/demo-page.ts';
+import { etlPath } from '@datatug/site-kit/etl';
 
 const IO = DOORS.io;
 
@@ -70,6 +71,8 @@ export const LINKS = {
   demoTour: '/en/under-the-hood/how-the-demo-works/#tour',
   /** The demo's landing page in English; `demoPageHref` gives the Russian one. Bare datatug.app/demo redirects here. */
   demoPage: '/en/demo/',
+  /** The ETL landing in English; `etlHref` gives the Russian one (`/ru/etl/`). English and Russian only (src/i18n/etl-page.ts). */
+  etl: '/en/etl/',
   /** The videos page in English; `videosHref` gives the Russian one (`/ru/videos/`). */
   videos: '/en/videos/',
   waysToUse: '/en/ways-to-use/',
@@ -175,6 +178,11 @@ export function featureHref(slug: FeatureSlug): string {
 /** The demo's landing page in the reader's language: English and Russian exist (src/i18n/demo-page.ts); every other language gets the English page. */
 export function demoPageHref(locale: string): string {
   return (DEMO_PAGE_LOCALES as readonly string[]).includes(locale) ? `/${locale}/demo/` : LINKS.demoPage;
+}
+
+/** The ETL landing in the reader's language: English and Russian exist (the kit's ETL_LOCALES); every other language gets the English page, and marks it as English. */
+export function etlHref(locale: string): string {
+  return etlPath('app', locale);
 }
 
 /** The videos page in the reader's language: English and Russian exist (src/data/videos.ts); every other language gets the English page, and marks it as English. */

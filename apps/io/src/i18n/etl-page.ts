@@ -1,0 +1,224 @@
+/**
+ * The words of datatug.io's ETL landing, `/en/etl/` and `/ru/etl/` (founder 2026-12-03). datatug.io is the home of the CLI, the open
+ * formats, the installer and the docs, so its angle is the one a person at a terminal cares about: ETL you run with one command and keep in
+ * Git. English and Russian only; the body is the kit's (components/EtlLanding.astro), shared with datatug.app's and datatug.ai's ETL pages.
+ *
+ * What may be claimed, checked on 2026-12-03:
+ *   - works today: `datatug query run` and cross-source TugQL joins in the CLI (the registry's `tugql-joins`), `datatug db copy` and
+ *     `datatug db export` (the backup and migrate page), and the standalone `openflange` command: openflange-go v0.0.1, an experimental
+ *     pre-release of draft v0.1 specifications, installed with `go install` (its `test ./examples/email` passes 26 of 26 on a plain machine;
+ *     the whole `./examples` needs R, DuckDB and more, so the page does not show it);
+ *   - in development (`etl-pipelines`): `datatug pipeline validate|run`, `datatug pipeline dataset ...` (the canonical singular commands;
+ *     the plurals are hidden aliases), the files
+ *     `pipes/<id>/OPENFLANGE.md` and `pipelines/<id>/pipeline.yaml` in a project, the `builtin:datatug/query` source and the
+ *     `builtin:datatug/dataset` sink. The commands and the pipeline shown are the ones the draft pull request datatug/datatug-cli#657 names
+ *     (spec/features/cli/pipelines). The project storage underneath (datatug/datatug-core#469) is merged and released in the datatug-core
+ *     library v0.145.0, which nobody runs on its own; the commands are not released and may change, and the page says so beside them;
+ *   - in development (`pipeline-designer`): the visual builder, the draft pull request datatug/datatug-apps#738.
+ *
+ * In prose, text between backticks is code and `[words](address)` is a link. Russian: «конвейер» for a pipeline, «блок» for a pipe; names,
+ * commands and file contents stay as they are.
+ */
+import { ETL_SOURCES, OPENFLANGE, OPENFLANGE_TOOL_VERSION, type EtlLandingCopy, type EtlLocale } from '@datatug/site-kit/etl';
+
+const TREE = `my-project/
+  pipes/
+    clean-email/
+      OPENFLANGE.md
+  pipelines/
+    customer-revenue/
+      pipeline.yaml
+      pipeline.layout.yaml`;
+
+const PIPELINE = `spec: openflange.org/pipeline/v0.1
+nodes:
+  customers:
+    pipe: builtin:datatug/query
+    parameters: {query: customers, environment: dev}
+  keep:
+    pipe: builtin:datatug/dataset
+    inputs:
+      records:
+        from: customers.outputs.records
+    parameters: {name: customers-snapshot}`;
+
+const COMMANDS = `datatug pipeline validate customer-revenue --plan
+datatug pipeline run customer-revenue
+datatug pipeline dataset list`;
+
+/** Run on 2026-12-04 with Go's bin directory on PATH: the last command prints `ok 26 tests passed in 4 files`. */
+const BUILD = `go install github.com/openflange/openflange-go/cmd/openflange@${OPENFLANGE_TOOL_VERSION}
+git clone --depth 1 --branch ${OPENFLANGE_TOOL_VERSION} ${OPENFLANGE.goRepo}
+openflange test ./openflange-go/examples/email`;
+
+const en: EtlLandingCopy = {
+  meta: {
+    title: 'ETL from the terminal, kept in Git',
+    description: 'ETL you run with one command and keep in Git: pipelines as plain OpenFlange files in your DataTug project, with your databases as sources. In development.',
+  },
+  eyebrow: 'ETL with the DataTug CLI',
+  title: 'ETL you run from a terminal',
+  accent: 'and keep in Git.',
+  lede: 'A pipeline should be a folder you can read, diff and review, and one command you can run again. DataTug is being built to keep pipelines as plain files in your project and to run them from the CLI, with your own databases as sources.',
+  status: {
+    title: 'Where it stands',
+    rows: [
+      { feature: 'tugql-joins', text: 'Query your databases and join across them from the CLI.' },
+      { feature: 'etl-pipelines', text: '`datatug pipeline run`: pipelines in the project, databases as sources, results as datasets in DuckDB.' },
+      { feature: 'pipeline-designer', text: 'A visual designer over the same files.' },
+    ],
+    note: `The pipeline commands are not in any released CLI: they are a draft pull request, [datatug-cli #657](${ETL_SOURCES.cliPr}). The storage of pipes and pipelines in a project underneath them is merged ([datatug-core #469](${ETL_SOURCES.corePr})) and released in the datatug-core library [v0.145.0](${ETL_SOURCES.coreRelease}), which you do not run on its own.`,
+  },
+  actions: [
+    { label: 'Install the CLI that exists today', href: '/en/install/' },
+    { label: 'See the files and the commands', href: '#etl-files' },
+  ],
+  sections: [
+    {
+      kind: 'prose', id: 'etl-why', title: 'If you cannot diff it, you cannot trust it',
+      paragraphs: [
+        'ETL built in a web console lives in somebody’s account. Nobody reviews a change to it, nobody can say what it looked like last month, and it does not run on your laptop.',
+        'DataTug already keeps a project as files in a repository: connections, saved queries, boards. Pipelines are meant to live the same way, next to the queries they read from, so a change to a pipeline is a pull request like any other.',
+      ],
+    },
+    {
+      kind: 'steps', id: 'etl-files', title: 'A pipeline is a folder; a run is a command', feature: 'etl-pipelines',
+      lede: 'This is the shape the draft specification gives it. It is not released, and names may still change.',
+      steps: [
+        { label: 'Files', title: 'Where pipes and pipelines live in a project', text: 'A pipe is a folder with its contract, `OPENFLANGE.md`. A pipeline is a `pipeline.yaml`. Where a visual tool drew each box is kept apart, in `pipeline.layout.yaml`, so moving a box never changes the logic you review.', codeLabel: 'the project folder', code: TREE },
+        { label: 'A pipeline', title: 'A saved query in, a dataset out', text: 'The smallest useful pipeline: read the saved query `customers` and keep its rows as a dataset. These are standard OpenFlange files, with no DataTug-specific format around them.', codeLabel: 'pipelines/customer-revenue/pipeline.yaml (draft)', code: PIPELINE },
+        { label: 'Commands', title: 'Validate, run, look at the result', text: 'Validation reports every problem with its file and line before anything runs. A run streams records between steps and prints what each step did.', codeLabel: 'terminal (draft commands, not released)', code: COMMANDS },
+      ],
+      note: 'Nothing in this section can be run with a released DataTug CLI yet. It shows the design so that you can judge it, not a feature you can install.',
+    },
+    {
+      kind: 'flow', id: 'etl-flow', title: 'The whole job, as files',
+      lede: 'Customers from PostgreSQL, orders from a CSV export, revenue per customer in DuckDB. Every box below is a file in your repository.',
+      caption: 'The example as a pipeline. A drawing of the design, not output of the CLI: running pipelines is in development.',
+      steps: [
+        { phase: 'extract', title: 'Your databases as sources', text: 'A source step names a saved query of the project. It reads through the same connections and access policies as `datatug query run`; no credential is a parameter of a pipeline.' },
+        { phase: 'transform', title: 'Pipes in any language', text: 'A step can be SQL, R, Python or Starlark, or one of the standard pipes. Each one has a contract and can carry its own tests.' },
+        { phase: 'load', title: 'Materialise as a dataset', text: 'A dataset is one DuckDB file below `~/.datatug/pipeline-datasets/`, outside every Git repository, with a record of the pipeline and the run that wrote it.' },
+      ],
+    },
+    {
+      kind: 'cards', id: 'etl-today', title: 'What the terminal does today',
+      lede: 'Released, documented, and useful on its own.',
+      cards: [
+        { title: 'Query and join across databases', text: 'Run SQL or TugQL against any connected source, and join two of them in one query. See the [CLI page](/en/apps/cli/).', feature: 'tugql-joins' },
+        { title: 'Copy and export a database', text: '`datatug db copy` and `datatug db export` move whole tables between databases and into files in Git: [backup and migrate](/en/apps/cli/backup-migrate/). Extract and load, without the transform.' },
+        { title: 'OpenFlange on its own', text: `The standalone \`openflange\` command validates, tests and runs pipes and pipelines without DataTug. It is an experimental pre-release, [v0.0.1](${OPENFLANGE.goRelease}), of a tool that implements draft v0.1 specifications, and open source under Apache-2.0: [openflange/openflange-go](${OPENFLANGE.goRepo}). It cannot read your DataTug sources.` },
+      ],
+    },
+    {
+      kind: 'steps', id: 'etl-openflange', title: 'Try the open part now',
+      lede: 'The tool’s first release, v0.0.1, is an experimental pre-release: formats and commands may still change. With Go installed and its bin directory on your PATH, install it and run the tests of one of its examples:',
+      steps: [
+        { label: 'Install and test', title: 'The openflange command and an example', text: 'The last command reports `ok 26 tests passed in 4 files` and the time it took. Some other examples need R, Python or DuckDB installed.', codeLabel: 'terminal', code: BUILD },
+      ],
+    },
+    {
+      kind: 'not', id: 'etl-not', title: 'What DataTug is not',
+      items: [
+        { title: 'Not a scheduler', text: 'A pipeline runs when you run the command. For a nightly run, call that command from cron, from CI or from the orchestrator you already use.' },
+        { title: 'Not a data warehouse', text: 'A pipeline dataset is a local snapshot in DuckDB that changes only when a run writes it again. It is working storage, not the store you report from.' },
+        { title: 'Not a hosted service you must use', text: 'The files are yours and the run is local. Nothing on this page needs an account.' },
+      ],
+    },
+  ],
+  closing: {
+    title: 'Use the CLI today, read the design for tomorrow',
+    text: 'Install the CLI and query your databases now. The pipeline work is public, in draft, and open to comment.',
+    actions: [
+      { label: 'Install the CLI', href: '/en/install/' },
+      { label: 'Read the draft on GitHub', href: ETL_SOURCES.cliPr, external: true },
+    ],
+  },
+};
+
+const ru: EtlLandingCopy = {
+  meta: {
+    title: 'ETL из терминала и в Git',
+    description: 'ETL, который запускается одной командой и хранится в Git: конвейеры — обычные файлы OpenFlange в проекте DataTug, источники — ваши базы данных. В разработке.',
+  },
+  eyebrow: 'ETL в командной строке DataTug',
+  title: 'ETL, который запускают из терминала',
+  accent: 'и хранят в Git.',
+  lede: 'Конвейер должен быть папкой, которую можно прочитать, сравнить и проверить, и одной командой, которую можно запустить снова. DataTug создаётся так, чтобы конвейеры были обычными файлами проекта и запускались из командной строки на ваших собственных базах данных.',
+  status: {
+    title: 'Где мы сейчас',
+    rows: [
+      { feature: 'tugql-joins', text: 'Запросы к вашим базам и соединения между ними из командной строки.' },
+      { feature: 'etl-pipelines', text: '`datatug pipeline run`: конвейеры в проекте, базы данных как источники, результаты — наборы данных в DuckDB.' },
+      { feature: 'pipeline-designer', text: 'Визуальный конструктор поверх тех же файлов.' },
+    ],
+    note: `Команд для конвейеров нет ни в одном выпущенном CLI: это черновой запрос на слияние [datatug-cli #657](${ETL_SOURCES.cliPr}). Хранение блоков и конвейеров в проекте, лежащее под ними, уже влито ([datatug-core #469](${ETL_SOURCES.corePr})) и выпущено в библиотеке datatug-core [v0.145.0](${ETL_SOURCES.coreRelease}), которую саму по себе не запускают.`,
+  },
+  actions: [
+    { label: 'Установить CLI, который есть сегодня', href: '/ru/install/' },
+    { label: 'Файлы и команды', href: '#etl-files' },
+  ],
+  sections: [
+    {
+      kind: 'prose', id: 'etl-why', title: 'Если изменения нельзя сравнить, им нельзя доверять',
+      paragraphs: [
+        'ETL, собранный в веб-консоли, живёт в чьей-то учётной записи. Его изменения никто не проверяет, никто не скажет, каким он был месяц назад, и на вашем ноутбуке он не запускается.',
+        'DataTug уже хранит проект в виде файлов в репозитории: подключения, сохранённые запросы, панели. Конвейеры задуманы так же: они лежат рядом с запросами, из которых читают, и изменение конвейера — такой же запрос на слияние, как любой другой.',
+      ],
+    },
+    {
+      kind: 'steps', id: 'etl-files', title: 'Конвейер — это папка, запуск — это команда', feature: 'etl-pipelines',
+      lede: 'Такую форму ему даёт черновик спецификации. Это ещё не выпущено, и названия могут измениться.',
+      steps: [
+        { label: 'Файлы', title: 'Где в проекте лежат блоки и конвейеры', text: 'Блок — папка с описанием, `OPENFLANGE.md`. Конвейер — файл `pipeline.yaml`. Положение прямоугольников в визуальном инструменте хранится отдельно, в `pipeline.layout.yaml`: перемещение блока на схеме не меняет логику, которую вы проверяете.', codeLabel: 'папка проекта', code: TREE },
+        { label: 'Конвейер', title: 'На входе сохранённый запрос, на выходе набор данных', text: 'Самый маленький полезный конвейер: прочитать сохранённый запрос `customers` и сохранить его строки как набор данных. Это стандартные файлы OpenFlange, без особого формата DataTug вокруг них.', codeLabel: 'pipelines/customer-revenue/pipeline.yaml (черновик)', code: PIPELINE },
+        { label: 'Команды', title: 'Проверить, запустить, посмотреть результат', text: 'Проверка сообщает обо всех ошибках с файлом и строкой ещё до запуска. При запуске записи идут от шага к шагу, а в конце печатается, что сделал каждый шаг.', codeLabel: 'терминал (черновые команды, не выпущены)', code: COMMANDS },
+      ],
+      note: 'Ничего из этого раздела пока нельзя запустить выпущенным CLI DataTug. Раздел показывает замысел, чтобы его можно было оценить, а не возможность, которую можно установить.',
+    },
+    {
+      kind: 'flow', id: 'etl-flow', title: 'Вся задача — в виде файлов',
+      lede: 'Клиенты из PostgreSQL, заказы из выгрузки CSV, выручка по клиентам в DuckDB. Каждый прямоугольник ниже — файл в вашем репозитории.',
+      caption: 'Пример в виде конвейера. Это рисунок замысла, а не вывод CLI: запуск конвейеров в разработке.',
+      steps: [
+        { phase: 'extract', title: 'Ваши базы данных как источники', text: 'Шаг-источник называет сохранённый запрос проекта. Он читает через те же подключения и политики доступа, что и `datatug query run`; учётные данные не бывают параметром конвейера.' },
+        { phase: 'transform', title: 'Блоки на любом языке', text: 'Шаг может быть написан на SQL, R, Python или Starlark или взят из стандартных блоков. У каждого есть описание и могут быть собственные тесты.' },
+        { phase: 'load', title: 'Результат как набор данных', text: 'Набор данных — один файл DuckDB в папке `~/.datatug/pipeline-datasets/`, вне любого репозитория Git, с записью о конвейере и запуске, которые его создали.' },
+      ],
+    },
+    {
+      kind: 'cards', id: 'etl-today', title: 'Что терминал умеет уже сегодня',
+      lede: 'Выпущено, описано в документации и полезно само по себе.',
+      cards: [
+        { title: 'Запросы и соединения между базами', text: 'Выполняйте SQL или TugQL на любом подключённом источнике и соединяйте два источника в одном запросе. Смотрите [страницу CLI](/ru/apps/cli/).', feature: 'tugql-joins' },
+        { title: 'Копирование и выгрузка базы', text: '`datatug db copy` и `datatug db export` переносят целые таблицы между базами и в файлы в Git: [резервные копии и перенос](/ru/apps/cli/backup-migrate/). Извлечение и загрузка, без преобразования.' },
+        { title: 'OpenFlange сам по себе', text: `Отдельная команда \`openflange\` проверяет, тестирует и запускает блоки и конвейеры без DataTug. Это экспериментальный предварительный выпуск [v0.0.1](${OPENFLANGE.goRelease}) инструмента, реализующего черновые спецификации v0.1, с открытым исходным кодом по лицензии Apache-2.0: [openflange/openflange-go](${OPENFLANGE.goRepo}). Читать источники DataTug она не умеет.` },
+      ],
+    },
+    {
+      kind: 'steps', id: 'etl-openflange', title: 'Открытую часть можно попробовать сейчас',
+      lede: 'Первый выпуск инструмента, v0.0.1, — экспериментальный предварительный выпуск: форматы и команды ещё могут измениться. Если установлен Go и его папка bin есть в PATH, установите инструмент и запустите тесты одного из примеров:',
+      steps: [
+        { label: 'Установка и тесты', title: 'Команда openflange и пример', text: 'Последняя команда сообщает `ok 26 tests passed in 4 files` и затраченное время. Некоторым другим примерам нужны R, Python или DuckDB.', codeLabel: 'терминал', code: BUILD },
+      ],
+    },
+    {
+      kind: 'not', id: 'etl-not', title: 'Чем DataTug не является',
+      items: [
+        { title: 'Не планировщик', text: 'Конвейер выполняется, когда вы запускаете команду. Для ночного запуска вызывайте её из cron, из системы сборки или из оркестратора, который у вас уже есть.' },
+        { title: 'Не хранилище данных', text: 'Набор данных конвейера — локальный снимок в DuckDB, который меняется, только когда запуск записывает его заново. Это рабочее место, а не хранилище для отчётности.' },
+        { title: 'Не сервис, которым обязательно пользоваться', text: 'Файлы ваши, запуск локальный. Ни для чего на этой странице не нужна учётная запись.' },
+      ],
+    },
+  ],
+  closing: {
+    title: 'CLI — сегодня, замысел — на завтра',
+    text: 'Установите CLI и выполняйте запросы к своим базам уже сейчас. Работа над конвейерами открыта: она в черновике, и её можно комментировать.',
+    actions: [
+      { label: 'Установить CLI', href: '/ru/install/' },
+      { label: 'Прочитать черновик на GitHub', href: ETL_SOURCES.cliPr, external: true },
+    ],
+  },
+};
+
+export const etlPageCopy: Record<EtlLocale, EtlLandingCopy> = { en, ru };
