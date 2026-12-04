@@ -406,7 +406,7 @@ export const tr: Dict = {
     "etl": {
       "kicker": "ETL işlem hatları",
       "title": "İşlem hattını kurun. Kendi veritabanlarınızda çalıştırın.",
-      "text": "Müşteriler PostgreSQL’de, siparişler bir CSV dışa aktarımında: temizleyin, birleştirin, toplamları alın ve sonucu bir veri kümesi olarak saklayın; yapıştırma kodu yazmadan. İşlem hatları açık OpenFlange bloklarından kurulur. Çalıştırıcı ve görsel tasarımcı geliştirme aşamasında.",
+      "text": "Müşteriler PostgreSQL’de, siparişler bir CSV dışa aktarımında: temizleyin, birleştirin, toplamları alın ve sonucu bir veri kümesi olarak saklayın; yapıştırma kodu yazmadan. İşlem hatları açık OpenFlange bloklarından kurulur. DataTug CLI bunları v0.162.0 sürümünden beri çalıştırıyor; görsel tasarımcı geliştirme aşamasında.",
       "steps": [
         {
           "title": "Çıkar",

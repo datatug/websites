@@ -406,7 +406,7 @@ export const it: Dict = {
     "etl": {
       "kicker": "Pipeline ETL",
       "title": "Costruisci la pipeline. Eseguila sui tuoi database.",
-      "text": "Clienti in PostgreSQL, ordini in un export CSV: pulisci, unisci, calcola i totali e conserva il risultato come dataset, senza codice di collegamento. Le pipeline sono costruite con blocchi aperti OpenFlange. L’esecuzione e il designer visuale sono in sviluppo.",
+      "text": "Clienti in PostgreSQL, ordini in un export CSV: pulisci, unisci, calcola i totali e conserva il risultato come dataset, senza codice di collegamento. Le pipeline sono costruite con blocchi aperti OpenFlange. La CLI di DataTug le esegue già, dalla v0.162.0; il designer visuale è in sviluppo.",
       "steps": [
         {
           "title": "Estrai",

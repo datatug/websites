@@ -35,7 +35,7 @@ for (const path of PAGES) {
   test(`${path}: one h1, the status chips are the registry's, and the ecosystem strip links five other pages`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('.dt-etl [data-feature="etl-pipelines"][data-status="in-development"]').first()).toBeVisible();
+    await expect(page.locator('.dt-etl [data-feature="etl-pipelines"][data-status="available"]').first()).toBeVisible();
     await expect(page.locator('.dt-etl [data-feature="pipeline-designer"][data-status="in-development"]').first()).toBeVisible();
     await expect(page.locator('#etl-ecosystem a.dt-etl__place')).toHaveCount(5);
     await expect(page.locator('#etl-ecosystem [aria-current="page"]')).toHaveCount(1);

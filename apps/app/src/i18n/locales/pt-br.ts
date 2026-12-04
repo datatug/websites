@@ -406,7 +406,7 @@ export const ptBr: Dict = {
     "etl": {
       "kicker": "Pipelines de ETL",
       "title": "Monte o pipeline. Execute-o nos seus próprios bancos de dados.",
-      "text": "Clientes no PostgreSQL, pedidos em uma exportação CSV: limpe, junte, totalize e guarde o resultado como um conjunto de dados, sem código de cola. Os pipelines são montados com blocos abertos do OpenFlange. A execução e o designer visual estão em desenvolvimento.",
+      "text": "Clientes no PostgreSQL, pedidos em uma exportação CSV: limpe, junte, totalize e guarde o resultado como um conjunto de dados, sem código de cola. Os pipelines são montados com blocos abertos do OpenFlange. A CLI do DataTug já os executa, desde a v0.162.0; o designer visual está em desenvolvimento.",
       "steps": [
         {
           "title": "Extrair",

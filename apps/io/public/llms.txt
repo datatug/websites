@@ -28,7 +28,7 @@ The direct installers do not require Go. They select a published release asset a
 - DataTug for AI: https://datatug.io/en/ai/
 - DataTug for AI (Russian): https://datatug.io/ru/ai/
 - AI and DataTug: https://datatug.ai/
-- ETL from the terminal, pipelines as files in Git (in development, not in any released CLI): https://datatug.io/en/etl/
+- ETL from the terminal, pipelines as files in Git (`datatug pipeline`, released in DataTug CLI v0.162.0): https://datatug.io/en/etl/
 - ETL from the terminal (Russian): https://datatug.io/ru/etl/
 - OpenFlange ETL, the open standard the pipelines follow (an independent project): https://openflange.org/etl/
 
