@@ -10,7 +10,7 @@ The live browser demo is a separate claim from the CLI. This file does not say t
 - [Perimeter](https://datatug.ai/perimeter/): scoped access, masking and approved changes; what works today and how to start
 - [Skills plugin](https://datatug.ai/skills/): install the DataTug skills so a coding agent can use the datatug CLI
 - [CLI commands](https://datatug.ai/commands/): commands an agent can run today
-- [ETL with your AI agent](https://datatug.ai/etl/): your agent writes ETL pipes on OpenFlange, an open standard, and checks them with free tools you build from source today; running pipelines inside DataTug is in development, not released (Russian: https://datatug.ai/ru/etl/)
+- [ETL with your AI agent](https://datatug.ai/etl/): your agent writes ETL pipes on OpenFlange, an open standard, and checks them with the free openflange tool (v0.0.1, an experimental pre-release of draft v0.1 specifications); running pipelines inside DataTug is in development, not released (Russian: https://datatug.ai/ru/etl/)
 - [Skills install guide](https://datatug.ai/install-skills.md)
 - [Perimeter install guide](https://datatug.ai/install-perimeter.md)
 - [Skills source (MIT)](https://github.com/datatug/ai-plugin)

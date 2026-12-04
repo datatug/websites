@@ -6,8 +6,9 @@
  *
  * What may be claimed, checked on 2026-12-03 (the receipts are in the kit's registry, features.ts):
  *   - works today: querying several databases, joins across them, TugQL (`tugql-joins`), the query workspace (`query-workspace`);
- *   - in development (`etl-pipelines`): running pipelines, `builtin:datatug/query` sources, pipeline datasets in DuckDB. Draft pull
- *     requests datatug/datatug-cli#657 and datatug/datatug-core#469; nothing is released;
+ *   - in development (`etl-pipelines`): running pipelines, `builtin:datatug/query` sources, pipeline datasets in DuckDB. The runner is the draft
+ *     pull request datatug/datatug-cli#657; the project storage it builds on (datatug/datatug-core#469) is merged and released in the
+ *     datatug-core library v0.145.0, which a user does not run on its own. No released CLI or app runs pipelines;
  *   - in development (`pipeline-designer`): the visual builder, the draft pull request datatug/datatug-apps#738; nothing is released.
  * So the headline names what DataTug is being built to be, and the first screen says where it stands. The diagram is a design sketch and
  * says so. There is no picture of the designer on the page: it is unreleased work, and a screenshot of it would read as a product.
@@ -35,7 +36,7 @@ const en: EtlLandingCopy = {
       { feature: 'etl-pipelines', text: 'Run pipelines with your databases as sources and keep the result as a dataset in DuckDB.' },
       { feature: 'pipeline-designer', text: 'Draw the pipeline instead of writing it.' },
     ],
-    note: `Nothing on this page about pipelines is released yet. The work is in draft pull requests you can read: the runner in [datatug-cli #657](${ETL_SOURCES.cliPr}) and [datatug-core #469](${ETL_SOURCES.corePr}), the visual designer in [datatug-apps #738](${ETL_SOURCES.designerPr}).`,
+    note: `Nothing on this page about running pipelines is released yet. The runner is a draft pull request you can read, [datatug-cli #657](${ETL_SOURCES.cliPr}), and so is the visual designer, [datatug-apps #738](${ETL_SOURCES.designerPr}). The storage of pipes and pipelines in a project, which the runner builds on, is merged ([datatug-core #469](${ETL_SOURCES.corePr})) and released in the datatug-core library [v0.145.0](${ETL_SOURCES.coreRelease}): a library, with nothing you can run on its own.`,
   },
   actions: [
     { label: 'Try what works today: the live demo', href: DEMO },
@@ -108,13 +109,13 @@ const ru: EtlLandingCopy = {
   accent: 'для ETL.',
   lede: 'Клиенты лежат в PostgreSQL. Заказы приходят выгрузкой CSV. Нужно привести в порядок адреса почты, соединить таблицы, посчитать выручку по каждому клиенту и положить результат туда, где к нему можно обратиться запросом. DataTug создаётся, чтобы делать это без связующего кода: нарисуйте конвейер и запустите его на своих базах данных.',
   status: {
-    title: 'Что уже есть',
+    title: 'Где мы сейчас',
     rows: [
       { feature: 'tugql-joins', text: 'Запросы сразу к нескольким базам и соединения между ними на TugQL.' },
       { feature: 'etl-pipelines', text: 'Запуск конвейеров с вашими базами в роли источников; результат хранится как набор данных в DuckDB.' },
       { feature: 'pipeline-designer', text: 'Рисовать конвейер, а не писать его.' },
     ],
-    note: `Ничего из сказанного здесь о конвейерах пока не выпущено. Работа идёт в черновых запросах на слияние, их можно прочитать: запуск — [datatug-cli #657](${ETL_SOURCES.cliPr}) и [datatug-core #469](${ETL_SOURCES.corePr}), визуальный конструктор — [datatug-apps #738](${ETL_SOURCES.designerPr}).`,
+    note: `Ничего из сказанного здесь о запуске конвейеров пока не выпущено. Запуск — черновой запрос на слияние, его можно прочитать: [datatug-cli #657](${ETL_SOURCES.cliPr}); визуальный конструктор — тоже черновик: [datatug-apps #738](${ETL_SOURCES.designerPr}). Хранение блоков и конвейеров в проекте, на котором строится запуск, уже влито ([datatug-core #469](${ETL_SOURCES.corePr})) и выпущено в библиотеке datatug-core [v0.145.0](${ETL_SOURCES.coreRelease}): это библиотека, и запустить в ней самой нечего.`,
   },
   actions: [
     { label: 'Попробовать то, что работает: живое демо', href: DEMO },

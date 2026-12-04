@@ -95,9 +95,14 @@ test('datatug.io\'s angle: the pipeline commands are shown as a draft, the relea
     // the draft commands sit in the section whose heading carries the registry's chip
     const files = b.match(/<section[^>]*id="etl-files"[\s\S]*?<\/section>/)?.[0] ?? '';
     assert.equal(status(files, 'etl-pipelines'), 'in-development', `${l}: the files-and-commands section is marked in development`);
-    assert.ok(files.includes('datatug pipelines run customer-revenue'), `${l}: the command as the draft specification names it`);
-    assert.ok(!b.replace(files, '').includes('datatug pipelines validate'), `${l}: the draft commands appear nowhere else as if released`);
-    assert.ok(html.includes(`href="${ETL_SOURCES.cliPr}"`) && html.includes(`href="${ETL_SOURCES.corePr}"`), `${l}: the draft pull requests`);
+    assert.ok(files.includes('datatug pipeline run customer-revenue'), `${l}: the command as the draft names it (singular; the plural is a hidden alias)`);
+    assert.ok(!b.includes('datatug pipelines '), `${l}: no plural alias`);
+    assert.ok(!b.replace(files, '').includes('datatug pipeline validate'), `${l}: the draft commands appear nowhere else as if released`);
+    assert.ok(html.includes(`href="${ETL_SOURCES.cliPr}"`), `${l}: the draft pull request`);
+    assert.ok(html.includes(`href="${ETL_SOURCES.corePr}"`) && html.includes(`href="${ETL_SOURCES.coreRelease}"`), `${l}: the merged storage and its release`);
+    // the open tool: its pre-release, an example that passes on a plain machine, and never the whole ./examples
+    assert.ok(html.includes(`href="${OPENFLANGE.goRelease}"`) && b.includes('openflange test ./openflange-go/examples/email') && !/openflange test \.\/examples\b/.test(b), `${l}: the tool and its example`);
+    assert.doesNotMatch(b, /no release|выпусков пока нет|openflange 0\.1\.0/i, `${l}: the tool has a release, v0.0.1`);
     assert.ok(html.includes(`href="/${l}/install/"`) && html.includes(`href="/${l}/apps/cli/backup-migrate/"`), `${l}: what works today is linked`);
     for (const href of etlCopyLinks(etlPageCopy[l])) {
       if (href.startsWith('/')) assert.ok(existsSync(join(dist, href, 'index.html')), `${l}: ${href} is a built page`);

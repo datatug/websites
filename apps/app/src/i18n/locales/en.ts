@@ -286,7 +286,6 @@ export const en = {
       link: 'See how ETL fits DataTug',
     },
 
-
     closing: {
       title: 'Ready to pull more from your data?',
       text: 'Join people who explore, analyse and build with DataTug.',

@@ -9,9 +9,10 @@
  *
  * The honesty contract. Nothing here says a pipeline runs in DataTug today. The runner, the `builtin:datatug/query` source
  * and pipeline datasets are the registry's `etl-pipelines` (in development); the visual designer is `pipeline-designer`
- * (in development: a draft pull request, datatug/datatug-apps#738). A landing shows a status only through the registry (features.ts), never by hand. The OpenFlange tools are
- * v0.1, experimental and have no release: the copy says "build from source", and the commands shown are the ones
- * openflange-go's README and docs/cli.md document (init, validate, test, run, inspect).
+ * (in development: a draft pull request, datatug/datatug-apps#738). A landing shows a status only through the registry (features.ts), never by hand. The OpenFlange tool
+ * is an experimental pre-release, openflange-go v0.0.1 (2026-12-03), that implements the draft v0.1 specifications: the copy keeps the tool's
+ * version (0.0.1) and the specifications' version (v0.1) apart, and the commands shown are the ones openflange-go documents (init, validate,
+ * test, run, inspect).
  *
  * The three OpenFlange `/etl/` pages are live (each answered 200 on 2026-12-04).
  */
@@ -52,15 +53,22 @@ export const OPENFLANGE = {
   llms: 'https://openflange.org/llms.txt',
   /** the Go reference implementation: SDK, runner and the `openflange` command (public, Apache-2.0, checked 2026-12-03) */
   goRepo: 'https://github.com/openflange/openflange-go',
+  /** the tool's first tagged release: v0.0.1, an experimental pre-release (published 2026-12-03) */
+  goRelease: 'https://github.com/openflange/openflange-go/releases/tag/v0.0.1',
   specRepo: 'https://github.com/openflange/spec',
 } as const;
+
+/** The openflange tool version the pages install and the ETL example on datatug.ai runs with (apps/ai/tests/unit/etl-example.test.mjs). */
+export const OPENFLANGE_TOOL_VERSION = 'v0.0.1';
 
 export const ETL_SOURCES = {
   /** TugQL pipes: a proposed extension, in development, not part of the published TugQL specification */
   tugqlPipes: 'https://tugql.org/docs/pipes/',
-  /** the draft pull requests the `etl-pipelines` status rests on */
+  /** the draft pull request the `etl-pipelines` status rests on: `datatug pipeline validate|run` and pipeline datasets */
   cliPr: 'https://github.com/datatug/datatug-cli/pull/657',
+  /** project storage of OpenFlange pipes and pipelines: MERGED 2026-12-03 and released in the datatug-core library v0.145.0 (nothing a user runs on its own) */
   corePr: 'https://github.com/datatug/datatug-core/pull/469',
+  coreRelease: 'https://github.com/datatug/datatug-core/releases/tag/v0.145.0',
   /** the draft pull request the `pipeline-designer` status rests on: the visual designer in the DataTug app */
   designerPr: 'https://github.com/datatug/datatug-apps/pull/738',
   cliRepo: 'https://github.com/datatug/datatug-cli',

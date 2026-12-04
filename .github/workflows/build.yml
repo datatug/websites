@@ -98,6 +98,15 @@ jobs:
         run: pnpm --filter datatug-app-landing build
       # no open-source or Apache claim in the built sites unless it sits next to a public repo in packages/site-kit/scripts/licence-claims-allowlist.json
       - run: pnpm check:licence
+      # The ETL example on datatug.ai/etl/ must run as printed (apps/ai/tests/unit/etl-example.test.mjs): the pinned openflange pre-release,
+      # from the Go module proxy (checksums verified by the Go checksum database). GOTOOLCHAIN=auto fetches the Go version its go.mod asks for.
+      - name: Install openflange v0.0.1 (for the ETL example test)
+        env: { GOTOOLCHAIN: auto }
+        run: |
+          set -euo pipefail
+          go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1
+          echo "OPENFLANGE_BIN=$(go env GOPATH)/bin/openflange" >> "$GITHUB_ENV"
+          echo "OPENFLANGE_REQUIRED=1" >> "$GITHUB_ENV"
       # unit tests of the kit, datatug.io, datatug.ai and datatug.app's landing (the ai and app tests read the builds above)
       - if: needs.changes.outputs.aiOnly != 'true'
         run: pnpm test:built

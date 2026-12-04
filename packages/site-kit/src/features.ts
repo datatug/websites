@@ -144,10 +144,11 @@ export const FEATURES = {
   // n-way-reconcile branches, not on origin/main. Change this only with a receipt from the product repositories.
   'reconcile': f('in-development', 'data'),
   // ETL pipelines (the ETL landings of the three sites, src/etl.ts; founder 2026-12-03). Checked 2026-12-03:
-  //   etl-pipelines      the pipeline runner: `datatug pipelines validate|run`, the `builtin:datatug/query` source (a saved query, TugQL or SQL
+  //   etl-pipelines      the pipeline runner: `datatug pipeline validate|run`, the `builtin:datatug/query` source (a saved query, TugQL or SQL
   //                      of the project as a source node) and pipeline datasets materialised in DuckDB are the DRAFT pull request
-  //                      datatug/datatug-cli#657, on top of the DRAFT datatug/datatug-core#469 (project storage of OpenFlange pipes and
-  //                      pipelines). Neither is on origin/main and no release carries them: in development.
+  //                      datatug/datatug-cli#657 (checked open and draft 2026-12-04). It builds on datatug/datatug-core#469 (project storage
+  //                      of OpenFlange pipes and pipelines), merged 2026-12-03 and released in datatug-core v0.145.0, a library with nothing
+  //                      a user can run on its own. No released CLI runs pipelines: in development.
   //   pipeline-designer  the visual builder, on the server API #657 adds: the DRAFT pull request datatug/datatug-apps#738 ("visual
   //                      OpenFlange pipeline designer, runs and datasets", opened 2026-12-03, checked open and draft 2026-12-04). Not on
   //                      main, not released: in development.

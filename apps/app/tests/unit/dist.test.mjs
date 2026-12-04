@@ -1113,7 +1113,7 @@ test('the ETL landing: in English and Russian, with its own canonical address an
   }
 });
 
-test('the ETL landing is honest about where it stands: statuses from the registry, the draft pull requests linked, the diagram marked as a sketch, and no picture of a product', opts, () => {
+test('the ETL landing is honest about where it stands: statuses from the registry, the drafts and the released library linked, the diagram marked as a sketch, and no picture of a product', opts, () => {
   for (const [l, html] of Object.entries(etlPages)) {
     assert.equal(etlStatus(html, 'etl-pipelines'), 'in-development', `${l}: the runner`);
     assert.equal(etlStatus(html, 'pipeline-designer'), 'in-development', `${l}: the designer`);
@@ -1122,7 +1122,9 @@ test('the ETL landing is honest about where it stands: statuses from the registr
     const body = html.match(/<div class="dt-etl"[\s\S]*<\/div>\s*<\/main>/)?.[0] ?? '';
     assert.ok(body, `${l}: the landing's body`);
     for (const chip of body.match(/<span class="dt-status dt-status--[^>]*>/g) ?? []) assert.match(chip, /data-feature="[a-z-]+"/, `${l}: ${chip}`);
-    assert.ok(html.includes(`href="${ETL_SOURCES.cliPr}"`) && html.includes(`href="${ETL_SOURCES.corePr}"`) && html.includes(`href="${ETL_SOURCES.designerPr}"`), `${l}: the three draft pull requests`);
+    assert.ok(html.includes(`href="${ETL_SOURCES.cliPr}"`) && html.includes(`href="${ETL_SOURCES.designerPr}"`), `${l}: the two draft pull requests`);
+    // datatug-core #469 is merged and released (v0.145.0): the page links the release and does not call it a draft
+    assert.ok(html.includes(`href="${ETL_SOURCES.corePr}"`) && html.includes(`href="${ETL_SOURCES.coreRelease}"`), `${l}: the merged storage and its release`);
     assert.ok(body.includes(`<span class="dt-etl__sketch">${etlShared(l).sketch}</span>`), `${l}: the diagram says it is a design sketch`);
     assert.equal((body.match(/<svg class="dt-etl-flow__svg/g) ?? []).length, 2, `${l}: the wide and the narrow drawing`);
     assert.equal((body.match(/<svg[^>]*role="img"[^>]*aria-labelledby=/g) ?? []).length, 2, `${l}: each drawing has a name and a description`);
@@ -1144,7 +1146,7 @@ test('the ETL landing links the other five pages of the ecosystem by full addres
 });
 
 /** Names the Russian ETL landing keeps in Latin letters besides the site's: the files, the commands' words and the example's data. */
-const LATIN_ON_RU_ETL = new Set(['OPENFLANGE.md', 'pipeline.yaml', 'builtin', 'query', 'customers', 'orders.csv', 'customer-revenue', 'OpenFlange.org', 'OpenFlange.com', 'OpenFlange.dev', 'datatug-cli', 'datatug-core', 'datatug-apps']);
+const LATIN_ON_RU_ETL = new Set(['OPENFLANGE.md', 'pipeline.yaml', 'builtin', 'query', 'customers', 'orders.csv', 'customer-revenue', 'OpenFlange.org', 'OpenFlange.com', 'OpenFlange.dev', 'datatug-cli', 'datatug-core', 'datatug-apps', 'v0.145.0']);
 
 test('the Russian ETL landing carries no English prose, and every Latin word on it is a name', opts, () => {
   const html = etlPages.ru;
