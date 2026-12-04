@@ -50,7 +50,7 @@ test('the transcript on the page parses into the three commands it shows', () =>
 
 test(`the example on datatug.ai/etl/ runs as printed against openflange ${WANT}`, { skip }, (t) => {
   assert.ok(found, `the openflange tool is required here (OPENFLANGE_REQUIRED=1): ${probe.error?.message ?? probe.stderr}`);
-  assert.match(found, new RegExp(`^openflange ${WANT.replace(/\./g, '\\.')} `), `the page was checked against ${WANT}; this is ${found}`);
+  assert.ok(found.startsWith(`openflange ${WANT} `), `the page was checked against ${WANT}; this is ${found}`);
   const dir = mkdtempSync(join(tmpdir(), 'datatug-etl-example.'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   for (const [path, content] of Object.entries(ETL_EXAMPLE.files)) {
