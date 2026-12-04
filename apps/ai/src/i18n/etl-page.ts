@@ -4,11 +4,11 @@
  * it. The body is the kit's (components/EtlLanding.astro), shared with datatug.app's and datatug.io's ETL pages.
  *
  * What may be claimed, checked on 2026-12-03:
- *   - The tool is openflange-go v0.0.1, an experimental pre-release (2026-12-03) that implements the draft v0.1 specifications: public under
- *     Apache-2.0, installed with `go install …@v0.0.1` or built from source. It reports itself as `openflange 0.0.1`. Its README and
+ *   - The tool is openflange-go v0.0.2, an experimental pre-release (2026-12-04; v0.0.1 was 2026-12-03) that implements the draft v0.1 specifications: public under
+ *     Apache-2.0, installed with `go install …@v0.0.2` or built from source. It reports itself as `openflange 0.0.2`. Its README and
  *     docs/cli.md document `init`, `validate [--plan]`, `test`, `run` and `inspect`; no other command is shown here.
  *   - The example (the manifest, the test, the pipeline and the three commands with their full output) is `ETL_EXAMPLE` below, and
- *     tests/unit/etl-example.test.mjs runs it against openflange 0.0.1 and compares the output with the page (only timings may differ). It is
+ *     tests/unit/etl-example.test.mjs runs it against openflange 0.0.2 and compares the output with the page (only timings may differ). It is
  *     what one agent run can look like, not a recording of one.
  *   - The DataTug plugin (datatug/ai-plugin, from datatug/ai-marketplace) exists and covers exploring data and running queries with the
  *     DataTug CLI (the registry's `skills-plugin`). It has no pipeline skill, and the page says so.
@@ -115,7 +115,7 @@ const en: EtlLandingCopy = {
       { feature: 'etl-pipelines', text: 'Running these pipelines with the DataTug CLI, with your databases as sources.' },
       { feature: 'pipeline-designer', text: 'A visual designer for the pipelines your agent wrote.' },
     ],
-    note: `OpenFlange’s tool, \`openflange\`, is an experimental pre-release, [v0.0.1](${OPENFLANGE.goRelease}), that implements draft v0.1 specifications: formats and commands may still change. Its source is [public](${OPENFLANGE.goRepo}). The example on this page runs with that tool. To run pipelines with your databases as sources, use the DataTug CLI, [v0.162.0](${ETL_SOURCES.cliRelease}) or later.`,
+    note: `OpenFlange’s tool, \`openflange\`, is an experimental pre-release, [v0.0.2](${OPENFLANGE.goRelease}), that implements draft v0.1 specifications: formats and commands may still change. Its source is [public](${OPENFLANGE.goRepo}). The example on this page runs with that tool. To run pipelines with your databases as sources, use the DataTug CLI, [v0.162.0](${ETL_SOURCES.cliRelease}) or later.`,
   },
   actions: [
     { label: 'See the example', href: '#etl-example' },
@@ -157,7 +157,7 @@ const en: EtlLandingCopy = {
           code: CHECKS,
         },
       ],
-      note: 'The files and the commands above were run as printed against `openflange 0.0.1`, installed with `go install`, on 4 December 2026, and a test of this site runs them again on every change; only the timings differ from run to run. They show what one agent run can look like; your agent’s files will differ, and the checks stay the same.',
+      note: 'The files and the commands above were run as printed against `openflange 0.0.2`, installed with `go install`, on 4 December 2026, and a test of this site runs them again on every change; only the timings differ from run to run. They show what one agent run can look like; your agent’s files will differ, and the checks stay the same.',
     },
     {
       kind: 'flow', id: 'etl-flow', title: 'From one pipe to the whole job',
@@ -171,7 +171,7 @@ const en: EtlLandingCopy = {
     },
     {
       kind: 'steps', id: 'etl-tools', title: 'Get the tool',
-      lede: 'An experimental pre-release, v0.0.1. With Go installed, one command installs it (into Go’s bin directory, which should be on your PATH), or you can build it from source.',
+      lede: 'An experimental pre-release, v0.0.2. With Go installed, one command installs it (into Go’s bin directory, which should be on your PATH), or you can build it from source.',
       steps: [
         { label: 'Install', title: 'The openflange command', codeLabel: 'terminal', code: INSTALL },
         { label: 'Or build from source', title: 'The same version, from its tag', codeLabel: 'terminal', code: BUILD },
@@ -188,7 +188,7 @@ const en: EtlLandingCopy = {
     {
       kind: 'not', id: 'etl-not', title: 'What to keep in mind',
       items: [
-        { title: 'Experimental means experimental', text: 'The tool is an experimental pre-release, v0.0.1, of draft v0.1 specifications. Formats and commands can still change between versions: pin the version you install.' },
+        { title: 'Experimental means experimental', text: 'The tool is an experimental pre-release, v0.0.2, of draft v0.1 specifications. Formats and commands can still change between versions: pin the version you install.' },
         { title: 'Permissions are consent, not a sandbox', text: 'A pipe that runs a program asks for a grant, such as `--grant subprocess`. Granting it does not confine the program. Read what the agent wrote before you grant anything.' },
         { title: 'Not a scheduler, not a warehouse', text: 'Nothing here runs on a timer or stores your data for reporting. A pipeline runs when you start it.' },
       ],
@@ -220,7 +220,7 @@ const ru: EtlLandingCopy = {
       { feature: 'etl-pipelines', text: 'Запуск таких конвейеров в CLI DataTug, где источники — ваши базы данных.' },
       { feature: 'pipeline-designer', text: 'Визуальный конструктор для конвейеров, написанных агентом.' },
     ],
-    note: `Инструмент OpenFlange, \`openflange\`, — экспериментальный предварительный выпуск [v0.0.1](${OPENFLANGE.goRelease}), реализующий черновые спецификации v0.1: форматы и команды ещё могут измениться. Его [исходный код](${OPENFLANGE.goRepo}) открыт. Пример на этой странице запускается этим инструментом. Чтобы запускать конвейеры на ваших базах данных, используйте CLI DataTug [v0.162.0](${ETL_SOURCES.cliRelease}) или новее.`,
+    note: `Инструмент OpenFlange, \`openflange\`, — экспериментальный предварительный выпуск [v0.0.2](${OPENFLANGE.goRelease}), реализующий черновые спецификации v0.1: форматы и команды ещё могут измениться. Его [исходный код](${OPENFLANGE.goRepo}) открыт. Пример на этой странице запускается этим инструментом. Чтобы запускать конвейеры на ваших базах данных, используйте CLI DataTug [v0.162.0](${ETL_SOURCES.cliRelease}) или новее.`,
   },
   actions: [
     { label: 'Посмотреть пример', href: '#etl-example' },
@@ -262,7 +262,7 @@ const ru: EtlLandingCopy = {
           code: CHECKS,
         },
       ],
-      note: 'Эти файлы и команды были выполнены в точности как показано на `openflange 0.0.1`, установленном через `go install`, 4 декабря 2026 года, и тест этого сайта повторяет их при каждом изменении; от запуска к запуску меняется только время выполнения. Они показывают, как может выглядеть работа агента; у вашего агента файлы будут другими, а проверки — теми же.',
+      note: 'Эти файлы и команды были выполнены в точности как показано на `openflange 0.0.2`, установленном через `go install`, 4 декабря 2026 года, и тест этого сайта повторяет их при каждом изменении; от запуска к запуску меняется только время выполнения. Они показывают, как может выглядеть работа агента; у вашего агента файлы будут другими, а проверки — теми же.',
     },
     {
       kind: 'flow', id: 'etl-flow', title: 'От одного блока — ко всей задаче',
@@ -276,7 +276,7 @@ const ru: EtlLandingCopy = {
     },
     {
       kind: 'steps', id: 'etl-tools', title: 'Как получить инструмент',
-      lede: 'Экспериментальный предварительный выпуск v0.0.1. Если установлен Go, его ставит одна команда (в папку bin Go, которая должна быть в PATH); можно и собрать из исходников.',
+      lede: 'Экспериментальный предварительный выпуск v0.0.2. Если установлен Go, его ставит одна команда (в папку bin Go, которая должна быть в PATH); можно и собрать из исходников.',
       steps: [
         { label: 'Установка', title: 'Команда openflange', codeLabel: 'терминал', code: INSTALL },
         { label: 'Или сборка из исходников', title: 'Та же версия, по её метке', codeLabel: 'терминал', code: BUILD },
@@ -293,7 +293,7 @@ const ru: EtlLandingCopy = {
     {
       kind: 'not', id: 'etl-not', title: 'О чём стоит помнить',
       items: [
-        { title: 'Экспериментальный — значит экспериментальный', text: 'Инструмент — экспериментальный предварительный выпуск v0.0.1, реализующий черновые спецификации v0.1. Форматы и команды ещё могут меняться от версии к версии: закрепите версию, которую устанавливаете.' },
+        { title: 'Экспериментальный — значит экспериментальный', text: 'Инструмент — экспериментальный предварительный выпуск v0.0.2, реализующий черновые спецификации v0.1. Форматы и команды ещё могут меняться от версии к версии: закрепите версию, которую устанавливаете.' },
         { title: 'Разрешения — это согласие, а не песочница', text: 'Блок, запускающий программу, просит разрешение, например `--grant subprocess`. Выданное разрешение программу не ограничивает. Прочитайте написанное агентом, прежде чем что-либо разрешать.' },
         { title: 'Не планировщик и не хранилище', text: 'Здесь ничто не работает по расписанию и не хранит ваши данные для отчётности. Конвейер выполняется, когда вы его запускаете.' },
       ],

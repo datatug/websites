@@ -5,7 +5,7 @@
  *
  * What may be claimed, checked on 2026-12-04:
  *   - works today: `datatug query run` and cross-source TugQL joins in the CLI (the registry's `tugql-joins`), `datatug db copy` and
- *     `datatug db export` (the backup and migrate page), and the standalone `openflange` command: openflange-go v0.0.1, an experimental
+ *     `datatug db export` (the backup and migrate page), and the standalone `openflange` command: openflange-go v0.0.2, an experimental
  *     pre-release of draft v0.1 specifications, installed with `go install` (its `test ./examples/email` passes 26 of 26 on a plain machine;
  *     the whole `./examples` needs R, DuckDB and more, so the page does not show it);
  *   - available (`etl-pipelines`), released in DataTug CLI v0.162.0 (datatug/datatug-cli#657): `datatug pipeline validate|run`,
@@ -108,12 +108,12 @@ const en: EtlLandingCopy = {
       cards: [
         { title: 'Query and join across databases', text: 'Run SQL or TugQL against any connected source, and join two of them in one query. See the [CLI page](/en/apps/cli/).', feature: 'tugql-joins' },
         { title: 'Copy and export a database', text: '`datatug db copy` and `datatug db export` move whole tables between databases and into files in Git: [backup and migrate](/en/apps/cli/backup-migrate/). Extract and load, without the transform.' },
-        { title: 'OpenFlange on its own', text: `The standalone \`openflange\` command validates, tests and runs pipes and pipelines without DataTug. It is an experimental pre-release, [v0.0.1](${OPENFLANGE.goRelease}), of a tool that implements draft v0.1 specifications, and open source under Apache-2.0: [openflange/openflange-go](${OPENFLANGE.goRepo}). It cannot read your DataTug sources; \`datatug pipeline run\` can.` },
+        { title: 'OpenFlange on its own', text: `The standalone \`openflange\` command validates, tests and runs pipes and pipelines without DataTug. It is an experimental pre-release, [v0.0.2](${OPENFLANGE.goRelease}), of a tool that implements draft v0.1 specifications, and open source under Apache-2.0: [openflange/openflange-go](${OPENFLANGE.goRepo}). It cannot read your DataTug sources; \`datatug pipeline run\` can.` },
       ],
     },
     {
       kind: 'steps', id: 'etl-openflange', title: 'Try the open part now',
-      lede: 'The tool’s first release, v0.0.1, is an experimental pre-release: formats and commands may still change. With Go installed and its bin directory on your PATH, install it and run the tests of one of its examples:',
+      lede: 'The tool’s latest release, v0.0.2, is an experimental pre-release: formats and commands may still change. With Go installed and its bin directory on your PATH, install it and run the tests of one of its examples:',
       steps: [
         { label: 'Install and test', title: 'The openflange command and an example', text: 'The last command reports `ok 26 tests passed in 4 files` and the time it took. Some other examples need R, Python or DuckDB installed.', codeLabel: 'terminal', code: BUILD },
       ],
@@ -193,12 +193,12 @@ const ru: EtlLandingCopy = {
       cards: [
         { title: 'Запросы и соединения между базами', text: 'Выполняйте SQL или TugQL на любом подключённом источнике и соединяйте два источника в одном запросе. Смотрите [страницу CLI](/ru/apps/cli/).', feature: 'tugql-joins' },
         { title: 'Копирование и выгрузка базы', text: '`datatug db copy` и `datatug db export` переносят целые таблицы между базами и в файлы в Git: [резервные копии и перенос](/ru/apps/cli/backup-migrate/). Извлечение и загрузка, без преобразования.' },
-        { title: 'OpenFlange сам по себе', text: `Отдельная команда \`openflange\` проверяет, тестирует и запускает блоки и конвейеры без DataTug. Это экспериментальный предварительный выпуск [v0.0.1](${OPENFLANGE.goRelease}) инструмента, реализующего черновые спецификации v0.1, с открытым исходным кодом по лицензии Apache-2.0: [openflange/openflange-go](${OPENFLANGE.goRepo}). Читать источники DataTug она не умеет, а \`datatug pipeline run\` умеет.` },
+        { title: 'OpenFlange сам по себе', text: `Отдельная команда \`openflange\` проверяет, тестирует и запускает блоки и конвейеры без DataTug. Это экспериментальный предварительный выпуск [v0.0.2](${OPENFLANGE.goRelease}) инструмента, реализующего черновые спецификации v0.1, с открытым исходным кодом по лицензии Apache-2.0: [openflange/openflange-go](${OPENFLANGE.goRepo}). Читать источники DataTug она не умеет, а \`datatug pipeline run\` умеет.` },
       ],
     },
     {
       kind: 'steps', id: 'etl-openflange', title: 'Открытую часть можно попробовать сейчас',
-      lede: 'Первый выпуск инструмента, v0.0.1, — экспериментальный предварительный выпуск: форматы и команды ещё могут измениться. Если установлен Go и его папка bin есть в PATH, установите инструмент и запустите тесты одного из примеров:',
+      lede: 'Последний выпуск инструмента, v0.0.2, — экспериментальный предварительный выпуск: форматы и команды ещё могут измениться. Если установлен Go и его папка bin есть в PATH, установите инструмент и запустите тесты одного из примеров:',
       steps: [
         { label: 'Установка и тесты', title: 'Команда openflange и пример', text: 'Последняя команда сообщает `ok 26 tests passed in 4 files` и затраченное время. Некоторым другим примерам нужны R, Python или DuckDB.', codeLabel: 'терминал', code: BUILD },
       ],

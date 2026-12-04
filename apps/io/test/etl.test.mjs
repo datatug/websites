@@ -102,7 +102,7 @@ test('datatug.io\'s angle: the pipeline commands are shown as released in v0.162
     assert.ok(html.includes(`href="${ETL_SOURCES.cliRelease}"`) && html.includes(`href="${ETL_SOURCES.cliPr}"`), `${l}: the release and its pull request`);
     // the open tool: its pre-release, an example that passes on a plain machine, and never the whole ./examples
     assert.ok(html.includes(`href="${OPENFLANGE.goRelease}"`) && b.includes('openflange test ./openflange-go/examples/email') && !/openflange test \.\/examples\b/.test(b), `${l}: the tool and its example`);
-    assert.doesNotMatch(b, /no release|выпусков пока нет|openflange 0\.1\.0/i, `${l}: the tool has a release, v0.0.1`);
+    assert.doesNotMatch(b, /no release|выпусков пока нет|openflange 0\.1\.0/i, `${l}: the tool has a release, v0.0.2`);
     assert.ok(html.includes(`href="/${l}/install/"`) && html.includes(`href="/${l}/apps/cli/backup-migrate/"`), `${l}: what works today is linked`);
     for (const href of etlCopyLinks(etlPageCopy[l])) {
       if (href.startsWith('/')) assert.ok(existsSync(join(dist, href, 'index.html')), `${l}: ${href} is a built page`);
