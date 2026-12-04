@@ -533,7 +533,13 @@ test('the text to SQL accuracy page defines the terms, lists how generated SQL g
   assert.match(html, /href="\/en\/features\/cli\/"/);
   assert.match(html, /does not score text to SQL accuracy/);
   assert.match(html, /do not include a text-to-SQL tool/);
-  assert.match(html, /read-only connections control is planned/);
+  assert.match(html, /datatug scan/);
+  assert.match(html, /datatug show/);
+  assert.match(html, /schema browsing there is in preview/);
+  assert.match(html, /Read-only access, as shipped, is two limits/);
+  assert.match(html, /The eight MCP tools do not include a write/);
+  assert.doesNotMatch(html, /connections control is planned/);
+  assert.doesNotMatch(html, /control that is still planned/);
   assert.doesNotMatch(html, /"@type":"FAQPage"/);
   assert.match(html, /"@type":"Article"/);
   const anchor = /href="\/en\/pain-points\/text-to-sql-you-cannot-trust\/"[^>]*>text to SQL accuracy/i;
