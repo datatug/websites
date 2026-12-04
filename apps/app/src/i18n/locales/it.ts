@@ -406,7 +406,7 @@ export const it: Dict = {
     "etl": {
       "kicker": "Pipeline ETL",
       "title": "Costruisci la pipeline. Eseguila sui tuoi database.",
-      "text": "Clienti in PostgreSQL, ordini in un export CSV: pulisci, unisci, calcola i totali e conserva il risultato come dataset, senza codice di collegamento. Le pipeline sono costruite con blocchi aperti OpenFlange. L’esecuzione è in sviluppo; il designer visuale è pianificato.",
+      "text": "Clienti in PostgreSQL, ordini in un export CSV: pulisci, unisci, calcola i totali e conserva il risultato come dataset, senza codice di collegamento. Le pipeline sono costruite con blocchi aperti OpenFlange. L’esecuzione e il designer visuale sono in sviluppo.",
       "steps": [
         {
           "title": "Estrai",

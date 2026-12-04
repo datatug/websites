@@ -48,12 +48,12 @@ test('the ETL landing never offers a version that does not exist: the language s
 
 test('the ETL landing is honest about where it stands: every status is the registry\'s, the diagram is marked as a sketch, and nothing is pictured as a product', opts, () => {
   assert.equal(FEATURES['etl-pipelines'].status, 'in-development');
-  assert.equal(FEATURES['pipeline-designer'].status, 'planned');
+  assert.equal(FEATURES['pipeline-designer'].status, 'in-development');
   for (const [l, html] of Object.entries(pages)) {
     const b = body(html);
     assert.ok(b, `${l}: the landing's body`);
     assert.equal(status(b, 'etl-pipelines'), 'in-development', `${l}: the runner`);
-    assert.equal(status(b, 'pipeline-designer'), 'planned', `${l}: the designer`);
+    assert.equal(status(b, 'pipeline-designer'), 'in-development', `${l}: the designer`);
     for (const chip of b.match(/<span class="dt-status dt-status--[^>]*>/g) ?? []) assert.match(chip, /data-feature="[a-z-]+"/, `${l}: a status written by hand: ${chip}`);
     assert.ok(b.includes(`<span class="dt-etl__sketch">${etlShared(l).sketch}</span>`), `${l}: the design-sketch mark`);
     assert.equal((b.match(/<svg[^>]*role="img"[^>]*aria-labelledby=/g) ?? []).length, 2, `${l}: the wide and the narrow drawing, each named and described`);
@@ -104,6 +104,9 @@ test('datatug.io\'s angle: the pipeline commands are shown as a draft, the relea
       else assert.match(href, /^(https:\/\/|#)/, `${l}: ${href}`);
     }
     assert.ok(read(`${l}/install/index.html`).includes(`<a href="/${l}/etl/">ETL</a>`), `${l}: the footer links the landing`);
+    const header = read(`${l}/install/index.html`).match(/<header[\s\S]*?<\/header>/)?.[0] ?? '';
+    assert.equal((header.match(new RegExp(`<a href="/${l}/etl/"[^>]*>ETL</a>`, 'g')) ?? []).length, 2, `${l}: the header's navigation and its mobile menu link the landing`);
+    assert.match(read(`${l}/etl/index.html`).match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] ?? '', new RegExp(`<a href="/${l}/etl/" class="active">ETL</a>`), `${l}: on the landing its item is the active one`);
   }
-  assert.ok(!read('de/install/index.html').includes('/etl/'), 'a language without the landing has no footer link to it');
+  assert.ok(!read('de/install/index.html').includes('/etl/'), 'a language without the landing has no header or footer link to it');
 });

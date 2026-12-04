@@ -8,9 +8,9 @@
  *   - works today: querying several databases, joins across them, TugQL (`tugql-joins`), the query workspace (`query-workspace`);
  *   - in development (`etl-pipelines`): running pipelines, `builtin:datatug/query` sources, pipeline datasets in DuckDB. Draft pull
  *     requests datatug/datatug-cli#657 and datatug/datatug-core#469; nothing is released;
- *   - planned (`pipeline-designer`): the visual builder. No pull request holds it yet.
+ *   - in development (`pipeline-designer`): the visual builder, the draft pull request datatug/datatug-apps#738; nothing is released.
  * So the headline names what DataTug is being built to be, and the first screen says where it stands. The diagram is a design sketch and
- * says so. There is no picture of a designer anywhere on the page: there is no designer to picture.
+ * says so. There is no picture of the designer on the page: it is unreleased work, and a screenshot of it would read as a product.
  *
  * In prose, text between backticks is code and `[words](address)` is a link. Links to this site's own pages are root-relative; every other
  * address is a full one (see links.ts). Russian: «конвейер» for a pipeline, «блок» for a pipe, «ИИ» never «AI»; names and code stay as they are.
@@ -22,7 +22,7 @@ const DEMO = 'https://datatug.app/demo/start';
 const en: EtlLandingCopy = {
   meta: {
     title: 'Visual ETL builder and pipeline runner',
-    description: 'Build ETL pipelines visually and run them with your databases as sources. Built from OpenFlange pipes. The runner is in development; the designer is planned.',
+    description: 'Build ETL pipelines visually and run them with your databases as sources. Built from OpenFlange pipes. The runner and the designer are in development.',
   },
   eyebrow: 'ETL with DataTug',
   title: 'A visual builder and out-of-the-box runner',
@@ -35,7 +35,7 @@ const en: EtlLandingCopy = {
       { feature: 'etl-pipelines', text: 'Run pipelines with your databases as sources and keep the result as a dataset in DuckDB.' },
       { feature: 'pipeline-designer', text: 'Draw the pipeline instead of writing it.' },
     ],
-    note: `Nothing on this page about pipelines is released yet. The runner is in two draft pull requests you can read: [datatug-cli #657](${ETL_SOURCES.cliPr}) and [datatug-core #469](${ETL_SOURCES.corePr}).`,
+    note: `Nothing on this page about pipelines is released yet. The work is in draft pull requests you can read: the runner in [datatug-cli #657](${ETL_SOURCES.cliPr}) and [datatug-core #469](${ETL_SOURCES.corePr}), the visual designer in [datatug-apps #738](${ETL_SOURCES.designerPr}).`,
   },
   actions: [
     { label: 'Try what works today: the live demo', href: DEMO },
@@ -52,7 +52,7 @@ const en: EtlLandingCopy = {
     {
       kind: 'flow', id: 'etl-flow', title: 'Extract, transform, load: one picture',
       lede: 'The same example as a pipeline. Each box is a step you can open; each arrow is a stream of records.',
-      caption: 'How the example reads as a pipeline. This is a drawing of the design, not a screenshot: the runner is in development and the visual designer is planned.',
+      caption: 'How the example reads as a pipeline. This is a drawing of the design, not a screenshot: the runner and the visual designer are both in development.',
       steps: [
         { phase: 'extract', title: 'Your databases as sources', text: 'A saved query, a TugQL query or SQL becomes a source step. It reads through the same connections and access policies as a query you run by hand. Files such as a CSV export come in through standard OpenFlange pipes.' },
         { phase: 'transform', title: 'Pipes in any language', text: 'A pipe is a small step with declared inputs and outputs. Write it in SQL, R, Python or Starlark, or take a ready-made one. Cleaning emails is a few lines of Starlark; the join and the totals are SQL.' },
@@ -101,7 +101,7 @@ const en: EtlLandingCopy = {
 const ru: EtlLandingCopy = {
   meta: {
     title: 'Визуальный конструктор ETL и запуск конвейеров',
-    description: 'Собирайте ETL-конвейеры визуально и запускайте их на своих базах данных. Они состоят из блоков OpenFlange. Запуск в разработке, конструктор запланирован.',
+    description: 'Собирайте ETL-конвейеры визуально и запускайте их на своих базах данных. Они состоят из блоков OpenFlange. Запуск и конструктор в разработке.',
   },
   eyebrow: 'ETL в DataTug',
   title: 'Визуальный конструктор и готовый запуск',
@@ -114,7 +114,7 @@ const ru: EtlLandingCopy = {
       { feature: 'etl-pipelines', text: 'Запуск конвейеров с вашими базами в роли источников; результат хранится как набор данных в DuckDB.' },
       { feature: 'pipeline-designer', text: 'Рисовать конвейер, а не писать его.' },
     ],
-    note: `Ничего из сказанного здесь о конвейерах пока не выпущено. Запуск — это два черновых запроса на слияние, их можно прочитать: [datatug-cli #657](${ETL_SOURCES.cliPr}) и [datatug-core #469](${ETL_SOURCES.corePr}).`,
+    note: `Ничего из сказанного здесь о конвейерах пока не выпущено. Работа идёт в черновых запросах на слияние, их можно прочитать: запуск — [datatug-cli #657](${ETL_SOURCES.cliPr}) и [datatug-core #469](${ETL_SOURCES.corePr}), визуальный конструктор — [datatug-apps #738](${ETL_SOURCES.designerPr}).`,
   },
   actions: [
     { label: 'Попробовать то, что работает: живое демо', href: DEMO },
@@ -131,7 +131,7 @@ const ru: EtlLandingCopy = {
     {
       kind: 'flow', id: 'etl-flow', title: 'Извлечение, преобразование, загрузка — на одной схеме',
       lede: 'Тот же пример в виде конвейера. Каждый прямоугольник — шаг, который можно открыть; каждая стрелка — поток записей.',
-      caption: 'Так пример выглядит в виде конвейера. Это рисунок замысла, а не снимок экрана: запуск конвейеров в разработке, визуальный конструктор запланирован.',
+      caption: 'Так пример выглядит в виде конвейера. Это рисунок замысла, а не снимок экрана: запуск конвейеров и визуальный конструктор в разработке.',
       steps: [
         { phase: 'extract', title: 'Ваши базы данных как источники', text: 'Сохранённый запрос, запрос на TugQL или SQL становится шагом-источником. Он читает данные через те же подключения и политики доступа, что и запрос, запущенный вручную. Файлы, например выгрузка CSV, подключаются стандартными блоками OpenFlange.' },
         { phase: 'transform', title: 'Блоки на любом языке', text: 'Блок — небольшой шаг с объявленными входами и выходами. Напишите его на SQL, R, Python или Starlark или возьмите готовый. Очистка адресов — несколько строк на Starlark; соединение и итоги — SQL.' },

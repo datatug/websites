@@ -277,7 +277,7 @@ export const en = {
     etl: {
       kicker: 'ETL pipelines',
       title: 'Build the pipeline. Run it on your own databases.',
-      text: 'Customers in Postgres, orders in a CSV export: clean, join, total, and keep the result as a dataset, without glue code. Pipelines are built from open OpenFlange pipes. The runner is in development; the visual designer is planned.',
+      text: 'Customers in Postgres, orders in a CSV export: clean, join, total, and keep the result as a dataset, without glue code. Pipelines are built from open OpenFlange pipes. The runner and the visual designer are in development.',
       steps: [
         { title: 'Extract', text: 'Your databases as sources' },
         { title: 'Transform', text: 'Pipes in SQL, R, Python or Starlark' },

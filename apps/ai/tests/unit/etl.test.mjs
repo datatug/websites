@@ -48,12 +48,12 @@ test('the ETL landing never offers a version that does not exist: the language s
 
 test('the ETL landing is honest about where it stands: every status is the registry\'s, the diagram is marked as a sketch, and nothing is pictured as a product', opts, () => {
   assert.equal(FEATURES['etl-pipelines'].status, 'in-development');
-  assert.equal(FEATURES['pipeline-designer'].status, 'planned');
+  assert.equal(FEATURES['pipeline-designer'].status, 'in-development');
   for (const [l, html] of Object.entries(pages)) {
     const b = body(html);
     assert.ok(b, `${l}: the landing's body`);
     assert.equal(status(b, 'etl-pipelines'), 'in-development', `${l}: the runner`);
-    assert.equal(status(b, 'pipeline-designer'), 'planned', `${l}: the designer`);
+    assert.equal(status(b, 'pipeline-designer'), 'in-development', `${l}: the designer`);
     for (const chip of b.match(/<span class="dt-status dt-status--[^>]*>/g) ?? []) assert.match(chip, /data-feature="[a-z-]+"/, `${l}: a status written by hand: ${chip}`);
     assert.ok(b.includes(`<span class="dt-etl__sketch">${etlShared(l).sketch}</span>`), `${l}: the design-sketch mark`);
     assert.equal((b.match(/<svg[^>]*role="img"[^>]*aria-labelledby=/g) ?? []).length, 2, `${l}: the wide and the narrow drawing, each named and described`);

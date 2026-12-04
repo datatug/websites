@@ -148,11 +148,12 @@ export const FEATURES = {
   //                      of the project as a source node) and pipeline datasets materialised in DuckDB are the DRAFT pull request
   //                      datatug/datatug-cli#657, on top of the DRAFT datatug/datatug-core#469 (project storage of OpenFlange pipes and
   //                      pipelines). Neither is on origin/main and no release carries them: in development.
-  //   pipeline-designer  the visual builder. #657 adds the server API "a designer is built on"; no pull request or branch of
-  //                      datatug/datatug-apps holds a designer yet (gh pr list, git ls-remote, 2026-12-03): planned, not in development.
+  //   pipeline-designer  the visual builder, on the server API #657 adds: the DRAFT pull request datatug/datatug-apps#738 ("visual
+  //                      OpenFlange pipeline designer, runs and datasets", opened 2026-12-03, checked open and draft 2026-12-04). Not on
+  //                      main, not released: in development.
   // Change either only with a receipt from the product repositories (a merged pull request and a release).
   'etl-pipelines': f('in-development', 'data'),
-  'pipeline-designer': f('planned', 'interfaces'),
+  'pipeline-designer': f('in-development', 'interfaces'),
   // demo
   'anonymous-web-demo': f('in-development', 'demo', 'available'),
   'clone-demo': f('planned', 'demo'),

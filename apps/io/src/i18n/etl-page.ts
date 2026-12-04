@@ -10,7 +10,7 @@
  *     `pipes/<id>/OPENFLANGE.md` and `pipelines/<id>/pipeline.yaml` in a project, the `builtin:datatug/query` source and the
  *     `builtin:datatug/dataset` sink. The commands and the pipeline shown are the ones the draft specification names (datatug/datatug-cli#657,
  *     spec/features/cli/pipelines; datatug/datatug-core#469). They are not released and may change; the page says so beside them;
- *   - planned (`pipeline-designer`): the visual builder.
+ *   - in development (`pipeline-designer`): the visual builder, the draft pull request datatug/datatug-apps#738.
  *
  * In prose, text between backticks is code and `[words](address)` is a link. Russian: «конвейер» for a pipeline, «блок» for a pipe; names,
  * commands and file contents stay as they are.

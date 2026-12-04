@@ -9,11 +9,11 @@
  *
  * The honesty contract. Nothing here says a pipeline runs in DataTug today. The runner, the `builtin:datatug/query` source
  * and pipeline datasets are the registry's `etl-pipelines` (in development); the visual designer is `pipeline-designer`
- * (planned). A landing shows a status only through the registry (features.ts), never by hand. The OpenFlange tools are
+ * (in development: a draft pull request, datatug/datatug-apps#738). A landing shows a status only through the registry (features.ts), never by hand. The OpenFlange tools are
  * v0.1, experimental and have no release: the copy says "build from source", and the commands shown are the ones
  * openflange-go's README and docs/cli.md document (init, validate, test, run, inspect).
  *
- * The three OpenFlange `/etl/` pages are being added by the OpenFlange sites in parallel; the links are their agreed addresses.
+ * The three OpenFlange `/etl/` pages are live (each answered 200 on 2026-12-04).
  */
 import type { FeatureId } from './features';
 import { DOORS } from './ecosystem.ts';
@@ -61,6 +61,8 @@ export const ETL_SOURCES = {
   /** the draft pull requests the `etl-pipelines` status rests on */
   cliPr: 'https://github.com/datatug/datatug-cli/pull/657',
   corePr: 'https://github.com/datatug/datatug-core/pull/469',
+  /** the draft pull request the `pipeline-designer` status rests on: the visual designer in the DataTug app */
+  designerPr: 'https://github.com/datatug/datatug-apps/pull/738',
   cliRepo: 'https://github.com/datatug/datatug-cli',
   aiPlugin: 'https://github.com/datatug/ai-plugin',
   aiMarketplace: 'https://github.com/datatug/ai-marketplace',

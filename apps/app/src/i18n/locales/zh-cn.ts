@@ -406,7 +406,7 @@ export const zhCn: Dict = {
     "etl": {
       "kicker": "ETL 管道",
       "title": "构建管道，在你自己的数据库上运行。",
-      "text": "客户在 PostgreSQL 中，订单在 CSV 导出文件中：清洗、连接、汇总，并把结果保存为数据集，无需编写胶水代码。管道由开放的 OpenFlange 构件组成。运行器正在开发中，可视化设计器已列入计划。",
+      "text": "客户在 PostgreSQL 中，订单在 CSV 导出文件中：清洗、连接、汇总，并把结果保存为数据集，无需编写胶水代码。管道由开放的 OpenFlange 构件组成。运行器和可视化设计器正在开发中。",
       "steps": [
         {
           "title": "提取",

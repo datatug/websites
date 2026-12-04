@@ -406,7 +406,7 @@ export const ptBr: Dict = {
     "etl": {
       "kicker": "Pipelines de ETL",
       "title": "Monte o pipeline. Execute-o nos seus próprios bancos de dados.",
-      "text": "Clientes no PostgreSQL, pedidos em uma exportação CSV: limpe, junte, totalize e guarde o resultado como um conjunto de dados, sem código de cola. Os pipelines são montados com blocos abertos do OpenFlange. A execução está em desenvolvimento; o designer visual está planejado.",
+      "text": "Clientes no PostgreSQL, pedidos em uma exportação CSV: limpe, junte, totalize e guarde o resultado como um conjunto de dados, sem código de cola. Os pipelines são montados com blocos abertos do OpenFlange. A execução e o designer visual estão em desenvolvimento.",
       "steps": [
         {
           "title": "Extrair",

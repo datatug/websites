@@ -406,7 +406,7 @@ export const pl: Dict = {
     "etl": {
       "kicker": "Potoki ETL",
       "title": "Zbuduj potok. Uruchom go na własnych bazach danych.",
-      "text": "Klienci w PostgreSQL, zamówienia w eksporcie CSV: oczyść, połącz, podsumuj i zachowaj wynik jako zbiór danych, bez kodu sklejającego. Potoki powstają z otwartych bloków OpenFlange. Uruchamianie jest w trakcie tworzenia, wizualny projektant jest planowany.",
+      "text": "Klienci w PostgreSQL, zamówienia w eksporcie CSV: oczyść, połącz, podsumuj i zachowaj wynik jako zbiór danych, bez kodu sklejającego. Potoki powstają z otwartych bloków OpenFlange. Uruchamianie i wizualny projektant są w trakcie tworzenia.",
       "steps": [
         {
           "title": "Wyodrębnij",

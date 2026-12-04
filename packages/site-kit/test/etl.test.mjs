@@ -48,7 +48,7 @@ test('etl: Russian has every string English has, in its own words, and the diagr
 
 test('etl: the registry holds the two statuses the landings show, and neither says more than the product repositories do', () => {
   assert.equal(FEATURES['etl-pipelines'].status, 'in-development');
-  assert.equal(FEATURES['pipeline-designer'].status, 'planned');
+  assert.equal(FEATURES['pipeline-designer'].status, 'in-development');
 });
 
 test('etlRich reads code and links and nothing else', () => {

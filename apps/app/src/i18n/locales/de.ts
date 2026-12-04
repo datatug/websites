@@ -406,7 +406,7 @@ export const de: Dict = {
     "etl": {
       "kicker": "ETL-Pipelines",
       "title": "Pipeline bauen. Auf den eigenen Datenbanken ausführen.",
-      "text": "Kunden in PostgreSQL, Bestellungen in einem CSV-Export: bereinigen, verknüpfen, summieren und das Ergebnis als Datensatz behalten, ohne Glue-Code. Pipelines bestehen aus offenen OpenFlange-Bausteinen. Die Ausführung ist in Entwicklung, der visuelle Designer ist geplant.",
+      "text": "Kunden in PostgreSQL, Bestellungen in einem CSV-Export: bereinigen, verknüpfen, summieren und das Ergebnis als Datensatz behalten, ohne Glue-Code. Pipelines bestehen aus offenen OpenFlange-Bausteinen. Die Ausführung und der visuelle Designer sind in Entwicklung.",
       "steps": [
         {
           "title": "Extrahieren",
