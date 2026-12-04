@@ -136,6 +136,9 @@ html:is([lang='de'], [lang='es'], [lang='fr'], [lang='it'], [lang='pl'], [lang='
    they do not, and a visitor on an iPad in landscape, 1024px, had no way to sign in. The nav itself did not appear until 860px, so 851 to 859px had neither
    bar nor menu.) */
 @media (max-width: 1100px) { .site-header .nav,.header-actions { display: none; }.mobile-nav { display: block; } }
+/* Just above that fold the bar holds seven labels (ETL among them) beside a brand that may shrink: with the default gaps the German, Spanish and French
+   taglines wrapped to three lines between 1101 and about 1250px. Tighter gaps there keep them on two; wider screens keep the roomier spacing. */
+@media (min-width: 1101px) and (max-width: 1279px) { .site-header .container { gap: 16px; } .nav { gap: 10px; } }
 
 /* Language switcher (@sneat/astro's LangSwitcher): its --lang-* contract and the tokens it falls back on, mapped onto this palette; sized like the
    header's buttons. It stays in view when the nav and the buttons fold into the menu: a visitor on the wrong-language page is who needs it. */
