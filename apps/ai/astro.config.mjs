@@ -100,8 +100,11 @@ const headers = {
  * point at pages that do not exist. Rewrite it to the unprefixed route. tests/unit/dist.test.mjs checks that every
  * address in the sitemap is a built page.
  */
-/** Pages that exist in some languages only: the ETL landing, English and Russian (src/i18n/etl-page.ts, the kit's ETL_LOCALES; repeated here because this file cannot import TypeScript). */
-const PARTIAL_PAGES = [{ route: '/etl/', locales: ['en', 'ru'] }];
+/** Pages that exist in some languages only: the ETL landing, English and Russian (src/i18n/etl-page.ts, the kit's ETL_LOCALES; repeated here because this file cannot import TypeScript), and the English-only article. */
+const PARTIAL_PAGES = [
+  { route: '/etl/', locales: ['en', 'ru'] },
+  { route: '/learn/give-your-ai-agent-access-to-data/', locales: ['en'] },
+];
 const sitemapConfig = createSitemapConfig({ site: SITE, locales: LOCALES, defaultLocale: DEFAULT_LOCALE, exclude: ['/kit/'] });
 const serializeCluster = sitemapConfig.serialize;
 sitemapConfig.serialize = (item) => {
