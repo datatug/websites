@@ -11,6 +11,7 @@ The live browser demo is a separate claim from the CLI. This file does not say t
 - [Skills plugin](https://datatug.ai/skills/): install the DataTug skills so a coding agent can use the datatug CLI
 - [CLI commands](https://datatug.ai/commands/): commands an agent can run today
 - [ETL with your AI agent](https://datatug.ai/etl/): your agent writes ETL pipes on OpenFlange, an open standard, and checks them with the free openflange tool (v0.0.2, an experimental pre-release of draft v0.1 specifications); the DataTug CLI runs pipelines with your databases as sources since v0.162.0; the visual designer is in development (Russian: https://datatug.ai/ru/etl/)
+- [How to give your AI agent access to data safely](https://datatug.ai/learn/give-your-ai-agent-access-to-data/): an article comparing a pasted connection string, a restricted setup you build, and DataTug's server and MCP tools; says what works today and what is coming soon
 - [Skills install guide](https://datatug.ai/install-skills.md)
 - [Perimeter install guide](https://datatug.ai/install-perimeter.md)
 - [Skills source (MIT)](https://github.com/datatug/ai-plugin)

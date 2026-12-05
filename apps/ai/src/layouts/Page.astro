@@ -31,8 +31,10 @@ interface Props {
    * languages and no other, so the page never advertises a version that does not exist. Absent: every language of the site.
    */
   locales?: readonly string[];
+  /** Extra JSON-LD nodes for this page (an article's Article and BreadcrumbList), after the site's own. */
+  jsonld?: Record<string, unknown>[];
 }
-const { locale, title, description, siteDescription, noindex = false, localeIndependent = false, bar = false, locales } = Astro.props;
+const { locale, title, description, siteDescription, noindex = false, localeIndependent = false, bar = false, locales, jsonld: pageJsonld = [] } = Astro.props;
 /** The site's languages, or the page's own shorter list (same addresses: `makeI18n` builds them the same way). */
 const pageI18n = locales ? makeI18n([...locales], DEFAULT_LOCALE) : i18n;
 const ask = kitStrings(locale).ask;
@@ -68,6 +70,7 @@ const jsonld = [
     description: siteDescription,
     offers: { '@type': 'Offer', price: '0' },
   },
+  ...pageJsonld,
 ];
 ---
 

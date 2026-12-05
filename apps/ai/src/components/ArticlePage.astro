@@ -1,0 +1,98 @@
+---
+/**
+ * An English-only article (today: /learn/give-your-ai-agent-access-to-data/): breadcrumbs, title, lede, the editorial note, a contents list,
+ * the body (the default slot) and related reading. The canonical address is the page's own datatug.ai address (SeoHead derives it from the
+ * path), the page names English only in its hreflang cluster (`locales`), and the Article and BreadcrumbList JSON-LD match what is visible.
+ * Whether it is indexed is the site's build flag (PUBLIC_SITE_INDEXABLE, layouts/Page.astro), never an article switch.
+ */
+import Page from '../layouts/Page.astro';
+
+interface Link { href: string; text: string }
+interface Props {
+  title: string;
+  description: string;
+  lede: string;
+  /** The route, with its trailing slash (for example `/learn/<slug>/`). */
+  path: string;
+  /** ISO date of the actual publication. */
+  publishedDate: string;
+  examplesNote: string;
+  toc: { id: string; label: string }[];
+  related: readonly Link[];
+}
+const { title, description, lede, path, publishedDate, examplesNote, toc, related } = Astro.props;
+const SITE = 'https://datatug.ai';
+const url = `${SITE}${path}`;
+const publishedLabel = new Date(`${publishedDate}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const breadcrumbs = [
+  { name: 'Home', item: `${SITE}/` },
+  { name: title, item: url },
+];
+const jsonld = [
+  { '@type': 'BreadcrumbList', itemListElement: breadcrumbs.map((b, i) => ({ '@type': 'ListItem', position: i + 1, ...b })) },
+  {
+    '@type': ['Article', 'TechArticle'],
+    headline: title,
+    description,
+    inLanguage: 'en',
+    datePublished: publishedDate,
+    dateModified: publishedDate,
+    mainEntityOfPage: url,
+    url,
+    author: { '@type': 'Organization', name: 'DataTug', url: `${SITE}/` },
+    publisher: { '@type': 'Organization', name: 'DataTug', url: `${SITE}/` },
+    proficiencyLevel: 'Beginner to intermediate',
+    isAccessibleForFree: true,
+  },
+];
+---
+
+<Page locale="en" title={`${title} — DataTug`} description={description} siteDescription={description} locales={['en']} jsonld={jsonld}>
+  <div class="art-shell dt-container">
+    <nav class="art-breadcrumbs" aria-label="Breadcrumb">
+      <a href={breadcrumbs[0].item}>{breadcrumbs[0].name}</a><span aria-hidden="true"> / </span><span aria-current="page">{title}</span>
+    </nav>
+    <header class="art-header">
+      <p class="art-eyebrow">Learn with DataTug · English</p>
+      <h1>{title}</h1>
+      <p class="art-lede">{lede}</p>
+      <p class="art-note">By DataTug · AI-assisted writing · Published <time datetime={publishedDate}>{publishedLabel}</time>. {examplesNote}</p>
+    </header>
+    <div class="art-body">
+      <aside class="art-toc"><nav aria-label="On this page"><h2>On this page</h2><ol>{toc.map((item) => <li><a href={`#${item.id}`}>{item.label}</a></li>)}</ol></nav></aside>
+      <article class="art-prose"><slot /></article>
+    </div>
+    <nav class="art-related" aria-label="Related">
+      <p>{related.map((link, i) => <>{i > 0 && <span aria-hidden="true"> · </span>}<a href={link.href}>{link.text}</a></>)}</p>
+    </nav>
+  </div>
+</Page>
+
+<style>
+  .art-shell { max-width: 72rem; padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem); }
+  .art-breadcrumbs { font-size: 0.9rem; color: var(--color-text-muted); margin-bottom: 1.5rem; }
+  .art-breadcrumbs [aria-current] { color: var(--color-text); }
+  .art-eyebrow { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-accent); margin-bottom: 0.6rem; }
+  h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem, 1.2rem + 3vw, 3.2rem); line-height: 1.1; letter-spacing: -0.04em; max-width: 24ch; margin-bottom: 1rem; }
+  .art-lede { font-size: 1.15rem; max-width: 62ch; color: var(--color-text-muted); }
+  .art-note { font-size: 0.9rem; color: var(--color-text-muted); max-width: 62ch; }
+  .art-body { display: grid; gap: 2rem; margin-top: 2rem; }
+  .art-toc { font-size: 0.95rem; }
+  .art-toc h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted); margin-bottom: 0.5rem; }
+  .art-toc ol { margin: 0; padding-left: 1.2em; }
+  .art-prose { min-width: 0; max-width: 46rem; }
+  .art-prose :global(h2) { font-family: var(--font-display); font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem); letter-spacing: -0.03em; line-height: 1.2; margin: 2.2rem 0 0.8rem; }
+  .art-prose :global(h3) { font-size: 1.2rem; margin: 1.8rem 0 0.6rem; }
+  .art-prose :global(section:first-child > h2) { margin-top: 0; }
+  .art-prose :global(pre) { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; padding: 1rem; border-radius: var(--radius-sm); background: var(--dt-code-bg); color: var(--dt-code-fg); }
+  .art-prose :global(code) { overflow-wrap: anywhere; }
+  .art-prose :global(table) { width: 100%; font-size: 0.95rem; margin: 1rem 0 1.5rem; }
+  .art-prose :global(caption) { text-align: left; font-weight: 700; padding-bottom: 0.5rem; }
+  .art-prose :global(th), .art-prose :global(td) { border: 1px solid var(--color-border); padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  .art-prose :global(thead th) { background: var(--color-bg-2); }
+  .art-related { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--color-border); font-size: 0.95rem; }
+  @media (min-width: 1000px) {
+    .art-body { grid-template-columns: 14rem minmax(0, 1fr); gap: 3rem; }
+    .art-toc { position: sticky; top: calc(var(--header-h) + 1rem); align-self: start; }
+  }
+</style>
