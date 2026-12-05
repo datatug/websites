@@ -13,7 +13,9 @@ const built = existsSync(join(dist, 'index.html'));
 if (!built && process.env.CI) throw new Error('dist/ is missing: build the site before running the tests');
 const opts = { skip: built ? false : 'dist/ not built (run `pnpm build`)' };
 const read = (p) => readFileSync(join(dist, p), 'utf8');
-const decode = (value) => value.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"');
+const ENTITIES = { '&amp;': '&', '&#39;': "'", '&quot;': '"' };
+// one pass, so a decoded '&' is never decoded again
+const decode = (value) => value.replace(/&(?:amp|#39|quot);/g, (entity) => ENTITIES[entity]);
 
 const PATH = '/learn/give-your-ai-agent-access-to-data/';
 const URL_ = `https://datatug.ai${PATH}`;
