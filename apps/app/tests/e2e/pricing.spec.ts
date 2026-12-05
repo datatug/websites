@@ -156,7 +156,7 @@ test('pricing: Pro\'s Subscribe follows the build\'s arm (today\'s address when 
         continue;
       }
       await expect(button).toBeDisabled();
-      await expect(button).toContainText(id === 'business' ? 'Early access' : 'Subscribe unavailable');
+      await expect(button).toContainText(id === 'business' ? 'Coming soon' : 'Subscribe unavailable');
     }
   }
   const enterprise = page.locator('article[data-plan="enterprise"] .plan-cta .btn');

@@ -302,7 +302,7 @@ test('/pricing: Free shows one period-neutral zero price; paid fixed plans show 
   assert.match(text(html), /Prices and billing in EUR\./);
   for (const p of PRICING.plans) {
     const c = card(html, p.id);
-    assert.match(c, new RegExp(`<h3 id="plan-${p.id}">${p.name}(?:<small[^>]*>Early access</small>)?</h3>`), `${p.id} name`);
+    assert.match(c, new RegExp(`<h3 id="plan-${p.id}">${p.name}(?:<small[^>]*>(?:Early access|Coming soon)</small>)?</h3>`), `${p.id} name`);
     if (p.monthly === null) continue;
     if (p.id === 'free') {
       assert.deepEqual(priceText(c, 'list', 'monthly'), { cents: 0, shown: '€0' });
@@ -563,10 +563,15 @@ test('/pricing: invitations are behind one flag and have no disabled stub', opts
   assert.doesNotMatch(t, /\binvit\w*\b[^.]*\b(?:on \d{1,2} \w+|in (?:October|November|December|20\d\d)|by \d{1,2} \w+)/i, 'no date for invitations');
 });
 
-test('/pricing: early-access banner is absent and no coming copy is rendered', opts, () => {
+test('/pricing: early-access banner is absent; "Coming soon" appears only as the Business badge and its disabled button', opts, () => {
   const t = text(page());
   assert.doesNotMatch(page(), /data-early-access/);
-  assert.doesNotMatch(t, /\bcoming\b/i);
+  assert.doesNotMatch(t.replace(/Coming soon/g, ''), /\bcoming\b/i);
+  const business = page().match(/<article[^>]*data-plan="business"[\s\S]*?<\/article>/)[0];
+  assert.match(business, /<small class="plan-stage[^"]*">Coming soon<\/small>/);
+  assert.doesNotMatch(business, /<a[^>]*data-subscribe="available"/);
+  assert.match(business, /<button[^>]*disabled[^>]*>Coming soon<\/button>/);
+  assert.doesNotMatch(page().match(/<article[^>]*data-plan="pro"[\s\S]*?<\/article>/)[0], /Coming soon/);
 });
 
 test('/pricing: the rule about limits keeps what a paying customer bought and does not forbid changing a free allowance', opts, () => {
