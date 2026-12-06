@@ -5,7 +5,7 @@ status: Draft
 
 # Feature: Docs
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/docs?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/docs?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/docs?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/docs?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/docs?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/docs?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/docs?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/docs?op=request-change) |
 
 **Status:** Draft
 **Source Ideas:** —

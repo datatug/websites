@@ -5,7 +5,7 @@ status: Draft
 
 # Feature: Website
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/websites/spec/features/website?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/websites/spec/features/website?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/websites/spec/features/website?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/websites/spec/features/website?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/websites/spec/features/website?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/websites/spec/features/website?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/websites/spec/features/website?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/websites/spec/features/website?op=request-change) |
 
 **Status:** Draft
 **Source Ideas:** —
@@ -29,7 +29,7 @@ Marketing and documentation website at datatug.io. Parent of one subfeature per 
 | [blog](blog/README.md) | /blog section. One launch post in v1; route reserved for future content cadence. |
 | [privacy](privacy/README.md) | /privacy policy. Required for App Store and Play Store listings. |
 | [terms](terms/README.md) | /terms of service. Required for store listings and any future paid tier. |
-| [built-with](built-with/README.md) | /built-with page. Promotes upstream open-source building blocks DataTug is built on or co-developed with — inGitDB, DALgo, SpecScore, Synchestra. |
+| [built-with](built-with/README.md) | /built-with page. Promotes upstream open-source building blocks DataTug is built on or co-developed with — inGitDB, DALgo, SpecsCore, Synchestra. |
 | [knowledge-base](knowledge-base/README.md) | /knowledge-base page. Dedicated landing for DataTug's semantic knowledge base — entity/field mapping, auto-classification, automatic context surfacing, collaborative sharing at private/team/department/company scopes. |
 | [features](features/README.md) | /en/features/ section on datatug.app: one page per DataTug project feature, ordered by the demo story (the case of order 11045), with statuses read from the shared registry. |
 

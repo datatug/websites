@@ -34,7 +34,7 @@ Use case: illustration-story. Asset type: landscape editorial illustration appro
 
 ## Per-product DataTug scenes
 
-Generated with the built-in image generation tool on 16 October 2026. Each new scene is saved at 480 and 960 pixels wide using the WebP settings above. The SpecScore scene reuses `dev-blueprint-review`; OpenVaultDB reuses `ovdb-context-desk`. All ten products have named scenes in the article; TugQL and its structured tree TugQT share one scene.
+Generated with the built-in image generation tool on 16 October 2026. Each new scene is saved at 480 and 960 pixels wide using the WebP settings above. The SpecsCore scene reuses `dev-blueprint-review`; OpenVaultDB reuses `ovdb-context-desk`. All ten products have named scenes in the article; TugQL and its structured tree TugQT share one scene.
 
 ### chatwright-captain-radio
 

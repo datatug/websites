@@ -68,13 +68,13 @@ test('the platform preview features Incidentius as built on DataTug', opts, () =
   assert.match(page, /Where Incidentius Stands/);
 });
 
-test('the platform preview features inGitDB, DALgo, and SpecScore as open-source substrate', opts, () => {
+test('the platform preview features inGitDB, DALgo, and SpecsCore as open-source substrate', opts, () => {
   const page = html();
   assert.match(page, /inGitDB/);
   assert.match(page, /href="https:\/\/ingitdb\.com\/"/);
   assert.match(page, /DALgo/);
   assert.match(page, /href="https:\/\/dalgo\.io\/"/);
-  assert.match(page, /SpecScore/);
+  assert.match(page, /SpecsCore/);
   assert.match(page, /href="https:\/\/specscore\.md\/"/);
   assert.match(page, /href="\/built-with\/"/);
 });

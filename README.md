@@ -67,7 +67,7 @@ lives in `apps/io`; commands run with `pnpm --filter datatug-io <script>`).
 
 We build with our own tooling:
 
-- **[SpecScore](https://specscore.md)** — specify requirements as `SpecScore.md` artifacts
+- **[SpecsCore](https://specscore.md)** — specify requirements as `SpecsCore.md` artifacts
 - **[SpecStudio](https://specscore.studio)** — author & manage specs across their lifecycle
 - **[inGitDB](https://ingitdb.com)** — store structured data in Git where applicable
 - **[DALgo](https://dalgo.io)** — data access layer for Go
@@ -99,7 +99,7 @@ The build emits 23 static pages (16 marketing routes + 6 docs pages + 404 + site
 - `/integrations` — MCP, JSON-RPC/HTTP, function-calling, AI-coding-agent skills plugins.
 - `/compare` — Four-row differentiation table (vs BI, SQL assistants, ETL, AI chat DB tools).
 - `/pricing` — the plans (Free, Pro, Team, Business, Company, Enterprise), the Founding Customer offer and the Subscribe buttons; the CLI is free for personal and business use within the Free plan's limits; the AI skills are open source (MIT). Moved to `https://datatug.app/en/pricing/` on 2026-10-09 (`apps/app`); `/pricing` here redirects there (302, query string kept). Prices and subscribe addresses: `packages/site-kit/src/pricing/data.mjs`.
-- `/built-with` — Cards with `we built this` badges for inGitDB, DALgo, SpecScore, Synchestra.
+- `/built-with` — Cards with `we built this` badges for inGitDB, DALgo, SpecsCore, Synchestra.
 - `/blog` — Reserved route; one launch post in v1.
 - `/privacy`, `/terms` — Legal placeholders required by App Store / Play Store listings.
 
@@ -124,7 +124,7 @@ The build emits 23 static pages (16 marketing routes + 6 docs pages + 404 + site
 
 ## Spec
 
-The site's information architecture is defined as SpecScore artifacts:
+The site's information architecture is defined as SpecsCore artifacts:
 
 - `spec/ideas/datatug-domain-roles.md` — the Idea that gives each DataTug domain its job (it supersedes `spec/ideas/archived/datatug-io-website-structure.md`, the first structure of datatug.io).
 - `spec/features/website/` — parent Feature, one subfeature per root-level page (`home`, `ai` → `skills`, `platform`, `apps` → `cli`/`web`/`ios`/`android`, `integrations`, `compare`, `docs`, `pricing`, `built-with`, `blog`, `privacy`, `terms`).

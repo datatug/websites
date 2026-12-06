@@ -5,13 +5,13 @@ status: Draft
 
 # Feature: Built With
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/built-with?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/built-with?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/built-with?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/built-with?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/built-with?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/built-with?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/built-with?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/built-with?op=request-change) |
 **Status:** Draft
 **Source Ideas:** —
 
 ## Summary
 
-/built-with page. Promotes upstream open-source building blocks DataTug is built on or co-developed with — inGitDB, DALgo, SpecScore, Synchestra.
+/built-with page. Promotes upstream open-source building blocks DataTug is built on or co-developed with — inGitDB, DALgo, SpecsCore, Synchestra.
 
 ## Problem
 
@@ -25,7 +25,7 @@ The page lists each upstream building block as a card with: logo, one-line propo
 
 - **[inGitDB](https://ingitdb.com/)** — Versioned database that stores data in text files (JSON / YAML / columnar) with Git-based version control. Role in DataTug: backs DataTug projects that live in a Git repository, enabling readable, diff-friendly, version-controlled query sets, dashboards, and pipelines.
 - **[DALgo](https://github.com/dal-go/dalgo)** — Database Abstraction Layer for Go. Role in DataTug: provides the storage-engine-agnostic data access layer that lets DataTug talk to multiple backends through one contract.
-- **[SpecScore](https://specscore.md/)** — Specification methodology and lint contract for engineered software. Role in DataTug: the entire `spec/` tree of this site (and DataTug itself) is authored and validated against SpecScore; every page Feature here exists because SpecScore says it should.
+- **[SpecsCore](https://specscore.md/)** — Specification methodology and lint contract for engineered software. Role in DataTug: the entire `spec/` tree of this site (and DataTug itself) is authored and validated against SpecsCore; every page Feature here exists because SpecsCore says it should.
 - **[Synchestra](https://synchestra.io/)** — Spec-driven development tooling and AI agent ecosystem. Role in DataTug: drives the spec → feature → task workflow and the AI-agent skills used to build, review, and ship DataTug.
 
 The card design and copy are deliberately consistent so the page can grow without redesign as new building blocks are added or promoted out.
@@ -44,7 +44,7 @@ The page also carries a short editorial intro (2–3 sentences) framing why thes
 ## Open Questions
 
 - Should the page distinguish "we built this" from "we use this" visually, or is one badge per card enough?
-- Does the page list only first-party / single-author ecosystem projects (inGitDB, DALgo, SpecScore, Synchestra), or also major third-party deps (Astro, Starlight, Cloudflare Pages, Go stdlib drivers)?
+- Does the page list only first-party / single-author ecosystem projects (inGitDB, DALgo, SpecsCore, Synchestra), or also major third-party deps (Astro, Starlight, Cloudflare Pages, Go stdlib drivers)?
 - Where do logos live — hot-linked from each project's CDN or vendored into this repo for reliability?
 
 ---

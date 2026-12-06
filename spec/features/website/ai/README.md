@@ -5,7 +5,7 @@ status: Draft
 
 # Feature: AI
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/ai?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/ai?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/ai?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/ai?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/ai?op=explore) | [Edit](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/ai?op=edit) | [Ask question](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/ai?op=ask) | [Request change](https://specscore.studio/app/github.com/datatug/websites/spec/features/website/ai?op=request-change) |
 
 **Status:** Draft
 **Source Ideas:** —
