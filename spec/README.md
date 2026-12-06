@@ -2,7 +2,7 @@
 
 > [View in SpecStudio](https://specstudio.synchestra.io/project/features?id=websites@datatug@github.com&path=spec) — graph, discussions, approvals
 
-SpecScore-formatted specifications for this project.
+SpecsCore-formatted specifications for this project.
 
 ## Contents
 

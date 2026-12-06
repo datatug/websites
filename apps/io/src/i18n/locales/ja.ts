@@ -262,10 +262,10 @@ export const platformHomeCopy = {
       "link": "DALgoを見る"
     },
     {
-      "name": "SpecScore",
+      "name": "SpecsCore",
       "badge": "DataTugエコシステム",
       "role": "要件と実装を追跡可能にするために、より広いエンジニアリングエコシステムで使用される仕様策定とリンティングの方法論です。",
-      "link": "SpecScoreを見る"
+      "link": "SpecsCoreを見る"
     }
   ],
   "ecosystemAlt": "港をまたいでつながるデータパスのイラスト",

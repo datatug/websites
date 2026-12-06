@@ -261,10 +261,10 @@ export const platformHomeCopy = {
       "link": "造訪 DALgo"
     },
     {
-      "name": "SpecScore",
+      "name": "SpecsCore",
       "badge": "DataTug 生態系統",
       "role": "一種在更廣泛的工程生態系統中使用的規格與 linting 方法論，使需求與實作可追溯。",
-      "link": "造訪 SpecScore"
+      "link": "造訪 SpecsCore"
     }
   ],
   "ecosystemAlt": "港口中相連的資料路徑插圖",

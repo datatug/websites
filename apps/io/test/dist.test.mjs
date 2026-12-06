@@ -245,7 +245,7 @@ test('the home page carries the platform headline, one-line installer, interface
   for (const format of ['Git-native projects', 'TugQL query language', 'MeaningGraph registry']) {
     assert.match(home, new RegExp(format));
   }
-  for (const block of ['inGitDB', 'DALgo', 'SpecScore']) {
+  for (const block of ['inGitDB', 'DALgo', 'SpecsCore']) {
     assert.match(home, new RegExp(block));
   }
 });

@@ -42,7 +42,7 @@ Information architecture (v1):
 - `/compare` — Honest comparisons vs traditional BI, vs SQL assistants, vs ETL platforms, vs AI chat DB tools. Mirrors the differentiation table from the brand brief.
 - `/docs/*` — Embedded docs: install, quickstart, CLI reference, MCP setup, API reference, skills-plugin setup per agent, examples gallery. Markdown-driven via Astro Starlight.
 - `/pricing` — Pricing for any paid tier (or a clear "free / open-source today" statement if no paid tier exists in v1). Anchors expectations early so decision-makers don't bounce.
-- `/built-with` — The upstream open-source building blocks DataTug stands on or co-develops with: inGitDB (versioned database in Git), DALgo (Go database abstraction layer), SpecScore (spec methodology used to author this very site), Synchestra (spec-driven dev tooling). Doubles as credibility signal (no proprietary black box) and as cross-promotion of the broader ecosystem. Surfaced from the homepage via a compact "Built With" strip.
+- `/built-with` — The upstream open-source building blocks DataTug stands on or co-develops with: inGitDB (versioned database in Git), DALgo (Go database abstraction layer), SpecsCore (spec methodology used to author this very site), Synchestra (spec-driven dev tooling). Doubles as credibility signal (no proprietary black box) and as cross-promotion of the broader ecosystem. Surfaced from the homepage via a compact "Built With" strip.
 - `/blog/*` — Optional content surface; reserve the route, ship in v1 with a single launch post.
 - `/privacy` — Privacy policy. Required for App Store / Play Store listings linked from `/apps/ios` and `/apps/android`.
 - `/terms` — Terms of service. Required for the same reason and for any future paid tier.
@@ -78,7 +78,7 @@ Two-week build, deployed at `datatug.io` behind Cloudflare Pages. In scope for v
 - `/compare` — Four-way differentiation table.
 - `/docs` — Install, quickstart, MCP setup, skills-plugin setup for Claude Code.
 - `/pricing` — Single-page statement of the current model (free / OSS in v1).
-- `/built-with` — Cards for inGitDB, DALgo, SpecScore, Synchestra; "Built With" strip on the homepage links here.
+- `/built-with` — Cards for inGitDB, DALgo, SpecsCore, Synchestra; "Built With" strip on the homepage links here.
 - `/privacy` and `/terms` — Required for App Store/Play Store linking.
 - `/blog` — One launch post.
 
@@ -106,7 +106,7 @@ Embarrassing if shipped a day late.
 | Might-be-true | `/blog` with one launch post is enough; no editorial cadence is needed in the first 90 days. | Track inbound from search/blog after launch; revisit if organic flatlines. |
 
 
-## SpecScore Integration
+## SpecsCore Integration
 
 - **New Features this would create:** A parent feature `website` at `spec/features/website/`, with one subfeature per root-level route: `home`, `ai` (parent of `skills`), `platform`, `knowledge-base`, `apps` (parent of `cli`, `web`, `ios`, `android`), `integrations`, `compare`, `docs`, `pricing`, `built-with`, `blog`, `privacy`, `terms`. Each subfeature owns its page's content, layout, and acceptance criteria.
 - **Existing Features affected:** None — this is the first feature tree in `datatug-io`.

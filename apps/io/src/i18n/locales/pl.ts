@@ -261,10 +261,10 @@ export const platformHomeCopy = {
       "link": "Odwiedź DALgo"
     },
     {
-      "name": "SpecScore",
+      "name": "SpecsCore",
       "badge": "Ekosystem DataTug",
       "role": "Metodologia specyfikacji i lintowania używana w szerszym ekosystemie inżynieryjnym do zapewnienia identyfikowalności wymagań i implementacji.",
-      "link": "Odwiedź SpecScore"
+      "link": "Odwiedź SpecsCore"
     }
   ],
   "ecosystemAlt": "Ilustracja połączonych ścieżek danych w porcie",

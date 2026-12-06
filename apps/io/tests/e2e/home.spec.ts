@@ -254,7 +254,7 @@ test('incidentius section: real-world adoption and status', async ({ page }) => 
   await expect(section).toContainText('Incidentius landing page');
 });
 
-test('built with substrate: inGitDB, DALgo, SpecScore', async ({ page }) => {
+test('built with substrate: inGitDB, DALgo, SpecsCore', async ({ page }) => {
   await page.goto('/');
   const section = page.locator('#ecosystem');
   await expect(section).toBeVisible();

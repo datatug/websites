@@ -261,10 +261,10 @@ export const platformHomeCopy = {
       "link": "访问 DALgo"
     },
     {
-      "name": "SpecScore",
+      "name": "SpecsCore",
       "badge": "DataTug 生态系统",
       "role": "一种在更广泛的工程生态系统中使用的规范和 linting 方法，使需求和实现可追溯。",
-      "link": "访问 SpecScore"
+      "link": "访问 SpecsCore"
     }
   ],
   "ecosystemAlt": "港口互联数据路径插图",

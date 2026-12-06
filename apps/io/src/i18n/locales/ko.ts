@@ -261,10 +261,10 @@ export const platformHomeCopy = {
       "link": "DALgo 방문"
     },
     {
-      "name": "SpecScore",
+      "name": "SpecsCore",
       "badge": "DataTug 생태계",
       "role": "요구 사항과 구현을 추적 가능하게 만들기 위해 더 넓은 엔지니어링 생태계에서 사용되는 사양 및 린팅 방법론입니다.",
-      "link": "SpecScore 방문"
+      "link": "SpecsCore 방문"
     }
   ],
   "ecosystemAlt": "항구를 가로지르는 연결된 데이터 경로의 일러스트레이션",

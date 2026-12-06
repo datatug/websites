@@ -143,7 +143,7 @@ It is the front door for people who install, script, self-host or build on DataT
 - the ways in: the CLI and its terminal interface, the MCP server and the agent API, and the skills plugin (which links to DataTug.ai);
 - the open formats: project files in Git, TugQL, ModelSpec and MeaningGraph;
 - built on DataTug: Incidentius;
-- built with: inGitDB, DALgo and SpecScore;
+- built with: inGitDB, DALgo and SpecsCore;
 - one line that points to the product, DataTug.app.
 
 At launch this page is slim; a fuller one follows. He judges pages from the rendered result ("I need to see to judge", `2026-10-02-founder-rulings.md`), so this list is a brief, not approved copy.
@@ -266,7 +266,7 @@ Why: datatug.app already serves the scripts from the one place that is deployed 
 | Might-be-true | The Russian home page earns visits. | Not measured for now: the sites carry no analytics. |
 | Might-be-true | Developers use the new DataTug.io home rather than going straight to the docs. | Not measured for now, for the same reason. |
 
-## SpecScore Integration
+## SpecsCore Integration
 
 - **New Features this would create:** none has been written, because the plan implements from this Idea. If they are written, they are, in this repository, `app-landing` (the DataTug.app landing site, its addresses, its Worker and the zone rules) and `io-platform-home` (the new DataTug.io home).
 - **Existing Features affected:** in this repository, under `website`: `home`, `pricing`, `compare`, `privacy`, `terms` and `knowledge-base` move to DataTug.app; of `apps`, the `web`, `ios` and `android` pages are retired and `cli` stays; `ai` stays. In `datatug/datatug`, the approved feature `product-profiles`: its criterion `hostname-selects-home` says a signed-in user who opens the application root on `datatug.app` lands on the workspace. It is amended: for the DataTug profile the application's start address is `/home`, and the root of `datatug.app` is the landing.
