@@ -32,6 +32,6 @@
     "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.65.0",
     "typescript": "7.0.2",
-    "wrangler": "4.169.0"
+    "wrangler": "4.171.0"
   }
 }
