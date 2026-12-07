@@ -103,23 +103,29 @@ path. Remote hosts and HTTPS origins are not supported by this bridge.
 Ask your agent:
 
 > Use DataTug to show the serving principal and SQL capability. List the projects,
-> discover one project's environments and sources, and show its saved SQL queries.
-> Inspect the selected query's SQL and declared parameters, then describe the
+> discover one project's environments and sources, and show its saved SQL or TugQL queries.
+> Inspect the selected query and its declared parameters, then describe the
 > tables it uses. Ask me for missing parameter values before running that saved
 > query. Use IDs returned by the tools.
 
-The server exposes these eight tools:
+The current CLI registers these twelve tools. A plain client lists all twelve.
+`datatug_apps_result` and `datatug_apps_rerun` are registered and listed only when
+the host negotiates an Apps session.
 
 | Tool | Result |
 | --- | --- |
 | `datatug_agent_info` | Effective serving principal and SQL capability |
 | `datatug_list_projects` | Configured project IDs |
 | `datatug_describe_project` | Environment, source, and entity IDs; connection targets and credentials omitted |
-| `datatug_list_queries` | Saved SQL query IDs and parameter declarations |
-| `datatug_get_query` | Saved SQL and typed parameter declarations; defaults and connection targets omitted |
+| `datatug_list_queries` | Saved SQL or TugQL query IDs and parameter declarations. Other query types are omitted |
+| `datatug_get_query` | Saved SQL or TugQL text and parameter declarations; defaults and connection targets omitted |
 | `datatug_list_tables` | Scanned source catalog |
-| `datatug_describe_table` | Table columns, keys, and allowed relationships |
-| `datatug_run_query` | Saved SQL results using bound parameter values and daemon authorization |
+| `datatug_describe_table` | Table columns, keys, and allowed relationships. Schema metadata, never table rows |
+| `datatug_run_query` | Saved SQL or TugQL results using bound parameter values and daemon authorization. Documented against SQLite |
+| `datatug_describe_meaning` | Each table's kind and meanings, each column's type, nullability, meaning and sensitivity label, and the joins. No row values |
+| `datatug_find_meaning` | Tables and columns whose names, entities or fields match the text, with their labels. No row values |
+| `datatug_read_table` | Rows of one table through the structured read boundary. Labelled columns are masked |
+| `datatug_propose_label` | The only write: a pending sensitivity label that can only be stricter. The project owner confirms or dismisses it. It does not write database rows |
 
 For the public [demo project](/en/docs/quickstart/), discover the saved query
 `customers/customer-purchases-by-genre` before running it. Once the returned IDs
@@ -143,9 +149,12 @@ It bounds returned rows, not database work.
 Parameter values are supplied by declared ID and bound by the database driver;
 they are not inserted into SQL text. An unscanned source has no catalog entries:
 scan it using the existing [CLI tools](/en/docs/reference/cli/) or describe a known
-table. The saved-query journey documented here uses native SQL with **SQLite**. TugQL,
-arbitrary SQL text, writes, generic HTTP forwarding and interactive query-builder
-tabs are outside this tool set. The separate MCP Apps developer preview below
+table. The saved-query journey documented here uses native SQL with **SQLite**. Saved
+TugQL also runs on SQLite through `datatug_list_queries`, `datatug_get_query` and
+`datatug_run_query`, on the structured-query path with the configured policies.
+Arbitrary SQL text, database-row writes, generic HTTP forwarding and interactive
+query-builder tabs are outside this tool set. The only project write is
+`datatug_propose_label`. The separate MCP Apps developer preview below
 explores only authorized saved-query results.
 
 ## MCP Apps developer preview: contributor reference host
@@ -276,5 +285,6 @@ network access to the daemon or its keys and no arbitrary SQL or write action.
 - **Access denied:** inspect `datatug_agent_info`, the serving principal's policy,
   and the explicit native SQL grant. A table-read permission does not authorize
   opaque SQL.
-- **No queries or tables:** check the discovered project/source IDs. Only saved
-  SQL queries are listed, and table listing uses an existing scan.
+- **No queries or tables:** check the discovered project/source IDs. Saved SQL
+  and saved TugQL queries are listed. Saved TugQL runs on SQLite. Other query
+  types are omitted, and table listing uses an existing scan.
