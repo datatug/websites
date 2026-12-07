@@ -29,7 +29,7 @@ const toc = [
 </section>
 <section id="read-only">
   <h2>Read-only is a choice you still have to make</h2>
-  <p>Giving an AI agent read-only database access is not automatic because a server exists. DataTug's tools omit writes, and native SQL stays off until a policy allows it. The database login should also be unable to write. The <a href="/en/pain-points/ungoverned-agent-database-access/">ungoverned agent</a> article says what happens when that login is too strong. A planned read-only connection control is labelled on the MCP page. It is not this explainer's promise.</p>
+  <p>Giving an AI agent read-only database access is not automatic because a server exists. The only write is <code>datatug_propose_label</code>, a stricter sensitivity label the owner confirms or dismisses. It does not write database rows. Native SQL stays off until a policy allows it. The database login should also be unable to write. The <a href="/en/pain-points/ungoverned-agent-database-access/">ungoverned agent</a> article says what happens when that login is too strong. A planned read-only connection control is labelled on the MCP page. It is not this explainer's promise.</p>
   <p><a href="/en/learn/sql/">SQL lessons</a> are the place to practise the language a saved query contains. <a href={LINKS.queryFirestoreWithSql}>Query Firestore with SQL</a> is a different CLI path, and it rejects SQL.</p>
 </section>
 </LearnLayout>

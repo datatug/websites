@@ -285,5 +285,6 @@ network access to the daemon or its keys and no arbitrary SQL or write action.
 - **Access denied:** inspect `datatug_agent_info`, the serving principal's policy,
   and the explicit native SQL grant. A table-read permission does not authorize
   opaque SQL.
-- **No queries or tables:** check the discovered project/source IDs. Only saved
-  SQL queries are listed, and table listing uses an existing scan.
+- **No queries or tables:** check the discovered project/source IDs. Saved SQL
+  and saved TugQL queries are listed. Saved TugQL runs on SQLite. Other query
+  types are omitted, and table listing uses an existing scan.

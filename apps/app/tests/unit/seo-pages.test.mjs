@@ -186,6 +186,9 @@ test('each new SEO page has one H1, a short title, a 140-160 character descripti
   assert.match(mcp, /saved TugQL/);
   assert.doesNotMatch(mcp, /eight tools/);
   assert.doesNotMatch(mcp, /do not include a write/);
+  assert.doesNotMatch(mcp, /omit writes/);
+  assert.doesNotMatch(read('en/learn/ai/what-is-an-mcp-server/index.html'), /omit writes/);
+  assert.match(decode(mcp.match(/<meta name="description" content="([^"]*)"/)[1]), /saved SQL and TugQL on SQLite/);
   assert.match(mcp, /<h2[^>]*>Frequently asked questions</);
   assert.match(mcp, /"@type":"FAQPage"/);
   assert.match(mcp, /What is a database MCP server\?/);

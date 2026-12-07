@@ -11,7 +11,7 @@ import '../../../styles/features.css';
 import '../../../styles/seo-article.css';
 
 const title = 'MCP database: a database MCP server';
-const description = "MCP database: DataTug's local database MCP server. The daemon keeps connections and policies, runs saved SQL, and refuses native SQL by default.";
+const description = "MCP database: a local database MCP server. The daemon keeps connections and policies, runs saved SQL and TugQL on SQLite, and refuses native SQL by default.";
 const crumbs = [
   { name: 'Home', href: '/', item: 'https://datatug.app/' },
   { name: 'Features', href: LINKS.features, item: 'https://datatug.app/en/features/' },
@@ -141,7 +141,7 @@ const faqLd = {
             <tr>
               <th scope="row">Read-only</th>
               <td>Only when the login itself cannot write.</td>
-              <td>The tools omit writes, and native SQL is off until you grant it. The login should still be unable to write. DataTug cannot shrink permissions the database already gave that login. The read-only connections control is planned. It is not a switch this setup enforces. Details are in <a href="#read-only">Give an agent read-only database access</a>.</td>
+              <td>Eleven of the twelve tools do not write. <code>datatug_propose_label</code> stores a stricter sensitivity label the owner confirms or dismisses. It does not write database rows. Native SQL is off until you grant it. The login should still be unable to write. DataTug cannot shrink permissions the database already gave that login. The read-only connections control is planned. It is not a switch this setup enforces. Details are in <a href="#read-only">Give an agent read-only database access</a>.</td>
             </tr>
             <tr>
               <th scope="row">Before a query runs</th>
