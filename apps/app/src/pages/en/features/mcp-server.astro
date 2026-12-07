@@ -17,7 +17,7 @@ const crumbs = [
   { name: 'Features', href: LINKS.features, item: 'https://datatug.app/en/features/' },
   { name: title, href: LINKS.mcpServer, item: 'https://datatug.app/en/features/mcp-server/' },
 ];
-const lede = 'MCP for database means an artificial intelligence (AI) application reaches a database through an MCP (Model Context Protocol) server. A database MCP server is that program: it offers database tools the application can call. Database MCP is a database reached through an MCP server. What people usually mean by MCP database is a database an AI assistant reaches through an MCP server. MCP server for database is another name for that same program. MCP server Postgres means the same local server when the project it serves includes PostgreSQL (often called Postgres). A Postgres MCP server is that server with PostgreSQL in the project. An SQLite MCP server is that server when the project includes SQLite, a file database, which is the database the published walkthrough runs. SQL (Structured Query Language) is the text a saved query may contain. The command-line interface (CLI) is the datatug program that starts the server. To give an AI agent read-only database access, use a database login that can only read, and use a server whose tools do not include writes.';
+const lede = 'MCP for database means an artificial intelligence (AI) application reaches a database through an MCP (Model Context Protocol) server. A database MCP server is that program: it offers database tools the application can call. Database MCP is a database reached through an MCP server. What people usually mean by MCP database is a database an AI assistant reaches through an MCP server. MCP server for database is another name for that same program. MCP server Postgres means the same local server when the project it serves includes PostgreSQL (often called Postgres). A Postgres MCP server is that server with PostgreSQL in the project. An SQLite MCP server is that server when the project includes SQLite, a file database, which is the database the published walkthrough runs. SQL (Structured Query Language) is the text a saved query may contain. TugQL is DataTug\'s query language for a saved structured query. The command-line interface (CLI) is the datatug program that starts the server. To give an AI agent read-only database access, use a database login that can only read. The only project write is a label proposal, and it does not write database rows.';
 
 const catalogueHref = (name: string) => {
   if (name === 'MongoDB') return LINKS.mongodbQueryTool;
@@ -25,7 +25,7 @@ const catalogueHref = (name: string) => {
   return `${LINKS.supportedDatabases}#${name.toLowerCase().replaceAll(' ', '-')}`;
 };
 
-/** Limits that are specific to these eight tools. The query cell is the catalogue's own wording. */
+/** Limits that are specific to these twelve tools. The query cell is the catalogue's own wording. */
 const mcpNote = (name: string) => {
   switch (name) {
     case 'SQLite':
@@ -39,19 +39,19 @@ const mcpNote = (name: string) => {
     case 'DuckDB':
       return 'Needs a cgo-enabled build and unrestricted access. The published walkthrough was not run on DuckDB.';
     case 'BigQuery':
-      return 'The catalogue path is a dedicated command-line preview, then approve, then run, with a byte cap. That flow is not one of these eight tools.';
+      return 'The catalogue path is a dedicated command-line preview, then approve, then run, with a byte cap. That flow is not one of these twelve tools.';
     case 'Redis':
       return 'Saved project queries, SQL, and TugQL are unavailable on this source, so these tools do not run this path.';
     case 'REST APIs':
-      return 'The catalogue reads saved HTTP (Hypertext Transfer Protocol) query definitions. Generic HTTP forwarding is outside these eight tools, and only saved SQL queries are listed.';
+      return 'The catalogue reads saved HTTP (Hypertext Transfer Protocol) query definitions. datatug_list_queries lists saved SQL and saved TugQL. Other query types are omitted, and generic HTTP forwarding is outside these twelve tools.';
     case 'OpenVaultDB':
-      return 'The catalogue path is read-only TugQL, and OpenVaultDB enforces its own access policies. These eight tools run saved SQL and do not run TugQL.';
+      return 'The catalogue path is read-only TugQL, and OpenVaultDB enforces its own access policies. Saved TugQL through these tools is documented against SQLite, not against OpenVaultDB.';
     case 'ClickHouse':
-      return 'Native SQL goes through the query clickhouse command. The supported-databases page says those command-line reads have not been run end to end yet. These eight tools do not call that command.';
+      return 'Native SQL goes through the query clickhouse command. The supported-databases page says those command-line reads have not been run end to end yet. These twelve tools do not call that command.';
     case 'inGitDB':
-      return 'The catalogue path is collection queries, and SQL support is not implied. These tools run saved SQL and do not run that path.';
+      return 'The catalogue path is collection queries, and SQL support is not implied. These twelve tools run saved SQL and saved TugQL on SQLite. They do not run this collection path.';
     default:
-      return 'These eight tools run saved SQL from the served project. This catalogue path is not that saved-SQL tool, and the published walkthrough did not use this source.';
+      return 'These twelve tools run saved SQL, and saved TugQL on SQLite. This catalogue path is not that saved-query tool, and the published walkthrough did not use this source.';
   }
 };
 
@@ -60,7 +60,7 @@ const mcpDatabases = databases.filter((db: { group: string }) => db.group === 'i
 const faqs = [
   {
     q: 'What is a database MCP server?',
-    a: 'A database MCP server is a program that offers database tools to an artificial intelligence (AI) application over MCP (Model Context Protocol). DataTug\'s server is the datatug command, started as datatug mcp, talking to a local datatug serve daemon. The daemon holds connections and policies. The tools discover a project and run saved SQL (Structured Query Language). Native SQL is refused until the serving role allows it and the daemon is started with that permission.',
+    a: 'A database MCP server is a program that offers database tools to an artificial intelligence (AI) application over MCP (Model Context Protocol). DataTug\'s server is the datatug command, started as datatug mcp, talking to a local datatug serve daemon. The daemon holds connections and policies. The current release registers twelve tools. They discover a project and run saved SQL (Structured Query Language) or saved TugQL on SQLite. The only project write is datatug_propose_label, a stricter sensitivity label the owner confirms or dismisses. It does not write database rows. Native SQL is refused until the serving role allows it and the daemon is started with that permission.',
   },
   {
     q: 'What is an MCP database?',
@@ -68,11 +68,11 @@ const faqs = [
   },
   {
     q: 'Is the database MCP server read-only?',
-    a: 'The eight tools do not include a write, and native SQL stays off until the serving role has opaqueQuery set to true and the daemon is started with --allow-opaque-sql. That grant does not apply row or column filters. The database login should itself be unable to write, because DataTug cannot shrink permissions the database already gave that login. A separate read-only connections control is labelled planned on this page. It is not a switch this setup enforces.',
+    a: 'Eleven of the twelve tools do not write. The twelfth, datatug_propose_label, stores a pending sensitivity label that can only be stricter, and the project owner confirms or dismisses it. It does not write database rows. Native SQL stays off until the serving role has opaqueQuery set to true and the daemon is started with --allow-opaque-sql. That grant does not apply row or column filters. Saved TugQL on SQLite uses the structured-query path and the configured policies. The database login should itself be unable to write, because DataTug cannot shrink permissions the database already gave that login. A separate read-only connections control is labelled planned on this page. It is not a switch this setup enforces.',
   },
   {
     q: 'Which databases does it support?',
-    a: 'The tools use sources in the project the daemon is serving. They do not add a connector for each engine. The published walkthrough runs saved SQL on SQLite. PostgreSQL can be a source in that project: a session that loads access policies refuses PostgreSQL reads, and a session with no policies can run saved SQL. A catalogue row is not, by itself, a claim that these tools were verified on that engine. The table on this page lists each implemented catalogue source and that limit.',
+    a: 'The tools use sources in the project the daemon is serving. They do not add a connector for each engine. The published walkthrough runs saved SQL on SQLite. Saved TugQL also runs on SQLite through datatug_list_queries, datatug_get_query, and datatug_run_query. PostgreSQL can be a source in that project: a session that loads access policies refuses PostgreSQL reads, and a session with no policies can run saved SQL. A catalogue row is not, by itself, a claim that these tools were verified on that engine. The table on this page lists each implemented catalogue source and that limit.',
   },
   {
     q: 'Does it work with Claude Desktop?',
@@ -111,14 +111,14 @@ const faqLd = {
     <div class="seo-prose">
       <p>An MCP database server is the program between an AI application and a database. The application is the client. It starts <code>datatug mcp</code> on your machine. Standard input and output (stdio) is how that desktop client launches the process. <code>datatug mcp</code> does not open the database and does not start or stop the daemon. It talks to a <code>datatug serve</code> process you already started.</p>
       <p>The daemon is the piece in between. It holds the database connections, authentication, the serving principal, and the access policies. Those stay on the machine. The MCP configuration receives the path to the <code>datatug</code> binary and the daemon's loopback address. It does not receive a database password. <a href={LINKS.whatIsMcp}>What is an MCP server</a> defines the protocol. This section is the database-shaped version of that definition.</p>
-      <p>The agent then calls tools. The documentation publishes eight. Discovery tools list projects, environments, sources, saved SQL queries, and scanned tables. <code>datatug_get_query</code> returns the saved SQL and its parameter declarations. <code>datatug_run_query</code> runs that saved query. Parameter values are supplied by declared identifier and bound by the database driver. They are not inserted into the SQL text. Native SQL is refused by default. It runs only after the serving role has <code>opaqueQuery: true</code> for the <code>query</code> operation and the daemon is started with <code>--allow-opaque-sql</code>. That grant does not apply row filters or column allow-lists. TugQL, arbitrary SQL text, and writes are outside this tool set.</p>
+      <p>The current CLI release registers twelve tools. Discovery tools list projects, environments, sources, saved SQL and saved TugQL queries, and scanned tables. <code>datatug_get_query</code> returns the saved SQL or TugQL and its parameter declarations. <code>datatug_run_query</code> runs that saved query. Parameter values are supplied by declared identifier and bound by the database driver. They are not inserted into the SQL text. Execution of saved SQL and saved TugQL is documented against SQLite. Native SQL is refused by default. It runs only after the serving role has <code>opaqueQuery: true</code> for the <code>query</code> operation and the daemon is started with <code>--allow-opaque-sql</code>. That grant does not apply row filters or column allow-lists. Saved TugQL uses the structured-query path and the configured policies. Arbitrary SQL text is outside this set. The only project write is <code>datatug_propose_label</code>: it stores a pending sensitivity label that can only be stricter, and the project owner confirms or dismisses it. It does not write database rows.</p>
       <p><a href={LINKS.waysToUse}>Ways to use DataTug</a> shows this server as one of the agent doors, next to the browser and the terminal. <a href="/en/pain-points/ungoverned-agent-database-access/">Safe AI agent database access</a> is the longer account of what a pasted password gives away.</p>
     </div>
   </Section>
 
   <Section id="not-a-connection-string" title="How this differs from a raw connection string" band>
     <div class="seo-prose">
-      <p>A raw connection string is a database address plus a login, pasted into an agent's configuration or into the chat. The agent then holds whatever that login can do. DataTug's database MCP server puts the daemon between the agent and that login. The comparison below is the shipped behavior of these eight tools, plus the planned control the status pill above already labels.</p>
+      <p>A raw connection string is a database address plus a login, pasted into an agent's configuration or into the chat. The agent then holds whatever that login can do. DataTug's database MCP server puts the daemon between the agent and that login. The comparison below is the shipped behavior of these twelve tools, plus the planned control the status pill above already labels.</p>
       <div class="seo-table-wrap" tabindex="0" role="region" aria-label="Connection string and the DataTug MCP server">
         <table class="seo-table">
           <thead><tr><th scope="col">Question</th><th scope="col">A connection string in the agent</th><th scope="col">DataTug's database MCP server</th></tr></thead>
@@ -131,7 +131,7 @@ const faqLd = {
             <tr>
               <th scope="row">What the agent can run</th>
               <td>Whatever the login allows. If the login can write, a write is a successful statement.</td>
-              <td>Saved SQL that the project already contains. The eight tools do not include a write. Native SQL stays refused until you grant <code>opaqueQuery</code> and pass <code>--allow-opaque-sql</code>.</td>
+              <td>Saved SQL, and saved TugQL on SQLite. Eleven tools do not write. <code>datatug_propose_label</code> stores a stricter sensitivity label the owner confirms or dismisses. It does not write database rows. Native SQL stays refused until you grant <code>opaqueQuery</code> and pass <code>--allow-opaque-sql</code>.</td>
             </tr>
             <tr>
               <th scope="row">Policies</th>
@@ -151,7 +151,7 @@ const faqLd = {
           </tbody>
         </table>
       </div>
-      <p>Two other DataTug paths do have a look-before-you-run step, and neither is one of these eight tools. <a href={LINKS.queryBigQueryFromTheCommandLine}>Query BigQuery from the command line</a> is a dedicated CLI preview, then approve, then run, under a byte cap. The <a href="/en/features/query-workspace/">query workspace</a> shows composed SQL in Preview before a browser run. People comparing this server with the MCP line on dbeaver.io can read <a href={LINKS.compareDbeaver}>DBeaver alternatives</a>. That page quotes the line and does not describe behavior the line does not state.</p>
+      <p>Two other DataTug paths do have a look-before-you-run step, and neither is one of these twelve tools. <a href={LINKS.queryBigQueryFromTheCommandLine}>Query BigQuery from the command line</a> is a dedicated CLI preview, then approve, then run, under a byte cap. The <a href="/en/features/query-workspace/">query workspace</a> shows composed SQL in Preview before a browser run. People comparing this server with the MCP line on dbeaver.io can read <a href={LINKS.compareDbeaver}>DBeaver alternatives</a>. That page quotes the line and does not describe behavior the line does not state.</p>
     </div>
   </Section>
 
@@ -200,7 +200,7 @@ datatug mcp --help</code></pre>
         <li><strong>Local agent unavailable.</strong> Start <code>datatug serve</code>, keep that terminal running, and use the same host and port in <code>--agent-url</code>.</li>
         <li><strong>Authentication required.</strong> Run both processes as the same operating-system user, with the same <code>DATATUG_DAEMON_DIR</code> when you set it. Restart the MCP client after correcting that environment.</li>
         <li><strong>Access denied.</strong> Read <code>datatug_agent_info</code>, the serving principal's policy, and the native SQL grant. A table-read permission does not authorize opaque SQL.</li>
-        <li><strong>No queries or tables.</strong> Check the project and source identifiers the tools returned. Only saved SQL queries are listed. Table listing uses a scan that already exists. Scan with the <a href={LINKS.sqlCli}>SQL CLI tool</a>, or describe a table you already know.</li>
+        <li><strong>No queries or tables.</strong> Check the project and source identifiers the tools returned. <code>datatug_list_queries</code> lists saved SQL and saved TugQL. Other query types are omitted. Table listing uses a scan that already exists. Scan with the <a href={LINKS.sqlCli}>SQL CLI tool</a>, or describe a table you already know.</li>
       </ul>
       <p>The Claude Desktop JSON and the Codex command configure plain stdio tools. ChatGPT cannot directly launch this local stdio server. The <a href="https://datatug.ai/skills/">Claude Code skills plugin</a> is a separate integration. It is not this configuration. <a href="/en/pain-points/ungoverned-agent-database-access/">Safe AI agent database access</a> names both doors and still starts from the database role.</p>
     </div>
@@ -208,7 +208,7 @@ datatug mcp --help</code></pre>
 
   <Section id="tools" title="Discover, inspect, then run" band>
     <div class="seo-prose">
-      <p>The documentation's example prompt asks the agent to show the serving principal and SQL capability, list projects, discover environments and sources, show saved SQL queries, inspect the selected query, and ask for missing parameter values before running it. The server exposes these eight tools:</p>
+      <p>The documentation's example prompt asks the agent to show the serving principal and SQL capability, list projects, discover environments and sources, show saved queries, inspect the selected query, and ask for missing parameter values before running it. <code>pkg/mcpserver/server.go</code> in the current CLI registers these twelve tools. A plain client lists all twelve. Two further Apps tools stay hidden unless the host negotiates an Apps session.</p>
       <div class="seo-table-wrap" tabindex="0" role="region" aria-label="MCP tools">
         <table class="seo-table">
           <thead><tr><th scope="col">Tool</th><th scope="col">Result</th></tr></thead>
@@ -216,23 +216,27 @@ datatug mcp --help</code></pre>
             <tr><td><code>datatug_agent_info</code></td><td>Effective serving principal and SQL capability</td></tr>
             <tr><td><code>datatug_list_projects</code></td><td>Configured project identifiers</td></tr>
             <tr><td><code>datatug_describe_project</code></td><td>Environment, source, and entity identifiers. Connection targets and credentials are omitted.</td></tr>
-            <tr><td><code>datatug_list_queries</code></td><td>Saved SQL query identifiers and parameter declarations</td></tr>
-            <tr><td><code>datatug_get_query</code></td><td>Saved SQL and typed parameter declarations. Defaults and connection targets are omitted.</td></tr>
+            <tr><td><code>datatug_list_queries</code></td><td>Saved SQL or TugQL query identifiers and parameter declarations. Other query types are omitted.</td></tr>
+            <tr><td><code>datatug_get_query</code></td><td>Saved SQL or TugQL text and parameter declarations. Defaults and connection targets are omitted.</td></tr>
             <tr><td><code>datatug_list_tables</code></td><td>Scanned source catalog</td></tr>
-            <tr><td><code>datatug_describe_table</code></td><td>Table columns, keys, and allowed relationships</td></tr>
-            <tr><td><code>datatug_run_query</code></td><td>Saved SQL results using bound parameter values and daemon authorization</td></tr>
+            <tr><td><code>datatug_describe_table</code></td><td>Table columns, keys, and allowed relationships. Returns schema metadata, never table rows.</td></tr>
+            <tr><td><code>datatug_run_query</code></td><td>Saved SQL or TugQL results using bound parameter values and daemon authorization. Documented against SQLite.</td></tr>
+            <tr><td><code>datatug_describe_meaning</code></td><td>Each table's kind and meanings, each column's type, nullability, meaning, and effective sensitivity label, and the joins. No row values.</td></tr>
+            <tr><td><code>datatug_find_meaning</code></td><td>Tables and columns whose names, entities, or fields match the text, with their labels. No row values.</td></tr>
+            <tr><td><code>datatug_read_table</code></td><td>Rows of one table through the structured read boundary. Labelled columns are masked.</td></tr>
+            <tr><td><code>datatug_propose_label</code></td><td>The only write. A pending sensitivity label that can only be stricter. The project owner confirms or dismisses it. It does not write database rows.</td></tr>
           </tbody>
         </table>
       </div>
-      <p>The saved-query journey in that documentation uses native SQL with <a href="/en/supported-databases/#sqlite">SQLite</a>. For the public demo project it names <code>customers/customer-purchases-by-genre</code> before <code>datatug_run_query</code>. Parameter values are supplied by declared identifier and bound by the database driver. They are not inserted into SQL text. <code>limit</code> defaults to 100 and cannot exceed 500. It bounds returned rows, not database work.</p>
+      <p>The saved-query journey in that documentation uses native SQL with <a href="/en/supported-databases/#sqlite">SQLite</a>. Saved TugQL also runs on SQLite through the same list, get, and run tools. For the public demo project it names <code>customers/customer-purchases-by-genre</code> before <code>datatug_run_query</code>. Parameter values are supplied by declared identifier and bound by the database driver. They are not inserted into SQL text. <code>limit</code> defaults to 100 and cannot exceed 500. It bounds returned rows, not database work.</p>
       <p>Those tool results are how you <a href="/en/pain-points/text-to-sql-you-cannot-trust/">verify AI generated SQL</a>. The server does not write the statement. <a href="/en/pain-points/text-to-sql-you-cannot-trust/">Text to SQL accuracy</a> is the reading: the saved SQL and the table description have to be on screen before the number is trusted.</p>
-      <p>MCP server Postgres, as the opening defines it, is not a separate product. <a href="/en/supported-databases/#postgresql">PostgreSQL</a> is a CLI source in the catalogue. This server does not ship a separate Postgres-only tool. An agent reaches a Postgres source only when that source is in the project the daemon is serving. The published walkthrough runs saved SQL on SQLite. TugQL, arbitrary SQL text, writes, generic HTTP (Hypertext Transfer Protocol) forwarding, and interactive query-builder tabs are outside this tool set.</p>
+      <p>MCP server Postgres, as the opening defines it, is not a separate product. <a href="/en/supported-databases/#postgresql">PostgreSQL</a> is a CLI source in the catalogue. This server does not ship a separate Postgres-only tool. An agent reaches a Postgres source only when that source is in the project the daemon is serving. The published walkthrough runs saved SQL on SQLite, and saved TugQL runs on SQLite too. Arbitrary SQL text, database-row writes, generic HTTP (Hypertext Transfer Protocol) forwarding, and interactive query-builder tabs are outside this tool set. A cross-source TugQL join is a CLI feature, not one of these twelve tools.</p>
     </div>
   </Section>
 
   <Section id="databases" title="Which databases can the DataTug MCP server reach?">
     <div class="seo-prose">
-      <p>The MCP tools reach the sources in the DataTug project that the local <code>datatug serve</code> daemon is serving. They do not add a separate connector for each engine. <code>datatug_run_query</code> runs saved SQL. A catalogue row is not, by itself, a claim that these tools have been verified on that engine.</p>
+      <p>The MCP tools reach the sources in the DataTug project that the local <code>datatug serve</code> daemon is serving. They do not add a separate connector for each engine. <code>datatug_run_query</code> runs saved SQL, and saved TugQL on SQLite. A catalogue row is not, by itself, a claim that these tools have been verified on that engine.</p>
       <p>The published walkthrough runs saved SQL on <a href="/en/supported-databases/#sqlite">SQLite</a>. That is the SQLite MCP server this page means: the same local server, with a SQLite file in the project. <a href="/en/supported-databases/#postgresql">PostgreSQL</a> can be a source in the same served project. A Postgres MCP server, here, is that same server when the project includes PostgreSQL. This server does not ship a separate Postgres-only tool. A session that loads access policies refuses PostgreSQL reads. A session with no policies can still run saved SQL against a PostgreSQL source in that project. The serve example earlier on this page, which picks a role from the project's <code>policies/</code> directory, is that kind of policy session.</p>
       <p>The table lists every source the <a href={LINKS.supportedDatabases}>supported databases</a> catalogue marks as an implemented CLI path. The query cell is the catalogue's wording. The last cell is what this MCP page can add. Rows the catalogue marks unverified are omitted. The catalogue also lists limits such as CLI-only paths and Web user interface (UI) cells it has not verified.</p>
       <div class="seo-table-wrap" tabindex="0" role="region" aria-label="Databases and the MCP server">
@@ -252,14 +256,14 @@ datatug mcp --help</code></pre>
 
   <Section id="read-only" title="Give an agent read-only database access" band>
     <div class="seo-prose">
-      <p>Read-only here means two shipped limits, plus one control that is still planned. The eight tools do not include a write. Native SQL stays off until you grant <code>opaqueQuery</code> and pass <code>--allow-opaque-sql</code>, and that grant does not apply row or column filters. The database login should itself be unable to write. DataTug cannot shrink permissions the database already gave that login. The <a href="/en/pain-points/ungoverned-agent-database-access/">ungoverned agent access</a> article is the longer version of that risk.</p>
-      <p>The read-only connections pill above is planned. Do not treat it as a switch this setup already enforces. <a href={LINKS.whatIsMcp}>What is an MCP server</a> defines the protocol. <a href="/en/features/cross-source-joins/">Query multiple databases at once</a> is a separate CLI capability. It is not one of these eight tools.</p>
+      <p>Read-only here means two shipped limits on database rows, plus one control that is still planned. Eleven of the twelve tools do not write. <code>datatug_propose_label</code> stores a pending sensitivity label that can only be stricter, and the project owner confirms or dismisses it. It does not write database rows. Native SQL stays off until you grant <code>opaqueQuery</code> and pass <code>--allow-opaque-sql</code>, and that grant does not apply row or column filters. The database login should itself be unable to write. DataTug cannot shrink permissions the database already gave that login. The <a href="/en/pain-points/ungoverned-agent-database-access/">ungoverned agent access</a> article is the longer version of that risk.</p>
+      <p>The read-only connections pill above is planned. Do not treat it as a switch this setup already enforces. <a href={LINKS.whatIsMcp}>What is an MCP server</a> defines the protocol. <a href="/en/features/cross-source-joins/">Query multiple databases at once</a> is a separate CLI capability. It is not one of these twelve tools.</p>
     </div>
   </Section>
 
   <Section id="apps" title="MCP Apps is a developer preview">
     <div class="seo-prose">
-      <p>The saved-query explorer is a developer preview. The documentation says it was tested through a contributor reference host, not as a persistent viewer for your own projects, and that the Claude Desktop JSON and Codex command above configure plain stdio tools. They do not establish accepted desktop rendering. ChatGPT cannot directly launch this local stdio server. The full harness, checksums, and privacy modes are on the <a href="https://datatug.io/en/docs/integrations/mcp/">same documentation page</a>.</p>
+      <p>The saved-query explorer is a developer preview. The documentation says it was tested through a contributor reference host, not as a persistent viewer for your own projects, and that the Claude Desktop JSON and Codex command above configure plain stdio tools. They do not establish accepted desktop rendering. ChatGPT cannot directly launch this local stdio server. <code>datatug_apps_result</code> and <code>datatug_apps_rerun</code> are registered and listed only when the host negotiates an Apps session. A plain client does not see them, so the twelve tools above are the list that client gets. The full harness, checksums, and privacy modes are on the <a href="https://datatug.io/en/docs/integrations/mcp/">same documentation page</a>.</p>
       <p>Plain MCP returns saved SQL and query rows in tool results the model can see. The negotiated Apps path, when a host actually supports it, returns counts and a safe summary to the model. This page does not claim that your desktop client renders that view.</p>
     </div>
   </Section>

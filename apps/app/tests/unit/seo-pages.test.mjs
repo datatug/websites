@@ -179,6 +179,13 @@ test('each new SEO page has one H1, a short title, a 140-160 character descripti
   assert.match(mcp, /<h2[^>]*>What is an MCP database server\?</);
   assert.match(mcp, /<h2[^>]*>How this differs from a raw connection string</);
   assert.match(mcp, /<h2[^>]*>Which databases can the DataTug MCP server reach\?</);
+  assert.match(mcp, /datatug_describe_meaning/);
+  assert.match(mcp, /datatug_find_meaning/);
+  assert.match(mcp, /datatug_read_table/);
+  assert.match(mcp, /datatug_propose_label/);
+  assert.match(mcp, /saved TugQL/);
+  assert.doesNotMatch(mcp, /eight tools/);
+  assert.doesNotMatch(mcp, /do not include a write/);
   assert.match(mcp, /<h2[^>]*>Frequently asked questions</);
   assert.match(mcp, /"@type":"FAQPage"/);
   assert.match(mcp, /What is a database MCP server\?/);
@@ -562,7 +569,8 @@ test('the text to SQL accuracy page defines the terms, lists how generated SQL g
   assert.match(html, /datatug show/);
   assert.match(html, /schema browsing there is in preview/);
   assert.match(html, /Read-only access, as shipped, is two limits/);
-  assert.match(html, /The eight MCP tools do not include a write/);
+  assert.match(html, /The twelve MCP tools do not write database rows/);
+  assert.match(html, /datatug_propose_label/);
   assert.doesNotMatch(html, /connections control is planned/);
   assert.doesNotMatch(html, /control that is still planned/);
   assert.doesNotMatch(html, /"@type":"FAQPage"/);
