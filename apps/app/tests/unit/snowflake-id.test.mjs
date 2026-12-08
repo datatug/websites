@@ -11,6 +11,9 @@ import {
   UNIX_EPOCH,
   decodeSnowflakeId,
   smallestSnowflakeId,
+  snowflakeDecodeStatus,
+  snowflakeSplitClause,
+  snowflakeSplitLabels,
 } from '../../src/lib/snowflake-id.ts';
 
 test('the worked example decodes with the Twitter epoch to 2026-01-01 00:00:00.000 UTC, machine 35 and sequence 5', () => {
@@ -94,6 +97,35 @@ test('a custom epoch is a whole number of milliseconds, including a negative one
   assert.match(decodeSnowflakeId('0', (1n << 60n).toString()).error, /outside the range/);
 });
 
+test('the 5-bit labels follow the epoch control: Twitter and Unix, Discord, then Custom', () => {
+  const twitter = { high: 'Datacenter id (high 5 bits)', low: 'Worker id (low 5 bits)' };
+  assert.deepEqual(snowflakeSplitLabels(TWITTER_EPOCH), twitter);
+  assert.deepEqual(snowflakeSplitLabels(UNIX_EPOCH), twitter);
+  assert.deepEqual(snowflakeSplitLabels(DISCORD_EPOCH), {
+    high: 'Internal worker ID (5 bits)',
+    low: 'Internal process ID (5 bits)',
+  });
+  assert.deepEqual(snowflakeSplitLabels('custom'), {
+    high: 'Machine bits (5 + 5), high 5',
+    low: 'Machine bits (5 + 5), low 5',
+  });
+  assert.equal(snowflakeSplitClause(TWITTER_EPOCH, '1', '3'), 'datacenter 1, worker 3');
+  assert.equal(snowflakeSplitClause(UNIX_EPOCH, '1', '3'), 'datacenter 1, worker 3');
+  assert.equal(snowflakeSplitClause(DISCORD_EPOCH, '1', '3'), 'internal worker ID 1, internal process ID 3');
+  assert.equal(snowflakeSplitClause('custom', '1', '3'), 'machine bits (5 + 5), high 5 is 1, low 5 is 3');
+  const decoded = decodeSnowflakeId(EXAMPLE_SNOWFLAKE_ID, TWITTER_EPOCH);
+  assert.equal(
+    snowflakeDecodeStatus(TWITTER_EPOCH, decoded),
+    '2026-01-01T00:00:00.000Z. Milliseconds since 1970: 1767225600000. Machine id 35, datacenter 1, worker 3. Sequence 5.',
+  );
+  const discordStatus = snowflakeDecodeStatus(DISCORD_EPOCH, decoded);
+  assert.match(discordStatus, /internal worker ID 1, internal process ID 3/);
+  assert.doesNotMatch(discordStatus, /datacenter/);
+  const customStatus = snowflakeDecodeStatus('custom', decoded);
+  assert.match(customStatus, /machine bits \(5 \+ 5\), high 5 is 1, low 5 is 3/);
+  assert.doesNotMatch(customStatus, /datacenter|internal worker|internal process/);
+});
+
 test('the learn page builds the decoder from this module and does not send the ID anywhere', () => {
   const page = readFileSync(new URL('../../src/pages/en/learn/sql/snowflake-id.astro', import.meta.url), 'utf8');
   assert.match(page, /from '\.\.\/\.\.\/\.\.\/\.\.\/lib\/snowflake-id'/);
@@ -105,4 +137,8 @@ test('the learn page builds the decoder from this module and does not send the I
   assert.match(page, /There is no separate Snowflake-ID decoder command in the DataTug CLI/);
   assert.match(page, /not a CLI feature/);
   assert.doesNotMatch(page, /LinkedIn/);
+  assert.match(page, /snowflakeSplitLabels\(epochSelect\.value\)/);
+  assert.match(page, /snowflakeDecodeStatus\(epochSelect\.value, result\)/);
+  assert.match(page, /data-snowflake-label="high"/);
+  assert.match(page, /data-snowflake-label="low"/);
 });

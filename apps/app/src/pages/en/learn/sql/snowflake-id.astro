@@ -11,6 +11,8 @@ import {
   UNIX_EPOCH,
   decodeSnowflakeId,
   smallestSnowflakeId,
+  snowflakeDecodeStatus,
+  snowflakeSplitLabels,
 } from '../../../../lib/snowflake-id';
 
 const description = 'Snowflake ID decoder: what a Snowflake ID is and how to decode it. Bit layout, the Twitter epoch, a worked example, and the timestamp in SQL.';
@@ -28,6 +30,7 @@ const toc = [
 ];
 const decoded = decodeSnowflakeId(EXAMPLE_SNOWFLAKE_ID, TWITTER_EPOCH);
 const smallest = smallestSnowflakeId(EXAMPLE_ISO, TWITTER_EPOCH);
+const splitLabels = snowflakeSplitLabels(TWITTER_EPOCH);
 if (!decoded.ok) throw new Error(decoded.error);
 if (decoded.iso !== EXAMPLE_ISO || decoded.timestampMs !== '1767225600000' || decoded.machineId !== '35' || decoded.datacenterId !== '1' || decoded.workerId !== '3' || decoded.sequence !== '5') {
   throw new Error('The Snowflake ID example no longer decodes to the worked example on this page.');
@@ -93,13 +96,13 @@ const faqLd = {
     </div>
     <p class="snowflake-actions"><button type="button" data-snowflake-decode>Decode</button></p>
     <p id="snowflake-error" class="snowflake-error" data-snowflake-error hidden></p>
-    <p class="snowflake-status" data-snowflake-status role="status">{decoded.iso}. Milliseconds since 1970: {decoded.timestampMs}. Machine id {decoded.machineId}, datacenter {decoded.datacenterId}, worker {decoded.workerId}. Sequence {decoded.sequence}.</p>
+    <p class="snowflake-status" data-snowflake-status role="status">{snowflakeDecodeStatus(TWITTER_EPOCH, decoded)}</p>
     <dl class="snowflake-fields">
       <div class="snowflake-wide"><dt>Timestamp (UTC, ISO 8601)</dt><dd data-field="iso">{decoded.iso}</dd></div>
       <div class="snowflake-wide"><dt>Milliseconds since 1970</dt><dd data-field="ms">{decoded.timestampMs}</dd></div>
       <div><dt>Machine id (10 bits)</dt><dd data-field="machine">{decoded.machineId}</dd></div>
-      <div><dt>Datacenter id (high 5 bits)</dt><dd data-field="datacenter">{decoded.datacenterId}</dd></div>
-      <div><dt>Worker id (low 5 bits)</dt><dd data-field="worker">{decoded.workerId}</dd></div>
+      <div><dt data-snowflake-label="high">{splitLabels.high}</dt><dd data-field="datacenter">{decoded.datacenterId}</dd></div>
+      <div><dt data-snowflake-label="low">{splitLabels.low}</dt><dd data-field="worker">{decoded.workerId}</dd></div>
       <div><dt>Sequence (12 bits)</dt><dd data-field="sequence">{decoded.sequence}</dd></div>
     </dl>
     <p>Machine id is the 10 bits above the sequence. Twitter's IdWorker splits them into a datacenter id (high 5) and a worker id (low 5). Discord's docs use those same two 5-bit fields and name them internal worker id and internal process id. The numbers are the bits; the names depend on who issued the ID.</p>
@@ -238,7 +241,7 @@ SELECT FROM_UNIXTIME(((2006515713438789637 &gt;&gt; 22) + 1288834974657) / 1000.
 ]} />
 <script type="application/ld+json" set:html={JSON.stringify(faqLd).replace(/</g, '\\u003c')} />
 <script>
-  import { decodeSnowflakeId, smallestSnowflakeId } from '../../../../lib/snowflake-id';
+  import { decodeSnowflakeId, smallestSnowflakeId, snowflakeDecodeStatus, snowflakeSplitLabels } from '../../../../lib/snowflake-id';
 
   const form = document.querySelector<HTMLFormElement>('[data-snowflake-decoder]');
   if (form) {
@@ -259,13 +262,22 @@ SELECT FROM_UNIXTIME(((2006515713438789637 &gt;&gt; 22) + 1288834974657) / 1000.
     const workerId = field('worker');
     const sequence = field('sequence');
     const smallest = field('smallest');
-    if (idInput && epochSelect && customLabel && customInput && error && status && timeInput && reverseError && reverseStatus && iso && timestampMs && machineId && datacenterId && workerId && sequence && smallest) {
+    const highLabel = form.querySelector<HTMLElement>('[data-snowflake-label="high"]');
+    const lowLabel = form.querySelector<HTMLElement>('[data-snowflake-label="low"]');
+    if (idInput && epochSelect && customLabel && customInput && error && status && timeInput && reverseError && reverseStatus && iso && timestampMs && machineId && datacenterId && workerId && sequence && smallest && highLabel && lowLabel) {
       const epochText = () => (epochSelect.value === 'custom' ? customInput.value : epochSelect.value);
       const blank = '—';
       let decodeTimer = 0;
       let reverseTimer = 0;
 
+      const applySplitLabels = () => {
+        const labels = snowflakeSplitLabels(epochSelect.value);
+        highLabel.textContent = labels.high;
+        lowLabel.textContent = labels.low;
+      };
+
       const paintDecode = (announce: boolean) => {
+        applySplitLabels();
         const result = decodeSnowflakeId(idInput.value, epochText());
         if (!result.ok) {
           idInput.setAttribute('aria-invalid', result.field === 'id' ? 'true' : 'false');
@@ -291,7 +303,7 @@ SELECT FROM_UNIXTIME(((2006515713438789637 &gt;&gt; 22) + 1288834974657) / 1000.
         datacenterId.textContent = result.datacenterId;
         workerId.textContent = result.workerId;
         sequence.textContent = result.sequence;
-        if (announce) status.textContent = `${result.iso}. Milliseconds since 1970: ${result.timestampMs}. Machine id ${result.machineId}, datacenter ${result.datacenterId}, worker ${result.workerId}. Sequence ${result.sequence}.`;
+        if (announce) status.textContent = snowflakeDecodeStatus(epochSelect.value, result);
       };
 
       const paintReverse = (announce: boolean) => {
