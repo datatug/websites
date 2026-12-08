@@ -138,3 +138,50 @@ export function smallestSnowflakeId(timeText: string, epochText: string): Smalle
   if (delta >= TIMESTAMP_LIMIT) return fail(TIME_AFTER, 'time');
   return { ok: true, id: (delta << 22n).toString() };
 }
+
+export type SnowflakeSplitLabels = {
+  /** Bits 21–17. Twitter calls this the datacenter id. Discord calls it the internal worker ID. */
+  high: string;
+  /** Bits 16–12. Twitter calls this the worker id. Discord calls it the internal process ID. */
+  low: string;
+};
+
+const TWITTER_SPLIT_LABELS: SnowflakeSplitLabels = {
+  high: 'Datacenter id (high 5 bits)',
+  low: 'Worker id (low 5 bits)',
+};
+
+const DISCORD_SPLIT_LABELS: SnowflakeSplitLabels = {
+  high: 'Internal worker ID (5 bits)',
+  low: 'Internal process ID (5 bits)',
+};
+
+const CUSTOM_SPLIT_LABELS: SnowflakeSplitLabels = {
+  high: 'Machine bits (5 + 5), high 5',
+  low: 'Machine bits (5 + 5), low 5',
+};
+
+/**
+ * Names for the two 5-bit fields. `epochChoice` is the decoder's epoch control
+ * ("custom", or a preset's millisecond value), not a typed custom epoch.
+ * Twitter/X and Unix keep datacenter and worker. Discord uses the names in its docs.
+ * Custom names the bits without picking a product. English only: the learn page is /en/.
+ */
+export function snowflakeSplitLabels(epochChoice: string): SnowflakeSplitLabels {
+  if (epochChoice === DISCORD_EPOCH) return DISCORD_SPLIT_LABELS;
+  if (epochChoice === 'custom') return CUSTOM_SPLIT_LABELS;
+  return TWITTER_SPLIT_LABELS;
+}
+
+/** Machine-split clause of the decoder status. Twitter and Unix keep the published wording. */
+export function snowflakeSplitClause(epochChoice: string, high: string, low: string): string {
+  if (epochChoice === DISCORD_EPOCH) return `internal worker ID ${high}, internal process ID ${low}`;
+  if (epochChoice === 'custom') return `machine bits (5 + 5), high 5 is ${high}, low 5 is ${low}`;
+  return `datacenter ${high}, worker ${low}`;
+}
+
+/** Status sentence for one successful decode. The epoch choice selects the 5-bit names. */
+export function snowflakeDecodeStatus(epochChoice: string, fields: SnowflakeFields): string {
+  const clause = snowflakeSplitClause(epochChoice, fields.datacenterId, fields.workerId);
+  return `${fields.iso}. Milliseconds since 1970: ${fields.timestampMs}. Machine id ${fields.machineId}, ${clause}. Sequence ${fields.sequence}.`;
+}
