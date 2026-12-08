@@ -114,8 +114,8 @@ const pages = [
   {
     file: 'en/learn/sql/snowflake-id/index.html',
     url: 'https://datatug.app/en/learn/sql/snowflake-id/',
-    h1: 'Snowflake ID: what it is and how to decode',
-    phrases: ['what is a snowflake id', 'snowflake id', 'snowflake ids', 'snowflake identifier', 'convert a snowflake id to a timestamp in sql', 'structured query language', 'coordinated universal time', 'universally unique identifier', 'universally unique lexicographically sortable identifier'],
+    h1: 'Snowflake ID decoder: what it is and how to decode',
+    phrases: ['what is a snowflake id', 'snowflake id', 'snowflake ids', 'snowflake identifier', 'snowflake id decoder', 'twitter snowflake decoder', 'discord snowflake decoder', 'convert a snowflake id to a timestamp in sql', 'structured query language', 'coordinated universal time', 'universally unique identifier', 'universally unique lexicographically sortable identifier'],
   },
   {
     file: 'en/learn/sql/query-bigquery-from-the-command-line/index.html',
@@ -491,6 +491,7 @@ test('the Snowflake ID learn page defines each term, shows checked arithmetic, a
   const lede = decode(stripTags(html.match(/<p class="learn-lede">([\s\S]*?)<\/p>/)[1]));
   assert.match(lede, /What is a Snowflake ID\?/);
   assert.match(lede, /Snowflake ID \(identifier\)/);
+  assert.match(lede, /A decoder reads that integer and writes the time and the other fields back out/);
   assert.match(lede, /An epoch is the instant those timestamps count from/);
   assert.match(lede, /SQL \(Structured Query Language\)/);
   assert.match(lede, /UTC \(Coordinated Universal Time\)/);
@@ -507,18 +508,37 @@ test('the Snowflake ID learn page defines each term, shows checked arithmetic, a
   assert.match(html, /"@type":"FAQPage"/);
   assert.match(html, /What is a Snowflake ID\?/);
   assert.match(html, /How do I decode a Snowflake ID\?/);
+  assert.match(html, /How do I decode a Snowflake ID online\?/);
+  assert.match(html, /id="decoder"/);
+  assert.match(html, /nothing you type is sent anywhere/);
+  assert.match(html, /value="2006515713438789637"/);
+  assert.match(html, /2026-01-01T00:00:00\.000Z/);
+  assert.match(html, /data-field="machine"[^>]*>\s*35\s*</);
+  assert.match(html, /data-field="sequence"[^>]*>\s*5\s*</);
+  assert.match(html, /data-field="smallest"[^>]*>\s*2006515713438646272\s*</);
+  assert.match(html, /href="#decoder"/);
+  assert.match(html, /datetime="2026-12-08"/);
+  assert.match(html, /no separate Snowflake-ID decoder command in the DataTug CLI/);
+  assert.match(html, /not a CLI feature/);
+  assert.doesNotMatch(html, /LinkedIn/);
   assert.match(html, /Are Snowflake IDs unique\?/);
   assert.match(html, /Are Snowflake IDs sortable\?/);
   assert.match(html, /<link rel="canonical" href="https:\/\/datatug\.app\/en\/learn\/sql\/snowflake-id\/"/);
   assert.doesNotMatch(html, /<link rel="alternate" hreflang="pl"/);
   assert.match(html, /account identifier/);
   const description = decode(html.match(/<meta name="description" content="([^"]*)"/)[1]);
-  assert.match(description, /what it is, structure and how to decode it/);
+  assert.match(description, /Snowflake ID decoder/);
+  assert.match(description, /what a Snowflake ID is and how to decode it/);
   assert.match(read('en/learn/index.html'), /href="\/en\/learn\/sql\/snowflake-id\/"[^>]*>Snowflake ID: what it is and how to decode it/);
+  assert.match(read('en/learn/index.html'), /href="\/en\/learn\/sql\/snowflake-id\/#decoder"[^>]*>Snowflake ID decoder/);
   assert.match(read('en/learn/sql/index.html'), /href="\/en\/learn\/sql\/snowflake-id\/"[^>]*>What is a Snowflake ID/);
+  assert.match(read('en/learn/sql/index.html'), /href="\/en\/learn\/sql\/snowflake-id\/#decoder"[^>]*>Snowflake ID decoder/);
   assert.match(read('en/learn/sql/window-functions/index.html'), /href="\/en\/learn\/sql\/snowflake-id\/"[^>]*>What is a Snowflake ID/);
+  assert.match(read('en/learn/sql/window-functions/index.html'), /href="\/en\/learn\/sql\/snowflake-id\/#decoder"[^>]*>Snowflake ID decoder/);
   assert.match(read('en/learn/sql/query-bigquery-from-the-command-line/index.html'), /href="\/en\/learn\/sql\/snowflake-id\/"[^>]*>What is a Snowflake ID/);
+  assert.match(read('en/learn/sql/query-bigquery-from-the-command-line/index.html'), /href="\/en\/learn\/sql\/snowflake-id\/#decoder"[^>]*>Snowflake ID decoder/);
   assert.match(read('en/supported-databases/index.html'), /href="\/en\/learn\/sql\/snowflake-id\/"[^>]*>Snowflake ID/);
+  assert.match(read('en/supported-databases/index.html'), /href="\/en\/learn\/sql\/snowflake-id\/#decoder"[^>]*>Snowflake ID decoder/);
   const pl = read('pl/index.html');
   assert.match(pl, /<link rel="canonical" href="https:\/\/datatug\.app\/pl\/"/);
   assert.match(pl, /<link rel="alternate" hreflang="pl" href="https:\/\/datatug\.app\/pl\/"/);
