@@ -2,10 +2,21 @@
 import LearnLayout from '../../../../layouts/LearnLayout.astro';
 import Related from '../../../../components/inner/Related.astro';
 import { LINKS } from '../../../../links';
+import {
+  DISCORD_EPOCH,
+  EXAMPLE_ISO,
+  EXAMPLE_SMALLEST_ID,
+  EXAMPLE_SNOWFLAKE_ID,
+  TWITTER_EPOCH,
+  UNIX_EPOCH,
+  decodeSnowflakeId,
+  smallestSnowflakeId,
+} from '../../../../lib/snowflake-id';
 
-const description = 'Snowflake ID: what it is, structure and how to decode it. A 64-bit time-ordered identifier, the Twitter epoch, a worked example, and the timestamp in SQL.';
-const lede = 'What is a Snowflake ID? A Snowflake ID (identifier) is a 64-bit integer whose leading bits hold the time it was created, so the numbers sort roughly in that order. An epoch is the instant those timestamps count from. SQL (Structured Query Language) is the language the decode examples are written in. UTC (Coordinated Universal Time) is the clock the timestamps below use. A UUID (universally unique identifier) is a 128-bit identifier with a different layout. A ULID (Universally Unique Lexicographically Sortable Identifier) is another 128-bit identifier that also sorts by time. A command-line interface (CLI) is a program you run by typing commands in a terminal. An application programming interface (API) is how one program requests data from another.';
+const description = 'Snowflake ID decoder: what a Snowflake ID is and how to decode it. Bit layout, the Twitter epoch, a worked example, and the timestamp in SQL.';
+const lede = 'What is a Snowflake ID? A Snowflake ID (identifier) is a 64-bit integer whose leading bits hold the time it was created, so the numbers sort roughly in that order. A decoder reads that integer and writes the time and the other fields back out. An epoch is the instant those timestamps count from. SQL (Structured Query Language) is the language the decode examples are written in. UTC (Coordinated Universal Time) is the clock the timestamps below use. A UUID (universally unique identifier) is a 128-bit identifier with a different layout. A ULID (Universally Unique Lexicographically Sortable Identifier) is another 128-bit identifier that also sorts by time. A command-line interface (CLI) is a program you run by typing commands in a terminal. An application programming interface (API) is how one program requests data from another.';
 const toc = [
+  { id: 'decoder', label: 'Snowflake ID decoder' },
   { id: 'layout', label: 'Bit layout' },
   { id: 'example', label: 'Worked example' },
   { id: 'decode', label: 'Decode in SQL' },
@@ -15,6 +26,16 @@ const toc = [
   { id: 'questions', label: 'Questions' },
   { id: 'references', label: 'References' },
 ];
+const decoded = decodeSnowflakeId(EXAMPLE_SNOWFLAKE_ID, TWITTER_EPOCH);
+const smallest = smallestSnowflakeId(EXAMPLE_ISO, TWITTER_EPOCH);
+if (!decoded.ok) throw new Error(decoded.error);
+if (decoded.iso !== EXAMPLE_ISO || decoded.timestampMs !== '1767225600000' || decoded.machineId !== '35' || decoded.datacenterId !== '1' || decoded.workerId !== '3' || decoded.sequence !== '5') {
+  throw new Error('The Snowflake ID example no longer decodes to the worked example on this page.');
+}
+if (!smallest.ok) throw new Error(smallest.error);
+if (smallest.id !== EXAMPLE_SMALLEST_ID) {
+  throw new Error('The smallest Snowflake ID no longer matches the worked example on this page.');
+}
 const faqs = [
   {
     q: 'What is a Snowflake ID?',
@@ -22,7 +43,11 @@ const faqs = [
   },
   {
     q: 'How do I decode a Snowflake ID?',
-    a: 'Shift the ID right by 22 bits and add the issuer\'s epoch in milliseconds. That sum is milliseconds since 1970-01-01 UTC. For Twitter\'s epoch, 1288834974657, the Snowflake ID example 2006515713438789637 decodes to 2026-01-01 00:00:00.000 UTC, machine id 35 and sequence 5. Discord uses a different epoch, 1420070400000, so the same formula with the wrong epoch returns the wrong time. The SQL on this page does that shift in PostgreSQL, MySQL and SQLite.',
+    a: 'Shift the ID right by 22 bits and add the issuer\'s epoch in milliseconds. That sum is milliseconds since 1970-01-01 UTC. For Twitter\'s epoch, 1288834974657, the Snowflake ID example 2006515713438789637 decodes to 2026-01-01 00:00:00.000 UTC, machine id 35 and sequence 5. Discord uses a different epoch, 1420070400000, so the same formula with the wrong epoch returns the wrong time. The SQL on this page does that shift in PostgreSQL, MySQL and SQLite. The Snowflake ID decoder on this page does the same shifts in the browser.',
+  },
+  {
+    q: 'How do I decode a Snowflake ID online?',
+    a: 'Paste the ID into the Snowflake ID decoder on this page. A decoder reads the integer and writes the packed fields back out. It runs in your browser, and the ID is not sent anywhere. Choose the epoch, the instant the timestamp counts from. Twitter\'s published epoch is 1288834974657. Discord\'s documented epoch is 1420070400000. Unix epoch, 0, counts from 1970-01-01 00:00:00.000 UTC (Coordinated Universal Time). The result is the time in ISO 8601 (an international text format for dates and times), the milliseconds since 1970, the 10-bit machine id, the 5-bit plus 5-bit split, and the 12-bit sequence. The DataTug command-line interface (CLI) has no separate Snowflake-ID decoder command. This decoder is a tool on the page, not a CLI feature.',
   },
   {
     q: 'Are Snowflake IDs unique?',
@@ -43,7 +68,56 @@ const faqLd = {
   })),
 };
 ---
-<LearnLayout title="Snowflake ID: what it is and how to decode" description={description} lede={lede} article publishedDate="2026-11-16" modifiedDate="2026-12-03" examplesNote="The integer arithmetic was checked exactly. The SQLite statement was run on SQLite 3.45.1. The PostgreSQL and MySQL statements use those same shifts." toc={toc}>
+<LearnLayout title="Snowflake ID decoder: what it is and how to decode" description={description} lede={lede} article publishedDate="2026-11-16" modifiedDate="2026-12-08" examplesNote="The integer arithmetic was checked exactly. The SQLite statement was run on SQLite 3.45.1. The PostgreSQL and MySQL statements use those same shifts. The browser decoder uses those shifts too." toc={toc}>
+<section id="decoder">
+  <h2>Snowflake ID decoder</h2>
+  <p>A decoder reads a Snowflake ID and writes out the time and the other fields packed into it. Paste an ID to decode a Snowflake ID into a timestamp in UTC, shown as ISO 8601 (an international text format for dates and times), for example {EXAMPLE_ISO}. The form is a Snowflake ID converter: it reads an ID as a timestamp, and it builds the smallest ID for a timestamp. The decoder runs in your browser, and nothing you type is sent anywhere.</p>
+  <p>The field starts with the worked example below, {EXAMPLE_SNOWFLAKE_ID}. That ID was built for this page. It is not a live Twitter or Discord ID. With JavaScript turned off, the fields stay on that example and the Twitter/X epoch.</p>
+  <p>Choose the epoch the issuer used. The Twitter/X option is a Twitter snowflake decoder: it uses {TWITTER_EPOCH}, the epoch Twitter published in its 2010 IdWorker. The Discord option is a Discord snowflake decoder: it uses {DISCORD_EPOCH}, the epoch in Discord's snowflake documentation. Discord's docs put 42 bits in the timestamp, including the bit Twitter leaves at 0. This decoder accepts an ID only when it fits in 63 bits, so that bit is still 0. The Unix epoch option uses {UNIX_EPOCH}. The timestamp field is then already milliseconds since 1970-01-01 00:00:00.000 UTC. That option does not name a product. Custom takes a millisecond value you supply. The wrong epoch still returns a date, and the number does not say which epoch was used.</p>
+  <form class="snowflake-decoder" data-snowflake-decoder action="#decoder" method="get" autocomplete="off" novalidate onsubmit="return false">
+    <div class="comparison-controls">
+      <label class="snowflake-id-field" for="snowflake-id">Snowflake ID
+        <input id="snowflake-id" data-snowflake-id type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" value={EXAMPLE_SNOWFLAKE_ID} aria-invalid="false">
+      </label>
+      <label for="snowflake-epoch">Epoch
+        <select id="snowflake-epoch" data-snowflake-epoch>
+          <option value={TWITTER_EPOCH} selected>Twitter/X — {TWITTER_EPOCH}</option>
+          <option value={DISCORD_EPOCH}>Discord — {DISCORD_EPOCH}</option>
+          <option value={UNIX_EPOCH}>Unix epoch — {UNIX_EPOCH}</option>
+          <option value="custom">Custom milliseconds</option>
+        </select>
+      </label>
+      <label for="snowflake-epoch-custom" data-snowflake-custom hidden>Custom epoch (milliseconds)
+        <input id="snowflake-epoch-custom" data-snowflake-epoch-custom type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-invalid="false">
+      </label>
+    </div>
+    <p class="snowflake-actions"><button type="button" data-snowflake-decode>Decode</button></p>
+    <p id="snowflake-error" class="snowflake-error" data-snowflake-error hidden></p>
+    <p class="snowflake-status" data-snowflake-status role="status">{decoded.iso}. Milliseconds since 1970: {decoded.timestampMs}. Machine id {decoded.machineId}, datacenter {decoded.datacenterId}, worker {decoded.workerId}. Sequence {decoded.sequence}.</p>
+    <dl class="snowflake-fields">
+      <div class="snowflake-wide"><dt>Timestamp (UTC, ISO 8601)</dt><dd data-field="iso">{decoded.iso}</dd></div>
+      <div class="snowflake-wide"><dt>Milliseconds since 1970</dt><dd data-field="ms">{decoded.timestampMs}</dd></div>
+      <div><dt>Machine id (10 bits)</dt><dd data-field="machine">{decoded.machineId}</dd></div>
+      <div><dt>Datacenter id (high 5 bits)</dt><dd data-field="datacenter">{decoded.datacenterId}</dd></div>
+      <div><dt>Worker id (low 5 bits)</dt><dd data-field="worker">{decoded.workerId}</dd></div>
+      <div><dt>Sequence (12 bits)</dt><dd data-field="sequence">{decoded.sequence}</dd></div>
+    </dl>
+    <p>Machine id is the 10 bits above the sequence. Twitter's IdWorker splits them into a datacenter id (high 5) and a worker id (low 5). Discord's docs use those same two 5-bit fields and name them internal worker id and internal process id. The numbers are the bits; the names depend on who issued the ID.</p>
+    <h3>Timestamp to the smallest Snowflake ID</h3>
+    <p>The smallest ID for one millisecond is <code>(milliseconds since 1970 − epoch) &lt;&lt; 22</code>, with the machine id and the sequence both 0. That is the comparison value the SQL section uses. It follows the same epoch choice, and it stays in your browser too.</p>
+    <div class="comparison-controls">
+      <label class="snowflake-id-field" for="snowflake-time">UTC time (ISO 8601) or milliseconds since 1970
+        <input id="snowflake-time" data-snowflake-time type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" value={EXAMPLE_ISO} aria-invalid="false">
+      </label>
+    </div>
+    <p class="snowflake-actions"><button type="button" data-snowflake-smallest>Smallest ID</button></p>
+    <p id="snowflake-reverse-error" class="snowflake-error" data-snowflake-reverse-error hidden></p>
+    <p class="snowflake-status" data-snowflake-reverse-status role="status">Smallest Snowflake ID: {smallest.id}.</p>
+    <dl class="snowflake-fields">
+      <div class="snowflake-wide"><dt>Smallest Snowflake ID</dt><dd data-field="smallest">{smallest.id}</dd></div>
+    </dl>
+  </form>
+</section>
 <section id="layout">
   <h2>Snowflake ID bit layout</h2>
   <p>Twitter's 2010 description splits one 64-bit integer into a timestamp, a machine id and a sequence. The high bit stays 0 so the value remains positive when it is stored as a signed 64-bit integer. From the most significant bit down:</p>
@@ -57,7 +131,7 @@ const faqLd = {
 </section>
 <section id="example">
   <h2>Snowflake ID example, decoded</h2>
-  <p>This Snowflake ID example was built for this page. It is not a live Twitter or Discord ID. The inputs use Twitter's epoch:</p>
+  <p>This Snowflake ID example was built for this page. It is not a live Twitter or Discord ID. The inputs use Twitter's epoch. The <a href="#decoder">Snowflake ID decoder</a> above starts with this same ID, and its fields are this same timestamp, machine id and sequence.</p>
   <ul>
     <li>Timestamp: 2026-01-01 00:00:00.000 UTC, which is 1767225600000 milliseconds since 1970-01-01 00:00:00 UTC.</li>
     <li>Epoch: 1288834974657.</li>
@@ -66,7 +140,7 @@ const faqLd = {
     <li>Sequence: 5.</li>
   </ul>
   <p>The bit-shift formula, with <code>&lt;&lt;</code> meaning "shift left" (multiply by 2 to that power) and <code>|</code> meaning "combine bits":</p>
-<pre><code>id = ((timestamp_ms - epoch) &lt;&lt; 22) | (machine_id &lt;&lt; 12) | sequence</code></pre>
+<pre tabindex="0" aria-label="Snowflake ID formula"><code>id = ((timestamp_ms - epoch) &lt;&lt; 22) | (machine_id &lt;&lt; 12) | sequence</code></pre>
   <p>Two to the 22nd power is 4194304, and two to the 12th is 4096. Substituting the numbers:</p>
   <ul>
     <li>478390625343 shifted left by 22 = 478390625343 × 4194304 = 2006515713438646272.</li>
@@ -76,7 +150,7 @@ const faqLd = {
   </ul>
   <p>Twitter's own packing uses the same 22-bit shift, then places the datacenter at a shift of 17 and the worker at a shift of 12: (1 shifted left by 17) is 131072, (3 shifted left by 12) is 12288, and 131072 + 12288 + 5 = 143365. That is the same low part as 143360 + 5, so both formulas produce 2006515713438789637.</p>
   <p>To decode, shift right (drop the low bits) and mask with <code>&amp;</code> (keep only the bits set in the mask). 1023 is ten 1-bits, 31 is five, and 4095 is twelve:</p>
-<pre><code>timestamp_ms = (id &gt;&gt; 22) + epoch
+<pre tabindex="0" aria-label="Decode formula"><code>timestamp_ms = (id &gt;&gt; 22) + epoch
 machine_id   = (id &gt;&gt; 12) &amp; 1023
 datacenter   = (id &gt;&gt; 17) &amp; 31
 worker       = (id &gt;&gt; 12) &amp; 31
@@ -92,30 +166,30 @@ sequence     = id &amp; 4095</code></pre>
 </section>
 <section id="decode">
   <h2>How to convert a Snowflake ID to a timestamp in SQL</h2>
-  <p>The statements below apply the same shifts to 2006515713438789637. Replace the literal with your column, for example <code>(id &gt;&gt; 22) + 1288834974657</code>. Dividing by <code>1000.0</code> keeps the milliseconds; integer division by <code>1000</code> drops them. To find rows created after a moment, compute the smallest ID for that millisecond, <code>(milliseconds_since_1970 − epoch) &lt;&lt; 22</code>, and compare IDs with it.</p>
+  <p>The statements below apply the same shifts to 2006515713438789637. Replace the literal with your column, for example <code>(id &gt;&gt; 22) + 1288834974657</code>. Dividing by <code>1000.0</code> keeps the milliseconds; integer division by <code>1000</code> drops them. To find rows created after a moment, compute the smallest ID for that millisecond, <code>(milliseconds_since_1970 − epoch) &lt;&lt; 22</code>, and compare IDs with it. The <a href="#decoder">Snowflake ID decoder</a> builds that same smallest ID.</p>
   <h3>PostgreSQL</h3>
-<pre><code>SELECT to_timestamp(((2006515713438789637::bigint &gt;&gt; 22) + 1288834974657) / 1000.0)
+<pre tabindex="0" aria-label="PostgreSQL"><code>SELECT to_timestamp(((2006515713438789637::bigint &gt;&gt; 22) + 1288834974657) / 1000.0)
          AT TIME ZONE 'UTC'                       AS created_utc,   -- 2026-01-01 00:00:00
        (2006515713438789637::bigint &gt;&gt; 12) &amp; 1023 AS machine_id,     -- 35
        (2006515713438789637::bigint &gt;&gt; 17) &amp; 31   AS datacenter_id,  -- 1
        (2006515713438789637::bigint &gt;&gt; 12) &amp; 31   AS worker_id,      -- 3
        2006515713438789637::bigint &amp; 4095         AS sequence;       -- 5</code></pre>
   <h3>MySQL</h3>
-<pre><code>SET time_zone = '+00:00';  -- FROM_UNIXTIME returns the session time zone
+<pre tabindex="0" aria-label="MySQL"><code>SET time_zone = '+00:00';  -- FROM_UNIXTIME returns the session time zone
 SELECT FROM_UNIXTIME(((2006515713438789637 &gt;&gt; 22) + 1288834974657) / 1000.0) AS created_utc, -- 2026-01-01 00:00:00.0000
        (2006515713438789637 &gt;&gt; 12) &amp; 1023 AS machine_id,     -- 35
        (2006515713438789637 &gt;&gt; 17) &amp; 31   AS datacenter_id,  -- 1
        (2006515713438789637 &gt;&gt; 12) &amp; 31   AS worker_id,      -- 3
        2006515713438789637 &amp; 4095         AS sequence;       -- 5</code></pre>
   <h3>SQLite</h3>
-<pre><code>SELECT strftime('%Y-%m-%d %H:%M:%f',
+<pre tabindex="0" aria-label="SQLite"><code>SELECT strftime('%Y-%m-%d %H:%M:%f',
                 ((2006515713438789637 &gt;&gt; 22) + 1288834974657) / 1000.0,
                 'unixepoch')                  AS created_utc, -- 2026-01-01 00:00:00.000
        (2006515713438789637 &gt;&gt; 12) &amp; 1023 AS machine_id,   -- 35
        (2006515713438789637 &gt;&gt; 17) &amp; 31   AS datacenter_id, -- 1
        (2006515713438789637 &gt;&gt; 12) &amp; 31   AS worker_id,    -- 3
        2006515713438789637 &amp; 4095         AS sequence;     -- 5</code></pre>
-  <p>DataTug is a database tool. Its CLI runs read-only SQL on SQLite, PostgreSQL, MySQL, Oracle and SQL Server, which is the list in the <a href={LINKS.supportedDatabases}>supported databases</a> catalogue. The statements shown are for PostgreSQL, MySQL and SQLite, against a table that stores the IDs. Oracle and SQL Server need their own dialect of the same shifts. A server read on PostgreSQL, MySQL, Oracle and SQL Server uses <code>--no-policies</code> and should use a login that can only read; the <a href={LINKS.sqlCli}>SQL CLI tool</a> page says that. There is no separate Snowflake-ID decoder command. The example ID is also larger than the largest integer JavaScript stores exactly, 9007199254740991, so an API that sends Snowflake IDs to a browser usually sends them as text.</p>
+  <p>DataTug is a database tool. Its CLI runs read-only SQL on SQLite, PostgreSQL, MySQL, Oracle and SQL Server, which is the list in the <a href={LINKS.supportedDatabases}>supported databases</a> catalogue. The statements shown are for PostgreSQL, MySQL and SQLite, against a table that stores the IDs. Oracle and SQL Server need their own dialect of the same shifts. A server read on PostgreSQL, MySQL, Oracle and SQL Server uses <code>--no-policies</code> and should use a login that can only read; the <a href={LINKS.sqlCli}>SQL CLI tool</a> page says that. There is no separate Snowflake-ID decoder command in the DataTug CLI. The <a href="#decoder">Snowflake ID decoder</a> on this page runs in the browser and is not a CLI feature. The example ID is also larger than the largest integer JavaScript stores exactly, 9007199254740991, so an API that sends Snowflake IDs to a browser usually sends them as text.</p>
 </section>
 <section id="compare">
   <h2>Snowflake IDs, UUID, ULID and auto-increment</h2>
@@ -129,12 +203,12 @@ SELECT FROM_UNIXTIME(((2006515713438789637 &gt;&gt; 22) + 1288834974657) / 1000.
 </section>
 <section id="epochs">
   <h2>Other systems use their own epoch</h2>
-  <p>The layout is a pattern, not one standard. Discord's snowflakes use the epoch 1420070400000, the first second of 2015 UTC, which is 2015-01-01 00:00:00.000 UTC. Discord documents 42 bits of timestamp, then 5 bits of internal worker id, 5 bits of internal process id and 12 bits of increment. The timestamp is still the value after a right shift of 22, added to Discord's epoch rather than Twitter's. Using Twitter's epoch on a Discord ID, or the reverse, produces a wrong date and no error. Check which system issued the ID before you trust the timestamp.</p>
+  <p>The layout is a pattern, not one standard. Discord's snowflakes use the epoch 1420070400000, the first second of 2015 UTC, which is 2015-01-01 00:00:00.000 UTC. Discord documents 42 bits of timestamp, then 5 bits of internal worker id, 5 bits of internal process id and 12 bits of increment. The timestamp is still the value after a right shift of 22, added to Discord's epoch rather than Twitter's. Using Twitter's epoch on a Discord ID, or the reverse, produces a wrong date and no error. Check which system issued the ID before you trust the timestamp. The <a href="#decoder">Snowflake ID decoder</a> asks for that epoch before it shows a time.</p>
 </section>
 <section id="warehouse">
   <h2>A Snowflake ID is not a Snowflake account identifier</h2>
   <p>Snowflake, the cloud data warehouse, shares only the name. A search for "snowflake identifier" or "snowflake account identifier" is often about that product's account name, not about this 64-bit integer. The account identifier Snowflake documents is a name: the preferred form joins the organization name and the account name with a hyphen, and an older form uses an account locator. It is not a millisecond timestamp packed into an integer, and this page does not decode it.</p>
-  <p>A Snowflake ID can be stored in any database. DataTug's catalogue lists the warehouse separately, as native command-line reads (the configuration names an account endpoint, warehouse, database, schema and role). The catalogue does not verify a browser connection for that row, and those reads are not a decoder for Snowflake IDs. The row is on the <a href={`${LINKS.supportedDatabases}#snowflake`}>supported databases</a> page. BigQuery is a different cloud warehouse; <a href={LINKS.queryBigQueryFromTheCommandLine}>query BigQuery from the command line</a> is DataTug's dedicated CLI path for it.</p>
+  <p>A Snowflake ID can be stored in any database. DataTug's catalogue lists the warehouse separately, as native command-line reads (the configuration names an account endpoint, warehouse, database, schema and role). The catalogue does not verify a browser connection for that row, and those reads are not a decoder for Snowflake IDs. The <a href="#decoder">Snowflake ID decoder</a> on this page is separate: it runs in the browser, and the CLI still has no Snowflake-ID decoder command. The row is on the <a href={`${LINKS.supportedDatabases}#snowflake`}>supported databases</a> page. BigQuery is a different cloud warehouse; <a href={LINKS.queryBigQueryFromTheCommandLine}>query BigQuery from the command line</a> is DataTug's dedicated CLI path for it.</p>
 </section>
 <section id="questions">
   <h2>Frequently asked questions</h2>
@@ -163,7 +237,175 @@ SELECT FROM_UNIXTIME(((2006515713438789637 &gt;&gt; 22) + 1288834974657) / 1000.
   { href: LINKS.sqlCli, text: 'SQL CLI tool and terminal database client' },
 ]} />
 <script type="application/ld+json" set:html={JSON.stringify(faqLd).replace(/</g, '\\u003c')} />
+<script>
+  import { decodeSnowflakeId, smallestSnowflakeId } from '../../../../lib/snowflake-id';
+
+  const form = document.querySelector<HTMLFormElement>('[data-snowflake-decoder]');
+  if (form) {
+    const idInput = form.querySelector<HTMLInputElement>('[data-snowflake-id]');
+    const epochSelect = form.querySelector<HTMLSelectElement>('[data-snowflake-epoch]');
+    const customLabel = form.querySelector<HTMLElement>('[data-snowflake-custom]');
+    const customInput = form.querySelector<HTMLInputElement>('[data-snowflake-epoch-custom]');
+    const error = form.querySelector<HTMLElement>('[data-snowflake-error]');
+    const status = form.querySelector<HTMLElement>('[data-snowflake-status]');
+    const timeInput = form.querySelector<HTMLInputElement>('[data-snowflake-time]');
+    const reverseError = form.querySelector<HTMLElement>('[data-snowflake-reverse-error]');
+    const reverseStatus = form.querySelector<HTMLElement>('[data-snowflake-reverse-status]');
+    const field = (name: string) => form.querySelector<HTMLElement>(`[data-field="${name}"]`);
+    const iso = field('iso');
+    const timestampMs = field('ms');
+    const machineId = field('machine');
+    const datacenterId = field('datacenter');
+    const workerId = field('worker');
+    const sequence = field('sequence');
+    const smallest = field('smallest');
+    if (idInput && epochSelect && customLabel && customInput && error && status && timeInput && reverseError && reverseStatus && iso && timestampMs && machineId && datacenterId && workerId && sequence && smallest) {
+      const epochText = () => (epochSelect.value === 'custom' ? customInput.value : epochSelect.value);
+      const blank = '—';
+      let decodeTimer = 0;
+      let reverseTimer = 0;
+
+      const paintDecode = (announce: boolean) => {
+        const result = decodeSnowflakeId(idInput.value, epochText());
+        if (!result.ok) {
+          idInput.setAttribute('aria-invalid', result.field === 'id' ? 'true' : 'false');
+          customInput.setAttribute('aria-invalid', result.field === 'epoch' ? 'true' : 'false');
+          error.hidden = false;
+          error.textContent = result.error;
+          iso.textContent = blank;
+          timestampMs.textContent = blank;
+          machineId.textContent = blank;
+          datacenterId.textContent = blank;
+          workerId.textContent = blank;
+          sequence.textContent = blank;
+          if (announce) status.textContent = result.error;
+          return;
+        }
+        idInput.setAttribute('aria-invalid', 'false');
+        customInput.setAttribute('aria-invalid', 'false');
+        error.hidden = true;
+        error.textContent = '';
+        iso.textContent = result.iso;
+        timestampMs.textContent = result.timestampMs;
+        machineId.textContent = result.machineId;
+        datacenterId.textContent = result.datacenterId;
+        workerId.textContent = result.workerId;
+        sequence.textContent = result.sequence;
+        if (announce) status.textContent = `${result.iso}. Milliseconds since 1970: ${result.timestampMs}. Machine id ${result.machineId}, datacenter ${result.datacenterId}, worker ${result.workerId}. Sequence ${result.sequence}.`;
+      };
+
+      const paintReverse = (announce: boolean) => {
+        const result = smallestSnowflakeId(timeInput.value, epochText());
+        if (!result.ok) {
+          timeInput.setAttribute('aria-invalid', result.field === 'time' ? 'true' : 'false');
+          customInput.setAttribute('aria-invalid', result.field === 'epoch' ? 'true' : 'false');
+          reverseError.hidden = false;
+          reverseError.textContent = result.error;
+          smallest.textContent = blank;
+          if (announce) reverseStatus.textContent = result.error;
+          return;
+        }
+        timeInput.setAttribute('aria-invalid', 'false');
+        customInput.setAttribute('aria-invalid', 'false');
+        reverseError.hidden = true;
+        reverseError.textContent = '';
+        smallest.textContent = result.id;
+        if (announce) reverseStatus.textContent = `Smallest Snowflake ID: ${result.id}.`;
+      };
+
+      const scheduleDecode = () => {
+        paintDecode(false);
+        window.clearTimeout(decodeTimer);
+        decodeTimer = window.setTimeout(() => paintDecode(true), 300);
+      };
+      const scheduleReverse = () => {
+        paintReverse(false);
+        window.clearTimeout(reverseTimer);
+        reverseTimer = window.setTimeout(() => paintReverse(true), 300);
+      };
+
+      form.addEventListener('submit', (event) => event.preventDefault());
+      idInput.addEventListener('input', scheduleDecode);
+      timeInput.addEventListener('input', scheduleReverse);
+      customInput.addEventListener('input', () => {
+        if (epochSelect.value !== 'custom') return;
+        scheduleDecode();
+        scheduleReverse();
+      });
+      epochSelect.addEventListener('change', () => {
+        customLabel.hidden = epochSelect.value !== 'custom';
+        paintDecode(true);
+        paintReverse(true);
+      });
+      form.querySelector<HTMLButtonElement>('[data-snowflake-decode]')?.addEventListener('click', () => {
+        window.clearTimeout(decodeTimer);
+        paintDecode(true);
+      });
+      form.querySelector<HTMLButtonElement>('[data-snowflake-smallest]')?.addEventListener('click', () => {
+        window.clearTimeout(reverseTimer);
+        paintReverse(true);
+      });
+    }
+  }
+</script>
 </LearnLayout>
 <style>
   pre { overflow-x: auto; max-width: 100%; }
+  .snowflake-decoder {
+    position: relative;
+    margin: 1rem 0 1.5rem;
+    padding: 1rem 1.1rem 1.2rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.4rem;
+    background: var(--color-bg-band);
+  }
+  .snowflake-decoder .comparison-controls { align-items: end; }
+  .snowflake-id-field { flex: 1 1 18rem; min-width: 0; }
+  .snowflake-decoder input[type="text"],
+  .snowflake-decoder select {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .snowflake-decoder input[type="text"] {
+    font: inherit;
+    font-size: 0.95rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid #7c96be;
+    border-radius: 0.3rem;
+    background: #fff;
+    color: #102047;
+  }
+  .snowflake-actions { margin: 0.8rem 0 0; }
+  .snowflake-error { color: #8a1c12; font-weight: 700; margin: 0.8rem 0 0; }
+  .snowflake-status {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .snowflake-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    gap: 0.75rem 1.2rem;
+    margin: 1rem 0;
+  }
+  .snowflake-fields div { margin: 0; min-width: 0; }
+  .snowflake-wide { grid-column: 1 / -1; }
+  .snowflake-fields dt { font-size: 0.78rem; font-weight: 700; }
+  .snowflake-fields dd {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+  }
 </style>
