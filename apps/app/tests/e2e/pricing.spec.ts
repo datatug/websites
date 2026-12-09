@@ -134,7 +134,8 @@ test('pricing: while the offer is open the launch price is a visible, labelled l
 });
 
 /** Whether this build was armed for live Pro checkout (the build variable the deploy passes, exactly '1'). */
-const BUSINESS_ARMED = process.env.PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED === '1';
+// Business is forced Coming soon at launch in PricingView.astro (BUSINESS_COMING_SOON = true).
+const BUSINESS_ARMED = false;
 const businessUrl = (period: string, test = false) => `https://datatug.app/business/checkout?planID=datatug-business-usage-${period === 'yearly' ? 'annual' : 'monthly'}${test ? '&checkout=test' : ''}`;
 const ARMED = process.env.PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED === '1';
 /** What datatug.io's page opened before the page moved (origin/main 7a07eb58), character for character. */
