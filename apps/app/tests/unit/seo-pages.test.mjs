@@ -53,8 +53,9 @@ const pages = [
   {
     file: 'en/compare/dbeaver/index.html',
     url: 'https://datatug.app/en/compare/dbeaver/',
-    h1: 'DBeaver alternatives: when DataTug fits better',
-    phrases: ['dbeaver alternatives', 'top alternatives to dbeaver', 'dbeaver alternative', 'dbeaver alternative for windows', 'dbeaver mcp server', 'structured query language', 'model context protocol', 'command-line interface'],
+    h1: 'DBeaver alternatives online, MCP and CLI: when DataTug fits better',
+    title: 'DBeaver alternatives online, MCP and CLI — DataTug',
+    phrases: ['dbeaver alternatives', 'top alternatives to dbeaver', 'dbeaver alternative', 'dbeaver alternative for windows', 'dbeaver online', 'dbeaver online alternative', 'dbeaver mcp server', 'dbeaver supported databases', 'structured query language', 'model context protocol', 'command-line interface'],
   },
   {
     file: 'en/compare/datagrip/index.html',
@@ -333,6 +334,27 @@ test('the DBeaver compare page defines each term in the opening paragraph and li
   assert.match(html, /Windows PowerShell, for current amd64 releases/);
   assert.match(html, /DBeaver alternative for Windows/);
   assert.match(html, /DBeaver MCP server/);
+  assert.match(lede, /DBeaver online means a database client you use in a browser/);
+  assert.match(lede, /A DBeaver online alternative is a tool you open in a browser/);
+  assert.match(lede, /DBeaver supported databases are the database engines/);
+  assert.match(html, /<section id="online"/);
+  assert.match(html, /<h2[^>]*>Is there a DBeaver online version\?<\/h2>/);
+  assert.match(html, /<section id="mcp"/);
+  assert.match(html, /<h2[^>]*>DBeaver MCP server<\/h2>/);
+  assert.match(html, /<section id="databases"/);
+  assert.match(html, /<h2[^>]*>DBeaver supported databases<\/h2>/);
+  assert.match(html, /href="https:\/\/dbeaver\.io\/download\/"/);
+  assert.match(html, /href="https:\/\/dbeaver\.com\/docs\/cloudbeaver\/"/);
+  assert.match(html, /href="https:\/\/dbeaver\.com\/cloudbeaver\/"/);
+  assert.match(html, /href="https:\/\/dbeaver\.io\/about\/"/);
+  assert.match(html, /href="\/en\/demo\/"/);
+  assert.match(html, /href="\/en\/supported-databases\/"/);
+  assert.match(html, /do not describe a DBeaver online compiler/);
+  assert.match(read('en/compare/index.html'), /href="\/en\/compare\/dbeaver\/#online"/);
+  assert.match(read('en/compare/index.html'), /href="\/en\/compare\/dbeaver\/#mcp"/);
+  assert.match(read('en/compare/index.html'), /href="\/en\/compare\/dbeaver\/#databases"/);
+  assert.match(read('en/features/mcp-server/index.html'), /href="\/en\/compare\/dbeaver\/#mcp"/);
+  assert.match(read('en/supported-databases/index.html'), /href="\/en\/compare\/dbeaver\/#databases"/);
   assert.match(read('en/compare/index.html'), /href="\/en\/compare\/dbeaver\/"[^>]*>DBeaver alternatives</);
   assert.match(read('en/compare/dbeaver-vs-datagrip/index.html'), /href="\/en\/compare\/dbeaver\/"[^>]*>DBeaver alternatives</);
   assert.match(read('en/compare/chat2db/index.html'), /href="\/en\/compare\/dbeaver\/"[^>]*>DBeaver alternatives</);
@@ -449,7 +471,7 @@ test('the data-compare learn page defines each term in the opening paragraph and
   assert.match(read('en/learn/join-postgresql-and-mysql/index.html'), /href="\/en\/learn\/sql\/compare-data-in-two-databases\/"[^>]*>[Cc]ompare data in two databases/);
   assert.match(read('en/pain-points/reconciling-exports-by-hand/index.html'), /href="\/en\/learn\/sql\/compare-data-in-two-databases\/"[^>]*>compare data in two databases/);
   const dbeaver = read('en/compare/dbeaver/index.html');
-  assert.match(dbeaver, /<title>DBeaver alternatives: when DataTug fits better — DataTug<\/title>/);
+  assert.match(dbeaver, /<title>DBeaver alternatives online, MCP and CLI — DataTug<\/title>/);
   assert.match(dbeaver, /If you want to compare data across databases/);
   assert.match(dbeaver, /href="\/en\/learn\/sql\/compare-data-in-two-databases\/"[^>]*>compare data in two databases/);
 });

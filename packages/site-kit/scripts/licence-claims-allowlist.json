@@ -3,7 +3,8 @@
     "datatug/datatug-cli",
     "datatug/ai-plugin",
     "filetug/filetug",
-    "openflange/openflange-go"
+    "openflange/openflange-go",
+    "dbeaver/cloudbeaver"
   ],
   "pages": [
     "apps/app/dist/en/under-the-hood/"
