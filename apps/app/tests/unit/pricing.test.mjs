@@ -65,7 +65,8 @@ const MODEL_NAMES = /claude|gpt|gemini|llama|mistral|\bjev\b|sonnet|haiku|opus|d
 const IDS = ['free', 'pro', 'business', 'enterprise'];
 const PAID = ['pro', 'business'];
 const PERIODS = ['monthly', 'yearly'];
-const businessCheckoutLink = (period) => deployedBusinessCheckoutUrl(process.env, period);
+// Business is forced Coming soon at launch in PricingView.astro (BUSINESS_COMING_SOON = true).
+const businessCheckoutLink = () => null;
 const proCheckoutLink = (period) => deployedProCheckoutUrl(process.env, period);
 
 test('the plans are Free, Pro, Business and Enterprise, in that order, with base prices in EUR', () => {
@@ -539,8 +540,8 @@ test('/pricing: VAT is one sentence behind one flag: "Prices include VAT." when 
 test('/pricing: nothing is offered as available that is on honour or after launch: a change of plan is made by us, invitations and the guarantee refund are asked for', opts, () => {
   const t = text(page());
   assert.match(t, /Can I change plan\? For now, ask us to change your plan or billing period\./);
-  if (process.env.PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED === '1') assert.match(t, /Business purchases start by signing in and paying; choose an eligible existing business space or create one after payment\./);
-  else assert.match(t, /The Business purchase and usage-billing journey is not available yet\./);
+  // Business is forced Coming soon at launch in PricingView.astro (BUSINESS_COMING_SOON = true).
+  assert.match(t, /The Business purchase and usage-billing journey is not available yet\./);
   assert.doesNotMatch(t, /Switching from monthly to yearly takes effect at once/);
   if (PRICING.founding.open) assert.match(t, /A qualifying launch percentage follows a covered base price, never Business usage, prepaid capacity or optional SSO\./);
   else assert.doesNotMatch(t, /launch-offer percentage/);
