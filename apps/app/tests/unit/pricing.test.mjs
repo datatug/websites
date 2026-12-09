@@ -65,7 +65,8 @@ const MODEL_NAMES = /claude|gpt|gemini|llama|mistral|\bjev\b|sonnet|haiku|opus|d
 const IDS = ['free', 'pro', 'business', 'enterprise'];
 const PAID = ['pro', 'business'];
 const PERIODS = ['monthly', 'yearly'];
-const businessCheckoutLink = (period) => deployedBusinessCheckoutUrl(process.env, period);
+// Business is forced Coming soon at launch in PricingView.astro (BUSINESS_COMING_SOON = true).
+const businessCheckoutLink = () => null;
 const proCheckoutLink = (period) => deployedProCheckoutUrl(process.env, period);
 
 test('the plans are Free, Pro, Business and Enterprise, in that order, with base prices in EUR', () => {
@@ -302,7 +303,7 @@ test('/pricing: Free shows one period-neutral zero price; paid fixed plans show 
   assert.match(text(html), /Prices and billing in EUR\./);
   for (const p of PRICING.plans) {
     const c = card(html, p.id);
-    assert.match(c, new RegExp(`<h3 id="plan-${p.id}">${p.name}(?:<small[^>]*>Early access</small>)?</h3>`), `${p.id} name`);
+    assert.match(c, new RegExp(`<h3 id="plan-${p.id}">${p.name}(?:<small[^>]*>(?:Early access|Coming soon)</small>)?</h3>`), `${p.id} name`);
     if (p.monthly === null) continue;
     if (p.id === 'free') {
       assert.deepEqual(priceText(c, 'list', 'monthly'), { cents: 0, shown: '€0' });
@@ -539,8 +540,8 @@ test('/pricing: VAT is one sentence behind one flag: "Prices include VAT." when 
 test('/pricing: nothing is offered as available that is on honour or after launch: a change of plan is made by us, invitations and the guarantee refund are asked for', opts, () => {
   const t = text(page());
   assert.match(t, /Can I change plan\? For now, ask us to change your plan or billing period\./);
-  if (process.env.PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED === '1') assert.match(t, /Business purchases start by signing in and paying; choose an eligible existing business space or create one after payment\./);
-  else assert.match(t, /The Business purchase and usage-billing journey is not available yet\./);
+  // Business is forced Coming soon at launch in PricingView.astro (BUSINESS_COMING_SOON = true).
+  assert.match(t, /The Business purchase and usage-billing journey is not available yet\./);
   assert.doesNotMatch(t, /Switching from monthly to yearly takes effect at once/);
   if (PRICING.founding.open) assert.match(t, /A qualifying launch percentage follows a covered base price, never Business usage, prepaid capacity or optional SSO\./);
   else assert.doesNotMatch(t, /launch-offer percentage/);
@@ -563,10 +564,15 @@ test('/pricing: invitations are behind one flag and have no disabled stub', opts
   assert.doesNotMatch(t, /\binvit\w*\b[^.]*\b(?:on \d{1,2} \w+|in (?:October|November|December|20\d\d)|by \d{1,2} \w+)/i, 'no date for invitations');
 });
 
-test('/pricing: early-access banner is absent and no coming copy is rendered', opts, () => {
+test('/pricing: early-access banner is absent; "Coming soon" appears only as the Business badge and its disabled button', opts, () => {
   const t = text(page());
   assert.doesNotMatch(page(), /data-early-access/);
-  assert.doesNotMatch(t, /\bcoming\b/i);
+  assert.doesNotMatch(t.replace(/Coming soon/g, ''), /\bcoming\b/i);
+  const business = page().match(/<article[^>]*data-plan="business"[\s\S]*?<\/article>/)[0];
+  assert.match(business, /<small class="plan-stage[^"]*">Coming soon<\/small>/);
+  assert.doesNotMatch(business, /<a[^>]*data-subscribe="available"/);
+  assert.match(business, /<button[^>]*disabled[^>]*>Coming soon<\/button>/);
+  assert.doesNotMatch(page().match(/<article[^>]*data-plan="pro"[\s\S]*?<\/article>/)[0], /Coming soon/);
 });
 
 test('/pricing: the rule about limits keeps what a paying customer bought and does not forbid changing a free allowance', opts, () => {
