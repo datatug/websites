@@ -53,7 +53,8 @@ const pages = [
   {
     file: 'en/compare/dbeaver/index.html',
     url: 'https://datatug.app/en/compare/dbeaver/',
-    h1: 'DBeaver alternatives online, MCP and CLI',
+    h1: 'DBeaver alternatives online, MCP and CLI: when DataTug fits better',
+    title: 'DBeaver alternatives online, MCP and CLI — DataTug',
     phrases: ['dbeaver alternatives', 'top alternatives to dbeaver', 'dbeaver alternative', 'dbeaver alternative for windows', 'dbeaver online', 'dbeaver online alternative', 'dbeaver mcp server', 'dbeaver supported databases', 'structured query language', 'model context protocol', 'command-line interface'],
   },
   {
