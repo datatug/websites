@@ -18,7 +18,9 @@ interface Props {
 }
 const { pricing } = Astro.props;
 // The Subscribe address is the app's: https://datatug.app/subscribe?plan=pro&period=… unless the build overrides the app's origin (PUBLIC_DATATUG_APP_URL, local development).
-const businessCheckoutEnabled = pricing === PRICING && pricing.currency === '€' && deployedBusinessCheckoutUrl(import.meta.env, 'monthly', APP_URL) !== null;
+// Business is not on sale at launch (datatug/datatug-apps#740): a "Coming soon" badge and a disabled button, whatever the checkout arm says. Flip this to false to sell Business.
+const BUSINESS_COMING_SOON = true;
+const businessCheckoutEnabled = !BUSINESS_COMING_SOON && pricing === PRICING && pricing.currency === '€' && deployedBusinessCheckoutUrl(import.meta.env, 'monthly', APP_URL) !== null;
 const proCheckoutEnabled = pricing === PRICING && deployedProCheckoutUrl(import.meta.env, 'monthly', APP_URL) !== null;
 const { founding, invitations, plans, limits, aiNotes, businessUsage, spaceAddOns } = pricing;
 
@@ -125,7 +127,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
         <article class="plan" data-plan={plan.id} aria-labelledby={`plan-${plan.id}`}>
           {plan.id === 'free' ? (
             <div class="plan-title-row"><h3 id={`plan-${plan.id}`}>{plan.name}</h3><strong class="plan-free-price" data-price="list" data-period="monthly" data-cents="0">{formatMoney(0, pricing.currency)}</strong></div>
-          ) : <h3 id={`plan-${plan.id}`}>{plan.name}{plan.id === 'business' && <small class="plan-stage">Early access</small>}</h3>}
+          ) : <h3 id={`plan-${plan.id}`}>{plan.name}{plan.id === 'business' && <small class="plan-stage plan-stage-soon">Coming soon</small>}</h3>}
           <p class="plan-for">{plan.forWho}</p>
 
           <div class="plan-billing">
@@ -197,7 +199,7 @@ if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices inclu
             </div>
           ) : (
             periods.map((period) => {
-              const unavailableText = plan.id === 'business' ? 'Early access' : 'Subscribe unavailable';
+              const unavailableText = plan.id === 'business' ? 'Coming soon' : 'Subscribe unavailable';
               // Keep non-EUR and preview data closed for Business. Each live rail has its own arm.
               const url = pricing.currency !== '€' ? null
                 : plan.id === 'business'

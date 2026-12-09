@@ -25,7 +25,8 @@ test('Business requires its own exact deployment arm; Pro arm cannot enable it',
 const page = fileURLToPath(new URL('../../dist/en/pricing/index.html', import.meta.url));
 test('built Business controls and availability copy agree with its arm; TEST destination is pinned for each armed link', { skip: existsSync(page) ? false : 'build first' }, () => {
   const html = readFileSync(page, 'utf8');
-  const armed = process.env.PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED === '1';
+  // Business is forced Coming soon at launch in PricingView.astro (BUSINESS_COMING_SOON = true).
+  const armed = false;
   const controls = [...html.matchAll(/<(a|button)\b([^>]*data-subscribe="[a-z]+"[^>]*)>/g)].filter((m) => m[2].includes('data-plan="business"'));
   assert.equal(controls.length, 2);
   for (const [tag, kind, attrs] of controls) {
