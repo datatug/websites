@@ -26,7 +26,7 @@ test('verified public CLI open source and Apache 2.0 claims pass with exact sour
 });
 
 test('existing verified tools retain their allowlisted claims', () => {
-  for (const repo of ['datatug/ai-plugin', 'filetug/filetug']) {
+  for (const repo of ['datatug/ai-plugin', 'filetug/filetug', 'dbeaver/cloudbeaver']) {
     const result = check(`<a href="https://github.com/${repo}">Open source</a>`);
     assert.equal(result.status, 0, result.stderr);
   }

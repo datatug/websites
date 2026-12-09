@@ -9,6 +9,9 @@
  * have their own public repository, such as the Built With and Under the hood articles).
  * DataTug CLI (datatug/datatug-cli) is public under Apache-2.0, verified on 2026-10-27.
  * Its licence does not establish a licence for the workspace, web app or other repositories.
+ * CloudBeaver (dbeaver/cloudbeaver) is public under Apache-2.0, verified on 2026-12-09 with
+ * `gh repo view dbeaver/cloudbeaver --json visibility,licenseInfo`. That entry covers only a claim
+ * sitting next to a link to that repository. It does not cover DataTug.
  *
  * `phrases` lists exact sentences (case-insensitive substrings of the page text) that were checked by hand to be about
  * tools with public repositories, not about DataTug itself.
