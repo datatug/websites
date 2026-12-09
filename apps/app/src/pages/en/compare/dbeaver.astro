@@ -6,8 +6,8 @@ import Breadcrumbs from '../../../components/seo/Breadcrumbs.astro';
 import { LINKS } from '../../../links';
 import '../../../styles/seo-article.css';
 
-const title = 'DBeaver alternatives: when DataTug fits better';
-const description = 'DBeaver alternatives when you want cross-source joins, a local database MCP server, the CLI and browser, and project files you can review in Git.';
+const title = 'DBeaver alternatives online, MCP and CLI';
+const description = 'DBeaver alternatives online when you want a browser with no desktop install, a local database MCP server, the CLI, and project files you can review in Git.';
 const crumbs = [
   { name: 'Home', href: '/', item: 'https://datatug.app/' },
   { name: 'Compare', href: LINKS.compare, item: 'https://datatug.app/en/compare/' },
@@ -21,12 +21,30 @@ const crumbs = [
   <PageHeader
     eyebrow="Compare"
     title={title}
-    lede="DBeaver alternatives are other tools you open instead of DBeaver. DBeaver Community is a free, open-source desktop database client. Top alternatives to DBeaver means a short list of those tools. A DBeaver alternative is one tool in that list. SQL (Structured Query Language) is the language a database client sends to an engine. MCP (Model Context Protocol) is a standard way for artificial intelligence (AI) assistants to call tools. The command-line interface (CLI) is a terminal program. TugQL is DataTug's query language for sources and joins. A foreign key is a column constraint that points at a key in another table. DataTug is a data exploration tool for the sources a project opens, in a browser and from a terminal."
+    lede="DBeaver alternatives are other tools you open instead of DBeaver. DBeaver Community is a free, open-source desktop database client. Top alternatives to DBeaver means a short list of those tools. A DBeaver alternative is one tool in that list. SQL (Structured Query Language) is the language a database client sends to an engine. MCP (Model Context Protocol) is a standard way for artificial intelligence (AI) assistants to call tools. The command-line interface (CLI) is a terminal program. TugQL is DataTug's query language for sources and joins. A foreign key is a column constraint that points at a key in another table. DataTug is a data exploration tool for the sources a project opens, in a browser and from a terminal. DBeaver online means a database client you use in a browser, with no desktop install. A DBeaver online alternative is a tool you open in a browser instead of installing DBeaver. A DBeaver MCP server is the name for an MCP server tied to a DBeaver product. This page quotes the line that product's page lists and does not add behavior the line does not state. DBeaver supported databases are the database engines DBeaver's own pages say it can open."
   />
   <Section>
     <div class="seo-prose">
       <p><a href="https://dbeaver.io/">DBeaver Community</a> calls itself a free, open-source database management tool recommended for personal projects, with a data editor and a SQL editor. The public source is <a href="https://github.com/dbeaver/dbeaver">dbeaver/dbeaver</a> under the Apache License 2.0. The same page lists basic support for relational databases such as MySQL, SQL Server, and PostgreSQL. The DBeaver PRO column on that page adds more engines, including NoSQL (not only SQL) databases. The Community column and the DBeaver PRO column do not list an MCP server. A separate commercial column labeled dbvr, on the same page, includes one line: "MCP configuration to expose a database connection as an MCP server." People looking for a DBeaver MCP server will find that line there. This page does not describe how that server behaves, because the line does not say, and it does not treat the line as a DBeaver Community or DBeaver PRO feature. DataTug's <a href={LINKS.mcpServer}>database MCP server</a> is a different program: a local server in the datatug command-line interface, in front of a daemon that keeps the connection. Its twelve tools discover a project and run saved SQL or saved TugQL. The only write is a label proposal the owner confirms or dismisses. It does not write database rows. The <a href={LINKS.mcpServer}>MCP for database</a> page is that setup.</p>
       <p>The <a href="https://dbeaver.com/docs/dbeaver/References-Panel/">References panel</a> shows related records from other tables connected by foreign keys, in both directions: the row a foreign key points at, and the rows that point at the current primary key. <a href="https://dbeaver.com/docs/dbeaver/Virtual-Keys/">Virtual keys</a> exist only in DBeaver, not in the database, and are stored in <code>data-sources.json</code>. <a href="https://dbeaver.com/docs/dbeaver/Custom-Diagrams/">Custom diagrams</a> can combine tables from different connections and database types. Relationships you draw there are stored as virtual foreign keys and do not modify the database.</p>
+    </div>
+  </Section>
+  <Section id="online" title="Is there a DBeaver online version?">
+    <div class="seo-prose">
+      <p>DBeaver Community is the desktop application. The <a href="https://dbeaver.io/download/">download page</a> says DBeaver is a desktop application, and it tells people who want a web-based database management system to check CloudBeaver, another product, which that page calls open-source and free. <a href="https://dbeaver.com/docs/cloudbeaver/">CloudBeaver's documentation</a> says CloudBeaver supports SQL, NoSQL (not only SQL), and cloud databases, all accessible through a web browser, and that CloudBeaver comes in two editions: CloudBeaver Enterprise and CloudBeaver AWS. The <a href="https://dbeaver.com/cloudbeaver/">CloudBeaver Enterprise page</a> describes a browser-based interface and says no desktop setup is required. The pages cited here do not describe a DBeaver online compiler inside DBeaver Community. They describe the desktop application, and CloudBeaver as a separate web product. This page does not quote a price and does not compare those editions feature by feature.</p>
+      <p>DataTug's browser is the hosted web app. <a href={LINKS.waysToUse}>Ways to use DataTug</a> describes that door: explore projects, inspect data, build queries, and chat with AI in the hosted app. The public <a href="https://datatug.app/demo/start">live demo</a> is linked from the <a href={LINKS.demoPage}>demo overview</a>. That overview says nothing to install and no account, and that without an account the demo is read-only. It runs queries against the live sample databases named there. The <a href={LINKS.supportedDatabases}>supported databases</a> catalogue marks every Web UI (user interface) cell "Not verified by this catalogue." Opening the app in a browser is not a claim that each catalogue source connects there.</p>
+    </div>
+  </Section>
+  <Section id="mcp" title="DBeaver MCP server" band>
+    <div class="seo-prose">
+      <p>The Community column and the DBeaver PRO column on <a href="https://dbeaver.io/">dbeaver.io</a> do not list an MCP server. A separate commercial column labeled dbvr, on the same page, includes one line: "MCP configuration to expose a database connection as an MCP server." People looking for a DBeaver MCP server will find that line there. This section does not describe how that server behaves, because the line does not say, and it does not treat the line as a DBeaver Community or DBeaver PRO feature.</p>
+      <p>DataTug's <a href={LINKS.mcpServer}>database MCP server</a> is a different program: a local server in the CLI, in front of a daemon that keeps the connection. Its twelve tools discover a project and run saved SQL or saved TugQL. Saved TugQL runs on SQLite. The only write is a label proposal the owner confirms or dismisses. It does not write database rows. <a href={LINKS.whatIsMcp}>What is an MCP server</a> defines the standard first. The <a href={LINKS.mcpServer}>MCP for database</a> page is that setup.</p>
+    </div>
+  </Section>
+  <Section id="databases" title="DBeaver supported databases">
+    <div class="seo-prose">
+      <p>The <a href="https://dbeaver.io/about/">About page</a> for DBeaver Community has a heading "Supported databases" and a list under it, including MySQL, PostgreSQL, and Microsoft SQL Server. The same page says DBeaver supports any database that has a JDBC (Java Database Connectivity) driver, and that DBeaver PRO supports more SQL, NoSQL (not only SQL), and cloud data sources. The <a href="https://dbeaver.io/">DBeaver Community</a> overview lists basic support for relational databases such as MySQL, SQL Server, and PostgreSQL, and the DBeaver PRO column there adds more engines, including NoSQL databases. This page does not count either list and does not copy them.</p>
+      <p>DataTug's list is the <a href={LINKS.supportedDatabases}>supported databases</a> catalogue. It separates the CLI path from the Web UI. Implemented CLI paths there include SQLite, PostgreSQL, MySQL, Oracle, and SQL Server, plus further sources named on that page. Some connectors on that page are marked unverified. Every Web UI cell reads "Not verified by this catalogue."</p>
     </div>
   </Section>
   <Section title="Where DataTug differs" band>
@@ -41,12 +59,12 @@ const crumbs = [
           </tr>
           <tr>
             <th scope="row">MCP server</th>
-            <td>Community's feature list on dbeaver.io does not include MCP. The DBeaver PRO list on that page does not include it either. A separate commercial column labeled dbvr does, as configuration that exposes a database connection. No tool list is on that page.</td>
+            <td>Community's feature list on dbeaver.io does not include MCP. The DBeaver PRO list on that page does not include it either. A separate commercial column labeled dbvr does, as configuration that exposes a database connection. No tool list is on that page. The <a href="#mcp">DBeaver MCP server</a> section is that quote.</td>
             <td>DataTug's <a href={LINKS.mcpServer}>MCP for database</a> page describes that database MCP server. It ships in the CLI as a local server for project discovery and saved SQL and TugQL queries. Saved TugQL runs on SQLite. The <a href={LINKS.mcpServer}>database MCP server</a> is that local setup. <a href={LINKS.whatIsMcp}>What is an MCP server</a> defines the standard first.</td>
           </tr>
           <tr>
             <th scope="row">CLI and browser</th>
-            <td>DBeaver Community is a desktop application. The pages cited here do not describe a browser workspace or a <code>datatug</code>-style CLI.</td>
+            <td>DBeaver Community is a desktop application. The <a href="https://dbeaver.io/download/">download page</a> points to CloudBeaver, a separate product, for a web-based system, and it describes dbvr as a command-line interface. <a href="#online">Is there a DBeaver online version?</a> cites those pages. They do not describe a browser workspace inside DBeaver Community, and this page does not describe dbvr's commands.</td>
             <td><a href={LINKS.waysToUse}>Ways to use DataTug</a> is the browser, the terminal user interface (UI), and the CLI, with an agent as a third door. The <a href={LINKS.sqlCli}>SQL CLI tool</a> page is that terminal database client. It says Windows PowerShell, for current amd64 releases, installs the CLI. The SQL editor in DBeaver is the part many people keep. This page does not claim to replace it.</td>
           </tr>
           <tr>
@@ -67,6 +85,7 @@ const crumbs = [
     <div class="seo-prose">
       <p>Choose DBeaver Community when you want the free desktop data editor and SQL editor, the References panel, virtual keys, and custom diagrams described above. Those stay inside the desktop client.</p>
       <p>Choose DataTug when the question is a cross-source TugQL join, a local database MCP server with a published tool list, the CLI and the browser, or project files you can review in Git. A DBeaver alternative for Windows, on this page, is the CLI install the <a href={LINKS.sqlCli}>SQL CLI tool</a> page documents: Windows PowerShell, for current amd64 releases. The browser is the other door. This page does not describe a DataTug desktop application.</p>
+      <p>Shorter answers sit in <a href="#online">Is there a DBeaver online version?</a>, <a href="#mcp">DBeaver MCP server</a>, and <a href="#databases">DBeaver supported databases</a>.</p>
     </div>
   </Section>
   <Section title="Other DBeaver alternatives">
