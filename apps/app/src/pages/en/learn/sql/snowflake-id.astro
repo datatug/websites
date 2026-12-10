@@ -71,7 +71,7 @@ const faqLd = {
   })),
 };
 ---
-<LearnLayout title="Snowflake ID decoder: what it is and how to decode" description={description} lede={lede} article publishedDate="2026-11-16" modifiedDate="2026-12-08" examplesNote="The integer arithmetic was checked exactly. The SQLite statement was run on SQLite 3.45.1. The PostgreSQL and MySQL statements use those same shifts. The browser decoder uses those shifts too." toc={toc}>
+<LearnLayout title="Snowflake ID decoder: what it is and how to decode" description={description} lede={lede} article publishedDate="2026-11-16" modifiedDate="2026-12-10" examplesNote="The integer arithmetic was checked exactly. The SQLite statement was run on SQLite 3.45.1. The PostgreSQL and MySQL statements use those same shifts. The browser decoder uses those shifts too." toc={toc}>
 <section id="decoder">
   <h2>Snowflake ID decoder</h2>
   <p>A decoder reads a Snowflake ID and writes out the time and the other fields packed into it. Paste an ID to decode a Snowflake ID into a timestamp in UTC, shown as ISO 8601 (an international text format for dates and times), for example {EXAMPLE_ISO}. The form is a Snowflake ID converter: it reads an ID as a timestamp, and it builds the smallest ID for a timestamp. The decoder runs in your browser, and nothing you type is sent anywhere.</p>
@@ -211,6 +211,7 @@ SELECT FROM_UNIXTIME(((2006515713438789637 &gt;&gt; 22) + 1288834974657) / 1000.
 <section id="warehouse">
   <h2>A Snowflake ID is not a Snowflake account identifier</h2>
   <p>Snowflake, the cloud data warehouse, shares only the name. A search for "snowflake identifier" or "snowflake account identifier" is often about that product's account name, not about this 64-bit integer. The account identifier Snowflake documents is a name: the preferred form joins the organization name and the account name with a hyphen, and an older form uses an account locator. It is not a millisecond timestamp packed into an integer, and this page does not decode it.</p>
+  <p>How to find a Snowflake account identifier: open the account selector in Snowsight and select View account details. Snowflake's documentation says that dialog shows the identifier, and its SQL Commands tab copies a statement that returns it. <code>CURRENT_ORGANIZATION_NAME</code> and <code>CURRENT_ACCOUNT_NAME</code> return the two parts of the preferred form. This page does not look one up.</p>
   <p>A Snowflake ID can be stored in any database. DataTug's catalogue lists the warehouse separately, as native command-line reads (the configuration names an account endpoint, warehouse, database, schema and role). The catalogue does not verify a browser connection for that row, and those reads are not a decoder for Snowflake IDs. The <a href="#decoder">Snowflake ID decoder</a> on this page is separate: it runs in the browser, and the CLI still has no Snowflake-ID decoder command. The row is on the <a href={`${LINKS.supportedDatabases}#snowflake`}>supported databases</a> page. BigQuery is a different cloud warehouse; <a href={LINKS.queryBigQueryFromTheCommandLine}>query BigQuery from the command line</a> is DataTug's dedicated CLI path for it.</p>
 </section>
 <section id="questions">

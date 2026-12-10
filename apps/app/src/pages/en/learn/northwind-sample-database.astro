@@ -1,0 +1,123 @@
+---
+import LearnLayout from '../../../layouts/LearnLayout.astro';
+import Related from '../../../components/inner/Related.astro';
+import { LINKS } from '../../../links';
+
+const description = 'Northwind sample database for PostgreSQL and SQLite: customers, orders and products, with the schema and read-only SQL. Open both demos in the browser.';
+const lede = 'PostgreSQL is an open-source relational database. SQLite is a database stored in a single file. A sample database is a ready-made dataset for learning and testing SQL (Structured Query Language). The Northwind sample database is a small ready-made dataset of a trading company\'s customers, orders and products, used for learning SQL. DataTug is the database tool that opens a hosted, read-only PostgreSQL edition of this sample, and an editable SQLite copy of the same sample, in the browser.';
+const pg = 'https://datatug.app/demo/ovdb/northwind-postgresql';
+const sqlite = 'https://datatug.app/demo/sqlite/northwind';
+const pgTable = (name: string) => `${pg}/table/${encodeURIComponent(name)}`;
+const sqliteTable = (name: string) => `${sqlite}/table/${encodeURIComponent(name)}`;
+const toc = [
+  { id: 'open', label: 'Open the Northwind database online' },
+  { id: 'schema', label: 'Northwind database schema' },
+  { id: 'queries', label: 'Northwind sample queries' },
+  { id: 'origin', label: 'Origin and licence' },
+  { id: 'next', label: 'Next steps' },
+];
+---
+<LearnLayout title="Northwind sample database: PostgreSQL and SQLite" description={description} lede={lede} toc={toc}>
+<section id="open">
+  <h2>Open the Northwind database online</h2>
+  <p>The Northwind database PostgreSQL edition is the <a href={pg}>Northwind PostgreSQL demo</a>. It is hosted and read-only, and it opens with no install and no account. Go straight to the <a href={pgTable('Territories')}>Territories table</a> or the <a href={pgTable('Customers')}>Customers table</a>, or start from the <a href="https://datatug.app/demo/ovdb">list of hosted PostgreSQL sample databases</a>. That list is the <a href={LINKS.postgresqlOnlinePlayground}>PostgreSQL online playground</a>. The databases are served through the public <a href="https://openvaultdb.com/">OpenVaultDB (OVDB)</a> server. The page holds no database credentials. You can browse tables and open rows. The page does not offer a box for typing SQL.</p>
+  <p>The Northwind SQLite demo is <a href={sqlite}>Northwind as an editable SQLite copy</a> in this browser. No sign-in. It downloads the published SQLite file for this sample, keeps a working copy and a pristine copy, and Reset restores the pristine copy without downloading it again. Open the <a href={sqliteTable('Territories')}>Territories table</a> there too. That copy is not the hosted PostgreSQL database, and edits stay in the browser copy.</p>
+</section>
+<section id="schema">
+  <h2>Northwind database schema</h2>
+  <p>The hosted PostgreSQL catalog lists 13 tables and 17 views in the <code>northwind</code> schema. The names are quoted, so they keep these capitals, and <code>Order Details</code> keeps its space. The SQLite file uses the same 13 table names and 17 view names, with no schema prefix. <a href="https://github.com/demo-db/northwind">demo-db/northwind</a> publishes this edition as the classic seed, not the larger upstream file that adds random rows. The contract records 8 categories, 93 customers, 9 employees, 830 orders, 2,155 order-detail rows, 77 products, 29 suppliers, 3 shippers, 4 regions, 53 territories and 49 employee-territory rows. <code>CustomerDemographics</code> and <code>CustomerCustomerDemo</code> are empty demonstration tables.</p>
+  <p>The published schema records the foreign keys below. The repository says those SQLite declarations are not a claim that SQLite enforces them on every connection. The PostgreSQL import declares the same keys as deferred constraints. <code>Customers.Region</code> and <code>Orders.ShipRegion</code> are text columns. They are not keys to the <code>Regions</code> table.</p>
+  <h3>Customers</h3>
+  <p>One row per customer. The primary key is <code>CustomerID</code>. The other columns are <code>CompanyName</code>, <code>ContactName</code>, <code>ContactTitle</code>, <code>Address</code>, <code>City</code>, <code>Region</code>, <code>PostalCode</code>, <code>Country</code>, <code>Phone</code> and <code>Fax</code>. The table declares no foreign key. <a href={pgTable('Customers')}>Open Customers</a> in the PostgreSQL demo.</p>
+  <h3>Orders</h3>
+  <p>One row per order. The primary key is <code>OrderID</code>. <code>CustomerID</code> references <code>Customers.CustomerID</code>, <code>EmployeeID</code> references <code>Employees.EmployeeID</code>, and <code>ShipVia</code> references <code>Shippers.ShipperID</code>. All three are nullable. <code>OrderDate</code>, <code>RequiredDate</code> and <code>ShippedDate</code> are datetime values in the SQLite file and text in the PostgreSQL import, so the original text is kept. <code>Freight</code> is numeric. The ship-to columns are <code>ShipName</code>, <code>ShipAddress</code>, <code>ShipCity</code>, <code>ShipRegion</code>, <code>ShipPostalCode</code> and <code>ShipCountry</code>. <a href={pgTable('Orders')}>Open Orders</a>.</p>
+  <h3>Order Details</h3>
+  <p>One row per line on an order. The primary key is <code>OrderID</code> and <code>ProductID</code> together. <code>OrderID</code> references <code>Orders.OrderID</code>, and <code>ProductID</code> references <code>Products.ProductID</code>. <code>UnitPrice</code> is numeric and defaults to 0, <code>Quantity</code> is an integer and defaults to 1, and <code>Discount</code> is a real number and defaults to 0. The published checks require <code>UnitPrice</code> at least 0, <code>Quantity</code> greater than 0, and <code>Discount</code> from 0 to 1. The name has a space, so SQL quotes it as <code>"Order Details"</code>. <a href={pgTable('Order Details')}>Open Order Details</a>.</p>
+  <h3>Products</h3>
+  <p>One row per product. The primary key is <code>ProductID</code>. <code>ProductName</code> is required. <code>SupplierID</code> references <code>Suppliers.SupplierID</code>, and <code>CategoryID</code> references <code>Categories.CategoryID</code>. Both are nullable. The other columns are <code>QuantityPerUnit</code>, <code>UnitPrice</code>, <code>UnitsInStock</code>, <code>UnitsOnOrder</code>, <code>ReorderLevel</code> and <code>Discontinued</code>. <code>Discontinued</code> is text and defaults to <code>0</code>, not a true-or-false flag. The published checks require <code>UnitPrice</code>, <code>UnitsInStock</code>, <code>UnitsOnOrder</code> and <code>ReorderLevel</code> to be at least 0. <a href={pgTable('Products')}>Open Products</a>.</p>
+  <h3>Categories, suppliers and shippers</h3>
+  <p><code>Categories</code> has primary key <code>CategoryID</code>, plus <code>CategoryName</code>, <code>Description</code> and <code>Picture</code>. <code>Picture</code> is a binary large object (BLOB) in SQLite and <code>bytea</code> in the PostgreSQL import. <a href={pgTable('Categories')}>Open Categories</a>. <code>Suppliers</code> has primary key <code>SupplierID</code>, required <code>CompanyName</code>, contact and address columns, and <code>HomePage</code>. <a href={pgTable('Suppliers')}>Open Suppliers</a>. <code>Shippers</code> has primary key <code>ShipperID</code>, required <code>CompanyName</code> and <code>Phone</code>. <a href={pgTable('Shippers')}>Open Shippers</a>.</p>
+  <h3>Employees</h3>
+  <p>One row per employee of the trading company. The primary key is <code>EmployeeID</code>. The name columns are <code>LastName</code> and <code>FirstName</code>, with <code>Title</code> and <code>TitleOfCourtesy</code>. <code>BirthDate</code> and <code>HireDate</code> are dates in the SQLite file and text in the PostgreSQL import. Address columns, <code>HomePhone</code>, <code>Extension</code>, <code>Notes</code> and <code>PhotoPath</code> are text. <code>Photo</code> is a BLOB (<code>bytea</code> in PostgreSQL). <code>ReportsTo</code> is a nullable foreign key to <code>Employees.EmployeeID</code>, so an employee can name another employee as manager. <a href={pgTable('Employees')}>Open Employees</a>.</p>
+  <h3>Territories, regions and assignments</h3>
+  <p><code>Territories</code> has primary key <code>TerritoryID</code>, plus <code>TerritoryDescription</code> and <code>RegionID</code>. <code>RegionID</code> references <code>Regions.RegionID</code>. <a href={pgTable('Territories')}>Open Territories</a> in the PostgreSQL demo, or the <a href={sqliteTable('Territories')}>same table in the SQLite copy</a>. <code>Regions</code> has primary key <code>RegionID</code> and <code>RegionDescription</code>. <a href={pgTable('Regions')}>Open Regions</a>. <code>EmployeeTerritories</code> assigns an employee to a territory. The primary key is <code>EmployeeID</code> and <code>TerritoryID</code> together. <code>EmployeeID</code> references <code>Employees.EmployeeID</code>, and <code>TerritoryID</code> references <code>Territories.TerritoryID</code>. <a href={pgTable('EmployeeTerritories')}>Open EmployeeTerritories</a>.</p>
+  <h3>The two empty tables</h3>
+  <p><code>CustomerDemographics</code> has primary key <code>CustomerTypeID</code> and <code>CustomerDesc</code>. <code>CustomerCustomerDemo</code> has primary key <code>CustomerID</code> and <code>CustomerTypeID</code> together. <code>CustomerID</code> references <code>Customers.CustomerID</code>, and <code>CustomerTypeID</code> references <code>CustomerDemographics.CustomerTypeID</code>. The contract records both tables as empty. <a href={pgTable('CustomerDemographics')}>Open CustomerDemographics</a> and <a href={pgTable('CustomerCustomerDemo')}>CustomerCustomerDemo</a>.</p>
+  <h3>The 17 views</h3>
+  <p>The hosted list also keeps the 17 views from the source: <code>Alphabetical list of products</code>, <code>Category Sales for 1997</code>, <code>Current Product List</code>, <code>Customer and Suppliers by City</code>, <code>Invoices</code>, <code>Order Details Extended</code>, <code>Order Subtotals</code>, <code>Orders Qry</code>, <code>Product Sales for 1997</code>, <code>ProductDetails_V</code>, <code>Products Above Average Price</code>, <code>Products by Category</code>, <code>Quarterly Orders</code>, <code>Sales Totals by Amount</code>, <code>Sales by Category</code>, <code>Summary of Sales by Quarter</code> and <code>Summary of Sales by Year</code>. Names with spaces are quoted the same way as <code>Order Details</code>. The repository says the <code>Invoices</code> view adds text names with SQLite's <code>+</code> operator, so <code>Salesperson</code> is 0, and the PostgreSQL view returns that same 0.</p>
+</section>
+<section id="queries">
+  <h2>Northwind sample queries</h2>
+  <p>These Northwind sample queries are read-only <code>SELECT</code> statements for this schema. The SQLite forms below were run on the published SQLite file. The PostgreSQL forms use those same joins, with <code>northwind</code> and double quotes, because the hosted tables were created as quoted identifiers. An unquoted <code>Customers</code> in PostgreSQL looks for <code>customers</code>, and this edition does not have that name. The SQLite file has no <code>northwind</code> schema. Drop that prefix there. Unquoted <code>Customers</code> matches in SQLite. <code>"Order Details"</code> needs quotes in both engines because of the space. Open the linked tables to see the rows. The PostgreSQL page browses tables and rows. It does not offer a box for typing these statements.</p>
+  <h3>Orders per customer</h3>
+  <p>Count orders for each customer, including customers with none. Open <a href={pgTable('Customers')}>Customers</a> and <a href={pgTable('Orders')}>Orders</a>.</p>
+  <pre><code>SELECT c."CustomerID",
+       c."CompanyName",
+       COUNT(o."OrderID") AS orders
+FROM northwind."Customers" AS c
+LEFT JOIN northwind."Orders" AS o
+  ON o."CustomerID" = c."CustomerID"
+GROUP BY c."CustomerID", c."CompanyName"
+ORDER BY orders DESC, c."CustomerID";</code></pre>
+  <p>The same query on the Northwind SQLite file drops the schema and can leave the names unquoted:</p>
+  <pre><code>SELECT c.CustomerID,
+       c.CompanyName,
+       COUNT(o.OrderID) AS orders
+FROM Customers AS c
+LEFT JOIN Orders AS o
+  ON o.CustomerID = c.CustomerID
+GROUP BY c.CustomerID, c.CompanyName
+ORDER BY orders DESC, c.CustomerID;</code></pre>
+  <h3>Top products by quantity</h3>
+  <p>Sum <code>Quantity</code> on each product. The line-item table is quoted in both engines. Open <a href={pgTable('Order Details')}>Order Details</a> and <a href={pgTable('Products')}>Products</a>.</p>
+  <pre><code>SELECT p."ProductID",
+       p."ProductName",
+       SUM(od."Quantity") AS quantity_sold
+FROM northwind."Order Details" AS od
+JOIN northwind."Products" AS p
+  ON p."ProductID" = od."ProductID"
+GROUP BY p."ProductID", p."ProductName"
+ORDER BY quantity_sold DESC, p."ProductID";</code></pre>
+  <p>On SQLite, quote only the name that contains a space:</p>
+  <pre><code>SELECT p.ProductID,
+       p.ProductName,
+       SUM(od.Quantity) AS quantity_sold
+FROM "Order Details" AS od
+JOIN Products AS p
+  ON p.ProductID = od.ProductID
+GROUP BY p.ProductID, p.ProductName
+ORDER BY quantity_sold DESC, p.ProductID;</code></pre>
+  <h3>Employees and their territories</h3>
+  <p>List each employee with the territories assigned through <code>EmployeeTerritories</code>. A left join keeps an employee who has no territory. Open <a href={pgTable('Employees')}>Employees</a>, <a href={pgTable('EmployeeTerritories')}>EmployeeTerritories</a> and <a href={pgTable('Territories')}>Territories</a>.</p>
+  <pre><code>SELECT e."EmployeeID",
+       e."FirstName",
+       e."LastName",
+       t."TerritoryID",
+       t."TerritoryDescription"
+FROM northwind."Employees" AS e
+LEFT JOIN northwind."EmployeeTerritories" AS et
+  ON et."EmployeeID" = e."EmployeeID"
+LEFT JOIN northwind."Territories" AS t
+  ON t."TerritoryID" = et."TerritoryID"
+ORDER BY e."EmployeeID", t."TerritoryID";</code></pre>
+</section>
+<section id="origin">
+  <h2>Origin and licence</h2>
+  <p>PostgreSQL, the database engine, is the public <a href="https://github.com/postgres/postgres">postgres/postgres</a> project. SQLite is the single-file engine this sample was built in. The Northwind rows are a separate work. <a href="https://github.com/demo-db/northwind">demo-db/northwind</a> describes the Microsoft Access 2000 Northwind sample converted to SQLite by JP White, Copyright (c) 2016 JP White, under the MIT licence. The pinned source is <a href="https://github.com/jpwhite3/northwind-SQLite3/tree/4f56e7f5906dfd23b25244c5bfe8fb5da6402efd">jpwhite3/northwind-SQLite3</a> at commit <code>4f56e7f5906dfd23b25244c5bfe8fb5da6402efd</code>. The repository keeps that licence at <code>data-source/LICENSE.md</code>. It says the database and the model are MIT, and the meaning file is CC0-1.0. It also says the classic seed has 830 orders and 2,155 order details, and that the upstream file with random extra rows is excluded. <a href={LINKS.howTheDemoWorks}>How the demo works</a> says the people in these sample databases are fictional.</p>
+</section>
+<section id="next">
+  <h2>Next steps</h2>
+  <p>The <a href={LINKS.postgresqlOnlinePlayground}>PostgreSQL online playground</a> lists the other hosted editions, including AdventureWorks, the <a href={LINKS.postgresqlEmployeesSampleDatabase}>Employees sample database</a>, Chinook, Pubs and Sakila. <a href={LINKS.howTheDemoWorks}>How the demo works</a> describes the public project. The SQL lessons on <a href="/en/learn/sql/group-by-and-having/">GROUP BY and HAVING</a> and <a href="/en/learn/sql/joins-vs-subqueries/">JOINs vs subqueries</a> use the Chinook SQLite database. They do not run inside this Northwind demo.</p>
+</section>
+<Related links={[
+  { href: pg, text: 'Northwind PostgreSQL demo' },
+  { href: pgTable('Territories'), text: 'Territories table' },
+  { href: sqlite, text: 'Northwind SQLite demo' },
+  { href: LINKS.postgresqlOnlinePlayground, text: 'PostgreSQL online playground' },
+  { href: LINKS.postgresqlEmployeesSampleDatabase, text: 'Employees sample database' },
+  { href: LINKS.howTheDemoWorks, text: 'How the demo works' },
+]} />
+</LearnLayout>
+<style>
+  pre { overflow-x: auto; max-width: 100%; }
+</style>

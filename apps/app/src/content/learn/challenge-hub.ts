@@ -68,6 +68,7 @@ export const GROUPS: readonly HubGroup[] = [
       { label: 'Compare data in two databases', href: LINKS.compareDataInTwoDatabases },
       { label: 'PostgreSQL online playground with sample databases', href: LINKS.postgresqlOnlinePlayground },
       { label: 'PostgreSQL Employees sample database', href: LINKS.postgresqlEmployeesSampleDatabase },
+      { label: 'Northwind sample database', href: LINKS.northwindSampleDatabase },
       { label: 'Snowflake ID: what it is and how to decode it', href: LINKS.snowflakeId },
       { label: 'Snowflake ID decoder', href: `${LINKS.snowflakeId}#decoder` },
       { label: 'Query BigQuery from the command line', href: LINKS.queryBigQueryFromTheCommandLine },

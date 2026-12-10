@@ -107,6 +107,12 @@ const pages = [
     phrases: ['postgresql employees sample database', 'employees sample database schema', 'sample employee database sql queries', 'employees database postgresql', 'structured query language', 'open-source relational database', 'no install', 'no account'],
   },
   {
+    file: 'en/learn/northwind-sample-database/index.html',
+    url: 'https://datatug.app/en/learn/northwind-sample-database/',
+    h1: 'Northwind sample database: PostgreSQL and SQLite',
+    phrases: ['northwind sample database', 'northwind database postgresql', 'northwind sqlite', 'northwind database schema', 'northwind sample queries', 'northwind database online', 'structured query language', 'open-source relational database', 'database stored in a single file'],
+  },
+  {
     file: 'en/learn/ai/what-is-an-mcp-server/index.html',
     url: 'https://datatug.app/en/learn/ai/what-is-an-mcp-server/',
     h1: 'What is an MCP server',
@@ -410,6 +416,7 @@ test('the PostgreSQL playground learn page defines each term, stays precise, and
   assert.match(read('en/demo/index.html'), /href="\/en\/learn\/postgresql-online-playground\/"[^>]*>PostgreSQL sample databases you can open</);
   assert.match(read('en/learn/join-postgresql-and-mysql/index.html'), /href="\/en\/learn\/postgresql-online-playground\/"/);
   assert.match(html, /href="\/en\/learn\/postgresql-employees-sample-database\/"[^>]*>Employees sample database</);
+  assert.match(html, /href="\/en\/learn\/northwind-sample-database\/"[^>]*>Northwind sample database</);
 });
 
 test('the Employees sample database learn page defines each term, names the hosted schema, and links the demo', opts, () => {
@@ -441,6 +448,40 @@ test('the Employees sample database learn page defines each term, names the host
   assert.match(read('en/learn/postgresql-online-playground/index.html'), /href="\/en\/learn\/postgresql-employees-sample-database\/"[^>]*>Employees sample database</);
   assert.match(read('en/learn/join-postgresql-and-mysql/index.html'), /href="\/en\/learn\/postgresql-employees-sample-database\/"/);
   assert.match(read('en/learn/sql/index.html'), /href="\/en\/learn\/postgresql-employees-sample-database\/"/);
+});
+
+test('the Northwind sample database learn page defines each term, names the hosted schema, and links both demos', opts, () => {
+  const html = read('en/learn/northwind-sample-database/index.html');
+  const lede = decode(stripTags(html.match(/<p class="learn-lede">([\s\S]*?)<\/p>/)[1]));
+  assert.match(lede, /PostgreSQL is an open-source relational database/);
+  assert.match(lede, /SQLite is a database stored in a single file/);
+  assert.match(lede, /A sample database is a ready-made dataset for learning and testing SQL/);
+  assert.match(lede, /Structured Query Language/);
+  assert.match(lede, /The Northwind sample database is a small ready-made dataset of a trading company's customers, orders and products, used for learning SQL/);
+  assert.match(lede, /hosted, read-only PostgreSQL edition/);
+  assert.match(lede, /editable SQLite copy/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/northwind-postgresql"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/northwind-postgresql\/table\/Territories"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/northwind-postgresql\/table\/Customers"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/northwind-postgresql\/table\/Order%20Details"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/sqlite\/northwind"/);
+  assert.match(html, /href="https:\/\/datatug\.app\/demo\/sqlite\/northwind\/table\/Territories"/);
+  assert.match(html, /northwind\."Customers"/);
+  assert.match(html, /northwind\."Order Details"/);
+  assert.match(html, /FROM "Order Details" AS od/);
+  assert.match(html, /EmployeeTerritories/);
+  assert.match(html, /830 orders/);
+  assert.match(html, /2,155 order-detail rows/);
+  assert.match(html, /MIT licence/);
+  assert.match(html, /4f56e7f5906dfd23b25244c5bfe8fb5da6402efd/);
+  assert.match(html, /does not offer a box for typing these statements/);
+  assert.doesNotMatch(html, /coming soon|not available yet/i);
+  assert.match(read('en/learn/index.html'), /href="\/en\/learn\/northwind-sample-database\/"[^>]*>Northwind sample database/);
+  assert.match(read('en/learn/postgresql-online-playground/index.html'), /href="\/en\/learn\/northwind-sample-database\/"[^>]*>Northwind sample database</);
+  assert.match(read('en/learn/postgresql-employees-sample-database/index.html'), /href="\/en\/learn\/northwind-sample-database\/"[^>]*>Northwind sample database</);
+  assert.match(read('en/learn/sql/index.html'), /href="\/en\/learn\/northwind-sample-database\/"[^>]*>Northwind sample database</);
+  assert.match(read('en/learn/join-postgresql-and-mysql/index.html'), /href="\/en\/learn\/northwind-sample-database\/"[^>]*>Northwind sample database</);
+  assert.match(read('en/under-the-hood/how-the-demo-works/index.html'), /href="\/en\/learn\/northwind-sample-database\/"[^>]*>Northwind sample database</);
 });
 
 test('the data-compare learn page defines each term in the opening paragraph and is linked from related pages', opts, () => {
@@ -539,7 +580,10 @@ test('the Snowflake ID learn page defines each term, shows checked arithmetic, a
   assert.match(html, /data-field="sequence"[^>]*>\s*5\s*</);
   assert.match(html, /data-field="smallest"[^>]*>\s*2006515713438646272\s*</);
   assert.match(html, /href="#decoder"/);
-  assert.match(html, /datetime="2026-12-08"/);
+  assert.match(html, /datetime="2026-12-10"/);
+  assert.match(html, /How to find a Snowflake account identifier/);
+  assert.match(html, /CURRENT_ORGANIZATION_NAME/);
+  assert.match(html, /CURRENT_ACCOUNT_NAME/);
   assert.match(html, /no separate Snowflake-ID decoder command in the DataTug CLI/);
   assert.match(html, /not a CLI feature/);
   assert.doesNotMatch(html, /LinkedIn/);
