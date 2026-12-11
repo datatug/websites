@@ -1,0 +1,145 @@
+---
+import LearnLayout from '../../../../layouts/LearnLayout.astro';
+import Related from '../../../../components/inner/Related.astro';
+import { LINKS } from '../../../../links';
+
+const description = "Read-only database access for an AI agent is a login that can read rows and cannot change them. PostgreSQL and MySQL SQL, and DataTug's MCP server.";
+const lede = 'An AI (artificial intelligence) agent is a program that uses a language model to take actions such as running queries. Read-only access is permission to read data but not change it. Read-only database access for an AI agent is a database login with only that permission. AI agent database access is that login. A database role, also called a database user, is the login the database checks before it allows those actions. MCP (Model Context Protocol) is a standard way for AI tools to call outside tools and data. SQL (Structured Query Language) is the language those queries are written in.';
+const trail = [{ name: 'AI & Data', item: 'https://datatug.app/en/learn/ai/' }];
+const toc = [
+  { id: 'role', label: 'Why a separate role' },
+  { id: 'postgresql', label: 'PostgreSQL' },
+  { id: 'mysql', label: 'MySQL' },
+  { id: 'limit', label: 'Schemas, tables, and a replica' },
+  { id: 'credentials', label: 'Keep the secret out of the prompt' },
+  { id: 'datatug', label: 'Where DataTug fits' },
+  { id: 'questions', label: 'Questions' },
+  { id: 'references', label: 'References' },
+];
+const faqs = [
+  {
+    q: 'Is read-only enough?',
+    a: 'Read-only is enough to block changes when the role has no privilege that writes, and when the role does not own the tables. It does not hide a column, stop a query that reads every row, or keep a secret out of the result. Grant SELECT only on the schemas, tables, or views the question needs. Where the engine has a statement timeout, set one as the session default. Point the agent at a replica or a restored copy when the question can be answered from a copy. A SELECT can still return data a person should not see.',
+  },
+  {
+    q: 'Should the agent use my own credentials?',
+    a: 'No. Your own login carries your grants. If you can change rows, or read tables the question does not need, the agent can too. Create a separate role for the agent. A named role can be revoked without locking the application out. Keep the password in an environment variable, a local file the process reads, or the secret store you already use. Do not paste it into the prompt. A password in the prompt is a credential the assistant keeps.',
+  },
+  {
+    q: 'Does a read replica replace the role?',
+    a: 'No. A read replica is a copy that applies changes from the primary. Use a replica, or a restored copy, when the question can be answered from a copy, and use the primary when the question is about the current primary. The same powerful login on a replica still has that login\'s grants, and a replica can be promoted. Create the read-only role on the server the agent connects to.',
+  },
+  {
+    q: 'Does DataTug replace the read-only role?',
+    a: 'No. DataTug cannot shrink permissions the database already gave that login. If the login can write, the control is still the login. The twelve MCP tools do not write database rows. datatug_propose_label stores a stricter sensitivity label the project owner confirms or dismisses, and that label is not a database row. Native SQL stays off until the serving role allows it and the daemon is started with that permission, and that grant does not apply row or column filters. The database role is still the write boundary.',
+  },
+];
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+<LearnLayout title="Read-only database access for AI agents" description={description} lede={lede} trail={trail} toc={toc}>
+<section id="role">
+  <h2>A least-privilege role beats a password in the prompt</h2>
+  <p>Least privilege means the login receives only the grants the job needs. For questions, that is SELECT, the SQL privilege that reads rows. No insert, no update, no delete, no right to change grants, and no ownership of the application role. A read only database user for an AI agent is this same login: it can connect, and its grants stop at reading.</p>
+  <p>A password in the prompt is not that control. The login is a bundle of rights, not a search box. Paste the application user and the agent inherits every grant that user has, including tables the application writes. The secret has also left the secret store. It sits in the chat, and in whatever log the model provider keeps. <a href={LINKS.painPoints + 'ungoverned-agent-database-access/'}>Safe AI agent database access</a> is the longer account of that paste. Giving Claude Code, or any other AI agent, safe database access starts with the role. The skills plugin and an MCP server still use the database role you attach.</p>
+  <p>Name the role after the job. <code>agent_read</code> is enough, so a later audit can see it. Give it to the agent, not to a shared admin login several teams know. A named role can be revoked without locking the application out. The statements below are ordinary database administration. DataTug does not run them for you. Replace <code>appdb</code>, <code>public</code>, <code>app_owner</code>, and the password before you run them.</p>
+</section>
+<section id="postgresql">
+  <h2>Create a read-only role in PostgreSQL</h2>
+  <p>In PostgreSQL, a role and a user are the same kind of object. <code>CREATE USER</code> is <code>CREATE ROLE</code> with login allowed. Run these statements as a role that can create roles and grant on the tables, usually a superuser or the owner. <code>agent_read</code> must not own the tables. Ownership includes every privilege on the owned object, which would undo the missing write grants.</p>
+<pre tabindex="0" aria-label="PostgreSQL read-only role"><code>CREATE ROLE agent_read WITH LOGIN PASSWORD 'replace-with-a-secret';
+
+GRANT CONNECT ON DATABASE appdb TO agent_read;
+GRANT USAGE ON SCHEMA public TO agent_read;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO agent_read;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA public
+  GRANT SELECT ON TABLES TO agent_read;</code></pre>
+  <p><code>LOGIN</code> lets the role open a connection. The other defaults stay off: the new role is not a superuser, and it cannot create databases or roles. Replace the password before you run the statement. Do not leave the placeholder, and do not put the real password in the agent's prompt.</p>
+  <p>PostgreSQL grants <code>CONNECT</code> on a new database to <code>PUBLIC</code>, and <code>USAGE</code> on the <code>public</code> schema to <code>PUBLIC</code>. Those two grants are what let this role in after you have revoked them from <code>PUBLIC</code>. <code>SELECT</code> on tables is not granted to <code>PUBLIC</code>. <code>GRANT SELECT ON ALL TABLES IN SCHEMA</code> opens the tables, views, and foreign tables that already exist in that schema. It does not cover tables created later, and it does not cover other schemas.</p>
+  <p><code>ALTER DEFAULT PRIVILEGES</code> covers tables, views, and foreign tables that <code>app_owner</code> creates later in <code>public</code>. Run it as <code>app_owner</code>, or as a member of <code>app_owner</code>. It does not change tables that already exist, and it does not cover tables a different role creates. <code>SELECT</code> on a table does not require a grant on its sequences. Skip sequence grants unless the agent reads sequence values directly.</p>
+  <p>Two session defaults are optional. They are not a second copy of the grants.</p>
+<pre tabindex="0" aria-label="PostgreSQL optional session defaults"><code>ALTER ROLE agent_read SET default_transaction_read_only = on;
+ALTER ROLE agent_read SET statement_timeout = '15s';</code></pre>
+  <p><code>default_transaction_read_only</code> starts each new transaction as read-only, so an accidental write fails until the session changes the setting. The role can turn it off in its own session. <code>statement_timeout</code> aborts a statement that runs longer than the limit. <code>15s</code> means 15 seconds. Pick a limit that fits the questions you expect. The role can raise this too. The missing <code>INSERT</code>, <code>UPDATE</code>, and <code>DELETE</code> grants are the write boundary. These two settings are a default, not a ceiling the role cannot lift.</p>
+</section>
+<section id="mysql">
+  <h2>Create a read-only user in MySQL</h2>
+  <p>MySQL calls the login a user, and it calls the database the place PostgreSQL calls a schema. The part after <code>@</code> is the client host that may use the account. <code>localhost</code> is a connection from the database machine. <code>127.0.0.1</code> is a different account. Create the account for the host the agent uses. <code>%</code> means any host, which is wider than most agent setups need.</p>
+<pre tabindex="0" aria-label="MySQL read-only user"><code>CREATE USER 'agent_read'@'localhost' IDENTIFIED BY 'replace-with-a-secret';
+GRANT SELECT ON appdb.* TO 'agent_read'@'localhost';</code></pre>
+  <p>Replace the password before you run this. <code>GRANT SELECT ON appdb.*</code> gives <code>SELECT</code> on the tables and views in <code>appdb</code>. It does not grant <code>INSERT</code>, <code>UPDATE</code>, or <code>DELETE</code>. It does not cover a second database. Run the statements as an account that is allowed to create users and grant on <code>appdb</code>. Do not create the tables as <code>agent_read</code>.</p>
+</section>
+<section id="limit">
+  <h2>Limit the role to schemas, tables, or views</h2>
+  <p>Grant the schema or the tables the question needs, and stop there. In PostgreSQL, name the schema in the <code>USAGE</code> and <code>SELECT</code> grants and skip the others. To open two tables instead of the whole schema:</p>
+<pre tabindex="0" aria-label="PostgreSQL grants on named tables"><code>GRANT USAGE ON SCHEMA public TO agent_read;
+GRANT SELECT ON TABLE public.orders, public.customers TO agent_read;</code></pre>
+  <p>In MySQL, name the table instead of <code>appdb.*</code>:</p>
+<pre tabindex="0" aria-label="MySQL grant on one table"><code>GRANT SELECT ON appdb.orders TO 'agent_read'@'localhost';</code></pre>
+  <p>A view is a saved query with a name. Grant <code>SELECT</code> on the view and not on the base table when the agent should see some columns and not others. Create the view as the table owner, not as the agent.</p>
+<pre tabindex="0" aria-label="PostgreSQL view for the agent"><code>CREATE VIEW public.agent_orders AS
+  SELECT id, status, created_at FROM public.orders;
+
+GRANT SELECT ON public.agent_orders TO agent_read;</code></pre>
+<pre tabindex="0" aria-label="MySQL view for the agent"><code>CREATE VIEW appdb.agent_orders AS
+  SELECT id, status, created_at FROM appdb.orders;
+
+GRANT SELECT ON appdb.agent_orders TO 'agent_read'@'localhost';</code></pre>
+  <p>By default, a PostgreSQL view checks the view owner's rights on the tables underneath, so the agent needs <code>SELECT</code> on the view and not on those tables. MySQL's default is <code>SQL SECURITY DEFINER</code>, which is the same shape: the view runs with the definer's privileges, and the agent needs the privilege on the view. If you create the view as the agent, that shortcut disappears, because the definer is then the account you were trying to limit.</p>
+  <p>PostgreSQL can also grant <code>SELECT</code> on named columns, and MySQL can too. A column list is shorter than a view, and a view is easier to find later. Either way, do not also grant <code>SELECT</code> on the whole table.</p>
+<pre tabindex="0" aria-label="Column grants"><code>GRANT SELECT (id, status, created_at) ON public.orders TO agent_read;
+GRANT SELECT (id, status, created_at) ON appdb.orders TO 'agent_read'@'localhost';</code></pre>
+  <p>A read replica is a copy that applies changes from the primary database. Point the agent at a replica, or at a restored copy, when the question can be answered from a copy. Use the primary when the question is about the current primary. A replica does not replace the role. The same login on a replica still has that login's grants, and a replica can be promoted. Create the read-only role on the server the agent connects to. The database's own statement log, or the proxy you already run in front of it, is the list of what the agent ran. This page does not turn that log on.</p>
+</section>
+<section id="credentials">
+  <h2>Keep the password out of the prompt</h2>
+  <p>Put the password in an environment variable, a local file the process reads, or the secret store you already use for the application. If the only setup a tool offers is a text box, do not paste the production connection string into it. The string is a secret and a bundle of grants. Both leave with the paste. Rotating the password then means finding every place it was pasted.</p>
+  <p>MCP database access does not change that. MCP is the connection between the AI tool and some other program. The program still logs in with a database role. Whichever role that is, the agent can do what the role can do.</p>
+</section>
+<section id="datatug">
+  <h2>Where DataTug fits</h2>
+  <p>DataTug does not create this role and does not replace it. The read-only role, where the password lives, and the statement log are still set on the database. DataTug cannot shrink permissions the database already gave that login. If the login you attach can write, the control is still the login.</p>
+  <p>DataTug's <a href={LINKS.mcpServer}>MCP for database</a> is a local MCP server for a DataTug project. <code>datatug mcp</code> speaks stdio (standard input and output) to a desktop client and talks to a <code>datatug serve</code> daemon you already started. The daemon holds the database connections and the access policies. The MCP configuration receives the path to the <code>datatug</code> binary and the daemon's loopback address. It does not receive a database password. Tool results omit connection targets and credentials. <a href={`${LINKS.mcpServer}#what-is`}>What is an MCP database server</a> is that definition on the feature page. <a href={LINKS.whatIsMcp}>What is an MCP server</a> defines the protocol.</p>
+  <p>The current release registers twelve tools. They list projects, schemas, meanings, and saved SQL or saved TugQL, then run a saved query. TugQL is DataTug's query language for a saved structured query. Saved TugQL runs on SQLite. The tools do not include a text-to-SQL tool. When a model writes SQL somewhere else, <a href="/en/pain-points/text-to-sql-you-cannot-trust/">text to SQL accuracy</a> is the check: read the statement before you trust the number. Native SQL stays off until the serving role has <code>opaqueQuery</code> set to true for the query operation and the daemon is started with <code>--allow-opaque-sql</code>. That grant does not apply row filters or column allow-lists. Arbitrary SQL text is outside the tool set until that grant is on, and the grant uses the database login's privileges.</p>
+  <p>Eleven of the twelve tools do not write database rows. The twelfth, <code>datatug_propose_label</code>, stores a pending sensitivity label that can only be stricter, and the project owner confirms or dismisses it. It does not write database rows. That is the <a href={`${LINKS.mcpServer}#read-only`}>read-only section</a> of the MCP page. The <a href="https://datatug.ai/skills/">Claude Code skills plugin</a> is a separate door. It is not this MCP configuration. Both doors still use the database role you attach.</p>
+  <p>The surfaces datatug.app lists as available are the web app, AI chat, the terminal user interface (UI) and the command-line interface (CLI), the Claude Code skills plugin, and an MCP server. The sources marked as working today are SQLite, PostgreSQL, MySQL, Oracle, SQL Server, BigQuery, inGitDB, and REST (Representational State Transfer) APIs (application programming interfaces). The <a href={LINKS.supportedDatabases}>supported databases</a> page is that list, including what is not on it yet. The MCP tools do not add a connector for each of those. Saved SQL and saved TugQL execution is documented against SQLite. The PostgreSQL and MySQL statements on this page are the database's own grants. They are not a claim that the published MCP walkthrough was run on those engines. The <a href={`${LINKS.mcpServer}#databases`}>database table</a> on the MCP page lists each catalogue source and that limit. Personal and public projects are free. The <a href={LINKS.demoProjectStart}>demo</a> needs no account. <a href={LINKS.waysToUse}>Ways to use DataTug</a> is the map of the browser, the terminal, and the agent.</p>
+</section>
+<section id="questions">
+  <h2>Frequently asked questions</h2>
+  {faqs.map((item) => <section><h3>{item.q}</h3><p>{item.a}</p></section>)}
+</section>
+<section id="references">
+  <h2>References and next steps</h2>
+  <ul>
+    <li><a href="https://www.postgresql.org/docs/current/sql-createrole.html">PostgreSQL CREATE ROLE</a></li>
+    <li><a href="https://www.postgresql.org/docs/current/sql-grant.html">PostgreSQL GRANT</a></li>
+    <li><a href="https://www.postgresql.org/docs/current/sql-alterdefaultprivileges.html">PostgreSQL ALTER DEFAULT PRIVILEGES</a></li>
+    <li><a href="https://www.postgresql.org/docs/current/sql-alterrole.html">PostgreSQL ALTER ROLE</a></li>
+    <li><a href="https://www.postgresql.org/docs/current/runtime-config-client.html">PostgreSQL client defaults, including default_transaction_read_only and statement_timeout</a></li>
+    <li><a href="https://www.postgresql.org/docs/current/sql-createview.html">PostgreSQL CREATE VIEW</a></li>
+    <li><a href="https://dev.mysql.com/doc/refman/8.4/en/create-user.html">MySQL CREATE USER</a></li>
+    <li><a href="https://dev.mysql.com/doc/refman/8.4/en/grant.html">MySQL GRANT</a></li>
+    <li><a href="https://dev.mysql.com/doc/refman/8.4/en/create-view.html">MySQL CREATE VIEW</a></li>
+    <li><a href="https://modelcontextprotocol.io/docs/getting-started/intro">Model Context Protocol introduction</a></li>
+    <li><a href="https://datatug.io/en/docs/integrations/mcp/">DataTug MCP server documentation</a></li>
+  </ul>
+  <p><a href={LINKS.whatIsMcp}>What is an MCP server</a> · <a href={LINKS.mcpServer}>MCP for database</a> · <a href="/en/pain-points/ungoverned-agent-database-access/">Safe AI agent database access</a> · <a href="/en/learn/ai/">AI &amp; Data</a>.</p>
+  <p class="editorial-note">Corrections: <a href="https://github.com/datatug/websites/issues">report an issue</a> with the statement, the database version, and the expected grant.</p>
+</section>
+<Related links={[
+  { href: LINKS.whatIsMcp, text: 'What is an MCP server' },
+  { href: LINKS.mcpServer, text: 'MCP for database' },
+  { href: '/en/pain-points/ungoverned-agent-database-access/', text: 'safe AI agent database access' },
+  { href: '/en/pain-points/text-to-sql-you-cannot-trust/', text: 'text to SQL accuracy' },
+  { href: '/en/learn/sql/', text: 'SQL lessons' },
+]} />
+<script type="application/ld+json" set:html={JSON.stringify(faqLd).replace(/</g, '\\u003c')} />
+</LearnLayout>

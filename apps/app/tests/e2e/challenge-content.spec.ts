@@ -62,8 +62,12 @@ test.describe('Learn hub', () => {
     // the estimates are labelled estimates, not measured page times
     await expect(page.locator('.challenge-meta').first()).not.toContainText('measured');
 
-    // AI & Data publishes one explainer and says the rest of the series is not published
-    await expect(groups.nth(1).locator('h4 a')).toHaveAttribute('href', '/en/learn/ai/what-is-an-mcp-server/');
+    // AI & Data publishes two explainers and says the rest of the series is not published
+    const aiLessons = groups.nth(1).locator('.challenge-lessons li');
+    await expect(aiLessons).toHaveCount(2);
+    await expect(aiLessons.nth(0).locator('h4 a')).toHaveAttribute('href', '/en/learn/ai/what-is-an-mcp-server/');
+    await expect(aiLessons.nth(1).locator('h4 a')).toHaveAttribute('href', '/en/learn/ai/read-only-database-access-for-ai-agents/');
+    await expect(aiLessons.nth(1).locator('h4 a')).toContainText('read-only database access');
     await expect(groups.nth(1)).toContainText('not published yet');
 
     // the released exercise is the exact pinned challenge
