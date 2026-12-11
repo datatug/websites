@@ -119,6 +119,12 @@ const pages = [
     phrases: ['what is an mcp server'],
   },
   {
+    file: 'en/learn/ai/read-only-database-access-for-ai-agents/index.html',
+    url: 'https://datatug.app/en/learn/ai/read-only-database-access-for-ai-agents/',
+    h1: 'Read-only database access for AI agents',
+    phrases: ['read-only database access', 'ai agent database access', 'artificial intelligence', 'model context protocol', 'structured query language', 'read only database user'],
+  },
+  {
     file: 'en/learn/sql/snowflake-id/index.html',
     url: 'https://datatug.app/en/learn/sql/snowflake-id/',
     h1: 'Snowflake ID decoder: what it is and how to decode',
@@ -225,6 +231,40 @@ test('each new SEO page has one H1, a short title, a 140-160 character descripti
   assert.match(ways, /<a href="\/en\/supported-databases\/redis\/">Redis query tool<\/a>/);
   assert.match(ways, /<a href="\/en\/features\/mcp-server\/">Database MCP server<\/a>/);
   assert.match(ways, /<a href="\/en\/features\/mcp-server\/">MCP server<\/a>/);
+});
+
+test('the read-only agent access lesson defines the terms and is linked with that anchor', opts, () => {
+  const html = read('en/learn/ai/read-only-database-access-for-ai-agents/index.html');
+  const lede = decode(stripTags(html.match(/<p class="learn-lede">([\s\S]*?)<\/p>/)[1]));
+  assert.match(lede, /An AI \(artificial intelligence\) agent is a program that uses a language model to take actions such as running queries/);
+  assert.match(lede, /Read-only access is permission to read data but not change it/);
+  assert.match(lede, /Read-only database access for an AI agent is a database login with only that permission/);
+  assert.match(lede, /AI agent database access is that login/);
+  assert.match(lede, /A database role, also called a database user/);
+  assert.match(lede, /MCP \(Model Context Protocol\) is a standard way for AI tools to call outside tools and data/);
+  assert.match(lede, /SQL \(Structured Query Language\) is the language those queries are written in/);
+  assert.match(html, /CREATE ROLE agent_read WITH LOGIN PASSWORD/);
+  assert.match(html, /GRANT SELECT ON ALL TABLES IN SCHEMA public TO agent_read/);
+  assert.match(html, /ALTER DEFAULT PRIVILEGES FOR ROLE app_owner IN SCHEMA public/);
+  assert.match(html, /default_transaction_read_only/);
+  assert.match(html, /statement_timeout/);
+  assert.match(html, /CREATE USER 'agent_read'@'localhost'/);
+  assert.match(html, /GRANT SELECT ON appdb\.\* TO 'agent_read'@'localhost'/);
+  assert.match(html, /Is read-only enough\?/);
+  assert.match(html, /Should the agent use my own credentials\?/);
+  assert.match(html, /"@type":"FAQPage"/);
+  assert.doesNotMatch(html, /coming soon|pre-launch/i);
+  assert.doesNotMatch(html, /connections control is planned/);
+  const anchor = /href="\/en\/learn\/ai\/read-only-database-access-for-ai-agents\/"[^>]*>[^<]*read-only database access/i;
+  for (const file of [
+    'en/learn/index.html',
+    'en/learn/ai/index.html',
+    'en/learn/ai/what-is-an-mcp-server/index.html',
+    'en/pain-points/ungoverned-agent-database-access/index.html',
+    'en/features/mcp-server/index.html',
+  ]) {
+    assert.match(read(file), anchor, file);
+  }
 });
 
 test('MongoDB and Redis pages define each query term in the lede and do not claim a browser path', opts, () => {

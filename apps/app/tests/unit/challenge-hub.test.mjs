@@ -71,11 +71,15 @@ test('the SQL & Data Skills group publishes the four existing lessons with diffi
   assert.equal(sql.lessons.length, LESSONS.length);
 });
 
-test('AI & Data publishes the MCP explainer, and planned groups have no invented route', () => {
+test('AI & Data publishes the MCP explainer and the read-only role lesson, and planned groups have no invented route', () => {
   const ai = GROUPS.find((g) => g.id === 'ai-data');
   assert.equal(ai.availability, 'available');
-  assert.deepEqual(ai.lessons.map((lesson) => lesson.slug), ['what-is-an-mcp-server']);
+  assert.deepEqual(ai.lessons.map((lesson) => lesson.slug), ['what-is-an-mcp-server', 'read-only-database-access-for-ai-agents']);
   assert.equal(ai.lessons[0].href, '/en/learn/ai/what-is-an-mcp-server/');
+  assert.equal(ai.lessons[1].href, '/en/learn/ai/read-only-database-access-for-ai-agents/');
+  assert.equal(ai.lessons[1].href, LINKS.readOnlyAgentAccess);
+  assert.match(ai.lessons[1].estimatedTime, /^Estimated \d+ minutes$/);
+  assert.ok(exists('../../src/pages/en/learn/ai/read-only-database-access-for-ai-agents.astro'));
   assert.match(ai.plannedNote, /not published yet/);
   assert.doesNotMatch(ai.plannedNote, /No lesson is published/);
   // the only planned group with a page links to the page this site already builds for its editorial direction
