@@ -12,6 +12,15 @@ status: Approved
 **Supersedes:** datatug-io-website-structure
 **Related Ideas:** —
 
+> **Parent strategy:** [Ecosystem SEO strategy](https://github.com/sneat-co/backstage/blob/main/spec/ideas/ecosystem-seo.md). Its section 10 lists every product SEO strategy and the precedence rules. Cross-site rules come from the parent and win over this document: links between our sites and owner pages, AI-crawler access and llms.txt, founder Person markup (`@id` `https://trakhimenok.com/#person`), tools (free tools plus DataForSEO; no SEO subscription) and the Monday weekly review. This document owns DataTug's domain roles (what datatug.app, datatug.io and datatug.ai are for); the parent's owner table (section 3) assigns the searches. Reconciled 2026-12-14.
+
+**Where this Idea and the parent differ (2026-12-14; nothing in this Idea is changed by it):**
+
+- Install and download of the DataTug CLI: the founder decisions of 2026-10-15 and 2026-11-04 below make `https://datatug.app/get-cli` the canonical address, with `datatug.io/install/get-cli` redirecting. The parent's owner table has no row for it; the parent should add one.
+- The parent describes DataTug.io as "One open platform for exploring and understanding data..." and does not mention this Idea's redirect plan for moved pages or that docs stay on datatug.io.
+- The parent gives "Give AI agents safe access to data" to DataTug.ai and "query, explore, compare databases in a client" to DataTug.app, which agrees with the roles here.
+- Cross-site rules (links, AI crawlers allowed everywhere, llms.txt, founder Person markup, tools, the Monday review) come from the parent.
+
 ## Problem Statement
 
 How might we give DataTug.app, DataTug.io and DataTug.ai one clear job each, so that a person who reads "I'm building DataTug.app" and types that address lands on the product, while a developer who installs, scripts or builds on DataTug still finds everything on DataTug.io?
