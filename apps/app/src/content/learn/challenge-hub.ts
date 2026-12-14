@@ -113,7 +113,7 @@ export const GROUPS: readonly HubGroup[] = [
   {
     id: 'ai-data',
     title: 'AI & Data',
-    summary: 'One published explainer on MCP servers. Schema evidence, query evaluation and the rest of the series are not published yet.',
+    summary: 'Two published explainers: an MCP server, and read-only database access for an AI agent. Schema evidence, query evaluation and the rest of the series are not published yet.',
     availability: 'available',
     href: '/en/learn/ai/',
     lessons: [
@@ -124,6 +124,14 @@ export const GROUPS: readonly HubGroup[] = [
         difficulty: 'Beginner',
         estimatedTime: 'Estimated 12 minutes',
         href: '/en/learn/ai/what-is-an-mcp-server/',
+      },
+      {
+        slug: 'read-only-database-access-for-ai-agents',
+        title: 'Read-only database access for AI agents',
+        summary: 'A dedicated database role that can read and cannot change rows, with PostgreSQL and MySQL SQL, and where DataTug\'s MCP server uses that login.',
+        difficulty: 'Beginner',
+        estimatedTime: 'Estimated 15 minutes',
+        href: LINKS.readOnlyAgentAccess,
       },
     ],
     plannedNote: 'Further lessons on text-to-SQL, semantic models and evaluation are not published yet.',
