@@ -27,7 +27,7 @@ const faqs = [
   },
   {
     q: 'Does a read replica replace the role?',
-    a: 'No. A read replica is a copy that applies changes from the primary. Use a replica, or a restored copy, when the question can be answered from a copy, and use the primary when the question is about the current primary. The same powerful login on a replica still has that login\'s grants, and a replica can be promoted. Create the read-only role on the server the agent connects to.',
+    a: 'No. A read replica is a copy that applies changes from the primary. Use a replica, or a restored copy, when the question can be answered from a copy, and use the primary when the question is about the current primary. A replica can be promoted, so give the agent a read-only role. For a PostgreSQL physical replica, provision the role and grants on the primary and verify them on the replica after they replicate.',
   },
   {
     q: 'Does DataTug replace the read-only role?',
@@ -98,7 +98,7 @@ GRANT SELECT ON appdb.agent_orders TO 'agent_read'@'localhost';</code></pre>
   <p>PostgreSQL can also grant <code>SELECT</code> on named columns, and MySQL can too. A column list is shorter than a view, and a view is easier to find later. Either way, do not also grant <code>SELECT</code> on the whole table.</p>
 <pre tabindex="0" aria-label="Column grants"><code>GRANT SELECT (id, status, created_at) ON public.orders TO agent_read;
 GRANT SELECT (id, status, created_at) ON appdb.orders TO 'agent_read'@'localhost';</code></pre>
-  <p>A read replica is a copy that applies changes from the primary database. Point the agent at a replica, or at a restored copy, when the question can be answered from a copy. Use the primary when the question is about the current primary. A replica does not replace the role. The same login on a replica still has that login's grants, and a replica can be promoted. Create the read-only role on the server the agent connects to. The database's own statement log, or the proxy you already run in front of it, is the list of what the agent ran. This page does not turn that log on.</p>
+  <p>A read replica is a copy that applies changes from the primary database. Point the agent at a replica, or at a restored copy, when the question can be answered from a copy. Use the primary when the question is about the current primary. A replica can be promoted, so give the agent a read-only role. For a PostgreSQL physical replica, provision the role and grants on the primary and verify them on the replica after they replicate. The database's own statement log, or the proxy you already run in front of it, is the list of what the agent ran. This page does not turn that log on.</p>
 </section>
 <section id="credentials">
   <h2>Keep the password out of the prompt</h2>
