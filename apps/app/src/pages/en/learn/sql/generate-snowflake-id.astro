@@ -98,36 +98,55 @@ $$;</code></pre>
 </section>
 <section id="mysql">
   <h2>Generate Snowflake IDs in MySQL</h2>
-  <p>MySQL has no sequence objects, so this procedure keeps the last millisecond and the sequence number in a table, one row per worker ID. It locks that row with <code>FOR UPDATE</code>, so two connections cannot update the same generator at the same time. It refuses to generate an ID when the clock moved backwards, and it waits for the next millisecond when the sequence overflows.</p>
+  <p>MySQL has no sequence objects, so this procedure keeps the last millisecond and the sequence number in a table, one row per worker ID. It takes a named lock with <code>GET_LOCK</code> for that worker ID, so two connections cannot update the same generator at the same time. The procedure does not use <code>START TRANSACTION</code>, because starting a transaction inside a stored procedure commits the caller's open transaction. The state table uses the MyISAM storage engine, which is not transactional, so if the caller rolls back its own transaction, the stored millisecond and sequence are not rolled back and an ID is not handed out twice. The procedure rejects a worker ID outside 0 to 1,023 with an error. It refuses to generate an ID when the clock moved backwards, and it waits for the next millisecond when the sequence overflows.</p>
 <pre tabindex="0" aria-label="MySQL Snowflake ID generator"><code>-- One row per generator. Each generator uses its own row, so its worker id stays unique.
 CREATE TABLE snowflake_state (
   worker_id SMALLINT UNSIGNED NOT NULL PRIMARY KEY,
   last_ms   BIGINT NOT NULL,
   seq       SMALLINT UNSIGNED NOT NULL
-);
+) ENGINE=MyISAM;
 INSERT INTO snowflake_state (worker_id, last_ms, seq) VALUES (35, -1, 0);
 
 DELIMITER //
-CREATE PROCEDURE next_snowflake_id(IN p_worker_id SMALLINT UNSIGNED, OUT p_id BIGINT)
+CREATE PROCEDURE next_snowflake_id(IN p_worker_id INT, OUT p_id BIGINT)
 BEGIN
   DECLARE v_epoch_ms BIGINT DEFAULT 1288834974657;  -- Twitter's epoch
   DECLARE v_now_ms   BIGINT;
   DECLARE v_last_ms  BIGINT;
   DECLARE v_seq      INT;
   DECLARE v_found    INT DEFAULT 1;
+  DECLARE v_lock     VARCHAR(64);
   DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_found = 0;
+  -- Release the generator lock if a statement fails unexpectedly.
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION
+  BEGIN
+    DO RELEASE_LOCK(v_lock);
+    RESIGNAL;
+  END;
 
-  START TRANSACTION;
+  IF p_worker_id IS NULL OR p_worker_id &lt; 0 OR p_worker_id &gt; 1023 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'worker id must be between 0 and 1023';
+  END IF;
+
+  -- A named lock serializes calls for this worker without starting a transaction,
+  -- so the caller's own transaction is left open.
+  SET v_lock = CONCAT('snowflake_state:', p_worker_id);
+  IF GET_LOCK(v_lock, 10) &lt;=&gt; 1 THEN
+    BEGIN END;
+  ELSE
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'could not lock this worker id';
+  END IF;
+
   SELECT last_ms, seq INTO v_last_ms, v_seq
-    FROM snowflake_state WHERE worker_id = p_worker_id FOR UPDATE;
+    FROM snowflake_state WHERE worker_id = p_worker_id;
   IF v_found = 0 THEN
-    ROLLBACK;
+    DO RELEASE_LOCK(v_lock);
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'no snowflake_state row for this worker id';
   END IF;
   SET v_now_ms = FLOOR(UNIX_TIMESTAMP(NOW(3)) * 1000);
 
   IF v_now_ms &lt; v_last_ms THEN
-    ROLLBACK;
+    DO RELEASE_LOCK(v_lock);
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'clock moved backwards; refusing to generate an id';
   END IF;
 
@@ -145,7 +164,7 @@ BEGIN
   END IF;
 
   UPDATE snowflake_state SET last_ms = v_now_ms, seq = v_seq WHERE worker_id = p_worker_id;
-  COMMIT;
+  DO RELEASE_LOCK(v_lock);
 
   SET p_id = ((v_now_ms - v_epoch_ms) &lt;&lt; 22) | (p_worker_id &lt;&lt; 12) | v_seq;
 END //
@@ -205,7 +224,7 @@ export function createSnowflakeGenerator(workerId) &#123;
     <li><strong>JavaScript Number precision.</strong> A JavaScript <code>Number</code> stores integers exactly only up to 9,007,199,254,740,991 (2^53 − 1). Snowflake IDs are larger, so <code>Number</code> can round them. Use <code>BigInt</code> for arithmetic.</li>
     <li><strong>Store as BIGINT.</strong> Store the ID in a signed 64-bit integer column, <code>BIGINT</code> in PostgreSQL and MySQL. The sign bit is 0, so the value stays positive.</li>
     <li><strong>Send the ID as a string in JSON.</strong> JSON parsers in JavaScript read numbers as <code>Number</code>. Send the ID as a string, for example <code>&#123;"id": "2133491810138468352"&#125;</code>, so the browser keeps every digit.</li>
-    <li><strong>Clock changes.</strong> A clock that is set backwards, for example by a time sync, can make a generator repeat IDs unless it waits or refuses, as the examples above do.</li>
+    <li><strong>Clock changes.</strong> A clock that is set backwards, for example by a time sync, can make a generator repeat IDs unless it waits or refuses, as the MySQL and JavaScript examples do.</li>
   </ul>
 </section>
 <section id="questions">
