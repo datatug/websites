@@ -130,7 +130,7 @@ const faqLd = {
     <tr><td>10</td><td>Machine or worker id</td><td>Which generator produced the ID. Ten bits allow 1,024 generators</td></tr>
     <tr><td>12</td><td>Sequence</td><td>A counter for IDs from the same generator in the same millisecond, from 0 to 4,095</td></tr>
   </tbody></table></div>
-  <p>Twitter's IdWorker code splits that 10-bit machine id into two 5-bit fields: a datacenter id, then a worker id. The README still calls the pair one configured machine id. Because the timestamp occupies the highest bits, a larger Snowflake ID was, roughly, created later. Twitter calls the ordering k-sorted: IDs from different machines can be slightly out of order, because each machine reads its own clock. The published bound is about one second.</p>
+  <p>Twitter's IdWorker code splits that 10-bit machine id into two 5-bit fields: a datacenter id, then a worker id. The README still calls the pair one configured machine id. To build an ID from these fields, see <a href="/en/learn/sql/generate-snowflake-id/">how to generate Snowflake IDs</a>. Because the timestamp occupies the highest bits, a larger Snowflake ID was, roughly, created later. Twitter calls the ordering k-sorted: IDs from different machines can be slightly out of order, because each machine reads its own clock. The published bound is about one second.</p>
 </section>
 <section id="example">
   <h2>Snowflake ID example, decoded</h2>
@@ -230,6 +230,7 @@ SELECT FROM_UNIXTIME(((2006515713438789637 &gt;&gt; 22) + 1288834974657) / 1000.
     <li><a href="https://www.postgresql.org/docs/current/functions-datetime.html">PostgreSQL date/time functions: to_timestamp</a></li>
     <li><a href="https://dev.mysql.com/doc/refman/8.4/en/date-and-time-functions.html#function_from-unixtime">MySQL FROM_UNIXTIME</a></li>
     <li><a href="https://www.sqlite.org/lang_datefunc.html">SQLite date and time functions</a></li>
+    <li><a href="/en/learn/sql/generate-snowflake-id/">How to generate Snowflake IDs</a></li>
   </ul>
   <p><a href="/en/learn/sql/window-functions/">Next: Window Functions</a> · <a href="/en/learn/sql/">SQL &amp; Data Skills</a>.</p>
   <p class="editorial-note">Corrections: <a href="https://github.com/datatug/websites/issues">report an issue</a> with the query, database version and expected result.</p>
