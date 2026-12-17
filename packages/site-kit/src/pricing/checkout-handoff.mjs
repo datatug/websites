@@ -53,7 +53,7 @@ export function businessCheckoutUrl(period, test = false, app = DOORS.app) {
   return `${origin(app)}/business/checkout?${params}`;
 }
 
-/** Business stays dormant until its separate deployment arm is exactly `1`. @param {Record<string, unknown> | undefined} env @param {string} period @param {string} [app] @returns {string | null} */
+/** Business stays dormant until its separate deployment arm is exactly `1` (see https://github.com/datatug/websites/issues/289). @param {Record<string, unknown> | undefined} env @param {string} period @param {string} [app] @returns {string | null} */
 export function deployedBusinessCheckoutUrl(env, period, app = DOORS.app) {
   if (env?.PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED !== '1') return null;
   return businessCheckoutUrl(period, false, app);

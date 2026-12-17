@@ -11,7 +11,7 @@
  *                                             state the variable asks for. Writes what the build contains (the addresses Pro opens, or that it is closed) to the
  *                                             job summary, so that a person reading the run sees what is about to be deployed.
  *
- * Business uses the same checks with its separate DATATUG_BUSINESS_CHECKOUT_ENABLED variable.
+ * Business uses the same checks with its separate DATATUG_BUSINESS_CHECKOUT_ENABLED variable (see https://github.com/datatug/websites/issues/289).
  * Unlike the existing Pro rail, the new Business rail defaults to 0 when unset so this source can land dormant.
  * The summary is $GITHUB_STEP_SUMMARY when set, otherwise the output. No dependencies.
  */
@@ -62,6 +62,7 @@ export function run(command, variable, { plan = 'Pro', summary = () => {}, readP
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const summary = (text) => (process.env.GITHUB_STEP_SUMMARY ? appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`) : console.log(text));
+  // Keep DATATUG_BUSINESS_CHECKOUT_ENABLED=0 while BUSINESS_COMING_SOON is true: https://github.com/datatug/websites/issues/289
   const business = run(process.argv[2], process.env.DATATUG_BUSINESS_CHECKOUT_ENABLED ?? '0', { summary, plan: 'Business' });
   const result = business.ok ? run(process.argv[2], process.env.DATATUG_PRO_CHECKOUT_ENABLED, { summary }) : business;
   if (!result.ok) {

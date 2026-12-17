@@ -12,6 +12,7 @@ name: Deploy datatug.app landing (Cloudflare)
 # (a meta tag and X-Robots-Tag) until a build sets PUBLIC_SITE_INDEXABLE.
 #
 # Business checkout stays closed unless DATATUG_BUSINESS_CHECKOUT_ENABLED is exactly 1. Unset defaults to 0.
+# Keep DATATUG_BUSINESS_CHECKOUT_ENABLED=0 while BUSINESS_COMING_SOON is true: https://github.com/datatug/websites/issues/289
 # checkout-state verifies both plans before and after building; smoke compares all built checkout controls.
 # The pricing page (/en/pricing/) moved here from datatug.io on 2026-10-09 and takes ONE build variable, the one datatug.io's deploy passed it: PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED,
 # from the repository variable DATATUG_PRO_CHECKOUT_ENABLED (exactly '1' arms the live Pro Subscribe button, anything else builds it closed; there is no secret). It is
@@ -58,6 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
+      # Keep DATATUG_BUSINESS_CHECKOUT_ENABLED=0 while BUSINESS_COMING_SOON is true: https://github.com/datatug/websites/issues/289
       PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED: ${{ vars.DATATUG_BUSINESS_CHECKOUT_ENABLED == '1' && '1' || '0' }}
       PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED: ${{ vars.DATATUG_PRO_CHECKOUT_ENABLED == '1' && '1' || '0' }}
     permissions:
@@ -71,6 +73,7 @@ jobs:
       - name: DATATUG_PRO_CHECKOUT_ENABLED must be exactly 0 or 1
         run: node apps/app/scripts/checkout-state.mjs expect
         env:
+          # See https://github.com/datatug/websites/issues/289 (must match BUSINESS_COMING_SOON)
           DATATUG_BUSINESS_CHECKOUT_ENABLED: ${{ vars.DATATUG_BUSINESS_CHECKOUT_ENABLED || '0' }}
           DATATUG_PRO_CHECKOUT_ENABLED: ${{ vars.DATATUG_PRO_CHECKOUT_ENABLED }}
       - run: corepack enable
@@ -88,6 +91,7 @@ jobs:
       - name: The built pricing page has Pro checkout in the state the variable asks for
         run: node apps/app/scripts/checkout-state.mjs built
         env:
+          # See https://github.com/datatug/websites/issues/289 (must match BUSINESS_COMING_SOON)
           DATATUG_BUSINESS_CHECKOUT_ENABLED: ${{ vars.DATATUG_BUSINESS_CHECKOUT_ENABLED || '0' }}
           DATATUG_PRO_CHECKOUT_ENABLED: ${{ vars.DATATUG_PRO_CHECKOUT_ENABLED }}
       - run: pnpm --filter datatug-app-landing test:built
@@ -100,6 +104,7 @@ jobs:
     uses: sneat-co/cicd/.github/workflows/cf-deploy.yml@81b1c28fabd5d6cbf0976ef074261e7300b1c1c8 # main, 2026-09-18
     with:
       working-directory: apps/app
+      # Keep DATATUG_BUSINESS_CHECKOUT_ENABLED=0 while BUSINESS_COMING_SOON is true: https://github.com/datatug/websites/issues/289
       build-command: PUBLIC_DATATUG_BUSINESS_CHECKOUT_ENABLED=${{ vars.DATATUG_BUSINESS_CHECKOUT_ENABLED == '1' && '1' || '0' }} PUBLIC_DEMO_LIVE=false PUBLIC_DEMO_PROJECT_LIVE=false PUBLIC_SITE_INDEXABLE=true PUBLIC_DATATUG_PRO_CHECKOUT_ENABLED=${{ vars.DATATUG_PRO_CHECKOUT_ENABLED == '1' && '1' || '0' }} pnpm build
       node-version: "24"
       cloudflare-account-id: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '01c8a86fc1064f063eb5dd9d101d7001' }}

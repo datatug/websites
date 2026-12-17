@@ -18,7 +18,8 @@ interface Props {
 }
 const { pricing } = Astro.props;
 // The Subscribe address is the app's: https://datatug.app/subscribe?plan=pro&period=… unless the build overrides the app's origin (PUBLIC_DATATUG_APP_URL, local development).
-// Business is not on sale at launch (datatug/datatug-apps#740): a "Coming soon" badge and a disabled button, whatever the checkout arm says. Flip this to false to sell Business.
+// Business is not on sale at launch (datatug/datatug-apps#740): a "Coming soon" badge and a disabled button, whatever the checkout arm says.
+// Re-enable checklist (keep in sync with DATATUG_BUSINESS_CHECKOUT_ENABLED): https://github.com/datatug/websites/issues/289
 const BUSINESS_COMING_SOON = true;
 const businessCheckoutEnabled = !BUSINESS_COMING_SOON && pricing === PRICING && pricing.currency === '€' && deployedBusinessCheckoutUrl(import.meta.env, 'monthly', APP_URL) !== null;
 const proCheckoutEnabled = pricing === PRICING && deployedProCheckoutUrl(import.meta.env, 'monthly', APP_URL) !== null;
