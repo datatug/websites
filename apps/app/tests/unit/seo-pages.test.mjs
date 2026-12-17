@@ -722,3 +722,43 @@ test('the text to SQL accuracy page defines the terms, lists how generated SQL g
     assert.match(read(file), anchor, file);
   }
 });
+
+test('the generate Snowflake IDs learn page defines each term, shows the generators, and links both ways with the Snowflake ID page', opts, () => {
+  const html = read('en/learn/sql/generate-snowflake-id/index.html');
+  const title = decode(html.match(/<title>([^<]*)<\/title>/)[1]);
+  const description = decode(html.match(/<meta name="description" content="([^"]*)"/)[1]);
+  assert.equal(title, 'How to generate Snowflake IDs: SQL examples — DataTug');
+  assert.ok(title.length <= 60, `title is ${title.length}`);
+  assert.ok(description.length >= 140 && description.length <= 160, `description is ${description.length}`);
+  assert.match(title, /generate Snowflake IDs/);
+  assert.match(description, /generate Snowflake IDs/i);
+  assert.match(description, /Snowflake ID generator/);
+  const h1s = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)];
+  assert.equal(h1s.length, 1);
+  assert.equal(decode(h1s[0][1]), 'How to generate Snowflake IDs: SQL examples');
+  assert.match(html, /"@type":"BreadcrumbList"/);
+  assert.match(html, /"@type":"FAQPage"/);
+  const lede = decode(stripTags(html.match(/<p class="learn-lede">([\s\S]*?)<\/p>/)[1]));
+  assert.match(lede, /A Snowflake ID is a 64-bit integer that packs a timestamp, a worker \(machine\) ID and a sequence number/);
+  assert.match(lede, /An epoch is the start time the timestamp counts from/);
+  assert.match(lede, /A worker ID is/);
+  assert.match(lede, /A sequence number is/);
+  assert.match(lede, /SQL \(Structured Query Language\)/);
+  assert.match(lede, /UUID \(universally unique identifier\)/);
+  assert.match(html, /clock_timestamp\(\)/);
+  assert.match(html, /nextval\('snowflake_seq'\)/);
+  assert.match(html, /CREATE PROCEDURE next_snowflake_id/);
+  assert.match(html, /createSnowflakeGenerator/);
+  assert.match(html, /href="\/en\/learn\/sql\/snowflake-id\/#decoder"/);
+  assert.match(html, /Can two servers generate the same Snowflake ID\?/);
+  assert.match(html, /Is a Snowflake ID better than a UUID\?/);
+  assert.doesNotMatch(html, /coming soon|not available yet|early access|waitlist|\bbeta\b/i);
+  const snowflake = read('en/learn/sql/snowflake-id/index.html');
+  const layout = snowflake.slice(snowflake.indexOf('id="layout"'), snowflake.indexOf('id="example"'));
+  assert.match(layout, /href="\/en\/learn\/sql\/generate-snowflake-id\/"[^>]*>how to generate Snowflake IDs\s*</);
+  const refs = snowflake.slice(snowflake.indexOf('id="references"'));
+  assert.match(refs, /href="\/en\/learn\/sql\/generate-snowflake-id\/"[^>]*>How to generate Snowflake IDs\s*</);
+  assert.match(read('en/learn/index.html'), /href="\/en\/learn\/sql\/generate-snowflake-id\/"[^>]*>How to generate Snowflake IDs\s*</);
+  assert.match(read('en/learn/sql/index.html'), /href="\/en\/learn\/sql\/generate-snowflake-id\/"[^>]*>How to generate Snowflake IDs\s*</);
+  assert.match(read('sitemap-0.xml'), /<loc>https:\/\/datatug\.app\/en\/learn\/sql\/generate-snowflake-id\/<\/loc>/);
+});

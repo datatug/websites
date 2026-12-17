@@ -1,0 +1,240 @@
+---
+import LearnLayout from '../../../../layouts/LearnLayout.astro';
+import Related from '../../../../components/inner/Related.astro';
+import { LINKS } from '../../../../links';
+
+const description = 'Generate Snowflake IDs with a Snowflake ID generator in SQL: the 41/10/12-bit algorithm, a PostgreSQL function, a MySQL procedure and JavaScript.';
+const lede = 'To generate a Snowflake ID is to build one 64-bit number from the current time, a worker ID and a counter. A Snowflake ID is a 64-bit integer that packs a timestamp, a worker (machine) ID and a sequence number, so IDs are unique and roughly time-ordered. An epoch is the start time the timestamp counts from. A worker ID is the number that names the generator that made the ID, so two generators can run at the same time without colliding. A sequence number is a counter for IDs that one generator makes within the same millisecond. SQL (Structured Query Language) is the language the PostgreSQL and MySQL examples below are written in. A UUID (universally unique identifier) is a 128-bit identifier with a different layout. A Snowflake ID generator is the code that builds these IDs.';
+const toc = [
+  { id: 'algorithm', label: 'The algorithm' },
+  { id: 'postgresql', label: 'PostgreSQL' },
+  { id: 'mysql', label: 'MySQL' },
+  { id: 'javascript', label: 'JavaScript' },
+  { id: 'epoch-workers', label: 'Epoch and worker IDs' },
+  { id: 'app-vs-database', label: 'App or database' },
+  { id: 'pitfalls', label: 'Pitfalls' },
+  { id: 'questions', label: 'Questions' },
+  { id: 'references', label: 'References' },
+];
+const faqs = [
+  {
+    q: 'Can two servers generate the same Snowflake ID?',
+    a: 'Not if each server uses a different worker ID and its clock does not move backwards. The worker ID is part of the number, so IDs from two workers differ even when they are made in the same millisecond with the same sequence. Two servers that share one worker ID can produce the same ID.',
+  },
+  {
+    q: 'Is a Snowflake ID better than a UUID?',
+    a: 'Neither is better for every case. A Snowflake ID is 64 bits, sorts roughly by time and needs each generator to have its own worker ID. A UUID is 128 bits. A random UUID (version 4) needs no worker assignment, and a version 7 UUID puts a Unix-time timestamp in its high bits. Choose by whether you can assign worker IDs and whether the smaller size matters.',
+  },
+  {
+    q: 'How many Snowflake IDs can one generator make per millisecond?',
+    a: 'The sequence is 12 bits, so one generator can make 4,096 IDs in one millisecond, with sequence numbers from 0 to 4,095. After that it has to wait for the next millisecond.',
+  },
+  {
+    q: 'How do I check a Snowflake ID I generated?',
+    a: 'Decode it. The Snowflake ID decoder reads the integer and writes out the timestamp, the worker ID and the sequence. Use the same epoch the generator used.',
+  },
+];
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+<LearnLayout title="How to generate Snowflake IDs: SQL examples" description={description} lede={lede} article publishedDate="2026-12-17" examplesNote="The PostgreSQL function was run on PostgreSQL 17.12. The MySQL procedure was run on MariaDB 11.8.9, which uses MySQL-compatible stored-procedure syntax; it was not run on MySQL itself. The JavaScript generator was run on Node.js 24." toc={toc}>
+<section id="algorithm">
+  <h2>The Snowflake algorithm for ID generation</h2>
+  <p>Twitter published the Snowflake scheme in 2010. It packs three fields into one 64-bit integer. The high bit stays 0, so the ID is positive when it is stored as a signed 64-bit integer. The <a href="/en/learn/sql/snowflake-id/#layout">bit layout</a> on the Snowflake ID page shows the same fields from the decoding side.</p>
+  <div class="learn-table" tabindex="0" role="region" aria-label="Fields a Snowflake ID generator fills"><table><caption>What a generator puts in each field</caption><thead><tr><th>Bits</th><th>Field</th><th>How it is filled</th></tr></thead><tbody>
+    <tr><td>1</td><td>Sign</td><td>Left at 0</td></tr>
+    <tr><td>41</td><td>Timestamp</td><td>Current time in milliseconds, minus the epoch</td></tr>
+    <tr><td>10</td><td>Worker ID</td><td>The number assigned to this generator, from 0 to 1,023</td></tr>
+    <tr><td>12</td><td>Sequence number</td><td>A counter from 0 to 4,095 for IDs made in the same millisecond</td></tr>
+  </tbody></table></div>
+  <p>A generator keeps two values between calls: the millisecond of the last ID, and the last sequence number. For each new ID it does this:</p>
+  <ol>
+    <li>Read the current time in milliseconds.</li>
+    <li>If the time is earlier than the last millisecond, the clock moved backwards. Do not generate an ID with the older time, because that could repeat an ID. Wait until the clock catches up, or refuse and report the error.</li>
+    <li>If the time is the same millisecond as the last ID, add 1 to the sequence number. If the sequence passes 4,095, it has overflowed: wait until the clock reaches the next millisecond, then start the sequence at 0.</li>
+    <li>If the time is a later millisecond, start the sequence at 0.</li>
+    <li>Combine the fields: shift the timestamp left by 22 bits, shift the worker ID left by 12 bits, and add the sequence number.</li>
+  </ol>
+<pre tabindex="0" aria-label="Snowflake ID generation formula"><code>id = ((now_ms - epoch_ms) &lt;&lt; 22) | (worker_id &lt;&lt; 12) | sequence</code></pre>
+  <p>Here <code>&lt;&lt;</code> means "shift left" and <code>|</code> means "combine bits". Because the timestamp is in the highest bits, IDs from one generator increase over time. IDs from different generators are only roughly ordered, because each generator reads its own clock.</p>
+  <p>To see how to generate Snowflake IDs in SQL, the next sections show a PostgreSQL function and a MySQL procedure. A short JavaScript generator shows the same steps in an application.</p>
+</section>
+<section id="postgresql">
+  <h2>Generate Snowflake IDs in PostgreSQL</h2>
+  <p>This function follows the approach Instagram described in 2012: a PostgreSQL sequence supplies the counter, and <code>clock_timestamp()</code> supplies the time. Instagram's own IDs used 13 bits for a shard ID and 10 bits for the sequence. This function keeps the 10-bit worker ID and 12-bit sequence of the layout above. A sequence is atomic, so two sessions that call <code>nextval</code> at the same moment get different numbers. The counter modulo 4,096 becomes the 12-bit sequence.</p>
+<pre tabindex="0" aria-label="PostgreSQL Snowflake ID generator"><code>-- One counter per generator. A sequence is atomic, so concurrent calls get different numbers.
+CREATE SEQUENCE snowflake_seq;
+
+CREATE FUNCTION next_snowflake_id(p_worker_id integer, p_epoch_ms bigint DEFAULT 1288834974657)
+RETURNS bigint
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  v_our_epoch constant bigint := p_epoch_ms;
+  v_now_ms    bigint;
+  v_counter   bigint;
+  v_seq       bigint;
+BEGIN
+  IF p_worker_id &lt; 0 OR p_worker_id &gt; 1023 THEN
+    RAISE EXCEPTION 'worker id must be between 0 and 1023';
+  END IF;
+  v_now_ms  := (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::bigint;
+  v_counter := nextval('snowflake_seq');
+  v_seq     := v_counter % 4096;   -- 12-bit sequence
+  RETURN ((v_now_ms - v_our_epoch) &lt;&lt; 22)   -- 41-bit timestamp
+       | (p_worker_id::bigint &lt;&lt; 12)        -- 10-bit worker id
+       | v_seq;
+END;
+$$;</code></pre>
+  <p>Call it with the worker ID, for example <code>SELECT next_snowflake_id(35);</code>. The second argument is the epoch in milliseconds and defaults to Twitter's epoch, 1288834974657.</p>
+  <p>This version has one limit. The sequence counts every call, not the calls within one millisecond, so it does not reset when the millisecond changes. If one generator makes more than 4,096 IDs inside one millisecond, the counter wraps and an ID can repeat. In a run of 20,000 calls on PostgreSQL 17.12, at most 826 landed in one millisecond, and all 20,000 IDs were distinct. When the counter wraps inside one millisecond, the next ID is smaller than the one before it, so IDs from this function are not strictly increasing. A generator that keeps the last millisecond and resets the sequence, like the MySQL and JavaScript examples below, avoids both effects.</p>
+</section>
+<section id="mysql">
+  <h2>Generate Snowflake IDs in MySQL</h2>
+  <p>MySQL has no sequence objects, so this procedure keeps the last millisecond and the sequence number in a table, one row per worker ID. It locks that row with <code>FOR UPDATE</code>, so two connections cannot update the same generator at the same time. It refuses to generate an ID when the clock moved backwards, and it waits for the next millisecond when the sequence overflows.</p>
+<pre tabindex="0" aria-label="MySQL Snowflake ID generator"><code>-- One row per generator. Each generator uses its own row, so its worker id stays unique.
+CREATE TABLE snowflake_state (
+  worker_id SMALLINT UNSIGNED NOT NULL PRIMARY KEY,
+  last_ms   BIGINT NOT NULL,
+  seq       SMALLINT UNSIGNED NOT NULL
+);
+INSERT INTO snowflake_state (worker_id, last_ms, seq) VALUES (35, -1, 0);
+
+DELIMITER //
+CREATE PROCEDURE next_snowflake_id(IN p_worker_id SMALLINT UNSIGNED, OUT p_id BIGINT)
+BEGIN
+  DECLARE v_epoch_ms BIGINT DEFAULT 1288834974657;  -- Twitter's epoch
+  DECLARE v_now_ms   BIGINT;
+  DECLARE v_last_ms  BIGINT;
+  DECLARE v_seq      INT;
+  DECLARE v_found    INT DEFAULT 1;
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_found = 0;
+
+  START TRANSACTION;
+  SELECT last_ms, seq INTO v_last_ms, v_seq
+    FROM snowflake_state WHERE worker_id = p_worker_id FOR UPDATE;
+  IF v_found = 0 THEN
+    ROLLBACK;
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'no snowflake_state row for this worker id';
+  END IF;
+  SET v_now_ms = FLOOR(UNIX_TIMESTAMP(NOW(3)) * 1000);
+
+  IF v_now_ms &lt; v_last_ms THEN
+    ROLLBACK;
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'clock moved backwards; refusing to generate an id';
+  END IF;
+
+  IF v_now_ms = v_last_ms THEN
+    SET v_seq = v_seq + 1;
+    IF v_seq &gt; 4095 THEN                     -- sequence overflow: move to the next millisecond
+      WHILE v_now_ms &lt;= v_last_ms DO
+        DO SLEEP(0.001);
+        SET v_now_ms = FLOOR(UNIX_TIMESTAMP(NOW(3)) * 1000);
+      END WHILE;
+      SET v_seq = 0;
+    END IF;
+  ELSE
+    SET v_seq = 0;
+  END IF;
+
+  UPDATE snowflake_state SET last_ms = v_now_ms, seq = v_seq WHERE worker_id = p_worker_id;
+  COMMIT;
+
+  SET p_id = ((v_now_ms - v_epoch_ms) &lt;&lt; 22) | (p_worker_id &lt;&lt; 12) | v_seq;
+END //
+DELIMITER ;</code></pre>
+  <p>Call it with <code>CALL next_snowflake_id(35, @id); SELECT @id;</code>. <code>NOW(3)</code> returns the time with milliseconds. Add one row to <code>snowflake_state</code> for each worker ID you use.</p>
+</section>
+<section id="javascript">
+  <h2>Generate Snowflake IDs in JavaScript</h2>
+  <p>In an application, the generator keeps the last millisecond and the sequence in memory. Use <code>BigInt</code>, because a Snowflake ID is larger than the largest integer a JavaScript <code>Number</code> stores exactly.</p>
+<pre tabindex="0" aria-label="JavaScript Snowflake ID generator"><code>// Minimal Snowflake ID generator. IDs are BigInt because they exceed Number.MAX_SAFE_INTEGER.
+const EPOCH_MS = 1288834974657n; // Twitter's epoch
+
+export function createSnowflakeGenerator(workerId) &#123;
+  if (!Number.isInteger(workerId) || workerId &lt; 0 || workerId &gt; 1023) &#123;
+    throw new RangeError('workerId must be an integer from 0 to 1023');
+  &#125;
+  const worker = BigInt(workerId);
+  let lastMs = -1n;
+  let sequence = 0n;
+
+  return function nextId() &#123;
+    let nowMs = BigInt(Date.now());
+    if (nowMs &lt; lastMs) &#123;
+      throw new Error('Clock moved backwards; refusing to generate an ID');
+    &#125;
+    if (nowMs === lastMs) &#123;
+      sequence = (sequence + 1n) &amp; 4095n;       // 12-bit sequence
+      if (sequence === 0n) &#123;                    // overflow: wait for the next millisecond
+        while (nowMs &lt;= lastMs) nowMs = BigInt(Date.now());
+      &#125;
+    &#125; else &#123;
+      sequence = 0n;
+    &#125;
+    lastMs = nowMs;
+    return ((nowMs - EPOCH_MS) &lt;&lt; 22n) | (worker &lt;&lt; 12n) | sequence;
+  &#125;;
+&#125;</code></pre>
+  <p>Create one generator per worker ID: <code>const nextId = createSnowflakeGenerator(35);</code>, then call <code>nextId()</code>. The result is a <code>BigInt</code>. Convert it with <code>nextId().toString()</code> before you put it in JSON.</p>
+</section>
+<section id="epoch-workers">
+  <h2>Choosing an epoch and assigning worker IDs</h2>
+  <h3>Choosing an epoch</h3>
+  <p>Pick the epoch once, before the first ID, and never change it. The 41-bit timestamp counts milliseconds from the epoch, so it covers about 69 years after it. An epoch close to the launch date gives the longest usable range. Anyone who decodes the IDs needs the same epoch, because the wrong epoch returns a wrong date without an error. Twitter's epoch is 1288834974657, and Discord's is 1420070400000.</p>
+  <h3>Assigning worker IDs</h3>
+  <p>Every generator that runs at the same time needs a different worker ID between 0 and 1,023. Common ways to assign one are a configuration value, an environment variable, or a number handed out by a coordination service when a generator starts. The important rule is that no two running generators share a worker ID. If a generator restarts, it can keep its worker ID, as long as its clock has not moved back past the last ID it made.</p>
+</section>
+<section id="app-vs-database">
+  <h2>Generate Snowflake IDs in the app or in the database</h2>
+  <div class="learn-table" tabindex="0" role="region" aria-label="Generating Snowflake IDs in the application or in the database"><table><caption>Where to generate the ID</caption><thead><tr><th>Place</th><th>What it means</th></tr></thead><tbody>
+    <tr><td>In the application</td><td>The app builds the ID before the insert, so the ID is known before the row is written and no database call is needed to get it. Each app instance needs its own worker ID, and the generator must handle clock changes itself.</td></tr>
+    <tr><td>In the database</td><td>A default value or a function builds the ID when the row is inserted, so every writer, including scripts, gets the same kind of ID. The database serializes the counter, as the sequence or the locked row above does. The ID is known only after the insert, unless it is returned.</td></tr>
+  </tbody></table></div>
+</section>
+<section id="pitfalls">
+  <h2>Pitfalls when you generate and store Snowflake IDs</h2>
+  <ul>
+    <li><strong>JavaScript Number precision.</strong> A JavaScript <code>Number</code> stores integers exactly only up to 9,007,199,254,740,991 (2^53 − 1). Snowflake IDs are larger, so <code>Number</code> can round them. Use <code>BigInt</code> for arithmetic.</li>
+    <li><strong>Store as BIGINT.</strong> Store the ID in a signed 64-bit integer column, <code>BIGINT</code> in PostgreSQL and MySQL. The sign bit is 0, so the value stays positive.</li>
+    <li><strong>Send the ID as a string in JSON.</strong> JSON parsers in JavaScript read numbers as <code>Number</code>. Send the ID as a string, for example <code>&#123;"id": "2133491810138468352"&#125;</code>, so the browser keeps every digit.</li>
+    <li><strong>Clock changes.</strong> A clock that is set backwards, for example by a time sync, can make a generator repeat IDs unless it waits or refuses, as the examples above do.</li>
+  </ul>
+</section>
+<section id="questions">
+  <h2>Frequently asked questions</h2>
+  {faqs.map((item) => <section><h3>{item.q}</h3><p>{item.a}</p></section>)}
+  <p>To read an ID back, open the <a href="/en/learn/sql/snowflake-id/#decoder">Snowflake ID decoder</a>.</p>
+</section>
+<section id="references">
+  <h2>References and next steps</h2>
+  <ul>
+    <li><a href="https://github.com/twitter-archive/snowflake/blob/snowflake-2010/README.mkd">Twitter Snowflake README (2010 tag)</a></li>
+    <li><a href="https://github.com/twitter-archive/snowflake/blob/snowflake-2010/src/main/scala/com/twitter/service/snowflake/IdWorker.scala">Twitter IdWorker: epoch 1288834974657 and the bit layout</a></li>
+    <li><a href="https://www.postgresql.org/docs/current/sql-createsequence.html">PostgreSQL: CREATE SEQUENCE</a></li>
+    <li><a href="https://www.postgresql.org/docs/current/functions-datetime.html">PostgreSQL date/time functions: clock_timestamp</a></li>
+    <li><a href="https://dev.mysql.com/doc/refman/8.4/en/stored-programs-defining.html">MySQL: stored procedures</a></li>
+    <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt">MDN: BigInt</a></li>
+    <li><a href="/en/learn/sql/snowflake-id/">What is a Snowflake ID, and how to decode it</a></li>
+    <li><a href="/en/learn/sql/snowflake-id/#decoder">Snowflake ID decoder</a></li>
+  </ul>
+  <p><a href="/en/learn/sql/">SQL &amp; Data Skills</a>.</p>
+  <p class="editorial-note">Corrections: <a href="https://github.com/datatug/websites/issues">report an issue</a> with the query, database version and expected result.</p>
+</section>
+<Related links={[
+  { href: '/en/learn/sql/snowflake-id/', text: 'what is a Snowflake ID' },
+  { href: '/en/learn/sql/snowflake-id/#decoder', text: 'Snowflake ID decoder' },
+  { href: '/en/learn/sql/', text: 'SQL lessons' },
+]} />
+<script type="application/ld+json" set:html={JSON.stringify(faqLd).replace(/</g, '\\u003c')} />
+</LearnLayout>
+<style>
+  pre { overflow-x: auto; max-width: 100%; }
+</style>

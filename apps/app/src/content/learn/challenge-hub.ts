@@ -71,6 +71,7 @@ export const GROUPS: readonly HubGroup[] = [
       { label: 'Northwind sample database', href: LINKS.northwindSampleDatabase },
       { label: 'Snowflake ID: what it is and how to decode it', href: LINKS.snowflakeId },
       { label: 'Snowflake ID decoder', href: `${LINKS.snowflakeId}#decoder` },
+      { label: 'How to generate Snowflake IDs', href: LINKS.generateSnowflakeId },
       { label: 'Query BigQuery from the command line', href: LINKS.queryBigQueryFromTheCommandLine },
       { label: 'MongoDB query tool CLI', href: LINKS.mongodbQueryTool },
       { label: 'Redis query tool', href: LINKS.redisQueryTool },
