@@ -2,6 +2,7 @@
 import Layout from './Layout.astro';
 import '../styles/learn.css';
 import '../styles/pain-points.css';
+import { articlePublisher } from '../lib/structured-data';
 
 interface Props {
   /** The visible heading. */
@@ -38,8 +39,8 @@ const structured = [
         dateModified: publishedDate,
         mainEntityOfPage: canonical,
         url: canonical,
-        author: { '@type': 'Organization', name: 'DataTug', url: 'https://datatug.app/' },
-        publisher: { '@type': 'Organization', name: 'DataTug', url: 'https://datatug.app/' },
+        author: articlePublisher,
+        publisher: articlePublisher,
         isAccessibleForFree: true,
       }]
     : []),

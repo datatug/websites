@@ -15,6 +15,10 @@ test('every full Chinook query and download executes against frozen expected res
 test('learning metadata records the authorised publication date', () => {
   const layout = readFileSync(new URL('src/layouts/LearnLayout.astro', root), 'utf8');
   assert.match(layout, /'Article', 'TechArticle'/);
+  assert.match(layout, /author: articlePublisher, publisher: articlePublisher/);
+  assert.match(layout, /By DataTug/);
+  assert.doesNotMatch(layout, /name: 'DataTug'/);
+  assert.doesNotMatch(layout, /'@type': 'Person'/);
   assert.match(layout, /publishedDate = '2026-10-25'/);
   for (const slug of ['joins-vs-subqueries', 'window-functions']) {
     const page = readFileSync(new URL(`src/pages/en/learn/sql/${slug}.astro`, root), 'utf8');

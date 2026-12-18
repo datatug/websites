@@ -7,11 +7,12 @@
 import '../../styles/pricing.css';
 import Section from '../inner/Section.astro';
 import PricingFilm from './PricingFilm.astro';
-import { businessUsageCents, contactUrl, foundingCents, formatMoney, joinNames, listCents, monthsFree, paidPlans, subscribeUrl, supportUrl } from '@datatug/site-kit/pricing/lib.mjs';
+import { businessUsageCents, contactUrl, foundingCents, formatMoney, listCents, monthsFree, subscribeUrl, supportUrl } from '@datatug/site-kit/pricing/lib.mjs';
 import { businessCheckoutUrl, deployedBusinessCheckoutUrl, deployedProCheckoutUrl } from '@datatug/site-kit/pricing/checkout-handoff.mjs';
 import { appHomeUrl } from '@datatug/site-kit/ecosystem';
 import { APP_URL } from '../../lib/demo';
 import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
+import { isBusinessCheckoutEnabled, pricingLimitsRule, pricingQuestions } from '../../lib/pricing-faq.mjs';
 
 interface Props {
   pricing: import('@datatug/site-kit/pricing/data.mjs').Pricing;
@@ -20,8 +21,8 @@ const { pricing } = Astro.props;
 // The Subscribe address is the app's: https://datatug.app/subscribe?plan=pro&period=… unless the build overrides the app's origin (PUBLIC_DATATUG_APP_URL, local development).
 // Business is not on sale at launch (datatug/datatug-apps#740): a "Coming soon" badge and a disabled button, whatever the checkout arm says.
 // Re-enable checklist (keep in sync with DATATUG_BUSINESS_CHECKOUT_ENABLED): https://github.com/datatug/websites/issues/289
-const BUSINESS_COMING_SOON = true;
-const businessCheckoutEnabled = !BUSINESS_COMING_SOON && pricing === PRICING && pricing.currency === '€' && deployedBusinessCheckoutUrl(import.meta.env, 'monthly', APP_URL) !== null;
+// Business is forced Coming soon at launch in pricing-faq.mjs (BUSINESS_COMING_SOON = true).
+const businessCheckoutEnabled = isBusinessCheckoutEnabled(pricing, import.meta.env, APP_URL);
 const proCheckoutEnabled = pricing === PRICING && deployedProCheckoutUrl(import.meta.env, 'monthly', APP_URL) !== null;
 const { founding, invitations, plans, limits, aiNotes, businessUsage, spaceAddOns } = pricing;
 
@@ -35,8 +36,6 @@ const guaranteeHelp = `Pro and Business base subscriptions: full refund within $
 const percent = `${founding.percentOff}%`;
 const free = `${monthsFree(pricing)} months free`;
 const launchHelp = `${percent} off for the first ${founding.places} paid subscriptions. It applies to the Pro or Business base only, never Business usage, prepaid active-user capacity or optional Space SSO. Each subscription qualifies separately. Keep your discount while that qualifying base subscription continues. If subscriptions end and fewer than ${founding.places} remain active, the offer reopens. We confirm your price at checkout.`;
-// The plans a percentage off follows a customer between: named from the data, so Free (a published price of zero) is not among them.
-const paidList = joinNames(paidPlans(pricing).map((p) => p.name), 'or');
 // The proposed AI allowances remain Free and owner-scoped Pro; the new Business allowance is not yet defined.
 const ai = (id: string) => (plans.find((p) => p.id === id)?.aiQuestions ?? 0).toLocaleString('en-US');
 const freePlan = plans.find((p) => p.id === 'free');
@@ -44,7 +43,8 @@ const freeAi = `${(freePlan?.aiQuestionsFirstMonth ?? 0).toLocaleString('en-US')
 // Business and Pro each require their own explicit deployment arm.
 
 // The same limit and grandfathering rule appears in the limits section and the price question.
-const limitsRule = 'Each plan includes the limits shown here. If we later add a limit that is not on this page, or lower one, it applies to new paying customers only: what you bought, you keep. A free allowance is not something you buy: it may change, and we say so before it does.';
+const limitsRule = pricingLimitsRule;
+const questions = pricingQuestions(pricing, { businessCheckoutEnabled });
 
 const who = [
   { term: 'Users', on: 'Project access', text: `People with access under the project’s permissions. Public projects have no plan cap on users. Pro allows ${limits.proProtectedUsers} authenticated users per shared project, including the owner, whether active or not. Sneat Space permissions govern cloud projects. GitHub-hosted writes require both GitHub permissions and DataTug Space and service checks.` },
@@ -60,42 +60,6 @@ const capacityExample = businessUsageCents(includedExample + prepaidExample + ex
 const prepaidMonthlyEquivalent = businessUsage.additionalAnnualPrepaid / 12;
 const prepaidSavingsPercent = Math.round(100 * (1 - prepaidMonthlyEquivalent / businessUsage.additionalMonthly));
 
-const questions = [
-  {
-    q: 'What does “for life” mean?',
-    a: `A percentage off, such as the launch offer’s ${percent}, applies to the base price of ${paidList} on the day of each charge while your qualifying paid plan continues. Business usage, prepaid active-user capacity and optional Space SSO do not receive this discount. It follows you when you change covered base plan or billing period. It ends when your qualifying paid plan ends; any returning-customer terms are confirmed before a new purchase. If we rename or replace a plan, your percentage moves to its replacement. If we withdraw the hosted product, we give notice, and the percentage ends with the product.${invitations.open ? ` ${invitations.afterYears}` : ''}`,
-  },
-  {
-    q: 'What happens if the price changes?',
-    a: `A percentage off follows the list price. If the list price rises, the same percentage comes off the new price. If a list price changes, we tell you before your next renewal. ${limitsRule}`,
-  },
-  {
-    q: 'Can I change plan?',
-    a: `For now, ask us to change your plan or billing period. ${businessCheckoutEnabled ? 'Business purchases start by signing in and paying; choose an eligible existing business space or create one after payment.' : 'The Business purchase and usage-billing journey is not available yet.'} We will confirm the timing and price before any change.${founding.open ? ' A qualifying launch percentage follows a covered base price, never Business usage, prepaid capacity or optional SSO.' : ''}`,
-  },
-  {
-    q: 'Is there a money-back guarantee?',
-    a: `For Pro and Business base subscriptions, ask within ${pricing.guaranteeDays} days of your first payment for a full refund of that first base payment, monthly or annual. A full base refund ends the affected paid access immediately. Usage charges, prepaid capacity and SSO have separate refund terms.`,
-  },
-  {
-    q: `What happens if I cancel after ${pricing.guaranteeDays} days?`,
-    a: 'For monthly Pro or Business base subscriptions, cancellation stops renewal and access continues through the paid month. A latest-month refund may be offered as a goodwill exception; it is not automatic. For annual base subscriptions, cancellation ends the affected paid access immediately and refunds the unused paid term at the annual rate you actually paid, including any discount. Usage charges, prepaid capacity and SSO have separate terms.',
-  },
-  {
-    q: 'How can people work on projects?',
-    a: `Every plan allows unlimited owner-only private projects and unlimited public projects, with no plan cap on public-project editors. Pro adds ${limits.proProtectedProjects} invite-only shared projects with up to ${limits.proProtectedUsers} authenticated users each, including the owner; every user counts regardless of role. Sneat Space permissions govern access, editing and saving in cloud projects. GitHub-hosted writes require both GitHub permissions and DataTug Space and service checks. Pro's included AI is for the owner alone.`,
-  },
-];
-if (founding.open) questions.unshift({
-  q: 'Who gets the launch price?',
-  a: `The offer is available while fewer than ${founding.places} DataTug base subscriptions are active, and reopens if that count falls. Each subscription counts separately: Pro belongs to your personal space, and each Business subscription belongs to its business space. If you pay for two Business spaces, both can qualify for their own discount. An existing launch discount remains while that qualifying base subscription continues. It does not discount Business usage, prepaid capacity or optional Space SSO. We confirm eligibility and the final price at checkout.`,
-});
-if (invitations.open && founding.open) questions.splice(1, 0, {
-  q: 'Can I use an invitation and a launch discount?',
-  a: `Yes, if your checkout qualifies for both. The largest active discount applies first; you keep the ${percent} launch discount after an invitation's years end while your paid plan continues.`,
-});
-// Keep the VAT disclosure consistent with the approved gross prices.
-if (pricing.vatIncluded) questions.push({ q: 'What about VAT?', a: 'Prices include VAT.' });
 ---
 <div class="pricing-page">
 <section class="section pricing-hero">
