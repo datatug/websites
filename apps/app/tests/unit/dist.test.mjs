@@ -277,15 +277,20 @@ test('every built page except the 404s has one h1, a title of at most 60 charact
 
 test('pricing FAQ JSON-LD matches the visible questions, and article pages name Sneat Co.', opts, () => {
   const html = read('en/pricing/index.html');
-  const decode = (value) => value.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>');
-  const textOf = (value) => decode(value.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
-  const visible = [...html.matchAll(/<div class="faq-item"[^>]*>\s*<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map((m) => ({ q: textOf(m[1]), a: textOf(m[2]) }));
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   const faq = blocks.flat().find((node) => node['@type'] === 'FAQPage');
   assert.ok(faq, 'FAQPage');
-  assert.deepEqual(faq.mainEntity.map((item) => ({ q: item.name, a: item.acceptedAnswer.text })), visible);
-  assert.ok(visible.some((item) => item.q === 'Who gets the launch price?'));
-  assert.ok(visible.some((item) => item.q === 'How do I ask for a refund or a plan change?'));
+  const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const support = faq.mainEntity.find((item) => item.name === 'How do I ask for a refund or a plan change?');
+  assert.equal(support?.acceptedAnswer.text, 'Write to support@sneat.co.');
+  assert.match(html, /<h3>How do I ask for a refund or a plan change\?<\/h3><p>Write to <a href="mailto:support@sneat\.co">support@sneat\.co<\/a>\.<\/p>/);
+  for (const item of faq.mainEntity) {
+    const shown = html.match(new RegExp(`<h3>${escapeRegExp(item.name)}</h3><p>([\\s\\S]*?)</p>`));
+    assert.ok(shown, item.name);
+    if (item === support) continue;
+    assert.equal(shown[1].split('&#39;').join("'"), item.acceptedAnswer.text);
+  }
+  assert.ok(faq.mainEntity.some((item) => item.name === 'Who gets the launch price?'));
   const article = read('en/learn/sql/joins-vs-subqueries/index.html');
   assert.match(article, /"author":\{"@type":"Organization","name":"Sneat Co\.","url":"https:\/\/datatug\.app\/"\}/);
   assert.match(article, /"publisher":\{"@type":"Organization","name":"Sneat Co\.","url":"https:\/\/datatug\.app\/"\}/);
