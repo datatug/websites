@@ -7,7 +7,14 @@ import InnerLayout from '../../layouts/InnerLayout.astro';
 import PricingView from '../../components/pricing/PricingView.astro';
 import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
 import { pricingDescription } from '@datatug/site-kit/pricing/lib.mjs';
+import { isBusinessCheckoutEnabled, pricingFaqItems } from '../../lib/pricing-faq.mjs';
+import { faqPageStructuredData } from '../../lib/structured-data';
+import { APP_URL } from '../../lib/demo';
+
+const faqLd = faqPageStructuredData(pricingFaqItems(PRICING, {
+  businessCheckoutEnabled: isBusinessCheckoutEnabled(PRICING, import.meta.env, APP_URL),
+}));
 ---
-<InnerLayout title="Pricing" description={pricingDescription(PRICING)} referrer="no-referrer">
+<InnerLayout title="Pricing" description={pricingDescription(PRICING)} referrer="no-referrer" jsonLd={[faqLd]}>
   <PricingView pricing={PRICING} />
 </InnerLayout>

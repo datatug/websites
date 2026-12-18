@@ -255,14 +255,50 @@ test('every built page except the 404s has one h1, a title of at most 60 charact
     for (const property of ['og:title', 'og:description', 'og:url', 'og:image']) assert.match(html, new RegExp(`property="${property}"`), f);
   }
   const home = read('index.html');
-  assert.match(home, /"@type":"Organization"/);
+  assert.match(home, /"@type":"Organization","@id":"https:\/\/datatug\.app\/#organization","name":"Sneat Co\."/);
   assert.match(home, /"@type":"WebSite"/);
+  assert.match(home, /"publisher":\{"@id":"https:\/\/datatug\.app\/#organization"\}/);
   assert.match(home, /"@type":"SoftwareApplication"/);
-  assert.match(home, /"price":"0"/);
-  assert.match(home, /"price":"19"/);
-  assert.match(home, /"priceCurrency":"EUR"/);
+  assert.match(home, /"creator":\{"@id":"https:\/\/datatug\.app\/#organization"\}/);
+  assert.match(home, /"name":"Free","price":"0","priceCurrency":"EUR"/);
+  // Pro is an offer only when this build's pricing page ships a live Subscribe link. Business is never an offer.
+  const proLive = /data-subscribe="available"[^>]*data-plan="pro"/.test(read('en/pricing/index.html'));
+  const pro = PRICING.plans.find((plan) => plan.id === 'pro');
+  if (proLive) assert.match(home, new RegExp(`"name":"Pro","price":"${pro.monthly}"`));
+  else assert.doesNotMatch(home, /"name":"Pro"/);
+  assert.doesNotMatch(home, /"name":"Business"/);
+  for (const html of Object.values(homes)) {
+    assert.match(html, /"name":"Sneat Co\."/);
+    assert.doesNotMatch(html, /"@type":"Person"/);
+  }
   assert.match(read('en/ways-to-use/index.html'), /"@type":"BreadcrumbList"/);
   assert.doesNotMatch(read('404.html'), /SoftwareApplication|BreadcrumbList/);
+});
+
+test('pricing FAQ JSON-LD matches the visible questions, and article pages name Sneat Co.', opts, () => {
+  const html = read('en/pricing/index.html');
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  const faq = blocks.flat().find((node) => node['@type'] === 'FAQPage');
+  assert.ok(faq, 'FAQPage');
+  const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const support = faq.mainEntity.find((item) => item.name === 'How do I ask for a refund or a plan change?');
+  assert.equal(support?.acceptedAnswer.text, 'Write to support@sneat.co.');
+  assert.match(html, /<h3>How do I ask for a refund or a plan change\?<\/h3><p>Write to <a href="mailto:support@sneat\.co">support@sneat\.co<\/a>\.<\/p>/);
+  for (const item of faq.mainEntity) {
+    const shown = html.match(new RegExp(`<h3>${escapeRegExp(item.name)}</h3><p>([\\s\\S]*?)</p>`));
+    assert.ok(shown, item.name);
+    if (item === support) continue;
+    assert.equal(shown[1].split('&#39;').join("'"), item.acceptedAnswer.text);
+  }
+  assert.ok(faq.mainEntity.some((item) => item.name === 'Who gets the launch price?'));
+  const article = read('en/learn/sql/joins-vs-subqueries/index.html');
+  assert.match(article, /"author":\{"@type":"Organization","name":"Sneat Co\.","url":"https:\/\/datatug\.app\/"\}/);
+  assert.match(article, /"publisher":\{"@type":"Organization","name":"Sneat Co\.","url":"https:\/\/datatug\.app\/"\}/);
+  assert.match(article, /By DataTug/);
+  assert.doesNotMatch(article, /"@type":"Person"/);
+  const pain = read(`en/pain-points/${PAIN_POINT_PAGES[0]}/index.html`);
+  assert.match(pain, /"author":\{"@type":"Organization","name":"Sneat Co\.","url":"https:\/\/datatug\.app\/"\}/);
+  assert.doesNotMatch(pain, /"@type":"Person"/);
 });
 
 test('the sitemap lists the pages and every address in it is a built page', opts, () => {

@@ -1,18 +1,40 @@
 import { PRICING } from '@datatug/site-kit/pricing/data.mjs';
+import { deployedProCheckoutUrl } from '@datatug/site-kit/pricing/checkout-handoff.mjs';
 
 const SITE = 'https://datatug.app/';
+const ORGANIZATION_ID = `${SITE}#organization`;
 
 type Plan = { id: string; name: string; monthly: number | null };
 
+/** Author and publisher on articles: Sneat Co. The home graph links the same organisation by @id. */
+export const articlePublisher = {
+  '@type': 'Organization' as const,
+  name: 'Sneat Co.',
+  url: SITE,
+};
+
+const organization = {
+  '@type': 'Organization' as const,
+  '@id': ORGANIZATION_ID,
+  name: 'Sneat Co.',
+  url: SITE,
+  logo: 'https://datatug.app/static/datatug-logo.png',
+  sameAs: ['https://github.com/datatug/'],
+};
+
+const organizationRef = { '@id': ORGANIZATION_ID };
+
 /**
- * Home-page graph: the organisation, the site, and the product.
- * Offers are only the prices the pricing page states: Free at €0 and Pro at €19 a month.
+ * A priced offer. Business is never included: the pricing page marks it Coming soon.
+ * Pro is included only when the live checkout arm is on (the same switch as Pro's Subscribe link).
+ * The ?checkout=test rail is not a live offer.
  */
-export function homeStructuredData(locale: string) {
+function softwareOffers() {
   const plans = PRICING.plans as Plan[];
   const free = plans.find((plan) => plan.id === 'free');
   const pro = plans.find((plan) => plan.id === 'pro');
-  const offers = [
+  const proLive = deployedProCheckoutUrl(import.meta.env as unknown as Record<string, unknown>, 'monthly') !== null;
+  return [
     ...(free && free.monthly === 0
       ? [{
           '@type': 'Offer',
@@ -22,24 +44,27 @@ export function homeStructuredData(locale: string) {
           description: 'Free for personal and public projects',
         }]
       : []),
-    ...(pro && pro.monthly === 19
+    ...(proLive && pro && typeof pro.monthly === 'number' && pro.monthly > 0
       ? [{
           '@type': 'Offer',
           name: 'Pro',
-          price: '19',
+          price: String(pro.monthly),
           priceCurrency: 'EUR',
-          description: 'Pro at EUR 19 per month',
+          description: `Pro at EUR ${pro.monthly} per month`,
         }]
       : []),
   ];
+}
+
+/**
+ * Home-page graph: Sneat Co., the DataTug site, and the product.
+ * Offers are only plans a visitor can take on the pricing page: Free at €0, and Pro at its published monthly price when live checkout is on.
+ */
+export function homeStructuredData(locale: string) {
   return [
     {
       '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: 'DataTug',
-      url: SITE,
-      logo: 'https://datatug.app/static/datatug-logo.png',
-      sameAs: ['https://github.com/datatug/'],
+      ...organization,
     },
     {
       '@context': 'https://schema.org',
@@ -47,6 +72,7 @@ export function homeStructuredData(locale: string) {
       name: 'DataTug',
       url: SITE,
       inLanguage: locale,
+      publisher: organizationRef,
     },
     {
       '@context': 'https://schema.org',
@@ -55,9 +81,24 @@ export function homeStructuredData(locale: string) {
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web, command-line interface',
       url: SITE,
-      offers,
+      creator: organizationRef,
+      publisher: organizationRef,
+      offers: softwareOffers(),
     },
   ];
+}
+
+/** FAQPage JSON-LD for questions already rendered on the page. `q` is the visible question; `a` is the visible answer text. */
+export function faqPageStructuredData(items: { q: string; a: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  };
 }
 
 export function breadcrumbStructuredData(items: { name: string; item: string }[]) {
