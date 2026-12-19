@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/feature-specification
+format: https://specscore.org/feature-specification
 status: Draft
 ---
 
@@ -25,7 +25,7 @@ The page lists each upstream building block as a card with: logo, one-line propo
 
 - **[inGitDB](https://ingitdb.com/)** — Versioned database that stores data in text files (JSON / YAML / columnar) with Git-based version control. Role in DataTug: backs DataTug projects that live in a Git repository, enabling readable, diff-friendly, version-controlled query sets, dashboards, and pipelines.
 - **[DALgo](https://github.com/dal-go/dalgo)** — Database Abstraction Layer for Go. Role in DataTug: provides the storage-engine-agnostic data access layer that lets DataTug talk to multiple backends through one contract.
-- **[SpecsCore](https://specscore.md/)** — Specification methodology and lint contract for engineered software. Role in DataTug: the entire `spec/` tree of this site (and DataTug itself) is authored and validated against SpecsCore; every page Feature here exists because SpecsCore says it should.
+- **[SpecsCore](https://specscore.org/)** — Specification methodology and lint contract for engineered software. Role in DataTug: the entire `spec/` tree of this site (and DataTug itself) is authored and validated against SpecsCore; every page Feature here exists because SpecsCore says it should.
 - **[Synchestra](https://synchestra.io/)** — Spec-driven development tooling and AI agent ecosystem. Role in DataTug: drives the spec → feature → task workflow and the AI-agent skills used to build, review, and ship DataTug.
 
 The card design and copy are deliberately consistent so the page can grow without redesign as new building blocks are added or promoted out.
@@ -48,4 +48,4 @@ The page also carries a short editorial intro (2–3 sentences) framing why thes
 - Where do logos live — hot-linked from each project's CDN or vendored into this repo for reliability?
 
 ---
-*This document follows the https://specscore.md/feature-specification*
+*This document follows the https://specscore.org/feature-specification*
