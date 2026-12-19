@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/feature-specification
+format: https://specscore.org/feature-specification
 status: Draft
 ---
 
@@ -57,4 +57,4 @@ The page shows: install snippets, a copy-pasteable hello-world (`datatug query -
 - Does the page version-pin to a CLI release, or always reflect `main`?
 
 ---
-*This document follows the https://specscore.md/feature-specification*
+*This document follows the https://specscore.org/feature-specification*

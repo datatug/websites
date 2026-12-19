@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/idea-specification
+format: https://specscore.org/idea-specification
 status: Approved
 ---
 
@@ -286,4 +286,4 @@ Why: datatug.app already serves the scripts from the one place that is deployed 
 - Which outside services hold a link to `datatug.io/terms` or `datatug.io/privacy` (the payment provider, the sign-in consent screens, the GitHub App)? They are listed and repointed when the legal pages move; until then the redirects keep those links working.
 
 ---
-*This document follows the https://specscore.md/idea-specification*
+*This document follows the https://specscore.org/idea-specification*

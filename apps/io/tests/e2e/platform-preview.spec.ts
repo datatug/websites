@@ -62,7 +62,7 @@ test.describe('platform home preview (/directions/platform/)', () => {
     await expect(builtWithSection).toBeVisible();
     await expect(builtWithSection.locator('a[href="https://ingitdb.com/"]')).toBeVisible();
     await expect(builtWithSection.locator('a[href="https://dalgo.io/"]')).toBeVisible();
-    await expect(builtWithSection.locator('a[href="https://specscore.md/"]')).toBeVisible();
+    await expect(builtWithSection.locator('a[href="https://specscore.org/"]')).toBeVisible();
     await expect(builtWithSection.locator('a[href="/en/built-with/"]')).toBeVisible();
 
     // Preview switcher

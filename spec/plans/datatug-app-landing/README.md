@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/plan-specification
+format: https://specscore.org/plan-specification
 status: Implemented
 ---
 # Plan: DataTug.app Landing and Domain Cutover
@@ -270,4 +270,4 @@ The terminal's hand-off to the web opens `datatug.app/home` where it opens the b
 - If the rewrite probe fails and the founder prefers the address bar to keep `datatug.app/` for tracked links over the first fallback, the remaining options are in the Idea; that choice is his, and it is put to him in Task 8 only if the probe fails.
 
 ---
-*This document follows the https://specscore.md/plan-specification*
+*This document follows the https://specscore.org/plan-specification*

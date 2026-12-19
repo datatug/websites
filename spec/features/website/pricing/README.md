@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/feature-specification
+format: https://specscore.org/feature-specification
 status: Draft
 ---
 
@@ -74,4 +74,4 @@ The VAT sentence remains behind its own flag. The terms and real provider journe
 - Enterprise and support contact destinations are not configured.
 
 ---
-*This document follows the https://specscore.md/feature-specification*
+*This document follows the https://specscore.org/feature-specification*

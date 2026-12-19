@@ -260,7 +260,7 @@ test('built with substrate: inGitDB, DALgo, SpecsCore', async ({ page }) => {
   await expect(section).toBeVisible();
   await expect(section.locator('a[href="https://ingitdb.com/"]')).toBeVisible();
   await expect(section.locator('a[href="https://dalgo.io/"]')).toBeVisible();
-  await expect(section.locator('a[href="https://specscore.md/"]')).toBeVisible();
+  await expect(section.locator('a[href="https://specscore.org/"]')).toBeVisible();
   await expect(section.locator('a[href="/en/built-with/"]')).toBeVisible();
 });
 

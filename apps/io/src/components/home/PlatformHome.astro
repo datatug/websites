@@ -47,7 +47,7 @@ const formats = c.formats.map((format, i) => ({ ...format, href: i === 0 ? local
 
 const layers = c.layers.map((layer, i) => ({ ...layer, number: `0${i + 1}` }));
 
-const builtWith: { name: string; badge: string; href: string; role: string; link: string; statusFeature?: FeatureId }[] = c.ecosystem.map((item, i) => ({ ...item, href: ['https://ingitdb.com/', 'https://dalgo.io/', 'https://specscore.md/'][i], statusFeature: i === 0 ? 'project-data-ingitdb' : undefined }));
+const builtWith: { name: string; badge: string; href: string; role: string; link: string; statusFeature?: FeatureId }[] = c.ecosystem.map((item, i) => ({ ...item, href: ['https://ingitdb.com/', 'https://dalgo.io/', 'https://specscore.org/'][i], statusFeature: i === 0 ? 'project-data-ingitdb' : undefined }));
 
 const incidentiusStatus = c.incident.status.map((what, i) => ({ what, state: c.incident.state[i], badge: ['badge-live', 'badge-dev', 'badge-planned'][i] }));
 ---
