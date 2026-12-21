@@ -47,8 +47,9 @@ const pages = [
   {
     file: 'en/compare/chat2db/index.html',
     url: 'https://datatug.app/en/compare/chat2db/',
-    h1: 'Chat2DB alternatives for AI SQL',
-    phrases: ['chat2db alternatives', 'chat2db ai alternative', 'chat2db alternative', 'structured query language', 'model context protocol', 'command-line interface'],
+    h1: 'Chat2DB vs DataTug: what Chat2DB is and when to pick which',
+    title: 'Chat2DB vs DataTug: Chat2DB alternatives — DataTug',
+    phrases: ['chat2db', 'chat2db alternatives', 'chat2db ai alternative', 'chat2db alternative', 'chat2db vs datatug', 'chat2db ai', 'ai sql client', 'what is chat2db', 'structured query language', 'model context protocol', 'command-line interface', 'artificial intelligence', 'large language model'],
   },
   {
     file: 'en/compare/dbeaver/index.html',
@@ -337,6 +338,42 @@ test('DBeaver vs DataGrip defines each term in the opening paragraph', opts, () 
   assert.match(lede, /A foreign key is a column constraint/);
   assert.match(html, /href="\/en\/compare\/datagrip\/"/);
   assert.match(html, /href="\/en\/compare\/dbeaver\/"/);
+});
+
+test('the Chat2DB compare page defines each term, answers what Chat2DB is, and is linked from related pages', opts, () => {
+  const html = read('en/compare/chat2db/index.html');
+  const lede = decode(stripTags(html.match(/<p class="lede">([\s\S]*?)<\/p>/)[1]));
+  assert.match(lede, /Chat2DB is an AI SQL client/);
+  assert.match(lede, /artificial intelligence \(AI\)/);
+  assert.match(lede, /Chat2DB alternatives are other tools/);
+  assert.match(lede, /A Chat2DB alternative is one of those tools/);
+  assert.match(lede, /A Chat2DB AI alternative is another tool/);
+  assert.match(lede, /Chat2DB vs DataTug is the comparison/);
+  assert.match(lede, /Structured Query Language/);
+  assert.match(lede, /Model Context Protocol/);
+  assert.match(lede, /command-line interface/);
+  assert.match(lede, /large language model/);
+  assert.match(lede, /TugQL is DataTug's query language/);
+  assert.match(html, /<h2[^>]*>What is Chat2DB\?<\/h2>/);
+  assert.match(html, /<h2[^>]*>Chat2DB vs DataTug: when to pick which<\/h2>/);
+  assert.match(html, /<h2[^>]*>Frequently asked questions<\/h2>/);
+  assert.match(html, /"@type":"FAQPage"/);
+  assert.match(html, /Is there a free Chat2DB alternative\?/);
+  assert.match(html, /Can an AI agent query my database through MCP \(Model Context Protocol\)\?/);
+  assert.match(html, /href="https:\/\/chat2db\.ai\/resources\/docs\/start-guide\/about-chat2db"/);
+  assert.match(html, /href="https:\/\/chat2db\.ai\/resources\/docs\/start-guide\/getting-started"/);
+  assert.match(html, /href="https:\/\/chat2db\.ai\/resources\/docs\/connection\/support-database"/);
+  assert.match(html, /href="https:\/\/chat2db\.ai\/resources\/docs\/cli\/mcp-agent"/);
+  assert.match(html, /checked on 21 December 2026/);
+  assert.match(html, /href="\/en\/pain-points\/text-to-sql-you-cannot-trust\/"/);
+  assert.match(html, /href="\/en\/features\/mcp-server\/"/);
+  assert.match(html, /href="\/en\/learn\/ai\/read-only-database-access-for-ai-agents\/"/);
+  assert.match(html, /href="\/en\/compare\/dbeaver\/"[^>]*>DBeaver alternatives</);
+  assert.doesNotMatch(html, /coming soon|pre-launch|not-ready|not ready/i);
+  assert.match(read('en/compare/index.html'), /href="\/en\/compare\/chat2db\/"[^>]*>Chat2DB alternatives</);
+  assert.match(read('en/pain-points/text-to-sql-you-cannot-trust/index.html'), /href="\/en\/compare\/chat2db\/"[^>]*>Chat2DB vs DataTug</);
+  assert.match(read('en/features/mcp-server/index.html'), /href="\/en\/compare\/chat2db\/"[^>]*>Chat2DB vs DataTug</);
+  assert.match(read('en/learn/ai/read-only-database-access-for-ai-agents/index.html'), /href="\/en\/compare\/chat2db\/"[^>]*>Chat2DB vs DataTug</);
 });
 
 test('the DataGrip compare page defines each term in the opening paragraph and links other alternatives', opts, () => {
