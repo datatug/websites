@@ -4,29 +4,55 @@ import PageHeader from '../../../components/inner/PageHeader.astro';
 import Section from '../../../components/inner/Section.astro';
 import Breadcrumbs from '../../../components/seo/Breadcrumbs.astro';
 import { LINKS } from '../../../links';
+import { faqPageStructuredData } from '../../../lib/structured-data';
 import '../../../styles/seo-article.css';
 
-const title = 'Chat2DB alternatives for AI SQL';
-const description = 'Chat2DB alternatives for AI SQL: SQL you can read before it runs, cross-source joins, and a local database MCP server. DataTug compared with Chat2DB.';
+const title = 'Chat2DB vs DataTug: Chat2DB alternatives';
+const heading = 'Chat2DB vs DataTug: what Chat2DB is and when to pick which';
+const description = 'Chat2DB is an AI SQL client. Chat2DB vs DataTug answers Chat2DB alternatives: when to pick which product, and DataTug\'s local database MCP server.';
 const crumbs = [
   { name: 'Home', href: '/', item: 'https://datatug.app/' },
   { name: 'Compare', href: LINKS.compare, item: 'https://datatug.app/en/compare/' },
   { name: title, href: LINKS.compareChat2db, item: 'https://datatug.app/en/compare/chat2db/' },
 ];
+const faqs = [
+  {
+    q: 'What is Chat2DB?',
+    a: 'Chat2DB is an AI SQL client. Its about page describes a database management, data development, and data analysis tool that integrates artificial intelligence with traditional database management. Its getting-started guide says it can turn natural language into SQL (Structured Query Language), turn SQL into natural language, and generate reports, including for people who do not write SQL. Those pages were checked on 21 December 2026.',
+  },
+  {
+    q: 'What is a Chat2DB alternative?',
+    a: 'A Chat2DB alternative is another tool you use instead of Chat2DB. Chat2DB alternatives are that list of tools. A Chat2DB AI alternative is another tool you use instead of Chat2DB to get artificial intelligence (AI) help with database queries. This page compares Chat2DB with DataTug. It does not rank other products.',
+  },
+  {
+    q: 'Is there a free Chat2DB alternative?',
+    a: 'DataTug publishes a Free plan on its pricing page to explore, evaluate and use DataTug personally, with unlimited private and public projects. That page says the command-line interface (CLI) and terminal app are free for personal and for business use, within that plan\'s limits. This page does not quote a Chat2DB price. A free Chat2DB alternative, on this page, means DataTug when the Free plan and those CLI limits are the question.',
+  },
+  {
+    q: 'Can an AI agent query my database through MCP (Model Context Protocol)?',
+    a: 'Yes, when a product exposes database tools over MCP (Model Context Protocol). Chat2DB\'s MCP and agent page says the Chat2DB CLI can enable MCP for the Pro and Local editions, and the tools it names include text2sql and execute_sql. DataTug\'s database MCP server is a local stdio process in front of datatug serve. Its twelve tools discover a project and run saved SQL or saved TugQL. They do not include text-to-SQL or arbitrary SQL text. Whatever the tool, give the agent a read-only database account where you can.',
+  },
+  {
+    q: 'Chat2DB vs DataTug: when should I pick which?',
+    a: 'Pick Chat2DB when you want the AI copilot, the desktop or web client, and the database list on Chat2DB\'s supported-databases page. Pick DataTug when the question is SQL you can read before it runs, a local MCP server whose tools run saved SQL or saved TugQL, a cross-source TugQL join in the CLI, or project files you can review in Git. If you need the driver list on Chat2DB\'s supported-databases page, use Chat2DB for that list.',
+  },
+];
+const faqLd = faqPageStructuredData(faqs);
 ---
-<InnerLayout title={title} description={description}>
+<InnerLayout title={title} description={description} crumbName={heading} jsonLd={[faqLd]}>
   <div class="container seo-prose">
     <Breadcrumbs crumbs={crumbs} />
   </div>
   <PageHeader
     eyebrow="Compare"
-    title={title}
-    lede="Chat2DB is an AI-assisted SQL client: a database client with an artificial intelligence (AI) copilot that writes queries from plain English. A Chat2DB AI alternative is another tool you use instead of Chat2DB to get AI help with database queries. Text-to-SQL is generating SQL from a plain-English question. SQL (Structured Query Language) is the language a relational database runs. MCP (Model Context Protocol) is an open standard for connecting an AI application to tools. The command-line interface (CLI) is a terminal program. TugQL is DataTug's query language for sources, joins, filters and columns. A large language model (LLM) is the model that turns a sentence into a proposed query."
+    title={heading}
+    lede="Chat2DB is an AI SQL client: a database client that uses artificial intelligence (AI) to help write and run queries. Chat2DB AI is that AI help inside Chat2DB. An AI SQL client is a database client whose AI features generate or explain SQL. Chat2DB alternatives are other tools you can use instead of Chat2DB. A Chat2DB alternative is one of those tools. A Chat2DB AI alternative is another tool you use instead of Chat2DB to get AI help with database queries. Chat2DB vs DataTug is the comparison on this page. DataTug is a data exploration tool for the sources a project opens, in a browser and from a terminal. Text-to-SQL is generating SQL from a plain-English question. SQL (Structured Query Language) is the language a relational database runs. MCP (Model Context Protocol) is an open standard for connecting an AI application to tools. The command-line interface (CLI) is a terminal program. TugQL is DataTug's query language for sources, joins, filters and columns. A large language model (LLM) is the model that turns a sentence into a proposed query."
   />
-  <Section>
+  <Section id="what-is" title="What is Chat2DB?">
     <div class="seo-prose">
-      <p>Chat2DB describes itself as an AI-first tool for data management, development, and analysis. Its getting-started guide says it can turn natural language into SQL, turn SQL into natural language, and generate reports, including for people who do not write SQL. The about page adds SQL optimization suggestions, execution-plan interpretation, test data, and generated code. Those sentences are theirs: <a href="https://chat2db.ai/resources/docs/start-guide/getting-started">getting started</a> and <a href="https://chat2db.ai/resources/docs/start-guide/about-chat2db">what Chat2DB is</a>.</p>
-      <p>Their <a href="https://chat2db.ai/resources/docs/connection/support-database">supported databases</a> page lists MySQL, PostgreSQL, SQLite, SQL Server, Oracle, MongoDB, Redis, BigQuery, and others. DataTug's <a href="/en/supported-databases/">catalogue</a> is shorter and states the limit next to each engine. MongoDB, a document database, has a <a href={LINKS.mongodbQueryTool}>MongoDB query tool CLI</a> page. Redis, an in-memory data store, has a <a href={LINKS.redisQueryTool}>Redis query tool</a> page. This page does not claim DataTug connects to every database Chat2DB lists.</p>
+      <p>Chat2DB's <a href="https://chat2db.ai/resources/docs/start-guide/about-chat2db">about page</a> describes Chat2DB as a database management, data development, and data analysis tool. It calls Chat2DB an AI-native product that integrates artificial intelligence with traditional database management. The same page says Chat2DB can generate SQL from natural language, and that it offers SQL optimization suggestions, execution-plan interpretation, test data, generated code, and reports. Those sentences are theirs. The page was checked on 21 December 2026.</p>
+      <p>The <a href="https://chat2db.ai/resources/docs/start-guide/getting-started">getting-started guide</a> calls Chat2DB an AI-first tool for data management, development, and analysis. It says Chat2DB can turn natural language into SQL, turn SQL into natural language, and generate reports, including for people who do not write SQL. It describes two ways of use: a web page and a client. The client download covers Windows, Mac, and Linux. After a connection is saved, the guide shows an AI copilot that takes a data source, a model, and a natural-language question. You can run the generated SQL in the copilot or paste it into the console. That page was checked on 21 December 2026.</p>
+      <p>The <a href="https://chat2db.ai/download">download page</a> lists Chat2DB Community, Chat2DB Pro, and Chat2DB Local, and says Chat2DB runs natively on Windows, macOS, and Linux. The <a href="https://chat2db.ai/resources/docs/connection/support-database">supported databases</a> page lists MySQL, PostgreSQL, SQLite, SQL Server, Oracle, MongoDB, Redis, BigQuery, and others. The <a href="https://chat2db.ai/resources/docs/cli/mcp-agent">MCP and agent</a> page says the Chat2DB CLI can enable MCP for the Pro and Local editions. Those pages were checked on 21 December 2026. DataTug's <a href="/en/supported-databases/">catalogue</a> is shorter and states the limit next to each engine. MongoDB, a document database, has a <a href={LINKS.mongodbQueryTool}>MongoDB query tool CLI</a> page. Redis, an in-memory data store, has a <a href={LINKS.redisQueryTool}>Redis query tool</a> page. This page does not claim DataTug connects to every database Chat2DB lists.</p>
     </div>
   </Section>
   <Section title="Where the products differ" band>
@@ -46,7 +72,7 @@ const crumbs = [
           </tr>
           <tr>
             <th scope="row">CLI and browser</th>
-            <td>Getting started shows a desktop connection and an AI copilot in that client. The MCP page adds a CLI that manages the local app's MCP endpoint.</td>
+            <td>Getting started shows a web page and a client, with an AI copilot after a connection is saved. The MCP page adds a CLI that manages the local app's MCP endpoint. The download page lists Windows, macOS, and Linux.</td>
             <td><a href={LINKS.waysToUse}>Ways to use DataTug</a> is the browser, the terminal, and an agent against the same project. The <a href={LINKS.sqlCli}>SQL CLI tool</a> page is that terminal database client. The <a href="https://github.com/datatug/datatug-cli">DataTug CLI</a> is Apache License 2.0, as the catalogue states.</td>
           </tr>
           <tr>
@@ -57,7 +83,7 @@ const crumbs = [
           <tr>
             <th scope="row">Knowledge in Git</th>
             <td>The Chat2DB pages cited here do not describe a project stored as Git files.</td>
-            <td>The <a href="/en/under-the-hood/how-the-demo-works/">demo</a> stores queries, boards, and connections as files in a Git repository. The <a href={LINKS.knowledgeGraph}>knowledge graph</a> page is the longer model, including what is not finished.</td>
+            <td>The <a href="/en/under-the-hood/how-the-demo-works/">demo</a> stores queries, boards, and connections as files in a Git repository. The <a href={LINKS.knowledgeGraph}>knowledge graph</a> page is the longer model of that project.</td>
           </tr>
         </tbody>
       </table>
@@ -68,16 +94,23 @@ const crumbs = [
       <p>Four questions separate Chat2DB AI alternatives. Each answer below is what DataTug does today, with the page that describes it.</p>
       <ul>
         <li><strong>SQL you can read before it runs.</strong> In the <a href="/en/features/query-workspace/">query workspace</a>, Compose shows the SQL in Preview before anything runs. AI chat is available in the browser and in the terminal, and <a href="/en/pain-points/text-to-sql-you-cannot-trust/">text to SQL accuracy</a> explains why its number stays unchecked until the statement is on screen.</li>
-        <li><strong>Limited access for AI agents.</strong> The <a href={LINKS.mcpServer}>database MCP server</a> lets an agent discover a project and run saved SQL or saved TugQL. Its tools do not include text-to-SQL or arbitrary SQL text, and native SQL is off until you grant it. The only write is a label proposal the owner confirms or dismisses. It does not write database rows. Whatever the tool, give the agent a read-only database account where you can; Chat2DB's MCP page gives the same advice for production queries. <a href={LINKS.whatIsMcp}>What is an MCP server</a> explains the model and the tools.</li>
+        <li><strong>Limited access for AI agents.</strong> The <a href={LINKS.mcpServer}>database MCP server</a> lets an agent discover a project and run saved SQL or saved TugQL. Its tools do not include text-to-SQL or arbitrary SQL text, and native SQL is off until you grant it. The only write is a label proposal the owner confirms or dismisses. It does not write database rows. Whatever the tool, give the agent a read-only database account where you can; Chat2DB's MCP page gives the same advice for production queries. <a href={LINKS.readOnlyAgentAccess}>Read-only database access for AI agents</a> is how to create that login in PostgreSQL and MySQL. <a href={LINKS.whatIsMcp}>What is an MCP server</a> explains the model and the tools.</li>
         <li><strong>More than one data source.</strong> <a href="/en/features/cross-source-joins/">Cross-source TugQL joins</a> run in the CLI, for example <a href={LINKS.joinPostgresqlAndMysql}>joining PostgreSQL and MySQL</a>. The <a href="/en/supported-databases/">supported databases</a> page lists what works today.</li>
         <li><strong>Local options.</strong> The MCP server is a local stdio process in front of <code>datatug serve</code>, and the <a href="https://github.com/datatug/datatug-cli">DataTug CLI</a> is Apache License 2.0. <a href={LINKS.waysToUse}>Ways to use DataTug</a> shows the browser, the terminal, and an agent on the same project.</li>
       </ul>
     </div>
   </Section>
-  <Section title="What this page will not say">
+  <Section id="when" title="Chat2DB vs DataTug: when to pick which" band>
     <div class="seo-prose">
-      <p>Chat2DB's AI client page says it supports 24 or more databases. That is their count, on <a href="https://chat2db.ai/feature/ai-database-client">that page</a>, not a measurement made here. Nothing above says Chat2DB is unsafe, or that DataTug replaces its desktop editor. If you need the driver list on their supported-databases page, use Chat2DB for that list.</p>
-      <p>Also see the <a href={LINKS.compareDatagrip}>DataGrip alternative</a>, <a href={LINKS.compareDbeaver}>DBeaver alternatives</a>, and the <a href={LINKS.compare}>compare hub</a>. The <a href={LINKS.demoPage}>demo overview</a> links to the <a href="https://datatug.app/demo/start">live demo</a>.</p>
+      <p>Pick Chat2DB when you want the AI copilot described in its getting-started guide, the web page or the desktop client, and the database list on its supported-databases page. Getting started says you can run generated SQL in the copilot or paste it into the console. Use Chat2DB for that editor and that list.</p>
+      <p>Pick DataTug when the question is a statement you can read before it runs, a local database MCP server whose published tools run saved SQL or saved TugQL, a cross-source TugQL join in the CLI, the browser and the terminal on the same project, or query files stored in Git. The <a href={LINKS.pricing}>pricing page</a> publishes a Free plan to explore, evaluate and use DataTug personally. Chat2DB vs DataTug on this page is that split. It is not a score.</p>
+      <p>Chat2DB's AI client page says it supports 24 or more databases. That is their count, on <a href="https://chat2db.ai/feature/ai-database-client">that page</a>, checked on 21 December 2026, not a measurement made here. Nothing above says Chat2DB is unsafe, or that DataTug replaces its desktop editor. If you need the driver list on their supported-databases page, use Chat2DB for that list.</p>
+    </div>
+  </Section>
+  <Section id="faq" title="Frequently asked questions">
+    <div class="seo-prose">
+      {faqs.map((item) => <section><h3>{item.q}</h3><p>{item.a}</p></section>)}
+      <p>Also see the <a href={LINKS.compareDatagrip}>DataGrip alternative</a>, <a href={LINKS.compareDbeaver}>DBeaver alternatives</a>, and the <a href={LINKS.compare}>compare hub</a>. The <a href={LINKS.mcpServer}>MCP for database</a> page is DataTug's database MCP server. <a href="/en/pain-points/text-to-sql-you-cannot-trust/">Text to SQL accuracy</a> is the check on a generated statement. <a href={LINKS.readOnlyAgentAccess}>Read-only database access for AI agents</a> is the login that check still depends on. The <a href={LINKS.demoPage}>demo overview</a> links to the <a href="https://datatug.app/demo/start">live demo</a>.</p>
     </div>
   </Section>
 </InnerLayout>
