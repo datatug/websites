@@ -1,5 +1,5 @@
 /** Read the error response body; the shared smoke helper only reads successful bodies. */
-export async function checkLocalized404(fetcher, base, { indexable = false } = {}) {
+export async function checkLocalized404(fetcher, base, { indexable = true } = {}) {
   const response = await fetcher(new URL('/ru/definitely-not-a-page/', base));
   if (response.status !== 404) throw new Error(`Russian missing page returned ${response.status}, want 404`);
 
