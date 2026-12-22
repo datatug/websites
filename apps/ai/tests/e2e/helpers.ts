@@ -5,8 +5,8 @@ export const APP_URL = (process.env.PUBLIC_DATATUG_APP_URL || 'https://datatug.a
 /** The fallback is default until the live app demo is verified; set true/1 for the launch mode. */
 export const LIVE = ['true', '1'].includes(process.env.PUBLIC_DEMO_LIVE ?? '');
 
-/** The launch configuration: indexable (no noindex header, no robots meta). Off before launch. */
-export const INDEXABLE = ['true', '1'].includes(process.env.PUBLIC_SITE_INDEXABLE ?? '');
+/** Indexing is on unless PUBLIC_SITE_INDEXABLE is explicitly "false" or "0". */
+export const INDEXABLE = !['false', '0'].includes(process.env.PUBLIC_SITE_INDEXABLE ?? '');
 
 export const SCENARIOS = [
   { id: 'countries-music-per-capita', q: 'Which countries buy the most music relative to their population?', label: 'Sales per capita' },

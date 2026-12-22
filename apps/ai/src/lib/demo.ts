@@ -11,10 +11,10 @@
  *                           the demo project's confirmation page, `/project/github.com/datatug/datatug-demo-project/demo-project-1/start-chat#msg=…&lang=…`
  *                           (question and language after `#`; the no-JavaScript form sends them in the query instead).
  *                           Only a deploy workflow sets it.
- *   PUBLIC_SITE_INDEXABLE   "true" at launch. Until then every page says noindex (meta tag
- *                           here, X-Robots-Tag header from astro.config.mjs)
+ *   PUBLIC_SITE_INDEXABLE   on by default. Every page is indexable unless this is "false" or "0"
+ *                           (meta tag here, X-Robots-Tag header from astro.config.mjs).
  */
-import { resolveAppUrl, resolveDemoLive, resolveProjectLive, resolveFlag } from '@datatug/site-kit/ask';
+import { resolveAppUrl, resolveDemoLive, resolveProjectLive } from '@datatug/site-kit/ask';
 import { appHomeUrl } from '@datatug/site-kit/ecosystem';
 
 /** The app's origin: what the hand-off addresses (`/demo`, `/project/...`) are built from. */
@@ -28,5 +28,5 @@ export const PROJECT_LIVE = resolveProjectLive(import.meta.env.PUBLIC_DEMO_PROJE
 export const DEMO_MODE = DEMO_LIVE ? 'live' : 'fallback';
 /** The on-page prototype of the investigation: where calls to action go while the demo is not live. */
 export const PREVIEW_HREF = '#trace';
-/** Indexing is off until launch; only an explicit "true" or "1" turns it on. */
-export const INDEXABLE = resolveFlag(import.meta.env.PUBLIC_SITE_INDEXABLE);
+/** Indexing is on unless PUBLIC_SITE_INDEXABLE is explicitly "false" or "0". */
+export const INDEXABLE = !(import.meta.env.PUBLIC_SITE_INDEXABLE === false || import.meta.env.PUBLIC_SITE_INDEXABLE === 'false' || import.meta.env.PUBLIC_SITE_INDEXABLE === '0');
