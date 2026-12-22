@@ -4,7 +4,7 @@
   "compatibility_date": "2026-09-01",
   // Static assets only: there is no worker script. The build writes the three
   // edge rules next to the pages (see astro.config.mjs):
-  //   dist/_headers     security headers, caching, noindex until launch
+  //   dist/_headers     security headers, caching; noindex only when PUBLIC_SITE_INDEXABLE=false
   //   dist/_redirects   /en/ folds into the canonical root
   //   dist/<locale>/404.html   so a miss under /ru/ gets the Russian 404 page
   //

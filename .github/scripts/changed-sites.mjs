@@ -63,10 +63,10 @@ export function browserParts(event, focus, walkShards, restShards = 1) {
 // These configurations are shared by the build jobs and their Playwright shards.
 const browserConfigs = {
   ai: [
-    { id: 'live', name: 'live demo', mode: 'live', live: 'true', index: 'noindex', indexable: 'false', handoff: 'demo', project: '' },
-    { id: 'fallback', name: 'fallback', mode: 'fallback', live: 'false', index: 'noindex', indexable: 'false', handoff: 'demo', project: '' },
-    { id: 'launch', name: 'launch (live, indexable)', mode: 'live', live: 'true', index: 'indexable', indexable: 'true', handoff: 'demo', project: '' },
-    { id: 'project', name: 'live demo, project chat', mode: 'live', live: 'true', index: 'noindex', indexable: 'false', handoff: 'project', project: 'true' },
+    { id: 'live', name: 'live demo', mode: 'live', live: 'true', index: 'indexable', indexable: 'true', handoff: 'demo', project: '' },
+    { id: 'fallback', name: 'fallback', mode: 'fallback', live: 'false', index: 'indexable', indexable: 'true', handoff: 'demo', project: '' },
+    { id: 'launch', name: 'noindex (live)', mode: 'live', live: 'true', index: 'noindex', indexable: 'false', handoff: 'demo', project: '' },
+    { id: 'project', name: 'live demo, project chat', mode: 'live', live: 'true', index: 'indexable', indexable: 'true', handoff: 'project', project: 'true' },
   ],
   io: [
     { id: 'live', name: 'live demo', live: 'true', project: '' },

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Post-deploy smoke test for datatug.ai:
-//   node scripts/post-deploy-smoke.mjs https://datatug.ai [--fallback] [--indexable]
+//   node scripts/post-deploy-smoke.mjs https://datatug.ai [--fallback] [--indexable] [--noindex]
 // --fallback   the build had PUBLIC_DEMO_LIVE=false (expect the on-page prototype, not the hand-off link)
-// --indexable  the build had PUBLIC_SITE_INDEXABLE=true (expect no noindex header)
+// --indexable  the build is indexable (the default: expect no noindex header)
+// --noindex    the build had PUBLIC_SITE_INDEXABLE=false (expect the noindex header)
 // --project    the build had PUBLIC_DEMO_PROJECT_LIVE=true (expect the demo project's start-chat page as the hand-off, not /demo)
 import { createSmoke } from '@sneat/astro/scripts/smoke.mjs';
 import { checkLocalized404 } from './check-localized-404.mjs';
@@ -10,7 +11,7 @@ import { checkLocalized404 } from './check-localized-404.mjs';
 const args = process.argv.slice(2);
 const base = args.find((a) => !a.startsWith('--')) || 'https://datatug.ai';
 const live = !args.includes('--fallback');
-const indexable = args.includes('--indexable');
+const indexable = !args.includes('--noindex');
 const project = args.includes('--project');
 const s = createSmoke(base);
 
@@ -70,6 +71,6 @@ const need = (name, test, what) => {
 need('x-content-type-options', (v) => v === 'nosniff', 'nosniff');
 need('content-security-policy', (v) => !!v && v.includes("frame-ancestors 'none'"), 'a policy with frame-ancestors');
 need('strict-transport-security', (v) => !!v, 'present');
-need('x-robots-tag', (v) => (indexable ? !v || !v.includes('noindex') : v === 'noindex'), indexable ? 'no noindex' : 'noindex until launch');
+need('x-robots-tag', (v) => (indexable ? !v || !v.includes('noindex') : v === 'noindex'), indexable ? 'no noindex' : 'noindex');
 
 s.done();

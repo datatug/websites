@@ -26,13 +26,43 @@ Allow: /
 User-agent: GPTBot
 Allow: /
 
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
 User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-SearchBot
 Allow: /
 
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: Perplexity-User
+Allow: /
+
 User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: meta-externalagent
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: CCBot
 Allow: /
 
 Sitemap: https://datatug.ai/sitemap-index.xml
@@ -41,6 +71,9 @@ Sitemap: https://datatug.ai/sitemap-index.xml
 test('robots.txt allows every crawler, including the named AI bots, and names the https sitemap', () => {
   assert.equal(readSrc('../../public/robots.txt'), ROBOTS);
   assert.doesNotMatch(ROBOTS, /^Disallow:/m);
+  for (const bot of ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended']) {
+    assert.match(ROBOTS, new RegExp(`User-agent: ${bot}\\nAllow: /`));
+  }
 });
 
 test('llms.txt is plain text about this site, and the open-source mention links to the public repo', () => {
@@ -54,6 +87,8 @@ test('llms.txt is plain text about this site, and the open-source mention links 
     assert.ok(text.includes(url), url);
   }
   assert.match(text, /MIT[\s\S]{0,40}https:\/\/github\.com\/datatug\/ai-plugin/);
+  assert.doesNotMatch(text, /coming[- ]soon/i);
+  assert.doesNotMatch(text, /\b(founder|Alexander|Trakhimenok)\b/i);
 });
 
 test('unknown URLs are a 404 page, not an SPA fallback', () => {
