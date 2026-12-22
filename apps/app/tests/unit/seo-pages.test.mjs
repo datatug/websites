@@ -86,8 +86,8 @@ const pages = [
   {
     file: 'en/supported-databases/redis/index.html',
     url: 'https://datatug.app/en/supported-databases/redis/',
-    h1: 'Redis query tool',
-    phrases: ['redis query tool', 'query redis from the cli'],
+    h1: 'Redis query language and CLI query tool',
+    phrases: ['redis query language', 'redis query tool', 'query redis from the cli', 'does redis have a query language'],
   },
   {
     file: 'en/learn/join-postgresql-and-mysql/index.html',
@@ -294,6 +294,20 @@ test('MongoDB and Redis pages define each query term in the lede and do not clai
   assert.match(redisLede, /user interface/);
   assert.match(redisLede, /MongoDB is a document database/);
   assert.match(redisLede, /query Redis from the CLI/);
+  assert.match(redisLede, /Redis query language is/);
+  assert.match(redisLede, /Core Redis does not use SQL/);
+  assert.match(redisLede, /native key-value commands/);
+  assert.match(redisLede, /bounded native Redis read commands rather than SQL or TugQL/);
+  assert.match(redis, /<h2[^>]*>Does Redis have a query language\?<\/h2>/);
+  assert.match(redis, /<h2[^>]*>Frequently asked questions<\/h2>/);
+  assert.match(redis, /"@type":"FAQPage"/);
+  assert.match(redis, /Does Redis have a query language\?/);
+  assert.match(redis, /Can I query Redis with SQL in DataTug\?/);
+  assert.match(redis, /Which Redis commands can DataTug CLI run\?/);
+  assert.match(redis, /FT\.SEARCH/);
+  assert.match(redis, /does not claim RediSearch or Redis Query Engine support/);
+  assert.doesNotMatch(redis, /coming soon|not available yet/i);
+  assert.doesNotMatch(redis, /DataTug (?:CLI )?(?:supports|runs) (?:SQL|TugQL|FT\.SEARCH|RediSearch)/i);
   for (const html of [mongo, redis]) {
     assert.match(html, /Browser and hosted availability are unverified/);
     assert.match(html, /Not verified by this catalogue/);
@@ -307,6 +321,8 @@ test('MongoDB and Redis pages define each query term in the lede and do not clai
   const catalogue = read('en/supported-databases/index.html');
   assert.match(catalogue, /<tr id="mongodb"[^>]*><th scope="row"[^>]*><a href="\/en\/supported-databases\/mongodb\/"[^>]*>MongoDB<\/a>/);
   assert.match(catalogue, /<tr id="redis"[^>]*><th scope="row"[^>]*><a href="\/en\/supported-databases\/redis\/"[^>]*>Redis<\/a>/);
+  assert.match(catalogue, /href="\/en\/supported-databases\/redis\/"[^>]*>Redis query tool<\/a> explains Redis query language/);
+  assert.match(mongo, /explains Redis query language, reads keys with native commands/);
   assert.match(read('en/features/cli/index.html'), /href="\/en\/supported-databases\/mongodb\/"/);
   assert.match(read('en/features/cli/index.html'), /href="\/en\/supported-databases\/redis\/"/);
   assert.match(read('en/learn/index.html'), /href="\/en\/supported-databases\/mongodb\/"/);
