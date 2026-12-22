@@ -305,7 +305,11 @@ test('MongoDB and Redis pages define each query term in the lede and do not clai
   assert.match(redis, /Can I query Redis with SQL in DataTug\?/);
   assert.match(redis, /Which Redis commands can DataTug CLI run\?/);
   assert.match(redis, /FT\.SEARCH/);
-  assert.match(redis, /does not claim RediSearch or Redis Query Engine support/);
+  assert.match(redis, /Redis Search, formerly RediSearch/);
+  assert.match(redis, /built into Redis 8 and later/);
+  assert.match(redis, /href="https:\/\/redis\.io\/docs\/latest\/operate\/oss_and_stack\/stack-with-enterprise\/release-notes\/redisce\/redisos-8\.0-release-notes\/"/);
+  assert.match(redis, /does not claim Redis Search, RediSearch or Redis Query Engine support/);
+  assert.doesNotMatch(redis, /optional search and query module/);
   assert.doesNotMatch(redis, /coming soon|not available yet/i);
   assert.doesNotMatch(redis, /DataTug (?:CLI )?(?:supports|runs) (?:SQL|TugQL|FT\.SEARCH|RediSearch)/i);
   for (const html of [mongo, redis]) {

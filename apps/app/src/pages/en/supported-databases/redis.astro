@@ -24,7 +24,7 @@ datatug query redis --db env:REDIS_URL -- HMGET customer:42 name email`;
 const faqs = [
   {
     q: 'Does Redis have a query language?',
-    a: 'Core Redis has no SQL-style query language. It uses commands against keys and data types, such as GET, MGET, HGET and HMGET. Redis also offers an optional search and query module, RediSearch, also called the Redis Query Engine, which adds secondary-index queries such as FT.SEARCH. That module is separate from core key reads. DataTug CLI does not run FT.SEARCH.',
+    a: 'Core Redis has no SQL-style query language. It uses commands against keys and data types, such as GET, MGET, HGET and HMGET. Redis also has Redis Search, formerly RediSearch and also called the Redis Query Engine. It is built into Redis 8 and later, and was a separate module before that. It adds secondary-index queries such as FT.SEARCH. Those index queries are separate from core key reads. DataTug CLI does not run FT.SEARCH.',
   },
   {
     q: 'Can I query Redis with SQL in DataTug?',
@@ -45,8 +45,8 @@ const faqLd = faqPageStructuredData(faqs);
   <Section id="query-language" title="Does Redis have a query language?">
     <div class="seo-prose">
       <p>Core Redis has no SQL-style query language. It uses commands against keys and data types. GET reads one string key. MGET reads several string keys. HGET reads one field of a hash. HMGET reads several fields of a hash. Those commands are the Redis query language this page means for core key reads.</p>
-      <p>Redis also offers an optional search and query module, RediSearch, also called the Redis Query Engine. It adds secondary-index queries, such as <a href="https://redis.io/docs/latest/commands/ft.search/">FT.SEARCH</a>, which searches an index rather than reading one named key. That module is separate from core key reads.</p>
-      <p>DataTug CLI supports the bounded native Redis read commands named in <a href={evidenceURL('docs/query/redis.md')}>docs/query/redis.md</a>: GET, MGET, HGET, HMGET, and the bounded metadata reads listed below. Each call returns JSON. Use a read-only ACL identity and <code>rediss://</code> for verified TLS. The guide says this command does not run SQL, TugQL, DataTug application policies, saved project queries or cluster routing. The supported command list does not include FT.SEARCH, so this page does not claim RediSearch or Redis Query Engine support. Browser and hosted Redis use are unverified.</p>
+      <p>Redis also has Redis Search, formerly RediSearch and also called the Redis Query Engine. The <a href="https://redis.io/docs/latest/operate/oss_and_stack/stack-with-enterprise/release-notes/redisce/redisos-8.0-release-notes/">Redis 8.0 release notes</a> say Redis Search is now an integral part of Redis 8, and that a stand-alone RediSearch module is no longer needed. Before Redis 8, it was a separate module. Redis Search adds secondary-index queries, such as <a href="https://redis.io/docs/latest/commands/ft.search/">FT.SEARCH</a>, which searches an index rather than reading one named key. Those index queries are separate from core key reads. Those pages were checked on 22 December 2026.</p>
+      <p>DataTug CLI supports the bounded native Redis read commands named in <a href={evidenceURL('docs/query/redis.md')}>docs/query/redis.md</a>: GET, MGET, HGET, HMGET, and the bounded metadata reads listed below. Each call returns JSON. Use a read-only ACL identity and <code>rediss://</code> for verified TLS. The guide says this command does not run SQL, TugQL, DataTug application policies, saved project queries or cluster routing. The supported command list does not include FT.SEARCH, so this page does not claim Redis Search, RediSearch or Redis Query Engine support. Browser and hosted Redis use are unverified.</p>
     </div>
   </Section>
   <Section id="command" title="The command the guide shows" band>
