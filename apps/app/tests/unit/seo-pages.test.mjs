@@ -98,8 +98,8 @@ const pages = [
   {
     file: 'en/learn/postgresql-online-playground/index.html',
     url: 'https://datatug.app/en/learn/postgresql-online-playground/',
-    h1: 'PostgreSQL online playground with sample databases',
-    phrases: ['postgresql online playground', 'postgresql playground', 'postgresql sample database', 'adventureworks', 'employees sample database', 'northwind', 'no install', 'no account', 'structured query language'],
+    h1: 'Free online PostgreSQL database for practice',
+    phrases: ['free online postgresql database', 'online postgresql database for practice', 'postgresql online playground', 'postgresql playground', 'postgresql sample database', 'adventureworks', 'employees sample database', 'northwind', 'no install', 'no account', 'structured query language'],
   },
   {
     file: 'en/learn/postgresql-employees-sample-database/index.html',
@@ -497,6 +497,16 @@ test('the PostgreSQL playground learn page defines each term, stays precise, and
   assert.match(lede, /Structured Query Language/);
   assert.match(lede, /does not offer a box for typing SQL/);
   assert.match(lede, /DataTug is the database tool/);
+  assert.match(lede, /free, read-only online PostgreSQL database for practice/);
+  assert.match(lede, /OVDB \(OpenVaultDB\)/);
+  assert.match(html, /<section id="practice">/);
+  assert.match(html, /href="https:\/\/demodb\.dev\/"/);
+  assert.match(html, /<h2>Frequently asked questions<\/h2>/);
+  assert.match(html, /"@type":"FAQPage"/);
+  assert.match(html, /"@type":"BreadcrumbList"/);
+  for (const q of ['Is this online PostgreSQL database free to use?', 'How can I use this online PostgreSQL database for practice without installing PostgreSQL?', 'Can I run custom SQL queries or modify data in the playground?']) {
+    assert.ok(html.includes(`"name":"${q}"`), q);
+  }
   assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb"/);
   assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/adventureworks-postgresql"/);
   assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/employees-postgresql"/);
