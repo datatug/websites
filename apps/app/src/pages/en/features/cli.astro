@@ -10,21 +10,44 @@ import { DEMO_LIVE } from '../../../lib/demo';
 import '../../../styles/features.css';
 import '../../../styles/seo-article.css';
 
-const title = 'SQL CLI tool and terminal database client';
-const description = "An SQL CLI tool and a terminal database client. DataTug's command-line program runs saved SQL and TugQL so you can query a database from the terminal.";
+const title = 'Terminal SQL client and SQL CLI tool';
+const description = 'DataTug is a terminal for SQL: a terminal SQL client and SQL CLI tool that opens a full-screen terminal UI or runs one-shot commands and prints grid or JSON.';
+const faqs = [
+  {
+    q: 'How do I use DataTug as a terminal for SQL?',
+    a: 'Install the datatug program, then either start the terminal UI with a bare datatug, or run one statement with datatug query run --db <database URL> --sql "<SQL>", adding --no-policies when no access policy is loaded. Use --sql - to read the SQL from standard input instead.',
+  },
+  {
+    q: 'Does the terminal SQL client have an interactive interface as well as one-shot commands?',
+    a: 'Yes. A bare datatug opens the full-screen terminal UI (TUI, text user interface), which has a project picker, a schema tree, a query editor, a results pane and history, and needs an interactive terminal. One-shot commands such as datatug query run read their flags and, where the command says so, standard input, print the result to standard output and exit.',
+  },
+  {
+    q: 'What output formats can terminal SQL commands return?',
+    a: 'datatug query run writes a grid by default. --format json, jsonl, csv or yaml prints JSON (JavaScript Object Notation), JSON Lines (one JSON value per line), CSV (comma-separated values) or YAML instead. Results go to standard output; messages about applied access policies go to standard error.',
+  },
+];
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
 const crumbs = [
   { name: 'Home', href: '/', item: 'https://datatug.app/' },
   { name: 'Features', href: LINKS.features, item: 'https://datatug.app/en/features/' },
   { name: title, href: LINKS.sqlCli, item: 'https://datatug.app/en/features/cli/' },
 ];
 ---
-<InnerLayout title={title} description={description}>
+<InnerLayout title={title} description={description} jsonLd={[faqLd]}>
   <article class="container seo-prose">
     <Breadcrumbs crumbs={crumbs} />
     <PageHeader
       eyebrow="Terminal"
       title={title}
-      lede="An SQL CLI tool is a program that sends SQL (Structured Query Language) to a database from a command line. A terminal database client is that program running in a terminal, the text window where you type commands. A command line database client is the same kind of program: you type a command instead of clicking in a desktop window. Query database from terminal means you type that command and read the rows it prints. CLI (command-line interface) is the short name for this way of working. DataTug's CLI is the datatug program."
+      lede="If you are looking for a terminal for SQL, DataTug's CLI is one: it runs SQL from your terminal, either in a full-screen interface or as a single command that prints its rows and exits. A terminal for SQL is a terminal program you use to send SQL to a database and read the result. Terminal SQL is SQL that you run from that terminal, typed as part of a command or piped in. A text user interface (TUI) is a full-screen program drawn with text characters. An SQL CLI tool is a program that sends SQL (Structured Query Language) to a database from a command line. A terminal database client is that program running in a terminal, the text window where you type commands. A command line database client is the same kind of program: you type a command instead of clicking in a desktop window. Query database from terminal means you type that command and read the rows it prints. CLI (command-line interface) is the short name for this way of working. DataTug's CLI is the datatug program."
     />
     <p class="feature-availability"><span>Terminal app</span><StatusPill feature="tui-app" demoLive={DEMO_LIVE} locale="en" /></p>
     <p class="feature-availability"><span>Chat in the terminal</span><StatusPill feature="cli-chat" demoLive={DEMO_LIVE} locale="en" /></p>
@@ -36,6 +59,25 @@ const crumbs = [
       <p>A text user interface (TUI) is a full-screen program drawn with text. A bare <code>datatug</code> starts that terminal UI (user interface). The flag <code>--tui</code> is accepted and ignored. The TUI is a project picker, a schema tree, a query editor, a results pane, and history. It needs a TTY (teletypewriter), which means an interactive terminal session. The CLI page names these terminals: iTerm2, Alacritty, kitty, Terminal.app, and Windows Terminal. When the statement in that editor was written by a model, <a href="/en/pain-points/text-to-sql-you-cannot-trust/">text to SQL accuracy</a> is the check before you trust the rows. History shows what ran. It does not decide that the query answered the question.</p>
       <p>The other mode is one-shot commands. They read flags and, where a command says so, standard input. They write results to standard output and diagnostics to standard error. <code>query run</code> chooses the format with <code>--format</code>: grid by default, or JSON (JavaScript Object Notation), JSONL (JSON Lines, one JSON value per line), CSV (comma-separated values), or YAML (YAML Ain't Markup Language), a text format. <code>compare</code> has <code>--json</code>. These commands are meant for shell pipelines, continuous integration (CI) jobs, Makefiles, and artificial intelligence (AI) agents.</p>
       <p>Terminal chat is a separate available path. The product names its start as <code>datatug chat</code>. This page does not add flags for that command. The <a href={LINKS.cli}>CLI page</a> is the longer description of the two modes.</p>
+    </div>
+  </Section>
+
+  <Section id="terminal-sql" title="Terminal SQL: the interactive UI and one-shot commands">
+    <div class="seo-prose">
+      <p>DataTug gives you two ways to work with SQL in a terminal.</p>
+      <p><strong>The interactive terminal UI.</strong> Type <code>datatug</code> with no arguments and the full-screen TUI opens on a project picker, with a schema tree, a query editor, a results pane and history next to it. Use it when you want to look around a project and run queries by hand.</p>
+      <p><strong>One-shot commands.</strong> <code>datatug query run --sql</code> takes the SQL as the flag's value, or reads it from standard input when the value is <code>-</code>. It prints the rows to standard output and exits, so the result can go into a pipe, a file or a script. The flag's help says that on PostgreSQL, MySQL, Oracle and SQL Server it runs one <code>SELECT</code> or <code>WITH</code> query, read-only.</p>
+      <pre><code>datatug query run --db "sqlite://$PWD/northwind.sqlite" \
+  --sql "SELECT ShipperID, CompanyName FROM Shippers ORDER BY ShipperID" --no-policies</code></pre>
+      <p>Run against the Northwind SQLite file with CLI 0.162.38, that command printed a grid:</p>
+      <pre><code>$key  CompanyName       ShipperID
+      Speedy Express    1
+      United Package    2
+      Federal Shipping  3</code></pre>
+      <p>The same SQL can come from standard input, for example from a file or another command:</p>
+      <pre><code>echo "SELECT ShipperID, CompanyName FROM Shippers" | \
+  datatug query run --db "sqlite://$PWD/northwind.sqlite" --sql - --no-policies --format json</code></pre>
+      <p>A few limits are worth knowing before you script it. <code>--sql</code> needs <code>--db</code>; it cannot be combined with a saved query. With no access policy loaded, the command stops with <code>no access policies loaded; pass --no-policies to run unrestricted</code>, which is why the examples pass <code>--no-policies</code>. On that SQLite file, <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>DROP</code> and <code>CREATE TABLE</code> were refused. <code>-f</code> is still for TugQL documents, and a saved query whose type is SQL still runs by ID with <code>--project</code> and <code>--query</code>, as the next sections describe.</p>
     </div>
   </Section>
 
@@ -101,6 +143,12 @@ const crumbs = [
     <div class="seo-prose">
       <p>The <a href={LINKS.pricing}>pricing page</a> says the CLI and terminal app are free to use, for personal and for business use, within the Free plan's limits. The browser workspace is a separate surface. <a href={LINKS.waysToUse}>Ways to use DataTug</a> is the map of the browser, the terminal, and an agent against one project.</p>
       <p><a href={LINKS.features}>All features</a> · <a href={LINKS.whatIsMcp}>What is an MCP server</a> · <a href="/en/supported-databases/">Supported databases</a> · <a href={LINKS.compare}>Compare</a></p>
+    </div>
+  </Section>
+
+  <Section id="faq" title="Frequently asked questions" band>
+    <div class="seo-prose">
+      {faqs.map((item) => <section><h3>{item.q}</h3><p>{item.a}</p></section>)}
     </div>
   </Section>
 </InnerLayout>
