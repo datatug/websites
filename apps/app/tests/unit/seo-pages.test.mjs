@@ -35,8 +35,8 @@ const pages = [
   {
     file: 'en/features/cli/index.html',
     url: 'https://datatug.app/en/features/cli/',
-    h1: 'SQL CLI tool and terminal database client',
-    phrases: ['sql cli tool', 'terminal database client', 'command line database client', 'query database from terminal'],
+    h1: 'Terminal SQL client and SQL CLI tool',
+    phrases: ['terminal for sql', 'terminal sql', 'sql cli tool', 'terminal database client', 'command line database client', 'query database from terminal', 'structured query language', 'command-line interface', 'text user interface'],
   },
   {
     file: 'en/features/mcp-server/index.html',
@@ -327,6 +327,21 @@ test('MongoDB and Redis pages define each query term in the lede and do not clai
   assert.match(catalogue, /<tr id="redis"[^>]*><th scope="row"[^>]*><a href="\/en\/supported-databases\/redis\/"[^>]*>Redis<\/a>/);
   assert.match(catalogue, /href="\/en\/supported-databases\/redis\/"[^>]*>Redis query tool<\/a> explains Redis query language/);
   assert.match(mongo, /explains Redis query language, reads keys with native commands/);
+  {
+    const cli = read('en/features/cli/index.html');
+    assert.match(cli, /<meta name="description" content="[^"]*terminal for SQL[^"]*terminal SQL client[^"]*SQL CLI tool/);
+    assert.match(cli, /<section id="terminal-sql"[ >]/);
+    assert.match(cli, /query run --sql/);
+    assert.match(cli, /<h2>Frequently asked questions<\/h2>/);
+    assert.match(cli, /"@type":"FAQPage"/);
+    for (const q of ['How do I use DataTug as a terminal for SQL?', 'Does the terminal SQL client have an interactive interface as well as one-shot commands?', 'What output formats can terminal SQL commands return?']) {
+      assert.ok(cli.includes(`"name":"${q}"`), q);
+      assert.ok(cli.includes(`<h3>${q}</h3>`), q);
+    }
+    for (const file of ['en/features/index.html', 'en/ways-to-use/index.html', 'en/supported-databases/redis/index.html', 'en/supported-databases/mongodb/index.html']) {
+      assert.match(read(file), /href="\/en\/features\/cli\/"/, file);
+    }
+  }
   assert.match(read('en/features/cli/index.html'), /href="\/en\/supported-databases\/mongodb\/"/);
   assert.match(read('en/features/cli/index.html'), /href="\/en\/supported-databases\/redis\/"/);
   assert.match(read('en/learn/index.html'), /href="\/en\/supported-databases\/mongodb\/"/);
