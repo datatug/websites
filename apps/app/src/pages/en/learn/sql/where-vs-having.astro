@@ -4,14 +4,54 @@ import Example from '../../../../components/learn/Example.astro';
 import Comparison from '../../../../components/learn/Comparison.astro';
 import Exercise from '../../../../components/learn/Exercise.astro';
 import Reproduce from '../../../../components/learn/Reproduce.astro';
-const toc = [{id:'question',label:'Rows versus groups'},{id:'dataset',label:'Reproduce examples'},{id:'same',label:'Same results'},{id:'cost',label:'Cost and query plans'},{id:'aggregate',label:'When HAVING is needed'},{id:'combined',label:'Use both together'},{id:'mistakes',label:'Common mistakes'},{id:'exercises',label:'Exercises'},{id:'references',label:'References'}];
+const toc = [{id:'question',label:'Rows versus groups'},{id:'quick-reference',label:'WHERE vs HAVING at a glance'},{id:'dataset',label:'Reproduce examples'},{id:'same',label:'Same results'},{id:'cost',label:'Cost and query plans'},{id:'aggregate',label:'When HAVING is needed'},{id:'combined',label:'Use both together'},{id:'mistakes',label:'Common mistakes'},{id:'exercises',label:'Exercises'},{id:'questions',label:'Questions'},{id:'references',label:'References'}];
+const faqs = [
+  {
+    q: 'What is the main difference between WHERE and HAVING in SQL?',
+    a: 'WHERE filters individual rows before GROUP BY forms groups, so it decides which rows go into each aggregate. HAVING filters groups after aggregation, so it can test aggregate results such as SUM(Total) or COUNT(*). A condition on the grouping key, such as CustomerId <= 3, can go in either clause and return the same groups.',
+  },
+  {
+    q: 'Can you use WHERE and HAVING in the same SQL query?',
+    a: 'Yes. WHERE first removes rows that should not be counted, GROUP BY builds the groups, and HAVING then keeps only the groups that meet its condition. In the 2025 example on this page, WHERE keeps invoices dated in 2025 and HAVING keeps customers whose 2025 spending exceeds 10.',
+  },
+  {
+    q: 'Can you use HAVING without GROUP BY?',
+    a: 'Yes. Without GROUP BY, the whole result is treated as one group, so HAVING tests an aggregate over all the rows that WHERE left. On the Chinook database, SELECT COUNT(*) AS InvoiceCount, ROUND(SUM(Total), 2) AS AllTotal FROM Invoice HAVING SUM(Total) > 1000; returns one row, 412 invoices totalling 2328.60. If the HAVING condition is false, the query returns no rows.',
+  },
+  {
+    q: 'Can I put an aggregate function such as SUM or COUNT in WHERE?',
+    a: 'Not in the same SELECT. WHERE runs before the aggregates are calculated, and SQLite rejects it with "misuse of aggregate: SUM()". Put the aggregate condition in HAVING, or calculate the aggregate in a CTE or derived table and filter that result with an outer WHERE.',
+  },
+  {
+    q: 'Which is faster: WHERE or HAVING?',
+    a: 'Neither is guaranteed to be faster. Filtering rows early with WHERE can mean fewer rows to aggregate, but an optimizer may push a HAVING condition on the grouping key down before aggregation. On SQLite 3.53.4, the WHERE and HAVING versions of the CustomerId <= 3 query on this page produced the same index-search plan. Check the plan with EXPLAIN QUERY PLAN, and time repeated runs on representative data if speed matters.',
+  },
+];
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
 ---
-<LearnLayout title="SQL WHERE vs HAVING filters" description="SQL WHERE versus HAVING: when a filter belongs on rows or on groups, and how that choice changes cost. Tested on the full Chinook SQLite database." article publishedDate="2026-10-26" toc={toc}>
+<LearnLayout title="WHERE vs HAVING in SQL: differences with examples" description="WHERE vs HAVING in SQL: WHERE filters rows before GROUP BY; HAVING filters groups after aggregation. Runnable Chinook SQLite examples show the difference." lede="The difference between WHERE and HAVING in SQL is when each clause filters. SQL (Structured Query Language) is the language used to ask a relational database for data. WHERE is the clause that keeps or removes individual rows before any grouping happens. GROUP BY is the clause that collects rows into groups, such as one group per customer. An aggregate function, such as SUM or COUNT, returns one value calculated from all the rows in a group. HAVING is the clause that keeps or removes whole groups after those aggregates have been calculated, so it can test a group's total or count. SQL WHERE versus HAVING: when a filter belongs on rows or on groups, and how that choice changes cost. Tested on the full Chinook SQLite database." article publishedDate="2026-10-26" toc={toc}>
 <section id="question"><h2>Filter invoice rows or customer totals?</h2>
 <p><strong>WHERE filters input rows before grouping. HAVING filters groups after aggregation.</strong> Sometimes they return exactly the same rows. That does not make them interchangeable: filtering one invoice amount and filtering a customer's total answer different questions.</p>
 <p>Start with customer spending. First, keep customers 1–3 using either clause. Then ask which customers spent more than 45: that condition depends on the whole group, so HAVING is needed at this query level.</p>
 <div class="learn-table" tabindex="0" role="region" aria-label="Logical filtering stages"><table><caption>Logical filtering stages, not a physical execution plan</caption><thead><tr><th>Clause</th><th>Acts on</th><th>Typical condition</th><th>Effect on aggregates</th></tr></thead><tbody><tr><td>WHERE</td><td>Individual input rows</td><td>Customer key or invoice date</td><td>Changes which rows enter each aggregate</td></tr><tr><td>GROUP BY</td><td>Surviving rows</td><td>CustomerId</td><td>Forms one summary per customer</td></tr><tr><td>HAVING</td><td>Groups</td><td>Total spending or invoice count</td><td>Removes summaries after their aggregates are defined</td></tr><tr><td>ORDER BY</td><td>Result rows</td><td>CustomerId</td><td>Orders by the requested keys; use a unique tie-breaker for deterministic ties</td></tr></tbody></table></div>
 <p>This describes SQL semantics. The optimizer can choose a different physical strategy while preserving those results.</p></section>
+<section id="quick-reference"><h2>WHERE vs HAVING at a glance</h2>
+<div class="learn-table" tabindex="0" role="region" aria-label="WHERE vs HAVING comparison"><table><caption>WHERE vs HAVING in SQL: quick reference</caption><thead><tr><th scope="col">Question</th><th scope="col">WHERE</th><th scope="col">HAVING</th></tr></thead><tbody>
+<tr><th scope="row">What it filters</th><td>Individual input rows</td><td>Groups, after they are formed</td></tr>
+<tr><th scope="row">When it runs, logically</th><td>Before GROUP BY and before aggregates are calculated</td><td>After GROUP BY and after aggregates are calculated</td></tr>
+<tr><th scope="row">Aggregate functions such as SUM or COUNT</th><td>Not allowed in the same SELECT; SQLite reports "misuse of aggregate"</td><td>Allowed, for example <code>HAVING SUM(Total) &gt; 45</code></td></tr>
+<tr><th scope="row">Requires GROUP BY?</th><td>No</td><td>No. Without GROUP BY, HAVING tests one group made of all remaining rows</td></tr>
+<tr><th scope="row">Performance</th><td>Can reduce the rows that reach aggregation, depending on indexes and selectivity</td><td>Not guaranteed to be slower: an optimizer may push a HAVING condition on the grouping key down before aggregation</td></tr>
+</tbody></table></div>
+<p>The order above is the logical order in which SQL defines the result. The optimizer can choose a different physical strategy while preserving those results.</p></section>
 <p><strong>Prerequisite:</strong> <a href="/en/learn/sql/group-by-and-having/">GROUP BY foundations</a>. <strong>Related:</strong> <a href="/en/learn/sql/group-by-and-having/">Aggregation</a> · <a href="/en/learn/sql/joins-vs-subqueries/">JOINs and Subqueries</a> · <a href="/en/learn/sql/window-functions/">Windows</a>. <strong>Practice:</strong> <a href="#exercises">this lesson’s exercises</a>. Follow the <a href="/en/learn/sql/">SQL Learning Hub</a> path.</p>
 <Reproduce />
 <section id="same"><h2>WHERE and HAVING can return the same results</h2>
@@ -44,11 +84,16 @@ const toc = [{id:'question',label:'Rows versus groups'},{id:'dataset',label:'Rep
 <Exercise id="filter-ex1" level="Beginner · keys and totals" hint="Filter CustomerId in WHERE, group by customer, then test SUM(Total) in HAVING." />
 <Exercise id="filter-ex2" level="Intermediate · count eligible invoices" hint="Restrict the date range before grouping; use COUNT(*) in HAVING. The half-open range ends at 2026-01-01." />
 </section>
+<section id="questions">
+<h2>Frequently asked questions</h2>
+{faqs.map((item) => <section><h3>{item.q}</h3><p>{item.a}</p></section>)}
+</section>
 <section id="references"><h2>References and next steps</h2>
 <ul><li><a href="https://www.sqlite.org/lang_select.html">SQLite SELECT: WHERE, GROUP BY and HAVING semantics</a></li><li><a href="https://www.sqlite.org/eqp.html">SQLite EXPLAIN QUERY PLAN</a></li><li><a href="https://www.sqlite.org/optoverview.html">SQLite query optimizer overview</a></li></ul>
-<p><a href="/static/learn/where-vs-having.sql" download>Download every example and solution</a> · <a href="/en/learn/sql/joins-vs-subqueries/">Related: JOINs vs Subqueries</a> · <a href="/en/learn/sql/window-functions/">Next: Window Functions</a> · <a href="/en/learn/sql/">SQL &amp; Data Skills</a>.</p>
+<p><a href="/static/learn/where-vs-having.sql" download>Download every example and solution</a> · <a href="/en/learn/sql/joins-vs-subqueries/">Related: JOINs vs Subqueries</a> · <a href="/en/learn/sql/window-functions/">Next: Window Functions</a> · <a href="/en/learn/sql/group-by-and-having/">GROUP BY and HAVING foundations</a> · <a href="/en/learn/sql/">SQL &amp; Data Skills</a>.</p>
 <p>A generated query often puts the filter on the wrong stage, or leaves a date or tenant predicate out. <a href="/en/pain-points/text-to-sql-you-cannot-trust/">Text to SQL accuracy</a> is the checklist for that statement before you act on the total.</p>
 <aside class="learn-cta"><h3>Inspect the rows behind a total</h3><p><a href="/en/demo/">Explore the DataTug demo overview</a>, or use Run above to open an exact query on the complete Chinook database.</p></aside>
 <p class="editorial-note">Corrections: <a href="https://github.com/datatug/websites/issues">report an issue</a> with the query, SQLite version and expected result. AI-assisted writing with automated SQL checks and independent technical review.</p>
 </section>
 </LearnLayout>
+<script type="application/ld+json" set:html={JSON.stringify(faqLd).replace(/</g, '\\u003c')} />
