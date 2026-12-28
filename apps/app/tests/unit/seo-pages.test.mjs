@@ -69,7 +69,8 @@ const pages = [
     file: 'en/compare/dbeaver-vs-datagrip/index.html',
     url: 'https://datatug.app/en/compare/dbeaver-vs-datagrip/',
     h1: 'DBeaver vs DataGrip',
-    phrases: ['dbeaver vs datagrip', 'datagrip vs dbeaver', 'datagrip alternative'],
+    title: 'DBeaver vs DataGrip: free use and differences — DataTug',
+    phrases: ['dbeaver vs datagrip', 'datagrip vs dbeaver', 'dbeaver or datagrip', 'datagrip vs dbeaver free', 'datagrip alternative'],
   },
   {
     file: 'en/learn/query-firestore-with-sql/index.html',
@@ -358,6 +359,8 @@ test('DBeaver vs DataGrip defines each term in the opening paragraph', opts, () 
   const lede = decode(html.match(/<p class="lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
   assert.match(lede, /DBeaver vs DataGrip compares two database clients/);
   assert.match(lede, /DataGrip vs DBeaver names the same comparison/);
+  assert.match(lede, /dbeaver\.io recommends free DBeaver Community/);
+  assert.match(lede, /DataGrip is free for non-commercial use/);
   assert.match(lede, /DBeaver Community is a free database management tool/);
   assert.match(lede, /integrated development environment/);
   assert.match(lede, /not only SQL/);
@@ -371,6 +374,27 @@ test('DBeaver vs DataGrip defines each term in the opening paragraph', opts, () 
   assert.match(lede, /An agent is an AI application/);
   assert.match(lede, /TugQL is DataTug's query language/);
   assert.match(lede, /A foreign key is a column constraint/);
+  assert.match(html, /<h2[^>]*>Which one should you pick\?<\/h2>/);
+  assert.match(html, /<h2[^>]*>Frequently asked questions<\/h2>/);
+  assert.match(html, /"@type":"FAQPage"/);
+  assert.match(html, /"@type":"BreadcrumbList"/);
+  assert.match(html, /checked on 28 December 2026/);
+  assert.match(html, /href="https:\/\/dbeaver\.io\/download\/"/);
+  assert.match(html, /href="https:\/\/www\.jetbrains\.com\/datagrip\/"/);
+  const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map((match) => JSON.parse(match[1]))
+    .flat()
+    .find((node) => node['@type'] === 'FAQPage');
+  assert.ok(faq, 'FAQPage');
+  const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const item of faq.mainEntity) {
+    const shown = html.match(new RegExp(`<h3>${escapeRegExp(item.name)}</h3><p>([\\s\\S]*?)</p>`));
+    assert.ok(shown, item.name);
+    assert.equal(decode(shown[1]), item.acceptedAnswer.text);
+  }
+  for (const q of ['Is DataGrip better than DBeaver?', 'Is DBeaver free for commercial use?', 'Is DataGrip free?', 'Can DBeaver or DataGrip join data across two databases?', 'Where does DataTug fit?']) {
+    assert.ok(html.includes(`<h3>${q}</h3>`), q);
+  }
   assert.match(html, /href="\/en\/compare\/datagrip\/"/);
   assert.match(html, /href="\/en\/compare\/dbeaver\/"/);
 });
