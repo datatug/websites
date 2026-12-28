@@ -12,6 +12,9 @@
  * CloudBeaver (dbeaver/cloudbeaver) is public under Apache-2.0, verified on 2026-12-09 with
  * `gh repo view dbeaver/cloudbeaver --json visibility,licenseInfo`. That entry covers only a claim
  * sitting next to a link to that repository. It does not cover DataTug.
+ * DBeaver Community (dbeaver/dbeaver) is public under Apache-2.0, verified on 2026-12-28 with
+ * `gh repo view dbeaver/dbeaver --json visibility,licenseInfo`. That entry covers only a claim
+ * sitting next to a link to that repository. It does not cover DataTug.
  *
  * `phrases` lists exact sentences (case-insensitive substrings of the page text) that were checked by hand to be about
  * tools with public repositories, not about DataTug itself.
