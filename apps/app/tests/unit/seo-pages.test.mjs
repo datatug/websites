@@ -70,7 +70,7 @@ const pages = [
     url: 'https://datatug.app/en/compare/dbeaver-vs-datagrip/',
     h1: 'DBeaver vs DataGrip',
     title: 'DBeaver vs DataGrip: free use and differences — DataTug',
-    phrases: ['dbeaver vs datagrip', 'datagrip vs dbeaver', 'dbeaver or datagrip', 'datagrip vs dbeaver free', 'datagrip alternative'],
+    phrases: ['dbeaver vs datagrip', 'datagrip vs dbeaver', 'dbeaver or datagrip', 'datagrip alternative', 'cross-source joins'],
   },
   {
     file: 'en/learn/query-firestore-with-sql/index.html',
@@ -354,31 +354,38 @@ test('MongoDB and Redis pages define each query term in the lede and do not clai
   assert.match(read('en/compare/datagrip/index.html'), /href="\/en\/compare\/dbeaver-vs-datagrip\/"/);
 });
 
-test('DBeaver vs DataGrip defines each term in the opening paragraph', opts, () => {
+test('DBeaver vs DataGrip defines the main terms in the opening and the rest on the page', opts, () => {
   const html = read('en/compare/dbeaver-vs-datagrip/index.html');
   const lede = decode(html.match(/<p class="lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
-  assert.match(lede, /DBeaver vs DataGrip compares two database clients/);
-  assert.match(lede, /DataGrip vs DBeaver names the same comparison/);
-  assert.match(lede, /dbeaver\.io recommends free DBeaver Community/);
-  assert.match(lede, /DataGrip is free for non-commercial use/);
-  assert.match(lede, /DBeaver Community is a free database management tool/);
+  assert.match(lede, /DBeaver Community is a free desktop database client/);
+  assert.match(lede, /dbeaver\.io recommends it for personal projects/);
   assert.match(lede, /integrated development environment/);
   assert.match(lede, /not only SQL/);
-  assert.match(lede, /Structured Query Language/);
-  assert.match(lede, /DataTug is a data exploration tool/);
-  assert.match(lede, /third option/);
-  assert.match(lede, /command-line interface/);
-  assert.match(lede, /user interface/);
-  assert.match(lede, /Model Context Protocol/);
-  assert.match(lede, /artificial intelligence/);
-  assert.match(lede, /An agent is an AI application/);
-  assert.match(lede, /TugQL is DataTug's query language/);
-  assert.match(lede, /A foreign key is a column constraint/);
+  assert.match(lede, /DataGrip is free for non-commercial use/);
+  assert.match(lede, /DataTug, a data exploration tool/);
+  assert.match(lede, /TugQL, joins data across sources from the command line/);
+  assert.doesNotMatch(lede, /command-line interface/);
+  assert.doesNotMatch(lede, /Model Context Protocol/);
+  const text = decode(html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' '));
+  assert.match(text, /Structured Query Language/);
+  assert.match(text, /command-line interface/);
+  assert.match(text, /user interface/);
+  assert.match(text, /Model Context Protocol/);
+  assert.match(text, /artificial intelligence/i);
+  assert.match(text, /An agent is an AI application/);
+  assert.match(text, /A foreign key is a column constraint/);
   assert.match(html, /<h2[^>]*>Which one should you pick\?<\/h2>/);
   assert.match(html, /<h2[^>]*>Frequently asked questions<\/h2>/);
   assert.match(html, /"@type":"FAQPage"/);
   assert.match(html, /"@type":"BreadcrumbList"/);
-  assert.match(html, /checked on 28 December 2026/);
+  assert.match(html, /checked against their official pages on 28 December 2026/);
+  assert.equal([...html.matchAll(/28 December 2026/g)].length, 1);
+  assert.doesNotMatch(html, /This page does not quote a price/);
+  assert.doesNotMatch(html, /Datagrip vs DBeaver free is a common way to ask this/);
+  assert.doesNotMatch(html, /DemoDB|MeaningGraph/);
+  assert.match(html, /Apache License 2\.0, which allows commercial use/);
+  assert.match(html, /href="https:\/\/github\.com\/dbeaver\/dbeaver"/);
+  assert.match(decode(html.match(/<meta name="description" content="([^"]*)"/)[1]), /browser and cross-source joins/);
   assert.match(html, /href="https:\/\/dbeaver\.io\/download\/"/);
   assert.match(html, /href="https:\/\/www\.jetbrains\.com\/datagrip\/"/);
   const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
