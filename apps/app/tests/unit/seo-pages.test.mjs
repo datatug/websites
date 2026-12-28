@@ -363,10 +363,10 @@ test('DBeaver vs DataGrip defines the main terms in the opening and the rest on 
   assert.match(lede, /not only SQL/);
   assert.match(lede, /DataGrip is free for non-commercial use/);
   assert.match(lede, /DataTug, a data exploration tool/);
-  assert.match(lede, /TugQL, joins data across sources from the command line/);
+  assert.match(lede, /TugQL is DataTug's query language for sources and joins/);
   assert.doesNotMatch(lede, /command-line interface/);
   assert.doesNotMatch(lede, /Model Context Protocol/);
-  const text = decode(html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' '));
+  const text = decode(stripTags(html));
   assert.match(text, /Structured Query Language/);
   assert.match(text, /command-line interface/);
   assert.match(text, /user interface/);
@@ -384,6 +384,9 @@ test('DBeaver vs DataGrip defines the main terms in the opening and the rest on 
   assert.doesNotMatch(html, /Datagrip vs DBeaver free is a common way to ask this/);
   assert.doesNotMatch(html, /DemoDB|MeaningGraph/);
   assert.match(html, /Apache License 2\.0, which allows commercial use/);
+  assert.match(html, /The DBeaver 26\.3\.1 release notes on dbeaver\.io also mention connecting AI assistants to databases through DataDam using MCP/);
+  assert.doesNotMatch(html, /they are not Community features/);
+  assert.match(html, /choice between DBeaver and DataGrip/);
   assert.match(html, /href="https:\/\/github\.com\/dbeaver\/dbeaver"/);
   assert.match(decode(html.match(/<meta name="description" content="([^"]*)"/)[1]), /browser and cross-source joins/);
   assert.match(html, /href="https:\/\/dbeaver\.io\/download\/"/);
