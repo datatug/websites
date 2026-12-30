@@ -6,16 +6,17 @@ import Breadcrumbs from '../../../components/seo/Breadcrumbs.astro';
 import Related from '../../../components/inner/Related.astro';
 import { evidenceURL, release } from '../../../data/supported-databases.mjs';
 import { LINKS, SEO_LINKS } from '../../../links';
+import { faqPageStructuredData } from '../../../lib/structured-data';
 import '../../../styles/seo-article.css';
 
-const title = 'MongoDB query tool CLI';
-const description = 'A MongoDB query tool CLI. Query MongoDB from the CLI with TugQL: one collection, scalar filters, 16 MiB BSON budget. Browser and hosted use are unverified.';
+const title = 'MongoDB query tool and command line tools';
+const description = 'MongoDB query tool and command line tools: DataTug reads one collection with TugQL from the CLI and prints JSON. Browser and hosted use are unverified.';
 const crumbs = [
   { name: 'Home', href: '/', item: 'https://datatug.app/' },
   { name: 'Supported databases', href: LINKS.supportedDatabases, item: 'https://datatug.app/en/supported-databases/' },
   { name: title, href: LINKS.mongodbQueryTool, item: 'https://datatug.app/en/supported-databases/mongodb/' },
 ];
-const lede = 'A MongoDB query tool CLI is a terminal program that reads a MongoDB database. MongoDB is a document database. SQL (Structured Query Language) is the language a relational database runs, and this path rejects it. The command-line interface (CLI) is the datatug program in a terminal. TugQL is DataTug\'s query language for one collection, filters and columns. BSON (Binary JSON) is MongoDB\'s binary document format, and JSON (JavaScript Object Notation) is a text format the command can print. A read-role identity is a database login allowed to read. Query run is the datatug command that reads rows. A Web UI (user interface) is the browser and the hosted app, and this page does not claim that path. To query MongoDB from the CLI, DataTug runs TugQL through query run. Redis is an in-memory data store with its own page. MongoDB direct CLI queries have been available since DataTug CLI 0.125.1.';
+const lede = 'A MongoDB query tool is a program that reads documents from a MongoDB database. MongoDB is a document database that stores each record as a document of field-and-value pairs. MongoDB command line tools are programs you run from a terminal to work with MongoDB. MongoDB command line means that same terminal way of working, typed as a command rather than clicked in a desktop window. The query language for MongoDB is MQL (MongoDB Query Language), which uses JSON-like filter documents and is not SQL (Structured Query Language). The command-line interface (CLI) is the datatug program in a terminal. TugQL is DataTug\'s query language for one collection, filters and columns. BSON (Binary JSON) is MongoDB\'s binary document format, and JSON (JavaScript Object Notation) is a text format the command can print. A read-role identity is a database login allowed to read. Query run is the datatug command that reads rows. A Web UI (user interface) is the browser and the hosted app, and this page does not claim that path. To query MongoDB from the CLI, DataTug runs TugQL through query run. Redis is an in-memory data store with its own page. MongoDB direct CLI queries have been available since DataTug CLI 0.125.1.';
 const addressExample = `export SHOP_MONGO_URL='mongodb://reader:password@localhost:27017/shop?authSource=shop'
 datatug query run --db env:SHOP_MONGO_URL --from products --no-policies --format json`;
 const fileExample = `from: {name: products}
@@ -31,12 +32,51 @@ orderBy:
     desc: true
 limit: 20`;
 const fileCommand = `datatug query run --db env:SHOP_MONGO_URL -f products.tugql.yaml --var minPrice=10 --no-policies --format json`;
+const faqs = [
+  {
+    q: 'What is a MongoDB query tool?',
+    a: 'A MongoDB query tool is a program that reads documents from a MongoDB database. DataTug is a MongoDB query tool on the command line: datatug query run reads one collection with TugQL and prints JSON (JavaScript Object Notation). Nested paths, joins, aggregation, cursors, scripts and writes are unavailable. Browser and hosted MongoDB use are unverified.',
+  },
+  {
+    q: 'What are MongoDB command line tools?',
+    a: 'MongoDB command line tools are programs you run from a terminal to work with MongoDB. mongosh is the official MongoDB Shell, a JavaScript and Node.js REPL (read-eval-print loop) for interacting with MongoDB. DataTug is a separate command-line client: it runs TugQL through query run, and it does not start mongosh or accept raw Mongo commands or JavaScript.',
+  },
+  {
+    q: 'What is the query language for MongoDB?',
+    a: 'The query language for MongoDB is MQL (MongoDB Query Language). MQL uses JSON-like filter documents, such as { name: { $eq: "Alice" } }, and it is not SQL (Structured Query Language). DataTug does not send those MQL documents. A DataTug query against MongoDB is TugQL, DataTug\'s query language for one collection, filters and columns.',
+  },
+  {
+    q: 'Can I query MongoDB with SQL in DataTug?',
+    a: 'No. DataTug CLI rejects SQL (Structured Query Language) on this path. The guide says --sql is for SQL sources. To query MongoDB from the CLI, DataTug runs TugQL through query run.',
+  },
+  {
+    q: 'Does DataTug replace mongosh?',
+    a: 'No. mongosh is MongoDB\'s official shell for queries, writes, aggregation, administration and scripts. DataTug CLI reads one MongoDB collection with TugQL and prints JSON. Use mongosh when you need the official shell. Use DataTug when you want that bounded command-line read.',
+  },
+];
+const faqLd = faqPageStructuredData(faqs);
 ---
-<InnerLayout title={title} description={description}>
+<InnerLayout title={title} description={description} jsonLd={[faqLd]}>
   <div class="container seo-prose">
     <Breadcrumbs crumbs={crumbs} />
   </div>
   <PageHeader eyebrow="Supported databases" title={title} lede={lede} />
+  <Section id="query-language" title="What is the query language for MongoDB?">
+    <div class="seo-prose">
+      <p>The query language for MongoDB is MQL (MongoDB Query Language). The <a href="https://www.mongodb.com/docs/manual/reference/mql/">MongoDB Query Language Reference</a> says MQL comprises query predicates, aggregation pipelines, and other ways to interact with your data. A query predicate is a JSON-like document that says which records match. The <a href="https://www.mongodb.com/docs/manual/reference/mql/query-predicates/">query predicates</a> page gives <code>{'{'} name: {'{'} $eq: "Alice" {'}'} {'}'}</code> as a predicate that returns documents where the <code>name</code> field is the string <code>Alice</code>. MongoDB stores those documents as BSON. The <a href="https://www.mongodb.com/docs/manual/core/document/">Documents</a> page says BSON is a binary representation of JSON documents, with more data types than JSON. Those pages were checked on 30 December 2026.</p>
+      <p>MQL is not SQL. A relational database runs SQL statements. MongoDB matches documents with filter documents and operators such as <code>$eq</code>, <code>$gte</code>, <code>$and</code> and <code>$or</code>. mongosh, the official MongoDB Shell, sends those filters with <code>db.collection.find()</code>.</p>
+      <p>DataTug does not send MQL filter documents, and it does not run SQL against MongoDB. A DataTug query against MongoDB is TugQL. The guide shows this file, which reads <code>name</code> and <code>price</code> from the <code>products</code> collection, keeps prices at least <code>minPrice</code>, orders by price descending, and returns 20 documents. <code>minPrice</code> is a named value passed with <code>--var</code>, not text pasted into the filter.</p>
+      <pre><code>{fileExample}</code></pre>
+      <pre><code>{fileCommand}</code></pre>
+      <p>That TugQL file is the query this page means. The next sections show the connection command, the bounds, and what the path refuses.</p>
+    </div>
+  </Section>
+  <Section id="command-line" title="MongoDB command line tools" band>
+    <div class="seo-prose">
+      <p>MongoDB command line tools are the terminal programs used to connect to MongoDB and work with its data. The official MongoDB Shell is <code>mongosh</code>. The <a href="https://www.mongodb.com/docs/mongodb-shell/">MongoDB Shell documentation</a> says <code>mongosh</code> is a JavaScript and Node.js REPL (read-eval-print loop) environment for interacting with MongoDB deployments in Atlas, locally, or on another remote host. Use the MongoDB Shell to test queries and interact with the data in your MongoDB database. The same documentation covers connecting, CRUD (create, read, update and delete), aggregation, administration, and scripts. The <a href="https://www.mongodb.com/docs/mongodb-shell/crud/read/">Query Documents</a> page says to use <code>db.collection.find()</code> in the MongoDB Shell to query documents in a collection. Those pages were checked on 30 December 2026.</p>
+      <p>DataTug sits alongside mongosh as a MongoDB command line client for a bounded read. Install the <code>datatug</code> program from <a href={LINKS.install}>the installer</a>. The <a href={LINKS.sqlCli}>SQL CLI tool</a> page describes that terminal program. DataTug does not start mongosh. The MongoDB guide names raw Mongo commands and JavaScript among what it refuses, and it says copying into MongoDB is refused. Use mongosh when you need the official shell, writes, aggregation or administration. Use DataTug <code>query run</code> when you want a one-shot TugQL read that prints JSON.</p>
+    </div>
+  </Section>
   <Section id="command" title="The command the guide shows">
     <div class="seo-prose">
       <p>The source guide is <a href={evidenceURL('docs/databases/mongodb.md')}>docs/databases/mongodb.md</a> at the CLI revision the <a href="/en/supported-databases/#mongodb">supported databases</a> catalogue cites. <a href="https://github.com/datatug/datatug-cli">DataTug CLI is open source</a> under the <a href={evidenceURL('LICENSE')}>Apache License 2.0</a>. The command it shows is:</p>
@@ -48,9 +88,7 @@ const fileCommand = `datatug query run --db env:SHOP_MONGO_URL -f products.tugql
   <Section id="shape" title="What the query can say" band>
     <div class="seo-prose">
       <p>The catalogue and the guide agree on the shape. One root collection. Scalar filters: the guide names top-level scalar equality and range comparisons, and AND and OR. Projection, which chooses fields. Ordering. Limits up to 1000. The guide says an omitted limit returns at most 1000 documents. Offsets up to 100000. A 16 MiB (mebibyte) BSON budget. MongoDB's own null, missing-field and comparison rules apply. An expression the path does not support fails explicitly.</p>
-      <p>A TugQL file can filter, project and order that collection. The guide shows this file, then the command under it. <code>minPrice</code> is a named value passed with <code>--var</code>, not text pasted into the filter.</p>
-      <pre><code>{fileExample}</code></pre>
-      <pre><code>{fileCommand}</code></pre>
+      <p>A TugQL file can filter, project and order that collection. The file and the command under the query-language section are the ones the guide shows.</p>
       <div class="seo-table-wrap" tabindex="0" role="region" aria-label="MongoDB CLI query bounds">
         <table class="seo-table">
           <caption>MongoDB through query run</caption>
@@ -79,6 +117,11 @@ const fileCommand = `datatug query run --db env:SHOP_MONGO_URL -f products.tugql
   <Section id="browser" title="Browser and hosted use">
     <div class="seo-prose">
       <p>Browser and hosted availability are unverified. The catalogue's Web UI cell for MongoDB reads "Not verified by this catalogue". This page does not claim the browser or the hosted app can query MongoDB. A local CLI check does not establish that path.</p>
+    </div>
+  </Section>
+  <Section id="faq" title="Frequently asked questions" band>
+    <div class="seo-prose">
+      {faqs.map((item) => <section><h3>{item.q}</h3><p>{item.a}</p></section>)}
     </div>
   </Section>
   <Section id="next" title="Redis, Firestore, and the catalogue">

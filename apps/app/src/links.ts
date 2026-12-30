@@ -166,7 +166,7 @@ export const SEO_LINKS = {
   mcp: { href: LINKS.mcpServer, text: 'MCP for database' },
   graph: { href: LINKS.knowledgeGraph, text: 'data knowledge graph' },
   compare: { href: LINKS.compare, text: 'Compare DataTug with other tools' },
-  mongodb: { href: LINKS.mongodbQueryTool, text: 'MongoDB query tool CLI' },
+  mongodb: { href: LINKS.mongodbQueryTool, text: 'MongoDB query tool' },
   redis: { href: LINKS.redisQueryTool, text: 'Redis query tool' },
   learn: { href: LINKS.learn, text: 'learn SQL' },
   pains: { href: LINKS.painPoints, text: 'pain points of data tools' },
