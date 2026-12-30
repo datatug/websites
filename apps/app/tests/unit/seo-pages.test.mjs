@@ -81,8 +81,8 @@ const pages = [
   {
     file: 'en/supported-databases/mongodb/index.html',
     url: 'https://datatug.app/en/supported-databases/mongodb/',
-    h1: 'MongoDB query tool CLI',
-    phrases: ['mongodb query tool cli', 'query mongodb from the cli'],
+    h1: 'MongoDB query tool and command line tools',
+    phrases: ['mongodb', 'tugql'],
   },
   {
     file: 'en/supported-databases/redis/index.html',
@@ -229,7 +229,7 @@ test('each new SEO page has one H1, a short title, a 140-160 character descripti
   assert.match(read('en/features/index.html'), /href="\/en\/features\/mcp-server\/"/);
   const ways = read('en/ways-to-use/index.html');
   assert.match(ways, /<p class="ways-lede">[\s\S]*<a href="\/en\/features\/mcp-server\/">MCP for database<\/a>/);
-  assert.match(ways, /<a href="\/en\/supported-databases\/mongodb\/">MongoDB query tool CLI<\/a>/);
+  assert.match(ways, /<a href="\/en\/supported-databases\/mongodb\/">MongoDB query tool<\/a>/);
   assert.match(ways, /<a href="\/en\/supported-databases\/redis\/">Redis query tool<\/a>/);
   assert.match(ways, /<a href="\/en\/features\/mcp-server\/">Database MCP server<\/a>/);
   assert.match(ways, /<a href="\/en\/features\/mcp-server\/">MCP server<\/a>/);
@@ -274,15 +274,42 @@ test('MongoDB and Redis pages define each query term in the lede and do not clai
   const mongo = read('en/supported-databases/mongodb/index.html');
   const redis = read('en/supported-databases/redis/index.html');
   const mongoLede = ledeOf(mongo);
+  assert.ok(mongoLede.split(/\s+/).length <= 80, `MongoDB lede is ${mongoLede.split(/\s+/).length} words`);
   assert.match(mongoLede, /MongoDB is a document database/);
-  assert.match(mongoLede, /Structured Query Language/);
-  assert.match(mongoLede, /command-line interface/);
-  assert.match(mongoLede, /TugQL is/);
-  assert.match(mongoLede, /Binary JSON/);
-  assert.match(mongoLede, /JavaScript Object Notation/);
-  assert.match(mongoLede, /user interface/);
-  assert.match(mongoLede, /Redis is an in-memory data store/);
-  assert.match(mongoLede, /query MongoDB from the CLI/);
+  assert.match(mongoLede, /TugQL is DataTug's own query language/);
+  assert.match(mongo, /translates it into a MongoDB filter/);
+  assert.doesNotMatch(mongo, /does not send MQL filter documents/);
+  assert.match(mongo, /SQL text is rejected/);
+  assert.match(mongo, /up to 20 matching documents/);
+  assert.match(mongo, /CLI 0\.125\.1/);
+  assert.doesNotMatch(decode(mongo.match(/<meta name="description" content="([^"]*)"/)[1]), /browser (?:and hosted )?(?:support|availability) (?:is|are) verified|web ui can query mongodb/i);
+  assert.match(mongo, /"@type":"FAQPage"/);
+  assert.match(mongo, /"@type":"BreadcrumbList"/);
+  assert.match(mongo, /href="https:\/\/www\.mongodb\.com\/docs\/mongodb-shell\/"/);
+  assert.match(mongo, /href="https:\/\/www\.mongodb\.com\/docs\/manual\/reference\/mql\/"/);
+  assert.match(mongo, /href="https:\/\/www\.mongodb\.com\/docs\/manual\/reference\/mql\/query-predicates\/"/);
+  assert.match(mongo, /href="https:\/\/www\.mongodb\.com\/docs\/database-tools\/"/);
+  assert.match(mongo, /href="https:\/\/www\.mongodb\.com\/docs\/mongodb-shell\/write-scripts\/"/);
+  assert.match(mongo, /mongosh/);
+  assert.match(mongo, /Nested paths, joins, aggregation, cursors, scripts and writes are unavailable/);
+  assert.match(mongo, /Raw Mongo commands and JavaScript are refused/);
+  assert.doesNotMatch(mongo, /coming soon|not available yet/i);
+  assert.doesNotMatch(mongo, /That TugQL file is the query this page means/);
+  assert.doesNotMatch(mongo, /The next sections show/);
+  assert.doesNotMatch(mongo, /Use the MongoDB Shell to test queries and interact with the data/);
+  {
+    const faq = [...mongo.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map((match) => JSON.parse(match[1]))
+      .flat()
+      .find((node) => node['@type'] === 'FAQPage');
+    assert.ok(faq, 'MongoDB FAQPage');
+    const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    for (const item of faq.mainEntity) {
+      const shown = mongo.match(new RegExp(`<h3>${escapeRegExp(item.name)}</h3><p>([\\s\\S]*?)</p>`));
+      assert.ok(shown, item.name);
+      assert.equal(decode(shown[1]), item.acceptedAnswer.text);
+    }
+  }
   const redisLede = ledeOf(redis);
   assert.match(redisLede, /Redis is an in-memory data store/);
   assert.match(redisLede, /Structured Query Language/);
@@ -326,6 +353,9 @@ test('MongoDB and Redis pages define each query term in the lede and do not clai
   const catalogue = read('en/supported-databases/index.html');
   assert.match(catalogue, /<tr id="mongodb"[^>]*><th scope="row"[^>]*><a href="\/en\/supported-databases\/mongodb\/"[^>]*>MongoDB<\/a>/);
   assert.match(catalogue, /<tr id="redis"[^>]*><th scope="row"[^>]*><a href="\/en\/supported-databases\/redis\/"[^>]*>Redis<\/a>/);
+  assert.match(catalogue, /href="\/en\/supported-databases\/mongodb\/"[^>]*>MongoDB query tool<\/a>/);
+  assert.match(read('en/features/cli/index.html'), /href="\/en\/supported-databases\/mongodb\/"[^>]*>MongoDB query tool<\/a>/);
+  assert.match(redis, /href="\/en\/supported-databases\/mongodb\/"[^>]*>MongoDB query tool<\/a>/);
   assert.match(catalogue, /href="\/en\/supported-databases\/redis\/"[^>]*>Redis query tool<\/a> explains Redis query language/);
   assert.match(mongo, /explains Redis query language, reads keys with native commands/);
   {
