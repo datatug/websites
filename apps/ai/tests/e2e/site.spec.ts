@@ -73,14 +73,14 @@ test.describe('edge (the built site behind Workers Assets, via wrangler dev)', (
     await expect(page.locator('main a').first()).toHaveAttribute('href', '/ru/');
   });
 
-  test('security headers on pages, a long immutable cache on hashed assets, noindex until launch', async ({ page, request }) => {
+  test('security headers on pages, a long immutable cache on hashed assets, indexing that matches the build', async ({ page, request }) => {
     const res = await page.goto('/');
     const h = res!.headers();
     expect(h['x-content-type-options']).toBe('nosniff');
     expect(h['x-frame-options']).toBe('DENY');
     expect(h['content-security-policy']).toContain("frame-ancestors 'none'");
     expect(h['strict-transport-security']).toContain('max-age=');
-    // noindex until the launch build; the launch configuration (PUBLIC_SITE_INDEXABLE=true) has no noindex anywhere
+    // indexable by default; PUBLIC_SITE_INDEXABLE=false emits noindex on the header and the robots meta
     if (INDEXABLE) expect(h['x-robots-tag']).toBeUndefined();
     else expect(h['x-robots-tag']).toBe('noindex');
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(INDEXABLE ? 0 : 1);

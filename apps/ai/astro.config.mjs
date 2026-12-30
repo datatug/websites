@@ -30,11 +30,11 @@ const previews = {
 /**
  * The edge rules, written next to the pages (there is no worker script).
  * dist/_headers for Workers Assets: security headers on every response, a long
- * immutable cache for the content-hashed files in /_astro/, and, until launch,
- * `X-Robots-Tag: noindex`. Indexing is OFF by default: set PUBLIC_SITE_INDEXABLE=true
- * in the launch build to drop the header (and the robots meta tag in Page.astro).
+ * immutable cache for the content-hashed files in /_astro/. Indexing is ON by
+ * default: set PUBLIC_SITE_INDEXABLE=false (or 0) to emit `X-Robots-Tag: noindex`
+ * and the robots meta tag in Page.astro.
  */
-const INDEXABLE = ['true', '1'].includes(process.env.PUBLIC_SITE_INDEXABLE ?? '');
+const INDEXABLE = !['false', '0'].includes(process.env.PUBLIC_SITE_INDEXABLE ?? '');
 const APP_ORIGIN = new URL(process.env.PUBLIC_DATATUG_APP_URL?.trim() || 'https://datatug.app').origin;
 // Google Analytics sources join the policy only when the site has a measurement ID (analytics/sites.mjs).
 const ga = analyticsCsp(MEASUREMENT_IDS.ai);

@@ -35,8 +35,8 @@ const pages = [
   {
     file: 'en/features/cli/index.html',
     url: 'https://datatug.app/en/features/cli/',
-    h1: 'SQL CLI tool and terminal database client',
-    phrases: ['sql cli tool', 'terminal database client', 'command line database client', 'query database from terminal'],
+    h1: 'Terminal SQL client and SQL CLI tool',
+    phrases: ['terminal for sql', 'terminal sql', 'sql cli tool', 'terminal database client', 'command line database client', 'query database from terminal', 'structured query language', 'command-line interface', 'text user interface'],
   },
   {
     file: 'en/features/mcp-server/index.html',
@@ -69,7 +69,8 @@ const pages = [
     file: 'en/compare/dbeaver-vs-datagrip/index.html',
     url: 'https://datatug.app/en/compare/dbeaver-vs-datagrip/',
     h1: 'DBeaver vs DataGrip',
-    phrases: ['dbeaver vs datagrip', 'datagrip vs dbeaver', 'datagrip alternative'],
+    title: 'DBeaver vs DataGrip: free use and differences — DataTug',
+    phrases: ['dbeaver vs datagrip', 'datagrip vs dbeaver', 'dbeaver or datagrip', 'datagrip alternative', 'cross-source joins'],
   },
   {
     file: 'en/learn/query-firestore-with-sql/index.html',
@@ -80,14 +81,14 @@ const pages = [
   {
     file: 'en/supported-databases/mongodb/index.html',
     url: 'https://datatug.app/en/supported-databases/mongodb/',
-    h1: 'MongoDB query tool CLI',
-    phrases: ['mongodb query tool cli', 'query mongodb from the cli'],
+    h1: 'MongoDB query tool and command line tools',
+    phrases: ['mongodb', 'tugql'],
   },
   {
     file: 'en/supported-databases/redis/index.html',
     url: 'https://datatug.app/en/supported-databases/redis/',
-    h1: 'Redis query tool',
-    phrases: ['redis query tool', 'query redis from the cli'],
+    h1: 'Redis query language and CLI query tool',
+    phrases: ['redis query language', 'redis query tool', 'query redis from the cli', 'does redis have a query language'],
   },
   {
     file: 'en/learn/join-postgresql-and-mysql/index.html',
@@ -98,8 +99,8 @@ const pages = [
   {
     file: 'en/learn/postgresql-online-playground/index.html',
     url: 'https://datatug.app/en/learn/postgresql-online-playground/',
-    h1: 'PostgreSQL online playground with sample databases',
-    phrases: ['postgresql online playground', 'postgresql playground', 'postgresql sample database', 'adventureworks', 'employees sample database', 'northwind', 'no install', 'no account', 'structured query language'],
+    h1: 'Free online PostgreSQL database for practice',
+    phrases: ['free online postgresql database', 'online postgresql database for practice', 'postgresql online playground', 'postgresql playground', 'postgresql sample database', 'adventureworks', 'employees sample database', 'northwind', 'no install', 'no account', 'structured query language'],
   },
   {
     file: 'en/learn/postgresql-employees-sample-database/index.html',
@@ -228,7 +229,7 @@ test('each new SEO page has one H1, a short title, a 140-160 character descripti
   assert.match(read('en/features/index.html'), /href="\/en\/features\/mcp-server\/"/);
   const ways = read('en/ways-to-use/index.html');
   assert.match(ways, /<p class="ways-lede">[\s\S]*<a href="\/en\/features\/mcp-server\/">MCP for database<\/a>/);
-  assert.match(ways, /<a href="\/en\/supported-databases\/mongodb\/">MongoDB query tool CLI<\/a>/);
+  assert.match(ways, /<a href="\/en\/supported-databases\/mongodb\/">MongoDB query tool<\/a>/);
   assert.match(ways, /<a href="\/en\/supported-databases\/redis\/">Redis query tool<\/a>/);
   assert.match(ways, /<a href="\/en\/features\/mcp-server\/">Database MCP server<\/a>/);
   assert.match(ways, /<a href="\/en\/features\/mcp-server\/">MCP server<\/a>/);
@@ -273,15 +274,42 @@ test('MongoDB and Redis pages define each query term in the lede and do not clai
   const mongo = read('en/supported-databases/mongodb/index.html');
   const redis = read('en/supported-databases/redis/index.html');
   const mongoLede = ledeOf(mongo);
+  assert.ok(mongoLede.split(/\s+/).length <= 80, `MongoDB lede is ${mongoLede.split(/\s+/).length} words`);
   assert.match(mongoLede, /MongoDB is a document database/);
-  assert.match(mongoLede, /Structured Query Language/);
-  assert.match(mongoLede, /command-line interface/);
-  assert.match(mongoLede, /TugQL is/);
-  assert.match(mongoLede, /Binary JSON/);
-  assert.match(mongoLede, /JavaScript Object Notation/);
-  assert.match(mongoLede, /user interface/);
-  assert.match(mongoLede, /Redis is an in-memory data store/);
-  assert.match(mongoLede, /query MongoDB from the CLI/);
+  assert.match(mongoLede, /TugQL is DataTug's own query language/);
+  assert.match(mongo, /translates it into a MongoDB filter/);
+  assert.doesNotMatch(mongo, /does not send MQL filter documents/);
+  assert.match(mongo, /SQL text is rejected/);
+  assert.match(mongo, /up to 20 matching documents/);
+  assert.match(mongo, /CLI 0\.125\.1/);
+  assert.doesNotMatch(decode(mongo.match(/<meta name="description" content="([^"]*)"/)[1]), /browser (?:and hosted )?(?:support|availability) (?:is|are) verified|web ui can query mongodb/i);
+  assert.match(mongo, /"@type":"FAQPage"/);
+  assert.match(mongo, /"@type":"BreadcrumbList"/);
+  assert.match(mongo, /href="https:\/\/www\.mongodb\.com\/docs\/mongodb-shell\/"/);
+  assert.match(mongo, /href="https:\/\/www\.mongodb\.com\/docs\/manual\/reference\/mql\/"/);
+  assert.match(mongo, /href="https:\/\/www\.mongodb\.com\/docs\/manual\/reference\/mql\/query-predicates\/"/);
+  assert.match(mongo, /href="https:\/\/www\.mongodb\.com\/docs\/database-tools\/"/);
+  assert.match(mongo, /href="https:\/\/www\.mongodb\.com\/docs\/mongodb-shell\/write-scripts\/"/);
+  assert.match(mongo, /mongosh/);
+  assert.match(mongo, /Nested paths, joins, aggregation, cursors, scripts and writes are unavailable/);
+  assert.match(mongo, /Raw Mongo commands and JavaScript are refused/);
+  assert.doesNotMatch(mongo, /coming soon|not available yet/i);
+  assert.doesNotMatch(mongo, /That TugQL file is the query this page means/);
+  assert.doesNotMatch(mongo, /The next sections show/);
+  assert.doesNotMatch(mongo, /Use the MongoDB Shell to test queries and interact with the data/);
+  {
+    const faq = [...mongo.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map((match) => JSON.parse(match[1]))
+      .flat()
+      .find((node) => node['@type'] === 'FAQPage');
+    assert.ok(faq, 'MongoDB FAQPage');
+    const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    for (const item of faq.mainEntity) {
+      const shown = mongo.match(new RegExp(`<h3>${escapeRegExp(item.name)}</h3><p>([\\s\\S]*?)</p>`));
+      assert.ok(shown, item.name);
+      assert.equal(decode(shown[1]), item.acceptedAnswer.text);
+    }
+  }
   const redisLede = ledeOf(redis);
   assert.match(redisLede, /Redis is an in-memory data store/);
   assert.match(redisLede, /Structured Query Language/);
@@ -294,6 +322,24 @@ test('MongoDB and Redis pages define each query term in the lede and do not clai
   assert.match(redisLede, /user interface/);
   assert.match(redisLede, /MongoDB is a document database/);
   assert.match(redisLede, /query Redis from the CLI/);
+  assert.match(redisLede, /Redis query language is/);
+  assert.match(redisLede, /Core Redis does not use SQL/);
+  assert.match(redisLede, /native key-value commands/);
+  assert.match(redisLede, /bounded native Redis read commands rather than SQL or TugQL/);
+  assert.match(redis, /<h2[^>]*>Does Redis have a query language\?<\/h2>/);
+  assert.match(redis, /<h2[^>]*>Frequently asked questions<\/h2>/);
+  assert.match(redis, /"@type":"FAQPage"/);
+  assert.match(redis, /Does Redis have a query language\?/);
+  assert.match(redis, /Can I query Redis with SQL in DataTug\?/);
+  assert.match(redis, /Which Redis commands can DataTug CLI run\?/);
+  assert.match(redis, /FT\.SEARCH/);
+  assert.match(redis, /Redis Search, formerly RediSearch/);
+  assert.match(redis, /built into Redis 8 and later/);
+  assert.match(redis, /href="https:\/\/redis\.io\/docs\/latest\/operate\/oss_and_stack\/stack-with-enterprise\/release-notes\/redisce\/redisos-8\.0-release-notes\/"/);
+  assert.match(redis, /does not claim Redis Search, RediSearch or Redis Query Engine support/);
+  assert.doesNotMatch(redis, /optional search and query module/);
+  assert.doesNotMatch(redis, /coming soon|not available yet/i);
+  assert.doesNotMatch(redis, /DataTug (?:CLI )?(?:supports|runs) (?:SQL|TugQL|FT\.SEARCH|RediSearch)/i);
   for (const html of [mongo, redis]) {
     assert.match(html, /Browser and hosted availability are unverified/);
     assert.match(html, /Not verified by this catalogue/);
@@ -307,6 +353,26 @@ test('MongoDB and Redis pages define each query term in the lede and do not clai
   const catalogue = read('en/supported-databases/index.html');
   assert.match(catalogue, /<tr id="mongodb"[^>]*><th scope="row"[^>]*><a href="\/en\/supported-databases\/mongodb\/"[^>]*>MongoDB<\/a>/);
   assert.match(catalogue, /<tr id="redis"[^>]*><th scope="row"[^>]*><a href="\/en\/supported-databases\/redis\/"[^>]*>Redis<\/a>/);
+  assert.match(catalogue, /href="\/en\/supported-databases\/mongodb\/"[^>]*>MongoDB query tool<\/a>/);
+  assert.match(read('en/features/cli/index.html'), /href="\/en\/supported-databases\/mongodb\/"[^>]*>MongoDB query tool<\/a>/);
+  assert.match(redis, /href="\/en\/supported-databases\/mongodb\/"[^>]*>MongoDB query tool<\/a>/);
+  assert.match(catalogue, /href="\/en\/supported-databases\/redis\/"[^>]*>Redis query tool<\/a> explains Redis query language/);
+  assert.match(mongo, /explains Redis query language, reads keys with native commands/);
+  {
+    const cli = read('en/features/cli/index.html');
+    assert.match(cli, /<meta name="description" content="[^"]*terminal for SQL[^"]*terminal SQL client[^"]*SQL CLI tool/);
+    assert.match(cli, /<section id="terminal-sql"[ >]/);
+    assert.match(cli, /query run --sql/);
+    assert.match(cli, /<h2>Frequently asked questions<\/h2>/);
+    assert.match(cli, /"@type":"FAQPage"/);
+    for (const q of ['How do I use DataTug as a terminal for SQL?', 'Does the terminal SQL client have an interactive interface as well as one-shot commands?', 'What output formats can terminal SQL commands return?']) {
+      assert.ok(cli.includes(`"name":"${q}"`), q);
+      assert.ok(cli.includes(`<h3>${q}</h3>`), q);
+    }
+    for (const file of ['en/features/index.html', 'en/ways-to-use/index.html', 'en/supported-databases/redis/index.html', 'en/supported-databases/mongodb/index.html']) {
+      assert.match(read(file), /href="\/en\/features\/cli\/"/, file);
+    }
+  }
   assert.match(read('en/features/cli/index.html'), /href="\/en\/supported-databases\/mongodb\/"/);
   assert.match(read('en/features/cli/index.html'), /href="\/en\/supported-databases\/redis\/"/);
   assert.match(read('en/learn/index.html'), /href="\/en\/supported-databases\/mongodb\/"/);
@@ -318,24 +384,57 @@ test('MongoDB and Redis pages define each query term in the lede and do not clai
   assert.match(read('en/compare/datagrip/index.html'), /href="\/en\/compare\/dbeaver-vs-datagrip\/"/);
 });
 
-test('DBeaver vs DataGrip defines each term in the opening paragraph', opts, () => {
+test('DBeaver vs DataGrip defines the main terms in the opening and the rest on the page', opts, () => {
   const html = read('en/compare/dbeaver-vs-datagrip/index.html');
   const lede = decode(html.match(/<p class="lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
-  assert.match(lede, /DBeaver vs DataGrip compares two database clients/);
-  assert.match(lede, /DataGrip vs DBeaver names the same comparison/);
-  assert.match(lede, /DBeaver Community is a free database management tool/);
+  assert.match(lede, /DBeaver Community is a free desktop database client/);
+  assert.match(lede, /dbeaver\.io recommends it for personal projects/);
   assert.match(lede, /integrated development environment/);
   assert.match(lede, /not only SQL/);
-  assert.match(lede, /Structured Query Language/);
-  assert.match(lede, /DataTug is a data exploration tool/);
-  assert.match(lede, /third option/);
-  assert.match(lede, /command-line interface/);
-  assert.match(lede, /user interface/);
-  assert.match(lede, /Model Context Protocol/);
-  assert.match(lede, /artificial intelligence/);
-  assert.match(lede, /An agent is an AI application/);
-  assert.match(lede, /TugQL is DataTug's query language/);
-  assert.match(lede, /A foreign key is a column constraint/);
+  assert.match(lede, /DataGrip is free for non-commercial use/);
+  assert.match(lede, /DataTug, a data exploration tool/);
+  assert.match(lede, /TugQL is DataTug's query language for sources and joins/);
+  assert.doesNotMatch(lede, /command-line interface/);
+  assert.doesNotMatch(lede, /Model Context Protocol/);
+  const text = decode(stripTags(html));
+  assert.match(text, /Structured Query Language/);
+  assert.match(text, /command-line interface/);
+  assert.match(text, /user interface/);
+  assert.match(text, /Model Context Protocol/);
+  assert.match(text, /artificial intelligence/i);
+  assert.match(text, /An agent is an AI application/);
+  assert.match(text, /A foreign key is a column constraint/);
+  assert.match(html, /<h2[^>]*>Which one should you pick\?<\/h2>/);
+  assert.match(html, /<h2[^>]*>Frequently asked questions<\/h2>/);
+  assert.match(html, /"@type":"FAQPage"/);
+  assert.match(html, /"@type":"BreadcrumbList"/);
+  assert.match(html, /checked against their official pages on 28 December 2026/);
+  assert.equal([...html.matchAll(/28 December 2026/g)].length, 1);
+  assert.doesNotMatch(html, /This page does not quote a price/);
+  assert.doesNotMatch(html, /Datagrip vs DBeaver free is a common way to ask this/);
+  assert.doesNotMatch(html, /DemoDB|MeaningGraph/);
+  assert.match(html, /Apache License 2\.0, which allows commercial use/);
+  assert.match(html, /The DBeaver 26\.3\.1 release notes on dbeaver\.io also mention connecting AI assistants to databases through DataDam using MCP/);
+  assert.doesNotMatch(html, /they are not Community features/);
+  assert.match(html, /choice between DBeaver and DataGrip/);
+  assert.match(html, /href="https:\/\/github\.com\/dbeaver\/dbeaver"/);
+  assert.match(decode(html.match(/<meta name="description" content="([^"]*)"/)[1]), /browser and cross-source joins/);
+  assert.match(html, /href="https:\/\/dbeaver\.io\/download\/"/);
+  assert.match(html, /href="https:\/\/www\.jetbrains\.com\/datagrip\/"/);
+  const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map((match) => JSON.parse(match[1]))
+    .flat()
+    .find((node) => node['@type'] === 'FAQPage');
+  assert.ok(faq, 'FAQPage');
+  const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const item of faq.mainEntity) {
+    const shown = html.match(new RegExp(`<h3>${escapeRegExp(item.name)}</h3><p>([\\s\\S]*?)</p>`));
+    assert.ok(shown, item.name);
+    assert.equal(decode(shown[1]), item.acceptedAnswer.text);
+  }
+  for (const q of ['Is DataGrip better than DBeaver?', 'Is DBeaver free for commercial use?', 'Is DataGrip free?', 'Can DBeaver or DataGrip join data across two databases?', 'Where does DataTug fit?']) {
+    assert.ok(html.includes(`<h3>${q}</h3>`), q);
+  }
   assert.match(html, /href="\/en\/compare\/datagrip\/"/);
   assert.match(html, /href="\/en\/compare\/dbeaver\/"/);
 });
@@ -477,6 +576,16 @@ test('the PostgreSQL playground learn page defines each term, stays precise, and
   assert.match(lede, /Structured Query Language/);
   assert.match(lede, /does not offer a box for typing SQL/);
   assert.match(lede, /DataTug is the database tool/);
+  assert.match(lede, /free, read-only online PostgreSQL database for practice/);
+  assert.match(lede, /OVDB \(OpenVaultDB\)/);
+  assert.match(html, /<section id="practice">/);
+  assert.match(html, /href="https:\/\/demodb\.dev\/"/);
+  assert.match(html, /<h2>Frequently asked questions<\/h2>/);
+  assert.match(html, /"@type":"FAQPage"/);
+  assert.match(html, /"@type":"BreadcrumbList"/);
+  for (const q of ['Is this online PostgreSQL database free to use?', 'How can I use this online PostgreSQL database for practice without installing PostgreSQL?', 'Can I run custom SQL queries or modify data in the playground?']) {
+    assert.ok(html.includes(`"name":"${q}"`), q);
+  }
   assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb"/);
   assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/adventureworks-postgresql"/);
   assert.match(html, /href="https:\/\/datatug\.app\/demo\/ovdb\/employees-postgresql"/);

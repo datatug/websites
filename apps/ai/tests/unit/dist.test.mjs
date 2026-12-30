@@ -155,7 +155,7 @@ test('without JavaScript the page is complete: steps with their status, a static
   if (live) assert.match(html, /<button type="submit" class="dt-ask__cta"/);
 });
 
-test('edge headers: security headers, immutable hashed assets, and noindex until launch', opts, () => {
+test('edge headers: security headers, immutable hashed assets, and indexing that matches the build', opts, () => {
   const h = readFileSync(join(dist, '_headers'), 'utf8');
   for (const name of ['X-Content-Type-Options: nosniff', 'X-Frame-Options: DENY', 'Referrer-Policy:', 'Strict-Transport-Security:', 'Content-Security-Policy:', "frame-ancestors 'none'"]) assert.ok(h.includes(name), name);
   assert.match(h, /\/_astro\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/);
@@ -385,7 +385,7 @@ test('skills page: built in every locale, complete, in its own language, with th
     assert.ok(html.includes(`<link rel="canonical" href="${url(l)}">`), `${l}: canonical`);
     for (const other of LOCALES) assert.ok(html.includes(`<link rel="alternate" hreflang="${tag(other)}" href="${url(other)}">`), `${l}: hreflang ${other}`);
     assert.ok(html.includes(`<link rel="alternate" hreflang="x-default" href="${url(DEFAULT_LOCALE)}">`), `${l}: x-default`);
-    // the privacy contract is the home page's: noindex until launch
+    // the indexing contract is the home page's: robots follows the build
     assert.equal(/<meta name="robots" content="noindex/.test(html), !indexable, `${l}: robots follows the build`);
     // nine skills, every one with a status pill; none is a registry feature other than the ones the skeleton names
     assert.equal((html.match(/<li class="sk-skill"/g) ?? []).length, 9, `${l}: nine skills`);

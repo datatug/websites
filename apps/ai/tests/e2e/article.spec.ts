@@ -5,7 +5,7 @@ import { INDEXABLE } from './helpers';
 /** The English-only article at /learn/give-your-ai-agent-access-to-data/: what a browser can see and the build tests cannot. */
 const PATH = '/learn/give-your-ai-agent-access-to-data/';
 
-test('the article is served once, in English, with one h1 and no console error, noindex unless the build is indexable', async ({ page, request }) => {
+test('the article is served once, in English, with one h1 and no console error, indexable unless the build is noindex', async ({ page, request }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   const response = await request.get(PATH);

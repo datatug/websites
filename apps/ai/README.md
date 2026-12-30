@@ -4,10 +4,10 @@ AI, data and meaning: the AI front door of the DataTug platform. A static
 [Astro](https://astro.build) site in English and Russian, served by Cloudflare
 Workers static assets (`datatug-ai`), built on `@datatug/site-kit`.
 
-**Not live yet.** Deploying is a manual GitHub Actions run that refuses to publish the
-live build before someone confirms, claim by claim, that the demo it describes works;
-the worker has no public address until the domain is attached; and every response says
-`noindex` until the launch flag is set. See [Launch](#launch) and [Deploy](#deploy).
+**Demo claims stay guarded.** Deploying the live demo build is a GitHub Actions run that
+refuses to publish it before someone confirms, claim by claim, that the demo it
+describes works. Search engines and AI crawlers may index the site by default. See
+[Launch](#launch) and [Deploy](#deploy).
 
 ## Run it
 
@@ -19,7 +19,7 @@ pnpm --filter datatug-ai build      # static output in apps/ai/dist
 pnpm --filter datatug-ai serve:edge # serve dist the way production does (wrangler dev, :4331)
 pnpm --filter datatug-ai test       # unit tests (dictionaries, plurals, modes, built output)
 pnpm --filter datatug-ai test:e2e   # Playwright: builds, serves with wrangler dev, tests
-pnpm --filter datatug-ai expect-build live noindex   # fails unless dist/ is that configuration
+pnpm --filter datatug-ai expect-build live indexable   # fails unless dist/ is that configuration
 ```
 
 The unit tests that inspect `dist/` read the build mode from the **build output**
@@ -36,7 +36,7 @@ All optional; copy `.env.example` to `.env` for local values.
 | `PUBLIC_DEMO_LIVE` | **off** | **Off (default):** use the labelled on-page prototype while the DataTug.app `/demo` route and claims remain unverified. Set `true` only after launch verification; the setting changes the copy, link and feature status together. |
 | `PUBLIC_DEMO_PROJECT_LIVE` | **off** (unset) | `true` or `1`: the live hand-off goes to the demo project's confirmation page, `${PUBLIC_DATATUG_APP_URL}/project/github.com/datatug/datatug-demo-project/demo-project-1/start-chat#msg=<encoded question>&lang=<locale>` (the question and language after `#`, so they never reach a server; no `scenario`). Without JavaScript the form's textarea is `msg` and it submits `…/start-chat?msg=<question>&lang=<locale>` in the query, because a form cannot fill a fragment; the app accepts both. **When `PUBLIC_DEMO_LIVE=true` and this variable is unset, the verified live build still targets `/demo`**; CI preserves that hand-off contract (`handoff-unset`). With the default fallback mode, the call to action opens the labelled prototype. No production workflow enables the project hand-off yet. |
 | `PUBLIC_DATATUG_APP_URL` | `https://datatug.app` | the app's origin: where the hand-off goes, and the origin of the "App" and "Open DataTug" links (`<origin>/home`) (`http://localhost:4200` for a local web UI) |
-| `PUBLIC_SITE_INDEXABLE` | off | **Off:** `X-Robots-Tag: noindex` on every response and a robots meta tag. Set `true` in the launch build. |
+| `PUBLIC_SITE_INDEXABLE` | **on** | **On (default):** search engines and AI crawlers may index the site. Set `false` or `0` to emit `X-Robots-Tag: noindex` on every response and a robots meta tag. |
 | `PREVIEW_ROUTES` | off | `1` also builds the component example `/kit/ask-io/` (the composer themed with datatug.io's tokens). Never in production; CI builds it once to run the test that guards the reuse. |
 | `GITHUB_TOKEN` | none | build only: avoids GitHub API rate limits when reading the star count and CLI version |
 
@@ -252,26 +252,26 @@ publish it until it does. To launch, in this order:
 2. **Attach the domain.** In Cloudflare, attach `datatug.ai` to the `datatug-ai` worker
    as a custom domain (the worker deliberately has no `workers.dev` address and no
    route in `wrangler.jsonc`).
-3. **Run the workflow** (`Deploy datatug.ai`) with `demo_mode = live`, the confirmation
-   ticked and `indexable` ticked. It runs the guard, then check, build, `expect-build`
+3. **Run the workflow** (`Deploy datatug.ai`) with `demo_mode = live` and the confirmation
+   ticked. `indexable` is on by default. It runs the guard, then check, build, `expect-build`
    and the tests, then deploys.
 4. **Smoke test** the public site: `pnpm --filter datatug-ai smoke https://datatug.ai`
-   (pass `--indexable`; the script also checks the `datatug:demo` mode of the build).
-5. Keep the automatic main-push deployment in fallback and noindex mode until the
+   (the script expects an indexable build by default and also checks the `datatug:demo` mode).
+5. Keep the automatic main-push deployment in fallback demo mode until the
    live demo claims are verified. Changing that default requires a separate review
-   of the build flags, guard and post-deploy smoke.
+   of the build flags, guard and post-deploy smoke. Indexing stays on.
 
 Until the live demo is ready, a push to `main` publishes the fallback build: the
 page says the live demo is in development everywhere. Manual fallback dispatch
-can redeploy the same mode.
+can redeploy the same mode. Production builds remain indexable.
 
 ## Deploy
 
 Deploys go through GitHub Actions, the same way as the rest of the fleet
 (`sneat-co/cicd` reusable `cf-deploy` workflow, org secret `CLOUDFLARE_API_TOKEN`):
-`.github/workflows/deploy-ai.yml` deploys a fallback, noindex build on pushes to
+`.github/workflows/deploy-ai.yml` deploys a fallback, indexable build on pushes to
 `main` that change the AI app, shared site kit, workspace dependencies or this
-workflow. Manual dispatch keeps the guarded live and indexable options. Its three jobs are:
+workflow. Manual dispatch keeps the guarded live option; `indexable` defaults to true. Its three jobs are:
 `guard` (refuses a manual live build without the confirmation), `verify` (type check,
 the build with the flags being deployed, `expect-build`, unit tests) and `deploy`, which
 needs both and checks the public site afterward. The project chat hand-off remains off

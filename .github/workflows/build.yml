@@ -170,7 +170,7 @@ jobs:
       - if: needs.changes.outputs.aiOnly != 'true'
         run: pnpm --filter datatug-app-landing build
       - run: node packages/site-kit/scripts/handoff-markup.mjs check --mode project --site "$HANDOFF_SITE"
-      - run: pnpm --filter datatug-ai expect-build live noindex project
+      - run: pnpm --filter datatug-ai expect-build live indexable project
       - if: needs.changes.outputs.aiOnly != 'true'
         run: pnpm --filter datatug-app-landing expect-build live noindex project
       # the unit tests that read the build output, in project mode

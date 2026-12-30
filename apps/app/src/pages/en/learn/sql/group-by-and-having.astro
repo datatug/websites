@@ -26,7 +26,7 @@ const toc = [{id:'grain',label:'Choose the output grain'},{id:'dataset',label:'R
 <section id="having"><h2>HAVING keeps groups that meet a condition</h2>
 <Example id="filter-aggregate" />
 <p>Each customer gets a total, then HAVING keeps only totals greater than 45. The result has five customers. This condition belongs on the aggregate at this SELECT level: WHERE cannot evaluate that same-level SUM before its group exists.</p>
-<p>For a fuller comparison—including cases where WHERE and HAVING return identical rows and what that means for cost—continue to <a href="/en/learn/sql/where-vs-having/">WHERE vs HAVING</a>. Repeating SUM(Total) in HAVING also avoids relying on engine-specific alias support.</p></section>
+<p>For a fuller comparison—including cases where WHERE and HAVING return identical rows and what that means for cost—continue to <a href="/en/learn/sql/where-vs-having/">WHERE vs HAVING in SQL</a>. Repeating SUM(Total) in HAVING also avoids relying on engine-specific alias support.</p></section>
 <section id="population"><h2>WHERE chooses the population; HAVING chooses the summaries</h2>
 <Example id="filter-annual" />
 <p>WHERE first limits input to invoices in 2025. GROUP BY forms customer summaries from that input. HAVING keeps the 18 customers with more than 10 in eligible spending. Their totals mean <em>2025 spending</em>, not all-time spending.</p>

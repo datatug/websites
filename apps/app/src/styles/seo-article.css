@@ -9,3 +9,10 @@
 .seo-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
 .seo-table th, .seo-table td { border-bottom: 1px solid var(--color-border, #d9e0ea); padding: 0.75rem 0.6rem; vertical-align: top; text-align: left; }
 .seo-table th { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; }
+@media (max-width: 700px) {
+  .mongo-compare, .mongo-compare tbody, .mongo-compare tr, .mongo-compare th, .mongo-compare td { display: block; width: 100%; }
+  .mongo-compare thead { display: none; }
+  .mongo-compare tr { padding: 0.4rem 0 0.8rem; border-bottom: 1px solid var(--color-border, #d9e0ea); }
+  .mongo-compare th, .mongo-compare td { border-bottom: 0; padding: 0.35rem 0; }
+  .mongo-compare td::before { content: attr(data-label); display: block; font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; font-weight: 700; margin-bottom: 0.15rem; }
+}

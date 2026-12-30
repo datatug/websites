@@ -9,7 +9,8 @@ for (const slug of slugs) {
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://datatug.app/en/learn/sql/${slug}/`);
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
-    const schemas = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '[]');
+    // A lesson may add its own JSON-LD block (for example FAQPage) beside the layout's array.
+    const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).flatMap(text => JSON.parse(text)).flat();
     const article = schemas.find((item: { '@type': string[] }) => item['@type'].includes('Article'));
     expect(article.datePublished).toBe(['where-vs-having', 'group-by-and-having'].includes(slug) ? '2026-10-26' : '2026-10-25');
     expect(article.dateModified).toBe('2026-10-26');
