@@ -48,6 +48,10 @@ runs:
         DEB_DIR: ${{ steps.setup.outputs.dir }}
       run: |
         set -euo pipefail
+        # Ubuntu 26 runners currently include a Microsoft apt source that can return 403 and break apt update.
+        if [ -f /etc/apt/sources.list.d/microsoft-prod.list ]; then
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
+        fi
         echo "cached packages: $(find "$DEB_DIR" -maxdepth 1 -name '*.deb' | wc -l)"
         pnpm --filter "$PACKAGE" exec playwright install --with-deps chromium
         echo "packages now in the cache directory: $(find "$DEB_DIR" -maxdepth 1 -name '*.deb' | wc -l)"
