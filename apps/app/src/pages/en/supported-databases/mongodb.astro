@@ -39,15 +39,15 @@ const faqs = [
   },
   {
     q: 'What is the query language for MongoDB?',
-    a: 'MongoDB Query Language, or MQL. It uses JSON-like filter documents rather than SQL. DataTug reads MongoDB with TugQL, a separate query language for one collection, filters and columns.',
+    a: 'MongoDB Query Language, or MQL. It uses JSON-like filter documents rather than SQL. In DataTug, write the query in TugQL, and DataTug translates it into a MongoDB filter.',
   },
   {
     q: 'Can I query MongoDB with SQL in DataTug?',
-    a: 'No. This path runs TugQL. SQL text is for SQL sources.',
+    a: 'No. SQL text is rejected. DataTug queries MongoDB with TugQL.',
   },
   {
     q: 'When should I use mongosh rather than DataTug?',
-    a: 'Use mongosh for writes, aggregation, administration and scripts. Use DataTug for a repeatable read of one collection from a saved TugQL file, with JSON output.',
+    a: 'Use mongosh to explore data, query nested fields, run writes, aggregation, administration and scripts, including a saved script that repeats a read. Use DataTug for a bounded read of one collection from a saved TugQL file, with JSON output.',
   },
 ];
 const faqLd = faqPageStructuredData(faqs);
@@ -59,23 +59,25 @@ const faqLd = faqPageStructuredData(faqs);
   <PageHeader eyebrow="Supported databases" title={title} lede={lede} />
   <Section id="query-language" title="What is the query language for MongoDB?">
     <div class="seo-prose">
-      <p>The query language for MongoDB is MQL (MongoDB Query Language). <a href="https://www.mongodb.com/docs/manual/reference/mql/">MQL</a> covers query predicates, aggregation pipelines, and other ways to work with the data. A query predicate is a JSON-like document that says which records match. JSON (JavaScript Object Notation) is that text document format. One <a href="https://www.mongodb.com/docs/manual/reference/mql/query-predicates/">query predicate</a> example is <code>{'{'} name: {'{'} $eq: "Alice" {'}'} {'}'}</code>, which returns documents whose <code>name</code> field is the string <code>Alice</code>. MongoDB stores those documents as BSON (Binary JSON), a <a href="https://www.mongodb.com/docs/manual/core/document/">binary representation of JSON documents</a> with more data types than JSON.</p>
-      <p>MQL is not SQL (Structured Query Language). A relational database runs SQL statements. MongoDB matches documents with filter documents and operators such as <code>$eq</code>, <code>$gte</code>, <code>$and</code> and <code>$or</code>. In mongosh you send those filters with <code>db.collection.find()</code>. DataTug does not send MQL filter documents. A DataTug query against MongoDB is TugQL. This file reads <code>name</code> and <code>price</code> from the <code>products</code> collection, keeps prices at least <code>minPrice</code>, orders by price descending, and returns 20 documents. <code>minPrice</code> is a named value passed with <code>--var</code>, not text pasted into the filter.</p>
+      <p>The query language for MongoDB is MQL (MongoDB Query Language). <a href="https://www.mongodb.com/docs/manual/reference/mql/">MQL</a> covers query predicates, aggregation pipelines, and other ways to work with the data. To select documents, write a <a href="https://www.mongodb.com/docs/manual/reference/mql/query-predicates/">filter</a>. For example, <code>{'{'} name: {'{'} $eq: "Alice" {'}'} {'}'}</code> matches documents whose <code>name</code> is <code>Alice</code>. MongoDB stores those documents as BSON (Binary JSON), a <a href="https://www.mongodb.com/docs/manual/core/document/">binary representation of JSON documents</a> with more data types than JSON.</p>
+      <p>MQL differs from SQL, the language of relational databases: it selects documents with filter documents and operators such as <code>$eq</code>, <code>$gte</code>, <code>$and</code> and <code>$or</code>. In mongosh, pass those filters to <code>db.collection.find()</code>. In DataTug, write the query in TugQL, and DataTug translates it into a MongoDB filter. This file reads <code>name</code> and <code>price</code> from the <code>products</code> collection, keeps prices at least <code>minPrice</code>, orders by price descending, and returns up to 20 matching documents. <code>minPrice</code> is a named value passed with <code>--var</code>, not text pasted into the filter.</p>
       <pre><code>{fileExample}</code></pre>
       <pre><code>{fileCommand}</code></pre>
     </div>
   </Section>
   <Section id="command-line" title="MongoDB command line tools" band>
     <div class="seo-prose">
-      <p>MongoDB command line tools are terminal programs for connecting to MongoDB and working with its data. The command-line interface (CLI) is that terminal way of working. The official MongoDB Shell is <code>mongosh</code>, a JavaScript and Node.js REPL (read-eval-print loop) for <a href="https://www.mongodb.com/docs/mongodb-shell/">MongoDB deployments in Atlas, locally, or on another remote host</a>. You type a command, the shell runs it, and the result comes back in the same session. Reads in that shell use <a href="https://www.mongodb.com/docs/mongodb-shell/crud/read/"><code>db.collection.find()</code></a>. Those MongoDB pages were checked on 30 December 2026.</p>
+      <p>MongoDB's own shell is <code>mongosh</code>, a JavaScript and Node.js REPL (read-eval-print loop) for <a href="https://www.mongodb.com/docs/mongodb-shell/">MongoDB deployments in Atlas, locally, or on another remote host</a>. Reads in that shell use <a href="https://www.mongodb.com/docs/mongodb-shell/crud/read/"><code>db.collection.find()</code></a>, including nested fields such as <code>imdb.rating</code>. You can also <a href="https://www.mongodb.com/docs/mongodb-shell/write-scripts/">run a saved JavaScript file</a> with <code>mongosh --file</code>, or with <code>load()</code> inside the shell. The <a href="https://www.mongodb.com/docs/database-tools/">MongoDB Database Tools</a> are a separate collection of command-line utilities; <a href="https://www.mongodb.com/docs/database-tools/mongoexport/"><code>mongoexport</code></a> produces a JSON or CSV export of data stored in a MongoDB instance. Those MongoDB pages were checked on 30 December 2026.</p>
       <p>DataTug is a separate MongoDB command line client. It does not start mongosh. Install <code>datatug</code> from <a href={LINKS.install}>the installer</a>. The <a href={LINKS.sqlCli}>SQL CLI tool</a> page describes that terminal program.</p>
-      <div class="seo-table-wrap" tabindex="0" role="region" aria-label="When to use mongosh or DataTug">
-        <table class="seo-table">
-          <caption>mongosh or DataTug</caption>
-          <thead><tr><th scope="col">Tool</th><th scope="col">Use it when</th></tr></thead>
+      <div class="seo-table-wrap" tabindex="0" role="region" aria-label="mongosh and DataTug compared">
+        <table class="seo-table mongo-compare">
+          <caption>mongosh and DataTug</caption>
+          <thead><tr><th scope="col">Feature</th><th scope="col">mongosh</th><th scope="col">DataTug</th></tr></thead>
           <tbody>
-            <tr><th scope="row">mongosh</th><td>You need the official MongoDB Shell for writes, aggregation, administration or scripts.</td></tr>
-            <tr><th scope="row">DataTug</th><td>You want one collection, a repeatable read from a saved TugQL file with named values, and JSON output.</td></tr>
+            <tr><th scope="row">Reading</th><td data-label="mongosh">Interactive <code>find()</code> reads, including nested fields such as <code>imdb.rating</code>.</td><td data-label="DataTug">One collection and top-level fields. Nested paths are unavailable. The result prints as JSON.</td></tr>
+            <tr><th scope="row">Filters</th><td data-label="mongosh">Pass an MQL filter document to <code>db.collection.find()</code>.</td><td data-label="DataTug">Write TugQL. DataTug translates it into a MongoDB filter.</td></tr>
+            <tr><th scope="row">Saved queries</th><td data-label="mongosh">Run a saved JavaScript file with <code>mongosh --file</code>, or with <code>load()</code> in the shell.</td><td data-label="DataTug">Run a saved TugQL file. Named values are passed with <code>--var</code>.</td></tr>
+            <tr><th scope="row">Writes, aggregation, administration</th><td data-label="mongosh">Available in the shell, including scripts that modify data or perform administrative operations.</td><td data-label="DataTug">Unavailable.</td></tr>
           </tbody>
         </table>
       </div>
@@ -98,7 +100,7 @@ const faqLd = faqPageStructuredData(faqs);
           <thead><tr><th scope="col">Question</th><th scope="col">What the CLI does</th></tr></thead>
           <tbody>
             <tr><th scope="row">Address</th><td><code>mongodb://</code> or <code>mongodb+srv://</code>, and the address selects the database. The login is a read-role identity.</td></tr>
-            <tr><th scope="row">Query</th><td>TugQL via <code>query run</code>, since CLI 0.125.1. <code>--sql</code> is for SQL sources.</td></tr>
+            <tr><th scope="row">Query</th><td>TugQL via <code>query run</code>, since CLI 0.125.1. SQL text is rejected. <code>--sql</code> is for SQL sources.</td></tr>
             <tr><th scope="row">Shape</th><td>One root collection, scalar filters, projection and ordering.</td></tr>
             <tr><th scope="row">Bounds</th><td>Limits up to 1000, offsets up to 100000, and a 16 MiB BSON budget.</td></tr>
             <tr><th scope="row">Browser and hosted app</th><td>Not verified by this catalogue.</td></tr>
@@ -119,7 +121,7 @@ const faqLd = faqPageStructuredData(faqs);
   </Section>
   <Section id="browser" title="Browser and hosted use">
     <div class="seo-prose">
-      <p>Browser and hosted availability are unverified. The catalogue's Web UI cell for MongoDB reads "Not verified by this catalogue". This page does not claim the browser or the hosted app can query MongoDB. A local CLI check does not establish that path.</p>
+      <p>Browser and hosted availability are unverified. The catalogue's Web UI cell for MongoDB reads "Not verified by this catalogue".</p>
     </div>
   </Section>
   <Section id="faq" title="Frequently asked questions" band>
