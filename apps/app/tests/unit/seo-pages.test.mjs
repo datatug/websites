@@ -29,8 +29,8 @@ const pages = [
   {
     file: 'en/features/cross-source-joins/index.html',
     url: 'https://datatug.app/en/features/cross-source-joins/',
-    h1: 'Query multiple databases: cross-database joins',
-    phrases: ['query multiple databases', 'cross-database joins', 'sql query across multiple databases', 'join data across databases', 'join postgresql and mysql'],
+    h1: 'Query multiple databases: cross-database query',
+    phrases: ['query multiple databases', 'cross-database query', 'cross database queries', 'cross-database joins', 'sql query across multiple databases', 'join data across databases', 'join postgresql and mysql'],
   },
   {
     file: 'en/features/cli/index.html',
@@ -709,16 +709,29 @@ test('the cross-source joins page defines each term, shows real TugQL and CLI sy
   const description = decode(html.match(/<meta name="description" content="([^"]*)"/)[1]);
   for (const text of [title, description]) {
     assert.match(text, /query multiple databases/i);
-    assert.match(text, /cross-database joins/i);
+    assert.match(text, /cross-database/i);
   }
+  assert.match(title, /cross-database query/i);
+  assert.ok(description.length <= 155, `description is ${description.length}`);
   const lede = decode(html.match(/<p class="features-lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
+  assert.match(lede, /A cross-database query is one question that reads tables stored in more than one database/);
+  assert.match(lede, /Cross database queries are questions that each read more than one database/);
   assert.match(lede, /SQL \(Structured Query Language\)/);
   assert.match(lede, /A cross-database join combines rows from tables that live in two different databases/);
   assert.match(lede, /TugQL is DataTug's query language/);
   assert.match(lede, /command-line interface \(CLI\)/);
   assert.match(lede, /SQL query across multiple databases/);
+  assert.match(html, /<h2 id="what-is-cross-database-query">What is a cross-database query\?<\/h2>/);
+  assert.match(html, /Ordinary SQL in one engine therefore cannot join tables stored by the other engine/);
+  assert.match(html, /Cross-source TugQL joins are available in the CLI/);
+  assert.match(html, /Cross-source TugQL joins in the browser are in development/);
   assert.match(html, /<h2 id="run-one-query">How to run one SQL query across multiple databases<\/h2>/);
   assert.match(html, /<h2 id="what-datatug-does">Cross-database joins: what DataTug does and does not do<\/h2>/);
+  assert.match(html, /<h2 id="faq">Frequently asked questions<\/h2>/);
+  assert.match(html, /"@type":"FAQPage"/);
+  assert.match(html, /Can I join PostgreSQL and MySQL in one query\?/);
+  assert.match(html, /Is a cross-database query read-only in DataTug\?/);
+  assert.match(html, /Does a cross-database query work in the browser\?/);
   assert.match(html, /database: chinook/);
   assert.match(html, /database: geo/);
   assert.match(html, /datatug query run --project \.\/demo-project-1 --query sales\/chinook-sales-per-capita --env local --as boss --role admin --format json/);
@@ -731,7 +744,10 @@ test('the cross-source joins page defines each term, shows real TugQL and CLI sy
   const guide = read('en/learn/join-postgresql-and-mysql/index.html');
   assert.match(guide, /href="\/en\/features\/cross-source-joins\/#run-one-query"[^>]*>how to query multiple databases with one TugQL query</);
   assert.match(guide, /href="\/en\/features\/cross-source-joins\/#what-datatug-does"[^>]*>cross-database joins</);
-  assert.match(read('en/features/index.html'), /href="\/en\/features\/cross-source-joins\/"[^>]*>Query multiple databases: cross-database joins</);
+  assert.match(read('en/features/index.html'), /href="\/en\/features\/cross-source-joins\/"[^>]*>Query multiple databases: cross-database query</);
+  assert.match(read('en/features/index.html'), /href="\/en\/features\/cross-source-joins\/"[^>]*>cross-database query</);
+  assert.match(read('en/supported-databases/index.html'), /href="\/en\/features\/cross-source-joins\/"[^>]*>cross-database query</);
+  assert.match(read('en/learn/sql/compare-data-in-two-databases/index.html'), /href="\/en\/features\/cross-source-joins\/"/);
   for (const page of [html, guide]) assert.doesNotMatch(page, /open[- ]source|coming soon|waitlist|early access|\bbeta\b/i);
 });
 

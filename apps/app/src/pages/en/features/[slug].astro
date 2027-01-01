@@ -7,6 +7,7 @@ import { features, featureBySlug, STORY_TITLE, type Feature } from '../../../con
 import { featureHref, LINKS, SEO_LINKS } from '../../../links';
 import Related from '../../../components/inner/Related.astro';
 import { DEMO_LIVE } from '../../../lib/demo';
+import { faqPageStructuredData } from '../../../lib/structured-data';
 import '../../../styles/features.css';
 
 export function getStaticPaths() {
@@ -27,8 +28,10 @@ const reading = [
 ];
 const description = 'metaDescription' in feature ? feature.metaDescription : feature.summary;
 const lede = 'lede' in feature ? feature.lede : feature.summary;
+const faqs = 'faqs' in feature ? feature.faqs : [];
+const jsonLd = faqs.length ? [faqPageStructuredData([...faqs])] : [];
 ---
-<InnerLayout title={feature.title} description={description}>
+<InnerLayout title={feature.title} description={description} jsonLd={jsonLd}>
   <article class="features-page feature-detail">
     <div class="container feature-detail__breadcrumb">{'metaDescription' in feature && <><a href="/">Home</a><span aria-hidden="true">/</span></>}<a href={LINKS.features}>Features</a><span aria-hidden="true">/</span><span>{feature.title}</span></div>
     <header class="container feature-detail__hero"><p class="eyebrow">Feature {feature.number} / {String(features.length).padStart(2, '0')}</p><h1>{feature.title}</h1><p class="features-lede"><Rich text={lede} /></p>{'statusFeature' in feature && feature.statusFeature && <p class="feature-availability"><span>{feature.statusTitle}</span><StatusPill feature={feature.statusFeature} demoLive={DEMO_LIVE} locale="en" /></p>}{'alsoStatus' in feature && feature.alsoStatus && <p class="feature-availability"><span>{feature.alsoStatus.title}</span><StatusPill feature={feature.alsoStatus.feature} demoLive={DEMO_LIVE} locale="en" /></p>}</header>
@@ -53,6 +56,12 @@ const lede = 'lede' in feature ? feature.lede : feature.summary;
           <a class="features-button features-button--primary" href={LINKS[feature.example.action.destination]}>{feature.example.action.label} <span aria-hidden="true">→</span></a>
         </section>
         <section class="feature-detail__outcome" aria-labelledby="outcome"><h2 id="outcome">What changes</h2><p><Rich text={feature.outcome} /></p></section>
+        {faqs.length > 0 && (
+          <section class="feature-detail__section feature-detail__faq" aria-labelledby="faq">
+            <h2 id="faq">Frequently asked questions</h2>
+            {faqs.map((item) => <section><h3>{item.q}</h3><p>{item.a}</p></section>)}
+          </section>
+        )}
         <section class="feature-story" aria-labelledby="story"><p class="feature-story__label">{STORY_TITLE} · {feature.story.act}</p><h2 id="story">In the demo story</h2><p>{feature.story.line}</p><p class="feature-story__note">The guided demo of this story is being built.{feature.example.label === 'Worked example' ? ' The worked example above runs in today’s demo project.' : feature.example.label === 'Sample content' ? ' The sample above is curated, read-only content in today’s demo project.' : ''}</p></section>
       </div>
       <aside class="feature-detail__visual"><FeatureMedia feature={feature} /></aside>
