@@ -163,16 +163,16 @@ export const features = [
   {
     slug: 'cross-source-joins',
     number: '06',
-    title: 'Query multiple databases: cross-database query',
-    metaDescription: 'Run a cross-database query to query multiple databases, including PostgreSQL and MySQL, with one TugQL join in the DataTug command-line interface.',
+    title: 'Cross-database query: join multiple databases',
+    metaDescription: 'Query multiple databases with one read-only cross-database TugQL join, including PostgreSQL and MySQL, in the DataTug command-line interface.',
     lede: 'A cross-database query reads tables stored in more than one database, so you can query multiple databases at once, for example PostgreSQL and MySQL. To join data across databases is to return those sources in one result. SQL (Structured Query Language) is what a single database engine usually executes, so one SQL query across multiple databases is written in TugQL in DataTug. A cross-database join combines rows from tables that live in two different databases, such as PostgreSQL and MySQL, in one query. TugQL is DataTug\'s query language for sources, joins, filters and columns without binding the query to one engine. The command-line interface (CLI) is the datatug program in a terminal. PostgreSQL and MySQL are two relational databases that the CLI opens, which is how you join PostgreSQL and MySQL when both are sources in one project.',
     sections: [
       {
         id: 'what-is-cross-database-query',
         title: 'What is a cross-database query?',
         blocks: [
-          { p: 'Each database engine only knows its own tables. PostgreSQL can\'t see a MySQL table, and MySQL can\'t see a PostgreSQL one, so ordinary SQL sent to one engine can\'t join tables stored in the other. Opening both in two SQL clients doesn\'t help either, because you still get two separate results.' },
-          { p: 'In DataTug you write the query in TugQL and name more than one source. The command-line interface (CLI) reads each source and joins the rows. Cross-source TugQL joins are available in the CLI and are in development for the browser. The example further down this page joins Chinook invoices to tables in a second database called geo, rather than PostgreSQL to MySQL.' },
+          { p: 'By default, a SQL query sees only the tables available to the database engine that runs it. PostgreSQL can reach other databases through extensions such as foreign data wrappers, but an ordinary query sent to one engine can\'t join tables in the other. Opening both in two SQL clients still gives you two separate results.' },
+          { p: 'In DataTug you write the query in TugQL and name more than one source. The CLI reads each source and joins the rows. Cross-source TugQL joins are available in the CLI and are in development for the browser. The example further down this page joins Chinook invoices to tables in a second database called geo, rather than PostgreSQL to MySQL.' },
         ],
       },
       {
@@ -212,11 +212,11 @@ export const features = [
     faqs: [
       {
         q: 'Can I join PostgreSQL and MySQL in one query?',
-        a: 'Yes, in the DataTug CLI, when both databases are sources in the same DataTug project. A single --db address points at one database, so it can\'t join the two. The supported databases catalogue lists PostgreSQL and MySQL as CLI sources for read-only SQL (Structured Query Language) and TugQL.',
+        a: 'Yes, in the DataTug CLI, when both databases are sources in the same DataTug project. A single --db address points at one database, so it can\'t join the two. The supported databases catalogue lists PostgreSQL and MySQL as CLI sources for read-only SQL (Structured Query Language) and TugQL. You can also run a TugQL file directly and pass --db <alias>=<url> once for each database.',
       },
       {
         q: 'Is a cross-database query read-only in DataTug?',
-        a: 'The CLI reads PostgreSQL and MySQL for read-only SQL and TugQL. Reading straight from those servers needs the --no-policies flag, which skips DataTug\'s access policy but doesn\'t change what your database login is allowed to do, so connect with a login that can only read. When you run a project with --project and --query, the CLI uses the access policies in the project\'s policies/ folder and doesn\'t accept --no-policies.',
+        a: 'Yes. The CLI reads PostgreSQL and MySQL for read-only SQL and TugQL. Reading straight from those servers needs the --no-policies flag, which skips DataTug\'s access policy but doesn\'t change what your database login is allowed to do, so connect with a login that can only read. When you run a project with --project and --query, the CLI uses the access policies in the project\'s policies/ folder and doesn\'t accept --no-policies.',
       },
       {
         q: 'Does a cross-database query work in the browser?',
@@ -224,7 +224,7 @@ export const features = [
       },
       {
         q: 'How is a cross-database query different from a SQL query on one engine?',
-        a: 'A SQL query goes to one engine, which can only see its own tables. A cross-database query in DataTug is written in TugQL, names more than one source, and the CLI reads each one. TugQL is a portable subset, not full SQL, so vendor-specific syntax isn\'t part of it.',
+        a: 'A SQL query goes to one engine. A cross-database query in DataTug is written in TugQL and names more than one source; the CLI reads each source and joins the rows. TugQL is a portable subset, not full SQL, so vendor-specific syntax isn\'t part of it.',
       },
     ],
     question: 'What do you do when the rows you need are not in the same database?',
