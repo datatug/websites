@@ -30,7 +30,7 @@ const pages = [
     file: 'en/features/cross-source-joins/index.html',
     url: 'https://datatug.app/en/features/cross-source-joins/',
     h1: 'Query multiple databases: cross-database query',
-    phrases: ['query multiple databases', 'cross-database query', 'cross database queries', 'cross-database joins', 'sql query across multiple databases', 'join data across databases', 'join postgresql and mysql'],
+    phrases: ['query multiple databases', 'cross-database query', 'cross-database joins', 'sql query across multiple databases', 'join data across databases', 'join postgresql and mysql'],
   },
   {
     file: 'en/features/cli/index.html',
@@ -714,17 +714,16 @@ test('the cross-source joins page defines each term, shows real TugQL and CLI sy
   assert.match(title, /cross-database query/i);
   assert.ok(description.length <= 155, `description is ${description.length}`);
   const lede = decode(html.match(/<p class="features-lede">([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, ''));
-  assert.match(lede, /A cross-database query is one question that reads tables stored in more than one database/);
-  assert.match(lede, /Cross database queries are questions that each read more than one database/);
+  assert.match(lede, /A cross-database query reads tables stored in more than one database, so you can query multiple databases at once, for example PostgreSQL and MySQL/);
   assert.match(lede, /SQL \(Structured Query Language\)/);
   assert.match(lede, /A cross-database join combines rows from tables that live in two different databases/);
   assert.match(lede, /TugQL is DataTug's query language/);
   assert.match(lede, /command-line interface \(CLI\)/);
   assert.match(lede, /SQL query across multiple databases/);
   assert.match(html, /<h2 id="what-is-cross-database-query">What is a cross-database query\?<\/h2>/);
-  assert.match(html, /Ordinary SQL in one engine therefore cannot join tables stored by the other engine/);
-  assert.match(html, /Cross-source TugQL joins are available in the CLI/);
-  assert.match(html, /Cross-source TugQL joins in the browser are in development/);
+  assert.match(decode(html), /Each database engine only knows its own tables/);
+  assert.match(decode(html), /ordinary SQL sent to one engine can't join tables stored in the other/);
+  assert.match(decode(html), /Cross-source TugQL joins are available in the CLI and are in development for the browser/);
   assert.match(html, /<h2 id="run-one-query">How to run one SQL query across multiple databases<\/h2>/);
   assert.match(html, /<h2 id="what-datatug-does">Cross-database joins: what DataTug does and does not do<\/h2>/);
   assert.match(html, /<h2 id="faq">Frequently asked questions<\/h2>/);
@@ -732,6 +731,18 @@ test('the cross-source joins page defines each term, shows real TugQL and CLI sy
   assert.match(html, /Can I join PostgreSQL and MySQL in one query\?/);
   assert.match(html, /Is a cross-database query read-only in DataTug\?/);
   assert.match(html, /Does a cross-database query work in the browser\?/);
+  const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map((match) => JSON.parse(match[1]))
+    .flat()
+    .find((node) => node['@type'] === 'FAQPage');
+  assert.ok(faq, 'FAQPage');
+  const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  assert.equal(faq.mainEntity.length, 4);
+  for (const item of faq.mainEntity) {
+    const shown = html.match(new RegExp(`<h3>${escapeRegExp(item.name)}</h3><p>([\\s\\S]*?)</p>`));
+    assert.ok(shown, item.name);
+    assert.equal(decode(shown[1]), item.acceptedAnswer.text);
+  }
   assert.match(html, /database: chinook/);
   assert.match(html, /database: geo/);
   assert.match(html, /datatug query run --project \.\/demo-project-1 --query sales\/chinook-sales-per-capita --env local --as boss --role admin --format json/);
